@@ -431,6 +431,7 @@ Page {
                         onClicked: {
                             avatarCropSheet.pendingFile = parent.modelData;
                             avatarCropDialog.zoom = 0.0;
+                            avatarCropDialog.errorText = "";
                             pictureSheet.close();
                             avatarCropSheet.open = true;
                         }
@@ -453,7 +454,20 @@ Page {
         settings: page.settings
         sheetWidth: 240
         chromeless: true
+        onOpenChanged: if (!open) avatarCropDialog.errorText = ""
         onAccepted: avatarCropDialog.accepted()
+        Connections {
+            target: Accounts
+            function onPictureDone(ok, message) {
+                if (!avatarCropSheet.open)
+                    return;
+                if (ok) {
+                    avatarCropSheet.close();
+                } else {
+                    avatarCropDialog.errorText = message || qsTr("Couldn't save the cropped picture.");
+                }
+            }
+        }
         AvatarCropEditorSheet {
             id: avatarCropDialog
             objectName: "avatarCropDialog"
@@ -462,9 +476,11 @@ Page {
             imageSource: avatarCropSheet.pendingFile
             onCancelled: avatarCropSheet.close()
             onAccepted: {
+                avatarCropDialog.errorText = "";
                 if (page.current && avatarCropSheet.pendingFile !== "")
                     Accounts.setCroppedPicture(page.current.path, avatarCropSheet.pendingFile, avatarCropDialog.zoom);
-                avatarCropSheet.close();
+                else
+                    avatarCropSheet.close();
             }
         }
     }

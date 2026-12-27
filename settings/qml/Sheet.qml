@@ -20,6 +20,7 @@ Item {
     required property var settings
     property bool open: false
     property bool chromeless: false
+    property bool closeOnEscape: true
     property bool acceptOnReturn: true
     property real sheetWidth: 490
     property real margin: chromeless ? 0 : Look.margin
@@ -53,7 +54,7 @@ Item {
     // closes; Return keeps what's typed, then presses the default button.
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.open && sheet.onTop
+        enabled: sheet.open && sheet.onTop && sheet.closeOnEscape
         onActivated: {
             const field = sheet.settings.activeFocusItem;
             if (field && typeof field.revert === "function")

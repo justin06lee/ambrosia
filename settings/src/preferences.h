@@ -88,9 +88,14 @@ public:
     Q_INVOKABLE QUrl pictureUrl(const QString &path) const;
     // The system's Open panel; what's chosen becomes the wallpaper.
     Q_INVOKABLE void addWallpaperPicture();
+    // Resolves ~ and verifies an existing folder for Spotlight Search Privacy.
+    Q_INVOKABLE QVariantMap validatePrivacyFolder(const QString &raw) const;
+    // Opens the native folder picker for Spotlight Search Privacy (+ button).
+    Q_INVOKABLE void pickSearchPrivacyFolder();
 
 Q_SIGNALS:
     void changed();
+    void searchPrivacyFolderPicked(const QString &path);
 
 private:
     void read();

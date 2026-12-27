@@ -25,24 +25,58 @@ Rectangle {
     property string passwordType: matchNib ? "Manual" : "Random"
     property string suggestion: ""
     property int passwordLength: 12
-    readonly property real qualityScore: {
+    // Generator-supplied real Shannon entropy in bits (>= 0 when password came
+    // from the CSPRNG generator; -1 when edited manually by the user).
+    property real generatedEntropyBits: -1
+    property bool typeMenuOpen: false
+    property int typeMenuIndex: 0
+
+    function applyGenerated(info) {
+        if (typeof info === "string") {
+            generatedEntropyBits = -1;
+            suggestion = info;
+        } else if (info && typeof info.password === "string") {
+            generatedEntropyBits = Number(info.entropyBits) >= 0 ? Number(info.entropyBits) : -1;
+            suggestion = info.password;
+        }
+        entropyBar.requestPaint();
+    }
+
+    function openTypeMenu() {
+        const idx = passwordTypes.indexOf(passwordType);
+        typeMenuIndex = idx >= 0 ? idx : 0;
+        typeMenuOpen = true;
+        typePopupBtn.forceActiveFocus();
+    }
+
+    function pickTypeIndex(idx) {
+        if (idx < 0 || idx >= passwordTypes.length) return;
+        passwordType = passwordTypes[idx];
+        typeMenuIndex = idx;
+        typeMenuOpen = false;
+        regenerateRequested(passwordType, passwordLength);
+    }
+
+    readonly property real entropyBits: {
         const s = suggestion || "";
         if (!s.length) return 0.0;
+        if (generatedEntropyBits >= 0)
+            return generatedEntropyBits;
         let pool = 0;
         if (/[a-z]/.test(s)) pool += 26;
         if (/[A-Z]/.test(s)) pool += 26;
         if (/[0-9]/.test(s)) pool += 10;
         if (/[^a-zA-Z0-9]/.test(s)) pool += 32;
-        const bits = s.length * Math.log2(Math.max(2, pool));
-        return Math.max(0.0, Math.min(1.0, bits / 80.0));
+        return s.length * Math.log2(Math.max(2, pool));
     }
+    readonly property real qualityScore: Math.max(0.0, Math.min(1.0, entropyBits / 80.0))
     property var tips: matchNib
         ? ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
         : (suggestion.length === 0
             ? ["Click the arrow to generate a strong password.", "Longer passwords are harder to guess.", "Mix letters, numbers, and symbols."]
             : [
-                qualityScore >= 0.75 ? "Strong password." : (qualityScore >= 0.45 ? "Fair password — try making it longer." : "Weak password — increase length or add symbols."),
-                "Length: " + suggestion.length + " characters (" + passwordType + ").",
+                entropyBits >= 60 ? "Strong password." : (entropyBits >= 40 ? "Fair password — try making it longer." : "Weak password — increase length or change type."),
+                "Length: " + suggestion.length + " characters · ~" + Math.round(entropyBits) + " bits (" + passwordType + ").",
                 "Press Return to use this password."
               ])
 
@@ -51,11 +85,32 @@ Rectangle {
     signal cancelled()
 
     onSuggestionChanged: entropyBar.requestPaint()
+    onGeneratedEntropyBitsChanged: entropyBar.requestPaint()
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.hostedInSheet
-        onActivated: root.cancelled()
+        enabled: root.visible && (root.typeMenuOpen || !root.hostedInSheet)
+        onActivated: {
+            if (root.typeMenuOpen)
+                root.typeMenuOpen = false;
+            else
+                root.cancelled();
+        }
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && root.typeMenuOpen
+        onActivated: root.pickTypeIndex(root.typeMenuIndex)
+    }
+    Shortcut {
+        sequence: "Down"
+        enabled: root.visible && root.typeMenuOpen
+        onActivated: root.typeMenuIndex = Math.min(root.passwordTypes.length - 1, root.typeMenuIndex + 1)
+    }
+    Shortcut {
+        sequence: "Up"
+        enabled: root.visible && root.typeMenuOpen
+        onActivated: root.typeMenuIndex = Math.max(0, root.typeMenuIndex - 1)
     }
 
     readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
@@ -79,7 +134,12 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 80.5; y: 12; width: 255.5; height: 20; radius: 5; color: root.ctrlFill
+        id: typePopupBtn
+        x: 80.5; y: 12; width: 255.5; height: 20; radius: 5
+        color: root.typeMenuOpen ? (root.dark ? "#444242" : "#dadada") : root.ctrlFill
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: qsTr("Password type")
         Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.passwordType; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
         Canvas {
             id: popChev
@@ -95,10 +155,16 @@ Rectangle {
             objectName: "pwAssistTypeBtn"
             anchors.fill: parent
             onClicked: {
-                const idx = root.passwordTypes.indexOf(root.passwordType);
-                root.passwordType = root.passwordTypes[(idx + 1) % root.passwordTypes.length];
-                root.regenerateRequested(root.passwordType, root.passwordLength);
+                if (root.typeMenuOpen)
+                    root.typeMenuOpen = false;
+                else
+                    root.openTypeMenu();
             }
+        }
+        Keys.onSpacePressed: (ev) => {
+            if (!root.typeMenuOpen) root.openTypeMenu();
+            else root.pickTypeIndex(root.typeMenuIndex);
+            ev.accepted = true;
         }
     }
 
@@ -117,7 +183,10 @@ Rectangle {
             x: 6; y: 0; width: parent.width - 30; height: parent.height
             text: root.suggestion; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: TextInput.AlignVCenter
-            onTextEdited: root.suggestion = text
+            onTextEdited: {
+                root.generatedEntropyBits = -1;
+                root.suggestion = text;
+            }
         }
         Rectangle {
             x: parent.width - 23; y: 3; width: 19; height: 16; radius: 4; color: root.comboBtnFill
@@ -289,6 +358,60 @@ Rectangle {
             Repeater {
                 model: root.tips
                 Text { text: modelData; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; height: 14; verticalAlignment: Text.AlignVCenter }
+            }
+        }
+    }
+
+    // Dismiss backdrop + real dropdown popup menu for Type:
+    MouseArea {
+        visible: root.typeMenuOpen && !root.matchNib
+        anchors.fill: parent
+        z: 19
+        onClicked: root.typeMenuOpen = false
+    }
+    Rectangle {
+        id: typeMenu
+        objectName: "pwAssistTypeMenu"
+        visible: root.typeMenuOpen && !root.matchNib
+        z: 20
+        x: 80.5; y: 34; width: 255.5
+        height: root.passwordTypes.length * 22 + 8
+        radius: 6
+        color: root.dark ? "#2c2a2a" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#4a4848" : "#d0d0d0"
+        Column {
+            anchors.fill: parent
+            anchors.margins: 4
+            Repeater {
+                model: root.passwordTypes
+                Rectangle {
+                    required property int index
+                    required property string modelData
+                    objectName: "pwAssistTypeItem_" + index
+                    width: parent.width; height: 22; radius: 4
+                    color: root.typeMenuIndex === index ? (root.dark ? "#0d7eff" : "#007aff") : "transparent"
+                    Text {
+                        x: 6; width: 12; height: parent.height
+                        text: root.passwordType === modelData ? "✓" : ""
+                        color: root.typeMenuIndex === index ? "#ffffff" : root.labelInk
+                        font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        x: 20; width: parent.width - 26; height: parent.height
+                        text: modelData
+                        color: root.typeMenuIndex === index ? "#ffffff" : root.labelInk
+                        font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: root.typeMenuIndex = index
+                        onClicked: root.pickTypeIndex(index)
+                    }
+                }
             }
         }
     }

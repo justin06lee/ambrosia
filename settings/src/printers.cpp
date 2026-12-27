@@ -12,6 +12,7 @@
 #include <QProcess>
 #include <QSaveFile>
 #include <QThread>
+#include <QTimer>
 #include <QUrl>
 #include <algorithm>
 #include <functional>
@@ -372,17 +373,33 @@ void Printers::add(const QString &address, const QString &title, const QString &
         Q_EMIT addDone(false, plan.error);
         return;
     }
+    QStringList existingNames;
+    for (const QVariant &each : std::as_const(m_printers)) {
+        const QVariantMap m = each.toMap();
+        if (m.value(u"added"_s).toBool())
+            existingNames.append(m.value(u"name"_s).toString());
+    }
+    const bool existedBefore = ambrosia::printers::hasExistingQueue(plan.queueName, existingNames);
+    if (existedBefore) {
+        Q_EMIT addDone(false, tr("A printer named “%1” already exists.").arg(plan.queueName));
+        return;
+    }
     if (dryRun(qPrintable(u"add the printer %1 at %2 (lpadmin)"_s.arg(plan.queueName, plan.uri)))) {
         Q_EMIT addDone(true, QString());
         return;
     }
     auto *process = new QProcess(this);
     m_addProc = process;
+    m_addingQueueName = plan.queueName;
+    m_addingExistedBefore = existedBefore;
     m_adding = true;
     Q_EMIT addingChanged();
     auto done = [this, process](bool ok, const QString &message) {
-        if (m_addProc == process)
+        if (m_addProc == process) {
             m_addProc.clear();
+            m_addingQueueName.clear();
+            m_addingExistedBefore = false;
+        }
         process->deleteLater();
         if (!m_adding)
             return;
@@ -408,16 +425,40 @@ void Printers::add(const QString &address, const QString &title, const QString &
 
 void Printers::cancelAdd()
 {
+    const QString queueToClean = ambrosia::printers::shouldCleanupCancelledQueue(m_addingQueueName, m_addingExistedBefore)
+        ? m_addingQueueName
+        : QString();
+    m_addingQueueName.clear();
+    m_addingExistedBefore = false;
+
     if (m_addProc) {
-        QProcess *proc = m_addProc.data();
+        QPointer<QProcess> proc = m_addProc;
         m_addProc.clear();
         proc->disconnect(this);
+        auto cleanupQueue = [this, queueToClean]() {
+            if (!queueToClean.isEmpty() && validPrinterName(queueToClean) && !dryRun("remove cancelled printer queue (lpadmin)")) {
+                run(u"lpadmin"_s, {u"-x"_s, queueToClean}, "remove cancelled printer queue (lpadmin)");
+            } else {
+                read();
+            }
+        };
         if (proc->state() != QProcess::NotRunning) {
+            // Non-blocking cancel: terminate immediately, force-kill after 400ms
+            // if still running, and clean up any half-made queue once it exits.
+            connect(proc, &QProcess::finished, this, [proc, cleanupQueue](int, QProcess::ExitStatus) {
+                if (proc)
+                    proc->deleteLater();
+                cleanupQueue();
+            });
             proc->terminate();
-            if (!proc->waitForFinished(1500))
-                proc->kill();
+            QTimer::singleShot(400, this, [proc] {
+                if (proc && proc->state() != QProcess::NotRunning)
+                    proc->kill();
+            });
+        } else {
+            proc->deleteLater();
+            cleanupQueue();
         }
-        proc->deleteLater();
     }
     if (m_adding) {
         m_adding = false;

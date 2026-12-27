@@ -2928,9 +2928,11 @@ QtObject {
     property var resetCalls: []
     property var pictureCalls: []
     property var croppedPictureCalls: []
+    property bool failNextCrop: false
     signal createDone(bool ok, string msg)
     signal passwordDone(bool ok, string msg)
     signal resetPasswordDone(bool ok, string msg)
+    signal pictureDone(bool ok, string msg)
     function read() {}
     function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
     function nameProblem(s) { return ""; }
@@ -2940,7 +2942,15 @@ QtObject {
     function setAdmin(p, a) {}
     function setFullName(p, n) {}
     function setPicture(p, f) { pictureCalls = pictureCalls.concat([{ path: p, file: f }]); }
-    function setCroppedPicture(p, f, z) { croppedPictureCalls = croppedPictureCalls.concat([{ path: p, file: f, zoom: z }]); }
+    function setCroppedPicture(p, f, z) {
+        croppedPictureCalls = croppedPictureCalls.concat([{ path: p, file: f, zoom: z }]);
+        if (failNextCrop) {
+            failNextCrop = false;
+            pictureDone(false, "Couldn't save the cropped picture.");
+        } else {
+            pictureDone(true, "");
+        }
+    }
     function setAutoLogin(u) {}
     function createGroup(n) {}
     function deleteGroup(n) {}
@@ -3168,8 +3178,24 @@ Item {
                 wait(20);
                 const ipPane = findByName(setWin, "addPrinterIpPane");
                 const ipAddr = findByName(setWin, "addPrinterIpAddress");
-                verify(ipPane && ipAddr);
+                const ipProtoBtn = findByName(setWin, "addPrinterIpProtocol");
+                const ipProtoMenu = findByName(setWin, "addPrinterIpProtocolMenu");
+                verify(ipPane && ipAddr && ipProtoBtn && ipProtoMenu);
                 compare(ipPane.protocols.length, 2);
+                // Real Protocol popup menu: click opens menu, Down + Return picks IPP without submitting sheet, Escape closes only menu!
+                mouseClick(ipProtoBtn, ipProtoBtn.width / 2, ipProtoBtn.height / 2, Qt.LeftButton);
+                tryCompare(ipProtoMenu, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(ipProtoMenu, "visible", false);
+                compare(addHost.open, true);
+                mouseClick(ipProtoBtn, ipProtoBtn.width / 2, ipProtoBtn.height / 2, Qt.LeftButton);
+                tryCompare(ipProtoMenu, "visible", true);
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Return);
+                tryCompare(ipProtoMenu, "visible", false);
+                compare(ipPane.protocolIndex, 1);
+                compare(addHost.open, true);
+                mouseClick(ipAddr, ipAddr.width / 2, ipAddr.height / 2, Qt.LeftButton);
                 tryCompare(ipAddr, "activeFocus", true);
                 typeText(this, "10.0.0.42");
                 wait(20);
@@ -3220,7 +3246,7 @@ Item {
                 compare(Accounts.resetCalls[0].path, "/u/2");
                 compare(Accounts.resetCalls[0].password, "secret99");
 
-                // AvatarCropEditorSheet -> zoom to 0.8 -> Return passes real zoom to Accounts.setCroppedPicture
+                // AvatarCropEditorSheet -> failed crop keeps sheet open & shows error; retry succeeds & closes sheet
                 const avatarBtn = findByName(setWin, "userAvatarEditBtn");
                 verify(avatarBtn);
                 mouseClick(avatarBtn, avatarBtn.width / 2, avatarBtn.height / 2, Qt.LeftButton);
@@ -3232,12 +3258,18 @@ Item {
                 mouseClick(pic1, pic1.width / 2, pic1.height / 2, Qt.LeftButton);
                 tryCompare(cropHost, "opacity", 1.0);
                 cropDialog.zoom = 0.8;
+                Accounts.failNextCrop = true;
+                keyClick(Qt.Key_Return);
+                wait(25);
+                compare(cropHost.open, true);
+                verify(cropDialog.errorText.indexOf("Couldn't save") >= 0);
+                // Retry succeeds -> sheet closes
                 keyClick(Qt.Key_Return);
                 tryCompare(cropHost, "open", false);
-                compare(Accounts.croppedPictureCalls.length, 1);
-                compare(Accounts.croppedPictureCalls[0].path, "/u/2");
-                compare(Accounts.croppedPictureCalls[0].file, "file:///usr/share/pixmaps/b.png");
-                compare(Accounts.croppedPictureCalls[0].zoom, 0.8);
+                compare(Accounts.croppedPictureCalls.length, 2);
+                compare(Accounts.croppedPictureCalls[1].path, "/u/2");
+                compare(Accounts.croppedPictureCalls[1].file, "file:///usr/share/pixmaps/b.png");
+                compare(Accounts.croppedPictureCalls[1].zoom, 0.8);
                 keyClick(Qt.Key_Escape); // close userSheet
                 wait(25);
 
@@ -3351,11 +3383,29 @@ QtObject {
 QtObject {
     property var all: ({ searchOff: [], searchExcludedPaths: [] })
     property var setCalls: []
+    property int pickFolderCalls: 0
+    signal searchPrivacyFolderPicked(string path)
     function set(k, v) {
         setCalls = setCalls.concat([{ key: k, value: v }]);
         const copy = Object.assign({}, all);
         copy[k] = v;
         all = copy;
+    }
+    function validatePrivacyFolder(raw) {
+        let s = String(raw || "").trim();
+        if (s === "~" || s.indexOf("~/") === 0)
+            s = "/home/u" + s.slice(1);
+        while (s.length > 1 && s.endsWith("/"))
+            s = s.slice(0, -1);
+        if (s.indexOf("/") !== 0)
+            return { ok: false, path: "", error: "Enter a full folder path starting with / or ~/." };
+        if (s.indexOf(".txt") >= 0)
+            return { ok: false, path: "", error: "Only folders can be excluded from Spotlight." };
+        return { ok: true, path: s, error: "" };
+    }
+    function pickSearchPrivacyFolder() {
+        pickFolderCalls += 1;
+        searchPrivacyFolderPicked("/home/u/PickedFolder");
     }
     function wallpaperColorFor(spec, dark) { return ""; }
 }`,
@@ -3424,8 +3474,13 @@ QtObject {
     function read() {}
     function suggestName(s) { return s; }
     function suggestPassword(kind, len) {
+        return suggestPasswordInfo(kind, len).password;
+    }
+    function suggestPasswordInfo(kind, len) {
         suggestCalls = suggestCalls.concat([{ kind: kind, len: len }]);
-        return kind === "Memorable" ? "amber4-cedar9-gr" : "Kx9!mP2@qR7#";
+        if (kind === "Memorable")
+            return { password: "maple4-river", entropyBits: 29.9 };
+        return { password: "Kx9!mP2@qR7#", entropyBits: 73.5 };
     }
     function nameProblem(s) { return ""; }
     function groupNameProblem(s) { return ""; }
@@ -3533,14 +3588,16 @@ Item {
                 tryCompare(updHost, "open", false);
                 compare(Updates.installCalls, 1);
 
-                // 3. Spotlight Search Privacy: scroll SpotlightPage to bottom, click Search Privacy…, add 2 folders via real typing + Return, remove 1st
+                // 3. Spotlight Search Privacy: + opens folder picker when empty; relative/file refused; ~ expanded; duplicates ignored
                 setWin.choose("spotlight");
                 wait(50);
                 const privBtn = findByName(setWin, "spotlightPrivacyBtn");
                 const privSheet = findByName(setWin, "spotlightPrivacySheet");
                 const privIn = findByName(setWin, "spotlightPrivacyInput");
+                const privAdd = findByName(setWin, "spotlightPrivacyAddBtn");
                 const privRem = findByName(setWin, "spotlightPrivacyRemoveBtn");
-                verify(privBtn && privSheet && privIn && privRem);
+                const privErr = findByName(setWin, "spotlightPrivacyError");
+                verify(privBtn && privSheet && privIn && privAdd && privRem && privErr);
                 let flick = privBtn.parent;
                 while (flick && flick.contentY === undefined)
                     flick = flick.parent;
@@ -3550,10 +3607,28 @@ Item {
                 mouseClick(privBtn, privBtn.width / 2, privBtn.height / 2, Qt.LeftButton);
                 tryCompare(privSheet, "opacity", 1.0);
                 tryCompare(privIn, "activeFocus", true);
-                typeText(this, "/home/u/Private");
+                // Clicking + with empty input launches our real folder picker!
+                mouseClick(privAdd, privAdd.width / 2, privAdd.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.pickFolderCalls, 1);
+                compare(Preferences.all.searchExcludedPaths, ["/home/u/PickedFolder"]);
+                // Typing relative path "Private" is refused with inline error & not saved
+                typeText(this, "Private");
                 keyClick(Qt.Key_Return);
                 wait(20);
-                typeText(this, "/home/u/Work");
+                verify(privErr.visible);
+                compare(Preferences.all.searchExcludedPaths.length, 1);
+                // Typing "~/Secrets" expands ~ -> "/home/u/Secrets" and saves
+                privIn.text = "";
+                privIn.forceActiveFocus();
+                typeText(this, "~/Secrets");
+                compare(privIn.text, "~/Secrets");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                compare(privErr.visible, false);
+                compare(Preferences.all.searchExcludedPaths, ["/home/u/PickedFolder", "/home/u/Secrets"]);
+                // Adding the same folder twice does not duplicate
+                typeText(this, "~/Secrets");
                 keyClick(Qt.Key_Return);
                 wait(20);
                 compare(Preferences.all.searchExcludedPaths.length, 2);
@@ -3563,12 +3638,11 @@ Item {
                 wait(15);
                 mouseClick(privRem, privRem.width / 2, privRem.height / 2, Qt.LeftButton);
                 wait(20);
-                compare(Preferences.all.searchExcludedPaths.length, 1);
-                compare(Preferences.all.searchExcludedPaths[0], "/home/u/Work");
+                compare(Preferences.all.searchExcludedPaths, ["/home/u/Secrets"]);
                 keyClick(Qt.Key_Escape);
                 tryCompare(privSheet, "open", false);
 
-                // 4. Password Assistant: Suggest… opens PasswordAssistantPane, cycles type to Memorable, Return populates newField & verifyField
+                // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);
                 const openChg = findByName(setWin, "passwordOpenChangeBtn");
@@ -3583,24 +3657,38 @@ Item {
                 mouseClick(assistBtn, assistBtn.width / 2, assistBtn.height / 2, Qt.LeftButton);
                 tryCompare(assistHost, "opacity", 1.0);
                 compare(assistPane.suggestion, "Kx9!mP2@qR7#");
+                verify(assistPane.entropyBits > 60);
                 // Escape closes without modifying newPwField and clears suggestion
                 keyClick(Qt.Key_Escape);
                 tryCompare(assistHost, "open", false);
                 compare(newPwField.text, "");
                 compare(assistPane.suggestion, "");
 
-                // Reopen, cycle type to Memorable, Return applies suggestion to newPwField
+                // Reopen -> click Type opens real menu -> Escape closes ONLY menu (sheet stays open!) -> Down+Return picks Memorable
                 mouseClick(assistBtn, assistBtn.width / 2, assistBtn.height / 2, Qt.LeftButton);
                 tryCompare(assistHost, "opacity", 1.0);
                 const typeBtn = findByName(setWin, "pwAssistTypeBtn");
-                verify(typeBtn);
+                const typeMenu = findByName(setWin, "pwAssistTypeMenu");
+                verify(typeBtn && typeMenu);
+                compare(typeMenu.visible, false);
                 mouseClick(typeBtn, typeBtn.width / 2, typeBtn.height / 2, Qt.LeftButton);
-                wait(20);
+                tryCompare(typeMenu, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(typeMenu, "visible", false);
+                compare(assistHost.open, true);
+                mouseClick(typeBtn, typeBtn.width / 2, typeBtn.height / 2, Qt.LeftButton);
+                tryCompare(typeMenu, "visible", true);
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Return);
+                tryCompare(typeMenu, "visible", false);
+                compare(assistHost.open, true);
                 compare(assistPane.passwordType, "Memorable");
-                compare(assistPane.suggestion, "amber4-cedar9-gr");
+                compare(assistPane.suggestion, "maple4-river");
+                verify(assistPane.entropyBits < 40);
+                verify(assistPane.tips[0].indexOf("Weak") >= 0);
                 keyClick(Qt.Key_Return);
                 tryCompare(assistHost, "open", false);
-                compare(newPwField.text, "amber4-cedar9-gr");
+                compare(newPwField.text, "maple4-river");
 
                 setWin.close();
             }

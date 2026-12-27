@@ -608,7 +608,7 @@ PanelWindow {
             if (q === "") return [];
             const excluded = Settings.searchExcludedPaths ?? [];
             const directPath = (off.includes("files") && off.includes("folders")) ? null : Convert.parseFilePath(query.trim(), homeDir);
-            if (directPath !== null && !SearchPrivacy.isExcludedPath(directPath.path, excluded)) {
+            if (directPath !== null && !SearchPrivacy.isExcludedPath(directPath.path, excluded, homeDir)) {
                 const looksFile = directPath.name.includes(".") && !directPath.name.startsWith(".");
                 found.push({
                     name: directPath.name,
@@ -626,7 +626,7 @@ PanelWindow {
             const words = wanted.split(/\s+/);
             let shown = 0;
             for (const file of files) {
-                if (SearchPrivacy.isExcludedPath(file.path, excluded)) continue;
+                if (SearchPrivacy.isExcludedPath(file.path, excluded, homeDir)) continue;
                 const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
                 if (shown === maxRows || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
                 const fk = file.dir ? "Folders" : kindOf(name);
@@ -911,7 +911,7 @@ PanelWindow {
         const words = wanted.split(/\s+/);
         let shown = 0;
         for (const file of files) {
-            if (SearchPrivacy.isExcludedPath(file.path, excludedAll)) continue;
+            if (SearchPrivacy.isExcludedPath(file.path, excludedAll, homeDir)) continue;
             const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
             if (shown === 6 || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
             const fk = file.dir ? "Folders" : kindOf(name);

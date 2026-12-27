@@ -2628,53 +2628,120 @@ int main() {
         }
     });
 
-    test("Round TM: password_gen uses CSPRNG for all 4 modes & shell/search_privacy excludes exact path prefixes", async () => {
-        // 1. Spotlight Search Privacy path prefix matching (exact / boundary)
+    test("Round TM + TP: 4096-word password_gen real entropy, non-blocking printer cancel cleanup & Search Privacy folder validation", async () => {
+        // 1. Spotlight Search Privacy path prefix matching (including ~ expansion and relative-path rejection)
         const { isExcludedPath, normalizePath } = await import(join(ROOT, "shell/search_privacy.mjs"));
         expect(normalizePath("/home/u/Private/")).toBe("/home/u/Private");
+        expect(normalizePath("~/Private/", "/home/u")).toBe("/home/u/Private");
+        expect(normalizePath("Private", "/home/u")).toBe("");
+        expect(isExcludedPath("/home/u/Private/secret.txt", ["~/Private"], "/home/u")).toBe(true);
         expect(isExcludedPath("/home/u/Private/secret.txt", ["/home/u/Private"])).toBe(true);
         expect(isExcludedPath("/home/u/Private", ["/home/u/Private/"])).toBe(true);
-        expect(isExcludedPath("/home/u/Private2/public.txt", ["/home/u/Private"])).toBe(false);
+        expect(isExcludedPath("/home/u/Private2/public.txt", ["~/Private"], "/home/u")).toBe(false);
+        expect(isExcludedPath("/home/u/Private/secret.txt", ["Private"], "/home/u")).toBe(false);
         expect(isExcludedPath("/home/u/Documents/a.txt", [])).toBe(false);
 
-        // 2. Compiled C++ CSPRNG password generator test (all 4 modes + length clamp)
+        // 2. Verify Printers::cancelAdd never blocks the GUI thread with waitForFinished
+        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
+        const cancelBody = printersCpp.slice(printersCpp.indexOf("void Printers::cancelAdd()"), printersCpp.indexOf("void Printers::remove("));
+        expect(cancelBody).not.toContain("waitForFinished");
+        expect(cancelBody).toContain("shouldCleanupCancelledQueue");
+
+        // 3. Compiled C++ test: 4096-word wordlist, whole-word Memorable + real entropy, printer duplicate/cleanup rules, privacy_path.h
         const qtPrefix = "/opt/homebrew/opt/qtbase";
         const qtInclude = `${qtPrefix}/include`;
         const qtLib = `${qtPrefix}/lib`;
         if (!existsSync(qtInclude))
             return;
-        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tm-cpp-"));
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tp-cpp-"));
         try {
-            const cppPath = join(tmp, "test_tm.cpp");
-            const binPath = join(tmp, "test_tm");
+            const fakeHome = join(tmp, "home");
+            const privDir = join(fakeHome, "Private");
+            const regFile = join(fakeHome, "notes.txt");
+            const cppPath = join(tmp, "test_tp.cpp");
+            const binPath = join(tmp, "test_tp");
             writeFileSync(
                 cppPath,
                 `#include <QtCore/QCoreApplication>
+#include <QtCore/QDir>
+#include <QtCore/QFile>
+#include <QtCore/QRegularExpression>
+#include <QtCore/QSet>
 #include <cassert>
+#include <cmath>
 #include <iostream>
 #include "${join(ROOT, "settings/src/password_gen.h")}"
+#include "${join(ROOT, "settings/src/printers_args.h")}"
+#include "${join(ROOT, "settings/src/privacy_path.h")}"
 
 int main() {
-    const QString r1 = ambrosia::password::generate("Random", 16);
-    const QString r2 = ambrosia::password::generate("Random", 16);
-    assert(r1.size() == 16 && r2.size() == 16 && r1 != r2);
+    // A. Password wordlist: 4096 unique lowercase 4-6 letter words
+    assert(ambrosia::password::kWordCount == 4096);
+    QSet<QString> dict;
+    for (int i = 0; i < ambrosia::password::kWordCount; ++i) {
+        const QString w = QString::fromLatin1(ambrosia::password::kWords[i]);
+        assert(w.size() >= 4 && w.size() <= 6);
+        for (QChar c : w) assert(c >= 'a' && c <= 'z');
+        dict.insert(w);
+    }
+    assert(dict.size() == 4096);
 
-    const QString num = ambrosia::password::generate("Numbers Only", 12);
-    assert(num.size() == 12);
-    for (QChar c : num) assert(c.isDigit());
+    // B. Memorable: whole dictionary words (never chopped) & honest real entropy
+    const auto mem12 = ambrosia::password::generateWithEntropy("Memorable", 12);
+    assert(mem12.entropyBits > 25.0 && mem12.entropyBits < 35.0); // 2 words + 1 sep + 1 digit ~29.9 bits (Weak, NOT 70+ Strong!)
+    const auto mem31 = ambrosia::password::generateWithEntropy("Memorable", 31);
+    assert(mem31.entropyBits > 65.0); // 5 words + 4 seps + 1 digit ~73.7 bits (Strong!)
+    // Every word token in mem31 (strip digits) must be an exact whole word in dict
+    const QStringList tokens = mem31.password.split(QRegularExpression(QStringLiteral("[-_+=:.]")));
+    assert(tokens.size() == 5);
+    for (int i = 0; i < tokens.size(); ++i) {
+        QString t = tokens[i];
+        if (i == 0) {
+            assert(t.back().isDigit());
+            t.chop(1);
+        }
+        assert(dict.contains(t));
+    }
 
-    const QString alnum = ambrosia::password::generate("Letters & Numbers", 14);
-    assert(alnum.size() == 14);
-    for (QChar c : alnum) assert(c.isLetterOrNumber());
+    // C. Random / Letters & Numbers / Numbers Only CSPRNG & real entropy
+    const auto r1 = ambrosia::password::generateWithEntropy("Random", 16);
+    const auto r2 = ambrosia::password::generateWithEntropy("Random", 16);
+    assert(r1.password.size() == 16 && r2.password.size() == 16 && r1.password != r2.password);
+    assert(r1.entropyBits > 95.0);
 
-    const QString mem = ambrosia::password::generate("Memorable", 18);
-    assert(mem.size() == 18 && mem.contains('-'));
+    const auto num = ambrosia::password::generateWithEntropy("Numbers Only", 12);
+    assert(num.password.size() == 12 && std::abs(num.entropyBits - 12.0 * std::log2(10.0)) < 0.01);
+    for (QChar c : num.password) assert(c.isDigit());
+
+    const auto alnum = ambrosia::password::generateWithEntropy("Letters & Numbers", 14);
+    assert(alnum.password.size() == 14);
+    for (QChar c : alnum.password) assert(c.isLetterOrNumber());
 
     // Clamp bounds 8..31
     assert(ambrosia::password::generate("Random", 2).size() == 8);
     assert(ambrosia::password::generate("Random", 99).size() == 31);
 
-    std::cout << "ROUND_TM_CPP_OK\\n";
+    // D. Printers duplicate queue & cancelled cleanup guard
+    assert(ambrosia::printers::hasExistingQueue("Desk_Laser", {"desk_laser", "Office"}));
+    assert(!ambrosia::printers::hasExistingQueue("New_Printer", {"Desk_Laser"}));
+    assert(ambrosia::printers::shouldCleanupCancelledQueue("New_Printer", false));
+    assert(!ambrosia::printers::shouldCleanupCancelledQueue("Desk_Laser", true));
+    assert(!ambrosia::printers::shouldCleanupCancelledQueue("", false));
+
+    // E. Search Privacy folder validation & ~ expansion
+    QDir().mkpath("${privDir}");
+    { QFile f("${regFile}"); assert(f.open(QIODevice::WriteOnly)); f.write("hi"); }
+
+    auto okTilde = ambrosia::privacy::resolveExcludedFolder("~/Private", "${fakeHome}");
+    assert(okTilde.ok && okTilde.path == "${privDir}");
+    auto badRel = ambrosia::privacy::resolveExcludedFolder("Private", "${fakeHome}");
+    assert(!badRel.ok && !badRel.error.isEmpty());
+    auto badMissing = ambrosia::privacy::resolveExcludedFolder("~/DoesNotExist", "${fakeHome}");
+    assert(!badMissing.ok && !badMissing.error.isEmpty());
+    auto badFile = ambrosia::privacy::resolveExcludedFolder("~/notes.txt", "${fakeHome}");
+    assert(!badFile.ok && !badFile.error.isEmpty());
+
+    std::cout << "ROUND_TP_CPP_OK\\n";
     return 0;
 }
 `,
@@ -2699,8 +2766,8 @@ int main() {
                 throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
             const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
             if (run.status !== 0)
-                throw new Error(`test_tm failed (${run.status}): ${run.stderr}`);
-            expect(run.stdout).toContain("ROUND_TM_CPP_OK");
+                throw new Error(`test_tp failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TP_CPP_OK");
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }

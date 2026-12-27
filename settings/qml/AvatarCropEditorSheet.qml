@@ -17,6 +17,7 @@ Item {
     property url imageSource: ""
     property real zoom: 0.0
     property bool effectsOpen: false
+    property string errorText: ""
     signal takePhoto()
     signal cancelled()
     signal accepted()
@@ -221,6 +222,21 @@ Item {
             anchors.fill: parent
             onClicked: root.takePhoto()
         }
+    }
+
+    // Inline crop error (when saving the cropped avatar fails, never silently save uncropped)
+    Text {
+        objectName: "avatarCropErrorLabel"
+        visible: root.errorText !== "" && !root.matchNib
+        x: 13; y: 263; width: 214; height: 14
+        text: root.errorText
+        color: root.isDark ? "#ff453a" : "#ff3b30"
+        font.family: Theme.uiFont
+        font.pixelSize: 10
+        elide: Text.ElideRight
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
     // Cancel button

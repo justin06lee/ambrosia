@@ -53,6 +53,8 @@ public:
     Q_INVOKABLE QString suggestName(const QString &fullName) const;
     // Cryptographically secure password suggestion (QRandomGenerator::system).
     Q_INVOKABLE QString suggestPassword(const QString &kind, int length) const;
+    // Returns { password, entropyBits } using the generator's real entropy.
+    Q_INVOKABLE QVariantMap suggestPasswordInfo(const QString &kind, int length) const;
     // Why a short name can't be used, or "".
     Q_INVOKABLE QString nameProblem(const QString &name) const;
     Q_INVOKABLE void setAutoLogin(const QString &username);
@@ -71,6 +73,7 @@ Q_SIGNALS:
     void groupsChanged();
     void passwordDone(bool ok, const QString &message);
     void resetPasswordDone(bool ok, const QString &message);
+    void pictureDone(bool ok, const QString &message);
     // A user added or not (message why not).
     void createDone(bool ok, const QString &message);
 

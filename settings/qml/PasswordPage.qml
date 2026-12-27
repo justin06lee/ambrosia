@@ -119,7 +119,8 @@ Page {
                         objectName: "passwordAssistBtn"
                         text: qsTr("Suggest…")
                         onClicked: {
-                            pwAssistPane.suggestion = Accounts.suggestPassword(pwAssistPane.passwordType, pwAssistPane.passwordLength);
+                            pwAssistPane.typeMenuOpen = false;
+                            pwAssistPane.applyGenerated(Accounts.suggestPasswordInfo(pwAssistPane.passwordType, pwAssistPane.passwordLength));
                             pwAssistSheet.open = true;
                         }
                     }
@@ -200,8 +201,18 @@ Page {
         settings: page.settings
         sheetWidth: 380
         below: 16
-        onOpenChanged: if (!open) pwAssistPane.suggestion = ""
+        closeOnEscape: !pwAssistPane.typeMenuOpen
+        acceptOnReturn: !pwAssistPane.typeMenuOpen
+        onOpenChanged: {
+            if (!open) {
+                pwAssistPane.typeMenuOpen = false;
+                pwAssistPane.generatedEntropyBits = -1;
+                pwAssistPane.suggestion = "";
+            }
+        }
         onAccepted: {
+            if (pwAssistPane.typeMenuOpen)
+                return;
             if (pwAssistPane.suggestion !== "") {
                 newField.text = pwAssistPane.suggestion;
                 verifyField.text = pwAssistPane.suggestion;
@@ -215,7 +226,7 @@ Page {
             hostedInSheet: true
             dark: Look.dark
             onRegenerateRequested: (kind, len) => {
-                suggestion = Accounts.suggestPassword(kind, len);
+                applyGenerated(Accounts.suggestPasswordInfo(kind, len));
             }
             onUsePasswordRequested: (pw) => {
                 if (pw !== "") {
