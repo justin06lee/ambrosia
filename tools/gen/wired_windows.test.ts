@@ -4267,9 +4267,26 @@ Item {
                 tryCompare(remWin, "visible", false);
                 Store.failWriteId = "";
 
-                // Empty list view renders cleanly
+                // Round WB: hasOverdue disables "Mark All Overdue to Today" when 0 overdue, enables when overdue exists,
+                // and overdueToToday / deleteChosen / moveTo all support Undo & Redo cleanly!
                 remWin.visible = true;
                 wait(20);
+                compare(remWin.hasOverdue, false);
+                remWin.choose(r2Key);
+                remWin.setDue(r2Key, { date: "2020-01-01", time: "" });
+                wait(20);
+                compare(remWin.hasOverdue, true);
+                remWin.overdueToToday();
+                wait(20);
+                compare(remWin.hasOverdue, false);
+                remWin.undo();
+                wait(20);
+                compare(remWin.hasOverdue, true);
+                remWin.redo();
+                wait(20);
+                compare(remWin.hasOverdue, false);
+
+                // Empty list view renders cleanly
                 remWin.show("list:work");
                 wait(20);
 
