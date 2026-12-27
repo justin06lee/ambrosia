@@ -7208,14 +7208,48 @@ QtObject {
     signal saveError(string message)
     signal syncError(string message)
     signal messageMigrated(string oldId, string newId)
+    property bool refuseNextMutation: false
     function isVip(s) { return false; }
-    function markRead(id, r) {}
-    function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
-    function filtered(mb, cat, q, u) { return messages; }
+    function markRead(id, r) {
+        if (refuseNextMutation) { refuseNextMutation = false; return; }
+        messages = messages.map(it => it.id === id ? Object.assign({}, it, { read: !!r, unread: !r }) : it);
+        changed();
+    }
+    function toggleFlag(id) {
+        if (refuseNextMutation) { refuseNextMutation = false; return; }
+        messages = messages.map(it => it.id === id ? Object.assign({}, it, { flagged: !it.flagged }) : it);
+        changed();
+    }
+    function moveMessage(id, mb) {
+        if (refuseNextMutation) { refuseNextMutation = false; return; }
+        messages = messages.map(it => it.id === id ? Object.assign({}, it, { mailbox: mb }) : it);
+        changed();
+    }
+    function deleteMessage(id) {
+        if (refuseNextMutation) { refuseNextMutation = false; return; }
+        const cur = messageById(id);
+        if (!cur || !cur.id) return;
+        if (cur.mailbox === "trash")
+            messages = messages.filter(it => it.id !== id);
+        else
+            messages = messages.map(it => it.id === id ? Object.assign({}, it, { mailbox: "trash" }) : it);
+        changed();
+    }
+    function countFor(mb, u) {
+        let c = 0;
+        for (let i = 0; i < messages.length; ++i) {
+            if (messages[i].mailbox !== mb) continue;
+            if (!u || !messages[i].read) c += 1;
+        }
+        return c;
+    }
+    function filtered(mb, cat, q, u) {
+        return messages.filter(it => it.mailbox === mb);
+    }
     function messageById(id) {
         for (let i = 0; i < messages.length; ++i)
             if (messages[i].id === id) return messages[i];
-        return messages[0];
+        return ({});
     }
     function syncAll() {}
     function publishDockBadge(m) {}
@@ -7604,10 +7638,67 @@ Item {
             wait(15);
             compare(olderBanner.visible, false);
 
-            // Empty mailbox state stays clean without crashes
+            // Round VW: Undo/Redo for Delete, Archive, Junk, Flag, Read + refused mutation guard!
+            mailWin.mailbox = "inbox";
+            mailWin.selectMessage("acc1:uid:777:101");
+            wait(20);
+            compare(mailWin.canUndoAction, false);
+            // 1) Refused move (read-only store) must NOT push bogus undo step or drop selection!
+            MailStore.refuseNextMutation = true;
+            mailWin.archiveSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
+            compare(mailWin.canUndoAction, false);
+            // 2) Delete (move to Trash) -> Ctrl+Z Undo restores to inbox -> Ctrl+Shift+Z Redo moves back to Trash -> Undo restores!
+            mailWin.deleteSelected();
+            wait(20);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "trash");
+            compare(mailWin.canUndoAction, true);
+            compare(mailWin.undoActionLabel, "Delete");
+            verify(mailWin.undoAction());
+            wait(20);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
+            compare(mailWin.selectedId, "acc1:uid:777:101");
+            compare(mailWin.canRedoAction, true);
+            verify(mailWin.redoAction());
+            wait(20);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "trash");
+            verify(mailWin.undoAction());
+            wait(20);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
+            // 3) Archive & Junk & Flag & Read all undo/redo cleanly!
+            mailWin.archiveSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "archive");
+            verify(mailWin.undoAction());
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
+            mailWin.junkSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "junk");
+            verify(mailWin.undoAction());
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
+            mailWin.toggleFlagSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").flagged, true);
+            verify(mailWin.undoAction());
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").flagged, false);
+            const readBefore = Boolean(MailStore.messageById("acc1:uid:777:101").read);
+            mailWin.toggleReadSelected();
+            wait(15);
+            compare(Boolean(MailStore.messageById("acc1:uid:777:101").read), !readBefore);
+            verify(mailWin.undoAction());
+            wait(15);
+            compare(Boolean(MailStore.messageById("acc1:uid:777:101").read), readBefore);
+
+            // Empty mailbox state stays clean without crashes (and listed.length === 0 disables Export Mailbox)
             mailWin.mailbox = "trash";
             wait(20);
             compare(mailWin.mailbox, "trash");
+            compare(mailWin.listed.length, 0);
+            compare(MailStore.countFor("trash", true), 0);
 
             setWin.close();
             mailWin.close();

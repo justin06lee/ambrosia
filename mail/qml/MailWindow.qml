@@ -1162,6 +1162,69 @@ Window {
         if (n >= 1000) return Math.round(n / 1000) + " KB";
         return n + " B";
     }
+    // Undo/Redo stack for message actions (Delete/Trash, Archive, Junk, Move, Read, Flag).
+    // Permanent deletion from Trash is not reversible and is never pushed onto undoStack.
+    property var undoStack: []
+    property var redoStack: []
+    readonly property bool canUndoAction: undoStack.length > 0
+    readonly property bool canRedoAction: redoStack.length > 0
+    readonly property string undoActionLabel: undoStack.length > 0 ? String(undoStack[undoStack.length - 1].label || "") : ""
+    readonly property string redoActionLabel: redoStack.length > 0 ? String(redoStack[redoStack.length - 1].label || "") : ""
+
+    function pushUndo(entry) {
+        undoStack = undoStack.concat([entry]).slice(-50);
+        redoStack = [];
+    }
+    function applyUndoEntry(entry, reverse) {
+        if (!entry || !entry.id) return false;
+        const msg = MailStore.messageById(entry.id);
+        if (!msg || !msg.id) return false;
+        if (entry.kind === "move") {
+            const target = reverse ? entry.from : entry.to;
+            MailStore.moveMessage(entry.id, target);
+            const after = MailStore.messageById(entry.id);
+            if (!after || String(after.mailbox || "") !== target)
+                return false;
+            if (mailbox === target)
+                selectMessage(entry.id);
+            else if (selectedId === entry.id)
+                selectedId = nextAfterRemoving(entry.id);
+            return true;
+        }
+        if (entry.kind === "read") {
+            const target = reverse ? Boolean(entry.from) : Boolean(entry.to);
+            MailStore.markRead(entry.id, target);
+            const after = MailStore.messageById(entry.id);
+            return !!(after && Boolean(after.read) === target);
+        }
+        if (entry.kind === "flag") {
+            const target = reverse ? Boolean(entry.from) : Boolean(entry.to);
+            if (Boolean(msg.flagged) !== target)
+                MailStore.toggleFlag(entry.id);
+            const after = MailStore.messageById(entry.id);
+            return !!(after && Boolean(after.flagged) === target);
+        }
+        return false;
+    }
+    function undoAction() {
+        if (undoStack.length === 0) return false;
+        const entry = undoStack[undoStack.length - 1];
+        if (!applyUndoEntry(entry, true))
+            return false;
+        undoStack = undoStack.slice(0, -1);
+        redoStack = redoStack.concat([entry]).slice(-50);
+        return true;
+    }
+    function redoAction() {
+        if (redoStack.length === 0) return false;
+        const entry = redoStack[redoStack.length - 1];
+        if (!applyUndoEntry(entry, false))
+            return false;
+        redoStack = redoStack.slice(0, -1);
+        undoStack = undoStack.concat([entry]).slice(-50);
+        return true;
+    }
+
     function nextAfterRemoving(id) {
         if (!Prefs.autoViewNext) return "";
         const idx = listed.findIndex(m => m.id === id);
@@ -1169,39 +1232,77 @@ Window {
         const next = idx + 1 < listed.length ? listed[idx + 1] : listed[idx - 1];
         return next ? next.id : "";
     }
+    function moveSelectedTo(target, label) {
+        if (selectedId === "") return;
+        const id = selectedId;
+        const before = MailStore.messageById(id);
+        const fromBox = before && before.mailbox ? String(before.mailbox) : mailbox;
+        if (fromBox === target) return;
+        const nextId = nextAfterRemoving(id);
+        MailStore.moveMessage(id, target);
+        const after = MailStore.messageById(id);
+        if (!after || String(after.mailbox || "") !== target)
+            return;
+        pushUndo({ kind: "move", label: label || "Move", id: id, from: fromBox, to: target });
+        selectedId = "";
+        if (nextId !== "")
+            selectMessage(nextId);
+    }
     function deleteSelected() {
         if (selectedId === "") return;
         const id = selectedId;
+        const before = MailStore.messageById(id);
+        const fromBox = before && before.mailbox ? String(before.mailbox) : mailbox;
+        if (Prefs.discardTarget === "archive" && fromBox !== "trash" && fromBox !== "archive") {
+            moveSelectedTo("archive", "Archive");
+            return;
+        }
+        if (fromBox !== "trash") {
+            const nextId = nextAfterRemoving(id);
+            MailStore.deleteMessage(id);
+            const after = MailStore.messageById(id);
+            if (!after || String(after.mailbox || "") !== "trash")
+                return;
+            pushUndo({ kind: "move", label: "Delete", id: id, from: fromBox, to: "trash" });
+            selectedId = "";
+            if (nextId !== "")
+                selectMessage(nextId);
+            return;
+        }
+        // Permanent deletion from Trash cannot be undone.
         const nextId = nextAfterRemoving(id);
         selectedId = "";
-        if (Prefs.discardTarget === "archive" && mailbox !== "trash" && mailbox !== "archive")
-            MailStore.moveMessage(id, "archive");
-        else
-            MailStore.deleteMessage(id);
+        MailStore.deleteMessage(id);
         if (nextId !== "")
             selectMessage(nextId);
     }
     function archiveSelected() {
-        if (selectedId === "") return;
-        const id = selectedId;
-        const nextId = nextAfterRemoving(id);
-        selectedId = "";
-        MailStore.moveMessage(id, "archive");
-        if (nextId !== "")
-            selectMessage(nextId);
+        moveSelectedTo("archive", "Archive");
     }
     function junkSelected() {
-        if (selectedId === "") return;
-        const id = selectedId;
-        const nextId = nextAfterRemoving(id);
-        selectedId = "";
-        MailStore.moveMessage(id, "junk");
-        if (nextId !== "")
-            selectMessage(nextId);
+        moveSelectedTo("junk", "Move to Junk");
     }
     function toggleReadSelected() {
         if (!currentMsg.id) return;
-        MailStore.markRead(currentMsg.id, !currentMsg.read);
+        const id = currentMsg.id;
+        const prevRead = Boolean(currentMsg.read);
+        const nextRead = !prevRead;
+        MailStore.markRead(id, nextRead);
+        const after = MailStore.messageById(id);
+        if (!after || Boolean(after.read) !== nextRead)
+            return;
+        pushUndo({ kind: "read", label: nextRead ? "Mark as Read" : "Mark as Unread", id: id, from: prevRead, to: nextRead });
+    }
+    function toggleFlagSelected() {
+        if (!currentMsg.id) return;
+        const id = currentMsg.id;
+        const prevFlag = Boolean(currentMsg.flagged);
+        const nextFlag = !prevFlag;
+        MailStore.toggleFlag(id);
+        const after = MailStore.messageById(id);
+        if (!after || Boolean(after.flagged) !== nextFlag)
+            return;
+        pushUndo({ kind: "flag", label: nextFlag ? "Flag" : "Clear Flag", id: id, from: prevFlag, to: nextFlag });
     }
     function toggleVipSelected() {
         if (!currentMsg.id) return;
@@ -1266,8 +1367,10 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.forwardSelected(); onActivatedAmbiguously: win.forwardSelected() }
     Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.redirectSelected(); onActivatedAmbiguously: win.redirectSelected() }
     Shortcut { sequences: ["Ctrl+Shift+D", "Meta+Shift+D"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.sendAgainSelected(); onActivatedAmbiguously: win.sendAgainSelected() }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.mainShortcutsReady && win.activeTextField() === null && win.canUndoAction; onActivated: win.undoAction(); onActivatedAmbiguously: win.undoAction() }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: win.mainShortcutsReady && win.activeTextField() === null && win.canRedoAction; onActivated: win.redoAction(); onActivatedAmbiguously: win.redoAction() }
     Shortcut { sequences: ["Ctrl+Shift+U", "Meta+Shift+U"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.toggleReadSelected(); onActivatedAmbiguously: win.toggleReadSelected() }
-    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: MailStore.toggleFlag(win.selectedId); onActivatedAmbiguously: MailStore.toggleFlag(win.selectedId) }
+    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.toggleFlagSelected(); onActivatedAmbiguously: win.toggleFlagSelected() }
     Shortcut { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.junkSelected(); onActivatedAmbiguously: win.junkSelected() }
     Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: win.mainShortcutsReady; onActivated: win.toggleFilterBar(); onActivatedAmbiguously: win.toggleFilterBar() }
     Shortcut { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; enabled: win.mainShortcutsReady; onActivated: win.showAllHeaders = !win.showAllHeaders; onActivatedAmbiguously: win.showAllHeaders = !win.showAllHeaders }
@@ -1728,7 +1831,7 @@ Window {
                 Platform.MenuItem {
                     text: win.currentMsg.flagged ? "Clear Flag" : "Flag"
                     enabled: win.selectedId !== ""
-                    onTriggered: MailStore.toggleFlag(win.selectedId)
+                    onTriggered: win.toggleFlagSelected()
                 }
                 Platform.MenuItem {
                     text: win.currentSenderIsVip ? "Remove Sender from VIPs" : "Add Sender to VIPs"
@@ -1750,7 +1853,7 @@ Window {
                     id: moveMsgMenu
                     title: "Move to"
                     enabled: win.selectedId !== ""
-                    Platform.MenuItem { text: "Inbox"; enabled: win.mailbox !== "inbox"; onTriggered: { const next = win.nextAfterRemoving(win.selectedId); MailStore.moveMessage(win.selectedId, "inbox"); win.selectedId = next; } }
+                    Platform.MenuItem { text: "Inbox"; enabled: win.mailbox !== "inbox"; onTriggered: win.moveSelectedTo("inbox", "Move to Inbox") }
                     Platform.MenuItem { text: "Archive"; enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
                     Platform.MenuItem { text: "Junk"; enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
                     Platform.MenuItem { text: "Trash"; enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
@@ -1762,11 +1865,7 @@ Window {
                             readonly property string targetKey: "custom:" + modelData.id
                             text: String(modelData.name || "Mailbox").replace(/&/g, "&&")
                             enabled: win.mailbox !== targetKey
-                            onTriggered: {
-                                const next = win.nextAfterRemoving(win.selectedId);
-                                MailStore.moveMessage(win.selectedId, targetKey);
-                                win.selectedId = next;
-                            }
+                            onTriggered: win.moveSelectedTo(targetKey, "Move")
                         }
                         onObjectAdded: (idx, item) => moveMsgMenu.addItem(item)
                         onObjectRemoved: (idx, item) => moveMsgMenu.removeItem(item)
@@ -1880,7 +1979,7 @@ Window {
                                 label: "Flag"
                                 on: actionCaps.hasSel
                                 tint: win.currentMsg.flagged ? "#ff9500" : Look.ink
-                                onAct: MailStore.toggleFlag(win.selectedId)
+                                onAct: win.toggleFlagSelected()
                             }
                         }
                     }
