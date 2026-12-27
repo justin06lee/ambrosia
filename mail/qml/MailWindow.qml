@@ -522,6 +522,8 @@ Window {
             Prefs.sendFromAccount = "auto";
     }
     property string saveErrorText: ""
+    property bool olderNoticeDismissed: false
+    readonly property string olderMailNoticeText: olderNoticeDismissed ? "" : String(MailStore.olderMailNotice || "")
     function reportSaveError(msg) {
         saveErrorText = String(msg || qsTr("Couldn’t save mail changes."));
         mailSaveErrorTimer.restart();
@@ -536,6 +538,26 @@ Window {
         function onAccountsChanged() { win.reconcileSendFromAccount(); }
         function onSaveError(message) { win.reportSaveError(message); }
         function onSyncError(message) { win.reportSaveError(message); }
+        function onSyncingChanged() {
+            if (MailStore.syncing)
+                win.olderNoticeDismissed = false;
+        }
+        function onMessageMigrated(oldId, newId) {
+            if (!oldId || !newId || oldId === newId)
+                return;
+            if (win.selectedId === oldId)
+                win.selectedId = newId;
+            if (composeSheet.visible && composeSheet.draftId === oldId)
+                composeSheet.draftId = newId;
+            if (win.pendingSend && win.pendingSend.draftId === oldId)
+                win.pendingSend.draftId = newId;
+            if (win.failedSend && win.failedSend.draftId === oldId)
+                win.failedSend.draftId = newId;
+            if (win.scheduledEmails.some(it => it && it.draftId === oldId)) {
+                win.saveScheduledEmails(win.scheduledEmails.map(it =>
+                    (it && it.draftId === oldId) ? Object.assign({}, it, { draftId: newId }) : it));
+            }
+        }
     }
     function resolveSendAccountId(explicitAccountId) {
         reconcileSendFromAccount();
@@ -2466,6 +2488,56 @@ Window {
                     disallowPast: true
                     onScheduled: (y, m, d, h12, min, pm) => win.remindSelectedAt(y, m, d, h12, min, pm)
                     onCancelled: win.remindMeLaterOpen = false
+                }
+            }
+        }
+        // Initial-sync cap notice when older messages on the server were omitted (0 px when idle).
+        Rectangle {
+            id: mailOlderNoticeBanner
+            objectName: "mailOlderNoticeBanner"
+            visible: win.olderMailNoticeText !== "" && win.saveErrorText === ""
+            z: 94
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            width: Math.min(parent.width - 32, mailOlderNoticeRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            clip: true
+            color: Look.dark ? "#2d323b" : "#eef4ff"
+            border.width: 0.75
+            border.color: Look.dark ? "#4b5a75" : "#b5ccf5"
+            Row {
+                id: mailOlderNoticeRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "mailOlderNoticeLabel"
+                    width: Math.min(implicitWidth, Math.max(80, mailOlderNoticeBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
+                    text: win.olderMailNoticeText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#dce8ff" : "#1c3f7a"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#9bc0ff" : "#0059c9"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.olderNoticeDismissed = true
+                    }
                 }
             }
         }

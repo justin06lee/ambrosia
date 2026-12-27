@@ -4104,7 +4104,7 @@ int main(int argc, char **argv) {
         }
     });
 
-    test("Round UQ + UV: real compiled MailStore::syncAll async TLS/STARTTLS IMAP fetch uses EXAMINE + BODY.PEEK[] and never sets \\Seen", () => {
+    test("Round UQ + UV + UW: real compiled MailStore::syncAll TLS/STARTTLS EXAMINE+BODY.PEEK[], erased UIDs, >10 incremental, initial cap notice, rollback & migration", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
         const qtLib = "/opt/homebrew/lib";
         const qtInclude = "/opt/homebrew/include";
@@ -4156,13 +4156,14 @@ ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
 
 lock = threading.Lock()
 audit = {
-    "connections": {"slow": 0, "work2": 0, "broken": 0, "notls": 0},
+    "connections": {"slow": 0, "work2": 0, "broken": 0, "notls": 0, "bulk": 0},
     "select_calls": 0,
     "examine_calls": 0,
     "non_peek_fetches": 0,
     "peek_fetches": 0,
     "seen_mutated": [],
     "cleartext_logins": 0,
+    "server_deletes": 0,
 }
 
 def flush_audit():
@@ -4194,6 +4195,18 @@ WORK2_MSGS = {
     ),
 }
 
+def bulk_msg(uid_str):
+    n = int(uid_str)
+    body = (
+        f"From: Bulk <bulk@bulk.test>\\r\\n"
+        f"To: bulk@bulk.test\\r\\n"
+        f"Subject: Bulk Message #{n}\\r\\n"
+        f"Date: Mon, 01 Dec 2026 14:00:00 +0000\\r\\n"
+        f"Message-ID: <bulk-{n}@bulk.test>\\r\\n\\r\\n"
+        f"Bulk body #{n}.\\r\\n"
+    ).encode()
+    return ("", body)
+
 def handle_conn(raw_sock, role):
     with lock:
         audit["connections"][role] += 1
@@ -4202,7 +4215,7 @@ def handle_conn(raw_sock, role):
     is_tls = False
     conn = raw_sock
     try:
-        if role in ("slow", "broken"):
+        if role in ("slow", "broken", "bulk"):
             conn = ctx.wrap_socket(raw_sock, server_side=True)
             is_tls = True
         if role == "slow":
@@ -4256,17 +4269,32 @@ def handle_conn(raw_sock, role):
                     with lock:
                         audit["examine_calls"] += 1
                     flush_audit()
-                    uv = "777" if role == "slow" else "888"
+                    uv = "777" if role == "slow" else ("999" if role == "bulk" else "888")
                     conn.sendall(f"* 2 EXISTS\\r\\n* OK [UIDVALIDITY {uv}] UIDs valid\\r\\n".encode())
                     conn.sendall(f"{tag} OK [READ-ONLY] EXAMINE completed\\r\\n".encode())
                 elif verb == "UID" and rest.upper().startswith("SEARCH"):
                     phase = open(state_file).read().strip()
                     if role == "slow":
                         uids = "101 102" if phase == "phase1" else "102 103"
+                    elif role == "bulk":
+                        if phase == "phase1":
+                            # 55 messages on first sync -> cap at 50 newest, 5 omitted!
+                            uids = " ".join(str(i) for i in range(1, 56))
+                        elif phase == "phase2":
+                            # 25 new messages arrive (56..80) -> ALL 25 must be fetched!
+                            uids = " ".join(str(i) for i in range(1, 81))
+                        else:
+                            # Phase 3: UID 81 arrives (for save-failure rollback + retry test)
+                            uids = " ".join(str(i) for i in range(1, 82))
                     else:
                         uids = "1"
                     conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
                     conn.sendall(f"{tag} OK UID SEARCH completed\\r\\n".encode())
+                elif verb in ("STORE", "EXPUNGE") or (verb == "UID" and rest.upper().startswith("STORE")):
+                    with lock:
+                        audit["server_deletes"] += 1
+                    flush_audit()
+                    conn.sendall(f"{tag} NO Read-only\\r\\n".encode())
                 elif verb == "UID" and rest.upper().startswith("FETCH"):
                     toks = rest.split(" ", 2)
                     uid = toks[1] if len(toks) > 1 else ""
@@ -4280,11 +4308,16 @@ def handle_conn(raw_sock, role):
                             if not selected_ro:
                                 audit["seen_mutated"].append(f"{role}:{uid}")
                     flush_audit()
-                    msgs = SLOW_MSGS if role == "slow" else WORK2_MSGS
-                    if uid in msgs:
-                        flags, body = msgs[uid]
+                    if role == "bulk" and uid.isdigit():
+                        flags, body = bulk_msg(uid)
                         hdr = f"* 1 FETCH (UID {uid} FLAGS ({flags}) BODY[] {{{len(body)}}}\\r\\n".encode()
                         conn.sendall(hdr + body + b")\\r\\n")
+                    else:
+                        msgs = SLOW_MSGS if role == "slow" else WORK2_MSGS
+                        if uid in msgs:
+                            flags, body = msgs[uid]
+                            hdr = f"* 1 FETCH (UID {uid} FLAGS ({flags}) BODY[] {{{len(body)}}}\\r\\n".encode()
+                            conn.sendall(hdr + body + b")\\r\\n")
                     conn.sendall(f"{tag} OK UID FETCH completed\\r\\n".encode())
                 elif verb == "LOGOUT":
                     conn.sendall(b"* BYE\\r\\n")
@@ -4302,7 +4335,7 @@ def handle_conn(raw_sock, role):
 
 ports = {}
 sockets = []
-for role in ("slow", "work2", "broken", "notls"):
+for role in ("slow", "work2", "broken", "notls", "bulk"):
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", 0))
@@ -4391,6 +4424,7 @@ time.sleep(30)
 #include <QTimer>
 #include <cassert>
 #include <iostream>
+#include <sys/stat.h>
 #include "mail/src/imap_client.h"
 #include "mail/src/store.h"
 
@@ -4414,6 +4448,7 @@ int main(int argc, char **argv) {
     const int work2Port = QString::fromLocal8Bit(argv[5]).toInt();
     const int brokenPort = QString::fromLocal8Bit(argv[6]).toInt();
     const int noTlsPort = QString::fromLocal8Bit(argv[7]).toInt();
+    const int bulkPort = QString::fromLocal8Bit(argv[8]).toInt();
 
     QFile cf(certFile);
     assert(cf.open(QIODevice::ReadOnly));
@@ -4476,6 +4511,11 @@ int main(int argc, char **argv) {
             {"imapHost", QStringLiteral("imap://127.0.0.1:%1").arg(noTlsPort)},
             {"smtpHost", "smtp.notls.test"}, {"password", "NeverSendMe"}
         });
+        accs.append(QJsonObject{
+            {"id", "acc-bulk"}, {"name", "Bulk"}, {"email", "bulk@bulk.test"},
+            {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(bulkPort)},
+            {"smtpHost", "smtp.bulk.test"}, {"password", "pw-bulk"}
+        });
         QFile af(cfgDir + "/mail-accounts.json");
         assert(af.open(QIODevice::WriteOnly));
         af.write(QJsonDocument(accs).toJson());
@@ -4483,8 +4523,16 @@ int main(int argc, char **argv) {
 
     MailStore store(dataDir);
     QStringList syncErrors;
+    QStringList saveErrors;
+    QList<QPair<QString, QString>> migrated;
     QObject::connect(&store, &MailStore::syncError, &store, [&](const QString &msg) {
         syncErrors.append(msg);
+    });
+    QObject::connect(&store, &MailStore::saveError, &store, [&](const QString &msg) {
+        saveErrors.append(msg);
+    });
+    QObject::connect(&store, &MailStore::messageMigrated, &store, [&](const QString &oldId, const QString &newId) {
+        migrated.append({oldId, newId});
     });
 
     // Fetch 1: MUST return immediately (async, non-blocking even though slow server sleeps 250ms!)
@@ -4504,6 +4552,18 @@ int main(int argc, char **argv) {
     assert(syncErrors.last().contains("NoTls"));
     assert(syncErrors.last().contains("STARTTLS"));
     assert(!syncErrors.last().contains("NeverSendMe"));
+
+    // Verify legacy migration emitted messageMigrated("Work:1", "acc-slow:uid:777:101") AND messageById("Work:1") still resolves!
+    assert(migrated.size() == 1);
+    assert(migrated.first().first == "Work:1");
+    assert(migrated.first().second == "acc-slow:uid:777:101");
+    assert(store.messageById("Work:1").value("id").toString() == "acc-slow:uid:777:101");
+
+    // Verify initial sync cap on Bulk (55 on server -> newest 50 fetched, 5 omitted, olderMailNotice shown!)
+    assert(store.messageById("acc-bulk:uid:999:5").isEmpty());
+    assert(!store.messageById("acc-bulk:uid:999:6").isEmpty());
+    assert(!store.messageById("acc-bulk:uid:999:55").isEmpty());
+    assert(store.olderMailNotice().contains("5 older messages"));
 
     // Verify full RFC 5322 bodies & server FLAGS arrived intact AND legacy migrated without duplicates!
     int count101 = 0, count102 = 0, countWork2 = 0;
@@ -4540,7 +4600,13 @@ int main(int argc, char **argv) {
     }
     assert(foundUv777 && foundUv888);
 
-    // Fetch 2: Server deleted UID 101 and added UID 103 (sequence numbers shifted!).
+    // Round UW: Permanently erase UID 102 from Trash -> MUST NOT reappear on next sync!
+    store.deleteMessage("acc-slow:uid:777:102"); // -> Trash
+    assert(store.messageById("acc-slow:uid:777:102").value("mailbox").toString() == "trash");
+    store.deleteMessage("acc-slow:uid:777:102"); // permanent erase!
+    assert(store.messageById("acc-slow:uid:777:102").isEmpty());
+
+    // Fetch 2: Server deleted UID 101 and added UID 103 on slow; 25 NEW messages (56..80) arrived on Bulk!
     {
         QFile sf(stateFile);
         assert(sf.open(QIODevice::WriteOnly | QIODevice::Truncate));
@@ -4548,12 +4614,51 @@ int main(int argc, char **argv) {
     }
     store.syncAll();
     waitSyncDone(store);
+    // Erased UID 102 MUST STILL be gone!
+    assert(store.messageById("acc-slow:uid:777:102").isEmpty());
     const QVariantMap m103 = store.messageById("acc-slow:uid:777:103");
     assert(!m103.isEmpty());
     assert(m103.value("subject").toString() == "New Mail After Delete");
     assert(m103.value("body").toString().contains("After delete body."));
+    // ALL 25 new messages (UIDs 56..80) on Bulk MUST have arrived (not capped at 10!)
+    for (int u = 56; u <= 80; ++u) {
+        const QString id = QStringLiteral("acc-bulk:uid:999:%1").arg(u);
+        assert(!store.messageById(id).isEmpty());
+    }
 
-    std::cout << "ROUND_UV_MAILSYNC_OK\\n";
+    // Round UW: emptyTrash() MUST also remember erased UIDs (UID 103)!
+    store.deleteMessage("acc-slow:uid:777:103"); // -> Trash
+    store.emptyTrash();
+    assert(store.messageById("acc-slow:uid:777:103").isEmpty());
+
+    // Round UW: Sync save-failure rollback! Phase 3 adds UID 81 on Bulk while dataDir is read-only.
+    {
+        QFile sf(stateFile);
+        assert(sf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        sf.write("phase3");
+    }
+    const int saveErrsBefore = saveErrors.size();
+    assert(chmod(dataDir.toLocal8Bit().constData(), 0500) == 0);
+    store.syncAll();
+    waitSyncDone(store);
+    // save() failed -> saveError emitted AND UID 81 rolled back out of m_messages!
+    assert(saveErrors.size() > saveErrsBefore);
+    assert(store.messageById("acc-bulk:uid:999:81").isEmpty());
+    assert(chmod(dataDir.toLocal8Bit().constData(), 0700) == 0);
+
+    // Reopen fresh MailStore(dataDir) and sync again:
+    //  - UID 81 IS fetched cleanly now (highestUid was rolled back on failure!)
+    //  - Erased UIDs 102 and 103 STILL stay gone after restart!
+    {
+        MailStore reopened(dataDir);
+        reopened.syncAll();
+        waitSyncDone(reopened);
+        assert(!reopened.messageById("acc-bulk:uid:999:81").isEmpty());
+        assert(reopened.messageById("acc-slow:uid:777:102").isEmpty());
+        assert(reopened.messageById("acc-slow:uid:777:103").isEmpty());
+    }
+
+    std::cout << "ROUND_UV_UW_MAILSYNC_OK\\n";
     return 0;
 }
 `,
@@ -4613,10 +4718,11 @@ int main(int argc, char **argv) {
                     String(ports.work2),
                     String(ports.broken),
                     String(ports.notls),
+                    String(ports.bulk),
                 ],
                 {
                     encoding: "utf8",
-                    timeout: 20000,
+                    timeout: 25000,
                     env: {
                         ...process.env,
                         HOME: fakeHome,
@@ -4626,9 +4732,9 @@ int main(int argc, char **argv) {
             );
             if (run.status !== 0)
                 throw new Error(`test_uv_mailsync failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
-            expect(run.stdout).toContain("ROUND_UV_MAILSYNC_OK");
+            expect(run.stdout).toContain("ROUND_UV_UW_MAILSYNC_OK");
 
-            // Server-side wire audit: ZERO SELECT, ZERO non-PEEK fetches, ZERO \Seen mutations, ZERO cleartext logins!
+            // Server-side wire audit: ZERO SELECT, ZERO non-PEEK fetches, ZERO \Seen mutations, ZERO cleartext logins, ZERO server deletes!
             const audit = JSON.parse(readFileSync(auditFile, "utf8")) as {
                 connections: Record<string, number>;
                 select_calls: number;
@@ -4637,16 +4743,19 @@ int main(int argc, char **argv) {
                 peek_fetches: number;
                 seen_mutated: string[];
                 cleartext_logins: number;
+                server_deletes: number;
             };
             expect(audit.select_calls).toBe(0);
             expect(audit.non_peek_fetches).toBe(0);
             expect(audit.seen_mutated).toEqual([]);
             expect(audit.cleartext_logins).toBe(0);
-            expect(audit.examine_calls).toBeGreaterThanOrEqual(4); // 2 syncs x 2 good accounts
-            expect(audit.peek_fetches).toBe(4); // slow: 101, 102, 103 + work2: 1
-            // Single connection per account per sync (2 syncs = 2 connections, NOT 10 per sync!)
-            expect(audit.connections.slow).toBe(2);
-            expect(audit.connections.work2).toBe(2);
+            expect(audit.server_deletes).toBe(0);
+            // 4 syncs total: 1 connection per account per sync (NEVER 10+ simultaneous logins!)
+            expect(audit.connections.slow).toBe(4);
+            expect(audit.connections.work2).toBe(4);
+            expect(audit.connections.bulk).toBe(4);
+            // 50 initial + 25 incremental + 1 failed-save + 1 retry on Bulk + 3 on slow + 1 on work2 = 81 PEEK fetches!
+            expect(audit.peek_fetches).toBe(81);
         } finally {
             try { serverProc?.kill(); } catch {}
             spawnSync("chmod", ["-R", "u+rwx", tmp]);

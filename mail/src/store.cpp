@@ -40,6 +40,7 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     QDir().mkpath(m_dir);
     m_msgFile = m_dir + QStringLiteral("/messages.json");
     m_vipsFile = m_dir + QStringLiteral("/vips.json");
+    m_syncStateFile = m_dir + QStringLiteral("/sync-state.json");
     QString cfgBase = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
     if (cfgBase.isEmpty())
         cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
@@ -102,6 +103,7 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     loadAccounts();
     loadContacts();
     loadVips();
+    loadSyncState();
     load();
     seedWelcomeIfEmpty();
 
@@ -559,12 +561,129 @@ int MailStore::countFor(const QString &mailbox, bool unreadOnly) const
 
 QVariantMap MailStore::messageById(const QString &id) const
 {
+    const QString target = m_migratedIds.value(id, id);
     for (const QVariant &v : m_messages) {
         const QVariantMap m = v.toMap();
-        if (m.value(QStringLiteral("id")).toString() == id)
+        const QString cur = m.value(QStringLiteral("id")).toString();
+        if (cur == target || cur == id)
             return m;
     }
     return {};
+}
+
+void MailStore::loadSyncState()
+{
+    m_highestUid.clear();
+    m_erasedUids.clear();
+    if (!QFileInfo(m_syncStateFile).isFile())
+        return;
+    QFile f(m_syncStateFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject root = doc.object();
+    const QJsonObject hiObj = root.value(QStringLiteral("highestUid")).toObject();
+    for (auto it = hiObj.begin(); it != hiObj.end(); ++it) {
+        bool ok = false;
+        const quint64 v = it.value().isString()
+            ? it.value().toString().toULongLong(&ok)
+            : (it.value().isDouble() && it.value().toDouble() >= 0 ? quint64(it.value().toDouble()) : 0);
+        if (ok || (it.value().isDouble() && v > 0))
+            m_highestUid.insert(it.key(), v);
+    }
+    const QJsonObject erObj = root.value(QStringLiteral("erasedUids")).toObject();
+    for (auto it = erObj.begin(); it != erObj.end(); ++it) {
+        if (!it.value().isArray())
+            continue;
+        QSet<quint64> set;
+        for (const QJsonValue &jv : it.value().toArray()) {
+            bool ok = false;
+            const quint64 u = jv.isString() ? jv.toString().toULongLong(&ok)
+                : (jv.isDouble() && jv.toDouble() >= 0 ? quint64(jv.toDouble()) : 0);
+            if ((ok || jv.isDouble()) && u > 0)
+                set.insert(u);
+        }
+        if (!set.isEmpty())
+            m_erasedUids.insert(it.key(), set);
+    }
+}
+
+bool MailStore::saveSyncState()
+{
+    QJsonObject hiObj;
+    for (auto it = m_highestUid.cbegin(); it != m_highestUid.cend(); ++it)
+        hiObj.insert(it.key(), QString::number(it.value()));
+    QJsonObject erObj;
+    for (auto it = m_erasedUids.cbegin(); it != m_erasedUids.cend(); ++it) {
+        QList<quint64> sorted(it.value().cbegin(), it.value().cend());
+        std::sort(sorted.begin(), sorted.end());
+        // Keep up to 10,000 newest erased UIDs per mailbox key to keep state bounded.
+        if (sorted.size() > 10000)
+            sorted = sorted.mid(sorted.size() - 10000);
+        QJsonArray arr;
+        for (quint64 u : sorted)
+            arr.append(QString::number(u));
+        if (!arr.isEmpty())
+            erObj.insert(it.key(), arr);
+    }
+    const QJsonObject root{
+        {QStringLiteral("highestUid"), hiObj},
+        {QStringLiteral("erasedUids"), erObj},
+    };
+    const QByteArray payload = QJsonDocument(root).toJson(QJsonDocument::Compact);
+    QSaveFile f(m_syncStateFile);
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail sync state (%1).").arg(f.errorString()));
+        return false;
+    }
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (f.write(payload) != payload.size()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t write mail sync state. Check free disk space."));
+        return false;
+    }
+    if (!f.commit()) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t commit mail sync state (%1).").arg(f.errorString()));
+        return false;
+    }
+    return true;
+}
+
+bool MailStore::recordErasedMessage(const QVariantMap &m)
+{
+    QString uidStr = m.value(QStringLiteral("imapUid")).toString().trimmed();
+    QString uv = m.value(QStringLiteral("imapUidValidity")).toString().trimmed();
+    QString accKey = m.value(QStringLiteral("accountId")).toString().trimmed();
+    if (accKey.isEmpty())
+        accKey = m.value(QStringLiteral("account")).toString().trimmed();
+
+    // Also parse "<accKey>:uid:<uv>:<uid>" if explicit fields weren't set.
+    if (uidStr.isEmpty() || uv.isEmpty() || accKey.isEmpty()) {
+        const QString id = m.value(QStringLiteral("id")).toString();
+        const qsizetype marker = id.indexOf(QLatin1String(":uid:"));
+        if (marker > 0) {
+            if (accKey.isEmpty())
+                accKey = id.left(marker);
+            const QString tail = id.mid(marker + 5);
+            const qsizetype colon = tail.indexOf(QLatin1Char(':'));
+            if (colon > 0) {
+                if (uv.isEmpty())
+                    uv = tail.left(colon);
+                if (uidStr.isEmpty())
+                    uidStr = tail.mid(colon + 1);
+            }
+        }
+    }
+    bool ok = false;
+    const quint64 uidNum = uidStr.toULongLong(&ok);
+    if (!ok || uidNum == 0 || accKey.isEmpty())
+        return false;
+    const QString stateKey = accKey + QLatin1Char(':') + (uv.isEmpty() ? QStringLiteral("0") : uv);
+    m_erasedUids[stateKey].insert(uidNum);
+    return true;
 }
 
 void MailStore::markRead(const QString &id, bool read)
@@ -655,22 +774,37 @@ void MailStore::moveMessage(const QString &id, const QString &mailbox)
 
 void MailStore::deleteMessage(const QString &id)
 {
+    const QString targetId = m_migratedIds.value(id, id);
     for (int i = 0; i < m_messages.size(); ++i) {
         const QVariant prev = m_messages[i];
         QVariantMap m = prev.toMap();
-        if (m.value(QStringLiteral("id")).toString() == id) {
+        const QString curId = m.value(QStringLiteral("id")).toString();
+        if (curId == targetId || curId == id) {
             const bool permanent = m.value(QStringLiteral("mailbox")).toString() == QLatin1String("trash");
+            const auto prevErased = m_erasedUids;
+            bool erasedRecorded = false;
             if (permanent) {
+                erasedRecorded = recordErasedMessage(m);
                 m_messages.removeAt(i);
             } else {
                 m[QStringLiteral("mailbox")] = QStringLiteral("trash");
                 m_messages[i] = m;
             }
+            if (erasedRecorded && !saveSyncState()) {
+                m_erasedUids = prevErased;
+                m_messages.insert(i, prev);
+                return;
+            }
             if (!save()) {
-                if (permanent)
+                if (permanent) {
                     m_messages.insert(i, prev);
-                else
+                    if (erasedRecorded) {
+                        m_erasedUids = prevErased;
+                        saveSyncState();
+                    }
+                } else {
                     m_messages[i] = prev;
+                }
                 return;
             }
             if (!permanent)
@@ -684,16 +818,30 @@ void MailStore::deleteMessage(const QString &id)
 void MailStore::emptyTrash()
 {
     const QVariantList prev = m_messages;
+    const auto prevErased = m_erasedUids;
     bool any = false;
+    bool erasedRecorded = false;
     for (int i = m_messages.size() - 1; i >= 0; --i) {
-        if (m_messages[i].toMap().value(QStringLiteral("mailbox")).toString() == QLatin1String("trash")) {
+        const QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("mailbox")).toString() == QLatin1String("trash")) {
+            if (recordErasedMessage(m))
+                erasedRecorded = true;
             m_messages.removeAt(i);
             any = true;
         }
     }
     if (any) {
+        if (erasedRecorded && !saveSyncState()) {
+            m_erasedUids = prevErased;
+            m_messages = prev;
+            return;
+        }
         if (!save()) {
             m_messages = prev;
+            if (erasedRecorded) {
+                m_erasedUids = prevErased;
+                saveSyncState();
+            }
             return;
         }
         Q_EMIT changed();
@@ -1039,6 +1187,8 @@ void MailStore::syncAll()
     m_statusText = QStringLiteral("Checking for Mail…");
     Q_EMIT syncingChanged();
 
+    constexpr int kInitialSyncCap = 50;
+
     // Count how many accounts share each display name so legacy messages stored
     // without accountId are never misattributed across two same-named accounts.
     QHash<QString, int> nameCounts;
@@ -1085,9 +1235,21 @@ void MailStore::syncAll()
         return -1;
     };
 
+    struct StagedFetch {
+        QString accId;
+        QString accName;
+        QString email;
+        QString effUv;
+        QString uid;
+        QString msgId;
+        QVariantMap message;
+    };
+
     auto remaining = std::make_shared<int>(0);
-    auto anyChanged = std::make_shared<bool>(false);
-    auto accountsDirty = std::make_shared<bool>(false);
+    auto staged = std::make_shared<QList<StagedFetch>>();
+    auto pendingHighest = std::make_shared<QHash<QString, quint64>>();
+    auto pendingUidValidity = std::make_shared<QHash<QString, QString>>();
+    auto omittedOlder = std::make_shared<int>(0);
     auto errors = std::make_shared<QStringList>();
     auto addError = [errors](const QString &accLabel, const QString &reason) {
         const QString entry = accLabel + QStringLiteral(": ") + reason;
@@ -1095,18 +1257,103 @@ void MailStore::syncAll()
             errors->append(entry);
     };
 
-    auto finishOne = [this, remaining, anyChanged, accountsDirty, errors]() {
+    auto finishOne = [this, remaining, staged, pendingHighest, pendingUidValidity, omittedOlder, errors, findDuplicateIndex]() {
         if (*remaining > 0)
             --(*remaining);
         if (*remaining == 0) {
-            if (*accountsDirty) {
-                saveAccounts();
-                Q_EMIT accountsChanged();
+            // Apply staged messages & sync-state atomically; roll back cleanly if save() fails!
+            const QVariantList prevMessages = m_messages;
+            const QHash<QString, quint64> prevHighest = m_highestUid;
+            const QHash<QString, QString> prevMigrated = m_migratedIds;
+            bool msgChanged = false;
+            bool stateDirty = false;
+            QList<QPair<QString, QString>> migrations;
+
+            for (const StagedFetch &sf : std::as_const(*staged)) {
+                const int dupIdx = findDuplicateIndex(sf.accId, sf.accName, sf.email, sf.msgId, sf.message);
+                if (dupIdx >= 0) {
+                    QVariantMap existing = m_messages[dupIdx].toMap();
+                    const QString oldId = existing.value(QStringLiteral("id")).toString();
+                    if (oldId != sf.msgId || existing.value(QStringLiteral("imapUid")).toString() != sf.uid) {
+                        existing[QStringLiteral("id")] = sf.msgId;
+                        existing[QStringLiteral("imapUid")] = sf.uid;
+                        existing[QStringLiteral("imapUidValidity")] = sf.effUv;
+                        if (!sf.accId.isEmpty())
+                            existing[QStringLiteral("accountId")] = sf.accId;
+                        if (!sf.message.value(QStringLiteral("messageId")).toString().isEmpty())
+                            existing[QStringLiteral("messageId")] = sf.message.value(QStringLiteral("messageId"));
+                        m_messages[dupIdx] = existing;
+                        msgChanged = true;
+                        if (!oldId.isEmpty() && oldId != sf.msgId) {
+                            m_migratedIds.insert(oldId, sf.msgId);
+                            migrations.append({oldId, sf.msgId});
+                        }
+                    }
+                } else {
+                    m_messages.append(sf.message);
+                    msgChanged = true;
+                }
             }
-            if (*anyChanged) {
-                if (save())
-                    Q_EMIT changed();
+
+            for (auto it = pendingHighest->cbegin(); it != pendingHighest->cend(); ++it) {
+                if (it.value() > m_highestUid.value(it.key(), 0)) {
+                    m_highestUid.insert(it.key(), it.value());
+                    stateDirty = true;
+                }
             }
+
+            bool committed = true;
+            if (msgChanged) {
+                if (!save()) {
+                    // Roll back in-memory messages, highestUid & migration map so next sync retries cleanly!
+                    m_messages = prevMessages;
+                    m_highestUid = prevHighest;
+                    m_migratedIds = prevMigrated;
+                    committed = false;
+                }
+            }
+            if (committed && stateDirty) {
+                if (!saveSyncState()) {
+                    m_highestUid = prevHighest;
+                }
+            }
+
+            if (committed && !pendingUidValidity->isEmpty()) {
+                const QVariantList prevAccounts = m_accounts;
+                bool accDirty = false;
+                for (int i = 0; i < m_accounts.size(); ++i) {
+                    QVariantMap cur = m_accounts[i].toMap();
+                    const QString aid = cur.value(QStringLiteral("id")).toString();
+                    if (pendingUidValidity->contains(aid) && cur.value(QStringLiteral("uidValidity")).toString() != pendingUidValidity->value(aid)) {
+                        cur[QStringLiteral("uidValidity")] = pendingUidValidity->value(aid);
+                        m_accounts[i] = cur;
+                        accDirty = true;
+                    }
+                }
+                if (accDirty) {
+                    if (saveAccounts())
+                        Q_EMIT accountsChanged();
+                    else
+                        m_accounts = prevAccounts;
+                }
+            }
+
+            if (committed && msgChanged) {
+                for (const auto &[oldId, newId] : migrations)
+                    Q_EMIT messageMigrated(oldId, newId);
+                Q_EMIT changed();
+            }
+
+            if (committed) {
+                if (*omittedOlder > 0) {
+                    m_olderMailNotice = *omittedOlder == 1
+                        ? QStringLiteral("Showing the %1 newest messages (1 older message on server not shown)").arg(kInitialSyncCap)
+                        : QStringLiteral("Showing the %1 newest messages (%2 older messages on server not shown)").arg(kInitialSyncCap).arg(*omittedOlder);
+                } else if (errors->isEmpty()) {
+                    m_olderMailNotice.clear();
+                }
+            }
+
             m_syncing = false;
             m_statusText = errors->isEmpty() ? QString() : errors->first();
             Q_EMIT syncingChanged();
@@ -1115,8 +1362,8 @@ void MailStore::syncAll()
         }
     };
 
-    // Fetch latest UIDs via read-only TLS IMAP (EXAMINE INBOX + BODY.PEEK[]) across
-    // EVERY configured account asynchronously on one TLS connection per account.
+    // Fetch via read-only TLS IMAP (EXAMINE INBOX + BODY.PEEK[]) across EVERY configured
+    // account asynchronously on one TLS connection per account (sequential per-UID fetch).
     const QVariantList accountsSnapshot = m_accounts;
     for (const QVariant &v : accountsSnapshot) {
         const QVariantMap acc = v.toMap();
@@ -1138,6 +1385,10 @@ void MailStore::syncAll()
 
         ++(*remaining);
         auto effUv = std::make_shared<QString>(storedUv.isEmpty() ? QStringLiteral("0") : storedUv);
+        auto accStateKey = std::make_shared<QString>();
+        auto accMaxUid = std::make_shared<quint64>(0);
+        auto accUvObserved = std::make_shared<QString>();
+        auto accFetched = std::make_shared<QList<StagedFetch>>();
         const QString accKey = accId.isEmpty() ? accName : accId;
 
         auto *session = new ambrosia::mail::ImapReadOnlySession(this);
@@ -1145,33 +1396,79 @@ void MailStore::syncAll()
             target,
             email,
             pass,
-            [this, accId, storedUv, accKey, effUv, accountsDirty](const QString &uv, const QStringList &allUids) -> QStringList {
+            [this, accKey, storedUv, effUv, accStateKey, accMaxUid, accUvObserved, omittedOlder](
+                const QString &uv, const QStringList &allUids) -> QStringList {
                 *effUv = uv.isEmpty() ? (storedUv.isEmpty() ? QStringLiteral("0") : storedUv) : uv;
-                if (!uv.isEmpty() && uv != storedUv && !accId.isEmpty()) {
-                    for (int i = 0; i < m_accounts.size(); ++i) {
-                        QVariantMap cur = m_accounts[i].toMap();
-                        if (cur.value(QStringLiteral("id")).toString() == accId) {
-                            cur[QStringLiteral("uidValidity")] = uv;
-                            m_accounts[i] = cur;
-                            *accountsDirty = true;
-                            break;
-                        }
-                    }
-                }
-                QStringList toFetch;
-                const int take = std::min<int>(10, int(allUids.size()));
-                for (int k = 0; k < take; ++k) {
-                    const QString uid = allUids.at(allUids.size() - 1 - k);
+                *accUvObserved = uv;
+                *accStateKey = accKey + QLatin1Char(':') + *effUv;
+
+                QList<quint64> sortedUids;
+                sortedUids.reserve(allUids.size());
+                for (const QString &uid : allUids) {
                     if (uid.isEmpty() || !std::all_of(uid.cbegin(), uid.cend(), [](QChar c) { return c.isDigit(); }))
                         continue;
-                    const QString msgId = accKey + QStringLiteral(":uid:") + *effUv + QLatin1Char(':') + uid;
+                    bool ok = false;
+                    const quint64 n = uid.toULongLong(&ok);
+                    if (ok && n > 0)
+                        sortedUids.append(n);
+                }
+                std::sort(sortedUids.begin(), sortedUids.end());
+                sortedUids.erase(std::unique(sortedUids.begin(), sortedUids.end()), sortedUids.end());
+
+                if (!sortedUids.isEmpty())
+                    *accMaxUid = sortedUids.last();
+
+                quint64 seenHigh = m_highestUid.value(*accStateKey, 0);
+                const QSet<quint64> erased = m_erasedUids.value(*accStateKey);
+                if (seenHigh == 0) {
+                    // Derive from already-stored messages for this (accKey, effUv) if upgrading.
+                    const QString prefix = accKey + QStringLiteral(":uid:") + *effUv + QLatin1Char(':');
+                    for (const QVariant &mv : std::as_const(m_messages)) {
+                        const QString mid = mv.toMap().value(QStringLiteral("id")).toString();
+                        if (mid.startsWith(prefix)) {
+                            bool ok = false;
+                            const quint64 n = mid.mid(prefix.size()).toULongLong(&ok);
+                            if (ok && n > seenHigh)
+                                seenHigh = n;
+                        }
+                    }
+                    for (quint64 eu : erased) {
+                        if (eu > seenHigh)
+                            seenHigh = eu;
+                    }
+                }
+
+                QList<quint64> candidates;
+                if (seenHigh > 0) {
+                    // Incremental sync: fetch EVERY UID newer than highestUid seen (no 10-message cap!).
+                    for (quint64 u : sortedUids) {
+                        if (u > seenHigh)
+                            candidates.append(u);
+                    }
+                } else {
+                    // First sync for this account+UIDVALIDITY: cap at newest kInitialSyncCap and note older mail.
+                    if (sortedUids.size() > kInitialSyncCap) {
+                        *omittedOlder += int(sortedUids.size() - kInitialSyncCap);
+                        candidates = sortedUids.mid(sortedUids.size() - kInitialSyncCap);
+                    } else {
+                        candidates = sortedUids;
+                    }
+                }
+
+                QStringList toFetch;
+                for (qsizetype i = candidates.size() - 1; i >= 0; --i) {
+                    const quint64 u = candidates.at(i);
+                    if (erased.contains(u))
+                        continue;
+                    const QString uidStr = QString::number(u);
+                    const QString msgId = accKey + QStringLiteral(":uid:") + *effUv + QLatin1Char(':') + uidStr;
                     if (!messageById(msgId).isEmpty())
                         continue;
-                    toFetch.append(uid);
+                    toFetch.append(uidStr);
                 }
                 return toFetch;
             },
-            [this, email, accName, accId, accKey, effUv, anyChanged, findDuplicateIndex](
+            [this, email, accName, accId, accKey, effUv, accFetched](
                 const QString &uid, const QByteArray &rawBytes, bool seen, bool flagged) {
                 const QString raw = QString::fromUtf8(rawBytes);
                 if (raw.trimmed().isEmpty())
@@ -1188,29 +1485,21 @@ void MailStore::syncAll()
                 m[QStringLiteral("category")] = classifyCategory(
                     m.value(QStringLiteral("from")).toString(),
                     m.value(QStringLiteral("subject")).toString());
-                const int dupIdx = findDuplicateIndex(accId, accName, email, msgId, m);
-                if (dupIdx >= 0) {
-                    QVariantMap existing = m_messages[dupIdx].toMap();
-                    if (existing.value(QStringLiteral("id")).toString() != msgId
-                        || existing.value(QStringLiteral("imapUid")).toString() != uid) {
-                        existing[QStringLiteral("id")] = msgId;
-                        existing[QStringLiteral("imapUid")] = uid;
-                        existing[QStringLiteral("imapUidValidity")] = *effUv;
-                        if (!accId.isEmpty())
-                            existing[QStringLiteral("accountId")] = accId;
-                        if (!m.value(QStringLiteral("messageId")).toString().isEmpty())
-                            existing[QStringLiteral("messageId")] = m.value(QStringLiteral("messageId"));
-                        m_messages[dupIdx] = existing;
-                        *anyChanged = true;
-                    }
-                } else {
-                    m_messages.append(m);
-                    *anyChanged = true;
-                }
+                accFetched->append(StagedFetch{accId, accName, email, *effUv, uid, msgId, m});
             },
-            [accLabel, addError, finishOne](bool ok, const QString &err) {
-                if (!ok && !err.isEmpty())
-                    addError(accLabel, err);
+            [accId, accLabel, accStateKey, accMaxUid, accUvObserved, accFetched,
+             staged, pendingHighest, pendingUidValidity, addError, finishOne](bool ok, const QString &err) {
+                if (!ok) {
+                    if (!err.isEmpty())
+                        addError(accLabel, err);
+                } else {
+                    for (const StagedFetch &sf : std::as_const(*accFetched))
+                        staged->append(sf);
+                    if (!accStateKey->isEmpty() && *accMaxUid > 0)
+                        pendingHighest->insert(*accStateKey, *accMaxUid);
+                    if (!accId.isEmpty() && !accUvObserved->isEmpty())
+                        pendingUidValidity->insert(accId, *accUvObserved);
+                }
                 finishOne();
             });
     }
