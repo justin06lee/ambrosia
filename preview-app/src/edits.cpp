@@ -44,7 +44,7 @@ Store &store()
     return kept;
 }
 
-void resetExifOrientation(QByteArray &payload)
+void sanitizeExifForReencode(QByteArray &payload)
 {
     if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
         return;
@@ -62,22 +62,140 @@ void resetExifOrientation(QByteArray &payload)
         return le ? (quint32(u8(o)) | (quint32(u8(o + 1)) << 8) | (quint32(u8(o + 2)) << 16) | (quint32(u8(o + 3)) << 24))
                   : ((quint32(u8(o)) << 24) | (quint32(u8(o + 1)) << 16) | (quint32(u8(o + 2)) << 8) | quint32(u8(o + 3)));
     };
+    const auto typeSize = [](quint16 t) -> int {
+        switch (t) {
+        case 1: case 2: case 6: case 7: return 1;
+        case 3: case 8: return 2;
+        case 4: case 9: case 11: case 13: return 4;
+        case 5: case 10: case 12: return 8;
+        default: return 0;
+        }
+    };
     if (u16(tiff + 2) != 0x002A)
         return;
-    const quint32 ifdOff = u32(tiff + 4);
-    if (ifdOff > static_cast<quint32>(payload.size() - tiff - 2))
+    const quint32 ifd0Off = u32(tiff + 4);
+    if (ifd0Off < 8 || qint64(tiff) + qint64(ifd0Off) + 2 > payload.size())
         return;
-    const int ifd = tiff + static_cast<int>(ifdOff);
-    const int count = u16(ifd);
-    for (int i = 0; i < count; ++i) {
-        const int entry = ifd + 2 + i * 12;
-        if (entry + 12 > payload.size())
-            break;
+    const int ifd0 = tiff + static_cast<int>(ifd0Off);
+    const int count0 = u16(ifd0);
+    if (qint64(ifd0) + 2 + qint64(count0) * 12 > payload.size())
+        return;
+
+    // 1. Reset EXIF Orientation (tag 0x0112) to 1 (pixels are already upright).
+    for (int i = 0; i < count0; ++i) {
+        const int entry = ifd0 + 2 + i * 12;
         if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
             payload[entry + 8] = le ? char(1) : char(0);
             payload[entry + 9] = le ? char(0) : char(1);
             break;
         }
+    }
+
+    // 2. Drop the stale EXIF thumbnail (IFD1) while keeping IFD0 + ExifIFD/GPS/Interop
+    //    camera notes intact. Always clear IFD0's nextIFDOffset to 0, and truncate
+    //    IFD1 + thumbnail bytes when they sit after all kept IFD0/sub-IFD data.
+    const int nextIfdPos = ifd0 + 2 + count0 * 12;
+    if (nextIfdPos + 4 > payload.size())
+        return;
+    const quint32 ifd1Off = u32(nextIfdPos);
+    if (ifd1Off == 0)
+        return;
+
+    payload[nextIfdPos] = 0;
+    payload[nextIfdPos + 1] = 0;
+    payload[nextIfdPos + 2] = 0;
+    payload[nextIfdPos + 3] = 0;
+
+    QList<QPair<int, int>> keptRanges;
+    int keepEnd = tiff + 8;
+    bool walkOk = true;
+    auto recordRange = [&](int start, int end) {
+        if (start < tiff || end > payload.size() || end < start) {
+            walkOk = false;
+            return;
+        }
+        keptRanges.append({start, end});
+        if (end > keepEnd)
+            keepEnd = end;
+    };
+    auto walkIfd = [&](auto &&self, quint32 relOff, int depth) -> void {
+        if (!walkOk || depth > 3 || relOff < 8 || qint64(tiff) + qint64(relOff) + 2 > payload.size()) {
+            walkOk = false;
+            return;
+        }
+        const int base = tiff + static_cast<int>(relOff);
+        const int n = u16(base);
+        const qint64 tableEnd = qint64(base) + 2 + qint64(n) * 12 + 4;
+        if (tableEnd > payload.size()) {
+            walkOk = false;
+            return;
+        }
+        recordRange(base, static_cast<int>(tableEnd));
+        for (int i = 0; i < n; ++i) {
+            const int entry = base + 2 + i * 12;
+            const quint16 tag = u16(entry);
+            const quint16 type = u16(entry + 2);
+            const quint32 cnt = u32(entry + 4);
+            const int width = typeSize(type);
+            if (width == 0) {
+                walkOk = false;
+                continue;
+            }
+            const qint64 totalBytes = qint64(cnt) * width;
+            if (totalBytes > 4) {
+                const quint32 valOff = u32(entry + 8);
+                if (qint64(tiff) + qint64(valOff) + totalBytes <= payload.size())
+                    recordRange(tiff + static_cast<int>(valOff), static_cast<int>(tiff + qint64(valOff) + totalBytes));
+                else
+                    walkOk = false;
+            }
+            if ((tag == 0x8769 || tag == 0x8825 || tag == 0xA005)
+                && (type == 4 || type == 13) && cnt == 1) {
+                const quint32 subOff = u32(entry + 8);
+                if (subOff != 0)
+                    self(self, subOff, depth + 1);
+            }
+        }
+    };
+    walkIfd(walkIfd, ifd0Off, 0);
+
+    // Inspect IFD1 for a JPEG thumbnail range (0x0201 offset + 0x0202 length)
+    quint32 thumbOff = 0;
+    quint32 thumbLen = 0;
+    if (ifd1Off >= 8 && qint64(tiff) + qint64(ifd1Off) + 2 <= payload.size()) {
+        const int ifd1 = tiff + static_cast<int>(ifd1Off);
+        const int count1 = u16(ifd1);
+        if (qint64(ifd1) + 2 + qint64(count1) * 12 <= payload.size()) {
+            for (int i = 0; i < count1; ++i) {
+                const int entry = ifd1 + 2 + i * 12;
+                const quint16 tag = u16(entry);
+                const quint16 type = u16(entry + 2);
+                const quint32 cnt = u32(entry + 4);
+                if (tag == 0x0201 && type == 4 && cnt == 1)
+                    thumbOff = u32(entry + 8);
+                else if (tag == 0x0202 && type == 4 && cnt == 1)
+                    thumbLen = u32(entry + 8);
+            }
+        }
+    }
+
+    const bool ifd1AfterKept = (qint64(tiff) + qint64(ifd1Off) >= keepEnd);
+    const bool thumbAfterKept = (thumbLen == 0 || qint64(tiff) + qint64(thumbOff) >= keepEnd);
+    if (walkOk && keepEnd >= tiff + 8 && keepEnd < payload.size() && ifd1AfterKept && thumbAfterKept) {
+        payload.truncate(keepEnd);
+    } else if (thumbOff >= 8 && thumbLen > 0
+               && qint64(tiff) + qint64(thumbOff) + qint64(thumbLen) <= payload.size()) {
+        const int tStart = tiff + static_cast<int>(thumbOff);
+        const int tEnd = tStart + static_cast<int>(thumbLen);
+        bool overlaps = false;
+        for (const auto &r : keptRanges) {
+            if (tStart < r.second && tEnd > r.first) {
+                overlaps = true;
+                break;
+            }
+        }
+        if (!overlaps)
+            std::memset(payload.data() + tStart, 0, size_t(thumbLen));
     }
 }
 
@@ -233,13 +351,20 @@ QByteArray Edits::extractJpegMetadata(const QString &srcPath, bool includeIcc)
             break;
         if (marker == 0xE1 || marker == 0xED || marker == 0xFE || (includeIcc && marker == 0xE2)) {
             QByteArray payload = src.mid(pos + 2, segLen - 2);
+            if (marker == 0xE2 && !payload.startsWith(QByteArray("ICC_PROFILE\0", 12))) {
+                pos += segLen;
+                continue;
+            }
             if (marker == 0xE1)
-                resetExifOrientation(payload);
-            preserved.append(char(0xFF));
-            preserved.append(static_cast<char>(marker));
-            preserved.append(static_cast<char>((segLen >> 8) & 0xFF));
-            preserved.append(static_cast<char>(segLen & 0xFF));
-            preserved.append(payload);
+                sanitizeExifForReencode(payload);
+            const int outLen = payload.size() + 2;
+            if (outLen >= 2 && outLen <= 0xFFFF) {
+                preserved.append(char(0xFF));
+                preserved.append(static_cast<char>(marker));
+                preserved.append(static_cast<char>((outLen >> 8) & 0xFF));
+                preserved.append(static_cast<char>(outLen & 0xFF));
+                preserved.append(payload);
+            }
         }
         pos += segLen;
     }
