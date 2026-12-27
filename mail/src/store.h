@@ -60,6 +60,7 @@ public:
     Q_INVOKABLE void syncAll();
     Q_INVOKABLE void loadOlderMessages();
     Q_INVOKABLE QVariantList searchContacts(const QString &query) const;
+    Q_INVOKABLE bool addContact(const QString &name, const QString &email);
     Q_INVOKABLE QString importEmlFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE int importMboxFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE QString exportMailboxMbox(const QString &mailbox) const;

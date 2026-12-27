@@ -2604,6 +2604,37 @@ Window {
                 }
             }
         }
+        // Active sync status pill (0 px when idle; surfaces MailStore.statusText while syncing).
+        Rectangle {
+            id: mailSyncStatusBanner
+            objectName: "mailSyncStatusBanner"
+            visible: MailStore.syncing && String(MailStore.statusText || "") !== "" && win.saveErrorText === ""
+            z: 92
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: (mailOlderNoticeBanner.visible ? 54 : 16) + (mailSkippedLargeBanner.visible ? 38 : 0)
+            width: Math.min(parent.width - 32, mailSyncStatusLabel.implicitWidth + 24)
+            height: 28
+            radius: 10
+            clip: true
+            color: Look.dark ? "#2c2c2e" : "#f2f2f7"
+            border.width: 0.75
+            border.color: Look.dark ? "#48484a" : "#d1d1d6"
+            Text {
+                id: mailSyncStatusLabel
+                objectName: "mailSyncStatusLabel"
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, Math.max(80, mailSyncStatusBanner.parent.width - 64))
+                elide: Text.ElideRight
+                text: String(MailStore.statusText || "")
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                color: Look.dark ? "#e5e5ea" : "#3a3a3c"
+                renderType: Text.NativeRendering
+            }
+        }
         // Lasting notice for messages over 32 MB that were skipped (sender, subject, size; 0 px when idle).
         Rectangle {
             id: mailSkippedLargeBanner

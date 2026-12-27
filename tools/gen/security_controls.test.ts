@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
 import { buildAppModule } from "./window_harness";
@@ -9988,6 +9988,424 @@ Item {
             if (r.status !== 0)
                 throw new Error(`Round WV DiskUtilityWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
             expect(r.stdout).toContain("PASS   : qmltestrunner::DiskUtilityWalkthroughWV::test_pending_op_cancel_safety_and_scale()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
+
+describe("Round XB: 15-app dead error/status message hunt & non-regression", () => {
+    test("non-regression: zero written-but-unread message properties in reachable QML and zero unhandled C++ error/export signals", () => {
+        const reachOut = spawnSync("bun", ["run", "tools/reachability.ts", "--json"], {
+            cwd: ROOT,
+            encoding: "utf8",
+            timeout: 20000,
+        });
+        expect(reachOut.status).toBe(0);
+        const reach = JSON.parse(reachOut.stdout) as { apps: { app: string; reachable: string[] }[] };
+        const reachableByApp = new Map<string, string[]>();
+        const allReachable = new Set<string>();
+        for (const a of reach.apps) {
+            reachableByApp.set(a.app, a.reachable);
+            for (const f of a.reachable) allReachable.add(f);
+        }
+
+        const fileText = new Map<string, string>();
+        for (const rel of allReachable) {
+            const full = join(ROOT, rel);
+            if (existsSync(full)) fileText.set(rel, readFileSync(full, "utf8"));
+        }
+
+        // 1) No written-but-unread error/status/notice/warning/toast/banner/message/note property string in reachable QML
+        const msgPropRe = /error|status|notice|warning|toast|banner|feedback|message|alert|note|fail|problem|reason/i;
+        const deadQmlProps: string[] = [];
+        for (const [rel, text] of fileText) {
+            const lines = text.split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i] ?? "";
+                const m = line.match(/^\s*property\s+string\s+([A-Za-z_][A-Za-z0-9_]*)\b/);
+                const name = m?.[1];
+                if (!name) continue;
+                if (!msgPropRe.test(name)) continue;
+                const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                let writes = 0;
+                let reads = 0;
+                for (let j = 0; j < lines.length; j++) {
+                    if (j === i) continue;
+                    const l = (lines[j] ?? "").replace(/\/\/.*$/, "");
+                    const re = new RegExp(`\\b${esc}\\b`, "g");
+                    let match: RegExpExecArray | null;
+                    while ((match = re.exec(l)) !== null) {
+                        const after = l.slice(match.index + name.length).trimStart();
+                        if (after.startsWith("=") && !after.startsWith("==") && !after.startsWith("===")) writes++;
+                        else reads++;
+                    }
+                }
+                let extReads = 0;
+                for (const [other, otext] of fileText) {
+                    if (other !== rel && new RegExp(`\\.${esc}\\b`).test(otext)) extReads++;
+                }
+                if (writes > 0 && reads === 0 && extReads === 0)
+                    deadQmlProps.push(`${rel}:${i + 1} ${name}`);
+            }
+        }
+        expect(deadQmlProps).toEqual([]);
+
+        // 2) No emitted C++ error/fail/warn/notice/toast/status/alert/exportFinished signal unconnected in reachable QML (or C++)
+        const sigFilterRe = /error|fail|warn|notice|toast|status|alert|exportFinished/i;
+        const unhandledSigs: string[] = [];
+        for (const app of reach.apps) {
+            const srcDir = join(ROOT, app.app, "src");
+            if (!existsSync(srcDir)) continue;
+            const cppFiles = readdirSync(srcDir)
+                .filter((f) => /\.(h|hpp|cpp)$/.test(f))
+                .map((f) => join(srcDir, f));
+            const cppConcat = cppFiles.map((f) => readFileSync(f, "utf8")).join("\n");
+            const scopeText = app.reachable
+                .map((f) => fileText.get(f) || "")
+                .join("\n");
+            const seen = new Set<string>();
+            for (const cf of cppFiles) {
+                const text = readFileSync(cf, "utf8");
+                for (const m of text.matchAll(/\b(?:Q_EMIT|emit)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) {
+                    const sig = m[1];
+                    if (!sig || /Changed$/.test(sig) || !sigFilterRe.test(sig)) continue;
+                    if (seen.has(sig)) continue;
+                    seen.add(sig);
+                    const cap = "on" + sig.charAt(0).toUpperCase() + sig.slice(1);
+                    const inQml = new RegExp(`\\b${cap}\\b|\\.${sig}\\.connect\\b`).test(scopeText);
+                    const inCpp = new RegExp(`::${sig}\\b`).test(cppConcat);
+                    if (!inQml && !inCpp)
+                        unhandledSigs.push(`[${app.app}] ${sig} (expected ${cap})`);
+                }
+            }
+        }
+        expect(unhandledSigs).toEqual([]);
+    });
+
+    test("behavioral: PreviousRecipientsSheet statusNote + addContact, BluetoothPage onFailed, FontBook onExportFinished", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xb-"));
+        try {
+            // 1) Mail PreviousRecipientsSheet: statusNote is visibly shown on both success and failure,
+            //    and inContacts is only set true when MailStore.addContact succeeds.
+            mkdirSync(join(tmp, "mailqml/Mail"), { recursive: true });
+            cpSync(join(ROOT, "mail/qml/PreviousRecipientsSheet.qml"), join(tmp, "mailqml/Mail/PreviousRecipientsSheet.qml"));
+            writeFileSync(
+                join(tmp, "mailqml/Mail/qmldir"),
+                "module Mail\nsingleton MailStore 1.0 MailStore.qml\nsingleton Prefs 1.0 Prefs.qml\nPreviousRecipientsSheet 1.0 PreviousRecipientsSheet.qml\n",
+            );
+            writeFileSync(
+                join(tmp, "mailqml/Mail/Prefs.qml"),
+                `pragma Singleton\nimport QtQuick\nQtObject {\n    property string removedRecipientsJson: "[]"\n}\n`,
+            );
+            writeFileSync(
+                join(tmp, "mailqml/Mail/MailStore.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var messages: [
+        { from: "alice@example.com", sender: "Alice", to: "", cc: "", dateLabel: "Today" },
+        { from: "bob@example.com", sender: "Bob", to: "", cc: "", dateLabel: "Yesterday" }
+    ]
+    property bool failNextAdd: false
+    property var added: []
+    function searchContacts(email) { return []; }
+    function addContact(name, email) {
+        if (failNextAdd) return false;
+        added = added.concat([{ name: name, email: email }]);
+        return true;
+    }
+}
+`,
+            );
+            const mailTst = join(tmp, "tst_xb_mail.qml");
+            writeFileSync(
+                mailTst,
+                `import QtQuick
+import QtTest
+import Mail
+
+Item {
+    width: 500; height: 420
+    PreviousRecipientsSheet { id: sheet; anchors.fill: parent }
+    TestCase {
+        name: "MailPrevRecipientsXB"
+        when: windowShown
+        function findObj(node, nm) {
+            if (!node) return null;
+            if (node.objectName === nm) return node;
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) {
+                const hit = findObj(ch[i], nm);
+                if (hit) return hit;
+            }
+            return null;
+        }
+        function test_status_note_visible_and_honest() {
+            sheet.open();
+            wait(10);
+            const lbl = findObj(sheet, "previousRecipientsStatusNote");
+            verify(lbl !== null);
+            compare(lbl.visible, false);
+
+            // Success case
+            sheet.selectedIndex = 0;
+            sheet.addSelectedToContacts();
+            wait(10);
+            compare(lbl.visible, true);
+            verify(lbl.text.indexOf("Added") >= 0 && lbl.text.indexOf("Alice") >= 0);
+            compare(sheet.statusIsError, false);
+            compare(sheet.recipients[0].inContacts, true);
+            compare(MailStore.added.length, 1);
+
+            // Failure case: addContact returns false -> error shown, inContacts stays false
+            MailStore.failNextAdd = true;
+            sheet.selectedIndex = 1;
+            sheet.addSelectedToContacts();
+            wait(10);
+            compare(lbl.visible, true);
+            verify(lbl.text.indexOf("Couldn’t save") >= 0 && lbl.text.indexOf("Bob") >= 0);
+            compare(sheet.statusIsError, true);
+            compare(sheet.recipients[1].inContacts, false);
+            compare(MailStore.added.length, 1);
+        }
+    }
+}
+`,
+            );
+            const rm = spawnSync(
+                runner,
+                ["-input", mailTst, "-import", join(tmp, "mailqml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (rm.status !== 0)
+                throw new Error(`XB Mail PreviousRecipientsSheet failed:\n${rm.stdout}\n${rm.stderr}`);
+            expect(rm.stdout).toContain("PASS   : qmltestrunner::MailPrevRecipientsXB::test_status_note_visible_and_honest()");
+
+            // 2) Settings BluetoothPage: Bluetooth.failed() shows btErrorBanner and Dismiss hides it
+            const btMod = buildAppModule(ROOT, "settings", "Settings", [
+                {
+                    name: "Bluetooth",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool ready: true
+    property bool enabled: true
+    property bool blocked: false
+    property string name: "Ambrosia"
+    property var devices: []
+    property var nearby: []
+    property var blockedDevices: []
+    property bool discovering: false
+    property bool watching: false
+    property var pairingRequest: ({})
+    signal failed(string address, string name)
+    function connectDevice(addr) {}
+    function disconnectDevice(addr) {}
+    function setEnabled(on) { enabled = on; }
+    function rename(addr, n) {}
+    function forget(addr) {}
+    function unblockDevice(addr) {}
+    function details(addr) { return ({}); }
+    function submitPairingPasskey(p) {}
+    function confirmPairing(a, b) {}
+    function cancelPairing() {}
+}
+`,
+                },
+            ], join(tmp, "btqml"));
+            const btTst = join(tmp, "tst_xb_bt.qml");
+            writeFileSync(
+                btTst,
+                `import QtQuick
+import QtTest
+import Settings
+
+Item {
+    id: rootItem
+    width: 600; height: 600
+    QtObject {
+        id: fakeSettings
+        property var sheets: []
+        property var topSheet: null
+        property var contentItem: rootItem
+        function showHelp(topic) {}
+    }
+    BluetoothPage { id: page; anchors.fill: parent; settings: fakeSettings }
+    TestCase {
+        name: "BluetoothFailedXB"
+        when: windowShown
+        function findObj(node, nm) {
+            if (!node) return null;
+            if (node.objectName === nm) return node;
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) {
+                const hit = findObj(ch[i], nm);
+                if (hit) return hit;
+            }
+            return null;
+        }
+        function test_failed_signal_shows_and_dismisses_banner() {
+            wait(15);
+            const banner = findObj(page, "btErrorBanner");
+            const lbl = findObj(page, "btErrorLabel");
+            verify(banner !== null && lbl !== null);
+            compare(banner.visible, false);
+
+            Bluetooth.failed("AA:BB:CC:DD:EE:FF", "AirPods");
+            wait(10);
+            compare(banner.visible, true);
+            verify(lbl.text.indexOf("AirPods") >= 0);
+
+            page.errorText = "";
+            wait(10);
+            compare(banner.visible, false);
+        }
+    }
+}
+`,
+            );
+            const rb = spawnSync(
+                runner,
+                ["-input", btTst, "-import", btMod.rootTmpDir, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (rb.status !== 0)
+                throw new Error(`XB BluetoothPage failed:\n${rb.stdout}\n${rb.stderr}`);
+            expect(rb.stdout).toContain("PASS   : qmltestrunner::BluetoothFailedXB::test_failed_signal_shows_and_dismisses_banner()");
+
+            // 3) FontBookWindow: App.exportFinished(0, ...) & App.exportFinished(3, ...) trigger visible alert
+            const fbMod = buildAppModule(ROOT, "fontbook", "FontBook", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property var files: []
+    property bool dark: false
+    property bool hasGrab: false
+    property string grab: ""
+    signal addRequested(var files)
+    signal exportFinished(int copied, string folder)
+    function shown(w, p) {}
+    function activate(w) {}
+    function reveal(p) {}
+    function copyText(t) {}
+    function chooseFonts() {}
+    function exportFonts(w, n, f) {}
+    function makePrintPdf(m, t, p) { return true; }
+}
+`,
+                },
+                {
+                    name: "Library",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property var families: []
+    property var disabled: []
+    property bool loading: false
+    function refresh() {}
+    function setFamilyEnabled(f, on) { return true; }
+    function removeFamily(f) { return true; }
+    function install(files, sys) { return ({ added: [], failed: [] }); }
+    function validate(files) { return []; }
+    function sampleText(f) { return "Aa"; }
+    function glyphs(file) { return []; }
+    function info(file) { return ({}); }
+}
+`,
+                },
+                {
+                    name: "Prefs",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property string installLocation: "user"
+    property bool resolveDuplicatesAuto: false
+    property int maxSearchResults: 0
+    property bool validateBeforeInstall: false
+    property bool showSidebarCounts: false
+    property string defaultSampleText: ""
+    property real defaultSpecimenSize: 24
+    property string accentColor: "#007aff"
+}
+`,
+                },
+                {
+                    name: "Repertoire",
+                    source: `import QtQuick
+QtObject {
+    property string file: ""
+    property int index: 0
+    property int count: 0
+    signal loaded()
+}
+`,
+                },
+                {
+                    name: "Preferences",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    function show(m, t) {}
+}
+`,
+                },
+            ], join(tmp, "fbqml"));
+            const fbTst = join(tmp, "tst_xb_fb.qml");
+            writeFileSync(
+                fbTst,
+                `import QtQuick
+import QtTest
+import FontBook
+
+Item {
+    width: 900; height: 600
+    FontBookWindow { id: win; visible: false }
+    TestCase {
+        name: "FontBookExportXB"
+        when: windowShown
+        function collectText(node, out) {
+            if (!node || !node.visible) return;
+            if (typeof node.text === "string" && node.text.length > 0) out.push(node.text);
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) collectText(ch[i], out);
+        }
+        function test_export_finished_shows_alert() {
+            wait(20);
+            App.exportFinished(0, "/ro/Fonts");
+            wait(20);
+            let texts = [];
+            collectText(win.contentItem, texts);
+            const joinedFail = texts.join(" | ");
+            verify(joinedFail.indexOf("Couldn’t export fonts.") >= 0, "got: " + joinedFail);
+            verify(joinedFail.indexOf("/ro/Fonts") >= 0, "got: " + joinedFail);
+
+            App.exportFinished(3, "/tmp/Fonts");
+            wait(20);
+            texts = [];
+            collectText(win.contentItem, texts);
+            const joinedOk = texts.join(" | ");
+            verify(joinedOk.indexOf("Exported 3 font files.") >= 0, "got: " + joinedOk);
+            verify(joinedOk.indexOf("/tmp/Fonts") >= 0, "got: " + joinedOk);
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const rf = spawnSync(
+                runner,
+                ["-input", fbTst, "-import", fbMod.rootTmpDir, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (rf.status !== 0)
+                throw new Error(`XB FontBookWindow failed:\n${rf.stdout}\n${rf.stderr}`);
+            expect(rf.stdout).toContain("PASS   : qmltestrunner::FontBookExportXB::test_export_finished_shows_alert()");
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }

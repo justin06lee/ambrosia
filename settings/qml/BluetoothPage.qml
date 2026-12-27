@@ -15,7 +15,10 @@ Page {
     Component.onCompleted: Bluetooth.watching = Qt.binding(() => page.visible && Bluetooth.enabled)
     Component.onDestruction: Bluetooth.watching = false
 
+    property string errorText: ""
+
     function toggle(device) {
+        errorText = "";
         if (!Bluetooth.available && Bluetooth.ready) {
             noHwSheet.open = true;
             return;
@@ -28,6 +31,34 @@ Page {
             Bluetooth.disconnectDevice(device.address);
         else
             Bluetooth.connectDevice(device.address);
+    }
+
+    Box {
+        objectName: "btErrorBanner"
+        visible: page.errorText !== ""
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                objectName: "btErrorLabel"
+                x: Look.boxPadding
+                width: btDismissErrBtn.x - x - 8
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                style: Theme.text.caption
+                color: Theme.color.palette.red
+                text: page.errorText
+            }
+            PushButton {
+                id: btDismissErrBtn
+                objectName: "btErrorDismissBtn"
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Dismiss")
+                onClicked: page.errorText = ""
+            }
+        }
     }
 
     Box {
@@ -320,6 +351,12 @@ Page {
     // DisplayPasskey / DisplayPinCode -> BluetoothPasskeyPairSheet ("type this code on the keyboard")
     Connections {
         target: Bluetooth
+        function onFailed(address, name) {
+            const label = String(name || address || "").trim();
+            page.errorText = label !== ""
+                ? qsTr("Couldn’t connect to “%1”. Make sure it is turned on and in range.").arg(label)
+                : qsTr("Couldn’t connect to the Bluetooth device. Make sure it is turned on and in range.");
+        }
         function onPairingRequestChanged() {
             const req = Bluetooth.pairingRequest || {};
             const kind = req.kind || "";

@@ -1022,7 +1022,12 @@ Window {
                             color: MessagesClient.connected ? Look.smsGreen : "#ff9f0a"
                         }
                         Text {
-                            text: MessagesClient.connected ? MessagesClient.statusText : "Connect Mac Relay…"
+                            objectName: "relayFooterStatusLabel"
+                            text: (MessagesClient.connected || MessagesClient.busy
+                                   || String(MessagesClient.statusText || "").indexOf("failed") >= 0
+                                   || String(MessagesClient.statusText || "").indexOf("Couldn’t") >= 0)
+                                ? MessagesClient.statusText
+                                : "Connect Mac Relay…"
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: Look.secondary

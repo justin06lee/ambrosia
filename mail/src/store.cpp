@@ -350,6 +350,71 @@ QVariantList MailStore::searchContacts(const QString &query) const
     return out;
 }
 
+bool MailStore::addContact(const QString &name, const QString &email)
+{
+    const QString cleanEmail = email.trimmed();
+    if (cleanEmail.isEmpty() || !cleanEmail.contains(QLatin1Char('@')))
+        return false;
+    const QString cleanName = name.trimmed();
+    const QString needle = cleanEmail.toLower();
+
+    QJsonArray arr;
+    if (QFileInfo(m_contactsFile).isFile()) {
+        QFile in(m_contactsFile);
+        if (!in.open(QIODevice::ReadOnly)) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t read contacts (%1). Check permissions.").arg(in.errorString()));
+            return false;
+        }
+        QJsonParseError err{};
+        const QJsonDocument doc = QJsonDocument::fromJson(in.read(16 << 20), &err);
+        if (err.error == QJsonParseError::NoError && doc.isArray())
+            arr = doc.array();
+    }
+
+    bool found = false;
+    for (int i = 0; i < arr.size(); ++i) {
+        if (!arr.at(i).isObject())
+            continue;
+        QJsonObject obj = arr.at(i).toObject();
+        const QJsonArray emails = obj.value(QStringLiteral("emails")).toArray();
+        for (const QJsonValue &ev : emails) {
+            if (ev.toString().trimmed().toLower() == needle) {
+                if (obj.value(QStringLiteral("name")).toString().trimmed().isEmpty() && !cleanName.isEmpty()) {
+                    obj[QStringLiteral("name")] = cleanName;
+                    arr[i] = obj;
+                }
+                found = true;
+                break;
+            }
+        }
+        if (found)
+            break;
+    }
+
+    if (!found) {
+        QJsonObject entry;
+        entry[QStringLiteral("name")] = cleanName.isEmpty() ? cleanEmail : cleanName;
+        entry[QStringLiteral("emails")] = QJsonArray{ cleanEmail };
+        arr.append(entry);
+    }
+
+    QSaveFile f(m_contactsFile);
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    const QByteArray data = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    if (f.write(data) != data.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    if (!m_watcher.files().contains(m_contactsFile))
+        m_watcher.addPath(m_contactsFile);
+    loadContacts();
+    return true;
+}
+
 void MailStore::seedWelcomeIfEmpty()
 {
     if (!m_messages.isEmpty())

@@ -445,6 +445,7 @@ void MessagesClient::disconnectServer()
         m_connected = prevConnected;
         m_statusText = QStringLiteral("Couldn’t disconnect: saved credentials remain on disk (check permissions).");
         Q_EMIT connectionChanged();
+        Q_EMIT saveError(m_statusText);
         return;
     }
     ++m_connectSeq;
