@@ -38,6 +38,134 @@ inline QString lockedSaveMessage()
     return QStringLiteral("The file is locked. Unlock it before saving.");
 }
 
+inline QString multiFrameMessage()
+{
+    return QStringLiteral("This file contains multiple pages or frames and can’t be changed without losing the others.");
+}
+
+inline bool tiffHasMultiplePages(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const qint64 sz = f.size();
+    if (sz < 16)
+        return false;
+    const QByteArray hdr = f.read(16);
+    if (hdr.size() < 8)
+        return false;
+    const bool le = (hdr[0] == 'I' && hdr[1] == 'I');
+    const bool be = (hdr[0] == 'M' && hdr[1] == 'M');
+    if (!le && !be)
+        return false;
+    auto u16 = [&](const QByteArray &b, int o) -> quint16 {
+        return le ? quint16(quint8(b[o]) | (quint8(b[o + 1]) << 8))
+                  : quint16((quint8(b[o]) << 8) | quint8(b[o + 1]));
+    };
+    auto u32 = [&](const QByteArray &b, int o) -> quint32 {
+        return le ? (quint32(quint8(b[o])) | (quint32(quint8(b[o + 1])) << 8)
+                     | (quint32(quint8(b[o + 2])) << 16) | (quint32(quint8(b[o + 3])) << 24))
+                  : ((quint32(quint8(b[o])) << 24) | (quint32(quint8(b[o + 1])) << 16)
+                     | (quint32(quint8(b[o + 2])) << 8) | quint32(quint8(b[o + 3])));
+    };
+    auto u64 = [&](const QByteArray &b, int o) -> quint64 {
+        quint64 v = 0;
+        if (le) {
+            for (int i = 0; i < 8; ++i)
+                v |= quint64(quint8(b[o + i])) << (i * 8);
+        } else {
+            for (int i = 0; i < 8; ++i)
+                v = (v << 8) | quint64(quint8(b[o + i]));
+        }
+        return v;
+    };
+    const quint16 magic = u16(hdr, 2);
+    if (magic == 0x002A) {
+        const quint32 ifd0 = u32(hdr, 4);
+        if (ifd0 < 8 || qint64(ifd0) + 2 > sz || !f.seek(ifd0))
+            return false;
+        const QByteArray cntBytes = f.read(2);
+        if (cntBytes.size() != 2)
+            return false;
+        const quint16 count = u16(cntBytes, 0);
+        const qint64 nextPos = qint64(ifd0) + 2 + qint64(count) * 12;
+        if (nextPos + 4 > sz || !f.seek(nextPos))
+            return false;
+        const QByteArray nextBytes = f.read(4);
+        return nextBytes.size() == 4 && u32(nextBytes, 0) != 0;
+    }
+    if (magic == 0x002B && hdr.size() >= 16 && u16(hdr, 4) == 8 && u16(hdr, 6) == 0) {
+        const quint64 ifd0 = u64(hdr, 8);
+        if (ifd0 < 16 || ifd0 > quint64(sz) - 8 || !f.seek(qint64(ifd0)))
+            return false;
+        const QByteArray cntBytes = f.read(8);
+        if (cntBytes.size() != 8)
+            return false;
+        const quint64 count = u64(cntBytes, 0);
+        if (count > 100000)
+            return false;
+        const quint64 nextPos = ifd0 + 8 + count * 20;
+        if (nextPos > quint64(sz) - 8 || !f.seek(qint64(nextPos)))
+            return false;
+        const QByteArray nextBytes = f.read(8);
+        return nextBytes.size() == 8 && u64(nextBytes, 0) != 0;
+    }
+    return false;
+}
+
+inline bool webpIsAnimated(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const qint64 sz = f.size();
+    if (sz < 20)
+        return false;
+    const QByteArray hdr = f.read(12);
+    if (hdr.size() != 12 || hdr.left(4) != "RIFF" || hdr.mid(8, 4) != "WEBP")
+        return false;
+    int anmfCount = 0;
+    for (int step = 0; step < 64 && f.pos() + 8 <= sz; ++step) {
+        const QByteArray ch = f.read(8);
+        if (ch.size() != 8)
+            break;
+        const QByteArray id = ch.left(4);
+        const quint32 len = quint32(quint8(ch[4])) | (quint32(quint8(ch[5])) << 8)
+            | (quint32(quint8(ch[6])) << 16) | (quint32(quint8(ch[7])) << 24);
+        const qint64 padded = qint64(len) + (len & 1u);
+        const qint64 payloadPos = f.pos();
+        if (payloadPos + qint64(len) > sz)
+            break;
+        if (id == "VP8X" && len >= 10) {
+            const QByteArray flags = f.read(1);
+            if (flags.size() == 1 && (quint8(flags[0]) & 0x02) != 0)
+                return true;
+        } else if (id == "ANIM") {
+            return true;
+        } else if (id == "ANMF") {
+            if (++anmfCount >= 2)
+                return true;
+        }
+        if (!f.seek(payloadPos + padded))
+            break;
+    }
+    return false;
+}
+
+// True when a picture file contains more than one page or frame (e.g.
+// multi-page TIFF, animated WebP/GIF/APNG, multi-image ICO). Formats whose
+// QImageReader::imageCount() returns 0 or -1 (cannot tell) still return false
+// unless their TIFF/WebP header explicitly indicates multiple pages/frames.
+inline bool hasMultipleFrames(const QString &path)
+{
+    if (!QFileInfo(path).isFile())
+        return false;
+    QImageReader reader(path);
+    if (reader.imageCount() > 1)
+        return true;
+    return tiffHasMultiplePages(path) || webpIsAnimated(path);
+}
+
 inline QString resolveTargetPath(const QString &path)
 {
     const QFileInfo raw(path);
@@ -785,6 +913,11 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     if (DocMeta::isLocked(targetPath)) {
         if (why)
             *why = lockedSaveMessage();
+        return false;
+    }
+    if (hasMultipleFrames(targetPath)) {
+        if (why)
+            *why = multiFrameMessage();
         return false;
     }
     const QByteArray fmt = format.toLower();

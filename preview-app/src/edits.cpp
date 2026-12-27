@@ -51,6 +51,11 @@ bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
             *why = PictureTurn::lockedSaveMessage();
         return false;
     }
+    if (PictureTurn::hasMultipleFrames(PictureTurn::resolveTargetPath(path))) {
+        if (why)
+            *why = PictureTurn::multiFrameMessage();
+        return false;
+    }
     if (!changed && losslessTurnJpeg(path, turns))
         return true;
     return writePicture(path, turns, why);
@@ -181,6 +186,11 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     if (DocMeta::isLocked(targetPath)) {
         if (why)
             *why = PictureTurn::lockedSaveMessage();
+        return false;
+    }
+    if (QFileInfo(targetPath).isFile() && PictureTurn::hasMultipleFrames(targetPath)) {
+        if (why)
+            *why = PictureTurn::multiFrameMessage();
         return false;
     }
     const PictureTurn::MotionVideoRange videoTrailer = (format == "jpeg" && QFileInfo(targetPath).isFile())

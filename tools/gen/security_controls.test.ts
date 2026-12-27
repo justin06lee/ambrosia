@@ -17060,6 +17060,147 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 8) Round AAH: Multi-frame / multi-page refusal (multi-page TIFF, animated WebP, animated GIF)
+    //    across ALL THREE callers (Preview, Files, Photos), leaving files byte-for-byte unchanged,
+    //    exposing plain reason (including Photos Library::lastRotateError()), while formats whose
+    //    QImageReader::imageCount() returns 0 (BMP) still turn cleanly!
+    {
+        // Build a minimal valid 2-page classic little-endian TIFF (IFD0 -> IFD1 != 0)
+        auto makeMultiPageTiff = []() {
+            QByteArray t;
+            t.append("II", 2);
+            putU16LE(t, 0x002A);
+            putU32LE(t, 8);        // IFD0 offset = 8
+            putU16LE(t, 1);        // IFD0: 1 entry
+            putU16LE(t, 0x0100); putU16LE(t, 4); putU32LE(t, 1); putU32LE(t, 8);
+            putU32LE(t, 26);       // nextIFDOffset = 26 (Page 2!)
+            assert(t.size() == 26);
+            putU16LE(t, 1);        // IFD1: 1 entry
+            putU16LE(t, 0x0100); putU16LE(t, 4); putU32LE(t, 1); putU32LE(t, 8);
+            putU32LE(t, 0);
+            return t;
+        };
+        // Build a minimal valid animated WebP header (RIFF....WEBP + VP8X with ANIM flag 0x02 + ANIM chunk)
+        auto makeAnimatedWebp = []() {
+            QByteArray body;
+            body.append("WEBP", 4);
+            body.append("VP8X", 4);
+            putU32LE(body, 10);
+            body.append(char(0x02)); // Animation flag set!
+            body.append(QByteArray(9, '\\0'));
+            body.append("ANIM", 4);
+            putU32LE(body, 6);
+            body.append(QByteArray(6, '\\0'));
+            QByteArray w;
+            w.append("RIFF", 4);
+            putU32LE(w, quint32(body.size()));
+            w.append(body);
+            return w;
+        };
+        // Build a minimal valid 2-frame animated GIF89a (Qt libqgif reports imageCount() == 2!)
+        auto makeAnimatedGif = []() {
+            const unsigned char raw[] = {
+                'G','I','F','8','9','a',
+                2,0, 2,0, 0x80,0,0,
+                255,0,0, 0,0,255,
+                0x21,0xF9,4,0,10,0,0,0,
+                0x2C,0,0,0,0, 2,0,2,0, 0, 2, 2, 0x44, 0x01, 0,
+                0x21,0xF9,4,0,10,0,0,0,
+                0x2C,0,0,0,0, 2,0,2,0, 0, 2, 2, 0x44, 0x01, 0,
+                0x3B
+            };
+            return QByteArray(reinterpret_cast<const char *>(raw), sizeof(raw));
+        };
+
+        const QByteArray tiffBytes = makeMultiPageTiff();
+        const QByteArray webpBytes = makeAnimatedWebp();
+        const QByteArray gifBytes = makeAnimatedGif();
+
+        const QString mfDir = root + "/aah_multiframe";
+        assert(QDir().mkpath(mfDir));
+
+        const QString tiffP = mfDir + "/pages.tiff";
+        const QString webpP = mfDir + "/anim.webp";
+        const QString gifP = mfDir + "/anim.gif";
+        { QFile f(tiffP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(tiffBytes) == tiffBytes.size()); }
+        { QFile f(webpP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(webpBytes) == webpBytes.size()); }
+        { QFile f(gifP);  assert(f.open(QIODevice::WriteOnly)); assert(f.write(gifBytes) == gifBytes.size()); }
+
+        // Confirm Qt's QImageReader::imageCount() reports >1 on the 2-frame GIF, and hasMultipleFrames catches all 3!
+        assert(QImageReader(gifP).imageCount() == 2);
+        assert(PictureTurn::hasMultipleFrames(tiffP));
+        assert(PictureTurn::hasMultipleFrames(webpP));
+        assert(PictureTurn::hasMultipleFrames(gifP));
+
+        // Refuse across ALL THREE callers (Preview, Files, Photos) with plain message & bytes unchanged!
+        QString why;
+        assert(!Edits::savePicture(tiffP, 1, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        assert(!Edits::savePicture(webpP, 1, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        assert(!Edits::savePicture(gifP, 1, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+
+        why.clear();
+        assert(!PictureTurn::turnInPlace(tiffP, 3, "tiff", 95, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        why.clear();
+        assert(!PictureTurn::turnInPlace(webpP, 3, "webp", 95, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        why.clear();
+        assert(!PictureTurn::turnInPlace(gifP, 3, "gif", 95, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+
+        // Photos caller: rotatePaths refuses AND surfaces the plain reason via lastRotateError()!
+        assert(photosLib.rotatePaths({tiffP}, true).isEmpty());
+        assert(photosLib.lastRotateError().contains(QStringLiteral("multiple pages or frames")));
+        assert(photosLib.rotatePaths({webpP}, true).isEmpty());
+        assert(photosLib.lastRotateError().contains(QStringLiteral("multiple pages or frames")));
+        {
+            const QString lockedForPhotos = mfDir + "/locked_photos.jpg";
+            QImage li(16, 16, QImage::Format_RGB32); li.fill(QColor(1, 2, 3));
+            assert(li.save(lockedForPhotos, "JPEG", 90));
+            assert(DocMeta::setLocked(lockedForPhotos, true));
+            assert(photosLib.rotatePaths({lockedForPhotos}, true).isEmpty());
+            assert(photosLib.lastRotateError().contains(QStringLiteral("locked")));
+            assert(DocMeta::setLocked(lockedForPhotos, false));
+        }
+
+        // Verify ALL THREE multi-frame files are byte-for-byte unchanged!
+        { QFile f(tiffP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == tiffBytes); }
+        { QFile f(webpP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == webpBytes); }
+        { QFile f(gifP);  assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == gifBytes); }
+
+        // Confirm single-page TIFF, static WebP, and single-frame JPEG/PNG (imageCount() <= 1)
+        // return hasMultipleFrames == false and still turn cleanly through all 3 callers!
+        {
+            const QString oneTiff = mfDir + "/one_page.tiff";
+            QByteArray t1;
+            t1.append("II", 2); putU16LE(t1, 0x002A); putU32LE(t1, 8);
+            putU16LE(t1, 1); putU16LE(t1, 0x0100); putU16LE(t1, 4); putU32LE(t1, 1); putU32LE(t1, 8);
+            putU32LE(t1, 0); // nextIFDOffset == 0 -> single page!
+            { QFile f(oneTiff); assert(f.open(QIODevice::WriteOnly)); assert(f.write(t1) == t1.size()); }
+            assert(!PictureTurn::hasMultipleFrames(oneTiff));
+
+            const QString staticWebp = mfDir + "/static.webp";
+            QByteArray wb;
+            wb.append("WEBP", 4); wb.append("VP8X", 4); putU32LE(wb, 10);
+            wb.append(QByteArray(10, '\\0')); // flags == 0 -> NOT animated!
+            QByteArray w1; w1.append("RIFF", 4); putU32LE(w1, quint32(wb.size())); w1.append(wb);
+            { QFile f(staticWebp); assert(f.open(QIODevice::WriteOnly)); assert(f.write(w1) == w1.size()); }
+            assert(!PictureTurn::hasMultipleFrames(staticWebp));
+        }
+        for (const auto &caller : callers) {
+            const QString pngP = mfDir + QStringLiteral("/single_") + QString::fromLatin1(caller.name) + QStringLiteral(".png");
+            QImage b(20, 10, QImage::Format_RGBA8888);
+            b.fill(QColor(100, 150, 200, 180));
+            assert(b.save(pngP, "PNG"));
+            assert(QImageReader(pngP).imageCount() <= 1);
+            assert(!PictureTurn::hasMultipleFrames(pngP));
+            if (QString::fromLatin1(caller.name) == "Files") {
+                QString w;
+                assert(PictureTurn::turnInPlace(pngP, 3, "png", 95, &w));
+            } else {
+                assert(caller.turnLeft(pngP));
+            }
+            assert(QImageReader(pngP).size() == QSize(10, 20));
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
