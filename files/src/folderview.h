@@ -176,11 +176,23 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
             QFile::remove(stagePath);
             return false;
         }
+        auto variantMatches = [](const QVariant &got, const QVariant &expected) {
+            switch (expected.metaType().id()) {
+            case QMetaType::Bool:
+                return got.toBool() == expected.toBool();
+            case QMetaType::Int:
+                return got.toInt() == expected.toInt();
+            case QMetaType::QString:
+                return got.toString() == expected.toString();
+            case QMetaType::QStringList:
+                return got.toStringList() == expected.toStringList();
+            default:
+                return got == expected;
+            }
+        };
         const bool matched = removeKey
             ? !verify.contains(settingsKey)
-            : (value.metaType().id() == QMetaType::QStringList
-                   ? (verify.value(settingsKey).toStringList() == value.toStringList())
-                   : (verify.value(settingsKey) == value));
+            : (verify.contains(settingsKey) && variantMatches(verify.value(settingsKey), value));
         if (!matched) {
             QFile::remove(stagePath);
             return false;
