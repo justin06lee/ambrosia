@@ -16,6 +16,15 @@ namespace Edits
 QImage read(const QString &path, QString *why = nullptr);
 bool has(const QString &path);
 void set(const QString &path, const QImage &picture);
+// Remember the original image format when a file is opened/read so Save Again
+// still knows what format to write if the file is later deleted on disk.
+void rememberFormat(const QString &path, const QByteArray &format);
+QByteArray rememberedFormat(const QString &path);
+QByteArray formatForSave(const QString &path);
+// Write an edited/turned picture atomically to `path`, using `formatForSave`
+// when the original file was deleted on disk. Fails plainly if `!has(path)`
+// and the file on disk is gone.
+bool writePicture(const QString &path, int quarterTurns, const QByteArray &preservedJpegMeta, QString *why = nullptr);
 // Replace the active image without pushing a new undo step (for live slider previews).
 void previewReplace(const QString &path, const QImage &picture);
 // Snapshot or restore the clean base image for a live adjustment session.

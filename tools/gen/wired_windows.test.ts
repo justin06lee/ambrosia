@@ -1646,6 +1646,9 @@ QtObject {
         if (!forceDrop && (failRevert || (k in stamps && stamps[k] === "missing")))
             return false;
         revertedCalls.push(k);
+        const next = Object.assign({}, editedUrls);
+        delete next[k];
+        editedUrls = next;
         return true;
     }
     function fileStamp(p) {
@@ -1663,8 +1666,9 @@ QtObject {
     function shownAs(p) { return p; }
     function imageSize(p) { return Qt.size(612, 792); }
     function imageDpi(p) { return 72; }
+    property var editedUrls: ({})
     function fileSize(p) { return 12000; }
-    function edited(p) { return false; }
+    function edited(p) { return Boolean(editedUrls[String(p || "")]); }
     function draw(p, t, m, f) { return !failDraw; }
     function adjustColor(p, q, params, commitStep) {
         colorAdjustCalls = colorAdjustCalls.concat([{ file: String(p), exposure: params.exposure, commit: commitStep }]);
@@ -1672,7 +1676,13 @@ QtObject {
     }
     function save(p, turns) {
         savedCalls = savedCalls.concat([{ file: String(p), turns: turns }]);
-        return String(p).indexOf("readonly") < 0;
+        const ok = String(p).indexOf("readonly") < 0;
+        if (ok) {
+            const next = Object.assign({}, editedUrls);
+            delete next[String(p || "")];
+            editedUrls = next;
+        }
+        return ok;
     }
     function undo(p) {}
     function redo(p) {}
@@ -2123,6 +2133,8 @@ Item {
             App.stamps = {};
             App.stamps[f0] = "ext-changed-0";
             App.stamps[f1] = "missing";
+            App.editedUrls = {};
+            App.editedUrls[f1] = true;
             App.savedCalls = [];
 
             function findPrevAlert(node) {
@@ -2201,6 +2213,8 @@ Item {
             App.stamps = {};
             App.stamps[f0] = "ext-changed-0";
             App.stamps[f1] = "missing";
+            App.editedUrls = {};
+            App.editedUrls[f1] = true;
             App.savedCalls = [];
             imgWin.close();
             tryCompare(pal, "visible", true, 500);
@@ -2223,6 +2237,8 @@ Item {
             App.stamps = {};
             App.stamps[f0] = "ext-changed-0";
             App.stamps[f1] = "missing";
+            App.editedUrls = {};
+            App.editedUrls[f1] = true;
             App.savedCalls = [];
             let prevZeQuit = 0;
             const prevZeQuitCb = () => { prevZeQuit += 1; };
@@ -2369,6 +2385,51 @@ Item {
             pal.answer("ok");
             tryCompare(pal, "visible", false, 500);
             App.failRevert = false;
+
+            // Round ZP: Deleted picture that was ONLY turned or ONLY marked (App.edited === false)
+            // MUST NOT offer "Save Again" — says plainly it cannot be saved again!
+            App.stamps = {};
+            App.stamps[f0] = "orig-zp0";
+            App.stamps[f1] = "orig-zp1";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            App.editedUrls = {};
+            App.stamps[f1] = "missing";
+            App.savedCalls = [];
+
+            // (1) Only turned + deleted -> OK-only plain refusal, NO "Save Again" button!
+            imgWin.view.dropMarks();
+            imgWin.view.turns = { 1: 1 };
+            compare(imgWin.save(false, null), false);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("cannot be saved again") >= 0);
+            compare(pal.buttons.length, 1);
+            compare(pal.buttons[0].role, "ok");
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+            compare(App.savedCalls.length, 0);
+
+            // (2) Only marked + deleted -> OK-only plain refusal, NO "Save Again" button!
+            imgWin.view.turns = {};
+            imgWin.index = 1;
+            imgWin.view.addMark("rect");
+            compare(imgWin.save(false, null), false);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("cannot be saved again") >= 0);
+            compare(pal.buttons.length, 1);
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+
+            // (3) Edited in Edits + deleted -> DOES offer "Save Again" and saves on overwrite!
+            App.editedUrls[f1] = true;
+            compare(imgWin.save(false, null), false);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("was moved or deleted") >= 0);
+            compare(pal.buttons[0].role, "overwrite");
+            compare(pal.buttons[0].text, "Save Again");
+            pal.answer("overwrite");
+            tryCompare(pal, "visible", false, 500);
+            compare(App.savedCalls.length, 1);
 
             imgWin.close();
             prevWin.close();

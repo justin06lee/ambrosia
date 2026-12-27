@@ -15701,3 +15701,143 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again on deleted files", () => {
+    test("recreates deleted edited PNG/JPEG/extensionless pictures, and refuses plainly when only turned or only marked", () => {
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-zp-preview-save-"));
+        try {
+            const cpp = join(tmp, "test_zp.cpp");
+            const bin = join(tmp, "test_zp");
+            writeFileSync(
+                cpp,
+                `#include "preview-app/src/edits.h"
+#include <QColor>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
+#include <QImageReader>
+#include <cassert>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString dir = QString::fromLocal8Bit(argv[1]);
+
+    // 1) Edited PNG deleted on disk -> Save Again recreates valid PNG with edited pixels + rotation!
+    {
+        const QString p = dir + "/edited.png";
+        QImage orig(16, 12, QImage::Format_RGBA8888);
+        orig.fill(QColor(10, 20, 30));
+        assert(orig.save(p, "PNG"));
+        QImage loaded = Edits::read(p);
+        assert(!loaded.isNull());
+        assert(Edits::rememberedFormat(p) == "png");
+        loaded.fill(QColor(200, 50, 40));
+        Edits::set(p, loaded);
+        assert(QFile::remove(p));
+        assert(!QFileInfo::exists(p));
+        QString why;
+        assert(Edits::writePicture(p, 1, {}, &why)); // rotated 90 deg -> 12x16
+        assert(QFileInfo::exists(p));
+        QImageReader r(p);
+        assert(r.format() == "png");
+        const QImage recreated = r.read();
+        assert(recreated.size() == QSize(12, 16));
+        assert(recreated.pixelColor(2, 2) == QColor(200, 50, 40));
+        Edits::drop(p);
+    }
+
+    // 2) Edited extensionless JPEG deleted on disk -> rememberedFormat knows it's JPEG and recreates it!
+    {
+        const QString p = dir + "/noext_photo";
+        QImage orig(16, 16, QImage::Format_RGB32);
+        orig.fill(QColor(40, 120, 200));
+        assert(orig.save(p, "JPEG", 95));
+        QImage loaded = Edits::read(p);
+        assert(!loaded.isNull());
+        assert(Edits::rememberedFormat(p) == "jpeg");
+        loaded.fill(QColor(220, 180, 30));
+        Edits::set(p, loaded);
+        assert(QFile::remove(p));
+        assert(!QFileInfo::exists(p));
+        QString why;
+        assert(Edits::writePicture(p, 0, {}, &why));
+        assert(QFileInfo::exists(p));
+        QImageReader r(p);
+        assert(r.format() == "jpeg");
+        const QImage recreated = r.read();
+        assert(!recreated.isNull() && recreated.size() == QSize(16, 16));
+        Edits::drop(p);
+    }
+
+    // 3) Only turned (Edits::has == false) + deleted on disk -> refuses plainly and writes NOTHING!
+    {
+        const QString p = dir + "/only_turned.png";
+        QImage orig(12, 10, QImage::Format_RGBA8888);
+        orig.fill(QColor(1, 2, 3));
+        assert(orig.save(p, "PNG"));
+        Edits::rememberFormat(p, "png");
+        assert(!Edits::has(p));
+        assert(QFile::remove(p));
+        QString why;
+        assert(!Edits::writePicture(p, 1, {}, &why));
+        assert(why.contains(QStringLiteral("moved or deleted")));
+        assert(!QFileInfo::exists(p));
+    }
+
+    // 4) Only marked (Edits::has == false, burn attempts Edits::read) + deleted on disk -> refuses plainly!
+    {
+        const QString p = dir + "/only_marked.png";
+        QImage orig(12, 10, QImage::Format_RGBA8888);
+        orig.fill(QColor(4, 5, 6));
+        assert(orig.save(p, "PNG"));
+        Edits::rememberFormat(p, "png");
+        assert(QFile::remove(p));
+        QString readWhy;
+        assert(Edits::read(p, &readWhy).isNull());
+        assert(!QFileInfo::exists(p));
+    }
+
+    std::puts("ZP_PREVIEW_SAVE_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    join(ROOT, "preview-app/src/edits.cpp"),
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQuick",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_zp failed: ${c.stderr}`);
+            const r = spawnSync(bin, [tmp], { encoding: "utf8", timeout: 15000 });
+            if (r.status !== 0) throw new Error(`test_zp failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("ZP_PREVIEW_SAVE_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
