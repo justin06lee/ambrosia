@@ -812,6 +812,7 @@ Window {
                 return;
             }
             win.file = targetUrl;
+            win.diskStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(targetUrl) || "") : "";
             App.noteRecent(targetUrl);
             finalPath = targetPath;
         }
@@ -833,13 +834,13 @@ Window {
     // Saves, asking where first when it has no file (the Save panel over
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
-    function save(then, forceOverwrite) {
+    function save(then, forceOverwrite, forceSaveAs) {
         // With files in its text it is an .rtfd, a folder; a Word
         // document has room for pictures, but for no other file.
         const holds = rich && hands.attachments;
         const files = holds && Docx.holdsFiles(hands.model());
         const word = isWord(file);
-        if (file === "") {
+        if (file === "" || forceSaveAs) {
             const own = holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" };
             Saving.show({
                 name: name,
@@ -876,14 +877,8 @@ Window {
                           (role) => {
                               if (role === "overwrite")
                                   win.save(then, true);
-                              else if (role === "saveas") {
-                                  const prev = win.file;
-                                  win.file = "";
-                                  win.diskStamp = "";
-                                  win.save(then, true);
-                                  if (win.file === "")
-                                      win.file = prev;
-                              }
+                              else if (role === "saveas")
+                                  win.save(then, true, true);
                           });
                 return;
             }
@@ -894,10 +889,17 @@ Window {
                            { text: "Revert to Disk", role: "revert" },
                            { text: "Cancel", role: "cancel", cancel: true }],
                           (role) => {
-                              if (role === "overwrite")
+                              if (role === "overwrite") {
                                   win.save(then, true);
-                              else if (role === "revert")
-                                  win.load(win.file);
+                              } else if (role === "revert") {
+                                  const err = win.load(win.file);
+                                  if (err !== "") {
+                                      alert.ask("The document “" + name + "” could not be reverted.", err,
+                                                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                                  } else if (then) {
+                                      then();
+                                  }
+                              }
                           });
                 return;
             }
@@ -1068,6 +1070,7 @@ Window {
             if (file !== "") {
                 untitledName = name.replace(/\.[^.]+$/, "");
                 file = "";
+                diskStamp = "";
             }
             format = "";
             lossy = false;
