@@ -23,8 +23,12 @@ Window {
     property string key: ""
     property var open: null
     property bool dirty: false
+    property bool closingForSure: false
     property bool formatShown: false
     property bool finding: false
+    readonly property bool sketchOpen: pane.sketchOpen
+    readonly property bool canUndoSketch: pane.canUndoSketch
+    function undoSketchStroke() { pane.undoSketchStroke(); }
 
     // What the menu bar, the keys and the pane ask a Notes window.
     readonly property string chosen: key
@@ -81,23 +85,30 @@ Window {
     }
     function flush() {
         saver.stop();
-        if (dirty)
-            save();
+        return dirty ? save() : true;
     }
     function save() {
-        dirty = false;
-        if (!open || key === "")
-            return;
+        if (!open || key === "") {
+            dirty = false;
+            return true;
+        }
         open.paragraphs = Array.from(hands.paragraphs());
         open.modified = Date.now();
-        main.keepFrom(win);
-        openChanged();
+        if (main.keepFrom(win)) {
+            dirty = false;
+            openChanged();
+            return true;
+        }
+        dirty = true;
+        return false;
     }
     // The note is no more (deleted, or gone from the disk): the window
     // goes, writing nothing.
     function gone() {
         saver.stop();
+        pane.forceCloseSketch();
         dirty = false;
+        closingForSure = true;
         key = "";
         close();
     }
@@ -332,13 +343,47 @@ Window {
         onTriggered: if (win.dirty) win.save()
     }
     // Closed as the session ends, it is open again at the next start.
-    onClosing: {
+    onClosing: (close) => {
         const was = key;
-        if (was !== "") {
-            flush();
-            if (App.leaving())
-                App.keep(was);
+        if (!closingForSure && was !== "") {
+            if (pane.sketchOpen && pane.hasSketchStrokes) {
+                close.accepted = false;
+                pane.requestCloseSketch(() => {
+                    if (win.flush()) {
+                        win.closingForSure = true;
+                        win.close();
+                    } else {
+                        win.close();
+                    }
+                });
+                return;
+            }
+            pane.forceCloseSketch();
+            if (!flush()) {
+                close.accepted = false;
+                const title = main.rowOf(was)?.title || "Untitled";
+                alert.ask(
+                    "The note “" + title + "” could not be saved.",
+                    "Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.",
+                    [
+                        { text: "Stay", role: "cancel", primary: true, cancel: true },
+                        { text: "Export Copy…", role: "export" },
+                        { text: "Discard Changes", role: "discard", discard: true }
+                    ],
+                    (role) => {
+                        if (role === "export") {
+                            win.exportMarkdown();
+                        } else if (role === "discard") {
+                            win.dirty = false;
+                            win.closingForSure = true;
+                            win.close();
+                        }
+                    });
+                return;
+            }
         }
+        if (was !== "" && App.leaving())
+            App.keep(was);
         main.closed(win, was);
     }
     Component.onCompleted: {
@@ -384,6 +429,7 @@ Window {
                 anchors.fill: parent
                 window: win
                 hands: hands
+                alert: alert
             }
         }
         Item {

@@ -33,27 +33,77 @@ Item {
     // Live inline Math Results suggestion (Format ▸ Math Results).
     property string mathSuggestion: ""
     // Inline Markup / Sketch drawing sheet (A11).
+    property var alert: null
     property bool sketchOpen: false
+    property string sketchNoteKey: ""
+    readonly property bool hasSketchStrokes: sketchSheet.strokes.length > 0 || sketchSheet.currentStroke !== null
+    readonly property bool canUndoSketch: sketchOpen && sketchSheet.strokes.length > 0
     function openSketch() {
         if (!pane.window.editable)
             return;
         sketchSheet.resetCanvas();
+        sketchNoteKey = String(pane.window.chosen || "");
         sketchOpen = true;
         sketchSheet.forceActiveFocus();
     }
-    function closeSketch() {
+    function forceCloseSketch() {
         sketchOpen = false;
+        sketchNoteKey = "";
+        sketchSheet.resetCanvas();
         edit.forceActiveFocus();
     }
+    function requestCloseSketch(onClosed) {
+        if (!sketchOpen) {
+            if (onClosed) onClosed();
+            return true;
+        }
+        if (!hasSketchStrokes) {
+            forceCloseSketch();
+            if (onClosed) onClosed();
+            return true;
+        }
+        if (pane.alert) {
+            pane.alert.ask(
+                "Discard unfinished sketch?",
+                "Your drawing has not been inserted into the note yet.",
+                [
+                    { text: "Keep Drawing", role: "cancel", primary: true, cancel: true },
+                    { text: "Discard", role: "discard", discard: true }
+                ],
+                (role) => {
+                    if (role === "discard") {
+                        pane.forceCloseSketch();
+                        if (onClosed) onClosed();
+                    } else {
+                        sketchSheet.forceActiveFocus();
+                    }
+                });
+            return false;
+        }
+        forceCloseSketch();
+        if (onClosed) onClosed();
+        return true;
+    }
+    function closeSketch() {
+        requestCloseSketch(null);
+    }
     function toggleSketch() {
-        if (sketchOpen) closeSketch();
+        if (sketchOpen) requestCloseSketch(null);
         else openSketch();
+    }
+    function undoSketchStroke() {
+        if (sketchOpen)
+            sketchSheet.undoStroke();
     }
     Connections {
         target: pane.window
         function onEditableChanged() {
             if (!pane.window.editable && pane.sketchOpen)
-                pane.sketchOpen = false;
+                pane.forceCloseSketch();
+        }
+        function onChosenChanged() {
+            if (pane.sketchOpen && pane.sketchNoteKey !== "" && String(pane.window.chosen || "") !== pane.sketchNoteKey)
+                pane.forceCloseSketch();
         }
     }
     function refreshMathSuggestion() {
@@ -1023,40 +1073,56 @@ Item {
             sketchCanvas.requestPaint();
         }
         function commitSketch() {
+            if (pane.sketchNoteKey !== "" && String(pane.window.chosen || "") !== pane.sketchNoteKey) {
+                errorText = "Note changed while sketching; sketch was not inserted.";
+                return;
+            }
             if (strokes.length === 0) {
                 errorText = "Draw something before inserting the sketch.";
                 return;
             }
             const w = Math.max(200, Math.round(sketchCanvas.width));
             const h = Math.max(160, Math.round(sketchCanvas.height));
-            const ok = pane.hands.insertSketch(w, h, strokes, canvasBg);
+            // Save transparent PNG so sketches adapt cleanly across Light & Dark mode.
+            const ok = pane.hands.insertSketch(w, h, strokes, Qt.rgba(0, 0, 0, 0));
             if (!ok) {
                 errorText = "Couldn’t save sketch. Check that the Notes folder is writable.";
                 return;
             }
             pane.redraw();
             Qt.callLater(pane.reveal, true);
-            pane.closeSketch();
+            pane.forceCloseSketch();
         }
 
-        Shortcut {
-            sequences: ["Escape", "Ctrl+.", "Meta+."]
-            enabled: sketchSheet.visible
-            onActivated: pane.closeSketch()
+        readonly property bool keysLive: sketchSheet.visible && !(pane.alert && pane.alert.visible)
+        Keys.onShortcutOverride: (event) => {
+            if (!sketchSheet.keysLive)
+                return;
+            const mod = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+            if (event.key === Qt.Key_Escape
+                || event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+                || (mod && event.key === Qt.Key_Period)
+                || (mod && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Z)) {
+                event.accepted = true;
+            }
         }
-        Keys.onEscapePressed: (event) => {
-            pane.closeSketch();
-            event.accepted = true;
-        }
-        Shortcut {
-            sequences: ["Ctrl+Z", "Meta+Z"]
-            enabled: sketchSheet.visible
-            onActivated: sketchSheet.undoStroke()
-        }
-        Shortcut {
-            sequences: ["Return", "Enter"]
-            enabled: sketchSheet.visible
-            onActivated: sketchSheet.commitSketch()
+        Keys.onPressed: (event) => {
+            if (!sketchSheet.keysLive)
+                return;
+            const mod = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+            if (event.key === Qt.Key_Escape || (mod && event.key === Qt.Key_Period)) {
+                pane.requestCloseSketch(null);
+                event.accepted = true;
+            } else if (mod && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_Z) {
+                if (pane.window && typeof pane.window.act === "function")
+                    pane.window.act("undoSketch", sketchSheet.undoStroke);
+                else
+                    sketchSheet.undoStroke();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                sketchSheet.commitSketch();
+                event.accepted = true;
+            }
         }
 
         Rectangle {
@@ -1162,8 +1228,6 @@ Item {
                         const ctx = getContext("2d");
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
-                        ctx.fillStyle = sketchSheet.canvasBg;
-                        ctx.fillRect(0, 0, width, height);
                         const all = sketchSheet.currentStroke
                             ? sketchSheet.strokes.concat([sketchSheet.currentStroke])
                             : sketchSheet.strokes;
@@ -1175,9 +1239,16 @@ Item {
                             ctx.lineCap = "round";
                             ctx.lineJoin = "round";
                             ctx.lineWidth = s.width || 4;
-                            ctx.strokeStyle = s.tool === "eraser" ? sketchSheet.canvasBg : s.color;
-                            ctx.fillStyle = ctx.strokeStyle;
-                            ctx.globalAlpha = s.tool === "marker" ? 0.38 : 1.0;
+                            if (s.tool === "eraser") {
+                                ctx.globalCompositeOperation = "destination-out";
+                                ctx.strokeStyle = "rgba(0,0,0,1)";
+                                ctx.fillStyle = "rgba(0,0,0,1)";
+                            } else {
+                                ctx.globalCompositeOperation = "source-over";
+                                ctx.strokeStyle = s.color;
+                                ctx.fillStyle = s.color;
+                                ctx.globalAlpha = s.tool === "marker" ? 0.38 : 1.0;
+                            }
                             if (pts.length === 1) {
                                 ctx.beginPath();
                                 ctx.arc(pts[0].x, pts[0].y, (s.width || 4) / 2, 0, Math.PI * 2);

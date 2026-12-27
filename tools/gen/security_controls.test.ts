@@ -3805,6 +3805,7 @@ int main(int argc, char **argv) {
 
     Editor ed;
     ed.setDocument(qdoc);
+    ed.setDark(false);
     ed.setAttachments(attDir);
     ed.setSelectionStart(doc->characterCount() - 1);
     ed.setSelectionEnd(doc->characterCount() - 1);
@@ -3836,15 +3837,28 @@ int main(int argc, char **argv) {
     assert(::chmod(QFile::encodeName(attDir).constData(), 0700) == 0);
     assert(QDir(attDir).entryList(QDir::Files).isEmpty());
 
-    // 3) Accepted: renders sharp 2x (600x400) PNG into .attachments, inserts undoable pictureChar!
-    assert(ed.insertSketch(300, 200, strokes, QColor(Qt::white)));
+    // 3) Accepted: transparent 2x (600x400) PNG into .attachments, eraser clears back to alpha=0,
+    //    inserts undoable pictureChar!
+    strokes.append(QVariantMap{
+        {"tool", "pen"}, {"color", "#1c1c1e"}, {"width", 10.0},
+        {"points", QVariantList{QVariantMap{{"x", 20.0}, {"y", 160.0}}}}
+    });
+    strokes.append(QVariantMap{
+        {"tool", "eraser"}, {"color", "#ffffff"}, {"width", 16.0},
+        {"points", QVariantList{QVariantMap{{"x", 40.0}, {"y", 40.0}}}}
+    });
+    assert(ed.insertSketch(300, 200, strokes, QColor(0, 0, 0, 0)));
     const QStringList files = QDir(attDir).entryList(QDir::Files);
-    assert(files.size() == 1 && files.first().endsWith(".png"));
+    assert(files.size() == 1 && files.first().endsWith("-sketch-l.png"));
     QImage savedImg(attDir + "/" + files.first());
     assert(!savedImg.isNull() && savedImg.width() == 600 && savedImg.height() == 400);
+    // Untouched corner (10, 10) is transparent (NO baked light/dark box!)
+    assert(savedImg.pixelColor(10, 10).alpha() == 0);
+    // Erased point (40*2, 40*2) == (80, 80) is erased back to transparent!
+    assert(savedImg.pixelColor(80, 80).alpha() == 0);
     // Check painted red dot at (150*2, 60*2) == (300, 120)
     const QColor dot = savedImg.pixelColor(300, 120);
-    assert(dot.red() > 200 && dot.green() < 100 && dot.blue() < 100);
+    assert(dot.red() > 200 && dot.green() < 100 && dot.blue() < 100 && dot.alpha() > 200);
     // Document gained pictureChar and supports Undo -> Redo cleanly
     assert(doc->characterCount() == beforeLen + 1);
     doc->undo();
