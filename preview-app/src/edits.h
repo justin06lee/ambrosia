@@ -25,6 +25,10 @@ QByteArray formatForSave(const QString &path);
 // ICC profile segments from a JPEG on disk, and inject them after SOI/APP0.
 QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc);
 QByteArray injectJpegMetadata(const QByteArray &dst, const QByteArray &preserved);
+// Losslessly turn an unedited JPEG via jpegtran -perfect: resolves symlinks
+// to their target so the link is preserved, fsyncs the staged output before
+// rename, and fsyncs the target's parent directory after rename.
+bool losslessTurnJpeg(const QString &path, int quarterTurns);
 // Write an edited/turned picture atomically to `path`, using `formatForSave`
 // when the original file was deleted on disk and deciding JPEG ICC preservation
 // from the actual picture written. Fails plainly if `!has(path)` and the file
