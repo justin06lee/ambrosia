@@ -1150,7 +1150,16 @@ Window {
                           clearCloseContinuations();
                       }
                   },
-                  "close");
+                  "close",
+                  () => {
+                      if (win.edited && !win.closingForSure)
+                          return true;
+                      if (!win.closingForSure) {
+                          const run = takeCloseContinuations();
+                          Qt.callLater(() => win.finish(run));
+                      }
+                      return false;
+                  });
     }
     function finish(then) {
         const extra = takeCloseContinuations();
