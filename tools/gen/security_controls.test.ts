@@ -15717,10 +15717,54 @@ describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again 
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QColorSpace>
 #include <QImage>
 #include <QImageReader>
 #include <cassert>
 #include <cstdio>
+
+static int countJpegIccProfiles(const QByteArray &data) {
+    if (data.size() < 4 || quint8(data[0]) != 0xFF || quint8(data[1]) != 0xD8)
+        return -1;
+    int profiles = 0;
+    int pos = 2;
+    while (pos + 4 <= data.size()) {
+        if (quint8(data[pos]) != 0xFF)
+            break;
+        while (pos < data.size() && quint8(data[pos]) == 0xFF)
+            ++pos;
+        if (pos >= data.size())
+            break;
+        const quint8 marker = quint8(data[pos++]);
+        if (marker == 0xDA || marker == 0xD9)
+            break;
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
+            continue;
+        if (pos + 2 > data.size())
+            break;
+        const int segLen = (quint8(data[pos]) << 8) | quint8(data[pos + 1]);
+        if (segLen < 2 || pos + segLen > data.size())
+            break;
+        if (marker == 0xE2) {
+            const QByteArray payload = data.mid(pos + 2, segLen - 2);
+            if (payload.startsWith(QByteArray("ICC_PROFILE\0", 12)) && payload.size() >= 14 && quint8(payload[12]) == 1)
+                ++profiles;
+        }
+        pos += segLen;
+    }
+    return profiles;
+}
+
+static QByteArray makeComSegment(const QByteArray &text) {
+    QByteArray seg;
+    const int len = text.size() + 2;
+    seg.append(char(0xFF));
+    seg.append(char(0xFE));
+    seg.append(char((len >> 8) & 0xFF));
+    seg.append(char(len & 0xFF));
+    seg.append(text);
+    return seg;
+}
 
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -15741,7 +15785,7 @@ int main(int argc, char **argv) {
         assert(QFile::remove(p));
         assert(!QFileInfo::exists(p));
         QString why;
-        assert(Edits::writePicture(p, 1, {}, &why)); // rotated 90 deg -> 12x16
+        assert(Edits::writePicture(p, 1, &why)); // rotated 90 deg -> 12x16
         assert(QFileInfo::exists(p));
         QImageReader r(p);
         assert(r.format() == "png");
@@ -15765,7 +15809,7 @@ int main(int argc, char **argv) {
         assert(QFile::remove(p));
         assert(!QFileInfo::exists(p));
         QString why;
-        assert(Edits::writePicture(p, 0, {}, &why));
+        assert(Edits::writePicture(p, 0, &why));
         assert(QFileInfo::exists(p));
         QImageReader r(p);
         assert(r.format() == "jpeg");
@@ -15784,7 +15828,7 @@ int main(int argc, char **argv) {
         assert(!Edits::has(p));
         assert(QFile::remove(p));
         QString why;
-        assert(!Edits::writePicture(p, 1, {}, &why));
+        assert(!Edits::writePicture(p, 1, &why));
         assert(why.contains(QStringLiteral("moved or deleted")));
         assert(!QFileInfo::exists(p));
     }
@@ -15854,6 +15898,89 @@ int main(int argc, char **argv) {
         { QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate)); f.write(fullBytes); }
         assert(Edits::revertFromDisk(p));
         assert(!Edits::has(p));
+    }
+
+    // 6) Round ZS: JPEG ICC profile preservation decided from the actual picture written
+    //    (a) Display P3 JPEG with odd sides (21x19) + COM, ONLY turned -> 1 ICC profile (not 2!), Display P3 preserved!
+    {
+        const QString p = dir + "/p3_odd.jpg";
+        QImage orig(21, 19, QImage::Format_RGB32);
+        orig.setColorSpace(QColorSpace::DisplayP3);
+        orig.fill(QColor(210, 40, 60));
+        assert(orig.save(p, "JPEG", 95));
+        // Add a COM segment so preservedJpegMeta is non-empty and exercises injectJpegMetadata
+        {
+            QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+            const QByteArray withCom = Edits::injectJpegMetadata(rf.readAll(), makeComSegment("ambrosia-zs"));
+            rf.close();
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withCom) == withCom.size());
+        }
+        {
+            QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+            assert(countJpegIccProfiles(rf.readAll()) == 1);
+        }
+        assert(!Edits::has(p));
+        QString why;
+        assert(Edits::writePicture(p, 1, &why));
+        QByteArray saved;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); saved = rf.readAll(); }
+        assert(countJpegIccProfiles(saved) == 1);
+        assert(saved.contains("ambrosia-zs"));
+        const QImage back = QImageReader(p).read();
+        assert(!back.isNull() && back.size() == QSize(19, 21));
+        assert(back.colorSpace().isValid());
+        assert(back.colorSpace().primaries() == QColorSpace::Primaries::DciP3D65);
+    }
+
+    //    (b) Display P3 JPEG, edited -> 1 ICC profile, Display P3 preserved!
+    {
+        const QString p = dir + "/p3_edited.jpg";
+        QImage orig(24, 20, QImage::Format_RGB32);
+        orig.setColorSpace(QColorSpace::DisplayP3);
+        orig.fill(QColor(30, 180, 90));
+        assert(orig.save(p, "JPEG", 95));
+        {
+            QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+            const QByteArray withCom = Edits::injectJpegMetadata(rf.readAll(), makeComSegment("ambrosia-zs-ed"));
+            rf.close();
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withCom) == withCom.size());
+        }
+        QImage ed = Edits::read(p);
+        assert(ed.colorSpace().isValid() && ed.colorSpace().primaries() == QColorSpace::Primaries::DciP3D65);
+        ed.setPixelColor(0, 0, QColor(255, 0, 0));
+        Edits::set(p, ed);
+        QString why;
+        assert(Edits::writePicture(p, 0, &why));
+        QByteArray saved;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); saved = rf.readAll(); }
+        assert(countJpegIccProfiles(saved) == 1);
+        assert(saved.contains("ambrosia-zs-ed"));
+        const QImage back = QImageReader(p).read();
+        assert(!back.isNull() && back.colorSpace().isValid());
+        assert(back.colorSpace().primaries() == QColorSpace::Primaries::DciP3D65);
+        Edits::drop(p);
+    }
+
+    //    (c) JPEG with no ICC profile, only turned -> 0 ICC profiles!
+    {
+        const QString p = dir + "/no_icc.jpg";
+        QImage orig(21, 19, QImage::Format_RGB32);
+        orig.setColorSpace(QColorSpace());
+        orig.fill(QColor(80, 90, 100));
+        assert(orig.save(p, "JPEG", 95));
+        {
+            QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+            assert(countJpegIccProfiles(rf.readAll()) == 0);
+        }
+        QString why;
+        assert(Edits::writePicture(p, 1, &why));
+        QByteArray saved;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); saved = rf.readAll(); }
+        assert(countJpegIccProfiles(saved) == 0);
+        const QImage back = QImageReader(p).read();
+        assert(!back.isNull() && back.size() == QSize(19, 21));
     }
 
     std::puts("ZP_PREVIEW_SAVE_OK");

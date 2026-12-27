@@ -3548,8 +3548,9 @@ describe("QML runtime hygiene", () => {
 
         // R2389 + R2433: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
         const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
-        if (!prevApp.includes(".ambrosia-replace-") || !prevApp.includes("sf.read(maxJpegBytes + 1)"))
-            missing.push("preview-app/src/app.cpp missing atomic relocate staging or bounded 128MiB JPEG metadata read");
+        const prevEdits = readFileSync(join(ROOT, "preview-app/src/edits.cpp"), "utf8");
+        if (!prevApp.includes(".ambrosia-replace-") || !prevEdits.includes("sf.read(maxJpegBytes + 1)"))
+            missing.push("preview-app/src/{app,edits}.cpp missing atomic relocate staging or bounded 128MiB JPEG metadata read");
         if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath()"))
             missing.push("textedit/src/app.cpp missing canonical same-file relocate guard");
         if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("sf.read(maxJpegBytes + 1)"))
