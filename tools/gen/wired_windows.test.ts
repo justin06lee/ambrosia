@@ -5460,8 +5460,18 @@ QtObject {
     function takeNewEvent() { return false; }
     function askedDay() { return "2026-12-27"; }
     function askedView() { return ""; }
-    function reminderFiles() { return []; }
-    function writeReminders(id, t) { return true; }
+    property var reminderStore: ({})
+    property bool failReminderWrites: false
+    function reminderFiles() {
+        return Object.keys(reminderStore).map(id => ({ id: id, text: reminderStore[id] }));
+    }
+    function writeReminders(id, t) {
+        if (failReminderWrites) return false;
+        const copy = Object.assign({}, reminderStore);
+        copy[id] = t;
+        reminderStore = copy;
+        return true;
+    }
     function openUrl(u) {}
     function reveal(p) {}
     function shareText(t, s, b) {}
@@ -5827,6 +5837,36 @@ Item {
                 compare(wkChk.enabled, true);
                 calSet.close();
                 calSet.destroy();
+
+                // Round VZ: Moving and deleting a reminder inside Calendar supports Undo & Redo (and refuses read-only cleanly)
+                App.reminderStore = ({
+                    "rem-1": "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Reminders\\r\\nBEGIN:VTODO\\r\\nUID:rem-uid-1\\r\\nSUMMARY:Pay Electric Bill\\r\\nDUE;VALUE=DATE:20261227\\r\\nEND:VTODO\\r\\nEND:VCALENDAR\\r\\n"
+                });
+                calWin.loadReminders();
+                wait(20);
+                const remKey = "@reminders/rem-1/rem-uid-1";
+                const undoLenBefore = calWin.undone.length;
+                // Refused read-only reminder move must NOT push bogus undo!
+                App.failReminderWrites = true;
+                calWin.moveReminder(remKey, 2, 0);
+                compare(calWin.undone.length, undoLenBefore);
+                verify(App.reminderStore["rem-1"].indexOf("20261227") >= 0);
+                // Writable move +2 days -> Undo restores 20261227 -> Redo restores 20261229!
+                App.failReminderWrites = false;
+                calWin.moveReminder(remKey, 2, 0);
+                compare(calWin.undone.length, undoLenBefore + 1);
+                verify(App.reminderStore["rem-1"].indexOf("20261229") >= 0);
+                calWin.undo();
+                verify(App.reminderStore["rem-1"].indexOf("20261227") >= 0);
+                calWin.redo();
+                verify(App.reminderStore["rem-1"].indexOf("20261229") >= 0);
+                // Delete reminder -> Undo restores it -> Redo deletes again!
+                calWin.deleteReminder(remKey);
+                verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill") < 0);
+                calWin.undo();
+                verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill") >= 0);
+                calWin.redo();
+                verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill") < 0);
 
                 calWin.close();
             }

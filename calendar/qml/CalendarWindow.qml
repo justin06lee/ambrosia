@@ -245,11 +245,18 @@ Window {
         const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
         if (file === undefined)
             return;
-        const text = Logic.reminderMoved(file.text, at.list, at.uid, days, minutes, Date.now());
-        if (text !== "" && !App.writeReminders(at.list, text)) {
+        const prevText = file.text;
+        const text = Logic.reminderMoved(prevText, at.list, at.uid, days, minutes, Date.now());
+        if (text === "")
+            return;
+        if (!App.writeReminders(at.list, text)) {
             console.warn("Calendar: couldn’t move reminder in", at.list);
             reportSaveError(qsTr("Couldn’t move reminder. Check disk space and permissions."));
+            loadReminders();
+            return;
         }
+        undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: key }]).slice(-60);
+        redone = [];
         loadReminders();
     }
     function deleteReminder(key) {
@@ -257,11 +264,18 @@ Window {
         const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
         if (file === undefined)
             return;
-        const text = Logic.reminderDeleted(file.text, at.list, at.uid, Date.now());
-        if (text !== "" && !App.writeReminders(at.list, text)) {
+        const prevText = file.text;
+        const text = Logic.reminderDeleted(prevText, at.list, at.uid, Date.now());
+        if (text === "")
+            return;
+        if (!App.writeReminders(at.list, text)) {
             console.warn("Calendar: couldn’t delete reminder in", at.list);
             reportSaveError(qsTr("Couldn’t delete reminder. Check disk space and permissions."));
+            loadReminders();
+            return;
         }
+        undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: key }]).slice(-60);
+        redone = [];
         chosen = "";
         loadReminders();
         takeKeys();
@@ -275,22 +289,36 @@ Window {
             const file = at === null ? undefined : files.find(each => each.id === at.list);
             if (file === undefined)
                 return;
-            const text = Logic.reminderUpdated(file.text, at.list, at.uid, {
+            const prevText = file.text;
+            const text = Logic.reminderUpdated(prevText, at.list, at.uid, {
                 title: title, date: cleanDate, time: cleanTime, notes: notes,
             }, Date.now());
-            if (text !== "" && !App.writeReminders(at.list, text)) {
-                console.warn("Calendar: couldn’t update reminder in", at.list);
-                reportSaveError(qsTr("Couldn’t update reminder. Check disk space and permissions."));
+            if (text !== "") {
+                if (!App.writeReminders(at.list, text)) {
+                    console.warn("Calendar: couldn’t update reminder in", at.list);
+                    reportSaveError(qsTr("Couldn’t update reminder. Check disk space and permissions."));
+                    loadReminders();
+                    return;
+                }
+                undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: editKey }]).slice(-60);
+                redone = [];
             }
             loadReminders();
             chosen = editKey;
         } else {
             const target = files[0];
             const id = target ? target.id : "reminders";
-            const created = Logic.reminderCreated(target ? target.text : "", id, title, cleanDate, cleanTime, Date.now());
-            if (created.text !== "" && !App.writeReminders(id, created.text)) {
-                console.warn("Calendar: couldn’t create reminder in", id);
-                reportSaveError(qsTr("Couldn’t create reminder. Check disk space and permissions."));
+            const prevText = target ? target.text : "";
+            const created = Logic.reminderCreated(prevText, id, title, cleanDate, cleanTime, Date.now());
+            if (created.text !== "") {
+                if (!App.writeReminders(id, created.text)) {
+                    console.warn("Calendar: couldn’t create reminder in", id);
+                    reportSaveError(qsTr("Couldn’t create reminder. Check disk space and permissions."));
+                    loadReminders();
+                    return;
+                }
+                undone = undone.concat([{ kind: "reminder", listId: id, before: prevText, selectKey: created.key }]).slice(-60);
+                redone = [];
             }
             loadReminders();
             chosen = created.key;
@@ -377,6 +405,20 @@ Window {
     // read-only), roll back every calendar in `ids` to `inverse` on disk and in
     // memory so the event never ends up in both calendars or in neither.
     function restore(entry) {
+        if (entry && entry.kind === "reminder") {
+            const curFile = Array.from(App.reminderFiles()).find(each => each.id === entry.listId);
+            const curText = curFile ? curFile.text : "";
+            if (!App.writeReminders(entry.listId, entry.before)) {
+                reportSaveError(qsTr("Couldn’t restore reminder. Check disk space and permissions."));
+                return null;
+            }
+            loadReminders();
+            if (entry.selectKey && Logic.reminderAt(entry.selectKey) !== null)
+                chosen = entry.selectKey;
+            ++revision;
+            settle();
+            return { kind: "reminder", listId: entry.listId, before: curText, selectKey: entry.selectKey };
+        }
         const ids = Object.keys(entry.before);
         const inverse = {};
         for (const id of ids)
