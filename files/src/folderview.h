@@ -19,6 +19,8 @@
 #include <QVariantMap>
 
 #include <cstdio>
+#include <fcntl.h>
+#include <unistd.h>
 
 namespace FolderViewPrefs {
 
@@ -278,10 +280,32 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
     }
     if (hadLive)
         QFile::setPermissions(stagePath, liveInfo.permissions());
+    // Flush the staged file's data and metadata to stable storage before atomic
+    // rename so a power cut cannot leave an empty or zero-length files.conf.
+    {
+        const QByteArray stageEnc = QFile::encodeName(stagePath);
+        int fd = ::open(stageEnc.constData(), O_RDWR);
+        if (fd < 0)
+            fd = ::open(stageEnc.constData(), O_RDONLY);
+        const bool synced = (fd >= 0 && ::fsync(fd) == 0);
+        if (fd >= 0)
+            ::close(fd);
+        if (!synced) {
+            QFile::remove(stagePath);
+            return false;
+        }
+    }
     if (std::rename(QFile::encodeName(stagePath).constData(),
                     QFile::encodeName(targetPath).constData()) != 0) {
         QFile::remove(stagePath);
         return false;
+    }
+    {
+        const int dfd = ::open(QFile::encodeName(dir).constData(), O_RDONLY | O_DIRECTORY);
+        if (dfd >= 0) {
+            (void)::fsync(dfd);
+            ::close(dfd);
+        }
     }
     // Ensure QSettings' QConfFile mtime+size check always sees a change so a
     // read-only settings.sync() reloads the new value without writing through
