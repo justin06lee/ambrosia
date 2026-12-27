@@ -34,15 +34,19 @@ Page {
         property var customItems: null
         property string customPrefKey: ""
         property string customDefault: ""
-        readonly property bool checked: !page.hidden.includes(control.key)
+        property bool unavailable: false
+        readonly property bool checked: !unavailable && !page.hidden.includes(control.key)
         width: parent.width
         height: 42
+        opacity: unavailable ? 0.55 : 1.0
         CheckBox {
+            objectName: "menuBarCheck_" + control.key
             x: 13.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            enabled: !control.unavailable
             checked: control.checked
-            onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, control.key, checked))
+            onToggled: if (!control.unavailable) Preferences.set("menuBarHidden", page.toggled(page.hidden, control.key, checked))
         }
         PaneIcon {
             visible: !control.weatherTile
@@ -97,7 +101,7 @@ Page {
             onChosen: (value) => Preferences.set("menuBarAlways", page.toggled(page.always, control.key, value))
         }
         PopUpButton {
-            visible: control.customItems !== null
+            visible: !control.unavailable && control.customItems !== null
             enabled: control.checked
             x: parent.width - Look.boxPadding - width
             anchors.verticalCenter: parent.verticalCenter
@@ -105,6 +109,14 @@ Page {
             items: control.customItems ?? []
             current: Preferences.all[control.customPrefKey] ?? control.customDefault
             onChosen: (value) => Preferences.set(control.customPrefKey, value)
+        }
+        Label {
+            visible: control.unavailable
+            x: parent.width - Look.boxPadding - width
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            color: Theme.color.label.secondary
+            text: qsTr("Not available")
         }
     }
 
@@ -152,11 +164,14 @@ Page {
 
     Box {
         FormRow {
+            objectName: "menuBarControlGalleryRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Show suggestions in Control Gallery")
-            Switch {
-                checked: Preferences.all.controlGallerySuggestions ?? true
-                onToggled: Preferences.set("controlGallerySuggestions", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -215,6 +230,7 @@ Page {
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
         Control {
             key: "fastUser"
+            unavailable: true
             height: 43.5
             text: qsTr("Fast User Switching")
             glyph: "fastUser"
@@ -228,9 +244,9 @@ Page {
             ]
         }
         Control { key: "input"; text: qsTr("Text Input"); glyph: "keyboard"; tint: "gray" }
-        Control { key: "timeMachine"; text: qsTr("Time Machine"); glyph: "timeMachine"; tint: "white"; glyphColor: "#00b49c" }
-        Control { key: "vpn"; text: qsTr("VPN"); glyph: "vpn"; tint: "blue" }
-        Control { key: "weather"; text: qsTr("Weather"); glyph: "weather"; tint: "blue"; weatherTile: true }
+        Control { key: "timeMachine"; unavailable: true; text: qsTr("Time Machine"); glyph: "timeMachine"; tint: "white"; glyphColor: "#00b49c" }
+        Control { key: "vpn"; unavailable: true; text: qsTr("VPN"); glyph: "vpn"; tint: "blue" }
+        Control { key: "weather"; unavailable: true; text: qsTr("Weather"); glyph: "weather"; tint: "blue"; weatherTile: true }
     }
 
     Column {
@@ -274,6 +290,7 @@ Page {
                 text: qsTr("Now Playing")
             }
             Switch {
+                objectName: "menuBarLiveNowPlayingSwitch"
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.liveActivityNowPlaying ?? true
@@ -298,6 +315,7 @@ Page {
                 text: qsTr("Screenshot")
             }
             Switch {
+                objectName: "menuBarLiveScreenshotSwitch"
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.liveActivityScreenshot ?? true
