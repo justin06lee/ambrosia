@@ -70,7 +70,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Calendar"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.calendar.act("newCalendar", bar.calendar.newCalendar) }
         Platform.MenuItem { text: "New Calendar Subscription…"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.calendar.act("subscribe", bar.calendar.newSubscription) }
         Platform.MenuItem { text: "Add Holiday Calendar…"; onTriggered: bar.calendar.act("addHoliday", bar.calendar.openAddHoliday) }
-        Platform.MenuItem { text: "Publish Calendar…"; onTriggered: bar.calendar.act("publish", bar.calendar.openPublish) }
+        Platform.MenuItem { text: "Publish Calendar…"; enabled: false; onTriggered: bar.calendar.act("publish", bar.calendar.openPublish) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
         Platform.MenuItem { text: "Import Calendar Archive…"; onTriggered: archiveImporter.open() }

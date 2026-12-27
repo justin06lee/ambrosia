@@ -391,7 +391,8 @@ Rectangle {
             width: 79
             height: 24
             radius: 7
-            color: pubMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
+            opacity: sheet.matchNib ? 1.0 : 0.45
+            color: (pubMouse.pressed && sheet.matchNib) ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Look.fieldRim
             Text {
@@ -408,6 +409,7 @@ Rectangle {
             MouseArea {
                 id: pubMouse
                 anchors.fill: parent
+                enabled: sheet.matchNib
                 onClicked: sheet.publishRequested(sheet.about)
             }
         }

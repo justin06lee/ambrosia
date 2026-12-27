@@ -405,7 +405,8 @@ Item {
             width: 79
             height: 24
             radius: 7
-            color: pubArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: (pubArea.pressed && sheet.matchNib) ? sheet.ctrlPressed : sheet.ctrlFill
+            opacity: sheet.matchNib ? 1.0 : 0.45
 
             Text {
                 anchors.centerIn: parent
@@ -421,6 +422,7 @@ Item {
             MouseArea {
                 id: pubArea
                 anchors.fill: parent
+                enabled: sheet.matchNib
                 onClicked: {
                     sheet.dismiss();
                     sheet.publishRequested();

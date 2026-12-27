@@ -60,9 +60,10 @@ PreferencesWindow {
         signal clicked()
         height: 24
         radius: 6
+        opacity: enabled ? 1.0 : 0.45
         color: fb.primary
             ? (settings.looksActive ? settings.accent : settings.btnFace)
-            : (ma.pressed ? settings.btnPressed : settings.btnFace)
+            : ((ma.pressed && enabled) ? settings.btnPressed : settings.btnFace)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: fb.primary ? (settings.dark ? "#ffffff" : "#1c1c1e") : (settings.dark ? "#9a9a9a" : "#444444")
         activeFocusOnTab: enabled
@@ -91,6 +92,7 @@ PreferencesWindow {
         MouseArea {
             id: ma
             anchors.fill: parent
+            enabled: fb.enabled
             onClicked: fb.clicked()
         }
     }
@@ -143,13 +145,13 @@ PreferencesWindow {
             Check {
                 x: 180; y: 20
                 text: "Sync Cloud Music Library"
-                checked: Prefs.syncCloudLibrary
-                onToggled: Prefs.syncCloudLibrary = !Prefs.syncCloudLibrary
+                checked: false
+                enabled: false // Unavailable: no Cloud Music Library sync backend
             }
             Caption11 {
                 x: 198; y: 42; width: 450; wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
-                text: "Show all the music you’ve added, purchased, and uploaded. The music on this computer will appear on your other devices after syncing with the cloud."
+                text: "Cloud Music Library syncing is not available yet."
             }
             Check {
                 x: 180; y: 78
@@ -458,20 +460,18 @@ PreferencesWindow {
             FlatButton {
                 id: forgetRemotesBtn
                 x: 443.5; y: 175; width: 139
-                property bool done: false
-                text: done ? "Remotes Cleared" : "Forget All Remotes"
-                onClicked: { done = true; forgetRemotesTimer.restart(); }
-                Timer { id: forgetRemotesTimer; interval: 2000; onTriggered: forgetRemotesBtn.done = false }
+                enabled: false // Unavailable: no paired remote devices backend
+                text: "Forget All Remotes"
+                onClicked: {}
             }
 
             Label13 { x: 180; y: 209; text: "Reset all dialog warnings:" }
             FlatButton {
                 id: resetMusicWarnBtn
                 x: 443.5; y: 205; width: 139
-                property bool done: false
-                text: done ? "Warnings Reset" : "Reset Warnings"
-                onClicked: { done = true; resetMusicWarnTimer.restart(); }
-                Timer { id: resetMusicWarnTimer; interval: 2000; onTriggered: resetMusicWarnBtn.done = false }
+                enabled: false // Unavailable: no suppressed Music dialog warnings
+                text: "Reset Warnings"
+                onClicked: {}
             }
 
             Label13 { x: 180; y: 240; text: "Reset Music Store cache:" }

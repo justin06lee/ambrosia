@@ -7,7 +7,7 @@ QtObject {
     id: prefs
 
     // General
-    property bool syncCloudLibrary: true
+    property bool syncCloudLibrary: false
     property bool automaticDownloads: false
     property bool showAppleMusic: true
     property bool showStarRatings: false
