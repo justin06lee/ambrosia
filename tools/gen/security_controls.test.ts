@@ -12826,6 +12826,34 @@ int main(int argc, char **argv) {
                 assert(copyDone && !copyCanceled);
                 assert(copyReady.size() == 1 && copyReady[0] == photo2);
             }
+
+            // Round YK: cancelAllJobsAndWait() & ~Library() during active export + queued job
+            // MUST cancel promptly, clear hasActiveJobs, and leave ZERO .making-* temp files!
+            {
+                const QString ykDir = root + "/exported-yk";
+                assert(QDir().mkpath(ykDir));
+                lib8.sendOutAsync({photoPath, photo2}, QUrl::fromLocalFile(ykDir),
+                                  QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+                lib8.prepareEditedFiles({photo2}, QStringLiteral("copy"));
+                assert(lib8.hasActiveJobs());
+                lib8.cancelAllJobsAndWait();
+                assert(!lib8.hasActiveJobs());
+                for (const QString &fn : QDir(ykDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot))
+                    assert(!fn.contains(QStringLiteral(".making-")));
+
+                // Destroying Library mid-export (~Library) MUST cancel & wait cleanly with ZERO .making-* files!
+                const QString ykDtorDir = root + "/exported-yk-dtor";
+                assert(QDir().mkpath(ykDtorDir));
+                {
+                    Library libDtor(root, true);
+                    QCoreApplication::processEvents();
+                    libDtor.sendOutAsync({photoPath, photo2}, QUrl::fromLocalFile(ykDtorDir),
+                                         QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+                    assert(libDtor.hasActiveJobs());
+                }
+                for (const QString &fn : QDir(ykDtorDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot))
+                    assert(!fn.contains(QStringLiteral(".making-")));
+            }
         }
     }
 

@@ -2899,10 +2899,12 @@ QtObject {
     function editRenderError(p) { return ""; }
     function retryFailedEdit(p) {}
     property bool preparingEdits: false
+    property bool hasActiveJobs: preparingEdits
     property int prepareDone: 0
     property int prepareTotal: 0
     property string prepareLabel: ""
     property int nextPrepareJobId: 0
+    property int cancelAllCalls: 0
     signal editsPrepared(int jobId, var readyPaths, var failedPaths, bool canceled)
     signal exportFinished(int jobId, int written, int total, var failedNames, bool canceled)
     property bool cancelNextPrepare: false
@@ -2919,6 +2921,7 @@ QtObject {
         return jid;
     }
     function cancelPrepareEdits() {}
+    function cancelAllJobsAndWait() { cancelAllCalls += 1; preparingEdits = false; }
     function lastActionFailures() { return []; }
     function applyEdits(p, pr) { return false; }
     function autoEnhance(p) { return ({}); }
@@ -3487,7 +3490,26 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(photosAlert, "visible", false, 500);
 
+                // Round YK: closing while an export runs refuses close and asks Keep Running vs Cancel & Quit
+                Library.preparingEdits = true;
+                Library.prepareLabel = "export";
                 photosWin.close();
+                tryCompare(photosAlert, "visible", true, 500);
+                compare(photosAlert.title, "Photos is exporting photos.");
+                compare(photosWin.visible, true);
+                compare(Library.cancelAllCalls, 0);
+                // Keep Running (Escape) keeps window open and does NOT cancel jobs
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+                compare(photosWin.visible, true);
+                compare(Library.cancelAllCalls, 0);
+                // Try closing again and choose Cancel & Quit -> calls cancelAllJobsAndWait() and closes cleanly!
+                photosWin.close();
+                tryCompare(photosAlert, "visible", true, 500);
+                photosAlert.answer("quit");
+                tryCompare(photosWin, "visible", false, 500);
+                compare(Library.cancelAllCalls, 1);
+                compare(photosWin.closingConfirmed, true);
             }
         }
     }
