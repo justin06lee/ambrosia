@@ -440,35 +440,49 @@ Window {
     function albumExists(id) {
         return (Library.albums || []).some(a => String(a?.id || "") === String(id || ""));
     }
+    function photoExists(path) {
+        if (!path) return false;
+        const inf = Library.info(path);
+        return Boolean(inf && (inf.path || inf.name || inf.title));
+    }
     function applyPhotoUndoEntry(entry, direction) {
         const reverse = direction === "undo";
         if (!entry) return "gone";
         if (entry.kind === "rotate") {
-            if (!Array.isArray(entry.paths) || entry.paths.length === 0) return "gone";
+            const live = (entry.paths || []).filter(p => photoExists(p));
+            if (live.length === 0) return "gone";
             const left = reverse ? !entry.left : entry.left;
-            return Library.rotatePaths(entry.paths, left).length > 0 ? "ok" : "refused";
+            return Library.rotatePaths(live, left).length > 0 ? "ok" : "refused";
         }
         if (entry.kind === "favorite") {
             if (reverse) {
-                const toOn = entry.prevStates.filter(s => s.on).map(s => s.path);
-                const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
+                const live = (entry.prevStates || []).filter(s => photoExists(s.path));
+                if (live.length === 0) return "gone";
+                const toOn = live.filter(s => s.on).map(s => s.path);
+                const toOff = live.filter(s => !s.on).map(s => s.path);
                 if (toOn.length > 0) Library.setFavorite(toOn, true);
                 if (toOff.length > 0) Library.setFavorite(toOff, false);
-                return entry.prevStates.every(s => Boolean(Library.isFavorite(s.path)) === s.on) ? "ok" : "refused";
+                return live.every(s => Boolean(Library.isFavorite(s.path)) === s.on) ? "ok" : "refused";
             }
-            Library.setFavorite(entry.paths, entry.nextOn);
-            return entry.paths.every(p => Boolean(Library.isFavorite(p)) === entry.nextOn) ? "ok" : "refused";
+            const live = (entry.paths || []).filter(p => photoExists(p));
+            if (live.length === 0) return "gone";
+            Library.setFavorite(live, entry.nextOn);
+            return live.every(p => Boolean(Library.isFavorite(p)) === entry.nextOn) ? "ok" : "refused";
         }
         if (entry.kind === "hidden") {
             if (reverse) {
-                const toOn = entry.prevStates.filter(s => s.on).map(s => s.path);
-                const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
+                const live = (entry.prevStates || []).filter(s => photoExists(s.path));
+                if (live.length === 0) return "gone";
+                const toOn = live.filter(s => s.on).map(s => s.path);
+                const toOff = live.filter(s => !s.on).map(s => s.path);
                 if (toOn.length > 0) Library.setHidden(toOn, true);
                 if (toOff.length > 0) Library.setHidden(toOff, false);
-                return entry.prevStates.every(s => Boolean(Library.isHidden(s.path)) === s.on) ? "ok" : "refused";
+                return live.every(s => Boolean(Library.isHidden(s.path)) === s.on) ? "ok" : "refused";
             }
-            Library.setHidden(entry.paths, entry.nextOn);
-            return entry.paths.every(p => Boolean(Library.isHidden(p)) === entry.nextOn) ? "ok" : "refused";
+            const live = (entry.paths || []).filter(p => photoExists(p));
+            if (live.length === 0) return "gone";
+            Library.setHidden(live, entry.nextOn);
+            return live.every(p => Boolean(Library.isHidden(p)) === entry.nextOn) ? "ok" : "refused";
         }
         if (entry.kind === "removeFromAlbum") {
             if (!albumExists(entry.albumId)) return "gone";
@@ -613,6 +627,8 @@ Window {
     function newAlbum() {
         const all = viewing ? [] : pickedPaths();
         const id = Library.newAlbum(Logic.freshName(Library.albums.map(album => album.name), "Untitled Album"), all);
+        if (id === "")
+            return;
         if (source.startsWith("albumFolder:"))
             Library.moveAlbumToFolder(id, source.slice(12));
         sidebarShown = true;
@@ -621,6 +637,8 @@ Window {
     }
     function newAlbumFolder() {
         const id = Library.newAlbumFolder(Logic.freshName(Library.albumFolders.map(f => f.name), "Untitled Folder"));
+        if (id === "")
+            return;
         sidebarShown = true;
         go("albumFolder:" + id);
         renaming = "af:" + id;
@@ -638,7 +656,7 @@ Window {
                 if (role !== "delete")
                     return;
                 Library.deleteAlbumFolder(id);
-                if (source === "albumFolder:" + id)
+                if (source === "albumFolder:" + id && !(Library.albumFolders || []).some(f => String(f?.id || "") === String(id || "")))
                     go("library");
             });
     }
@@ -681,9 +699,9 @@ Window {
                   (role) => {
                       if (role !== "delete")
                           return;
-                      if (source === "album:" + id)
-                          go("library");
                       Library.deleteAlbum(id);
+                      if (source === "album:" + id && !albumExists(id))
+                          go("library");
                   });
     }
     function duplicateAlbum(id) {
@@ -772,9 +790,9 @@ Window {
             smartAlbumSheet.openEdit(found);
     }
     function deleteSmartAlbum(id) {
-        if (source === "smart:" + id)
-            go("library");
         Library.deleteSmartAlbum(id);
+        if (source === "smart:" + id && !(Library.smartAlbums || []).some(s => String(s?.id || "") === String(id || "")))
+            go("library");
     }
     function recentLibraryList() {
         let list = [];
