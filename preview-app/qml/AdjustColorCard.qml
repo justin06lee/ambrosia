@@ -92,19 +92,21 @@ Item {
             histogramData = App.colorHistogram(window.view.source);
     }
 
+    function flushApply() {
+        if (!sheet.window || !sheet.window.view || !sheet.window.view.applyColor)
+            return;
+        const first = !sheet.sessionCommitted;
+        if (sheet.window.view.applyColor(sheet.currentParams(), first)) {
+            if (first)
+                sheet.sessionCommitted = true;
+            sheet.refreshHistogram();
+        }
+    }
+
     Timer {
         id: applyTimer
         interval: 35
-        onTriggered: {
-            if (!sheet.window || !sheet.window.view || !sheet.window.view.applyColor)
-                return;
-            const first = !sheet.sessionCommitted;
-            if (sheet.window.view.applyColor(sheet.currentParams(), first)) {
-                if (first)
-                    sheet.sessionCommitted = true;
-                sheet.refreshHistogram();
-            }
-        }
+        onTriggered: sheet.flushApply()
     }
 
     onExposureChanged: scheduleApply()
@@ -130,7 +132,10 @@ Item {
     }
 
     function dismiss() {
-        applyTimer.stop();
+        if (applyTimer.running) {
+            applyTimer.stop();
+            flushApply();
+        }
         visible = false;
     }
 

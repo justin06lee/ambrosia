@@ -271,6 +271,7 @@ QtObject {
     property var renamedTo: []
     property var savedPaths: []
     property bool failWrite: false
+    property bool failRead: false
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -279,8 +280,11 @@ QtObject {
     function name(p) { return String(p).split("/").pop(); }
     function nameOf(p) { return String(p).split("/").pop(); }
     function isPackage(p) { return false; }
-    function read(p) { return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" }; }
-    function readFile(p) { return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" }; }
+    function read(p) {
+        if (failRead) return { ok: false, error: "File not found." };
+        return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" };
+    }
+    function readFile(p) { return read(p); }
     function write(p, data, rich) {
         if (failWrite) return "Permission denied";
         savedPaths = savedPaths.concat([p]);
@@ -425,8 +429,15 @@ QtObject {
     function applyFormat(k, v) {}
     function find(q, cs, rx) {}
     function findNext(d) {}
-    function replaceOne(r) {}
-    function replaceAll(r) {}
+    property int replaceCalls: 0
+    property int replaceAllCalls: 0
+    function replace(s, e, r) { replaceCalls += 1; }
+    function replaceOne(r) { replaceCalls += 1; }
+    function replaceAll(q, r) { replaceAllCalls += 1; return 1; }
+    function count(q) { return q ? 2 : 0; }
+    function setText(t) {}
+    function setPaging(a, b, c) {}
+    function windowSize(r) { return Qt.size(640, 480); }
     function selectAll() {}
     function copy() {}
     function cut() {}
@@ -787,6 +798,66 @@ Item {
                 fb.text = "";
                 compare(edWin.hasFindQuery, false);
 
+                // Round WU deep walkthrough:
+                // 1) Toggle Prevent Editing -> Allow Editing -> edit text clears stale readOnlyUndo/Redo
+                //    so Cmd+Z never re-locks the document instead of undoing typing
+                edWin.readOnly = false;
+                edWin.readOnlyUndo = [];
+                edWin.readOnlyRedo = [];
+                edWin.toggleReadOnly();
+                compare(edWin.readOnly, true);
+                compare(edWin.readOnlyUndo.length, 1);
+                edWin.toggleReadOnly();
+                compare(edWin.readOnly, false);
+                compare(edWin.readOnlyUndo.length, 2);
+                edWin.edit.text = "Typed after unlock";
+                wait(15);
+                compare(edWin.readOnlyUndo.length, 0);
+                compare(edWin.readOnlyRedo.length, 0);
+
+                // 2) Failed revert() preserves readOnly, zoomTo, format, lossy (instead of corrupting them)
+                edWin.readOnly = true;
+                edWin.setZoom(2.0, true);
+                edWin.format = "docx";
+                edWin.lossy = true;
+                edWin.editor.modified = false;
+                App.failRead = true;
+                edWin.revert();
+                wait(20);
+                compare(edWin.readOnly, true);
+                compare(edWin.zoomTo, 2.0);
+                compare(edWin.format, "docx");
+                compare(edWin.lossy, true);
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                App.failRead = false;
+
+                // 3) Find/Replace blocked while readOnly === true
+                edWin.editor.replaceCalls = 0;
+                edWin.editor.replaceAllCalls = 0;
+                fb.replacing = true;
+                fb.text = "Typed";
+                fb.replacement = "Edited";
+                fb.matches = 2;
+                fb.replaceOne();
+                fb.replaceEvery();
+                wait(15);
+                compare(edWin.editor.replaceCalls, 0);
+                compare(edWin.editor.replaceAllCalls, 0);
+
+                // 4) 0, 1, and 500 lines in editor + live wordCountPill
+                edWin.readOnly = false;
+                edWin.showWordCount = true;
+                edWin.edit.text = "";
+                wait(10);
+                edWin.edit.text = "Single line";
+                wait(10);
+                let bigLines = [];
+                for (let li = 0; li < 500; ++li) bigLines.push("Line " + li + " alpha beta");
+                edWin.edit.text = bigLines.join("\\n");
+                wait(25);
+                verify(edWin.edit.length > 5000);
+
                 edWin.close();
             }
         }
@@ -834,6 +905,8 @@ QtObject {
     property bool clipboardHasImage: false
     property bool speaking: false
     property var savedCalls: []
+    property bool failDraw: false
+    property var colorAdjustCalls: []
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -847,7 +920,11 @@ QtObject {
     function imageDpi(p) { return 72; }
     function fileSize(p) { return 12000; }
     function edited(p) { return false; }
-    function draw(p, t, m, f) { return true; }
+    function draw(p, t, m, f) { return !failDraw; }
+    function adjustColor(p, q, params, commitStep) {
+        colorAdjustCalls = colorAdjustCalls.concat([{ file: String(p), exposure: params.exposure, commit: commitStep }]);
+        return true;
+    }
     function save(p, turns) {
         savedCalls = savedCalls.concat([{ file: String(p), turns: turns }]);
         return String(p).indexOf("readonly") < 0;
@@ -1220,6 +1297,68 @@ Item {
             compare(Places.currentLocked, false);
             compare(prevWin.titlePopoverOpen, false);
             Places.failLock = false;
+
+            // Round WU deep walkthrough:
+            // 1) Multi-image trashDocument() re-indexes turns/steps/redos/marksBy so later images keep edits!
+            imgWin.files = ["file:///tmp/a.png", "file:///tmp/b.png", "file:///tmp/c.png"];
+            imgWin.index = 1;
+            wait(20);
+            imgWin.view.dropMarks();
+            imgWin.view.forget();
+            imgWin.view.turns = {};
+            imgWin.view.rotate(1);
+            imgWin.view.addMark("rect");
+            compare(imgWin.view.turns[1], 1);
+            compare(imgWin.view.marksBy[1].length, 1);
+            // Switch to unedited index 0 (a.png) and Move to Trash -> b.png shifts from 1 to 0!
+            imgWin.index = 0;
+            wait(15);
+            imgWin.trashDocument();
+            wait(20);
+            compare(imgWin.files.length, 2);
+            compare(imgWin.files[0], "file:///tmp/b.png");
+            compare(imgWin.view.turns[0], 1);
+            compare(imgWin.view.marksBy[0].length, 1);
+            compare(imgWin.view.canUndo, true);
+            compare(imgWin.changedOnes().indexOf(0), 0);
+
+            // 2) Failed App.draw() during save() does NOT call App.save or clear marks/undo stack!
+            App.failDraw = true;
+            App.savedCalls = [];
+            compare(imgWin.save(), false);
+            compare(App.savedCalls.length, 0);
+            compare(imgWin.view.marksBy[0].length, 1);
+            compare(imgWin.view.canUndo, true);
+            App.failDraw = false;
+
+            // 3) AdjustColorCard.dismiss() immediately flushes pending debounced slider edit
+            App.colorAdjustCalls = [];
+            imgWin.adjustColor();
+            wait(15);
+            const ac = findByName(imgWin, "adjustColorCard");
+            verify(ac && ac.visible);
+            ac.exposure = 0.75;
+            ac.dismiss();
+            wait(15);
+            compare(ac.visible, false);
+            verify(App.colorAdjustCalls.length >= 1);
+            compare(App.colorAdjustCalls[App.colorAdjustCalls.length - 1].exposure, 0.75);
+
+            // 4) 0, 1, and 500 search matches / PDF pages handled cleanly without errors
+            prevWin.doc.pageCount = 0;
+            wait(10);
+            compare(prevWin.showsDocument, false);
+            prevWin.doc.pageCount = 1;
+            wait(10);
+            compare(prevWin.showsDocument, true);
+            const bigMatches = [];
+            for (let mi = 0; mi < 500; ++mi)
+                bigMatches.push({ index: mi, page: mi % 50, before: "x", term: "t", after: "y" });
+            prevWin.doc.pageCount = 500;
+            prevWin.doc.matchSummaries = bigMatches;
+            prevWin.doc.find = "t";
+            wait(20);
+            compare(prevWin.sortedMatchSummaries().length, 500);
 
             imgWin.close();
             prevWin.close();

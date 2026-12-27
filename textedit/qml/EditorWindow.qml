@@ -661,7 +661,9 @@ Window {
         if (file === "" || asking)
             return;
         const again = () => {
-            const was = rich, kept = info;
+            const was = rich, kept = info, prevReadOnly = readOnly, prevZoom = zoomTo;
+            const prevLossy = lossy, prevFormat = format, prevRuled = ruled;
+            const prevPaged = paged, prevPaper = paperSize, prevScale = pageScale;
             reverting = true;
             readOnly = false;
             setZoom(1, true);
@@ -671,9 +673,19 @@ Window {
             reverting = false;
             if (failure !== "") {
                 info = kept;
+                readOnly = prevReadOnly;
+                setZoom(prevZoom, true);
+                lossy = prevLossy;
+                format = prevFormat;
+                ruled = prevRuled;
+                paged = prevPaged;
+                paperSize = prevPaper;
+                pageScale = prevScale;
                 alert.ask("The document “" + name + "” could not be reverted.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
                 return;
             }
+            readOnlyUndo = [];
+            readOnlyRedo = [];
             // (A TextEdit of the other kind fills itself as it is made.)
             if (rich === was) {
                 fill();
@@ -699,6 +711,8 @@ Window {
         const now = content;
         content = null;
         filling = true;
+        readOnlyUndo = [];
+        readOnlyRedo = [];
         if (now?.model)
             hands.setModel(now.model, now.package ?? "");
         else if (now && now.text !== undefined)
@@ -1509,7 +1523,14 @@ Window {
             rightPadding: Look.richInset
             onContentSizeChanged: win.laid += 1
             onWidthChanged: win.laid += 1
-            onTextChanged: { win.laid += 1; win.refreshMathSuggestion(); }
+            onTextChanged: {
+                win.laid += 1;
+                win.refreshMathSuggestion();
+                if (!win.filling && !win.readOnly) {
+                    if (win.readOnlyUndo.length > 0) win.readOnlyUndo = [];
+                    if (win.readOnlyRedo.length > 0) win.readOnlyRedo = [];
+                }
+            }
             onCursorPositionChanged: win.refreshMathSuggestion()
             TapHandler {
                 acceptedButtons: Qt.LeftButton
@@ -1559,7 +1580,14 @@ Window {
             rightPadding: Look.plainInset
             onContentSizeChanged: win.laid += 1
             onWidthChanged: win.laid += 1
-            onTextChanged: { win.laid += 1; win.refreshMathSuggestion(); }
+            onTextChanged: {
+                win.laid += 1;
+                win.refreshMathSuggestion();
+                if (!win.filling && !win.readOnly) {
+                    if (win.readOnlyUndo.length > 0) win.readOnlyUndo = [];
+                    if (win.readOnlyRedo.length > 0) win.readOnlyRedo = [];
+                }
+            }
             onCursorPositionChanged: win.refreshMathSuggestion()
             Keys.onPressed: (event) => {
                 const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
@@ -1627,6 +1655,8 @@ Window {
                 onDone: win.endFind()
                 onTextChanged: looking.restart()
                 onReplaceOne: {
+                    if (win.readOnly || !win.edit)
+                        return;
                     const chosen = win.edit.selectedText;
                     if (chosen !== "" && chosen.toLowerCase() === text.toLowerCase())
                         hands.replace(win.edit.selectionStart, win.edit.selectionEnd, replacement);
@@ -1634,6 +1664,8 @@ Window {
                     matches = hands.count(text);
                 }
                 onReplaceEvery: {
+                    if (win.readOnly || !win.edit || text === "")
+                        return;
                     hands.replaceAll(text, replacement);
                     matches = hands.count(text);
                 }
@@ -2674,10 +2706,13 @@ Window {
             border.color: Look.dark ? "#545250" : "#d0d0d0"
 
             readonly property string sampleText: {
-                const sel = edit.selectedText ?? "";
-                return sel.length > 0 ? sel : (edit.getText(0, edit.length) ?? "");
+                win.laid;
+                if (!win.edit)
+                    return "";
+                const sel = win.edit.selectedText ?? "";
+                return sel.length > 0 ? sel : (win.edit.getText(0, win.edit.length) ?? "");
             }
-            readonly property bool isSel: (edit.selectedText ?? "").length > 0
+            readonly property bool isSel: win.edit ? ((win.edit.selectedText ?? "").length > 0) : false
             readonly property int chars: sampleText.length
             readonly property int words: {
                 const m = sampleText.trim().match(/\S+/g);

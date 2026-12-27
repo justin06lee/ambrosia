@@ -468,7 +468,7 @@ Rectangle {
         color: bar.btnFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: bar.dark ? "#9a9a9a" : "#444444"
-        readonly property bool canReplace: bar.matchNib || bar.matches > 0
+        readonly property bool canReplace: bar.matchNib || (bar.matches > 0 && !(bar.window && bar.window.readOnly))
         Rectangle {
             id: repOneBtn
             anchors.left: parent.left

@@ -208,6 +208,28 @@ Item {
         delete nextRedos[at];
         redos = nextRedos;
     }
+    // Re-index per-image maps when a picture at `at` is removed from window.files
+    // (e.g. Move to Trash in a multi-image window) so later images keep their
+    // turns, markup annotations, and undo/redo history intact.
+    function removedAt(at) {
+        function shiftMap(obj) {
+            const out = {};
+            for (const key of Object.keys(obj || {})) {
+                const k = Number(key);
+                if (!Number.isInteger(k) || k === at)
+                    continue;
+                out[k > at ? k - 1 : k] = obj[key];
+            }
+            return out;
+        }
+        editing = -1;
+        chosen = -1;
+        clearSelection();
+        turns = shiftMap(turns);
+        steps = shiftMap(steps);
+        redos = shiftMap(redos);
+        marksBy = shiftMap(marksBy);
+    }
     function rotate(direction) {
         burn(index);
         remember("turn", quarter);
@@ -455,10 +477,10 @@ Item {
             endEdit();
         const mine = marksBy[at] ?? [];
         if (mine.length === 0)
-            return;
+            return true;
         const was = turns[at] ?? 0;
         if (!App.draw(files[at], was, mine, Theme.uiFont))
-            return;
+            return false;
         const next = Object.assign({}, steps);
         next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine }]).slice(-20);
         steps = next;
@@ -467,6 +489,7 @@ Item {
         setTurns(at, 0);
         if (at === index)
             chosen = -1;
+        return true;
     }
     function burnAll() {
         for (const key of Object.keys(marksBy)) {
