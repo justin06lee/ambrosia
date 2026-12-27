@@ -209,7 +209,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = stroke;
-                    ctx.lineWidth = 1.65;
+                    ctx.lineWidth = 2.05;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -709,18 +709,24 @@ Item {
                             ctx.stroke();
                         }
                         const fx = ox + pw - fold, fy = oy + fold;
-                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.0);
-                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.24)");
-                        shB.addColorStop(0.5, "rgba(0, 0, 0, 0.09)");
+                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 1.8);
+                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.19)");
+                        shB.addColorStop(0.5, "rgba(0, 0, 0, 0.06)");
                         shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
                         ctx.fillStyle = shB;
-                        ctx.fillRect(fx - 1.2, fy, fold + 1.4, 2.0);
+                        ctx.fillRect(fx, fy, fold + 0.4, 1.8);
                         const shL = ctx.createLinearGradient(fx, 0, fx - 1.8, 0);
-                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.20)");
-                        shL.addColorStop(0.55, "rgba(0, 0, 0, 0.07)");
+                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.18)");
+                        shL.addColorStop(0.55, "rgba(0, 0, 0, 0.05)");
                         shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
                         ctx.fillStyle = shL;
-                        ctx.fillRect(fx - 1.8, oy, 1.8, fold + 1.2);
+                        ctx.fillRect(fx - 1.8, oy, 1.8, fold);
+                        const shC = ctx.createRadialGradient(fx, fy, 0, fx, fy, 1.8);
+                        shC.addColorStop(0.0, "rgba(0, 0, 0, 0.16)");
+                        shC.addColorStop(0.55, "rgba(0, 0, 0, 0.05)");
+                        shC.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shC;
+                        ctx.fillRect(fx - 1.8, fy, 1.8, 1.8);
                         // Bright turned corner flap in both Light and Dark
                         ctx.beginPath();
                         ctx.moveTo(fx, oy);
@@ -814,18 +820,24 @@ Item {
                             ctx.stroke();
                         }
                         const fx = ox + pw - fold, fy = oy + fold;
-                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.8);
-                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.28)");
-                        shB.addColorStop(0.45, "rgba(0, 0, 0, 0.11)");
+                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.4);
+                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.23)");
+                        shB.addColorStop(0.45, "rgba(0, 0, 0, 0.08)");
                         shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
                         ctx.fillStyle = shB;
-                        ctx.fillRect(fx - 2.0, fy, fold + 2.2, 2.8);
-                        const shL = ctx.createLinearGradient(fx, 0, fx - 2.5, 0);
-                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.24)");
-                        shL.addColorStop(0.5, "rgba(0, 0, 0, 0.09)");
+                        ctx.fillRect(fx, fy, fold + 0.5, 2.4);
+                        const shL = ctx.createLinearGradient(fx, 0, fx - 2.4, 0);
+                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.23)");
+                        shL.addColorStop(0.45, "rgba(0, 0, 0, 0.08)");
                         shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
                         ctx.fillStyle = shL;
-                        ctx.fillRect(fx - 2.5, oy, 2.5, fold + 1.8);
+                        ctx.fillRect(fx - 2.4, oy, 2.4, fold);
+                        const shC = ctx.createRadialGradient(fx, fy, 0, fx, fy, 2.4);
+                        shC.addColorStop(0.0, "rgba(0, 0, 0, 0.20)");
+                        shC.addColorStop(0.5, "rgba(0, 0, 0, 0.07)");
+                        shC.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shC;
+                        ctx.fillRect(fx - 2.4, fy, 2.4, 2.4);
                         // Light folded corner flap in both Light and Dark
                         ctx.beginPath();
                         ctx.moveTo(fx, oy);
@@ -861,7 +873,7 @@ Item {
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke;
-                        ctx.lineWidth = 1.1;
+                        ctx.lineWidth = 0.90;
                         const s = 4.6, g = 6.2;
                         for (let r = 0; r < 2; r++) {
                             for (let c = 0; c < 2; c++) {
@@ -917,7 +929,7 @@ Item {
                 }
                 MiniPopUp {
                     popupId: "textSize"
-                    x: 78; y: 234; width: 63
+                    x: 77.5; y: 234; width: 64
                     current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
@@ -1226,11 +1238,11 @@ Item {
                 HSep { y: 302 }
             }
 
-            // Bottom "Use as Defaults" button (y = bodyHeight - 40, 120×20 pt)
+            // Bottom "Use as Defaults" button (y = bodyHeight - 40, 121×20 pt)
             Rectangle {
-                x: 58
+                x: 57.5
                 y: sheet.bodyHeight - 40
-                width: 120; height: 20; radius: 6
+                width: 121; height: 20; radius: 6
                 color: uadMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
                 Label {

@@ -322,8 +322,8 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18.5
-                y: 5.5
+                x: parent.width - 18.75
+                y: 5.25
                 width: 10
                 height: 14
                 property color ink: sheet.btnInk
@@ -333,12 +333,12 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.55;
+                    ctx.lineWidth = 1.38;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.4, 5.4); ctx.lineTo(5.0, 2.8); ctx.lineTo(7.6, 5.4);
-                    ctx.moveTo(2.4, 8.6); ctx.lineTo(5.0, 11.2); ctx.lineTo(7.6, 8.6);
+                    ctx.moveTo(2.1, 5.4); ctx.lineTo(5.0, 2.5); ctx.lineTo(7.9, 5.4);
+                    ctx.moveTo(2.1, 8.6); ctx.lineTo(5.0, 11.5); ctx.lineTo(7.9, 8.6);
                     ctx.stroke();
                 }
             }
@@ -400,8 +400,8 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18.5
-                y: 5.5
+                x: parent.width - 18.75
+                y: 5.25
                 width: 10
                 height: 14
                 property color ink: sheet.btnInk
@@ -411,12 +411,12 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.55;
+                    ctx.lineWidth = 1.38;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.4, 5.4); ctx.lineTo(5.0, 2.8); ctx.lineTo(7.6, 5.4);
-                    ctx.moveTo(2.4, 8.6); ctx.lineTo(5.0, 11.2); ctx.lineTo(7.6, 8.6);
+                    ctx.moveTo(2.1, 5.4); ctx.lineTo(5.0, 2.5); ctx.lineTo(7.9, 5.4);
+                    ctx.moveTo(2.1, 8.6); ctx.lineTo(5.0, 11.5); ctx.lineTo(7.9, 8.6);
                     ctx.stroke();
                 }
             }
