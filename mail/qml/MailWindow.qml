@@ -5,6 +5,7 @@ import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
+import "scheduled.mjs" as Scheduled
 
 // Native Ambrosia Mail 3-pane window pixel-matched to macOS 26.6.2 Mail (/tmp/air-mail.png).
 Window {
@@ -431,13 +432,18 @@ Window {
         remindToastTimer.restart();
     }
     function sendScheduledEmailNow(id) {
-        const item = scheduledEmails.find(x => x.id === id);
-        if (!item) return;
-        saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
-        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body, item.bcc || "", item.attachments || []);
-        if (err !== "") {
-            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc, item.bcc || "", item.attachments || []);
-            composeSheet.errorText = err;
+        const res = Scheduled.sendScheduledNow(
+            scheduledEmails,
+            id,
+            Date.now(),
+            (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
+            (next) => saveScheduledEmails(next)
+        );
+        if (!res.found) return;
+        if (!res.ok) {
+            const it = res.item;
+            composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || []);
+            composeSheet.errorText = res.err;
         } else {
             remindToastText = "Scheduled message sent";
             remindToastTimer.restart();
@@ -451,33 +457,20 @@ Window {
     Timer {
         interval: 1000
         repeat: true
-        running: win.scheduledEmails.length > 0
+        running: win.scheduledEmails.some(x => x && !x.failed)
         onTriggered: {
-            const now = Date.now();
-            const due = win.scheduledEmails.filter(x => x.sendAt <= now);
-            if (due.length === 0) return;
-            win.saveScheduledEmails(win.scheduledEmails.filter(x => x.sendAt > now));
-            let sent = 0;
-            let firstFail = null;
-            let firstErr = "";
-            for (let i = 0; i < due.length; i++) {
-                const it = due[i];
-                const err = MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []);
-                if (err === "") {
-                    sent++;
-                } else if (firstFail === null) {
-                    firstFail = it;
-                    firstErr = err;
-                }
-            }
-            if (firstFail !== null) {
-                win.openDeliveryFallbackFor(firstFail, firstErr);
-                win.remindToastText = sent > 0
-                    ? (sent + " scheduled sent; 1 failed: " + firstErr)
-                    : ("Scheduled message failed: " + firstErr);
+            const res = Scheduled.processDueScheduled(
+                win.scheduledEmails,
+                Date.now(),
+                (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
+                (next) => win.saveScheduledEmails(next)
+            );
+            if (res.failed > 0) {
+                win.openDeliveryFallbackFor(res.firstFail, res.firstErr);
+                win.remindToastText = res.toast;
                 remindToastTimer.restart();
-            } else if (sent > 0) {
-                win.remindToastText = sent === 1 ? "Scheduled message sent" : (sent + " scheduled messages sent");
+            } else if (res.sent > 0) {
+                win.remindToastText = res.toast;
                 remindToastTimer.restart();
             }
         }
@@ -1993,15 +1986,20 @@ Window {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property var firstItem: win.scheduledEmails.length > 0 ? win.scheduledEmails[0] : null
+                    readonly property int failedCount: win.scheduledEmails.filter(x => x && x.failed).length
                     text: firstItem
-                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP"))
+                        ? (failedCount > 0
+                            ? ("Send Failed (" + failedCount + "/" + win.scheduledEmails.length + ")")
+                            : ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP")))
                         : ""
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
-                    color: Look.ink; renderType: Text.NativeRendering
+                    color: failedCount > 0 ? (Look.dark ? "#ff6961" : "#d70015") : Look.ink
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Send Now"
+                    readonly property bool isFailed: win.scheduledEmails.length > 0 && Boolean(win.scheduledEmails[0].failed)
+                    text: isFailed ? "Retry" : "Send Now"
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
                     color: Look.accent; renderType: Text.NativeRendering
                     MouseArea {

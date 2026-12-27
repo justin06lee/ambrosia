@@ -262,13 +262,15 @@ private:
     bool m_outline = false;
     KJob *m_job = nullptr;
     struct CachedItemMeta {
+        bool pending = false;
         bool emptyDir = false;
         QString itemInfo;
     };
     const CachedItemMeta &itemMetaFor(const QUrl &url, const Entry &e, bool dir, bool app) const;
+    void finishItemMeta(const QString &key, const QUrl &url, quint64 generation, bool emptyDir, const QString &itemInfo);
 
     mutable QHash<QString, QString> m_kinds; // extension -> kind, GUI thread
-    mutable QHash<QString, CachedItemMeta> m_metaCache; // path|mtime|hidden -> item info & emptyDir
+    mutable QHash<QString, CachedItemMeta> m_metaCache; // path|mtime|size|hidden -> item info & emptyDir (populated off GUI thread)
     // Content search: its run, and the files it found so far.
     std::shared_ptr<std::atomic<bool>> m_contentStop;
     quint64 m_contentRun = 0;

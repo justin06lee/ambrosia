@@ -465,12 +465,173 @@ int main(int argc, char **argv) {
         expect(photosSet).not.toContain("People & Pets Reset");
 
         const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
-        expect(mailWin).toContain("Scheduled message failed:");
+        expect(mailWin).toContain("Scheduled.processDueScheduled(");
+        expect(mailWin).toContain("Scheduled.sendScheduledNow(");
         const mailMenu = readFileSync(join(ROOT, "mail/qml/MenuBar.qml"), "utf8");
         expect(mailMenu).toContain('text: "Out of Office…"; enabled: false');
 
         const msgSet = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
         expect(msgSet).not.toContain("Smart message summaries and contact suggestions enabled.");
         expect(msgSet).toContain("Automatic Sharing: Not available");
+    });
+
+    test("Round SO: Mail scheduled-send never loses failed/mid-quit messages; Files FolderItemMeta is FIFO-safe & handles locked folders; Disk Utility decodes special-char file URLs", async () => {
+        // 1. Mail scheduled send queue safety (multi-failure, mid-batch quit, retry)
+        const { processDueScheduled, sendScheduledNow } = await import(join(ROOT, "mail/qml/scheduled.mjs"));
+        const initial = [
+            { id: "m1", to: "a@test", subject: "One", body: "1", sendAt: 100 },
+            { id: "m2", to: "b@test", subject: "Two", body: "2", sendAt: 100 },
+            { id: "m3", to: "c@test", subject: "Three", body: "3", sendAt: 100 },
+            { id: "m4", to: "d@test", subject: "Future", body: "4", sendAt: 500 },
+        ];
+        const snapshots: any[][] = [];
+        const res = processDueScheduled(
+            initial,
+            200,
+            (it: any) => (it.id === "m1" ? "" : `SMTP error for ${it.id}`),
+            (list: any[]) => snapshots.push(list.map((x) => ({ ...x }))),
+        );
+        // Persisted after EACH send (3 due items -> 3 checkpoints)
+        expect(snapshots.length).toBe(3);
+        // After m1 succeeds, m2 and m3 are STILL saved on disk (if Mail quits here, nothing is lost)
+        expect(snapshots[0].map((x) => x.id)).toEqual(["m2", "m3", "m4"]);
+        // Final state: m1 gone, m2 & m3 kept and marked failed, m4 untouched
+        expect(res.sent).toBe(1);
+        expect(res.failed).toBe(2);
+        expect(res.toast).toBe("1 scheduled sent; 2 failed: SMTP error for m2");
+        expect(res.list.map((x: any) => x.id)).toEqual(["m2", "m3", "m4"]);
+        expect(res.list.find((x: any) => x.id === "m2").failed).toBe(true);
+        expect(res.list.find((x: any) => x.id === "m3").failed).toBe(true);
+        expect(res.list.find((x: any) => x.id === "m3").lastError).toBe("SMTP error for m3");
+
+        // Re-running timer at t=201 does NOT re-send already-failed items
+        let calls = 0;
+        const res2 = processDueScheduled(res.list, 201, () => { calls++; return ""; }, () => {});
+        expect(calls).toBe(0);
+        expect(res2.failed).toBe(0);
+        expect(res2.list.length).toBe(3);
+
+        // Retry via sendScheduledNow keeps item on failure, removes on success
+        const retryFail = sendScheduledNow(res.list, "m2", 205, () => "Still offline", () => {});
+        expect(retryFail.ok).toBe(false);
+        expect(retryFail.list.some((x: any) => x.id === "m2")).toBe(true);
+        const retryOk = sendScheduledNow(retryFail.list, "m2", 210, () => "", () => {});
+        expect(retryOk.ok).toBe(true);
+        expect(retryOk.list.some((x: any) => x.id === "m2")).toBe(false);
+
+        // 2. Compiled C++ test of Files FolderItemMeta::probe (FIFO x.png, chmod 000 locked folder, empty, 2-item, real PNG) + Disk Utility URL decoding with space/#/%%
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core", "Qt6Gui"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core/Qt6Gui pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-so-"));
+        try {
+            const cpp = join(dir, "test_so.cpp");
+            const bin = join(dir, "test_so");
+            const hdr = join(ROOT, "files/src/itemmeta.h");
+            const metaCpp = join(ROOT, "files/src/metadata.cpp");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QUrl>
+#include <cstdio>
+#include <cstdlib>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "${hdr}"
+
+namespace Format {
+QString date(qint64, int) { return {}; }
+}
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+
+    // 2a. FIFO named x.png must return immediately without hanging QImageReader
+    const QString fifoPng = root + "/x.png";
+    check(::mkfifo(QFile::encodeName(fifoPng).constData(), 0600) == 0, "mkfifo x.png");
+    auto rFifo = FolderItemMeta::probe(fifoPng, false, false);
+    check(rFifo.itemInfo.isEmpty() && !rFifo.emptyDir, "FIFO x.png rejected without hanging");
+
+    // 2b. Locked folder (chmod 000) -> blank itemInfo, emptyDir == false, readable == false
+    const QString lockedDir = root + "/Locked";
+    check(QDir().mkpath(lockedDir), "mkpath Locked");
+    { QFile f(lockedDir + "/inside.txt"); check(f.open(QIODevice::WriteOnly), "write inside.txt"); f.write("x"); }
+    check(::chmod(QFile::encodeName(lockedDir).constData(), 0000) == 0, "chmod 000 Locked");
+    auto rLocked = FolderItemMeta::probe(lockedDir, true, false);
+    ::chmod(QFile::encodeName(lockedDir).constData(), 0700);
+    // Note: if running as root, opendir succeeds even at 000; only assert unreadability when non-root
+    if (::geteuid() != 0) {
+        check(!rLocked.readable && !rLocked.emptyDir && rLocked.itemInfo.isEmpty(), "locked folder stays normal & blank info");
+    }
+
+    // 2c. Empty folder vs 2-item folder
+    const QString emptyDir = root + "/Empty";
+    const QString fullDir = root + "/Full";
+    check(QDir().mkpath(emptyDir) && QDir().mkpath(fullDir), "mkpath Empty/Full");
+    { QFile f(fullDir + "/a.txt"); f.open(QIODevice::WriteOnly); f.write("a"); }
+    { QFile f(fullDir + "/b.txt"); f.open(QIODevice::WriteOnly); f.write("b"); }
+    auto rEmpty = FolderItemMeta::probe(emptyDir, true, false);
+    auto rFull = FolderItemMeta::probe(fullDir, true, false);
+    check(rEmpty.readable && rEmpty.emptyDir && rEmpty.itemInfo == QStringLiteral("No items"), "empty folder -> No items");
+    check(rFull.readable && !rFull.emptyDir && rFull.itemInfo == QStringLiteral("2 items"), "full folder -> 2 items");
+
+    // 2d. Real 160x120 PNG -> "160\\u2009×\\u2009120", plain text -> ""
+    const QString pngPath = root + "/Photo.png";
+    QImage img(160, 120, QImage::Format_RGB32);
+    img.fill(Qt::blue);
+    check(img.save(pngPath), "save Photo.png");
+    auto rPng = FolderItemMeta::probe(pngPath, false, false);
+    check(rPng.itemInfo == QStringLiteral("160\\u2009×\\u2009120"), "Photo.png dimensions");
+    auto rTxt = FolderItemMeta::probe(fullDir + "/a.txt", false, false);
+    check(rTxt.itemInfo.isEmpty(), "plain text -> blank itemInfo");
+
+    // 3. Disk Utility URL decoding for space, # and % in .img filename
+    const QString trickyPath = root + "/my disk #1 100%.img";
+    {
+        QFile f(trickyPath);
+        check(f.open(QIODevice::WriteOnly), "create tricky .img");
+        f.write(QByteArray(4096, 'z'));
+    }
+    const QUrl url = QUrl::fromLocalFile(trickyPath);
+    const QString encoded = QString::fromUtf8(url.toEncoded());
+    check(encoded.contains("%20") && encoded.contains("%23") && encoded.contains("%25"), "QUrl percent-encodes space/#/%");
+    const QString decoded = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    const QString decodedFromStr = QUrl(encoded).toLocalFile();
+    check(decoded == trickyPath && decodedFromStr == trickyPath, "toLocalFile restores space/#/%");
+    check(QFileInfo(decoded).size() == 4096, "fileSize reads real size after URL decode");
+
+    std::printf("ROUND_SO_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "files/src"), cpp, metaCpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0) {
+                throw new Error(`test_so failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            }
+            expect(run.stdout).toContain("ROUND_SO_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+
+        // Verify Disk Utility QML uses App.localPath(file) (not naive string replace)
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(duWin).toContain("const p = App.localPath(file);");
+        expect(duWin).not.toContain('String(file).replace(/^file:\\/\\//, "")');
     });
 });
