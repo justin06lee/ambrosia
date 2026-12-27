@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
@@ -2628,7 +2629,64 @@ int main() {
         }
     });
 
-    test("Round TM + TP: 4096-word password_gen real entropy, non-blocking printer cancel cleanup & Search Privacy folder validation", async () => {
+    test("Round TM + TP + TS: EFF 7776-word password_gen real entropy, slur-hash guard, non-blocking printer cancel cleanup & Search Privacy folder validation", async () => {
+        // 0. Guard settings/src/password_words.h against slurs/crude terms (stored ONLY as SHA-256 digests)
+        const wordsSrc = readFileSync(join(ROOT, "settings/src/password_words.h"), "utf8");
+        const parsedWords = [...wordsSrc.matchAll(/"([a-z-]+)"/g)].map(m => m[1] ?? "");
+        expect(parsedWords.length).toBe(7776);
+        expect(new Set(parsedWords).size).toBe(7776);
+        const blockedSha256 = new Set([
+            "0508a634445d401652d06013cdcc95183ab78c58e406cfec6dc58a395958ef2b",
+            "08a841e996781e9e77d30a4e4420a8f501a280b00624e6d1224bf54aaff73eba",
+            "0be9b885f4a35a18f6af6b1ac0acd7fa4b19993999c3fbf66dd1e3e0c4c753c8",
+            "0f28c4960d96647e77e7ab6d13b85bd16c7ca56f45df802cdc763a5e5c0c7863",
+            "120f6e5b4ea32f65bda68452fcfaaef06b0136e1d0e4a6f60bc3771fa0936dd6",
+            "13a465fc6616da8d2afacaf00a8276aa841662820f9337de127f815ee71cc55d",
+            "158869a97379229b7681efae9d7f9c9214134e836d649ba53477c0c111414d59",
+            "16ea09fc78ca83ca502cbcf2377acdf280bf18f61e259153f0868405eedab5ef",
+            "2a6937d721b14cdd7331c1ad1caf6a3cfa37a266650807101d44cdcd0acb132f",
+            "3fc350919b71c06d2a6009f44713753d72a9fa9191947354ea77dafc629967c0",
+            "566f532d486c947709d3d0e6b7575af8380248db66dada211d58eb00ad585297",
+            "59cc3cb8a42973019cddacdee59e0aa7746ba6c203af78cefb453cb3a1b6610d",
+            "6556c1a58444e10f074e59b510fc392d61dd39d04227671272a61617dcecc094",
+            "6ac3c336e4094835293a3fed8a4b5fedde1b5e2626d9838fed50693bba00af0e",
+            "737dd1bca21d67a7c158ed425276b04581e3c2b1f209e25a7cff37d8cb333f0f",
+            "796e43a5a8cdb73b92b5f59eb50610cea3efa8ce229cd7f0557983091b2b4552",
+            "7bc671151cbfaee7f32cd56e86a87b0be30fde8dc72c7f236d3ab2ce42cddbd5",
+            "7e85c676fd97d370e2309003a5681bc4388306979b7db04c37c6fb0672891b6a",
+            "85fc17f7069acd39a5c636cd0a6530651096128da447959f5e250824857dc559",
+            "886d51e97ad7931d0d2af8439ca6d9e4887e3c2b469ed247cbd68ceb3649ccde",
+            "8c5c04391361cbf4afd74c5ed8101ea4af881c4ee3b3df1d5b3716a19b1a834d",
+            "8f5083e3e5c7dc8932f2bf58212f963f3a44752618c96297f82623f736c52738",
+            "986c99004163a6c5155bbd2bfadc37bee9e279b73c669211f432910425b8e6dd",
+            "98b52c4b6b7d1f48e7477a5ccc10955dd195d0ac5a38c8281bfeb08762634909",
+            "9915ba2d822280f22c283df4e76584a40e0119fc58f73c5f84d4fdb04d04fa6f",
+            "9ae315a94e428a7ee3b5e48adae6541965d93b86acf10ffa1c45b93b6fe577b4",
+            "a3686065149555674b1b7a7d39e00f15d2f831a62b6a33d12f3a14b87c8d0c88",
+            "a76d588d0047e3b043406060ba6170e2313f46f15a084d680464f881f1efeeb9",
+            "ad505b0be8a49b89273e307106fa42133cbd804456724c5e7635bd953215d92a",
+            "ad6cacf3af98d07bf48067161281731a33ccc512212cf1ebc3490214efbd98be",
+            "b04a8a40063584477f690200cb4262563f36068984ab4f53a51f26bf8e120215",
+            "c1b4ed05397df5eebb4ea2e233ce45ce62e56b34d4b37d81f53059291ff741c2",
+            "c2c3b68b48832afd9a4dbdd474c1b6c81c8baecdb71446f9947dac72dd0fe93d",
+            "c3de533e9b7fe63b79f648687a30d2861edd92fe7c3cd1f2c485e0a605367624",
+            "cc02032349c833ac5e97bac094560ed40e09acf34cb1978ab7a9840b9bf15b4d",
+            "d75a838dc758ba17f28bd8dbac605cb70c35465263d5733164521de2f7ef7926",
+            "dd32831e9d5f3da30c303bff83974931551409ef690c5233c3923923162c95eb",
+            "dd92623b0a4b255f87cc4aaee7990ee182d91db49189df6229ce65b5e9d960da",
+            "e7b98c6aa5b944e0b315d350d423f895ac9e44fb84f1534b18c2572370a67b9e",
+            "e84dde508a606a3efca9e890fc31f60bcb07c796ebb94e1cfaff46bebeaeec8b",
+            "eef3bd091670c3447022d619c06ad15de96da72b5a66f28bb8b75d1b1c12a05f",
+            "f59e28f8bb6499ddf0521ed7a60aeda00957aeb7ee605caf17a216f7a9a26d08",
+            "f6952d6eef555ddd87aca66e56b91530222d6e318414816f3ba7cf5bf694bf0f",
+            "f9d0d9b18ae9033a5ea36df19bf279b059e887a9ae785db81117bceaecc95933",
+        ]);
+        for (const w of parsedWords) {
+            const digest = createHash("sha256").update(w).digest("hex");
+            expect(blockedSha256.has(digest)).toBe(false);
+        }
+        expect(readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8")).toContain("Electronic Frontier Foundation");
+
         // 1. Spotlight Search Privacy path prefix matching (including ~ expansion and relative-path rejection)
         const { isExcludedPath, normalizePath } = await import(join(ROOT, "shell/search_privacy.mjs"));
         expect(normalizePath("/home/u/Private/")).toBe("/home/u/Private");
@@ -2675,33 +2733,34 @@ int main() {
 #include "${join(ROOT, "settings/src/privacy_path.h")}"
 
 int main() {
-    // A. Password wordlist: 4096 unique lowercase 4-6 letter words
-    assert(ambrosia::password::kWordCount == 4096);
+    // A. Password wordlist: EFF Long Wordlist (7,776 unique lowercase 3-9 char curated words)
+    assert(ambrosia::password::kWordCount == 7776);
     QSet<QString> dict;
     for (int i = 0; i < ambrosia::password::kWordCount; ++i) {
         const QString w = QString::fromLatin1(ambrosia::password::kWords[i]);
-        assert(w.size() >= 4 && w.size() <= 6);
-        for (QChar c : w) assert(c >= 'a' && c <= 'z');
+        assert(w.size() >= 3 && w.size() <= 9);
+        for (QChar c : w) assert((c >= 'a' && c <= 'z') || c == '-');
         dict.insert(w);
     }
-    assert(dict.size() == 4096);
+    assert(dict.size() == 7776);
 
-    // B. Memorable: whole dictionary words (never chopped) & honest real entropy
+    // B. Memorable: whole EFF dictionary words (never chopped) & exact log2(7776) real entropy
     const auto mem12 = ambrosia::password::generateWithEntropy("Memorable", 12);
-    assert(mem12.entropyBits > 25.0 && mem12.entropyBits < 35.0); // 2 words + 1 sep + 1 digit ~29.9 bits (Weak, NOT 70+ Strong!)
+    const double expect12 = 2.0 * std::log2(7776.0) + std::log2(6.0) + std::log2(10.0);
+    assert(std::abs(mem12.entropyBits - expect12) < 0.01); // ~31.76 bits (Weak, NOT Strong!)
+    assert(mem12.entropyBits < 40.0);
     const auto mem31 = ambrosia::password::generateWithEntropy("Memorable", 31);
-    assert(mem31.entropyBits > 65.0); // 5 words + 4 seps + 1 digit ~73.7 bits (Strong!)
-    // Every word token in mem31 (strip digits) must be an exact whole word in dict
-    const QStringList tokens = mem31.password.split(QRegularExpression(QStringLiteral("[-_+=:.]")));
-    assert(tokens.size() == 5);
-    for (int i = 0; i < tokens.size(); ++i) {
-        QString t = tokens[i];
-        if (i == 0) {
-            assert(t.back().isDigit());
-            t.chop(1);
-        }
-        assert(dict.contains(t));
+    const double expect31 = 5.0 * std::log2(7776.0) + 4.0 * std::log2(6.0) + std::log2(10.0);
+    assert(std::abs(mem31.entropyBits - expect31) < 0.01); // ~78.28 bits (Strong!)
+    // Verify the first word (before its trailing digit) is a real whole EFF word
+    QString firstWord;
+    int pos = 0;
+    while (pos < mem31.password.size() && !mem31.password[pos].isDigit()) {
+        firstWord.append(mem31.password[pos]);
+        ++pos;
     }
+    assert(pos < mem31.password.size() && mem31.password[pos].isDigit());
+    assert(dict.contains(firstWord));
 
     // C. Random / Letters & Numbers / Numbers Only CSPRNG & real entropy
     const auto r1 = ambrosia::password::generateWithEntropy("Random", 16);
