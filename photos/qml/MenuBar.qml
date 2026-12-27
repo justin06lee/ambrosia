@@ -185,6 +185,7 @@ Platform.MenuBar {
                 onObjectRemoved: (index, object) => addMenu.removeItem(object)
             }
             Platform.MenuSeparator { visible: Library.albums.length > 0 }
+            Platform.MenuItem { text: "Choose Album…"; onTriggered: bar.photos.openAddToAlbumPicker() }
             Platform.MenuItem { text: "New Album"; onTriggered: bar.photos.newAlbum() }
         }
         Platform.MenuSeparator {}

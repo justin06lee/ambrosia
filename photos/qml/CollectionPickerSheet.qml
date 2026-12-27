@@ -7,15 +7,48 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string heading: "Add X Photos to Item"
     property string itemLabel: "Item:"
     property string nameLabel: "Item Name:"
     property var items: ["Item 1", "Item 2", "Item 3"]
     property int currentIndex: 0
+    // Index in `items` that enables the free-text `itemName` field (-1 = always enabled).
+    property int newItemIndex: -1
     property string itemName: ""
+    property string errorText: ""
+    property bool menuOpen: false
+
+    readonly property bool nameEditable: newItemIndex < 0 || currentIndex === newItemIndex
 
     signal accepted(int index, string name)
     signal cancelled()
+
+    function submit() {
+        if (newItemIndex >= 0 && currentIndex === newItemIndex && String(itemName || "").trim() === "") {
+            errorText = "Enter a name for the new album.";
+            return;
+        }
+        errorText = "";
+        menuOpen = false;
+        accepted(currentIndex, String(itemName || "").trim());
+    }
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: {
+            if (root.menuOpen)
+                root.menuOpen = false;
+            else
+                root.cancelled();
+        }
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && !root.matchNib && !root.menuOpen
+        onActivated: root.submit()
+    }
 
     implicitWidth: 418
     implicitHeight: 169
@@ -55,6 +88,7 @@ Rectangle {
 
     Rectangle {
         id: popupBtn
+        objectName: "collectionPickerPopup"
         x: 127.5
         y: 52
         width: 220.5
@@ -64,6 +98,8 @@ Rectangle {
 
         Text {
             x: 12
+            width: parent.width - 34
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: root.items[root.currentIndex] || ""
@@ -102,7 +138,7 @@ Rectangle {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: root.currentIndex = (root.currentIndex + 1) % Math.max(1, root.items.length)
+            onClicked: root.menuOpen = !root.menuOpen
         }
     }
 
@@ -110,6 +146,7 @@ Rectangle {
         x: 119.5 - implicitWidth
         y: 89.5
         text: root.nameLabel
+        opacity: root.nameEditable ? 1.0 : 0.45
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -123,24 +160,43 @@ Rectangle {
         width: 222.5
         height: 24
         radius: 7
+        opacity: root.nameEditable ? 1.0 : 0.45
         color: root.fieldFill
-        border.width: 1
-        border.color: root.fieldBorder
+        border.width: nameInput.activeFocus ? 2 : 1
+        border.color: nameInput.activeFocus ? Theme.accent.bg : root.fieldBorder
 
         TextInput {
+            id: nameInput
+            objectName: "collectionPickerNameInput"
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
+            enabled: root.nameEditable
             text: root.itemName
-            onTextEdited: root.itemName = text
+            onTextEdited: { root.itemName = text; root.errorText = ""; }
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
+            clip: true
         }
+    }
+
+    Text {
+        objectName: "collectionPickerErrorLabel"
+        visible: root.errorText !== ""
+        x: 25
+        y: 128
+        width: 220
+        elide: Text.ElideRight
+        text: root.errorText
+        color: Theme.color.palette.red
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -163,8 +219,9 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "collectionPickerCancelBtn"
             anchors.fill: parent
-            onClicked: root.cancelled()
+            onClicked: { root.menuOpen = false; root.cancelled(); }
         }
     }
 
@@ -188,8 +245,63 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "collectionPickerOkBtn"
             anchors.fill: parent
-            onClicked: root.accepted(root.currentIndex, root.itemName)
+            onClicked: root.submit()
+        }
+    }
+
+    // Real dropdown menu for selecting album / "New Album…"
+    Rectangle {
+        id: popupDropdown
+        objectName: "collectionPickerMenu"
+        visible: root.menuOpen
+        z: 10
+        x: popupBtn.x
+        y: popupBtn.y + popupBtn.height + 2
+        width: popupBtn.width
+        height: Math.min(130, root.items.length * 22 + 8)
+        radius: 7
+        color: root.dark ? "#2f2d2d" : "#ffffff"
+        border.width: 1
+        border.color: root.fieldBorder
+
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 4
+            clip: true
+            model: root.items
+            delegate: Item {
+                required property string modelData
+                required property int index
+                objectName: "collectionPickerOption_" + index
+                width: ListView.view ? ListView.view.width : popupBtn.width - 8
+                height: 22
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 4
+                    color: index === root.currentIndex ? Theme.accent.bg : "transparent"
+                }
+                Text {
+                    x: 8
+                    width: parent.width - 16
+                    elide: Text.ElideRight
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData
+                    color: index === root.currentIndex ? "#ffffff" : root.inkPrimary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.currentIndex = index;
+                        root.errorText = "";
+                        root.menuOpen = false;
+                    }
+                }
+            }
         }
     }
 }
