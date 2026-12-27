@@ -16651,3 +16651,387 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round AAD: shared kit/pictureturn.h across Preview, Files, and Photos", () => {
+    test("mirrored, orientation 6 + thumbnail + MPF, long Korean name, symlink, locked, extra xattr & metadata splice all work identically through Preview, Files, and Photos", () => {
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aad-pictureturn-"));
+        try {
+            const mocOut = join(tmp, "moc_library.cpp");
+            const mocRes = spawnSync(
+                mocBin,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtInclude}`,
+                    join(ROOT, "photos/src/library.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRes.status !== 0) throw new Error(`moc failed: ${mocRes.stderr}`);
+
+            const cpp = join(tmp, "test_aad.cpp");
+            const bin = join(tmp, "test_aad");
+            writeFileSync(
+                cpp,
+                `#include "kit/pictureturn.h"
+#include "preview-app/src/edits.h"
+#include "photos/src/library.h"
+#include "photos/src/shot.h"
+#include "photos/src/thumbs.h"
+#include "photos/src/video.h"
+
+#include <QBuffer>
+#include <QColor>
+#include <QColorSpace>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
+#include <QImageReader>
+#include <QTransform>
+#include <cassert>
+#include <cstdio>
+#include <functional>
+
+namespace Shot {
+qint64 taken(const QString &) { return 0; }
+bool turn(const QString &, bool) { return false; }
+QVariantMap values(const QString &) { return {}; }
+}
+namespace Video {
+bool available() { return false; }
+const QStringList &kinds() { static const QStringList k; return k; }
+bool is(const QString &) { return false; }
+bool probe(const QString &, Facts &) { return false; }
+bool rotate(const QString &, bool) { return false; }
+QString trim(const QString &, qint64, qint64, bool) { return {}; }
+bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int, const std::shared_ptr<std::atomic<bool>> &) { return false; }
+}
+QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
+
+static void putU16LE(QByteArray &b, quint16 v) {
+    b.append(char(v & 0xFF));
+    b.append(char((v >> 8) & 0xFF));
+}
+static void putU32LE(QByteArray &b, quint32 v) {
+    b.append(char(v & 0xFF));
+    b.append(char((v >> 8) & 0xFF));
+    b.append(char((v >> 16) & 0xFF));
+    b.append(char((v >> 24) & 0xFF));
+}
+static QByteArray makeSeg(quint8 marker, const QByteArray &payload) {
+    QByteArray s;
+    const int len = payload.size() + 2;
+    s.append(char(0xFF));
+    s.append(char(marker));
+    s.append(char((len >> 8) & 0xFF));
+    s.append(char(len & 0xFF));
+    s.append(payload);
+    return s;
+}
+static QByteArray makeExifWithThumb(quint16 orientation, const QByteArray &makeTag) {
+    QImage thumb(8, 8, QImage::Format_RGB32);
+    thumb.fill(QColor(250, 10, 200));
+    QByteArray thumbJpg;
+    { QBuffer tb(&thumbJpg); assert(tb.open(QIODevice::WriteOnly)); assert(thumb.save(&tb, "JPEG", 80)); }
+    QByteArray makeBytes = makeTag;
+    makeBytes.append('\\0');
+    const quint32 makeOff = 50;
+    const quint32 ifd1Off = makeOff + quint32(makeBytes.size());
+    const quint32 thumbOff = ifd1Off + 30;
+    QByteArray tiff;
+    tiff.append("II", 2);
+    putU16LE(tiff, 0x002A);
+    putU32LE(tiff, 8);
+    putU16LE(tiff, 3);
+    putU16LE(tiff, 0x010F); putU16LE(tiff, 2); putU32LE(tiff, quint32(makeBytes.size())); putU32LE(tiff, makeOff);
+    putU16LE(tiff, 0x0112); putU16LE(tiff, 3); putU32LE(tiff, 1); putU16LE(tiff, orientation); putU16LE(tiff, 0);
+    putU16LE(tiff, 0x0100); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, 32);
+    putU32LE(tiff, ifd1Off);
+    tiff.append(makeBytes);
+    putU16LE(tiff, 2);
+    putU16LE(tiff, 0x0201); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, thumbOff);
+    putU16LE(tiff, 0x0202); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, quint32(thumbJpg.size()));
+    putU32LE(tiff, 0);
+    tiff.append(thumbJpg);
+    return makeSeg(0xE1, QByteArray("Exif\\0\\0", 6) + tiff);
+}
+static QByteArray readXattr(const QString &p, const char *key) {
+    const QByteArray enc = QFile::encodeName(p);
+#ifdef Q_OS_MACOS
+    const ssize_t sz = ::getxattr(enc.constData(), key, nullptr, 0, 0, XATTR_NOFOLLOW);
+#else
+    const ssize_t sz = ::lgetxattr(enc.constData(), key, nullptr, 0);
+#endif
+    if (sz <= 0) return {};
+    QByteArray v(int(sz), '\\0');
+#ifdef Q_OS_MACOS
+    const ssize_t got = ::getxattr(enc.constData(), key, v.data(), size_t(v.size()), 0, XATTR_NOFOLLOW);
+#else
+    const ssize_t got = ::lgetxattr(enc.constData(), key, v.data(), size_t(v.size()));
+#endif
+    return got > 0 ? v.left(int(got)) : QByteArray();
+}
+static bool writeXattr(const QString &p, const char *key, const QByteArray &val) {
+    const QByteArray enc = QFile::encodeName(p);
+#ifdef Q_OS_MACOS
+    return ::setxattr(enc.constData(), key, val.constData(), size_t(val.size()), 0, XATTR_NOFOLLOW) == 0;
+#else
+    return ::lsetxattr(enc.constData(), key, val.constData(), size_t(val.size()), 0) == 0;
+#endif
+}
+
+struct JpegMetaCheck {
+    bool sawExif = false;
+    bool sawMpf = false;
+    int iccCount = 0;
+    quint16 orientation = 0;
+    bool hasNextIfd = false;
+    bool hasExifThumb = false;
+    bool hasMake = false;
+};
+
+static JpegMetaCheck inspectJpeg(const QString &p, const QByteArray &expectedMake) {
+    QFile rf(p);
+    assert(rf.open(QIODevice::ReadOnly));
+    const QByteArray data = rf.readAll();
+    JpegMetaCheck out;
+    int pos = 2;
+    while (pos + 4 <= data.size()) {
+        if (quint8(data[pos]) != 0xFF) break;
+        while (pos < data.size() && quint8(data[pos]) == 0xFF) ++pos;
+        if (pos >= data.size()) break;
+        const quint8 marker = quint8(data[pos++]);
+        if (marker == 0xDA || marker == 0xD9) break;
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+        if (pos + 2 > data.size()) break;
+        const int segLen = (quint8(data[pos]) << 8) | quint8(data[pos + 1]);
+        if (segLen < 2 || pos + segLen > data.size()) break;
+        const QByteArray pl = data.mid(pos + 2, segLen - 2);
+        if (marker == 0xE2) {
+            if (pl.startsWith(QByteArray("MPF\\0", 4))) out.sawMpf = true;
+            if (pl.startsWith(QByteArray("ICC_PROFILE\\0", 12)) && pl.size() >= 14 && quint8(pl[12]) == 1) ++out.iccCount;
+        } else if (marker == 0xE1 && pl.startsWith(QByteArray("Exif\\0\\0", 6))) {
+            out.sawExif = true;
+            out.orientation = quint16(quint8(pl[36]) | (quint8(pl[37]) << 8));
+            out.hasNextIfd = !(pl[52] == 0 && pl[53] == 0 && pl[54] == 0 && pl[55] == 0);
+            out.hasExifThumb = pl.contains(QByteArrayLiteral("\\xFF\\xD8")) || pl.contains(QByteArrayLiteral("\\xFF\\xD9"));
+            out.hasMake = pl.contains(expectedMake);
+        }
+        pos += segLen;
+    }
+    return out;
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    Library photosLib(root + "/photos-lib", true);
+
+    struct Caller {
+        const char *name;
+        std::function<bool(const QString &)> turnLeft;
+    };
+    const Caller callers[] = {
+        { "Preview", [](const QString &p) { QString why; return Edits::savePicture(p, 3, &why); } },
+        { "Files",   [](const QString &p) { QString why; return PictureTurn::turnInPlace(p, 3, "jpeg", 95, &why); } },
+        { "Photos",  [&](const QString &p) { return photosLib.rotatePaths({p}, true).size() == 1; } },
+    };
+
+    const QByteArray mpfSeg = makeSeg(0xE2, QByteArray("MPF\\0II*\\0", 8) + QByteArray("STALE_MPF"));
+
+    for (const auto &caller : callers) {
+        const QString cdir = root + QStringLiteral("/") + QString::fromLatin1(caller.name);
+        assert(QDir().mkpath(cdir));
+
+        // 1) Mirrored JPEG (Orientation = 2 = Horizontal Mirror):
+        //    MUST skip jpegtran, turn in the RIGHT direction, reset Orientation=1, drop thumb & MPF!
+        {
+            const QString p = cdir + "/mirrored.jpg";
+            QImage raw(32, 16, QImage::Format_RGB32);
+            raw.fill(QColor(20, 20, 20));
+            // Distinct bright red block in raw top-left (x=0..7, y=0..7)
+            for (int y = 0; y < 8; ++y)
+                for (int x = 0; x < 8; ++x)
+                    raw.setPixelColor(x, y, QColor(240, 20, 20));
+            assert(raw.save(p, "JPEG", 95));
+            {
+                QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+                const QByteArray withMeta = PictureTurn::injectJpegMetadata(rf.readAll(), makeExifWithThumb(2, "MirrorCam") + mpfSeg);
+                rf.close();
+                QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                assert(wf.write(withMeta) == withMeta.size());
+            }
+            QImageReader beforeR(p); beforeR.setAutoTransform(true);
+            const QImage expected = beforeR.read().transformed(QTransform().rotate(-90));
+            assert(caller.turnLeft(p));
+
+            QImageReader afterR(p); afterR.setAutoTransform(true);
+            const QImage actual = afterR.read();
+            assert(actual.size() == expected.size());
+            // Check that the red corner landed in the EXACT expected quadrant (not mirrored wrong way)!
+            // With raw top-left red -> mirror H -> top-right -> rotate -90° -> top-left!
+            assert(actual.pixelColor(2, 2).red() > 180 && actual.pixelColor(2, 2).blue() < 80);
+            assert(actual.pixelColor(2, 29).red() < 80);
+            const auto meta = inspectJpeg(p, "MirrorCam");
+            assert(meta.sawExif && !meta.sawMpf && meta.orientation == 1 && !meta.hasNextIfd && !meta.hasExifThumb && meta.hasMake);
+        }
+
+        // 2) Orientation 6 + EXIF thumbnail + MPF + Display P3 ICC + camera notes:
+        //    Losslessly turned, MPF dropped, EXIF thumbnail stripped, Orientation stays 6, 1 ICC profile!
+        {
+            const QString p = cdir + "/orient6.jpg";
+            QImage orig(32, 16, QImage::Format_RGB32);
+            orig.setColorSpace(QColorSpace::DisplayP3);
+            orig.fill(QColor(30, 150, 220));
+            assert(orig.save(p, "JPEG", 95));
+            {
+                QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+                const QByteArray withMeta = PictureTurn::injectJpegMetadata(rf.readAll(), makeExifWithThumb(6, "Orient6Cam") + mpfSeg);
+                rf.close();
+                QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                assert(wf.write(withMeta) == withMeta.size());
+            }
+            assert(caller.turnLeft(p));
+            const auto meta = inspectJpeg(p, "Orient6Cam");
+            assert(meta.sawExif && !meta.sawMpf && meta.iccCount == 1);
+            assert(meta.orientation == 6 && !meta.hasNextIfd && !meta.hasExifThumb && meta.hasMake);
+            assert(QImageReader(p).size() == QSize(16, 32));
+        }
+
+        // 3) Long Korean filename (75 chars = 229 UTF-8 bytes) -> lossless turn succeeds!
+        {
+            const QString p = cdir + QStringLiteral("/") + QString(75, QChar(0xAC00)) + QStringLiteral(".jpg");
+            QImage orig(32, 16, QImage::Format_RGB32);
+            orig.fill(QColor(110, 190, 50));
+            assert(orig.save(p, "JPEG", 95));
+            assert(caller.turnLeft(p));
+            assert(QImageReader(p).size() == QSize(16, 32));
+        }
+
+        // 4) Symlink + extra xattr (user.xdg.tags, user.xdg.comment, user.ambrosia.extra):
+        //    Symlink stays a symlink, target turns, ALL xattrs survive!
+        {
+            const QString realP = cdir + "/real_target.jpg";
+            const QString linkP = cdir + "/link_alias.jpg";
+            QImage orig(32, 16, QImage::Format_RGB32);
+            orig.fill(QColor(180, 90, 30));
+            assert(orig.save(realP, "JPEG", 95));
+            assert(QFile::link(realP, linkP));
+            assert(DocMeta::writeTags(realP, {"Shared", "Red"}));
+            assert(writeXattr(realP, "user.xdg.comment", "trip note"));
+            assert(writeXattr(realP, "user.ambrosia.extra", "custom-val-42"));
+            assert(caller.turnLeft(linkP));
+            assert(QFileInfo(linkP).isSymLink());
+            assert(QImageReader(realP).size() == QSize(16, 32));
+            assert(DocMeta::readTags(realP) == QStringList({"Shared", "Red"}));
+            assert(readXattr(realP, "user.xdg.comment") == "trip note");
+            assert(readXattr(realP, "user.ambrosia.extra") == "custom-val-42");
+        }
+
+        // 5) Locked JPEG -> refused cleanly, byte-for-byte unchanged!
+        {
+            const QString p = cdir + "/locked.jpg";
+            QImage orig(32, 16, QImage::Format_RGB32);
+            orig.fill(QColor(80, 40, 160));
+            assert(orig.save(p, "JPEG", 95));
+            QByteArray before;
+            { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); before = rf.readAll(); }
+            assert(DocMeta::setLocked(p, true));
+            assert(!caller.turnLeft(p));
+            QByteArray after;
+            { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); after = rf.readAll(); }
+            assert(after == before);
+            assert(DocMeta::setLocked(p, false));
+        }
+    }
+
+    // 6) Shared spliceJpegMetadata (Files spliceJpegMetadata & Photos spliceExportJpegMetadata):
+    //    resets Orientation to 1, drops MPF & stale EXIF thumbnail, keeps camera notes,
+    //    and writes EXACTLY 1 Display P3 ICC profile (never duplicates Qt's profile)!
+    {
+        const QString srcP = root + "/splice_src.jpg";
+        const QString dstP = root + "/splice_dst.jpg";
+        QImage p3(24, 20, QImage::Format_RGB32);
+        p3.setColorSpace(QColorSpace::DisplayP3);
+        p3.fill(QColor(10, 180, 90));
+        assert(p3.save(srcP, "JPEG", 95));
+        {
+            QFile rf(srcP); assert(rf.open(QIODevice::ReadOnly));
+            const QByteArray withMeta = PictureTurn::injectJpegMetadata(rf.readAll(), makeExifWithThumb(6, "SpliceCam") + mpfSeg);
+            rf.close();
+            QFile wf(srcP); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withMeta) == withMeta.size());
+        }
+        assert(p3.save(dstP, "JPEG", 90));
+        assert(PictureTurn::spliceJpegMetadata(srcP, dstP));
+        const auto meta = inspectJpeg(dstP, "SpliceCam");
+        assert(meta.sawExif && !meta.sawMpf && meta.iccCount == 1);
+        assert(meta.orientation == 1 && !meta.hasNextIfd && !meta.hasExifThumb && meta.hasMake);
+        const QImage back = QImageReader(dstP).read();
+        assert(back.colorSpace().isValid() && back.colorSpace().primaries() == QColorSpace::Primaries::DciP3D65);
+    }
+
+    std::puts("AAD_SHARED_TURN_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    join(ROOT, "preview-app/src/edits.cpp"),
+                    join(ROOT, "photos/src/library.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtQuick",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 45000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_aad failed: ${c.stderr}`);
+            const r = spawnSync(bin, [tmp], {
+                encoding: "utf8",
+                timeout: 20000,
+                env: {
+                    ...process.env,
+                    HOME: tmp,
+                    XDG_CACHE_HOME: join(tmp, "cache"),
+                    XDG_DATA_HOME: join(tmp, "data"),
+                },
+            });
+            if (r.status !== 0) throw new Error(`test_aad failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("AAD_SHARED_TURN_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
