@@ -735,6 +735,21 @@ Window {
     }
     // File ▸ Rename… and File ▸ Move To… (Round 144): relocates a saved document
     // on disk and updates the window's URL, title, and recent-documents list.
+    function finishRelocate(targetUrl, mode) {
+        const preStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(win.file) || "") : "";
+        const matchedBefore = (win.diskStamp === "" || preStamp === win.diskStamp);
+        const err = App.relocate(win.file, targetUrl);
+        if (err !== "") {
+            alert.ask(mode === "move" ? "Could not move document." : "Could not rename document.",
+                      err, [{ text: "OK", role: "ok", primary: true }], () => {});
+            return false;
+        }
+        win.file = targetUrl;
+        if (matchedBefore && typeof App.fileStamp === "function")
+            win.diskStamp = String(App.fileStamp(targetUrl) || "");
+        App.noteRecent(targetUrl);
+        return true;
+    }
     function relocateDocument(mode) {
         if (file === "")
             return;
@@ -755,15 +770,7 @@ Window {
             extension: ext,
             package: App.isPackage(file),
             save: (path) => {
-                const targetUrl = String(Places.url(path));
-                const err = App.relocate(win.file, targetUrl);
-                if (err !== "") {
-                    alert.ask(mode === "rename" ? "Could not rename document." : "Could not move document.",
-                              err, [{ text: "OK", role: "ok", primary: true }], () => {});
-                    return;
-                }
-                win.file = targetUrl;
-                App.noteRecent(targetUrl);
+                win.finishRelocate(String(Places.url(path)), mode);
             },
         }, win);
     }
@@ -805,15 +812,8 @@ Window {
         let finalPath = local;
         if (wantedStem !== "" && wantedStem !== stem) {
             const targetPath = (dir === "/" ? "" : dir) + "/" + wantedStem + ext;
-            const targetUrl = String(Places.url(targetPath));
-            const err = App.relocate(win.file, targetUrl);
-            if (err !== "") {
-                alert.ask("Could not rename document.", err, [{ text: "OK", role: "ok", primary: true }], () => {});
+            if (!finishRelocate(String(Places.url(targetPath)), "rename"))
                 return;
-            }
-            win.file = targetUrl;
-            win.diskStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(targetUrl) || "") : "";
-            App.noteRecent(targetUrl);
             finalPath = targetPath;
         }
         const rawTags = titlePopover.tags.trim();
