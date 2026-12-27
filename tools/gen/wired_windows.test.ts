@@ -4931,6 +4931,36 @@ Item {
                 compare(xkUndoWrites[0], "work");      // receiving list first!
                 compare(xkUndoWrites[1], "reminders"); // losing list second!
 
+                // Round XO: Undo MUST read live disk (not stale known[id]) so an unsynced outside
+                // addition is preserved, and removing a list changed on disk MUST be refused!
+                verify(remWin.change(["work"], () => {
+                    const lst = remWin.listOf("work");
+                    const r = lst.reminders.find(x => x.uid === "xf-rem-b");
+                    r.title = "Beta Local Edit";
+                }));
+                // Outside change written to disk WITHOUT calling remWin.sync():
+                const xoRemOutside = Store.diskMap["work"].replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VTODO\\r\\nUID:xo-ext-rem\\r\\nSUMMARY:Unsynced Outside Todo\\r\\nEND:VTODO\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work", xoRemOutside);
+                remWin.undo();
+                verify(Store.diskMap["work"].indexOf("External Beta") >= 0);
+                verify(Store.diskMap["work"].indexOf("Unsynced Outside Todo") >= 0);
+                // Direct list removal MUST refuse when disk changed since last sync:
+                const xoRemDirtyBeforeDel = Store.diskMap["work"].replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VTODO\\r\\nUID:xo-ext-rem2\\r\\nSUMMARY:Outside Before Delete\\r\\nEND:VTODO\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work", xoRemDirtyBeforeDel);
+                remWin.saveErrorText = "";
+                const xoDelRefused = remWin.change(["work"], () => {
+                    remWin.lists = remWin.lists.filter(l => l.id !== "work");
+                });
+                compare(xoDelRefused, false);
+                verify(remWin.saveErrorText.indexOf("changed elsewhere") >= 0);
+                verify(Store.diskMap["work"].indexOf("Outside Before Delete") >= 0);
+
                 remWin.close();
             }
         }
@@ -6803,6 +6833,49 @@ Item {
                 compare(xkCalUndoWrites.length, 2);
                 compare(xkCalUndoWrites[0], "work-1"); // receiving calendar first!
                 compare(xkCalUndoWrites[1], "work-2"); // losing calendar second!
+
+                // Round XO (Items 3 & 4):
+                // (a) Calendar change() MUST break immediately on first failed save: failing work-2
+                //     during move work-1 -> work-2 MUST NEVER touch work-1 on disk!
+                calWin.sync();
+                const xoEv = calWin.calendarOf("work-1").events.find(x => x.uid === "xf-ev-b");
+                verify(xoEv !== undefined);
+                const xoEvKey = "work-1/" + xoEv.uid + "//" + xoEv.start.date;
+                const xoWritesBeforeFail = Store.writeCalls.length;
+                Store.failWriteId = "work-2";
+                compare(calWin.setCalendar(xoEvKey, "work-2"), false);
+                Store.failWriteId = "";
+                const xoWritesOnFail = Store.writeCalls.slice(xoWritesBeforeFail);
+                compare(xoWritesOnFail.length, 0); // work-1 was NEVER written or rolled back!
+
+                // (b) Undo MUST read live disk (not stale known[id]) so an unsynced outside event is preserved!
+                verify(calWin.change(["work-1"], () => {
+                    const cal = calWin.calendarOf("work-1");
+                    const ev = cal.events.find(x => x.uid === "xf-ev-b");
+                    ev.title = "Beta Local Title";
+                }));
+                const xoCalOutside = Store.diskMap["work-1"].replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VEVENT\\r\\nUID:xo-ext-ev\\r\\nSUMMARY:Unsynced Outside Event\\r\\nDTSTART:20261217T100000\\r\\nDTEND:20261217T110000\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work-1", xoCalOutside);
+                calWin.undo();
+                verify(Store.diskMap["work-1"].indexOf("External Sync Event") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("Unsynced Outside Event") >= 0);
+
+                // (c) Direct calendar removal MUST refuse when disk changed since last sync!
+                const xoCalDirtyBeforeDel = Store.diskMap["work-1"].replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VEVENT\\r\\nUID:xo-ext-ev2\\r\\nSUMMARY:Outside Before Remove\\r\\nDTSTART:20261218T100000\\r\\nDTEND:20261218T110000\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work-1", xoCalDirtyBeforeDel);
+                calWin.saveErrorText = "";
+                const xoCalDelRefused = calWin.change(["work-1"], () => {
+                    calWin.calendars = calWin.calendars.filter(c => c.id !== "work-1");
+                });
+                compare(xoCalDelRefused, false);
+                verify(calWin.saveErrorText.indexOf("changed elsewhere") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("Outside Before Remove") >= 0);
 
                 calWin.close();
             }

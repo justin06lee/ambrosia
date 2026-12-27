@@ -425,19 +425,33 @@ Window {
             return cal === null ? -1 : (cal.events ? cal.events.length : 0);
         });
         let ok = true;
+        const written = [];
         for (const id of ordered) {
             const calendar = calendarOf(id);
             if (calendar !== null) {
-                if (!save(calendar, before))
+                if (!save(calendar, before)) {
                     ok = false;
+                    break;
+                }
+                written.push(id);
             } else {
+                const diskEntry = Array.from(Store.read()).find(each => each.id === id);
+                const diskText = diskEntry ? diskEntry.text : null;
+                if (diskText !== null && diskText !== before[id]) {
+                    reportSaveError(qsTr("Couldn’t remove calendar “%1”: it was changed elsewhere.").arg(id));
+                    known[id] = diskText;
+                    before[id] = diskText;
+                    ok = false;
+                    break;
+                }
                 if (!Store.remove(id)) {
                     console.warn("Calendar: couldn’t remove the calendar", id);
                     reportSaveError(qsTr("Couldn’t remove calendar “%1”. Check permissions.").arg(id));
                     ok = false;
-                } else {
-                    delete known[id];
+                    break;
                 }
+                delete known[id];
+                written.push(id);
             }
         }
         if (!ok) {
@@ -446,12 +460,12 @@ Window {
                 const prev = before[id];
                 next = next.filter(each => each.id !== id);
                 if (prev === null) {
-                    if (known[id] !== undefined) {
+                    if (written.includes(id) && known[id] !== undefined) {
                         Store.remove(id);
                         delete known[id];
                     }
                 } else {
-                    if (known[id] !== prev && Store.write(id, prev))
+                    if (written.includes(id) && known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
                     next.push(Logic.parseCalendar(prev, id, Date.now()));
                 }
@@ -503,9 +517,12 @@ Window {
             };
         }
         const ids = Object.keys(entry.before);
+        const diskById = {};
+        for (const file of Array.from(Store.read()))
+            diskById[file.id] = file.text;
         const inverse = {};
         for (const id of ids)
-            inverse[id] = known[id] === undefined ? null : known[id];
+            inverse[id] = Object.prototype.hasOwnProperty.call(diskById, id) ? diskById[id] : null;
         const targets = {};
         const now = Date.now();
         for (const id of ids) {
@@ -517,6 +534,11 @@ Window {
                 }
                 targets[id] = diff.text;
             } else {
+                const memBase = known[id] === undefined ? null : known[id];
+                if (inverse[id] !== memBase) {
+                    reportSaveError(qsTr("Couldn’t undo: this event or calendar was changed elsewhere."));
+                    return { kind: "conflict" };
+                }
                 targets[id] = entry.before[id];
             }
         }
@@ -527,6 +549,7 @@ Window {
             return m ? m.length : 0;
         });
         let ok = true;
+        const written = [];
         for (const id of ordered) {
             const text = targets[id];
             if (text === null) {
@@ -536,6 +559,7 @@ Window {
                     break;
                 }
                 delete known[id];
+                written.push(id);
             } else {
                 if (!Store.write(id, text)) {
                     reportSaveError(qsTr("Couldn’t restore calendar “%1”. Check disk space and permissions.").arg(id));
@@ -543,6 +567,7 @@ Window {
                     break;
                 }
                 known[id] = text;
+                written.push(id);
             }
         }
         let next = calendars.slice();
@@ -551,12 +576,12 @@ Window {
                 const prev = inverse[id];
                 next = next.filter(each => each.id !== id);
                 if (prev === null) {
-                    if (known[id] !== undefined) {
+                    if (written.includes(id) && known[id] !== undefined) {
                         Store.remove(id);
                         delete known[id];
                     }
                 } else {
-                    if (known[id] !== prev && Store.write(id, prev))
+                    if (written.includes(id) && known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
                     next.push(Logic.parseCalendar(prev, id, now));
                 }
