@@ -38,33 +38,15 @@ Item {
         diskName = name || "Disk";
         progress = 0;
         detailsOpen = false;
-        finished = false;
+        finished = true;
         logLines = [
-            "Converting \"" + diskName + "\" to APFS",
-            "Checking volume metadata…",
-            "Creating APFS container and superblock…"
+            "Converting \"" + diskName + "\" to APFS is not supported on Linux."
         ];
         visible = true;
-        stepTimer.restart();
     }
 
     function closeSheet() {
-        stepTimer.stop();
         visible = false;
-    }
-
-    Timer {
-        id: stepTimer
-        interval: 120
-        repeat: true
-        onTriggered: {
-            sheet.progress = Math.min(1, sheet.progress + 0.08);
-            if (sheet.progress >= 1) {
-                stepTimer.stop();
-                sheet.finished = true;
-                sheet.logLines = sheet.logLines.concat(["Conversion to APFS completed successfully."]);
-            }
-        }
     }
 
     anchors.fill: parent

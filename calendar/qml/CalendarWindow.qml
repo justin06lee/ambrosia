@@ -721,13 +721,11 @@ Window {
         subscribeSheet.open();
     }
     function openPublish() {
-        publishSheet.open("");
+        tell("Publishing calendars isn’t available.",
+            "Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.");
     }
     function openSubscriptionInfo(info, cb) {
         subscriptionInfoSheet.open(info, cb);
-    }
-    function showCalendarPublished(calName, url) {
-        calendarPublishedSheet.open(calName, url);
     }
     function openAddHoliday() {
         addHolidaySheet.open((region) => {
@@ -1530,14 +1528,8 @@ Window {
             window: win
             activeControls: true
             onPublished: (name, baseUrl, login, password, options) => {
-                const calName = String(name || "Calendar").trim() || "Calendar";
-                const cleanBase = String(baseUrl || "").trim().replace(/\/+$/, "");
-                const slug = encodeURIComponent(calName);
-                const pubUrl = cleanBase !== ""
-                    ? (cleanBase + "/" + slug + ".ics")
-                    : ("webcal://calendar.local/" + slug + ".ics");
-                App.copyText(pubUrl);
-                calendarPublishedSheet.open(calName, pubUrl);
+                win.tell("Publishing calendars isn’t available.",
+                    "Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.");
             }
         }
         PasswordSheet {

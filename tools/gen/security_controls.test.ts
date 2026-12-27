@@ -405,4 +405,23 @@ int main(int argc, char **argv) {
             rmSync(dir, { recursive: true, force: true });
         }
     });
+
+    test("No unbacked fake-success flows in Calendar Publish, Music Settings, or Disk Utility ConvertToApfsSheet", () => {
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        expect(calWin).not.toContain("webcal://calendar.local/");
+        expect(calWin).not.toContain("calendarPublishedSheet.open(calName");
+        expect(calWin).toContain("Publishing calendars isn’t available.");
+
+        const calMenu = readFileSync(join(ROOT, "calendar/qml/MenuBar.qml"), "utf8");
+        expect(calMenu).toContain('text: "Publish Calendar…"; enabled: false');
+
+        const musicSet = readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8");
+        expect(musicSet).not.toContain("Remotes Cleared");
+        expect(musicSet).not.toContain("Warnings Reset");
+        expect(musicSet).toContain("Cloud Music Library syncing is not available yet.");
+
+        const apfsSheet = readFileSync(join(ROOT, "disk-utility/qml/ConvertToApfsSheet.qml"), "utf8");
+        expect(apfsSheet).not.toContain("completed successfully");
+        expect(apfsSheet).not.toContain("stepTimer");
+    });
 });
