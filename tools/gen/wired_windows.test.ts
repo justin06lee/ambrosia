@@ -1385,87 +1385,111 @@ Item {
                 setWin.requestActivate();
                 wait(60);
 
-                // 1. Wi-Fi: joinFailed(ssid, false) opens WifiErrorDiagnosticsSheet -> Try Again scans & retries join
+                // 1. Wi-Fi: joinFailed opens WifiErrorDiagnosticsSheet -> Escape cancels cleanly (no shortcut ambiguity) -> Return triggers Try Again
                 setWin.choose("wifi");
                 wait(40);
                 WiFi.joinFailed("CafeNet", false);
                 wait(40);
                 const wifiHost = findByName(setWin, "wifiErrorSheetHost");
                 const wifiDialog = findByName(setWin, "wifiErrorDialog");
-                const wifiAction = findByName(setWin, "wifiErrorActionBtn");
-                verify(wifiHost && wifiDialog && wifiAction);
+                verify(wifiHost && wifiDialog);
                 compare(wifiHost.opacity, 1.0);
                 compare(wifiDialog.visible, true);
                 verify(wifiDialog.titleText.indexOf("CafeNet") >= 0);
-                mouseClick(wifiAction, wifiAction.width / 2, wifiAction.height / 2, Qt.LeftButton);
-                wait(40);
+                keyClick(Qt.Key_Escape);
+                tryCompare(wifiHost, "open", false);
+                compare(WiFi.scanCalls, 0);
+                // Re-open and press real Return -> triggers default Try Again action
+                WiFi.joinFailed("CafeNet", false);
+                tryCompare(wifiHost, "opacity", 1.0);
+                keyClick(Qt.Key_Return);
+                tryCompare(wifiHost, "open", false);
                 compare(WiFi.scanCalls, 1);
                 compare(WiFi.joinCalls.length, 1);
                 compare(WiFi.joinCalls[0], "CafeNet");
 
-                // 2. Bluetooth: toggling device while off opens BluetoothHardwareOffSheet -> Turn Bluetooth On enables adapter
+                // 2. Bluetooth: Escape closes without enabling -> Return triggers Turn Bluetooth On
                 setWin.choose("bluetooth");
                 wait(40);
                 const btHwHost = findByName(setWin, "btHwOffSheetHost");
-                const btTurnOn = findByName(setWin, "btTurnOnBtn");
-                verify(btHwHost && btTurnOn);
+                verify(btHwHost);
                 btHwHost.open = true;
-                wait(25);
-                mouseClick(btTurnOn, btTurnOn.width / 2, btTurnOn.height / 2, Qt.LeftButton);
-                wait(25);
+                tryCompare(btHwHost, "opacity", 1.0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(btHwHost, "open", false);
+                compare(Bluetooth.enableCalls.length, 0);
+                btHwHost.open = true;
+                tryCompare(btHwHost, "opacity", 1.0);
+                keyClick(Qt.Key_Return);
+                tryCompare(btHwHost, "open", false);
                 compare(Bluetooth.enableCalls.length, 1);
                 compare(Bluetooth.enableCalls[0], true);
 
-                // 3. Keyboard: clicking real "Add…" button opens AddInputSourceSheet -> filter "Korean" -> Add calls Keyboard.addInputSource("kr")
+                // 3. Keyboard: Add… opens AddInputSourceSheet -> Escape cancels -> Return adds filtered "Korean" ("kr")
                 setWin.choose("keyboard");
                 wait(50);
                 const addSrcBtn = findByName(setWin, "addInputSourceBtn");
-                verify(addSrcBtn);
+                const srcHost = findByName(setWin, "inputSourceSheetHost");
+                verify(addSrcBtn && srcHost);
                 mouseClick(addSrcBtn, addSrcBtn.width / 2, addSrcBtn.height / 2, Qt.LeftButton);
-                wait(30);
+                tryCompare(srcHost, "opacity", 1.0);
                 const srcSheet = findByName(setWin, "addInputSourceSheet");
-                const srcAddBtn = findByName(setWin, "inputSourceAddBtn");
-                verify(srcSheet && srcAddBtn && srcSheet.visible);
+                verify(srcSheet && srcSheet.visible);
                 srcSheet.searchQuery = "Korean";
                 wait(20);
-                mouseClick(srcAddBtn, srcAddBtn.width / 2, srcAddBtn.height / 2, Qt.LeftButton);
-                wait(25);
+                keyClick(Qt.Key_Escape);
+                tryCompare(srcHost, "open", false);
+                compare(Keyboard.addedSources.length, 0);
+                mouseClick(addSrcBtn, addSrcBtn.width / 2, addSrcBtn.height / 2, Qt.LeftButton);
+                tryCompare(srcHost, "opacity", 1.0);
+                srcSheet.searchQuery = "Korean";
+                wait(20);
+                keyClick(Qt.Key_Return);
+                tryCompare(srcHost, "open", false);
                 compare(Keyboard.addedSources.length, 1);
                 compare(Keyboard.addedSources[0], "kr");
 
-                // 4. Language & Region: clicking real "+" button opens AddPreferredLanguageSheet -> filter "Japanese" -> Add calls Region.addLanguage("ja_JP")
+                // 4. Language & Region: "+" opens AddPreferredLanguageSheet -> filter "Japanese" -> Return adds "ja_JP"
                 setWin.choose("language");
                 wait(50);
                 const addLangPlus = findByName(setWin, "pickListAddBtn");
-                verify(addLangPlus);
+                const langHost = findByName(setWin, "addLangSheetHost");
+                verify(addLangPlus && langHost);
                 mouseClick(addLangPlus, addLangPlus.width / 2, addLangPlus.height / 2, Qt.LeftButton);
-                wait(30);
+                tryCompare(langHost, "opacity", 1.0);
                 const langSheet = findByName(setWin, "addPreferredLanguageSheet");
-                const langAddBtn = findByName(setWin, "addLangAddBtn");
-                verify(langSheet && langAddBtn && langSheet.visible);
+                verify(langSheet && langSheet.visible);
                 langSheet.searchQuery = "Japanese";
                 wait(20);
-                mouseClick(langAddBtn, langAddBtn.width / 2, langAddBtn.height / 2, Qt.LeftButton);
-                wait(25);
+                keyClick(Qt.Key_Return);
+                tryCompare(langHost, "open", false);
                 compare(Region.addedLanguages.length, 1);
                 compare(Region.addedLanguages[0], "ja_JP");
 
-                // 5. Lock Screen: clicking real "Set…" button opens LockScreenMessageSheet -> edit message -> OK calls Preferences.set("lockMessage", ...)
+                // 5. Lock Screen: Set… opens LockScreenMessageSheet -> Return inserts newline in multi-line TextEdit, Ctrl+Return submits
                 setWin.choose("lockscreen");
                 wait(50);
                 const setMsgBtn = findByName(setWin, "lockMessageSetBtn");
-                verify(setMsgBtn);
+                const msgHost = findByName(setWin, "lockMessageSheetHost");
+                verify(setMsgBtn && msgHost);
                 mouseClick(setMsgBtn, setMsgBtn.width / 2, setMsgBtn.height / 2, Qt.LeftButton);
-                wait(30);
+                tryCompare(msgHost, "opacity", 1.0);
                 const msgSheet = findByName(setWin, "lockScreenMessageSheet");
                 const msgInput = findByName(setWin, "lockMsgInput");
-                const msgOkBtn = findByName(setWin, "lockMsgOkBtn");
-                verify(msgSheet && msgInput && msgOkBtn && msgSheet.visible);
-                msgInput.text = "Return to Desk 4B";
+                verify(msgSheet && msgInput && msgSheet.visible);
+                tryCompare(msgInput, "activeFocus", true);
+                msgInput.text = "Desk 4B";
+                msgInput.cursorPosition = msgInput.text.length;
+                keyClick(Qt.Key_Return);
+                wait(20);
+                // Sheet stays open on bare Return and TextEdit has a newline
+                compare(msgHost.open, true);
+                verify(msgInput.text.indexOf("\\n") >= 0);
+                typeText(this, "Call ext 9");
                 wait(15);
-                mouseClick(msgOkBtn, msgOkBtn.width / 2, msgOkBtn.height / 2, Qt.LeftButton);
-                wait(25);
-                verify(Preferences.setCalls.some(c => c.key === "lockMessage" && c.value === "Return to Desk 4B"));
+                keyClick(Qt.Key_Return, Qt.ControlModifier);
+                tryCompare(msgHost, "open", false);
+                verify(Preferences.setCalls.some(c => c.key === "lockMessage" && c.value === "Desk 4B\\nCall ext 9"));
 
                 setWin.close();
             }
@@ -1651,6 +1675,7 @@ Item {
 
             function test_printers_displays_users_accessibility_sheets() {
                 Theme.reduceMotion = true;
+                setWin.requestActivate();
                 wait(30);
 
                 // 1. Printers: open printer info sheet -> real PrinterSupplyLevelRow shows CUPS marker + low warning -> open PrinterUtilityActionsPane -> Clean Print Heads honestly disabled -> Open Printer Utility & Print Test Page reach backends
@@ -1742,23 +1767,36 @@ Item {
                 mouseClick(addCancelBtn, addCancelBtn.width / 2, addCancelBtn.height / 2, Qt.LeftButton);
                 tryCompare(setWin, "underSheet", false);
 
-                // 4. Accessibility: Shortcut row opens AccessibilityShortcutPickerSheet -> selecting Invert Colors & OK saves to Preferences
+                // 4. Accessibility: Shortcut row opens AccessibilityShortcutPickerSheet -> lists only real working features, Escape cancels without saving, Return commits choice
                 setWin.choose("accessibility");
                 wait(30);
                 const shortcutRow = findByName(setWin, "a11yRow_shortcut");
                 const shortcutHost = findByName(setWin, "a11yShortcutSheet");
-                verify(shortcutRow && shortcutHost);
+                const shortcutPicker = findByName(setWin, "a11yShortcutPicker");
+                verify(shortcutRow && shortcutHost && shortcutPicker);
                 shortcutRow.activate();
                 tryCompare(shortcutHost, "opacity", 1.0);
                 wait(30);
-                const pickRow2 = findByName(setWin, "a11yShortcutRow_2");
-                const pickOk = findByName(setWin, "a11yShortcutOkBtn");
-                verify(pickRow2 && pickOk);
-                mouseClick(pickRow2, pickRow2.width / 2, pickRow2.height / 2, Qt.LeftButton);
-                wait(30);
-                mouseClick(pickOk, pickOk.width / 2, pickOk.height / 2, Qt.LeftButton);
+                // Unbacked macOS-only features must not appear
+                verify(shortcutPicker.shortcuts.indexOf("VoiceOver") < 0);
+                verify(shortcutPicker.shortcuts.indexOf("Voice Control") < 0);
+                const pickRow4 = findByName(setWin, "a11yShortcutRow_4"); // Color Filters
+                verify(pickRow4);
+                mouseClick(pickRow4, pickRow4.width / 2, pickRow4.height / 2, Qt.LeftButton);
+                wait(20);
+                // Escape cancels cleanly without writing to Preferences
+                keyClick(Qt.Key_Escape);
                 tryCompare(shortcutHost, "open", false);
-                verify(Preferences.setCalls.some(c => c.key === "a11yShortcutFeature" && c.value === 2));
+                compare(Preferences.setCalls.length, 0);
+                // Re-open, select Color Filters (index 4), press real Return -> commits "colorFilters"
+                shortcutRow.activate();
+                tryCompare(shortcutHost, "opacity", 1.0);
+                wait(20);
+                mouseClick(pickRow4, pickRow4.width / 2, pickRow4.height / 2, Qt.LeftButton);
+                wait(20);
+                keyClick(Qt.Key_Return);
+                tryCompare(shortcutHost, "open", false);
+                verify(Preferences.setCalls.some(c => c.key === "a11yShortcutFeature" && c.value === "colorFilters"));
                 verify(Preferences.setCalls.some(c => c.key === "a11yShortcut" && c.value === true));
 
                 // 5. Accessibility Audio: Test Screen Flash… opens AccessibilityFlashAlertPreviewPane -> clicking triggers visual flash overlay
@@ -1851,24 +1889,40 @@ QtObject {
     property var albumFolders: []
     property var folders: []
     property var duplicateGroups: []
-    property var kwMap: ({ "/tmp/Pictures/beach.jpg": ["Trip"] })
+    property var kwMap: ({
+        "/tmp/Pictures/beach.jpg": ["Trip"],
+        "/tmp/Pictures/mountain.jpg": ["Trip", "Alps"]
+    })
     property var setKwCalls: []
+    property int renameEverywhereCalls: 0
+    property int removeEverywhereCalls: 0
     signal changed()
     signal brought(int count)
     signal slideshowExported(bool ok, string outputPath)
     signal rescanFinished(bool ok, int count, string error)
-    function countOf(s) { return s === "library" ? 1 : 0; }
+    function countOf(s) { return s === "library" ? 2 : 0; }
     function setRoot(p) {}
     function rescan() {}
     function setFavorite(ps, on) {}
     function setHidden(ps, on) {}
     function isFavorite(p) { return false; }
     function isHidden(p) { return false; }
-    function title(p) { return "Beach"; }
+    function title(p) { return p.indexOf("mountain") >= 0 ? "Mountain" : "Beach"; }
     function setTitle(p, t) {}
     function caption(p) { return ""; }
     function setCaption(p, c) {}
     function keywords(p) { return kwMap[p] || []; }
+    function allKeywords() {
+        const out = [];
+        const keys = Object.keys(kwMap);
+        for (let i = 0; i < keys.length; ++i) {
+            const arr = kwMap[keys[i]] || [];
+            for (let j = 0; j < arr.length; ++j)
+                if (!out.some(k => k.toLowerCase() === arr[j].toLowerCase())) out.push(arr[j]);
+        }
+        out.sort();
+        return out;
+    }
     function setKeywords(p, list) {
         const copy = Object.assign({}, kwMap);
         copy[p] = list;
@@ -1876,6 +1930,45 @@ QtObject {
         setKwCalls = setKwCalls.concat([{ path: p, keywords: list }]);
         revision += 1;
         changed();
+    }
+    function renameKeywordEverywhere(oldName, newName) {
+        renameEverywhereCalls += 1;
+        const copy = Object.assign({}, kwMap);
+        let n = 0;
+        const keys = Object.keys(copy);
+        for (let i = 0; i < keys.length; ++i) {
+            const k = keys[i];
+            const orig = copy[k] || [];
+            const next = [];
+            let touched = false;
+            for (let j = 0; j < orig.length; ++j) {
+                const match = orig[j].toLowerCase() === oldName.toLowerCase();
+                if (match) touched = true;
+                const cand = match ? newName : orig[j];
+                if (!next.some(x => x.toLowerCase() === cand.toLowerCase())) next.push(cand);
+            }
+            if (touched) { copy[k] = next; n += 1; }
+        }
+        kwMap = copy;
+        revision += 1;
+        changed();
+        return n;
+    }
+    function removeKeywordEverywhere(name) {
+        removeEverywhereCalls += 1;
+        const copy = Object.assign({}, kwMap);
+        let n = 0;
+        const keys = Object.keys(copy);
+        for (let i = 0; i < keys.length; ++i) {
+            const k = keys[i];
+            const orig = copy[k] || [];
+            const next = orig.filter(x => x.toLowerCase() !== name.toLowerCase());
+            if (next.length !== orig.length) { copy[k] = next; n += 1; }
+        }
+        kwMap = copy;
+        revision += 1;
+        changed();
+        return n;
     }
     function adjustDateTime(ps, d) { return 0; }
     function newAlbum(n, ps) { return "a1"; }
@@ -1926,14 +2019,18 @@ ListModel {
     property int videos: 0
     property int revision: 1
     signal refilled()
-    Component.onCompleted: append({ path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", duration: 0 })
-    function get(row) {
-        if (row !== 0) return ({});
-        return { path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", width: 1200, height: 800, duration: 0 };
+    Component.onCompleted: {
+        append({ path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", duration: 0 });
+        append({ path: "/tmp/Pictures/mountain.jpg", key: "k2", stamp: 1700000001000, ratio: 1.5, favorite: false, name: "mountain.jpg", duration: 0 });
     }
-    function pathAt(row) { return row === 0 ? "/tmp/Pictures/beach.jpg" : ""; }
+    function get(row) {
+        if (row === 0) return { path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", width: 1200, height: 800, duration: 0 };
+        if (row === 1) return { path: "/tmp/Pictures/mountain.jpg", key: "k2", stamp: 1700000001000, ratio: 1.5, favorite: false, name: "mountain.jpg", width: 1200, height: 800, duration: 0 };
+        return ({});
+    }
+    function pathAt(row) { return row === 0 ? "/tmp/Pictures/beach.jpg" : (row === 1 ? "/tmp/Pictures/mountain.jpg" : ""); }
     function stampAt(row) { return 1700000000000; }
-    function rowOf(p) { return p === "/tmp/Pictures/beach.jpg" ? 0 : -1; }
+    function rowOf(p) { return p === "/tmp/Pictures/beach.jpg" ? 0 : (p === "/tmp/Pictures/mountain.jpg" ? 1 : -1); }
     function indexOfPath(p) { return rowOf(p); }
     function rowFrom(s) { return 0; }
     function paths(a, b) { return ["/tmp/Pictures/beach.jpg"]; }
@@ -1968,8 +2065,9 @@ Item {
 
             function test_keywords_manager_add_rename_remove() {
                 Theme.reduceMotion = true;
+                photosWin.requestActivate();
                 wait(60);
-                // Select photo 0 and open real Keyword Manager (Window ▸ Keyword Manager / ⌘K)
+                // Select ONLY photo 0 (beach.jpg); photo 1 (mountain.jpg) is unselected and holds ["Trip", "Alps"]
                 photosWin.pickOnly(0);
                 photosWin.openKeywordsManager();
                 wait(30);
@@ -1977,43 +2075,80 @@ Item {
                 const sheet = findByName(photosWin, "keywordsManagerSheet");
                 const addBtn = findByName(photosWin, "kwAddBtn");
                 const renBtn = findByName(photosWin, "kwRenameBtn");
+                const scBtn = findByName(photosWin, "kwShortcutBtn");
                 const remBtn = findByName(photosWin, "kwRemoveBtn");
-                const okBtn = findByName(photosWin, "kwOkBtn");
                 const inlineIn = findByName(photosWin, "kwInlineInput");
-                verify(overlay && sheet && addBtn && renBtn && remBtn && okBtn && inlineIn);
+                verify(overlay && sheet && addBtn && renBtn && scBtn && remBtn && inlineIn);
                 compare(overlay.visible, true);
-                // Loaded existing keyword "Trip" from Library.keywords()
+                // Loads EVERY keyword in the library, including "Alps" from unselected mountain.jpg
                 verify(sheet.keywords.some(k => k.name === "Trip"));
+                verify(sheet.keywords.some(k => k.name === "Alps"));
 
-                // 1. Add "Vacation" via real + button & inline input -> reaches Library.setKeywords()
+                // 1. Add "Vacation" via real + button -> auto-focuses input -> real keyClicks + Return -> added to catalog ONLY (does NOT tag beach.jpg)
                 mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
-                wait(15);
-                compare(sheet.editingMode, "add");
-                inlineIn.text = "Vacation";
-                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+                tryCompare(inlineIn, "activeFocus", true);
+                typeText(this, "Vacation");
+                keyClick(Qt.Key_Return);
                 wait(25);
-                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Vacation") >= 0);
-                verify(Library.setKwCalls.length >= 1);
-
-                // 2. Rename "Vacation" -> "Summer" -> reaches Library.setKeywords()
-                mouseClick(renBtn, renBtn.width / 2, renBtn.height / 2, Qt.LeftButton);
-                wait(15);
-                compare(sheet.editingMode, "rename");
-                inlineIn.text = "Summer";
-                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
-                wait(25);
-                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Summer") >= 0);
+                verify(sheet.keywords.some(k => k.name === "Vacation"));
                 verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Vacation") < 0);
 
-                // 3. Remove "Summer" via real - button -> removed from Library
+                // 2. Shortcut dedup + real shortcut keypress toggling on selection
+                // Assign "V" to Vacation (currently selected)
+                mouseClick(scBtn, scBtn.width / 2, scBtn.height / 2, Qt.LeftButton);
+                tryCompare(inlineIn, "activeFocus", true);
+                typeText(this, "v");
+                keyClick(Qt.Key_Return);
+                wait(25);
+                const vacIdx = sheet.keywords.findIndex(k => k.name === "Vacation");
+                compare(sheet.keywords[vacIdx].shortcut, "V");
+                // Assign "V" to Alps -> clears "V" from Vacation (unique shortcuts)
+                const alpsIdx = sheet.keywords.findIndex(k => k.name === "Alps");
+                sheet.selectedIndex = alpsIdx;
+                mouseClick(scBtn, scBtn.width / 2, scBtn.height / 2, Qt.LeftButton);
+                tryCompare(inlineIn, "activeFocus", true);
+                typeText(this, "v");
+                keyClick(Qt.Key_Return);
+                wait(25);
+                compare(sheet.keywords[alpsIdx].shortcut, "V");
+                compare(sheet.keywords[vacIdx].shortcut, "");
+                // Press real "v" key while idle -> toggles "Alps" ON then OFF for selected beach.jpg
+                tryCompare(sheet, "activeFocus", true);
+                keyClick(Qt.Key_V);
+                wait(20);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") >= 0);
+                keyClick(Qt.Key_V);
+                wait(20);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") < 0);
+
+                // 3. Rename "Trip" -> "Alps" (already exists!) -> merges duplicate rows AND updates BOTH selected beach.jpg & unselected mountain.jpg in ONE call
+                const tripIdx = sheet.keywords.findIndex(k => k.name === "Trip");
+                sheet.selectedIndex = tripIdx;
+                mouseClick(renBtn, renBtn.width / 2, renBtn.height / 2, Qt.LeftButton);
+                tryCompare(inlineIn, "activeFocus", true);
+                keyClick(Qt.Key_Backspace);
+                typeText(this, "Alps");
+                keyClick(Qt.Key_Return);
+                wait(25);
+                compare(sheet.keywords.filter(k => k.name.toLowerCase() === "alps").length, 1);
+                compare(Library.renameEverywhereCalls, 1);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") >= 0);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Trip") < 0);
+                verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Trip") < 0);
+                verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Alps") >= 0);
+
+                // 4. Remove "Alps" -> removes from BOTH selected beach.jpg & unselected mountain.jpg in ONE call
+                const mergedAlpsIdx = sheet.keywords.findIndex(k => k.name === "Alps");
+                sheet.selectedIndex = mergedAlpsIdx;
                 mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
                 wait(25);
-                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Summer") < 0);
+                compare(Library.removeEverywhereCalls, 1);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") < 0);
+                verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Alps") < 0);
 
-                // 4. OK closes Keyword Manager
-                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
-                wait(20);
-                compare(overlay.visible, false);
+                // 5. Real Escape closes Keyword Manager
+                keyClick(Qt.Key_Escape);
+                tryCompare(overlay, "visible", false);
 
                 photosWin.close();
             }

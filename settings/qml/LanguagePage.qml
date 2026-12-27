@@ -259,9 +259,11 @@ Page {
         settings: page.settings
         sheetWidth: 515
         chromeless: true
+        onAccepted: addLangDialog.submit()
         AddPreferredLanguageSheet {
             id: addLangDialog
             objectName: "addPreferredLanguageSheet"
+            hostedInSheet: true
             dark: Look.dark
             items: Region.available
             onLanguageAdded: (code) => {

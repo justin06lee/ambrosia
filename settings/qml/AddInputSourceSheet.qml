@@ -10,9 +10,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool hostedInSheet: false
     property string searchQuery: ""
     property var items: []
     property string selectedValue: ""
+    function submit() {
+        if (root.selectedItem !== null)
+            root.sourceAdded(root.selectedItem.value);
+        root.addRequested();
+    }
     readonly property var filteredItems: {
         const q = searchQuery.trim().toLowerCase();
         const src = Array.isArray(items) ? items : [];
@@ -33,7 +39,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && !root.hostedInSheet
         onActivated: root.cancelled()
     }
 

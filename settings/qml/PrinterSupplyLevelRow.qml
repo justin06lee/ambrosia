@@ -32,31 +32,31 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Low-supply warning triangle (17×15 at 283.5,2.5 when width=478)
+    // Low-supply warning triangle (13.5×12.0 pt drawn at x=285.0, y=4.5 when width=478, matching macOS 27.3 27×24 px @2x)
     Canvas {
         id: warnCanvas
-        x: root.width - 194.5; y: 2.5; width: 17; height: 15
+        x: root.width - 194.0; y: 3.5; width: 15.5; height: 13.5
         visible: !root.statusOnly && root.warning
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
             var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.fillStyle = root.dark ? "#ffd601" : "#ffcc02"
             ctx.beginPath()
-            ctx.moveTo(8.5, 0.8)
-            ctx.quadraticCurveTo(9.5, 0.8, 10.1, 1.9)
-            ctx.lineTo(16.1, 12.6)
-            ctx.quadraticCurveTo(16.7, 13.8, 15.5, 14.3)
-            ctx.lineTo(1.5, 14.3)
-            ctx.quadraticCurveTo(0.3, 13.8, 0.9, 12.6)
-            ctx.lineTo(6.9, 1.9)
-            ctx.quadraticCurveTo(7.5, 0.8, 8.5, 0.8)
+            ctx.moveTo(7.75, 0.8)
+            ctx.quadraticCurveTo(8.55, 0.8, 9.05, 1.7)
+            ctx.lineTo(14.55, 11.4)
+            ctx.quadraticCurveTo(15.05, 12.4, 13.95, 12.85)
+            ctx.lineTo(1.55, 12.85)
+            ctx.quadraticCurveTo(0.45, 12.4, 0.95, 11.4)
+            ctx.lineTo(6.45, 1.7)
+            ctx.quadraticCurveTo(6.95, 0.8, 7.75, 0.8)
             ctx.closePath()
             ctx.fill()
 
             ctx.fillStyle = "#ffffff"
-            ctx.fillRect(7.8, 4.8, 1.4, 5.2)
+            ctx.fillRect(7.1, 4.3, 1.3, 4.6)
             ctx.beginPath()
-            ctx.arc(8.5, 11.9, 0.9, 0, Math.PI * 2)
+            ctx.arc(7.75, 10.6, 0.8, 0, Math.PI * 2)
             ctx.fill()
         }
         Connections {

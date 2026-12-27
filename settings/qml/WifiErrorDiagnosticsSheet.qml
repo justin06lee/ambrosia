@@ -10,6 +10,7 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool hostedInSheet: false
     property bool matchNib: false
     property string titleText: "<Title>"
     property string descriptionText: "<Description>"
@@ -19,7 +20,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && !root.hostedInSheet
         onActivated: root.cancelRequested()
     }
 

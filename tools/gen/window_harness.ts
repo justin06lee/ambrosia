@@ -175,6 +175,10 @@ export const QML_FIND_HELPER = `
         }
         return null;
     }
+    function typeText(tc, str) {
+        for (let i = 0; i < str.length; ++i)
+            tc.keyClick(str.charAt(i));
+    }
 `;
 
 export function runQmlWindowTest(

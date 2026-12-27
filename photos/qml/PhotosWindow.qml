@@ -869,20 +869,45 @@ Window {
             if (Array.isArray(parsed)) items = parsed.filter(e => e && typeof e.name === "string" && e.name.trim() !== "");
         } catch (e) { items = []; }
         const seen = {};
-        for (let i = 0; i < items.length; ++i)
-            seen[items[i].name.toLowerCase()] = true;
-        const list = win.targets();
-        for (let t = 0; t < list.length; ++t) {
-            const kws = Library.keywords(list[t]) ?? [];
-            for (let j = 0; j < kws.length; ++j) {
-                const name = String(kws[j]).trim();
-                if (name !== "" && !seen[name.toLowerCase()]) {
-                    seen[name.toLowerCase()] = true;
-                    items.push({ name: name, shortcut: "" });
-                }
+        const usedShortcuts = {};
+        const deduped = [];
+        for (let i = 0; i < items.length; ++i) {
+            const name = String(items[i].name).trim();
+            const low = name.toLowerCase();
+            if (name === "" || seen[low]) continue;
+            seen[low] = true;
+            let sc = String(items[i].shortcut || "").trim().slice(0, 1).toUpperCase();
+            if (sc !== "" && usedShortcuts[sc]) sc = "";
+            if (sc !== "") usedShortcuts[sc] = true;
+            deduped.push({ name: name, shortcut: sc });
+        }
+        // Load every keyword in the entire library, not only the selected photos.
+        const libAll = Library.allKeywords ? (Library.allKeywords() ?? []) : [];
+        for (let j = 0; j < libAll.length; ++j) {
+            const name = String(libAll[j]).trim();
+            const low = name.toLowerCase();
+            if (name !== "" && !seen[low]) {
+                seen[low] = true;
+                deduped.push({ name: name, shortcut: "" });
             }
         }
-        return items;
+        return deduped;
+    }
+    function toggleKeywordOnSelection(name) {
+        const clean = String(name || "").trim();
+        if (clean === "") return;
+        const list = win.targets();
+        if (list.length === 0) return;
+        const allHave = list.every(p => (Library.keywords(p) ?? []).some(k => String(k).toLowerCase() === clean.toLowerCase()));
+        for (let i = 0; i < list.length; ++i) {
+            const cur = (Library.keywords(list[i]) ?? []).slice();
+            if (allHave) {
+                Library.setKeywords(list[i], cur.filter(k => String(k).toLowerCase() !== clean.toLowerCase()));
+            } else if (!cur.some(k => String(k).toLowerCase() === clean.toLowerCase())) {
+                cur.push(clean);
+                Library.setKeywords(list[i], cur);
+            }
+        }
     }
     function saveKeywordCatalog(items) {
         Prefs.keywordCatalog = JSON.stringify(items);
@@ -1533,6 +1558,7 @@ Window {
                             editingText = keywords[selectedIndex].shortcut || "";
                         }
                     }
+                    onKeywordToggled: (name) => win.toggleKeywordOnSelection(name)
                     onRemoveRequested: {
                         if (selectedIndex < 0 || selectedIndex >= keywords.length) return;
                         const removedName = String(keywords[selectedIndex].name || "");
@@ -1540,15 +1566,10 @@ Window {
                         next.splice(selectedIndex, 1);
                         selectedIndex = Math.min(selectedIndex, next.length - 1);
                         win.saveKeywordCatalog(next);
-                        const list = win.targets();
-                        for (let i = 0; i < list.length; ++i) {
-                            const cur = (Library.keywords(list[i]) ?? []).filter(k => String(k).toLowerCase() !== removedName.toLowerCase());
-                            Library.setKeywords(list[i], cur);
-                        }
+                        Library.removeKeywordEverywhere(removedName);
                     }
                     onEditCommitted: (mode, value) => {
                         const next = keywords.slice();
-                        const list = win.targets();
                         if (mode === "add") {
                             const name = value.trim();
                             if (name === "") return;
@@ -1559,28 +1580,34 @@ Window {
                             } else {
                                 selectedIndex = exists;
                             }
+                            // Matches macOS Edit Keywords: Add adds to the keyword list without tagging selected photos.
                             win.saveKeywordCatalog(next);
-                            for (let i = 0; i < list.length; ++i) {
-                                const cur = (Library.keywords(list[i]) ?? []).slice();
-                                if (!cur.some(k => String(k).toLowerCase() === name.toLowerCase())) {
-                                    cur.push(name);
-                                    Library.setKeywords(list[i], cur);
-                                }
-                            }
                         } else if (mode === "rename" && selectedIndex >= 0 && selectedIndex < next.length) {
                             const newName = value.trim();
                             if (newName === "") return;
                             const oldName = String(next[selectedIndex].name || "");
-                            next[selectedIndex] = { name: newName, shortcut: next[selectedIndex].shortcut || "" };
-                            win.saveKeywordCatalog(next);
-                            for (let i = 0; i < list.length; ++i) {
-                                const cur = (Library.keywords(list[i]) ?? []).map(k =>
-                                    String(k).toLowerCase() === oldName.toLowerCase() ? newName : k
-                                );
-                                Library.setKeywords(list[i], cur);
+                            const oldShortcut = String(next[selectedIndex].shortcut || "");
+                            const existingIdx = next.findIndex((e, idx) => idx !== selectedIndex && String(e.name).toLowerCase() === newName.toLowerCase());
+                            if (existingIdx >= 0) {
+                                // Merge into existing target row, preserving shortcut if target had none.
+                                if (!next[existingIdx].shortcut && oldShortcut)
+                                    next[existingIdx] = { name: next[existingIdx].name, shortcut: oldShortcut };
+                                next.splice(selectedIndex, 1);
+                                selectedIndex = existingIdx > selectedIndex ? existingIdx - 1 : existingIdx;
+                            } else {
+                                next[selectedIndex] = { name: newName, shortcut: oldShortcut };
                             }
+                            win.saveKeywordCatalog(next);
+                            Library.renameKeywordEverywhere(oldName, newName);
                         } else if (mode === "shortcut" && selectedIndex >= 0 && selectedIndex < next.length) {
                             const key = value.trim().slice(0, 1).toUpperCase();
+                            // Ensure shortcut letter is unique across the catalog.
+                            if (key !== "") {
+                                for (let i = 0; i < next.length; ++i) {
+                                    if (i !== selectedIndex && String(next[i].shortcut || "").toUpperCase() === key)
+                                        next[i] = { name: next[i].name, shortcut: "" };
+                                }
+                            }
                             next[selectedIndex] = { name: next[selectedIndex].name, shortcut: key };
                             win.saveKeywordCatalog(next);
                         }

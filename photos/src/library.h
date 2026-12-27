@@ -101,6 +101,10 @@ public:
     Q_INVOKABLE void setCaption(const QString &path, const QString &caption);
     Q_INVOKABLE QStringList keywords(const QString &path) const { return m_keywords.value(path); }
     Q_INVOKABLE void setKeywords(const QString &path, const QStringList &keywords);
+    // Library-wide keyword operations (single save() + tell(true) per call).
+    Q_INVOKABLE QStringList allKeywords() const;
+    Q_INVOKABLE int renameKeywordEverywhere(const QString &oldName, const QString &newName);
+    Q_INVOKABLE int removeKeywordEverywhere(const QString &name);
     // Non-destructively shifts each selected photo's capture timestamp by `deltaMs`
     // (matching macOS Photos' Image ▸ Adjust Date and Time…); returns count updated.
     Q_INVOKABLE int adjustDateTime(const QStringList &paths, qint64 deltaMs);

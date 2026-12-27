@@ -1014,6 +1014,88 @@ void Library::setKeywords(const QString &path, const QStringList &keywords)
     tell(true);
 }
 
+QStringList Library::allKeywords() const
+{
+    QStringList out;
+    for (auto it = m_keywords.constBegin(); it != m_keywords.constEnd(); ++it) {
+        for (const QString &raw : it.value()) {
+            const QString s = raw.trimmed();
+            if (!s.isEmpty() && !out.contains(s, Qt::CaseInsensitive))
+                out.append(s);
+        }
+    }
+    out.sort(Qt::CaseInsensitive);
+    return out;
+}
+
+int Library::renameKeywordEverywhere(const QString &oldName, const QString &newName)
+{
+    const QString from = oldName.trimmed();
+    const QString to = newName.trimmed();
+    if (from.isEmpty() || to.isEmpty())
+        return 0;
+    int updated = 0;
+    for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it) {
+        const QStringList &orig = it.value();
+        QStringList next;
+        bool touched = false;
+        for (const QString &raw : orig) {
+            const QString s = raw.trimmed();
+            if (s.isEmpty())
+                continue;
+            const bool match = (s.compare(from, Qt::CaseInsensitive) == 0);
+            if (match)
+                touched = true;
+            const QString candidate = match ? to : s;
+            if (!next.contains(candidate, Qt::CaseInsensitive))
+                next.append(candidate);
+        }
+        if (touched && next != orig) {
+            it.value() = next;
+            ++updated;
+        }
+    }
+    if (updated > 0) {
+        save();
+        tell(true);
+    }
+    return updated;
+}
+
+int Library::removeKeywordEverywhere(const QString &name)
+{
+    const QString target = name.trimmed();
+    if (target.isEmpty())
+        return 0;
+    int updated = 0;
+    QStringList toErase;
+    for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it) {
+        const QStringList &orig = it.value();
+        QStringList next;
+        bool touched = false;
+        for (const QString &raw : orig) {
+            if (raw.trimmed().compare(target, Qt::CaseInsensitive) == 0)
+                touched = true;
+            else if (!raw.trimmed().isEmpty())
+                next.append(raw.trimmed());
+        }
+        if (touched) {
+            if (next.isEmpty())
+                toErase.append(it.key());
+            else
+                it.value() = next;
+            ++updated;
+        }
+    }
+    for (const QString &k : toErase)
+        m_keywords.remove(k);
+    if (updated > 0) {
+        save();
+        tell(true);
+    }
+    return updated;
+}
+
 int Library::adjustDateTime(const QStringList &paths, qint64 deltaMs)
 {
     if (paths.isEmpty() || deltaMs == 0)

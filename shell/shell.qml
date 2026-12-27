@@ -219,6 +219,26 @@ ShellRoot {
             } else if (act === "input") InputSources.next();
             else if (act === "dictation") Session.settings("keyboard");
         }
+        // ⌥⌘F5 (System Settings ▸ Accessibility ▸ Shortcut): toggles the chosen real feature.
+        function accessibilityShortcut(): void {
+            if (!Settings.a11yShortcut) return;
+            const feat = String(Settings.a11yShortcutFeature || "invertColors");
+            if (feat === "increaseContrast") {
+                Settings.increaseContrast = !Settings.increaseContrast;
+            } else if (feat === "reduceTransparency") {
+                Settings.reduceTransparency = !Settings.reduceTransparency;
+            } else if (feat === "reduceMotion") {
+                const next = !Settings.reduceMotion;
+                Settings.reduceMotion = next;
+                Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "AnimationDurationFactor", next ? "0" : "1", "--notify"]);
+            } else if (feat === "zoom") {
+                Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded zoom 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect zoom; kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect zoom; fi"]);
+            } else if (feat === "colorFilters") {
+                Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded colorblindnesscorrection 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect colorblindnesscorrection; kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect colorblindnesscorrection; fi"]);
+            } else if (feat === "invertColors") {
+                Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded invert 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect invert; kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect invert; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Invert; fi"]);
+            }
+        }
         // The welcome a new account gets, again.
         function welcome(): void {
             Popups.welcomeOpen = true;

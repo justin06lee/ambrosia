@@ -259,8 +259,11 @@ Page {
         settings: page.settings
         sheetWidth: 481
         chromeless: true
+        onAccepted: btHwOffDialog.turnOnRequested()
         BluetoothHardwareOffSheet {
+            id: btHwOffDialog
             objectName: "btHwOffDialog"
+            hostedInSheet: true
             dark: Look.dark
             onLeaveOffRequested: hwOffSheet.close()
             onTurnOnRequested: {
@@ -276,8 +279,10 @@ Page {
         settings: page.settings
         sheetWidth: 420
         chromeless: true
+        onAccepted: noHwSheet.close()
         BluetoothNoHardwareSheet {
             objectName: "btNoHwDialog"
+            hostedInSheet: true
             dark: Look.dark
             onQuitRequested: noHwSheet.close()
         }

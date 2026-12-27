@@ -635,9 +635,11 @@ Page {
         settings: page.settings
         sheetWidth: 523
         chromeless: true
+        onAccepted: addInputSourceDialog.submit()
         AddInputSourceSheet {
             id: addInputSourceDialog
             objectName: "addInputSourceSheet"
+            hostedInSheet: true
             dark: Look.dark
             items: Keyboard.availableInputSources
             onSourceAdded: (code) => {

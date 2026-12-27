@@ -20,6 +20,7 @@ Item {
     required property var settings
     property bool open: false
     property bool chromeless: false
+    property bool acceptOnReturn: true
     property real sheetWidth: 490
     property real margin: chromeless ? 0 : Look.margin
     property real pageX: 0
@@ -62,7 +63,7 @@ Item {
     }
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: sheet.open && sheet.onTop
+        enabled: sheet.open && sheet.onTop && sheet.acceptOnReturn
         onActivated: {
             panel.forceActiveFocus();
             sheet.accepted();
