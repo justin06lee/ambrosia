@@ -194,6 +194,20 @@ int App::springLoadingDelayMs() const
     return kitSpringLoadingDelayMs();
 }
 
+QString App::sidebarIconSize() const
+{
+    if (!m_options.appearance.isEmpty())
+        return QStringLiteral("medium");
+    return kitSidebarIconSize();
+}
+
+QString App::folderColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return QStringLiteral("auto");
+    return kitFolderColor();
+}
+
 bool App::showWindowTitleIcons() const
 {
     if (!m_options.appearance.isEmpty())

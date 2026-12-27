@@ -38,11 +38,20 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
+    readonly property string effectiveFolderTint: {
+        if (icon.kind !== "folder") return "";
+        if (icon.tint !== "" && Prefs.tintFolders) return icon.tint;
+        const fc = String(App.folderColor || "auto");
+        if (fc !== "auto" && fc !== "blue") return fc;
+        if (fc === "auto" && Theme.accentName && Theme.accentName !== "blue") return Theme.accentName;
+        return "";
+    }
+
     Image {
         anchors.fill: parent
         visible: !icon.showsThumb
-        source: icon.kind === "folder" && icon.tint !== "" && Prefs.tintFolders
-            ? ("image://folder/" + icon.tint + (icon.emptyFolder ? "/empty" : ""))
+        source: icon.kind === "folder" && icon.effectiveFolderTint !== ""
+            ? ("image://folder/" + icon.effectiveFolderTint + (icon.emptyFolder ? "/empty" : ""))
             : Qt.resolvedUrl("../art/" + (icon.kind === "folder" ? (icon.emptyFolder ? "folder-empty" : "folder") : icon.audio ? "audio" : icon.kind === "image" ? "image-doc" : icon.size <= 32 ? "document-small" : "document") + ".svg")
         sourceSize: Qt.size(icon.size * 2, icon.size * 2)
         smooth: true

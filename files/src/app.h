@@ -38,6 +38,8 @@ class App : public QObject
     Q_PROPERTY(bool springLoading READ springLoading NOTIFY appearanceChanged)
     Q_PROPERTY(int springLoadingDelayMs READ springLoadingDelayMs NOTIFY appearanceChanged)
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
+    Q_PROPERTY(QString sidebarIconSize READ sidebarIconSize NOTIFY appearanceChanged)
+    Q_PROPERTY(QString folderColor READ folderColor NOTIFY appearanceChanged)
     Q_PROPERTY(QString view READ view CONSTANT)
     Q_PROPERTY(QStringList expand READ expand CONSTANT)
     Q_PROPERTY(QString select READ select CONSTANT)
@@ -89,6 +91,8 @@ public:
     bool springLoading() const;
     int springLoadingDelayMs() const;
     bool showWindowTitleIcons() const;
+    QString sidebarIconSize() const;
+    QString folderColor() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     QString view() const { return m_options.view; }

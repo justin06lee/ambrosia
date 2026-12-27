@@ -87,6 +87,35 @@ inline bool kitShowWindowTitleIcons()
     return kitShowWindowTitleIcons(kitAmbrosiaSettings());
 }
 
+inline QString kitSidebarIconSize(const QJsonObject &obj)
+{
+    const QString s = obj.value(QStringLiteral("sidebarIconSize")).toString().trimmed().toLower();
+    if (s == QLatin1String("small") || s == QLatin1String("large"))
+        return s;
+    return QStringLiteral("medium");
+}
+
+inline QString kitSidebarIconSize()
+{
+    return kitSidebarIconSize(kitAmbrosiaSettings());
+}
+
+inline QString kitFolderColor(const QJsonObject &obj)
+{
+    const QString s = obj.value(QStringLiteral("folderColor")).toString().trimmed().toLower();
+    static const QStringList valid = {
+        QStringLiteral("auto"), QStringLiteral("blue"), QStringLiteral("purple"),
+        QStringLiteral("pink"), QStringLiteral("red"), QStringLiteral("orange"),
+        QStringLiteral("yellow"), QStringLiteral("green"), QStringLiteral("graphite"),
+    };
+    return valid.contains(s) ? s : QStringLiteral("auto");
+}
+
+inline QString kitFolderColor()
+{
+    return kitFolderColor(kitAmbrosiaSettings());
+}
+
 inline bool kitReduceMotion(const QJsonObject &obj)
 {
     const auto v = obj.value(QStringLiteral("reduceMotion"));
@@ -432,13 +461,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastWallpaperSpec = std::make_shared<QString>(kitWallpaperSpec(initial));
     auto lastFocusMode = std::make_shared<QString>(kitFocusMode(initial));
     auto lastCustomFocuses = std::make_shared<QStringList>(kitCustomFocusModes(initial));
+    auto lastSidebarSize = std::make_shared<QString>(kitSidebarIconSize(initial));
+    auto lastFolderColor = std::make_shared<QString>(kitFolderColor(initial));
     auto statSig = [](const QString &p) -> QPair<qint64, qint64> {
         const QFileInfo fi(p);
         return fi.exists() ? QPair<qint64, qint64>{fi.lastModified().toMSecsSinceEpoch(), fi.size()} : QPair<qint64, qint64>{-1, -1};
     };
     auto lastKdeSig = std::make_shared<QPair<qint64, qint64>>(statSig(file));
     auto lastAmbSig = std::make_shared<QPair<qint64, qint64>>(statSig(ambFile));
-    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, cb = std::move(onChanged)]() {
+    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, lastSidebarSize, lastFolderColor, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
@@ -465,12 +496,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
         const QString nowWallpaperSpec = kitWallpaperSpec(cur);
         const QString nowFocusMode = kitFocusMode(cur);
         const QStringList nowCustomFocuses = kitCustomFocusModes(cur);
+        const QString nowSidebarSize = kitSidebarIconSize(cur);
+        const QString nowFolderColor = kitFolderColor(cur);
         if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
             || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons
             || nowReduceMotion != *lastReduceMotion || nowContrast != *lastContrast
             || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans
             || nowWallpaperTint != *lastWallpaperTint || nowWallpaperSpec != *lastWallpaperSpec
-            || nowFocusMode != *lastFocusMode || nowCustomFocuses != *lastCustomFocuses) {
+            || nowFocusMode != *lastFocusMode || nowCustomFocuses != *lastCustomFocuses
+            || nowSidebarSize != *lastSidebarSize || nowFolderColor != *lastFolderColor) {
             *last = now;
             *lastDiff = nowDiff;
             *lastSpring = nowSpring;
@@ -484,6 +518,8 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
             *lastWallpaperSpec = nowWallpaperSpec;
             *lastFocusMode = nowFocusMode;
             *lastCustomFocuses = nowCustomFocuses;
+            *lastSidebarSize = nowSidebarSize;
+            *lastFolderColor = nowFolderColor;
             cb();
         }
     };

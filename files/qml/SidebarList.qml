@@ -8,6 +8,7 @@ import Files
 // mounted by its first click, and has an eject button while it is.
 Flickable {
     id: list
+    objectName: "finderSidebarList"
 
     required property var finder
     // How far the rows sit from the sidebar's left edge, beyond the
@@ -16,6 +17,11 @@ Flickable {
     property bool showScrollbar: true
     // The disk this window asked for, until it is mounted and shown.
     property string opening: ""
+    readonly property string iconSizeMode: App.sidebarIconSize || "medium"
+    readonly property int rowHeight: iconSizeMode === "small" ? 26 : (iconSizeMode === "large" ? 38 : Finder.sidebarRow)
+    readonly property real glyphSize: iconSizeMode === "small" ? 17.5 : (iconSizeMode === "large" ? 25.5 : Finder.sidebarGlyph)
+    readonly property int dotSize: iconSizeMode === "small" ? 10 : (iconSizeMode === "large" ? 14 : 12)
+    readonly property int labelFontSize: iconSizeMode === "small" ? 11 : (iconSizeMode === "large" ? 15 : 13)
     Connections {
         target: Places
         function onOpened(volume, url) {
@@ -83,7 +89,7 @@ Flickable {
                             && (place.startsWith("trash:") || (list.finder.panelKind === "save" && (place.startsWith("recents:") || modelData.glyph === "recents")))
                         visible: !hiddenInPanel
                         width: section.width
-                        height: hiddenInPanel ? 0 : Finder.sidebarRow
+                        height: hiddenInPanel ? 0 : list.rowHeight
                         opacity: busy && !ejectable ? 0.5 : 1 // being mounted
 
                         Rectangle {
@@ -101,7 +107,7 @@ Flickable {
                             x: list.leading + Finder.sidebarIconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
-                            size: Finder.sidebarGlyph
+                            size: list.glyphSize
                             readonly property bool accentIcon: section.modelData.title === "" || section.modelData.title === "Favorites"
                             color: drop.containsDrag ? Theme.accent.fg
                                 : accentIcon ? Finder.sidebarAccent
@@ -112,9 +118,9 @@ Flickable {
                             visible: row.modelData.color !== undefined
                             x: list.leading + Finder.sidebarIconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 12
-                            height: 12
-                            radius: 6
+                            width: list.dotSize
+                            height: list.dotSize
+                            radius: list.dotSize / 2
                             color: Finder.sidebarTagColor(row.modelData.color)
                         }
                         Label {
@@ -125,6 +131,7 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: row.modelData.name
+                            font.pixelSize: list.labelFontSize
                             font.weight: row.current ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight
                             color: drop.containsDrag ? Theme.accent.fg : (Theme.dark ? "#ffffff" : "#000000")

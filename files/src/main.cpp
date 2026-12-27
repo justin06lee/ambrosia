@@ -72,10 +72,11 @@ public:
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override
     {
         static const QHash<QString, QColor> tags = {
-            {QStringLiteral("red"), QColor(0xef5651)},    {QStringLiteral("orange"), QColor(0xf39e41)},
-            {QStringLiteral("yellow"), QColor(0xf5ca1b)}, {QStringLiteral("green"), QColor(0x68d166)},
-            {QStringLiteral("blue"), QColor(0x3a94fa)},   {QStringLiteral("purple"), QColor(0xcb45e7)},
-            {QStringLiteral("gray"), QColor(0xa2a2a7)},
+            {QStringLiteral("red"), QColor(0xef5651)},      {QStringLiteral("orange"), QColor(0xf39e41)},
+            {QStringLiteral("yellow"), QColor(0xf5ca1b)},   {QStringLiteral("green"), QColor(0x68d166)},
+            {QStringLiteral("blue"), QColor(0x3a94fa)},     {QStringLiteral("purple"), QColor(0xcb45e7)},
+            {QStringLiteral("pink"), QColor(0xf74f9e)},     {QStringLiteral("gray"), QColor(0xa2a2a7)},
+            {QStringLiteral("graphite"), QColor(0xa2a2a7)},
         };
         const bool empty = id.endsWith(QLatin1String("/empty"));
         const QString colorId = empty ? id.chopped(6) : id;
