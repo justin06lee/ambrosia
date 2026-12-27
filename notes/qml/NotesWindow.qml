@@ -317,7 +317,34 @@ Window {
         if (has && !has.dirty)
             has.reread();
     }
+    property var pendingUndoRekeys_: null
+    function rekeyUndoState(rekeyKey, remapFolder) {
+        const mapEntry = (e) => {
+            if (!e) return e;
+            const out = Object.assign({}, e);
+            if (out.key) out.key = rekeyKey(out.key);
+            if (out.currentKey) out.currentKey = rekeyKey(out.currentKey);
+            if (out.restoredKey) out.restoredKey = rekeyKey(out.restoredKey);
+            if (out.trashKey) out.trashKey = rekeyKey(out.trashKey);
+            if (remapFolder) {
+                if (out.fromFolder) out.fromFolder = remapFolder(out.fromFolder);
+                if (out.toFolder) out.toFolder = remapFolder(out.toFolder);
+            }
+            return out;
+        };
+        noteUndoState = {
+            undo: (noteUndoState.undo || []).map(mapEntry),
+            redo: (noteUndoState.redo || []).map(mapEntry),
+            limit: noteUndoState.limit,
+        };
+    }
     function rekey(from, to) {
+        if (from !== to) {
+            if (pendingUndoRekeys_ !== null)
+                pendingUndoRekeys_.push({ from: from, to: to });
+            else
+                rekeyUndoState((k) => k === from ? to : k, null);
+        }
         const has = windowOf(from);
         if (!has)
             return;
@@ -934,13 +961,23 @@ Window {
         return "gone";
     }
     function undoNoteAction() {
+        pendingUndoRekeys_ = [];
         const res = Undo.undo(noteUndoState, applyNoteUndoEntry);
+        const rekeys = pendingUndoRekeys_;
+        pendingUndoRekeys_ = null;
         noteUndoState = res.state;
+        for (const rk of rekeys)
+            rekeyUndoState((k) => k === rk.from ? rk.to : k, null);
         return res.applied;
     }
     function redoNoteAction() {
+        pendingUndoRekeys_ = [];
         const res = Undo.redo(noteUndoState, applyNoteUndoEntry);
+        const rekeys = pendingUndoRekeys_;
+        pendingUndoRekeys_ = null;
         noteUndoState = res.state;
+        for (const rk of rekeys)
+            rekeyUndoState((k) => k === rk.from ? rk.to : k, null);
         return res.applied;
     }
 
@@ -949,14 +986,13 @@ Window {
         const at = order.indexOf(key);
         const next = at >= 0 ? (order[at + 1] ?? order[at - 1] ?? "") : "";
         const mine = key === chosen;
-        // Its own window goes with it, what was typed there written first.
+        // Flush any edits in the note's own window or main pane BEFORE deleting anything;
+        // if saving fails, abort without destroying the secondary window or losing edits.
         const own = windowOf(key);
-        if (own) {
-            own.flush();
-            own.gone();
-        }
-        if (mine)
-            flush();
+        if (own && !own.flush())
+            return "";
+        if (mine && !flush())
+            return "";
         const row = rowOf(key);
         if (!row)
             return "";
@@ -964,11 +1000,12 @@ Window {
         const origFolder = row.folder;
         const wasPinned = Boolean(note?.pinned);
         let trashKey = "";
+        let trashRow = null;
         if (!forGood && note && !Logic.isEmpty(note)) {
             // Write the Recently Deleted copy BEFORE removing the original so a read-only
             // .deleted folder or full disk never destroys the note.
             const trashed = Object.assign({}, note, { deleted: Date.now(), from: origFolder, pinned: false });
-            const trashRow = { folder: Logic.deleted, id: freeId(Logic.deleted, row.id) };
+            trashRow = { folder: Logic.deleted, id: freeId(Logic.deleted, row.id) };
             if (!keep(trashRow, trashed, false)) {
                 reportSaveError("Couldn’t move note to Recently Deleted. The original note was kept.");
                 return "";
@@ -976,9 +1013,15 @@ Window {
             trashKey = keyOf(trashRow.folder, trashRow.id);
         }
         if (!Store.remove(row.folder, row.id)) {
+            if (trashRow) {
+                Store.remove(trashRow.folder, trashRow.id);
+                rows = rows.filter(entry => entry.key !== trashKey);
+            }
             reportSaveError("Couldn’t delete note. Check that the folder is writable.");
             return "";
         }
+        if (own)
+            own.gone();
         if (mine) {
             chosen = "";
             open = null;
@@ -1072,9 +1115,11 @@ Window {
         if (!row || row.folder === target || (target !== Logic.deleted && !folderNames.includes(target)))
             return "";
         const mine = key === chosen;
-        windowOf(key)?.flush();
-        if (mine)
-            flush();
+        const own = windowOf(key);
+        if (own && !own.flush())
+            return "";
+        if (mine && !flush())
+            return "";
         const note = mine ? open : read(row);
         if (!note)
             return "";
@@ -1102,12 +1147,22 @@ Window {
             reportSaveError("Couldn’t move note to “" + target + "”. The original note was kept.");
             return "";
         }
+        if (!Store.remove(row.folder, row.id)) {
+            Store.remove(moved.folder, moved.id);
+            rows = rows.filter(entry => entry.key !== movedKey);
+            if (pw) {
+                const rollback = Object.assign({}, unlockedPasswords);
+                delete rollback[movedKey];
+                unlockedPasswords = rollback;
+            }
+            reportSaveError("Couldn’t remove original note from “" + origFolder + "”. The move was rolled back.");
+            return "";
+        }
         if (pw) {
             const clean = Object.assign({}, unlockedPasswords);
             delete clean[key];
             unlockedPasswords = clean;
         }
-        Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
         rekey(key, movedKey);
         if (shouldRecord) {
@@ -1299,10 +1354,18 @@ Window {
             return;
         }
         const remapFolder = (f) => f === from ? wanted : (f.startsWith(from + "/") ? wanted + f.slice(from.length) : f);
+        const remapKey = (k) => (k === from || k.startsWith(from + "/")) ? wanted + k.slice(from.length) : k;
         for (const each of windows) {
             if (each.key.startsWith(from + "/"))
                 each.key = wanted + each.key.slice(from.length);
         }
+        if (Object.keys(unlockedPasswords).some(k => k.startsWith(from + "/"))) {
+            const nextPw = {};
+            for (const k of Object.keys(unlockedPasswords))
+                nextPw[remapKey(k)] = unlockedPasswords[k];
+            unlockedPasswords = nextPw;
+        }
+        rekeyUndoState(remapKey, remapFolder);
         const was = chosen;
         rows = rows.map(row => {
             const nf = remapFolder(row.folder);
@@ -1325,11 +1388,15 @@ Window {
         const inside = rows.filter(row => row.folder === name || row.folder.startsWith(name + "/"));
         const subdirs = folderNames.filter(n => n === name || n.startsWith(name + "/")).sort((a, b) => b.length - a.length);
         const go = () => {
-            for (const row of inside)
-                drop(row.key, false);
+            for (const row of inside) {
+                if (drop(row.key, false) === "") {
+                    reportSaveError("Couldn’t move all notes out of “" + Logic.folderLeaf(name) + "”; folder was kept.");
+                    return;
+                }
+            }
             for (const dir of subdirs) {
                 if (!Store.removeFolder(dir))
-                    console.warn("Notes: couldn’t remove the folder", dir);
+                    reportSaveError("Couldn’t remove folder “" + Logic.folderLeaf(dir) + "”. Check folder permissions.");
             }
             folderNames = Array.from(Store.folders());
             if (folder === name || folder.startsWith(name + "/"))
