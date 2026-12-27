@@ -5992,7 +5992,8 @@ describe("QML runtime hygiene", () => {
 
         // 3. R2666: Disk Utility last-partition zero-size fix, self-inclusion/self-restore guards, atomic staging & Activity Monitor bounded /proc
         const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
-        if (!disksCpp.includes("rawSize == 0.0 && !isLast") || !disksCpp.includes("Source and target volumes cannot be the same.") || !disksCpp.includes("truncateUtf8Bytes("))
+        const restorePlanH = readFileSync(join(ROOT, "disk-utility/src/restoreplan.h"), "utf8");
+        if (!disksCpp.includes("rawSize == 0.0 && !isLast") || !(disksCpp + restorePlanH).includes("Source and target volumes cannot be the same.") || !disksCpp.includes("truncateUtf8Bytes("))
             missing.push("disk-utility/src/disks.cpp missing last-partition zero-size fix, self-restore guard, or UTF-8 label truncation");
         const samplerCpp = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
         if (!samplerCpp.includes("kMaxSampleThreads") || !samplerCpp.includes("kMaxOpenFds") || !samplerCpp.includes("drmCards"))
