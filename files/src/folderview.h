@@ -1,9 +1,11 @@
 #pragma once
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -79,6 +81,82 @@ inline QString resolveTargetPath(const QString &path, bool *okOut = nullptr)
     }
 }
 
+// Compute a SHA-256 content digest of `confPath` (following symlinks to the
+// real target) so a QFileSystemWatcher on the parent config directory only
+// reloads and emits signals when `files.conf`'s actual bytes changed — never
+// on sibling files like settings.json or transient .lock/.stage-* files.
+inline QByteArray fileContentHash(const QString &confPath, bool *okOut = nullptr)
+{
+    if (okOut) *okOut = false;
+    bool resolvedOk = false;
+    const QString targetPath = resolveTargetPath(confPath, &resolvedOk);
+    if (!resolvedOk || targetPath.isEmpty())
+        return {};
+    const QFileInfo fi(targetPath);
+    if (!fi.exists()) {
+        if (okOut) *okOut = true;
+        return QByteArrayLiteral("<missing>");
+    }
+    if (!fi.isFile() || fi.size() > (16LL << 20))
+        return {};
+    QFile f(targetPath);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    QCryptographicHash hasher(QCryptographicHash::Sha256);
+    while (!f.atEnd()) {
+        const QByteArray chunk = f.read(65536);
+        if (chunk.isEmpty()) {
+            if (f.error() != QFileDevice::NoError)
+                return {};
+            break;
+        }
+        hasher.addData(chunk);
+    }
+    if (f.error() != QFileDevice::NoError)
+        return {};
+    if (okOut) *okOut = true;
+    return hasher.result();
+}
+
+// Keep `watcher` attached to `confPath`, its parent dir, and (when symlinked)
+// its real target + target parent dir.
+inline void ensureWatched(QFileSystemWatcher &watcher, const QString &confPath)
+{
+    if (confPath.isEmpty())
+        return;
+    auto addDir = [&watcher](const QString &d) {
+        if (!d.isEmpty() && QFileInfo::exists(d) && !watcher.directories().contains(d))
+            watcher.addPath(d);
+    };
+    auto addFile = [&watcher](const QString &f) {
+        if (!f.isEmpty() && QFileInfo::exists(f) && !watcher.files().contains(f))
+            watcher.addPath(f);
+    };
+    addDir(QFileInfo(confPath).absolutePath());
+    addFile(confPath);
+    bool resolvedOk = false;
+    const QString targetPath = resolveTargetPath(confPath, &resolvedOk);
+    if (resolvedOk && !targetPath.isEmpty() && targetPath != confPath) {
+        addDir(QFileInfo(targetPath).absolutePath());
+        addFile(targetPath);
+    }
+}
+
+// Check whether `confPath`'s contents actually differ from `lastHash`; if so,
+// update `lastHash`, sync `settings` from disk, and return true.
+inline bool syncIfContentsChanged(QFileSystemWatcher &watcher, QSettings &settings, QByteArray &lastHash)
+{
+    const QString confPath = settings.fileName();
+    ensureWatched(watcher, confPath);
+    bool ok = false;
+    const QByteArray curHash = fileContentHash(confPath, &ok);
+    if (!ok || curHash == lastHash)
+        return false;
+    lastHash = curHash;
+    settings.sync();
+    return true;
+}
+
 // Commit a single key to `settings.fileName()` via an isolated staging INI file
 // + atomic rename under a cross-process lock, so:
 // - a failed write (read-only dir/file, full disk) NEVER touches the live file,
@@ -87,7 +165,7 @@ inline QString resolveTargetPath(const QString &path, bool *okOut = nullptr)
 // - an oversized (>16 MiB) or short/errored read is refused without truncating;
 // - a symlinked files.conf (e.g. dotfiles) stays a symlink and writes its target;
 // - two concurrent Files processes keep both keys instead of clobbering each other.
-inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value, bool removeKey = false)
+inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value, bool removeKey = false, int lockTimeoutMs = 5000)
 {
     constexpr qint64 kMaxConfBytes = 16LL << 20;
     const QString confPath = settings.fileName();
@@ -106,7 +184,7 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
 
     QLockFile lock(dir + QLatin1Char('/') + QLatin1Char('.') + targetInfo.fileName() + QStringLiteral(".lock"));
     lock.setStaleLockTime(10000);
-    if (!lock.tryLock(5000))
+    if (!lock.tryLock(lockTimeoutMs))
         return false;
 
     const QFileInfo liveInfo(targetPath);

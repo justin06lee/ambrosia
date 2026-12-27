@@ -13911,9 +13911,13 @@ describe("Round XR: once-per-launch user feedback & safe recovery for every XJ c
                 cpp,
                 `#include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
+#include <QFileSystemWatcher>
 #include <QProcess>
 #include <QSettings>
+#include <QTimer>
 #include <QUrl>
 #include <cassert>
 #include <cstdio>
@@ -13933,6 +13937,12 @@ int main(int argc, char **argv) {
                 return 2;
         }
         return 0;
+    }
+    if (argc == 5 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-key")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        const QString k = QString::fromLocal8Bit(argv[3]);
+        const QString v = QString::fromLocal8Bit(argv[4]);
+        return FolderViewPrefs::commitKey(s, k, v, false) ? 0 : 2;
     }
     const QString tmpDir = QString::fromLocal8Bit(argv[1]);
 
@@ -14171,6 +14181,72 @@ int main(int argc, char **argv) {
                 assert(diskYi.value(QStringLiteral("lastSearchScope")).toString() == QStringLiteral("folder"));
                 assert(!diskYi.contains(QStringLiteral("recentFolders")));
             }
+        }
+
+        // 4e) Round YQ: Content-gated QFileSystemWatcher emits 0 reloads on own recentFolders write
+        //     and 0 reloads on sibling settings.json writes, while still emitting 1 reload when
+        //     a second process updates files.conf; and quiet writes (lockTimeoutMs=50) return promptly
+        //     on a busy lock instead of stalling for 5s!
+        {
+            const QString yqDir = tmpDir + "/yq-cfg";
+            assert(QDir().mkpath(yqDir));
+            const QString yqIni = yqDir + "/files.conf";
+            QSettings yqS(yqIni, QSettings::IniFormat);
+            assert(FolderViewPrefs::commitKey(yqS, QStringLiteral("seed"), QStringLiteral("1"), false));
+
+            QFileSystemWatcher watcher;
+            FolderViewPrefs::ensureWatched(watcher, yqIni);
+            bool hashOk = false;
+            QByteArray lastHash = FolderViewPrefs::fileContentHash(yqIni, &hashOk);
+            assert(hashOk);
+
+            int reloadCount = 0;
+            QEventLoop externalWait;
+            auto onWatch = [&]() {
+                if (FolderViewPrefs::syncIfContentsChanged(watcher, yqS, lastHash)) {
+                    ++reloadCount;
+                    externalWait.quit();
+                }
+            };
+            QObject::connect(&watcher, &QFileSystemWatcher::fileChanged, &app, [&](const QString &) { onWatch(); });
+            QObject::connect(&watcher, &QFileSystemWatcher::directoryChanged, &app, [&](const QString &) { onWatch(); });
+
+            // Own folder-change write (recordRecentFolder) + sibling settings.json write -> 0 reloads!
+            assert(FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirA")}, false, 50));
+            lastHash = FolderViewPrefs::fileContentHash(yqIni, &hashOk);
+            assert(hashOk);
+            {
+                QFile sib(yqDir + "/settings.json");
+                assert(sib.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                sib.write("{\\"appearance\\":\\"dark\\"}\\n");
+            }
+            {
+                QEventLoop pump;
+                QTimer::singleShot(250, &pump, &QEventLoop::quit);
+                pump.exec();
+            }
+            assert(reloadCount == 0);
+
+            // Second OS process updates files.conf -> watcher MUST deliver the change!
+            QProcess pExt;
+            pExt.start(QCoreApplication::applicationFilePath(),
+                       {QStringLiteral("--worker-key"), yqIni, QStringLiteral("fromOtherProc"), QStringLiteral("arrived")});
+            assert(pExt.waitForFinished(10000) && pExt.exitStatus() == QProcess::NormalExit && pExt.exitCode() == 0);
+            if (reloadCount == 0) {
+                QTimer::singleShot(3000, &externalWait, &QEventLoop::quit);
+                externalWait.exec();
+            }
+            assert(reloadCount >= 1);
+            assert(yqS.value(QStringLiteral("fromOtherProc")).toString() == QStringLiteral("arrived"));
+
+            // Busy lock + quiet write (lockTimeoutMs=50) MUST return false in <500ms (NOT 5000ms)!
+            QLockFile busyLock(yqDir + "/.files.conf.lock");
+            assert(busyLock.tryLock(1000));
+            QElapsedTimer lockTimer;
+            lockTimer.start();
+            assert(!FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirB")}, false, 50));
+            assert(lockTimer.elapsed() < 500);
+            busyLock.unlock();
         }
     }
 
