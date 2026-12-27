@@ -326,19 +326,21 @@ FocusScope {
                     text: pane.middleLabel(cell.displayName, width - leftPadding)
                     style: Theme.text.callout
                     font.pixelSize: pane.finder.viewTextSize
+                    font.variableAxes: Theme.axesFor(pane.finder.viewTextSize, !pane.hasPictureBg && Theme.dark)
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : pane.unselectedLabelInk
                 }
                 Label {
                     id: infoLbl
-                    visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir)
+                    visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir) && text !== ""
                     x: name.x
                     y: name.y + name.paintedHeight + 2
                     width: name.width
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight
                     font.pixelSize: 10
-                    font.weight: 500
-                    text: cell.isDir ? (cell.kindShort || "Folder") : (cell.sizeText !== "--" ? cell.sizeText : cell.kindShort)
+                    font.weight: pane.hasPictureBg ? 400 : 500
+                    font.variableAxes: Theme.axesFor(10, !pane.hasPictureBg && Theme.dark)
+                    text: cell.isDir ? (cell.kindShort || "Folder") : (/\d+\s*[×x]\s*\d+/.test(cell.sizeText) ? cell.sizeText : "")
                     color: pane.itemInfoInk
                 }
             }
