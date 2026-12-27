@@ -79,12 +79,29 @@ Prefs::Prefs(QObject *parent)
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [reload](const QString &) { reload(); });
 }
 
-void Prefs::set(const QString &key, const QVariant &value)
+bool Prefs::set(const QString &key, const QVariant &value)
 {
-    if (m_settings.value(key) == value)
-        return;
-    m_settings.setValue(key, value);
+    if (m_settings.contains(key)) {
+        const QVariant cur = m_settings.value(key);
+        const bool same = value.metaType().id() == QMetaType::Bool
+            ? (cur.toBool() == value.toBool())
+            : value.metaType().id() == QMetaType::QStringList
+                ? (cur.toStringList() == value.toStringList())
+                : value.metaType().id() == QMetaType::QString
+                    ? (cur.toString() == value.toString())
+                    : (cur == value);
+        if (same)
+            return true;
+    }
+    if (!FolderViewPrefs::commitKey(m_settings, key, value, false)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return false;
+    }
     Q_EMIT changed();
+    return true;
 }
 
 QString Prefs::newWindow() const
@@ -122,7 +139,13 @@ void Prefs::setSidebarShows(const QString &id, bool shows)
         items << id;
     else
         items.removeAll(id);
-    m_settings.setValue(u"sidebarItems"_s, items);
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebarItems"_s, items, false)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Sidebar setting couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return;
+    }
     Q_EMIT sidebarChanged();
 }
 
@@ -146,7 +169,8 @@ void Prefs::setShowAllExtensions(bool on)
 {
     if (on == showAllExtensions())
         return;
-    set(u"showAllExtensions"_s, on);
+    if (!set(u"showAllExtensions"_s, on))
+        return;
     Q_EMIT showAllExtensionsChanged();
 }
 
@@ -248,7 +272,13 @@ void Prefs::setFoldersFirst(bool on)
 {
     if (foldersFirst() == on)
         return;
-    m_settings.setValue(u"foldersFirst"_s, on);
+    if (!FolderViewPrefs::commitKey(m_settings, u"foldersFirst"_s, on, false)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return;
+    }
     Q_EMIT foldersFirstChanged();
 }
 
@@ -355,7 +385,8 @@ void Prefs::recordRecentFolder(const QUrl &url)
     list.prepend(entry);
     while (list.size() > 10)
         list.removeLast();
-    m_settings.setValue(u"recentFolders"_s, list);
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false))
+        return;
     Q_EMIT recentFoldersChanged();
 }
 
@@ -363,7 +394,8 @@ void Prefs::clearRecentFolders()
 {
     if (recentFolders().isEmpty())
         return;
-    m_settings.remove(u"recentFolders"_s);
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true))
+        return;
     Q_EMIT recentFoldersChanged();
 }
 
@@ -389,8 +421,8 @@ QString Prefs::startScope() const
 
 void Prefs::usedScope(const QString &scope)
 {
-    if (m_settings.value(u"lastSearchScope"_s) != scope)
-        m_settings.setValue(u"lastSearchScope"_s, scope);
+    if (m_settings.value(u"lastSearchScope"_s).toString() != scope)
+        FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false);
 }
 
 QVariantMap Prefs::viewDefaults() const
@@ -406,8 +438,13 @@ QVariantMap Prefs::viewDefaults() const
 void Prefs::saveViewDefaults(const QVariantMap &defaults)
 {
     const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(defaults)).toJson(QJsonDocument::Compact));
-    m_settings.setValue(u"viewDefaultsJson"_s, json);
-    m_settings.sync();
+    if (!FolderViewPrefs::commitKey(m_settings, u"viewDefaultsJson"_s, json, false)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Default view options couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return;
+    }
     Q_EMIT changed();
 }
 

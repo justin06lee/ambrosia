@@ -13834,6 +13834,52 @@ int main(int argc, char **argv) {
                 assert(checkS.value(QStringLiteral("race/p2_%1").arg(i)).toString() == QStringLiteral("p2_val_%1").arg(i));
             }
         }
+        // 4d) Round YI: commitKey handles bool, QString, empty/non-empty QStringList, and JSON viewDefaults,
+        //     never leaking failed values into m_settings when read-only!
+        {
+            const QString yiDir = tmpDir + "/yi-box";
+            assert(QDir().mkpath(yiDir));
+            const QString yiIni = yiDir + "/files.ini";
+            QSettings yiS(yiIni, QSettings::IniFormat);
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("foldersFirst"), true, false));
+            assert(yiS.value(QStringLiteral("foldersFirst")).toBool() == true);
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("foldersFirst"), false, false));
+            assert(yiS.value(QStringLiteral("foldersFirst")).toBool() == false);
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("sidebarItems"), QStringList{QStringLiteral("home"), QStringLiteral("desktop")}, false));
+            assert(yiS.value(QStringLiteral("sidebarItems")).toStringList() == (QStringList{QStringLiteral("home"), QStringLiteral("desktop")}));
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("sidebarItems"), QStringList{}, false));
+            assert(yiS.value(QStringLiteral("sidebarItems")).toStringList().isEmpty());
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("viewDefaultsJson"), QStringLiteral("{\\"iconSize\\":72}"), false));
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("lastSearchScope"), QStringLiteral("folder"), false));
+
+            // Make read-only -> all commitKey calls fail AND leave in-memory QSettings untouched
+            assert(QFile::setPermissions(yiIni, QFileDevice::ReadOwner));
+            assert(QFile::setPermissions(yiDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+            assert(!FolderViewPrefs::commitKey(yiS, QStringLiteral("foldersFirst"), true, false));
+            assert(!FolderViewPrefs::commitKey(yiS, QStringLiteral("sidebarItems"), QStringList{QStringLiteral("leaked")}, false));
+            assert(!FolderViewPrefs::commitKey(yiS, QStringLiteral("viewDefaultsJson"), QStringLiteral("{\\"iconSize\\":99}"), false));
+            assert(!FolderViewPrefs::commitKey(yiS, QStringLiteral("lastSearchScope"), QStringLiteral("computer"), false));
+            assert(!FolderViewPrefs::commitKey(yiS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///leaked")}, false));
+            assert(yiS.value(QStringLiteral("foldersFirst")).toBool() == false);
+            assert(yiS.value(QStringLiteral("sidebarItems")).toStringList().isEmpty());
+            assert(yiS.value(QStringLiteral("viewDefaultsJson")).toString() == QStringLiteral("{\\"iconSize\\":72}"));
+            assert(yiS.value(QStringLiteral("lastSearchScope")).toString() == QStringLiteral("folder"));
+            assert(!yiS.contains(QStringLiteral("recentFolders")));
+
+            // Restore writable -> subsequent commitKey MUST NOT leak any of the failed values!
+            assert(QFile::setPermissions(yiDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+            assert(QFile::setPermissions(yiIni, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+            assert(FolderViewPrefs::commitKey(yiS, QStringLiteral("newWindow"), QStringLiteral("documents"), false));
+            {
+                QSettings diskYi(yiIni, QSettings::IniFormat);
+                assert(diskYi.value(QStringLiteral("newWindow")).toString() == QStringLiteral("documents"));
+                assert(diskYi.value(QStringLiteral("foldersFirst")).toBool() == false);
+                assert(diskYi.value(QStringLiteral("sidebarItems")).toStringList().isEmpty());
+                assert(diskYi.value(QStringLiteral("viewDefaultsJson")).toString() == QStringLiteral("{\\"iconSize\\":72}"));
+                assert(diskYi.value(QStringLiteral("lastSearchScope")).toString() == QStringLiteral("folder"));
+                assert(!diskYi.contains(QStringLiteral("recentFolders")));
+            }
+        }
     }
 
     std::puts("XR_GUARDS_OK");
@@ -13874,6 +13920,13 @@ int main(int argc, char **argv) {
             });
             if (r.status !== 0) throw new Error(`test_xr failed (${r.status}): ${r.stdout} ${r.stderr}`);
             expect(r.stdout).toContain("XR_GUARDS_OK");
+
+            // Round YI: verify ZERO raw m_settings.setValue / m_settings.remove remain in files/src/prefs.cpp
+            const prefsCpp = readFileSync(join(ROOT, "files/src/prefs.cpp"), "utf8");
+            expect(prefsCpp).not.toMatch(/m_settings\.(setValue|remove)\(/);
+            expect(prefsCpp).toContain("Files setting couldn’t be saved.");
+            expect(prefsCpp).toContain("Sidebar setting couldn’t be saved.");
+            expect(prefsCpp).toContain("Default view options couldn’t be saved.");
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });

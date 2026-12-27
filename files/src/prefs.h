@@ -178,7 +178,7 @@ Q_SIGNALS:
 
 private:
     explicit Prefs(QObject *parent = nullptr);
-    void set(const QString &key, const QVariant &value);
+    bool set(const QString &key, const QVariant &value);
     void warnCorruptKey(const QString &settingsKey, const QString &heading, const QString &what);
 
     mutable QSettings m_settings;
