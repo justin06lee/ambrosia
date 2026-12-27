@@ -35,9 +35,9 @@ inline Generated generateWithEntropy(const QString &kind, int length)
     if (k.startsWith(QLatin1String("memorable"))) {
         static constexpr char kSeps[] = {'-', '_', '+', '=', ':', '.'};
         constexpr int kSepCount = static_cast<int>(sizeof(kSeps) / sizeof(kSeps[0]));
-        // Pick whole words from all 4,096 dictionary entries (12.0 bits/word)
-        // without truncating any word. Map slider length 8..31 to 2..5 whole words
-        // plus one digit and uniform separators between words.
+        // Pick whole words uniformly from all 7,776 EFF curated passphrase words
+        // (log2(7776) ≈ 12.925 bits/word) without truncating any word. Map slider
+        // length 8..31 to 2..5 whole words plus one digit and uniform separators.
         const int wordGoal = std::clamp((n + 3) / 6, 2, 5);
         QString out;
         out.reserve(wordGoal * 7 + 2);
