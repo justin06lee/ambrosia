@@ -78,34 +78,38 @@ inline QVariantMap get(QSettings &settings, const QUrl &url)
     return {{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), obj.value(QStringLiteral("browseIn")).toBool(false)}};
 }
 
-inline void set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn)
+inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn)
 {
     const QString key = normalizeKey(url);
     if (key.isEmpty())
-        return;
+        return true;
     bool ok = true;
     QJsonObject map = loadMap(settings, &ok);
     if (!ok)
-        return;
+        return false;
     if (!isValidView(view)) {
         map.remove(key);
     } else {
         map.insert(key, QJsonObject{{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), browseIn}});
     }
     saveMap(settings, map);
+    return true;
 }
 
-inline void clear(QSettings &settings, const QUrl &url)
+inline bool clear(QSettings &settings, const QUrl &url)
 {
     const QString key = normalizeKey(url);
     if (key.isEmpty())
-        return;
+        return true;
     bool ok = true;
     QJsonObject map = loadMap(settings, &ok);
-    if (!ok || !map.contains(key))
-        return;
+    if (!ok)
+        return false;
+    if (!map.contains(key))
+        return true;
     map.remove(key);
     saveMap(settings, map);
+    return true;
 }
 
 // Resolve effective view + browseIn flag for navigating to `url`:
@@ -163,32 +167,36 @@ inline QVariantMap getOptions(QSettings &settings, const QUrl &url)
     return obj.toVariantMap();
 }
 
-inline void setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value)
+inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value)
 {
     const QString key = normalizeKey(url);
     if (key.isEmpty() || optKey.isEmpty())
-        return;
+        return true;
     bool ok = true;
     QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
     if (!ok)
-        return;
+        return false;
     QJsonObject entry = map.value(key).toObject();
     entry.insert(optKey, QJsonValue::fromVariant(value));
     map.insert(key, entry);
     saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+    return true;
 }
 
-inline void clearOptions(QSettings &settings, const QUrl &url)
+inline bool clearOptions(QSettings &settings, const QUrl &url)
 {
     const QString key = normalizeKey(url);
     if (key.isEmpty())
-        return;
+        return true;
     bool ok = true;
     QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
-    if (!ok || !map.contains(key))
-        return;
+    if (!ok)
+        return false;
+    if (!map.contains(key))
+        return true;
     map.remove(key);
     saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+    return true;
 }
 
 } // namespace FolderViewPrefs

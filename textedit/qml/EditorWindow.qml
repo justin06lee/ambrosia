@@ -1167,6 +1167,12 @@ Window {
             if (asker === win)
                 win.attachFiles(files);
         }
+        function onRecentsCorrupt(path) {
+            if (!alert.open)
+                alert.ask("Recent documents couldn’t be updated.",
+                          "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
+                          [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        }
     }
 
     // Edit ▸ Link…: where the selection leads (or, with nothing selected,

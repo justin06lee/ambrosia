@@ -193,6 +193,7 @@ Q_SIGNALS:
     // A second launch with nothing to open: come to the front.
     void raiseRequested();
     void recentsChanged();
+    void recentsCorrupt(const QString &path);
     void speakingChanged();
 
 private:
@@ -200,6 +201,7 @@ private:
     Options m_options;
     bool m_grabbed = false;
     bool m_choosing = false;
+    bool m_recentsCorruptWarned = false;
     KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
     mutable QStringList m_families;
 };

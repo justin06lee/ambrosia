@@ -1,5 +1,6 @@
 #include "prefs.h"
 
+#include "app.h"
 #include "folderview.h"
 #include "places.h"
 
@@ -427,14 +428,32 @@ QString Prefs::effectiveViewFor(const QUrl &url) const
 
 void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
 {
-    FolderViewPrefs::set(m_settings, url, view, browseIn);
+    if (!FolderViewPrefs::set(m_settings, url, view, browseIn)) {
+        if (!m_folderViewCorruptWarned) {
+            m_folderViewCorruptWarned = true;
+            App::tell({
+                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
+                {QStringLiteral("detail"), QStringLiteral("Stored folder view data in “%1” is corrupt and was left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+            });
+        }
+        return;
+    }
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
 
 void Prefs::clearFolderView(const QUrl &url)
 {
-    FolderViewPrefs::clear(m_settings, url);
+    if (!FolderViewPrefs::clear(m_settings, url)) {
+        if (!m_folderViewCorruptWarned) {
+            m_folderViewCorruptWarned = true;
+            App::tell({
+                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
+                {QStringLiteral("detail"), QStringLiteral("Stored folder view data in “%1” is corrupt and was left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+            });
+        }
+        return;
+    }
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -446,14 +465,32 @@ QVariantMap Prefs::folderOptions(const QUrl &url) const
 
 void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant &value)
 {
-    FolderViewPrefs::setOption(m_settings, url, key, value);
+    if (!FolderViewPrefs::setOption(m_settings, url, key, value)) {
+        if (!m_folderViewCorruptWarned) {
+            m_folderViewCorruptWarned = true;
+            App::tell({
+                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
+                {QStringLiteral("detail"), QStringLiteral("Stored folder view options in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+            });
+        }
+        return;
+    }
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
 
 void Prefs::clearFolderOptions(const QUrl &url)
 {
-    FolderViewPrefs::clearOptions(m_settings, url);
+    if (!FolderViewPrefs::clearOptions(m_settings, url)) {
+        if (!m_folderViewCorruptWarned) {
+            m_folderViewCorruptWarned = true;
+            App::tell({
+                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
+                {QStringLiteral("detail"), QStringLiteral("Stored folder view options in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+            });
+        }
+        return;
+    }
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -536,8 +573,16 @@ void Prefs::addSmartFolder(const QString &name, const QUrl &url)
     if (!raw.trimmed().isEmpty()) {
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-        if (err.error != QJsonParseError::NoError || !doc.isArray())
+        if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+            if (!m_smartFoldersCorruptWarned) {
+                m_smartFoldersCorruptWarned = true;
+                App::tell({
+                    {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
+                    {QStringLiteral("detail"), QStringLiteral("Stored smart folders in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+                });
+            }
             return;
+        }
     }
     QJsonArray arr;
     bool updated = false;
@@ -563,8 +608,16 @@ void Prefs::removeSmartFolder(const QUrl &url)
     if (!raw.trimmed().isEmpty()) {
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-        if (err.error != QJsonParseError::NoError || !doc.isArray())
+        if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+            if (!m_smartFoldersCorruptWarned) {
+                m_smartFoldersCorruptWarned = true;
+                App::tell({
+                    {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
+                    {QStringLiteral("detail"), QStringLiteral("Stored smart folders in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
+                });
+            }
             return;
+        }
     }
     const QString urlStr = url.toString().trimmed();
     const QVariantList cur = smartFolders();

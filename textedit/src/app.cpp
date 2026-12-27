@@ -394,12 +394,20 @@ void App::noteRecent(const QUrl &file)
 {
     if (!m_options.grab.isEmpty())
         return;
-    kitNoteRecent(QStringLiteral("textedit"), file);
+    QString corruptPath;
+    if (!kitNoteRecent(QStringLiteral("textedit"), file, &corruptPath)) {
+        if (!m_recentsCorruptWarned) {
+            m_recentsCorruptWarned = true;
+            Q_EMIT recentsCorrupt(corruptPath);
+        }
+        return;
+    }
     Q_EMIT recentsChanged();
 }
 
 void App::clearRecents()
 {
+    m_recentsCorruptWarned = false;
     kitClearRecents(QStringLiteral("textedit"));
     Q_EMIT recentsChanged();
 }

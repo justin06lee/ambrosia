@@ -3560,8 +3560,9 @@ QtObject {
         return true;
     }
     function prune(u) { return 0; }
+    property bool failSmartFolders: false
     function smartFolders() { return []; }
-    function saveSmartFolders(l) { return true; }
+    function saveSmartFolders(l) { return !failSmartFolders; }
     function encryptNote(p, pw) { return ""; }
     function decryptNote(p, pw) { return ({ ok: false }); }
     function writeExternalFile(u, t) { return true; }
@@ -4306,6 +4307,20 @@ Item {
                 compare(notesWin.order.length, 1);
                 compare(notesWin.order[0], "Notes/bulk_333");
                 notesWin.endSearch();
+
+                // Round XR: refused saveSmartFolders MUST revert smartFolders and warn ONCE per launch!
+                Store.failSmartFolders = true;
+                errBanner.message = "";
+                notesWin.smartFoldersCorruptWarned = false;
+                notesWin.saveSmartFolder("", "Work", true, "all", [{ kind: "tags", value: "work" }]);
+                compare(notesWin.smartFolders.length, 0);
+                verify(errBanner.message.indexOf(".smart-folders.json") >= 0);
+                compare(notesWin.smartFoldersCorruptWarned, true);
+                errBanner.message = "";
+                notesWin.saveSmartFolder("", "Personal", true, "all", [{ kind: "tags", value: "personal" }]);
+                compare(notesWin.smartFolders.length, 0);
+                compare(errBanner.message, ""); // once per launch — no banner spam on 2nd click!
+                Store.failSmartFolders = false;
 
                 notesWin.close();
             }
