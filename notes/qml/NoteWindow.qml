@@ -30,6 +30,12 @@ Window {
     readonly property bool sketchOpen: pane.sketchOpen
     readonly property bool canUndoSketch: pane.canUndoSketch
     function undoSketchStroke() { pane.undoSketchStroke(); }
+    readonly property bool canUndoNoteAction: false
+    readonly property bool canRedoNoteAction: false
+    readonly property string undoNoteActionLabel: ""
+    readonly property string redoNoteActionLabel: ""
+    function undoNoteAction() { return false; }
+    function redoNoteAction() { return false; }
 
     // What the menu bar, the keys and the pane ask a Notes window.
     readonly property string chosen: key
