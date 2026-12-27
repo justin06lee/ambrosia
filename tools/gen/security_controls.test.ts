@@ -278,9 +278,131 @@ int main(int argc, char **argv) {
         const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
         const resizeIdx = disksCpp.indexOf("void Disks::resizeImage(");
         expect(resizeIdx).toBeGreaterThan(-1);
-        const resizeBody = disksCpp.slice(resizeIdx, resizeIdx + 2600);
-        expect(resizeBody).toContain("if (aligned < oldSize)");
-        expect(resizeBody).toContain("Shrinking disk images is not supported");
+        const resizeEnd = disksCpp.indexOf("void Disks::convertImage(", resizeIdx);
+        const resizeBody = disksCpp.slice(resizeIdx, resizeEnd > resizeIdx ? resizeEnd : resizeIdx + 6000);
+        expect(resizeBody).toContain("ImageResize::inspect(");
+        expect(resizeBody).toContain("e2fsck");
+        expect(resizeBody).toContain('proc->start(resize2fs, {absPath})');
+        expect(resizeBody).not.toContain('proc->start(resize2fs, {QStringLiteral("-f")');
         expect(resizeBody).toContain("status == QProcess::NormalExit && code == 0");
+
+        expect(duWin).not.toContain("RAID setup complete.");
+        expect(duWin).toContain("RAID Assistant is not available.");
+        expect(duMenu).toContain('text: "RAID Assistant…"; enabled: false');
+        expect(duMenu).toContain('text: "Delete RAID Set…"; enabled: false');
+
+        const resizeSheet = readFileSync(join(ROOT, "disk-utility/qml/ResizeImageSheet.qml"), "utf8");
+        expect(resizeSheet).toContain("property real minBytes: 0");
+        expect(resizeSheet).toContain("requestedBytes <= minBytes");
+        expect(resizeSheet).toContain("Must be larger than current size.");
+    });
+
+    test("ImageResize::inspect refuses attached, partitioned, non-ext, shrink, and missing-tool cases on made-up image files", () => {
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-imageresize-"));
+        try {
+            const cpp = join(dir, "test_imageresize.cpp");
+            const bin = join(dir, "test_imageresize");
+            const hdr = join(ROOT, "disk-utility/src/imageresize.h");
+            writeFileSync(
+                cpp,
+                `#include <QByteArray>
+#include <QCoreApplication>
+#include <QFile>
+#include <QString>
+#include <cstdio>
+#include <cstdlib>
+#include "${hdr}"
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+static QString writeImg(const QString &path, const QByteArray &data) {
+    QFile f(path);
+    check(f.open(QIODevice::WriteOnly | QIODevice::Truncate), "open made-up image");
+    check(f.write(data) == data.size(), "write made-up image");
+    f.close();
+    return path;
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dir = QString::fromUtf8(argv[1]);
+    const qint64 twoMb = 2 * 1024 * 1024;
+    const qint64 fourMb = 4 * 1024 * 1024;
+
+    // 1. Plain non-ext file (zeros) -> refused before touching
+    QByteArray raw(twoMb, '\\0');
+    const QString rawPath = writeImg(dir + "/raw.img", raw);
+    auto p1 = ImageResize::inspect(rawPath, fourMb, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!p1.ok && p1.error.contains("ext2/ext3/ext4"), "non-ext refused");
+
+    // 2. Valid unpartitioned ext superblock magic (0xEF53 at 1024+56 = 1080)
+    QByteArray ext(twoMb, '\\0');
+    ext[1080] = char(0x53);
+    ext[1081] = char(0xEF);
+    const QString extPath = writeImg(dir + "/ext.img", ext);
+
+    // 2a. Shrink refused
+    auto pShrink = ImageResize::inspect(extPath, 1048576, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!pShrink.ok && pShrink.error.contains("Shrinking"), "shrink refused");
+
+    // 2b. Same size refused
+    auto pSame = ImageResize::inspect(extPath, twoMb, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!pSame.ok && pSame.error.contains("already that size"), "same size refused");
+
+    // 2c. Attached image refused
+    auto pAtt = ImageResize::inspect(extPath, fourMb, true, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!pAtt.ok && pAtt.error.contains("Eject"), "attached image refused");
+
+    // 2d. Missing resize2fs or e2fsck refused BEFORE growing file
+    auto pNoTool1 = ImageResize::inspect(extPath, fourMb, false, "/usr/sbin/e2fsck", "");
+    check(!pNoTool1.ok && pNoTool1.error.contains("e2fsprogs"), "missing resize2fs refused");
+    auto pNoTool2 = ImageResize::inspect(extPath, fourMb, false, "", "/usr/sbin/resize2fs");
+    check(!pNoTool2.ok && pNoTool2.error.contains("e2fsprogs"), "missing e2fsck refused");
+
+    // 2e. Valid unattached ext image with tools -> accepted
+    auto pOk = ImageResize::inspect(extPath, fourMb, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(pOk.ok && pOk.oldSize == twoMb && pOk.alignedSize == fourMb, "valid unpartitioned ext image accepted");
+
+    // 3. GPT-partitioned image (even if ext magic exists) -> refused
+    QByteArray gpt = ext;
+    const char sig[8] = {'E','F','I',' ','P','A','R','T'};
+    for (int i = 0; i < 8; ++i) gpt[512 + i] = sig[i];
+    const QString gptPath = writeImg(dir + "/gpt.img", gpt);
+    auto pGpt = ImageResize::inspect(gptPath, fourMb, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!pGpt.ok && pGpt.error.contains("GPT"), "GPT partitioned image refused");
+
+    // 4. MBR-partitioned image -> refused
+    QByteArray mbr = ext;
+    mbr[510] = char(0x55);
+    mbr[511] = char(0xAA);
+    mbr[446 + 4] = char(0x83); // Linux partition type
+    mbr[446 + 12] = char(0x00);
+    mbr[446 + 13] = char(0x08); // 2048 sectors
+    const QString mbrPath = writeImg(dir + "/mbr.img", mbr);
+    auto pMbr = ImageResize::inspect(mbrPath, fourMb, false, "/usr/sbin/e2fsck", "/usr/sbin/resize2fs");
+    check(!pMbr.ok && pMbr.error.contains("MBR"), "MBR partitioned image refused");
+
+    std::printf("IMAGERESIZE_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8" });
+            expect(run.status).toBe(0);
+            expect(run.stdout).toContain("IMAGERESIZE_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 });

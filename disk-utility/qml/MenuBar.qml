@@ -42,8 +42,8 @@ Platform.MenuBar {
         }
         Platform.MenuItem { text: "Open Disk Image…"; shortcut: "Ctrl+Alt+O"; onTriggered: bar.disks.act("open", bar.disks.openImage) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "RAID Assistant…"; onTriggered: bar.disks.act("raid", bar.disks.askRaidAssistant) }
-        Platform.MenuItem { text: "Delete RAID Set…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("deleteRaid", bar.disks.askDeleteRaid) }
+        Platform.MenuItem { text: "RAID Assistant…"; enabled: false; onTriggered: bar.disks.act("raid", bar.disks.askRaidAssistant) }
+        Platform.MenuItem { text: "Delete RAID Set…"; enabled: false; onTriggered: bar.disks.act("deleteRaid", bar.disks.askDeleteRaid) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Run First Aid…"; shortcut: "Ctrl+Shift+F"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.act("firstAid", bar.disks.askFirstAid) }
         Platform.MenuSeparator {}
@@ -108,7 +108,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Scan Image for Restore…"; onTriggered: bar.disks.act("scanImage", bar.disks.askScanImageForRestore) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Convert…"; onTriggered: bar.disks.act("convertImage", bar.disks.askConvertImage) }
-        Platform.MenuItem { text: "Resize…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("resizeImage", bar.disks.askResizeImage) }
+        Platform.MenuItem { text: "Resize…"; onTriggered: bar.disks.act("resizeImage", bar.disks.askResizeImage) }
     }
     Menu {
         title: "View"
