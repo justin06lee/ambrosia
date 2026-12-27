@@ -25,6 +25,10 @@ QByteArray formatForSave(const QString &path);
 // when the original file was deleted on disk. Fails plainly if `!has(path)`
 // and the file on disk is gone.
 bool writePicture(const QString &path, int quarterTurns, const QByteArray &preservedJpegMeta, QString *why = nullptr);
+// Fully decode `path` from disk (rejecting truncated/corrupt files that only
+// pass header checks) before dropping in-memory edits. If `forceDrop` is true
+// (window close discard), drops edits unconditionally.
+bool revertFromDisk(const QString &path, bool forceDrop = false);
 // Replace the active image without pushing a new undo step (for live slider previews).
 void previewReplace(const QString &path, const QImage &picture);
 // Snapshot or restore the clean base image for a live adjustment session.

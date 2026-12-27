@@ -194,6 +194,46 @@ bool Edits::writePicture(const QString &path, int quarterTurns, const QByteArray
     return true;
 }
 
+bool Edits::revertFromDisk(const QString &path, bool forceDrop)
+{
+    if (forceDrop) {
+        drop(path);
+        return true;
+    }
+    const QFileInfo fi(path);
+    if (path.isEmpty() || !fi.exists() || !fi.isFile() || !fi.isReadable() || fi.size() <= 0)
+        return false;
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QByteArray fmt = reader.format().toLower();
+    if (fmt.isEmpty())
+        return false;
+    const QSize dims = reader.size();
+    if (dims.isValid() && (dims.width() > 32768 || dims.height() > 32768
+                           || qint64(dims.width()) * dims.height() > 200000000LL))
+        return false;
+    // Reject truncated JPEGs that libjpeg would partially decode with a warning:
+    // a complete JPEG stream must end with the EOI marker (0xFF 0xD9).
+    if (fmt == "jpeg") {
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly))
+            return false;
+        const qint64 sz = f.size();
+        const qint64 tailLen = qMin<qint64>(sz, 64);
+        if (tailLen < 4 || !f.seek(sz - tailLen))
+            return false;
+        const QByteArray tail = f.read(tailLen);
+        if (!tail.contains(QByteArrayLiteral("\xFF\xD9")))
+            return false;
+    }
+    const QImage decoded = reader.read();
+    if (decoded.isNull())
+        return false;
+    rememberFormat(path, fmt);
+    drop(path);
+    return true;
+}
+
 bool Edits::has(const QString &path)
 {
     QMutexLocker locker(&store().lock);
