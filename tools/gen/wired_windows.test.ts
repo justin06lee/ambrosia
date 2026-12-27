@@ -7417,7 +7417,13 @@ Item {
             wait(20);
             compare(olderBanner.visible, true);
             verify(olderLbl.text.indexOf("5 older messages") >= 0);
-            mailWin.olderNoticeDismissed = true;
+            mailWin.dismissedOlderNoticeText = MailStore.olderMailNotice;
+            wait(15);
+            compare(olderBanner.visible, false);
+            // Round VD: Subsequent sync with same notice must NOT undo Dismiss!
+            MailStore.syncing = true;
+            wait(10);
+            MailStore.syncing = false;
             wait(15);
             compare(olderBanner.visible, false);
 

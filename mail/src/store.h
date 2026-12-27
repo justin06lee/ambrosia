@@ -78,6 +78,7 @@ private:
     bool saveVips();
     void loadSyncState();
     bool saveSyncState();
+    void rebuildOlderMailNotice();
     bool recordErasedMessage(const QVariantMap &m);
     static QString normalizeVipKey(const QString &sender);
     void seedWelcomeIfEmpty();
@@ -98,6 +99,7 @@ private:
     QStringList m_vips;
     QHash<QString, quint64> m_highestUid;
     QHash<QString, QSet<quint64>> m_erasedUids;
+    QHash<QString, int> m_omittedOlder;
     QHash<QString, QString> m_migratedIds;
     bool m_syncing = false;
     QString m_statusText;

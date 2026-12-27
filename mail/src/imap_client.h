@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QSslCertificate>
@@ -34,15 +35,15 @@ class ImapReadOnlySession : public QObject {
 public:
     using SelectUidsFn = std::function<QStringList(const QString &uidValidity, const QStringList &allUids)>;
     using MessageFn = std::function<void(const QString &uid, const QByteArray &rawMessage, bool seen, bool flagged)>;
+    using SkippedFn = std::function<void(const QString &uid, qint64 bytes)>;
     using FinishFn = std::function<void(bool ok, const QString &error)>;
 
     explicit ImapReadOnlySession(QObject *parent = nullptr);
     ~ImapReadOnlySession() override;
 
-    // Test-only hook: allow a compiled unit test's local self-signed CA certificate
-    // when connecting to a fake local TLS IMAP server on 127.0.0.1. Production code
-    // never calls this; system trust store is always enforced.
+    // Test-only hooks for compiled unit tests against local fake IMAP servers.
     static void setTestCaCertificates(const QList<QSslCertificate> &certs);
+    static void setTestMaxMessageBytes(qint64 maxBytes);
 
     void start(const ImapTarget &target,
                const QString &email,
@@ -50,7 +51,8 @@ public:
                SelectUidsFn selectUids,
                MessageFn onMessage,
                FinishFn onFinished,
-               int timeoutMs = 20000);
+               int timeoutMs = 20000,
+               SkippedFn onSkipped = {});
 
 private:
     enum class State {
@@ -63,6 +65,7 @@ private:
         WaitExamine,
         WaitStatus,
         WaitSearch,
+        WaitSizes,
         WaitFetch,
         WaitLogout,
         Done,
@@ -81,6 +84,7 @@ private:
     void handleTaggedResponse(const QString &status, const QString &rest);
     void sendCommand(const QByteArray &cmd, State nextState);
     void sendLogin();
+    void fetchNextSizeChunk();
     void fetchNextUid();
     void finish(bool ok, const QString &error);
     void wipeSecrets();
@@ -90,6 +94,7 @@ private:
     static void parseFetchFlags(const QString &meta, bool &seen, bool &flagged);
 
     static QList<QSslCertificate> s_testCaCerts;
+    static qint64 s_testMaxMessageBytes;
 
     QSslSocket m_socket;
     QTimer m_timer;
@@ -98,6 +103,7 @@ private:
     QByteArray m_emailUtf8;
     QByteArray m_passUtf8;
     int m_timeoutMs = 20000;
+    qint64 m_maxMessageBytes = 32 * 1024 * 1024;
     int m_tagSeq = 0;
     QByteArray m_currentTag;
 
@@ -105,17 +111,22 @@ private:
     qint64 m_literalRemaining = -1;
     QByteArray m_currentLiteral;
     bool m_expectingBodyLiteral = false;
+    bool m_discardingOversizedLiteral = false;
+    qint64 m_oversizedLiteralSize = 0;
     bool m_serverHasStartTls = false;
 
     QString m_uidValidity;
     QStringList m_foundUids;
     QStringList m_fetchQueue;
+    QStringList m_sizeQueue;
+    QHash<QString, qint64> m_uidSizes;
     QString m_currentUid;
     QString m_fetchMeta;
     QByteArray m_fetchBody;
 
     SelectUidsFn m_selectUids;
     MessageFn m_onMessage;
+    SkippedFn m_onSkipped;
     FinishFn m_onFinished;
 };
 
