@@ -86,11 +86,25 @@ export function buildAppModule(
         qmldirLines.push(`${fake.singleton ? "singleton " : ""}${fake.name} 1.0 ${fileName}`);
     }
 
+    const cfgExpr = "StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)";
+    const linkOrSandboxQml = (srcPath: string, dstPath: string) => {
+        if (srcPath.endsWith(".qml")) {
+            const text = readFileSync(srcPath, "utf8");
+            if (text.includes(cfgExpr)) {
+                const sandboxCfg = join(rootTmpDir, ".sandbox-home", ".config");
+                mkdirSync(sandboxCfg, { recursive: true });
+                writeFileSync(dstPath, text.replaceAll(cfgExpr, JSON.stringify(`file://${sandboxCfg}`)));
+                return;
+            }
+        }
+        symlinkSync(srcPath, dstPath);
+    };
+
     // 2. Symlink ../kit/ and aliased files from CMakeLists.txt
     for (const [, info] of aliases) {
         if (linkedFiles.has(info.aliasFile) || fakeNames.has(info.typeName))
             continue;
-        symlinkSync(info.target, join(moduleDir, info.aliasFile));
+        linkOrSandboxQml(info.target, join(moduleDir, info.aliasFile));
         linkedFiles.add(info.aliasFile);
         if (info.aliasFile.endsWith(".qml") && !registeredTypes.has(info.typeName)) {
             registeredTypes.add(info.typeName);
@@ -154,6 +168,15 @@ export function buildAppModule(
                 }
                 if (rewritten) {
                     writeFileSync(dstPath, text.replace(/\.\.\/\.\.\/([A-Za-z0-9_.-]+)\//g, "../$1/"));
+                } else {
+                    symlinkSync(srcPath, dstPath);
+                }
+            } else if (entry.endsWith(".qml")) {
+                const text = readFileSync(srcPath, "utf8");
+                if (text.includes(cfgExpr)) {
+                    const sandboxCfg = join(rootTmpDir, ".sandbox-home", ".config");
+                    mkdirSync(sandboxCfg, { recursive: true });
+                    writeFileSync(dstPath, text.replaceAll(cfgExpr, JSON.stringify(`file://${sandboxCfg}`)));
                 } else {
                     symlinkSync(srcPath, dstPath);
                 }
@@ -231,6 +254,24 @@ export function runQmlWindowTest(
         args.push("-import", dir);
     args.push("-input", join(testDir, testFileName));
 
-    const res = spawnSync(runner, args, { encoding: "utf8", timeout: timeoutMs });
+    const fakeHome = join(testDir, ".sandbox-home");
+    const fakeCfg = join(fakeHome, ".config");
+    const fakeData = join(fakeHome, ".local", "share");
+    const fakeCache = join(fakeHome, ".cache");
+    mkdirSync(fakeCfg, { recursive: true });
+    mkdirSync(fakeData, { recursive: true });
+    mkdirSync(fakeCache, { recursive: true });
+
+    const res = spawnSync(runner, args, {
+        encoding: "utf8",
+        timeout: timeoutMs,
+        env: {
+            ...process.env,
+            HOME: fakeHome,
+            XDG_CONFIG_HOME: fakeCfg,
+            XDG_DATA_HOME: fakeData,
+            XDG_CACHE_HOME: fakeCache,
+        },
+    });
     return { status: res.status, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
 }
