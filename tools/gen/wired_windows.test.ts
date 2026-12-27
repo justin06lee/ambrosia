@@ -4956,7 +4956,9 @@ QtObject {
 QtObject {
     property string root: "/tmp/calendars"
     property var writeCalls: []
+    property var diskMap: ({})
     property bool failWrites: false
+    property string failWriteId: ""
     property bool failRemoves: false
     signal changed()
     signal remindersChanged()
@@ -4969,7 +4971,10 @@ QtObject {
     }
     function readReminders() { return []; }
     function write(id, text) {
-        if (failWrites) return false;
+        if (failWrites || (failWriteId !== "" && id === failWriteId)) return false;
+        const next = Object.assign({}, diskMap);
+        next[id] = text;
+        diskMap = next;
         writeCalls = writeCalls.concat([{ id: id, text: text }]);
         return true;
     }
@@ -5134,6 +5139,71 @@ Item {
                 const createdGood = calWin.addCalendar("RecoveredCal", "#34c759");
                 verify(createdGood !== "" && calWin.calendarOf(createdGood) !== null);
                 compare(errBanner.visible, false);
+
+                // 7. Round UP: Atomic multi-calendar undo (move event A->B, make B read-only, Undo)
+                //    MUST roll back A on disk so event is NEVER in both or neither!
+                const evInW1 = calWin.calendarOf("work-1").events[0];
+                verify(evInW1 && evInW1.title === "Queued Event");
+                const evKeyW1 = "work-1/" + evInW1.uid + "//" + evInW1.start.date;
+                compare(calWin.setCalendar(evKeyW1, "work-2"), true);
+                compare(calWin.calendarOf("work-1").events.length, 0);
+                compare(calWin.calendarOf("work-2").events.length, 4);
+                verify(Store.diskMap["work-1"].indexOf("Queued Event") < 0);
+                verify(Store.diskMap["work-2"].indexOf("Queued Event") >= 0);
+
+                // Make work-2 read-only and Undo: work-1 wrote first then rolled back on work-2 failure!
+                const undoneBeforeMoveUndo = calWin.undone.length;
+                Store.failWriteId = "work-2";
+                calWin.undo();
+                wait(20);
+                compare(calWin.undone.length, undoneBeforeMoveUndo); // NOT popped!
+                compare(calWin.calendarOf("work-1").events.length, 0);
+                compare(calWin.calendarOf("work-2").events.length, 4);
+                // Disk MUST also have Queued Event ONLY in work-2 (rolled back out of work-1!)
+                verify(Store.diskMap["work-1"].indexOf("Queued Event") < 0);
+                verify(Store.diskMap["work-2"].indexOf("Queued Event") >= 0);
+
+                // Once work-2 is writable again, Undo moves Queued Event cleanly back to work-1!
+                Store.failWriteId = "";
+                calWin.undo();
+                wait(20);
+                compare(calWin.calendarOf("work-1").events.length, 1);
+                compare(calWin.calendarOf("work-2").events.length, 3);
+                verify(Store.diskMap["work-1"].indexOf("Queued Event") >= 0);
+                verify(Store.diskMap["work-2"].indexOf("Queued Event") < 0);
+
+                // 8. Round UP: Refused setCalendar keeps EventCard pointing at original event;
+                //    refused EventCard.commit keeps typed text intact!
+                calWin.openCard(evKeyW1);
+                wait(25);
+                const evCard = findByName(calWin, "calendarEventCard");
+                const evTitle = findByName(calWin, "eventCardTitleField");
+                verify(evCard && evTitle);
+                compare(calWin.card, evKeyW1);
+
+                Store.failWriteId = "work-2";
+                compare(calWin.setCalendar(evKeyW1, "work-2"), false);
+                compare(calWin.card, evKeyW1); // card STILL points at work-1 event!
+                compare(evCard.visible, true);
+
+                Store.failWriteId = "work-1";
+                evTitle.text = "Typed Unsaved Title";
+                compare(evCard.commit(), false);
+                wait(20);
+                compare(evTitle.text, "Typed Unsaved Title"); // NOT overwritten by onRevisionChanged!
+                compare(calWin.card, evKeyW1);
+
+                // Long error message stays bounded inside window width
+                calWin.reportSaveError("Could not save calendar " + "SuperLongCalendarName".repeat(12));
+                wait(10);
+                verify(errBanner.width <= calWin.width - 32);
+
+                // Once writable again, commit succeeds and saves the typed title!
+                Store.failWriteId = "";
+                compare(evCard.commit(), true);
+                wait(20);
+                compare(calWin.calendarOf("work-1").events[0].title, "Typed Unsaved Title");
+                calWin.closeCard();
 
                 calWin.close();
             }

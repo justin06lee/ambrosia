@@ -372,40 +372,65 @@ Window {
         return true;
     }
     // The calendars put back as they were said; what they said until now
-    // is given back, to undo that in turn.
+    // is given back, to undo that in turn. If ANY write or remove fails in a
+    // multi-calendar restore (e.g. moving an event A->B then undoing when B is
+    // read-only), roll back every calendar in `ids` to `inverse` on disk and in
+    // memory so the event never ends up in both calendars or in neither.
     function restore(entry) {
+        const ids = Object.keys(entry.before);
         const inverse = {};
-        let next = calendars.slice();
-        let ok = true;
-        for (const id of Object.keys(entry.before)) {
+        for (const id of ids)
             inverse[id] = known[id] === undefined ? null : known[id];
+        let ok = true;
+        for (const id of ids) {
             const text = entry.before[id];
-            next = next.filter(each => each.id !== id);
             if (text === null) {
                 if (!Store.remove(id)) {
                     reportSaveError(qsTr("Couldn’t remove calendar “%1” while undoing. Check permissions.").arg(id));
                     ok = false;
-                    if (inverse[id] !== null)
-                        next.push(Logic.parseCalendar(inverse[id], id, Date.now()));
-                } else {
-                    delete known[id];
+                    break;
                 }
+                delete known[id];
             } else {
                 if (!Store.write(id, text)) {
                     reportSaveError(qsTr("Couldn’t restore calendar “%1”. Check disk space and permissions.").arg(id));
                     ok = false;
-                    if (inverse[id] !== null)
-                        next.push(Logic.parseCalendar(inverse[id], id, Date.now()));
+                    break;
+                }
+                known[id] = text;
+            }
+        }
+        let next = calendars.slice();
+        if (!ok) {
+            for (const id of ids) {
+                const prev = inverse[id];
+                next = next.filter(each => each.id !== id);
+                if (prev === null) {
+                    if (known[id] !== undefined) {
+                        Store.remove(id);
+                        delete known[id];
+                    }
                 } else {
-                    known[id] = text;
-                    next.push(Logic.parseCalendar(text, id, Date.now()));
+                    if (known[id] !== prev && Store.write(id, prev))
+                        known[id] = prev;
+                    next.push(Logic.parseCalendar(prev, id, Date.now()));
                 }
             }
+            calendars = next;
+            ++revision;
+            settle();
+            return null;
+        }
+        for (const id of ids) {
+            const text = entry.before[id];
+            next = next.filter(each => each.id !== id);
+            if (text !== null)
+                next.push(Logic.parseCalendar(text, id, Date.now()));
         }
         calendars = next;
         ++revision;
         settle();
-        return ok ? { before: inverse } : null;
+        return { before: inverse };
     }
     function undo() {
         if (undone.length === 0)
@@ -607,36 +632,53 @@ Window {
                           ++revision;
                   });
     }
+    function askDiscardEventChanges(onDiscard) {
+        alert.ask(
+            "Changes to this event could not be saved.",
+            "Check that the calendar folder is writable and has free space. You can keep editing or discard your unsaved changes.",
+            [
+                { text: "Keep Editing", role: "cancel", primary: true, cancel: true },
+                { text: "Discard Changes", role: "discard", discard: true }
+            ],
+            (role) => {
+                if (role === "discard" && onDiscard)
+                    onDiscard();
+            });
+    }
     // One event changed by `deed`, which is given it: the event itself,
     // or (one that repeats) the copy that stands for this time, or the
     // one that goes on from this time. `which` says which without asking.
+    // Returns false if the calendar could not be saved.
     function alter(key, deed, which) {
         const at = find(key);
         if (at === null)
-            return;
+            return false;
         const apply = (scope) => {
             const stamp = Date.now();
             let target = at.event;
-            change([at.calendar.id], () => {
+            const ok = change([at.calendar.id], () => {
                 if (at.event.repeat !== null)
                     target = scope === "one" ? Logic.detach(at.calendar, at.event, at.day) : Logic.splitAt(at.calendar, at.event, at.day, stamp);
                 deed(target);
                 Logic.touch(target, stamp);
             });
+            if (!ok)
+                return false;
             const next = Logic.keyOf(at.calendar, target, target.start.date);
             if (chosen === key)
                 chosen = next;
             if (card === key)
                 card = next;
             Qt.callLater(place);
+            return true;
         };
         if (at.event.repeat === null)
-            apply("");
-        else if (which !== undefined)
-            apply(which);
-        else
-            askWhich("You’re changing a repeating event.", "Do you want to change only this occurrence of the event, or this and all future occurrences?",
-                     "Only This Event", "All Future Events", apply);
+            return apply("");
+        if (which !== undefined)
+            return apply(which);
+        askWhich("You’re changing a repeating event.", "Do you want to change only this occurrence of the event, or this and all future occurrences?",
+                 "Only This Event", "All Future Events", apply);
+        return true;
     }
     function moveBy(key, days, minutes) {
         if (days === 0 && minutes === 0)
@@ -682,10 +724,11 @@ Window {
         if (at === null)
             return;
         let copy = null;
-        change([at.calendar.id], () => {
+        if (!change([at.calendar.id], () => {
             copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now());
             Logic.shift(copy, days, minutes);
-        });
+        }))
+            return;
         card = "";
         if (copy !== null)
             chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
@@ -699,9 +742,10 @@ Window {
         if (at === null)
             return;
         const gone = (deed) => {
+            if (!change([at.calendar.id], deed))
+                return;
             card = "";
             chosen = "";
-            change([at.calendar.id], deed);
             takeKeys();
         };
         if (at.event.repeat === null) {
@@ -717,7 +761,8 @@ Window {
         if (at === null)
             return;
         let copy = null;
-        change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now()));
+        if (!change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now())))
+            return;
         card = "";
         chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
     }
@@ -751,7 +796,8 @@ Window {
         const inView = span !== null && today >= span[0] && today <= span[1];
         const at = picked !== "" ? picked : inView || view === "year" ? today : day;
         let copy = null;
-        change([calendar.id], () => copy = Logic.dropped(calendar, staged.event, at, Date.now()));
+        if (!change([calendar.id], () => copy = Logic.dropped(calendar, staged.event, at, Date.now())))
+            return;
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || at < span[0] || at > span[1])
@@ -764,17 +810,20 @@ Window {
     function setCalendar(key, id) {
         const at = find(key), to = calendarOf(id);
         if (at === null || to === null || at.calendar === to)
-            return;
-        change([at.calendar.id, to.id], () => {
+            return false;
+        const ok = change([at.calendar.id, to.id], () => {
             const moving = at.calendar.events.filter(each => each.uid === at.event.uid);
             at.calendar.events = at.calendar.events.filter(each => each.uid !== at.event.uid);
             to.events = to.events.concat(moving);
         });
+        if (!ok)
+            return false;
         const next = Logic.keyOf(to, at.event, at.day);
         if (chosen === key)
             chosen = next;
         if (card === key)
             card = next;
+        return true;
     }
     // The next event in view, or the one before.
     function step(by) {
@@ -2093,6 +2142,7 @@ Window {
             width: Math.min(parent.width - 32, calSaveErrorRow.implicitWidth + 24)
             height: 32
             radius: 10
+            clip: true
             color: Look.dark ? "#542222" : "#fdecec"
             border.width: 0.75
             border.color: Look.dark ? "#a84444" : "#d98282"
@@ -2102,6 +2152,8 @@ Window {
                 spacing: 10
                 Text {
                     objectName: "calSaveErrorLabel"
+                    width: Math.min(implicitWidth, Math.max(80, calSaveErrorBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
                     text: win.saveErrorText
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
