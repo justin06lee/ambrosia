@@ -14,15 +14,24 @@ Item {
     property bool dark: Theme.dark
     property alias dk: root.dark
     property bool matchNib: false
+    property bool hostedInSheet: false
 
     property bool byFontFamily: true
     property bool byFont: true
     property bool byStyle: true
-    property bool byRuler: true
+    property bool byRuler: false
     property int scopeIndex: 0 // 0 = entire document, 1 = existing selection
+    property bool hasSelection: false
+    property string errorText: ""
 
     signal cancelClicked()
     signal selectClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib && !root.hostedInSheet
+        onActivated: root.cancelClicked()
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
@@ -95,18 +104,20 @@ Item {
         }
     }
 
-    CheckItem { x: 20; y: 20; width: 130; label: "Select by font family"; checked: root.byFontFamily; onToggled: root.byFontFamily = !root.byFontFamily }
-    CheckItem { x: 20; y: 40; width: 130; label: "Select by font"; checked: root.byFont; onToggled: root.byFont = !root.byFont }
-    CheckItem { x: 172.5; y: 20; width: 100; label: "Select by style"; checked: root.byStyle; onToggled: root.byStyle = !root.byStyle }
-    CheckItem { x: 172.5; y: 40; width: 100; label: "Select by ruler"; checked: root.byRuler; onToggled: root.byRuler = !root.byRuler }
+    CheckItem { objectName: "selByFontFamily"; x: 20; y: 20; width: 130; label: "Select by font family"; checked: root.byFontFamily; onToggled: { root.byFontFamily = !root.byFontFamily; root.errorText = ""; } }
+    CheckItem { objectName: "selByFont"; x: 20; y: 40; width: 130; label: "Select by font"; checked: root.byFont; onToggled: { root.byFont = !root.byFont; root.errorText = ""; } }
+    CheckItem { objectName: "selByStyle"; x: 172.5; y: 20; width: 100; label: "Select by style"; checked: root.byStyle; onToggled: { root.byStyle = !root.byStyle; root.errorText = ""; } }
+    CheckItem { objectName: "selByRuler"; x: 172.5; y: 40; width: 100; label: "Select by ruler"; checked: root.byRuler; onToggled: { root.byRuler = !root.byRuler; root.errorText = ""; } }
 
     component RadioItem: Item {
         property string label: ""
         property bool selected: false
+        property bool available: true
         signal chosen()
         x: 17
         width: 220
         height: 14
+        opacity: available ? 1.0 : 0.45
 
         Rectangle {
             x: 0
@@ -141,16 +152,32 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: parent.available
+            cursorShape: parent.available ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: parent.chosen()
         }
     }
 
-    RadioItem { y: 66; label: "Select within entire document"; selected: root.scopeIndex === 0; onChosen: root.scopeIndex = 0 }
-    RadioItem { y: 82; label: "Select within existing selection"; selected: root.scopeIndex === 1; onChosen: root.scopeIndex = 1 }
+    RadioItem { objectName: "selScopeDocument"; y: 66; label: "Select within entire document"; selected: root.scopeIndex === 0; onChosen: { root.scopeIndex = 0; root.errorText = ""; } }
+    RadioItem { objectName: "selScopeSelection"; y: 82; label: "Select within existing selection"; selected: root.scopeIndex === 1; available: root.matchNib || root.hasSelection; onChosen: { root.scopeIndex = 1; root.errorText = ""; } }
+
+    Text {
+        objectName: "selStyleErrorLabel"
+        visible: !root.matchNib && root.errorText !== ""
+        x: 20
+        y: 98
+        width: root.width - 40
+        text: root.errorText
+        elide: Text.ElideRight
+        font.family: Theme.uiFont
+        font.pixelSize: 10
+        color: root.dk ? "#ff6961" : "#c9342b"
+        renderType: Text.NativeRendering
+    }
 
     // Cancel (116, 112, 72x20)
     Rectangle {
+        objectName: "selStyleCancelBtn"
         x: 116
         y: 112
         width: 72
@@ -178,6 +205,7 @@ Item {
 
     // Select (196, 112, 72x20)
     Rectangle {
+        objectName: "selStyleOkBtn"
         x: 196
         y: 112
         width: 72

@@ -37,6 +37,8 @@ Item {
     readonly property var tabs: editor.tabs
     readonly property bool list: editor.listMarker !== ""
 
+    signal markerInputRequested(string kind, real positionPoints)
+
     function snapped(position) {
         return Math.round(position / step) * step;
     }
@@ -88,14 +90,18 @@ Item {
         }
     }
 
-    // A click where no marker is: a tab stop there.
+    // A click where no marker is: a tab stop there; double-click opens numeric entry.
     MouseArea {
+        objectName: "textEditRulerArea"
         anchors.fill: parent
         enabled: !ruler.list
         onClicked: (mouse) => {
             const at = ruler.place(mouse.x);
             if (at > 0 && !ruler.tabs.some(tab => Math.abs(tab - at) < 1))
                 ruler.editor.setTabs(ruler.tabs.concat([at]));
+        }
+        onDoubleClicked: (mouse) => {
+            ruler.markerInputRequested("Left Tab Stop", ruler.place(mouse.x));
         }
     }
 

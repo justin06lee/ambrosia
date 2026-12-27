@@ -308,6 +308,7 @@ public:
     Q_INVOKABLE QVariantMap styleHere() const;
     Q_INVOKABLE void applyStyle(const QVariantMap &style, bool whole, const QVariantMap &ruler = QVariantMap());
     Q_INVOKABLE QVariantMap nextInStyle(const QVariantMap &style, int from) const;
+    Q_INVOKABLE QVariantMap nextInStyleMatching(const QVariantMap &style, int from, const QVariantMap &options) const;
     Q_INVOKABLE QString shownName(const QString &stored);
     Q_INVOKABLE QVariantMap rulerHere() const;
     Q_INVOKABLE void applyRuler(const QVariantMap &ruler);

@@ -311,6 +311,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: bar.doc.ruled ? "Hide Ruler" : "Show Ruler"; shortcut: "Ctrl+R"; enabled: bar.rich; onTriggered: bar.doc.act("ruler", () => bar.doc.ruled = !bar.doc.ruled) }
             Platform.MenuItem { text: "Copy Ruler"; shortcut: "Meta+Ctrl+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyRuler", bar.doc.editor.copyRuler) }
             Platform.MenuItem { text: "Paste Ruler"; shortcut: "Meta+Ctrl+V"; enabled: bar.styled; onTriggered: bar.doc.act("pasteRuler", bar.doc.editor.pasteRuler) }
+            Platform.MenuItem { text: "Ruler Marker…"; enabled: bar.styled && bar.doc.ruled && bar.doc.editor.listMarker === ""; onTriggered: bar.doc.openRulerMarkerSheet("Left Tab Stop", 0) }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Spacing…"; enabled: bar.styled; onTriggered: bar.doc.showSpacing() }
         }

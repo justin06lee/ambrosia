@@ -194,7 +194,7 @@ Window {
         run();
     }
     // A sheet is asking: the window's own keys and rows wait.
-    readonly property bool asking: alert.visible || linkSheet.visible || spacingSheet.visible || listSheet.visible || stylesSheet.visible || addStyleSheet.visible
+    readonly property bool asking: alert.visible || linkSheet.visible || spacingSheet.visible || listSheet.visible || stylesSheet.visible || addStyleSheet.visible || selectByStyleHost.visible || rulerMarkerHost.visible
     function takeKeys() {
         if (asking)
             return;
@@ -463,6 +463,83 @@ Window {
         if (!styled || !edit || asking)
             return;
         stylesSheet.ask();
+    }
+    function openSelectByStyleSheet(style, rulerInfo) {
+        if (!styled || !edit)
+            return;
+        selectByStyleHost.targetStyle = style || ({});
+        selectByStyleHost.targetRuler = rulerInfo || ({});
+        selectByStyleHost.savedSelStart = edit.selectionStart;
+        selectByStyleHost.savedSelEnd = edit.selectionEnd;
+        const hasSel = edit.selectionEnd > edit.selectionStart;
+        selectByStyleSheet.hasSelection = hasSel;
+        selectByStyleSheet.byFontFamily = true;
+        selectByStyleSheet.byFont = true;
+        selectByStyleSheet.byStyle = true;
+        selectByStyleSheet.byRuler = false;
+        selectByStyleSheet.scopeIndex = 0;
+        selectByStyleSheet.errorText = "";
+        selectByStyleHost.show();
+    }
+    function parseRulerMarkerValue(raw, isMetric, maxPoints) {
+        let s = String(raw || "").trim().toLowerCase();
+        if (s.length === 0)
+            return { ok: false, points: 0, error: "Enter a marker position." };
+        let unitScale = isMetric ? (72.0 / 2.54) : 72.0;
+        if (s.endsWith("cm")) {
+            unitScale = 72.0 / 2.54;
+            s = s.slice(0, -2).trim();
+        } else if (s.endsWith("in")) {
+            unitScale = 72.0;
+            s = s.slice(0, -2).trim();
+        } else if (s.endsWith("pt")) {
+            unitScale = 1.0;
+            s = s.slice(0, -2).trim();
+        }
+        if (s.length === 0 || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s))
+            return { ok: false, points: 0, error: "Enter a valid number." };
+        const val = Number(s);
+        if (!Number.isFinite(val))
+            return { ok: false, points: 0, error: "Enter a valid number." };
+        if (val < 0)
+            return { ok: false, points: 0, error: "Position cannot be negative." };
+        const pts = val * unitScale;
+        if (maxPoints > 0 && pts > maxPoints + 0.01)
+            return { ok: false, points: 0, error: "Position exceeds the text margin." };
+        return { ok: true, points: pts, error: "" };
+    }
+    function openRulerMarkerSheet(kind, positionPoints) {
+        if (!styled || !lined || !hands || hands.listMarker !== "" || asking)
+            return;
+        rulerMarkerSheet.markerType = kind || "Left Tab Stop";
+        const scale = ruler.metric ? (72.0 / 2.54) : 72.0;
+        rulerMarkerSheet.markerValue = positionPoints > 0 ? (positionPoints / scale).toFixed(2) : "";
+        rulerMarkerSheet.errorText = "";
+        rulerMarkerSheet.typeMenuOpen = false;
+        rulerMarkerHost.show(rulerMarkerSheet.valueInput);
+    }
+    function applyRulerMarker(kind, pts) {
+        if (!styled || !hands)
+            return;
+        const maxW = Math.max(72, ruler.textWidth > 0 ? ruler.textWidth : 468);
+        if (kind === "Left Tab Stop" || kind === "Right Tab Stop") {
+            const existing = (hands.tabs || []).slice();
+            if (!existing.some(t => Math.abs(Number(t) - pts) < 0.5)) {
+                existing.push(pts);
+                existing.sort((a, b) => Number(a) - Number(b));
+                hands.setTabs(existing);
+            }
+        } else if (kind === "First Line Indent") {
+            const clamped = Math.max(0, Math.min(pts, maxW - hands.rightIndent));
+            hands.setIndents(hands.leftIndent, clamped - hands.leftIndent, hands.rightIndent);
+        } else if (kind === "Left Indent") {
+            const clamped = Math.max(0, Math.min(pts, maxW - hands.rightIndent));
+            hands.setIndents(clamped, hands.leftIndent + hands.firstIndent - clamped, hands.rightIndent);
+        } else if (kind === "Right Indent") {
+            const clamped = Math.max(hands.leftIndent, Math.min(pts, maxW));
+            hands.setIndents(hands.leftIndent, hands.firstIndent, Math.max(0, maxW - clamped));
+        }
+        win.redraw();
     }
     function highlight(scheme) {
         if (!styled || !edit || asking)
@@ -1548,6 +1625,7 @@ Window {
 
             Ruler {
                 id: ruler
+                objectName: "textEditRuler"
                 visible: win.lined
                 width: parent.width
                 height: win.lined ? win.rulerEnd - win.formatBar : 0
@@ -1556,6 +1634,7 @@ Window {
                 enabled: !win.readOnly
                 textWidth: win.paged ? win.paper.width - 2 * win.pageMargin : flick.width / win.zoom - 2 * Look.richInset
                 origin: win.paged ? win.pageMargin * win.zoom + 0.5 - flick.contentX : Look.richInset * win.zoom + 0.5
+                onMarkerInputRequested: (kind, pts) => win.openRulerMarkerSheet(kind, pts)
             }
             FindBar {
                 id: findBar
@@ -2429,6 +2508,7 @@ Window {
         }
         StylesSheet {
             id: stylesSheet
+            objectName: "textEditStylesSheet"
             anchors.fill: parent
             window: win
             // Add to Favorites asks on a sheet of its own over this one,
@@ -2438,6 +2518,99 @@ Window {
                     stylesSheet.add(said.name, said.font, said.ruler);
                 stylesSheet.show();
             })
+            onSelecting: (style, rulerInfo) => {
+                stylesSheet.hide();
+                win.openSelectByStyleSheet(style, rulerInfo);
+            }
+        }
+        Sheet {
+            id: selectByStyleHost
+            objectName: "selectByStyleHost"
+            anchors.fill: parent
+            window: win
+            dark: Look.dark
+            cardWidth: 288
+            cardHeight: 148
+            property var targetStyle: ({})
+            property var targetRuler: ({})
+            property int savedSelStart: 0
+            property int savedSelEnd: 0
+            onCancelled: hide()
+            onAccepted: selectByStyleSheet.selectClicked()
+            SelectByStyleSheet {
+                id: selectByStyleSheet
+                objectName: "selectByStyleSheet"
+                visible: selectByStyleHost.visible
+                hostedInSheet: true
+                dark: Look.dark
+                onCancelClicked: selectByStyleHost.hide()
+                onSelectClicked: {
+                    if (!byFontFamily && !byFont && !byStyle && !byRuler) {
+                        errorText = "Choose at least one attribute to match.";
+                        return;
+                    }
+                    const withinSel = scopeIndex === 1 && hasSelection;
+                    const fromPos = withinSel ? selectByStyleHost.savedSelStart : (edit ? edit.selectionEnd : 0);
+                    const opts = {
+                        byFontFamily: byFontFamily,
+                        byFont: byFont,
+                        byStyle: byStyle,
+                        byRuler: byRuler,
+                        withinSelection: withinSel,
+                        scopeStart: selectByStyleHost.savedSelStart,
+                        scopeEnd: selectByStyleHost.savedSelEnd,
+                        ruler: selectByStyleHost.targetRuler,
+                    };
+                    const hit = (hands && hands.nextInStyleMatching)
+                        ? hands.nextInStyleMatching(selectByStyleHost.targetStyle, fromPos, opts)
+                        : (hands ? hands.nextInStyle(selectByStyleHost.targetStyle, fromPos) : ({}));
+                    if (!hit || hit.start === undefined || hit.end === undefined) {
+                        errorText = "No matching text found.";
+                        return;
+                    }
+                    if (edit)
+                        edit.select(hit.start, hit.end);
+                    selectByStyleHost.hide();
+                }
+            }
+        }
+        Sheet {
+            id: rulerMarkerHost
+            objectName: "rulerMarkerHost"
+            anchors.fill: parent
+            window: win
+            dark: Look.dark
+            cardWidth: 349
+            cardHeight: 128
+            onCancelled: {
+                if (rulerMarkerSheet.typeMenuOpen)
+                    rulerMarkerSheet.typeMenuOpen = false;
+                else
+                    hide();
+            }
+            onAccepted: rulerMarkerSheet.okClicked()
+            RulerMarkerInputSheet {
+                id: rulerMarkerSheet
+                objectName: "rulerMarkerInputSheet"
+                visible: rulerMarkerHost.visible
+                hostedInSheet: true
+                dark: Look.dark
+                onCancelClicked: {
+                    typeMenuOpen = false;
+                    rulerMarkerHost.hide();
+                }
+                onOkClicked: {
+                    typeMenuOpen = false;
+                    const maxW = Math.max(72, ruler.textWidth > 0 ? ruler.textWidth : 468);
+                    const parsed = win.parseRulerMarkerValue(markerValue, ruler.metric, maxW);
+                    if (!parsed.ok) {
+                        errorText = parsed.error;
+                        return;
+                    }
+                    win.applyRulerMarker(markerType, parsed.points);
+                    rulerMarkerHost.hide();
+                }
+            }
         }
         AddStyleSheet {
             id: addStyleSheet

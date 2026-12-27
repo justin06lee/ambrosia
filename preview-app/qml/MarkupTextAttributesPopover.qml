@@ -11,15 +11,53 @@ Item {
     property bool dark: Theme.dark
     property bool matchNib: false
 
-    property string fontName: matchNib ? "Item 1" : "Helvetica"
+    property var fontOptions: [
+        { key: "sans", label: "Helvetica" },
+        { key: "serif", label: "Georgia" },
+        { key: "mono", label: "Menlo" }
+    ]
+    property string fontKey: "sans"
+    property string fontName: {
+        if (matchNib)
+            return "Item 1";
+        for (let i = 0; i < fontOptions.length; ++i) {
+            if (fontOptions[i].key === fontKey)
+                return fontOptions[i].label;
+        }
+        return "Helvetica";
+    }
+    property bool fontMenuOpen: false
     property color swatchColor: "#000000"
     property string fontSizeText: matchNib ? "" : "18"
+    property int minSize: 6
+    property int maxSize: 200
     property int styleIndex: 1
+    property bool boldOn: false
+    property bool italicOn: false
+    property bool underlineOn: false
     property int alignmentIndex: 1
 
+    signal fontSelected(string key)
+    signal sizeCommitted(int pt)
     signal incrementSize()
     signal decrementSize()
+    signal boldToggled(bool on)
+    signal italicToggled(bool on)
+    signal underlineToggled(bool on)
+    signal alignmentSelected(string align)
     signal colorWellClicked()
+
+    function commitSizeInput(raw) {
+        const parsed = parseInt(String(raw || "").trim(), 10);
+        if (!Number.isFinite(parsed) || parsed < minSize || parsed > maxSize) {
+            sizeInput.text = fontSizeText;
+            return false;
+        }
+        fontSizeText = String(parsed);
+        sizeInput.text = fontSizeText;
+        sizeCommitted(parsed);
+        return true;
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textPrimary: dark ? "#fafafa" : "#060606"
@@ -42,6 +80,8 @@ Item {
 
     // Font family NSPopUpButton (x=12, y=11, w=86, h=24)
     Rectangle {
+        id: fontPopupBtn
+        objectName: "markupFontPopup"
         x: 12
         y: 11
         width: 86
@@ -89,10 +129,18 @@ Item {
                 ctx.stroke()
             }
         }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: !root.matchNib
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.fontMenuOpen = !root.fontMenuOpen
+        }
     }
 
     // Pill NSColorWell (x=218, y=11.5, w=34, h=24, r=12)
     Rectangle {
+        objectName: "markupColorWell"
         x: 218
         y: 11.5
         width: 34
@@ -104,7 +152,11 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: root.colorWellClicked()
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                root.fontMenuOpen = false;
+                root.colorWellClicked();
+            }
         }
     }
 
@@ -116,17 +168,20 @@ Item {
         height: 24
         radius: 6
         color: root.fieldBg
-        border.width: 1
-        border.color: root.fieldBorder
+        border.width: sizeInput.activeFocus ? 2 : 1
+        border.color: sizeInput.activeFocus ? Theme.accent.bg : root.fieldBorder
 
         TextInput {
+            id: sizeInput
+            objectName: "markupSizeInput"
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             text: root.fontSizeText
-            onTextEdited: root.fontSizeText = text
+            onAccepted: root.commitSizeInput(text)
+            onEditingFinished: if (!root.matchNib && text !== root.fontSizeText) root.commitSizeInput(text)
             color: root.textPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -186,12 +241,16 @@ Item {
         }
 
         MouseArea {
+            objectName: "markupSizeIncBtn"
             x: 0; y: 0; width: 20; height: 12
-            onClicked: root.incrementSize()
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { root.fontMenuOpen = false; root.incrementSize(); }
         }
         MouseArea {
+            objectName: "markupSizeDecBtn"
             x: 0; y: 12; width: 20; height: 12
-            onClicked: root.decrementSize()
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { root.fontMenuOpen = false; root.decrementSize(); }
         }
     }
 
@@ -205,6 +264,7 @@ Item {
         color: root.btnBg
 
         Rectangle {
+            visible: root.matchNib
             x: root.styleIndex * 24
             y: 0
             width: 24
@@ -214,16 +274,32 @@ Item {
         }
 
         Repeater {
-            model: ["B", "I", "U"]
+            model: [
+                { label: "B", key: "bold", objName: "markupStyleBold" },
+                { label: "I", key: "italic", objName: "markupStyleItalic" },
+                { label: "U", key: "underline", objName: "markupStyleUnderline" }
+            ]
             Item {
+                required property var modelData
+                required property int index
+                objectName: modelData.objName
+                readonly property bool isOn: root.matchNib
+                    ? (root.styleIndex === index)
+                    : (index === 0 ? root.boldOn : (index === 1 ? root.italicOn : root.underlineOn))
                 x: index * 24
                 y: 0
                 width: 24
                 height: 24
+                Rectangle {
+                    visible: !root.matchNib && parent.isOn
+                    anchors.fill: parent
+                    radius: 6
+                    color: root.segActiveBg
+                }
                 Text {
                     visible: !root.matchNib
                     anchors.centerIn: parent
-                    text: modelData
+                    text: parent.modelData.label
                     color: root.btnText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -235,7 +311,22 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.styleIndex = index
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.fontMenuOpen = false;
+                        if (root.matchNib) {
+                            root.styleIndex = index;
+                        } else if (index === 0) {
+                            root.boldOn = !root.boldOn;
+                            root.boldToggled(root.boldOn);
+                        } else if (index === 1) {
+                            root.italicOn = !root.italicOn;
+                            root.italicToggled(root.italicOn);
+                        } else {
+                            root.underlineOn = !root.underlineOn;
+                            root.underlineToggled(root.underlineOn);
+                        }
+                    }
                 }
             }
         }
@@ -301,13 +392,85 @@ Item {
         }
 
         Repeater {
-            model: 4
+            model: ["left", "center", "right", "justify"]
             MouseArea {
+                required property string modelData
+                required property int index
+                objectName: "markupAlign_" + modelData
                 x: index * 60.25
                 y: 0
                 width: 60.25
                 height: 24
-                onClicked: root.alignmentIndex = index
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.fontMenuOpen = false;
+                    root.alignmentIndex = index;
+                    root.alignmentSelected(modelData);
+                }
+            }
+        }
+    }
+
+    // Font family inline menu overlay
+    Rectangle {
+        objectName: "markupFontMenu"
+        visible: root.fontMenuOpen && !root.matchNib
+        x: 12
+        y: 37
+        width: 124
+        height: fontMenuCol.implicitHeight + 8
+        radius: 8
+        z: 10
+        color: root.dark ? "#323030" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#4b4949" : "#d8d8d8"
+
+        Column {
+            id: fontMenuCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 4
+            spacing: 1
+            Repeater {
+                model: root.fontOptions
+                Rectangle {
+                    required property var modelData
+                    objectName: "markupFontOpt_" + modelData.key
+                    width: parent.width
+                    height: 22
+                    radius: 5
+                    color: optMa.containsMouse ? Theme.accent.bg : "transparent"
+                    Text {
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.fontKey === parent.modelData.key ? "✓" : ""
+                        color: optMa.containsMouse ? "#ffffff" : root.btnText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        x: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData.label
+                        color: optMa.containsMouse ? "#ffffff" : root.btnText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: optMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.fontKey = parent.modelData.key;
+                            root.fontMenuOpen = false;
+                            root.fontSelected(parent.modelData.key);
+                        }
+                    }
+                }
             }
         }
     }
