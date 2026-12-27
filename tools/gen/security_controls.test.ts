@@ -15802,6 +15802,60 @@ int main(int argc, char **argv) {
         assert(!QFileInfo::exists(p));
     }
 
+    // 5) Round ZQ: Edits::revertFromDisk() MUST fully decode before dropping edits!
+    //    (a) Truncated PNG (header intact so canRead() would be true, body cut off!) -> refuses & keeps edits!
+    {
+        const QString p = dir + "/trunc.png";
+        QImage orig(64, 64, QImage::Format_RGBA8888);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                orig.setPixelColor(x, y, QColor((x * 7) % 255, (y * 11) % 255, ((x + y) * 5) % 255));
+        assert(orig.save(p, "PNG"));
+        QImage edited = orig;
+        edited.fill(QColor(12, 34, 56));
+        Edits::set(p, edited);
+        assert(Edits::has(p));
+        // Truncate to first 60% of bytes (valid PNG header + IHDR + partial IDAT, no IEND)
+        QByteArray fullBytes;
+        { QFile f(p); assert(f.open(QIODevice::ReadOnly)); fullBytes = f.readAll(); }
+        assert(fullBytes.size() > 100);
+        { QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate)); f.write(fullBytes.left(fullBytes.size() / 2)); }
+        assert(QImageReader(p).canRead()); // header alone looks valid!
+        assert(!Edits::revertFromDisk(p)); // full decode MUST reject!
+        assert(Edits::has(p));             // edits MUST stay intact!
+        assert(Edits::read(p).pixelColor(1, 1) == QColor(12, 34, 56));
+        // Restore full valid PNG -> revertFromDisk now succeeds and drops edits!
+        { QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate)); f.write(fullBytes); }
+        assert(Edits::revertFromDisk(p));
+        assert(!Edits::has(p));
+    }
+
+    //    (b) Truncated JPEG (valid SOI+SOF header so canRead() is true, cut off before EOI!) -> refuses & keeps edits!
+    {
+        const QString p = dir + "/trunc.jpg";
+        QImage orig(64, 64, QImage::Format_RGB32);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                orig.setPixelColor(x, y, QColor((x * 13) % 255, (y * 17) % 255, ((x ^ y) * 9) % 255));
+        assert(orig.save(p, "JPEG", 95));
+        QImage edited = orig;
+        edited.fill(QColor(99, 88, 77));
+        Edits::set(p, edited);
+        assert(Edits::has(p));
+        QByteArray fullBytes;
+        { QFile f(p); assert(f.open(QIODevice::ReadOnly)); fullBytes = f.readAll(); }
+        assert(fullBytes.size() > 200);
+        { QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate)); f.write(fullBytes.left(fullBytes.size() / 2)); }
+        assert(QImageReader(p).canRead()); // header alone looks valid!
+        assert(!Edits::revertFromDisk(p)); // MUST reject truncated JPEG!
+        assert(Edits::has(p));             // edits MUST stay intact!
+        assert(Edits::read(p).pixelColor(1, 1) == QColor(99, 88, 77));
+        // Restore full valid JPEG -> revertFromDisk succeeds and drops edits!
+        { QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate)); f.write(fullBytes); }
+        assert(Edits::revertFromDisk(p));
+        assert(!Edits::has(p));
+    }
+
     std::puts("ZP_PREVIEW_SAVE_OK");
     return 0;
 }
