@@ -14383,6 +14383,32 @@ int main(int argc, char **argv) {
                     assert(QFile::setPermissions(yxDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
                     assert(QFile::setPermissions(yxIni, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
                 }
+
+                // 4i) Round ZA: Process B writes recentFolders externally; BEFORE A's watcher fires,
+                //     A commits a folder view (FolderViewPrefs::set) -> CommitHashSync reports
+                //     externalChanged == true, and A's RecentFoldersBuffer::reloadIfClean() reloads
+                //     B's recentFolders immediately (and returns true so recentFoldersChanged fires)!
+                {
+                    FolderViewPrefs::RecentFoldersBuffer bufA(120);
+                    bufA.loadFrom(yxS);
+                    assert(bufA.list().isEmpty());
+                    bool zaOk = false;
+                    QByteArray zaHash = FolderViewPrefs::fileContentHash(yxIni, &zaOk);
+                    assert(zaOk);
+                    const QString bFolderUrl = QUrl::fromLocalFile(madeDirs[2]).toString();
+                    QProcess pRecentsB;
+                    pRecentsB.start(QCoreApplication::applicationFilePath(),
+                                    {QStringLiteral("--worker-key"), yxIni, QStringLiteral("recentFolders"), bFolderUrl});
+                    assert(pRecentsB.waitForFinished(10000) && pRecentsB.exitStatus() == QProcess::NormalExit && pRecentsB.exitCode() == 0);
+                    // No event loop run! A commits a folder view:
+                    bool corrupt = false;
+                    FolderViewPrefs::CommitHashSync hsZa{&zaHash, false};
+                    assert(FolderViewPrefs::set(yxS, QUrl::fromLocalFile(madeDirs[3]), QStringLiteral("list"), true, &corrupt, &hsZa));
+                    assert(!corrupt);
+                    assert(hsZa.externalChanged == true);
+                    assert(bufA.reloadIfClean(yxS) == true);
+                    assert(bufA.list().contains(bFolderUrl));
+                }
             }
         }
     }
@@ -14433,7 +14459,16 @@ int main(int argc, char **argv) {
             expect(prefsCpp).toContain("Sidebar setting couldn’t be saved.");
             expect(prefsCpp).toContain("Default view options couldn’t be saved.");
             expect(prefsCpp).toContain("Recent folders couldn’t be cleared.");
-            expect(prefsCpp).toContain("m_recents.clear(m_settings, &hs, 5000)");
+            expect(prefsCpp).toContain("m_recents.clear(m_settings, hs, 5000)");
+            // Round ZA: every commit in Prefs goes through runCommit() -> applyExternalReload()
+            // (including setFolderView, clearFolderView, setFolderOption, clearFolderOptions)
+            // and applyExternalReload() reloads m_recents when clean.
+            const prefsH = readFileSync(join(ROOT, "files/src/prefs.h"), "utf8");
+            expect(prefsH).toContain("applyExternalReload(emitsChanged, emitsFolderViews, emitsRecents)");
+            expect(prefsCpp).not.toContain("CommitHashSync hs{");
+            expect(prefsCpp).toContain("if (!alreadyRecents && m_recents.reloadIfClean(m_settings))");
+            expect(prefsCpp).toContain("Q_EMIT recentFoldersChanged();");
+            expect((prefsCpp.match(/runCommit\(/g) ?? []).length).toBeGreaterThanOrEqual(17);
             // Round YR: verify commitKey fsyncs the stage file before std::rename
             const fvSrc = readFileSync(join(ROOT, "files/src/folderview.h"), "utf8");
             const fsyncIdx = fvSrc.indexOf("::fsync(fd)");
