@@ -9066,12 +9066,17 @@ QtObject {
     property var disabledMap: ({})
     property bool failNextSetEnabled: false
     property var languages: ["en"]
-    readonly property var families: [
+    property var extraFamilies: [
         {
-            family: "Ambrosia Sans", user: true, disabled: Boolean(disabledMap["Ambrosia Sans"]),
+            family: "Ambrosia Sans", user: true,
             styles: [{ name: "Regular", weight: 400, italic: false, file: "/tmp/fonts/AmbrosiaSans.ttf", postscript: "AmbrosiaSans-Regular", version: "1.0", format: "TrueType", glyphCount: 300, languages: ["en"] }]
+        },
+        {
+            family: "Ambrosia Mono", user: true,
+            styles: [{ name: "Regular", weight: 400, italic: false, file: "/tmp/fonts/AmbrosiaMono.ttf", postscript: "AmbrosiaMono-Regular", version: "1.0", format: "TrueType", glyphCount: 250, languages: ["en"] }]
         }
     ]
+    readonly property var families: extraFamilies.map(f => Object.assign({}, f, { disabled: Boolean(disabledMap[f.family]) }))
     signal changed()
     function setFamilyEnabled(family, on) {
         if (failNextSetEnabled) { failNextSetEnabled = false; return false; }
@@ -9183,6 +9188,33 @@ Item {
             verify(win.undoFontAction());
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
             compare(win.collections["Body"].length, 0);
+
+            // 7) Round WV: Exact-delta setCollectionActive Undo (pre-disabled Ambrosia Mono stays disabled!)
+            Library.setFamilyEnabled("Ambrosia Mono", false);
+            compare(Boolean(Library.disabledMap["Ambrosia Mono"]), true);
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+            win.collections = Object.assign({}, win.collections, { "Mix": ["Ambrosia Sans", "Ambrosia Mono"] });
+            win.setCollectionActive("Mix", false);
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
+            compare(Boolean(Library.disabledMap["Ambrosia Mono"]), true);
+            verify(win.undoFontAction());
+            // Only Ambrosia Sans (which actually changed) is re-activated; Ambrosia Mono stays disabled!
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+            compare(Boolean(Library.disabledMap["Ambrosia Mono"]), true);
+
+            // 8) Round WV: 0, 1, and 500 font families scale cleanly
+            Library.extraFamilies = [];
+            compare(win.listedFamilies.length, 0);
+            const bulkFams = [];
+            for (let fi = 0; fi < 500; ++fi) {
+                bulkFams.push({
+                    family: "Bulk Font " + fi, user: false,
+                    styles: [{ name: "Regular", weight: 400, italic: false, file: "/tmp/fonts/b" + fi + ".ttf", postscript: "BF" + fi, version: "1.0", format: "TrueType", glyphCount: 100, languages: ["en"] }]
+                });
+            }
+            Library.extraFamilies = bulkFams;
+            win.section = "all";
+            compare(win.listedFamilies.length, 500);
 
             win.close();
         }
@@ -9337,6 +9369,32 @@ Item {
             compare(win.history[2].value, 2);
             verify(win.undoHistory());
             compare(win.history[3].value, 15);
+
+            // 4) Round WV: Switching to Programmer, RPN, or Math Notes disables hidden Basic History Undo/Redo
+            win.chooseOnly(0);
+            win.deleteEntry();
+            compare(win.canUndoHistory, true);
+            win.setMode("programmer");
+            compare(win.canUndoHistory, false);
+            win.setMode("mathnotes");
+            compare(win.canUndoHistory, false);
+            win.setMode("basic");
+            win.setReverse(true);
+            compare(win.canUndoHistory, false);
+            win.setReverse(false);
+            compare(win.canUndoHistory, true);
+            verify(win.undoHistory());
+
+            // 5) Round WV: 0, 1, and 500 history entries scale cleanly
+            win.history = [];
+            compare(win.history.length, 0);
+            const bulkHist = [];
+            const nowTs = Date.now();
+            for (let hi = 0; hi < 500; ++hi)
+                bulkHist.push({ asked: hi + " + 1", shown: String(hi + 1), value: hi + 1, at: nowTs - hi * 1000 });
+            win.history = bulkHist;
+            compare(win.history.length, 500);
+
             win.close();
         }
     }
@@ -9534,6 +9592,239 @@ Item {
             if (r.status !== 0)
                 throw new Error(`Round WT MessagesWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
             expect(r.stdout).toContain("PASS   : qmltestrunner::MessagesWalkthroughWT::test_scheduled_offline_safety_and_scale()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round WV: real DiskUtilityWindow.qml clears pendingImageOp/pendingFolderOp on cancel and scales across 0/1/500 volumes", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-wv-du-"));
+        try {
+            const modDir = join(tmp, "qml", "DiskUtility");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "disk-utility/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "disk-utility/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property string show: ""
+    property bool all: false
+    property string sheet: ""
+    signal imageChosen(url file)
+    signal folderChosen(string path)
+    signal openRequested(var files)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function reveal(p) {}
+    function copyText(t) {}
+    function saveTextFile(n, t) {}
+    function makePrintPdf(t, s, r, f, sz) { return false; }
+    function chooseImage() {}
+    function chooseFolder(f) {}
+    function places() { return [{ name: "Home", path: "/tmp" }]; }
+    function folderName(p) { return String(p).split("/").pop(); }
+    function exists(p) { return false; }
+    function localPath(u) { return String(u || "").replace(/^file:\\/\\//, ""); }
+    function fileSize(p) { return 104857600; }
+    function generateStrongPassword() { return "Test-Pass-9876"; }
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "MockDisks.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool ready: true
+    property var blocks: []
+    property var drives: []
+    property var system: ({})
+    property var formats: ["ext4", "vfat", "btrfs"]
+    property var checkable: ["ext4", "vfat", "btrfs"]
+    property var attachCalls: []
+    property var resizeCalls: []
+    property var deviceImgCalls: []
+    signal changed()
+    signal toolsChanged()
+    signal firstAidLine(string line)
+    signal firstAidDone(bool ok, string code, string detail)
+    signal eraseDone(bool ok, string code, string detail)
+    signal renameDone(bool ok, string code, string detail)
+    signal imageDone(bool ok, string step, string code, string detail)
+    signal unlockDone(string block, bool ok, string code, string detail)
+    signal changePasswordDone(bool ok, string code, string detail)
+    signal failed(string what, string code, string detail)
+    signal imageOpLine(string line)
+    signal imageOpDone(bool ok, string detail)
+    signal attached(string block)
+    function refresh() {}
+    function listSnapshots(m) { return []; }
+    function mount(ps) {}
+    function unmount(ms, us) {}
+    function eject(ms, us, b, d, h) {}
+    function unlock(b, pw) {}
+    function rename(p, m, l) {}
+    function firstAid(p, m) {}
+    function erase(b, ms, us, f, n, s, sec, pw) {}
+    function partition(b, ms, us, s, specs) {}
+    function restore(b, ms, us, src) {}
+    function newImage(p, b, f, n, s, pw) {}
+    function attach(u) { attachCalls = attachCalls.concat([String(u)]); }
+    function resizeImage(p, b) { resizeCalls = resizeCalls.concat([{ path: p, bytes: b }]); }
+    function imageFromFolder(f, t, fmt) {}
+    function imageFromDevice(b, t) { deviceImgCalls = deviceImgCalls.concat([{ block: b, target: t }]); }
+    function convertImage(s, t, fmt) {}
+    function verifyImage(s, scan) {}
+    function changePassphrase(b, o, n) {}
+}
+`,
+            );
+            const qmldir = ["module DiskUtility", "singleton App 1.0 MockApp.qml", "singleton Disks 1.0 MockDisks.qml"];
+            for (const f of readdirSync(modDir).sort()) {
+                if (!f.endsWith(".qml")) continue;
+                const stem = f.slice(0, -4);
+                if (["MockApp", "MockDisks", "Look"].includes(stem)) continue;
+                qmldir.push(`${stem} 1.0 ${f}`);
+            }
+            if (existsSync(join(modDir, "Look.qml")))
+                qmldir.push("singleton Look 1.0 Look.qml");
+            writeFileSync(join(modDir, "qmldir"), qmldir.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_du_wv.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import DiskUtility
+
+Item {
+    width: 960; height: 680
+    DiskUtilityWindow { id: win; visible: true }
+
+    TestCase {
+        name: "DiskUtilityWalkthroughWV"
+        when: windowShown
+
+        function test_pending_op_cancel_safety_and_scale() {
+            Theme.reduceMotion = true;
+            wait(50);
+
+            // 1) 0 disks renders cleanly without throwing
+            compare(win.all.disks.length, 0);
+            compare(win.sections.length, 0);
+
+            // 2) Cancel during Resize Image then Open Disk Image MUST attach (NOT hijack into Resize!)
+            win.askResizeImage();
+            compare(win.pendingImageOp, "resizeImage");
+            // Simulate user cancelling file dialog -> App emits empty URL
+            App.imageChosen("");
+            compare(win.pendingImageOp, "");
+            // Even if a prior pendingImageOp were somehow left behind, openImage() clears it first
+            win.pendingImageOp = "verify";
+            win.openImage();
+            compare(win.pendingImageOp, "");
+            App.imageChosen("file:///tmp/demo.img");
+            compare(Disks.attachCalls.length, 1);
+            compare(Disks.attachCalls[0], "file:///tmp/demo.img");
+
+            // 3) Cancel during Image from Device clears pendingFolderOp cleanly
+            win.pendingFolderOp = "imageFromDevice";
+            App.folderChosen("");
+            compare(win.pendingFolderOp, "");
+            compare(Disks.deviceImgCalls.length, 0);
+
+            // 4) 1 disk and 500 volumes scale cleanly + askRestore() works on real Logic.model() without crashing!
+            const drive = { path: "/org/freedesktop/UDisks2/drives/d0", model: "Fake SSD", vendor: "Ambrosia", mediaAvailable: true, removable: false, ejectable: false, canPowerOff: false, connection: "nvme", size: 2000000000000 };
+            const blocks = [
+                { path: "/org/freedesktop/UDisks2/block_devices/nvme0n1", device: "/dev/nvme0n1", drive: drive.path, size: 2000000000000, partitioned: true, table: "gpt", readOnly: false, loop: false, usage: "", partition: false, mounts: [] }
+            ];
+            for (let i = 1; i <= 500; ++i) {
+                blocks.push({
+                    path: "/org/freedesktop/UDisks2/block_devices/nvme0n1p" + i,
+                    device: "/dev/nvme0n1p" + i,
+                    drive: drive.path,
+                    size: 4000000000,
+                    offset: i * 4000000000,
+                    table: "",
+                    readOnly: false,
+                    loop: false,
+                    usage: "filesystem",
+                    type: "ext4",
+                    label: "Vol-" + i,
+                    uuid: "uuid-" + i,
+                    partition: true,
+                    partTable: "/org/freedesktop/UDisks2/block_devices/nvme0n1",
+                    number: i,
+                    mounts: []
+                });
+            }
+            Disks.drives = [drive];
+            Disks.blocks = blocks;
+            wait(25);
+            compare(win.all.disks.length, 1);
+            verify(win.sections.length >= 1);
+            compare(win.sections[0].rows.length, 500);
+            // Click Restore on Vol-1 -> MUST open restoreSheet with the 499 non-overlapping volumes (NOT crash with TypeError!)
+            win.choose("/org/freedesktop/UDisks2/block_devices/nvme0n1p1");
+            wait(15);
+            win.askRestore();
+            wait(20);
+            function findObj(node, nm) {
+                if (!node) return null;
+                if (node.objectName === nm) return node;
+                const ch = node.children || [];
+                for (let k = 0; k < ch.length; ++k) {
+                    const hit = findObj(ch[k], nm);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+            const rs = findObj(win.contentItem, "diskUtilityRestoreSheet");
+            verify(rs !== null);
+            compare(rs.visible, true);
+            compare(rs.sourceOptions.length, 499);
+
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-input", tst, "-import", join(tmp, "qml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round WV DiskUtilityWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::DiskUtilityWalkthroughWV::test_pending_op_cancel_safety_and_scale()");
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }

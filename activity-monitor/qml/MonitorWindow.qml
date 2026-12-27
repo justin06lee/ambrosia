@@ -253,7 +253,11 @@ Window {
         collapsed = collapsed.includes(pid) ? collapsed.filter(id => id !== pid) : collapsed.concat([pid]);
         relist();
     }
-    onCategoryChanged: relist()
+    onCategoryChanged: {
+        if (remembers && ready && category !== "selected")
+            kept.view = category;
+        relist();
+    }
     onSortChanged: relist()
 
     function view(which) {
@@ -396,7 +400,9 @@ Window {
                     selected = cur.ppid;
                     selectedPids = [cur.ppid];
                     anchorPid = cur.ppid;
-                    table.reveal(selected);
+                    const parentIdx = rows.findIndex(p => p.pid === selected);
+                    if (parentIdx >= 0)
+                        table.reveal(parentIdx);
                 } else {
                     return;
                 }

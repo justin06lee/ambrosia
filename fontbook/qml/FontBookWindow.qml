@@ -272,12 +272,14 @@ Window {
             (role) => {
                 if (role !== "remove")
                     return;
+                if (Library.remove(family) === 0) {
+                    say("The “" + family + "” family couldn’t be removed.", "");
+                    return;
+                }
                 if (opened === family)
                     opened = "";
                 if (selected === family)
                     selected = "";
-                if (Library.remove(family) === 0)
-                    say("The “" + family + "” family couldn’t be removed.", "");
             });
     }
     function removeSelected() {
@@ -307,6 +309,23 @@ Window {
             if (!Library.setFamilyEnabled(entry.family, want)) {
                 say("Couldn’t " + (want ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
                 return "refused";
+            }
+            return "ok";
+        }
+        if (entry.kind === "activeBatch") {
+            const list = Array.isArray(entry.families) ? entry.families : [];
+            const live = list.filter(name => (families || []).some(f => f && f.family === name));
+            if (live.length === 0)
+                return "gone";
+            const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
+            let failed = 0;
+            for (const famName of live) {
+                if (!Library.setFamilyEnabled(famName, want))
+                    failed++;
+            }
+            if (failed > 0) {
+                say("Couldn’t " + (want ? "activate" : "deactivate") + " all fonts in “" + (entry.name || "collection") + "”.", "Check that your fontconfig directory is writable.");
+                return failed === live.length ? "refused" : "ok";
             }
             return "ok";
         }
@@ -465,10 +484,17 @@ Window {
     function setCollectionActive(name, active) {
         const list = familiesInSection("collection:" + name);
         let failed = 0;
+        const changed = [];
         for (const fam of list) {
+            if (Boolean(fam.disabled) === !active)
+                continue;
             if (!Library.setFamilyEnabled(fam.family, active))
                 failed++;
+            else
+                changed.push(fam.family);
         }
+        if (changed.length > 0)
+            pushFontUndo({ kind: "activeBatch", label: active ? "Activate Collection" : "Deactivate Collection", name: name, families: changed, from: !active, to: active });
         if (failed > 0)
             say("Couldn’t " + (active ? "activate" : "deactivate") + " all fonts in “" + name + "”.", "Check that your fontconfig directory is writable.");
     }
@@ -742,8 +768,8 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
-    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !win.activeTextField() && win.canUndoFontAction; onActivated: win.act("undo", win.undoFontAction); onActivatedAmbiguously: win.act("undo", win.undoFontAction) }
-    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !win.activeTextField() && win.canRedoFontAction; onActivated: win.act("redo", win.redoFontAction); onActivatedAmbiguously: win.act("redo", win.redoFontAction) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && win.canUndoFontAction; onActivated: win.act("undo", win.undoFontAction); onActivatedAmbiguously: win.act("undo", win.undoFontAction) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && win.canRedoFontAction; onActivated: win.act("redo", win.redoFontAction); onActivatedAmbiguously: win.act("redo", win.redoFontAction) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !toolbar.search.editing && win.hasSampleText; onActivated: win.act("copySample", win.copySampleText); onActivatedAmbiguously: win.act("copySample", win.copySampleText) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }

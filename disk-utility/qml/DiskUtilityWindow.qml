@@ -193,6 +193,7 @@ Window {
         }, win);
     }
     function openImage() {
+        pendingImageOp = "";
         App.chooseImage();
     }
 
@@ -221,6 +222,7 @@ Window {
     function askImage() {
         if (sheets.mode !== "")
             return;
+        pendingFolderOp = "";
         renaming = "";
         const fmts = Logic.eraseFormats(Disks.formats);
         createImageSheet.open(fmts, (cfg) => {
@@ -415,7 +417,13 @@ Window {
         if (!item || !may.erase || !item.block)
             return;
         const thing = item;
-        const sources = all.filter(entry => entry.kind === "volume" && entry.block && entry.block.path && !Logic.blocksOverlap(all, entry, thing))
+        const volumes = [];
+        for (const disk of (all && Array.isArray(all.disks) ? all.disks : [])) {
+            for (const vol of (disk.volumes || []))
+                volumes.push(vol);
+        }
+        const sources = volumes
+            .filter(entry => entry.kind === "volume" && entry.block && entry.block.path && !Logic.blocksOverlap(all, entry, thing))
             .map(entry => ({ text: entry.name, value: entry.block.path }));
         restoreSheet.onPickImage = () => {
             pendingImageOp = "restoreSource";
@@ -679,7 +687,8 @@ Window {
                 }
                 return;
             }
-            Disks.attach(file);
+            if (p !== "")
+                Disks.attach(file);
         }
         function onFolderChosen(path) {
             if (win.pendingFolderOp === "imageFromFolder") {
@@ -699,7 +708,8 @@ Window {
                 }
                 return;
             }
-            sheets.folderChosen(path);
+            if (path !== "")
+                sheets.folderChosen(path);
         }
     }
 
@@ -1070,6 +1080,7 @@ Window {
         }
         RestoreSheet {
             id: restoreSheet
+            objectName: "diskUtilityRestoreSheet"
             anchors.fill: parent
             window: win
         }
