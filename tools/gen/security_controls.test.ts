@@ -585,13 +585,13 @@ int main(int argc, char **argv) {
     check(rEmpty.readable && rEmpty.emptyDir && rEmpty.itemInfo == QStringLiteral("No items"), "empty folder -> No items");
     check(rFull.readable && !rFull.emptyDir && rFull.itemInfo == QStringLiteral("2 items"), "full folder -> 2 items");
 
-    // 2d. Real 160x120 PNG -> "160\\u2009×\\u2009120", plain text -> ""
+    // 2d. Real 160x120 PNG -> "160\\u200A×\\u200A120", plain text -> ""
     const QString pngPath = root + "/Photo.png";
     QImage img(160, 120, QImage::Format_RGB32);
     img.fill(Qt::blue);
     check(img.save(pngPath), "save Photo.png");
     auto rPng = FolderItemMeta::probe(pngPath, false, false);
-    check(rPng.itemInfo == QStringLiteral("160\\u2009×\\u2009120"), "Photo.png dimensions");
+    check(rPng.itemInfo == QStringLiteral("160\\u200A×\\u200A120"), "Photo.png dimensions");
     auto rTxt = FolderItemMeta::probe(fullDir + "/a.txt", false, false);
     check(rTxt.itemInfo.isEmpty(), "plain text -> blank itemInfo");
 

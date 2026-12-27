@@ -435,6 +435,6 @@ int main(int argc, char **argv) {
         expect(ip).toContain("emptyFolder: cell.cellEmptyFolder");
         expect(ip).toContain("font.weight: 400");
         expect(ip).toContain('"GRAD": 400');
-        expect(ip).toContain("y: name.y + name.paintedHeight + 1.5");
+        expect(ip).toContain("y: name.y + name.paintedHeight + 1.0");
     });
 });

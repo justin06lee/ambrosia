@@ -41,7 +41,7 @@ Item {
     readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#2f72a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
     readonly property color selectionFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
     readonly property color selectionInk: dark ? "#ffffff" : "#000000"
-    readonly property color headingInk: dark ? "#f0efee" : "#262626"
+    readonly property color headingInk: dark ? "#e2e2e2" : "#262626"
     readonly property color labelInk: dark ? "#ecebeb" : "#262626"
     readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 

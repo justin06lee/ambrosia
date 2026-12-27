@@ -1,19 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- Ambrosia's empty folder, drawn by hand: a darker back with its tab and
-       the front flap, with no sheet of paper sticking out. -->
+  <!-- Ambrosia's empty folder, drawn by hand: a darker back with its tab,
+       richer front flap, and soft bottom edge shadow, with no paper sticking out. -->
   <defs>
     <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5dbdeb"/>
-      <stop offset="1" stop-color="#3a9fd6"/>
+      <stop offset="0" stop-color="#5abdea"/>
+      <stop offset="0.16" stop-color="#45aee0"/>
+      <stop offset="0.28" stop-color="#38a4d9"/>
+      <stop offset="1" stop-color="#2c8ec4"/>
     </linearGradient>
     <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#87d3f8"/>
-      <stop offset="0.5" stop-color="#63c4f0"/>
-      <stop offset="1" stop-color="#45abe0"/>
+      <stop offset="0" stop-color="#78d1f8"/>
+      <stop offset="0.45" stop-color="#5fc1ed"/>
+      <stop offset="0.88" stop-color="#47b0e2"/>
+      <stop offset="1" stop-color="#42a3d0"/>
     </linearGradient>
   </defs>
-  <path d="M10 17h31.5c2.2 0 3.6.8 4.9 2.3l2.6 2.9c.9 1 1.9 1.4 3.3 1.4H118c2.5 0 4.5 2 4.5 4.5v75.4c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V21.5c0-2.5 2-4.5 4.5-4.5z" fill="url(#back)"/>
-  <path d="M10.5 31.5h107c2.8 0 5 2.2 5 5v67.5c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V36.5c0-2.8 2.2-5 5-5z" fill="url(#front)"/>
-  <path d="M10.5 31.5h107c2.8 0 5 2.2 5 5v.8c0-2.8-2.2-5-5-5h-107c-2.8 0-5 2.2-5 5v-.8c0-2.8 2.2-5 5-5z" fill="#b2e6fd" opacity="0.9"/>
-  <path d="M5.5 103.4c0 2.5 2 4.5 4.5 4.5h108c2.5 0 4.5-2 4.5-4.5v.6c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5z" fill="#2f8fc4" opacity="0.6"/>
+  <!-- Soft bottom contact shadow -->
+  <g fill="#000">
+    <rect x="6.5" y="106.5" width="115" height="7.5" rx="4.5" opacity="0.03"/>
+    <rect x="7" y="106.5" width="114" height="6.2" rx="4.2" opacity="0.06"/>
+    <rect x="7.5" y="106.5" width="113" height="5.0" rx="4" opacity="0.11"/>
+  </g>
+  <path d="M10 15.5h31.5c2.2 0 3.6.8 4.9 2.3l2.6 2.9c.9 1 1.9 1.4 3.3 1.4H118c2.5 0 4.5 2 4.5 4.5v79.4c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V20c0-2.5 2-4.5 4.5-4.5z" fill="url(#back)"/>
+  <path d="M10.5 32h107c2.8 0 5 2.2 5 5v69c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V37c0-2.8 2.2-5 5-5z" fill="url(#front)"/>
+  <path d="M10.5 32h107c2.8 0 5 2.2 5 5v.8c0-2.8-2.2-5-5-5h-107c-2.8 0-5 2.2-5 5V37c0-2.8 2.2-5 5-5z" fill="#a8e1fc" opacity="0.85"/>
+  <path d="M5.5 105.0c0 2.5 2 4.5 4.5 4.5h108c2.5 0 4.5-2 4.5-4.5v1.0c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5z" fill="#2c84b4" opacity="0.45"/>
 </svg>
