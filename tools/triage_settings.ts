@@ -71,12 +71,10 @@ const GROUP_A: Record<string, { bucket: string; note: string }> = {
     "KeyboardAccessCommandsPane.qml": { bucket: "Accessibility", note: "Accessibility ▸ Full Keyboard Access ▸ Commands binding list" },
     "HoverTextOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Hover Text options sheet (font, size, activation modifier)" },
     "MouseKeysOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control ▸ Mouse Keys Options sheet" },
-    "MouseKeysToggleRow.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control ▸ Mouse Keys row" },
     "TrackpadScrollOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control ▸ Trackpad Options sheet" },
     "PointerControlOptionsPane.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control options sub-pane" },
     "PointerCameraOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control ▸ Alternative Pointer options" },
     "PointerOptionsActionSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control action sheet" },
-    "PointerDoubleClickSpeedRow.qml": { bucket: "Accessibility", note: "Pointer Control double-click speed slider row" },
     "PointerSpringLoadingDelayRow.qml": { bucket: "Accessibility", note: "Pointer Control spring-loading delay slider row" },
     "SpeakPointerOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Spoken Content ▸ Speak item under the pointer options" },
     "SpokenContentOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Spoken Content options sheet" },
@@ -127,6 +125,14 @@ const GROUP_C: Record<string, { working: string; diff: string }> = {
     "BluetoothDevicePairingSheet.qml": {
         working: "settings/qml/BluetoothPage.qml",
         diff: "Standalone device discovery & pairing sheet duplicating BluetoothPage's live Nearby Devices list + Connect/Pair flow",
+    },
+    "PointerDoubleClickSpeedRow.qml": {
+        working: "settings/qml/AccessibilityOptionsPage.qml",
+        diff: "Standalone Double-click speed slider row duplicating AccessibilityOptionsPage's pixel-matched Pointer Control slider bound to Access.doubleClickSpeed",
+    },
+    "MouseKeysToggleRow.qml": {
+        working: "settings/qml/AccessibilityOptionsPage.qml",
+        diff: "Standalone Mouse Keys toggle row duplicating AccessibilityOptionsPage's pixel-matched Pointer Control Mouse Keys switch bound to Access.mouseKeys",
     },
     "WifiAdvancedOptionsPane.qml": {
         working: "settings/qml/WiFiAdvancedSheet.qml",

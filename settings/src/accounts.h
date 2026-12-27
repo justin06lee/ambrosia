@@ -51,6 +51,8 @@ public:
     Q_INVOKABLE void setCroppedPicture(const QString &path, const QString &file, qreal zoom);
     // The short name a full name suggests, as the Mac makes one.
     Q_INVOKABLE QString suggestName(const QString &fullName) const;
+    // Cryptographically secure password suggestion (QRandomGenerator::system).
+    Q_INVOKABLE QString suggestPassword(const QString &kind, int length) const;
     // Why a short name can't be used, or "".
     Q_INVOKABLE QString nameProblem(const QString &name) const;
     Q_INVOKABLE void setAutoLogin(const QString &username);

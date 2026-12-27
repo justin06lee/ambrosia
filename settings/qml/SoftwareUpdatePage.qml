@@ -71,6 +71,7 @@ Page {
                     onClicked: Updates.check()
                 }
                 PushButton {
+                    objectName: "swUpdateNowBtn"
                     visible: page.count > 0 && !page.busy
                     text: qsTr("Update Now")
                     onClicked: confirm.open = true
@@ -215,37 +216,31 @@ Page {
 
     Sheet {
         id: confirm
+        objectName: "swUpdatePromptSheetHost"
         settings: page.settings
-        sheetWidth: 400
-        below: 24
+        sheetWidth: 480
+        chromeless: true
         onAccepted: {
             close();
             Updates.install();
         }
-        Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            font.weight: 600
-            text: page.count === 1 ? qsTr("Install 1 update?") : qsTr("Install %1 updates?").arg(page.count)
-        }
-        Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            color: Theme.color.label.secondary
-            text: qsTr("This updates the whole system. Some apps may need to restart afterwards.")
-        }
-        trailing: [
-            PushButton {
-                text: qsTr("Cancel")
-                minimumWidth: 88
-                onClicked: confirm.close()
-            },
-            PushButton {
-                text: qsTr("Update Now")
-                primary: true
-                minimumWidth: 88
-                onClicked: confirm.accepted()
+        SoftwareUpdatePromptSheet {
+            objectName: "swUpdatePromptDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            heading: page.count === 1 ? qsTr("Install 1 update?") : qsTr("Install %1 updates?").arg(page.count)
+            detailText: {
+                const names = Updates.packages.slice(0, 4).map(p => p.name).join(", ");
+                const more = page.count > 4 ? qsTr(" and %1 more").arg(page.count - 4) : "";
+                return names !== ""
+                    ? qsTr("Packages to update: %1%2. Some apps may need to restart afterwards.").arg(names).arg(more)
+                    : qsTr("This updates the whole system. Some apps may need to restart afterwards.");
             }
-        ]
+            notNowLabel: qsTr("Not Now")
+            installLabel: qsTr("Install")
+            onHelpRequested: if (page.settings && page.settings.showHelp) page.settings.showHelp(qsTr("Software Update"), qsTr("Updates are installed through PackageKit and your system package manager."))
+            onDeferred: confirm.close()
+            onInstallClicked: confirm.accepted()
+        }
     }
 }

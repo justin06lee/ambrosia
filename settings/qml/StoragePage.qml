@@ -88,6 +88,7 @@ Page {
         }
         InfoButton {
             id: catInfo
+            objectName: "storageCatInfoBtn_" + catRow.modelData.name
             visible: !catRow.busy
             x: parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
@@ -140,9 +141,24 @@ Page {
                     Repeater {
                         model: page.knownCategories
                         Rectangle {
+                            id: segRect
                             required property var modelData
                             required property int index
+                            objectName: "storageBarSeg_" + index
                             visible: modelData.bytes > 0 && Storage.total > 0
+                            activeFocusOnTab: visible
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: segRect.modelData.name + ": " + segRect.modelData.text
+                            onActiveFocusChanged: {
+                                if (activeFocus) {
+                                    barHoverCard.hoveredCategory = segRect.modelData.name;
+                                    barHoverCard.hoveredSize = segRect.modelData.text;
+                                    barHoverCard.anchorX = segRect.x + segRect.width / 2;
+                                    barHoverCard.shown = true;
+                                } else {
+                                    barHoverCard.shown = false;
+                                }
+                            }
                             width: Math.max(3, bar.width * modelData.bytes / Storage.total)
                             height: bar.height
                             topLeftRadius: index === 0 ? bar.radius : 0
@@ -154,6 +170,19 @@ Page {
                                 width: 1
                                 height: parent.height
                                 color: Look.box
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: segRect.modelData.name + ": " + segRect.modelData.text
+                                onEntered: {
+                                    barHoverCard.hoveredCategory = segRect.modelData.name;
+                                    barHoverCard.hoveredSize = segRect.modelData.text;
+                                    barHoverCard.anchorX = segRect.x + segRect.width / 2;
+                                    barHoverCard.shown = true;
+                                }
+                                onExited: barHoverCard.shown = false
                             }
                         }
                     }
@@ -179,6 +208,22 @@ Page {
                     border.width: 0.5
                     border.color: Look.dark ? "#4c4b4a" : "#cfcfcf"
                 }
+            }
+            StorageCategoryPopoverCard {
+                id: barHoverCard
+                objectName: "storageCategoryPopoverCard"
+                property bool shown: false
+                property string hoveredCategory: ""
+                property string hoveredSize: ""
+                property real anchorX: 0
+                visible: shown && hoveredCategory !== ""
+                dark: Look.dark
+                category: hoveredCategory
+                sizeText: hoveredSize
+                width: Math.max(implicitWidth, Math.max(hoveredCategory.length, hoveredSize.length) * 8 + 26)
+                x: bar.x + Math.max(0, Math.min(bar.width - width, anchorX - width / 2))
+                y: bar.y - height - 4
+                z: 20
             }
             Row {
                 x: Look.boxPadding
@@ -368,9 +413,26 @@ Page {
 
     Sheet {
         id: categorySheet
+        objectName: "storageCategorySheet"
         settings: page.settings
         sheetWidth: 460
         below: 20
+        property string sortColumn: "size"
+        property bool sortAsc: false
+        readonly property var sortedDetails: {
+            const copy = (Storage.details || []).slice();
+            const col = sortColumn;
+            const asc = sortAsc;
+            copy.sort((a, b) => {
+                if (col === "name") {
+                    const cmp = String(a.name || "").localeCompare(String(b.name || ""));
+                    return asc ? cmp : -cmp;
+                }
+                const diff = Number(a.bytes || 0) - Number(b.bytes || 0);
+                return asc ? diff : -diff;
+            });
+            return copy;
+        }
         onAccepted: close()
         readonly property bool isTrash: (page.shownCategory?.name ?? "") === qsTr("Trash")
         readonly property bool isDocuments: (page.shownCategory?.name ?? "") === qsTr("Documents")
@@ -392,6 +454,21 @@ Page {
         }
         Box {
             width: parent.width
+            StorageFilesTableHeader {
+                id: detailsHeader
+                objectName: "storageFilesTableHeader"
+                visible: Storage.details.length > 0
+                width: parent.width
+                height: 29
+                embedded: true
+                dark: Look.dark
+                sortColumn: categorySheet.sortColumn
+                ascending: categorySheet.sortAsc
+                onColumnClicked: (col) => {
+                    categorySheet.sortColumn = col;
+                    categorySheet.sortAsc = detailsHeader.ascending;
+                }
+            }
             Item {
                 visible: !Storage.detailsLoading && Storage.details.length === 0
                 width: parent.width
@@ -414,11 +491,12 @@ Page {
                     id: detailsCol
                     width: parent.width
                     Repeater {
-                        model: Storage.details
+                        model: categorySheet.sortedDetails
                         Item {
                             id: detRow
                             required property var modelData
                             required property int index
+                            objectName: "storageDetailRow_" + index
                             width: detailsCol.width
                             height: 44
                             Rectangle {

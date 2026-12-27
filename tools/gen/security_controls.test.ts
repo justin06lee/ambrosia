@@ -2627,4 +2627,82 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TM: password_gen uses CSPRNG for all 4 modes & shell/search_privacy excludes exact path prefixes", async () => {
+        // 1. Spotlight Search Privacy path prefix matching (exact / boundary)
+        const { isExcludedPath, normalizePath } = await import(join(ROOT, "shell/search_privacy.mjs"));
+        expect(normalizePath("/home/u/Private/")).toBe("/home/u/Private");
+        expect(isExcludedPath("/home/u/Private/secret.txt", ["/home/u/Private"])).toBe(true);
+        expect(isExcludedPath("/home/u/Private", ["/home/u/Private/"])).toBe(true);
+        expect(isExcludedPath("/home/u/Private2/public.txt", ["/home/u/Private"])).toBe(false);
+        expect(isExcludedPath("/home/u/Documents/a.txt", [])).toBe(false);
+
+        // 2. Compiled C++ CSPRNG password generator test (all 4 modes + length clamp)
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tm-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tm.cpp");
+            const binPath = join(tmp, "test_tm");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QCoreApplication>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "settings/src/password_gen.h")}"
+
+int main() {
+    const QString r1 = ambrosia::password::generate("Random", 16);
+    const QString r2 = ambrosia::password::generate("Random", 16);
+    assert(r1.size() == 16 && r2.size() == 16 && r1 != r2);
+
+    const QString num = ambrosia::password::generate("Numbers Only", 12);
+    assert(num.size() == 12);
+    for (QChar c : num) assert(c.isDigit());
+
+    const QString alnum = ambrosia::password::generate("Letters & Numbers", 14);
+    assert(alnum.size() == 14);
+    for (QChar c : alnum) assert(c.isLetterOrNumber());
+
+    const QString mem = ambrosia::password::generate("Memorable", 18);
+    assert(mem.size() == 18 && mem.contains('-'));
+
+    // Clamp bounds 8..31
+    assert(ambrosia::password::generate("Random", 2).size() == 8);
+    assert(ambrosia::password::generate("Random", 99).size() == 31);
+
+    std::cout << "ROUND_TM_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tm failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TM_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

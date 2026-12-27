@@ -8,10 +8,12 @@ Rectangle {
     implicitHeight: 199
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: embedded ? "transparent" : (dark ? "#1e1e1e" : "#f6f6f6")
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property var locations: []
+    property int selectedIndex: -1
     property string emptyText: "No Locations Added"
 
     // Top 1pt border + 8 alternating zebra rows (22pt each, last row clipped at y=166) + bottom 1pt border at y=166
@@ -31,25 +33,38 @@ Rectangle {
             width: parent.width - 2
 
             Repeater {
-                model: 8
+                model: Math.max(8, root.locations.length)
                 Rectangle {
                     required property int index
+                    objectName: index < root.locations.length ? ("spotlightPrivacyRow_" + index) : ""
                     width: parent.width
                     height: 22
-                    color: (index % 2 === 0)
-                        ? (root.dark ? "#1e1e1e" : "#ffffff")
-                        : (root.dark ? "#292929" : "#f4f5f5")
+                    color: (index < root.locations.length && index === root.selectedIndex)
+                        ? Theme.accent.bg
+                        : ((index % 2 === 0)
+                            ? (root.dark ? "#1e1e1e" : "#ffffff")
+                            : (root.dark ? "#292929" : "#f4f5f5"))
 
                     Text {
                         visible: index < root.locations.length
                         x: 8
+                        width: parent.width - 16
+                        elide: Text.ElideMiddle
                         anchors.verticalCenter: parent.verticalCenter
                         text: index < root.locations.length ? root.locations[index] : ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.variableAxes: ({ opsz: 13 })
-                        color: root.dark ? "#fafafa" : "#060606"
+                        color: (index < root.locations.length && index === root.selectedIndex)
+                            ? "#ffffff"
+                            : (root.dark ? "#fafafa" : "#060606")
                         renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: index < root.locations.length
+                        onClicked: root.selectedIndex = index
                     }
                 }
             }

@@ -2,6 +2,7 @@
 
 #include "avatar_crop.h"
 #include "dryrun.h"
+#include "password_gen.h"
 
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -154,6 +155,11 @@ QString Accounts::suggestName(const QString &fullName) const
     while (!name.isEmpty() && !name.front().isLetter() && name.front() != u'_')
         name.remove(0, 1);
     return name.left(32);
+}
+
+QString Accounts::suggestPassword(const QString &kind, int length) const
+{
+    return ambrosia::password::generate(kind, length);
 }
 
 QString Accounts::nameProblem(const QString &name) const

@@ -292,9 +292,15 @@ Page {
             y: 11.5
             spacing: 10
             PushButton {
+                objectName: "spotlightPrivacyBtn"
                 onWindow: true
                 text: qsTr("Search Privacy\u2026")
-                onClicked: page.showPrivacyHelp()
+                onClicked: {
+                    privacyPathInput.text = "";
+                    privacyListPane.selectedIndex = -1;
+                    privacySheet.open = true;
+                    privacyPathInput.forceActiveFocus();
+                }
             }
             HelpButton {
                 topic: "spotlight"
@@ -307,6 +313,95 @@ Page {
         settings: page.settings
         off: page.off
         onAllow: (kind, on) => page.allow(kind, on)
+    }
+
+    Sheet {
+        id: privacySheet
+        objectName: "spotlightPrivacySheet"
+        settings: page.settings
+        sheetWidth: 380
+        below: 16
+        readonly property var excluded: Preferences.all.searchExcludedPaths ?? []
+        function addPath(raw) {
+            let p = String(raw || "").trim();
+            while (p.length > 1 && p.endsWith("/"))
+                p = p.slice(0, -1);
+            if (p === "" || excluded.includes(p))
+                return;
+            Preferences.set("searchExcludedPaths", excluded.concat([p]));
+            privacyPathInput.text = "";
+            privacyPathInput.forceActiveFocus();
+        }
+        function removeSelected() {
+            const idx = privacyListPane.selectedIndex;
+            if (idx < 0 || idx >= excluded.length)
+                return;
+            const next = excluded.filter((_, i) => i !== idx);
+            privacyListPane.selectedIndex = -1;
+            Preferences.set("searchExcludedPaths", next);
+        }
+        onAccepted: {
+            if (privacyPathInput.text.trim() !== "")
+                addPath(privacyPathInput.text);
+            else
+                close();
+        }
+        Label {
+            width: parent.width
+            font.weight: 600
+            text: qsTr("Search Privacy")
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: qsTr("Prevent Spotlight from searching these folders:")
+        }
+        SpotlightPrivacyEmptyListPane {
+            id: privacyListPane
+            objectName: "spotlightPrivacyListPane"
+            width: parent.width
+            height: 170
+            embedded: true
+            dark: Look.dark
+            locations: privacySheet.excluded
+        }
+        Row {
+            width: parent.width
+            spacing: 6
+            NameField {
+                id: privacyPathInput
+                objectName: "spotlightPrivacyInput"
+                width: parent.width - addExBtn.width - remExBtn.width - 12
+                placeholder: qsTr("/home/user/Private")
+            }
+            PushButton {
+                id: addExBtn
+                objectName: "spotlightPrivacyAddBtn"
+                text: "+"
+                minimumWidth: 28
+                enabled: privacyPathInput.text.trim() !== ""
+                onClicked: privacySheet.addPath(privacyPathInput.text)
+            }
+            PushButton {
+                id: remExBtn
+                objectName: "spotlightPrivacyRemoveBtn"
+                text: "−"
+                minimumWidth: 28
+                enabled: privacyListPane.selectedIndex >= 0 && privacyListPane.selectedIndex < privacySheet.excluded.length
+                onClicked: privacySheet.removeSelected()
+            }
+        }
+        trailing: [
+            PushButton {
+                objectName: "spotlightPrivacyDoneBtn"
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: privacySheet.close()
+            }
+        ]
     }
 
     Sheet {

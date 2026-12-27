@@ -17,6 +17,7 @@ Page {
             height: 44
             label: Accounts.passwordSet ? qsTr("A login password has been set for this user.") : qsTr("No login password has been set for this user.")
             PushButton {
+                objectName: "passwordOpenChangeBtn"
                 text: Accounts.passwordSet ? qsTr("Change…") : qsTr("Set…")
                 onClicked: changeSheet.show()
             }
@@ -99,18 +100,29 @@ Page {
             }
             FormRow {
                 label: qsTr("New Password")
-                NameField {
-                    id: newField
-                    objectName: "changeNewPasswordField"
-                    width: 240
-                    ring: false
-                    activeFocusOnTab: true
-                    KeyNavigation.backtab: oldField
-                    KeyNavigation.tab: verifyField
-                    echoMode: TextInput.Password
-                    Accessible.passwordEdit: true
-                    passwordCharacter: "•"
-                    Accessible.name: qsTr("New password")
+                Row {
+                    spacing: 6
+                    NameField {
+                        id: newField
+                        objectName: "changeNewPasswordField"
+                        width: 174
+                        ring: false
+                        activeFocusOnTab: true
+                        KeyNavigation.backtab: oldField
+                        KeyNavigation.tab: verifyField
+                        echoMode: TextInput.Password
+                        Accessible.passwordEdit: true
+                        passwordCharacter: "•"
+                        Accessible.name: qsTr("New password")
+                    }
+                    PushButton {
+                        objectName: "passwordAssistBtn"
+                        text: qsTr("Suggest…")
+                        onClicked: {
+                            pwAssistPane.suggestion = Accounts.suggestPassword(pwAssistPane.passwordType, pwAssistPane.passwordLength);
+                            pwAssistSheet.open = true;
+                        }
+                    }
                 }
             }
             Item {
@@ -178,6 +190,54 @@ Page {
                 primary: true
                 enabled: changeSheet.ready
                 onClicked: changeSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: pwAssistSheet
+        objectName: "pwAssistSheetHost"
+        settings: page.settings
+        sheetWidth: 380
+        below: 16
+        onOpenChanged: if (!open) pwAssistPane.suggestion = ""
+        onAccepted: {
+            if (pwAssistPane.suggestion !== "") {
+                newField.text = pwAssistPane.suggestion;
+                verifyField.text = pwAssistPane.suggestion;
+            }
+            close();
+        }
+        PasswordAssistantPane {
+            id: pwAssistPane
+            objectName: "pwAssistPane"
+            anchors.horizontalCenter: parent.horizontalCenter
+            hostedInSheet: true
+            dark: Look.dark
+            onRegenerateRequested: (kind, len) => {
+                suggestion = Accounts.suggestPassword(kind, len);
+            }
+            onUsePasswordRequested: (pw) => {
+                if (pw !== "") {
+                    newField.text = pw;
+                    verifyField.text = pw;
+                }
+                pwAssistSheet.close();
+            }
+            onCancelled: pwAssistSheet.close()
+        }
+        trailing: [
+            PushButton {
+                objectName: "pwAssistCancelBtn"
+                text: qsTr("Cancel")
+                onClicked: pwAssistSheet.close()
+            },
+            PushButton {
+                objectName: "pwAssistUseBtn"
+                text: qsTr("Use Password")
+                primary: true
+                enabled: pwAssistPane.suggestion !== ""
+                onClicked: pwAssistSheet.accepted()
             }
         ]
     }

@@ -99,6 +99,7 @@ Singleton {
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
+    property alias searchExcludedPaths: adapter.searchExcludedPaths
     property alias searchHistory: adapter.searchHistory
     property alias searchRelatedContent: adapter.searchRelatedContent
     property alias searchQuickKeys: adapter.searchQuickKeys
@@ -173,7 +174,7 @@ Singleton {
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsNoBadge", "notificationsMuteSound", "notificationsAlerts", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
-        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
+        "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
@@ -337,6 +338,7 @@ Singleton {
             property string regionFirstDay: ""
             property bool liveText: true
             property list<string> searchOff: []
+            property list<string> searchExcludedPaths: []
             property list<string> searchHistory: []
             property bool searchRelatedContent: true
             property list<string> searchQuickKeys: []

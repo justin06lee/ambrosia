@@ -3307,4 +3307,314 @@ Item {
             mod.cleanup();
         }
     });
+
+    test("12. Settings SettingsWindow.qml (Wave 4): Storage Popover+TableHeader sort, SoftwareUpdate Prompt, Spotlight Privacy & PasswordAssistant wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property string pane: "storage"
+    property bool hasBattery: false
+    property bool hasMouse: true
+    property bool hasTrackpad: true
+    signal showRequested(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) {}
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({ searchOff: [], searchExcludedPaths: [] })
+    property var setCalls: []
+    function set(k, v) {
+        setCalls = setCalls.concat([{ key: k, value: v }]);
+        const copy = Object.assign({}, all);
+        copy[k] = v;
+        all = copy;
+    }
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "Storage",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string volume: "Ambrosia HD"
+    property string usedText: "120 GB of 500 GB used"
+    property real total: 500e9
+    property real used: 120e9
+    property var categories: [
+        { name: "Documents", bytes: 40e9, text: "40 GB" },
+        { name: "Applications", bytes: 80e9, text: "80 GB" }
+    ]
+    property bool emptyTrash: false
+    property var details: [
+        { name: "Zebra.mov", path: "/home/u/Documents/Zebra.mov", displayPath: "~/Documents/Zebra.mov", bytes: 500000000, text: "500 MB" },
+        { name: "Alpha.pdf", path: "/home/u/Documents/Alpha.pdf", displayPath: "~/Documents/Alpha.pdf", bytes: 100000000, text: "100 MB" }
+    ]
+    property bool detailsLoading: false
+    function start() {}
+    function stop() {}
+    function loadCategory(n) {}
+    function revealInFiles(p) {}
+    function trashItem(p, c) {}
+    function emptyTrashNow() {}
+}`,
+            },
+            {
+                name: "Updates",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string state: "ready"
+    property var packages: [
+        { name: "linux", version: "6.14.1" },
+        { name: "mesa", version: "25.0.2" }
+    ]
+    property int percent: 0
+    property string error: ""
+    property int installCalls: 0
+    function read() {}
+    function check() {}
+    function install() { installCalls += 1; }
+}`,
+            },
+            {
+                name: "Accounts",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var users: [{ path: "/u/1", uid: 1000, name: "alice", fullName: "Alice", admin: true, me: true, icon: "" }]
+    property var groups: []
+    property var pictures: []
+    property string autoLoginUser: "off"
+    property int admins: 1
+    property bool passwordSet: true
+    property bool changingPassword: false
+    property var suggestCalls: []
+    signal createDone(bool ok, string msg)
+    signal passwordDone(bool ok, string msg)
+    signal resetPasswordDone(bool ok, string msg)
+    function read() {}
+    function suggestName(s) { return s; }
+    function suggestPassword(kind, len) {
+        suggestCalls = suggestCalls.concat([{ kind: kind, len: len }]);
+        return kind === "Memorable" ? "amber4-cedar9-gr" : "Kx9!mP2@qR7#";
+    }
+    function nameProblem(s) { return ""; }
+    function groupNameProblem(s) { return ""; }
+    function createUser(f, n, p, a) {}
+    function changePassword(o, n) {}
+    function resetPassword(p, n, h) {}
+}`,
+            },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string systemName: "Ambrosia"; property string systemVersion: "1.0"; function read() {} function readVersion() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "WiFi", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Bluetooth", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property var blockedDevices: []; property var pairingRequest: ({}); function read() {} function submitPairingPasskey(p) {} function confirmPairing(a, i) {} function cancelPairing() {} function unblockDevice(a) {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property bool adding: false; function read() {} function cancelAdd() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave4.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 800
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave4"
+            when: windowShown
+
+            function test_storage_updates_spotlight_password_assistant() {
+                Theme.reduceMotion = true;
+                setWin.requestActivate();
+                wait(60);
+
+                // 1. Storage: hover bar segment shows StorageCategoryPopoverCard; categorySheet StorageFilesTableHeader sorts rows by Name vs Size
+                setWin.choose("storage");
+                wait(50);
+                const seg0 = findByName(setWin, "storageBarSeg_0");
+                const popCard = findByName(setWin, "storageCategoryPopoverCard");
+                verify(seg0 && popCard);
+                mouseMove(seg0, seg0.width / 2, seg0.height / 2);
+                wait(25);
+                compare(popCard.visible, true);
+                compare(popCard.category, "Documents");
+                compare(popCard.sizeText, "40 GB");
+
+                const docInfo = findByName(setWin, "storageCatInfoBtn_Documents");
+                const catSheet = findByName(setWin, "storageCategorySheet");
+                verify(docInfo && catSheet);
+                mouseClick(docInfo, docInfo.width / 2, docInfo.height / 2, Qt.LeftButton);
+                tryCompare(catSheet, "opacity", 1.0);
+                // Default sort is size descending -> Zebra.mov (500 MB) first
+                compare(catSheet.sortedDetails[0].name, "Zebra.mov");
+                const sortName = findByName(setWin, "storageSortNameBtn");
+                verify(sortName);
+                mouseClick(sortName, sortName.width / 2, sortName.height / 2, Qt.LeftButton);
+                wait(20);
+                // Clicking Name sorts ascending -> Alpha.pdf first!
+                compare(catSheet.sortedDetails[0].name, "Alpha.pdf");
+                keyClick(Qt.Key_Escape);
+                tryCompare(catSheet, "open", false);
+
+                // 2. Software Update: SoftwareUpdatePromptSheet Escape cancels (0 installCalls), Return installs
+                setWin.choose("softwareupdate");
+                wait(50);
+                const updBtn = findByName(setWin, "swUpdateNowBtn");
+                const updHost = findByName(setWin, "swUpdatePromptSheetHost");
+                const updDialog = findByName(setWin, "swUpdatePromptDialog");
+                verify(updBtn && updHost && updDialog);
+                mouseClick(updBtn, updBtn.width / 2, updBtn.height / 2, Qt.LeftButton);
+                tryCompare(updHost, "opacity", 1.0);
+                verify(updDialog.detailText.indexOf("linux") >= 0);
+                verify(updDialog.detailText.indexOf("mesa") >= 0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(updHost, "open", false);
+                compare(Updates.installCalls, 0);
+
+                mouseClick(updBtn, updBtn.width / 2, updBtn.height / 2, Qt.LeftButton);
+                tryCompare(updHost, "opacity", 1.0);
+                keyClick(Qt.Key_Return);
+                tryCompare(updHost, "open", false);
+                compare(Updates.installCalls, 1);
+
+                // 3. Spotlight Search Privacy: scroll SpotlightPage to bottom, click Search Privacy…, add 2 folders via real typing + Return, remove 1st
+                setWin.choose("spotlight");
+                wait(50);
+                const privBtn = findByName(setWin, "spotlightPrivacyBtn");
+                const privSheet = findByName(setWin, "spotlightPrivacySheet");
+                const privIn = findByName(setWin, "spotlightPrivacyInput");
+                const privRem = findByName(setWin, "spotlightPrivacyRemoveBtn");
+                verify(privBtn && privSheet && privIn && privRem);
+                let flick = privBtn.parent;
+                while (flick && flick.contentY === undefined)
+                    flick = flick.parent;
+                if (flick)
+                    flick.contentY = Math.max(0, flick.contentHeight - flick.height);
+                wait(25);
+                mouseClick(privBtn, privBtn.width / 2, privBtn.height / 2, Qt.LeftButton);
+                tryCompare(privSheet, "opacity", 1.0);
+                tryCompare(privIn, "activeFocus", true);
+                typeText(this, "/home/u/Private");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                typeText(this, "/home/u/Work");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                compare(Preferences.all.searchExcludedPaths.length, 2);
+                const row0 = findByName(setWin, "spotlightPrivacyRow_0");
+                verify(row0);
+                mouseClick(row0, row0.width / 2, row0.height / 2, Qt.LeftButton);
+                wait(15);
+                mouseClick(privRem, privRem.width / 2, privRem.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.searchExcludedPaths.length, 1);
+                compare(Preferences.all.searchExcludedPaths[0], "/home/u/Work");
+                keyClick(Qt.Key_Escape);
+                tryCompare(privSheet, "open", false);
+
+                // 4. Password Assistant: Suggest… opens PasswordAssistantPane, cycles type to Memorable, Return populates newField & verifyField
+                setWin.choose("password");
+                wait(50);
+                const openChg = findByName(setWin, "passwordOpenChangeBtn");
+                verify(openChg);
+                mouseClick(openChg, openChg.width / 2, openChg.height / 2, Qt.LeftButton);
+                wait(35);
+                const assistBtn = findByName(setWin, "passwordAssistBtn");
+                const assistHost = findByName(setWin, "pwAssistSheetHost");
+                const assistPane = findByName(setWin, "pwAssistPane");
+                const newPwField = findByName(setWin, "changeNewPasswordField");
+                verify(assistBtn && assistHost && assistPane && newPwField);
+                mouseClick(assistBtn, assistBtn.width / 2, assistBtn.height / 2, Qt.LeftButton);
+                tryCompare(assistHost, "opacity", 1.0);
+                compare(assistPane.suggestion, "Kx9!mP2@qR7#");
+                // Escape closes without modifying newPwField and clears suggestion
+                keyClick(Qt.Key_Escape);
+                tryCompare(assistHost, "open", false);
+                compare(newPwField.text, "");
+                compare(assistPane.suggestion, "");
+
+                // Reopen, cycle type to Memorable, Return applies suggestion to newPwField
+                mouseClick(assistBtn, assistBtn.width / 2, assistBtn.height / 2, Qt.LeftButton);
+                tryCompare(assistHost, "opacity", 1.0);
+                const typeBtn = findByName(setWin, "pwAssistTypeBtn");
+                verify(typeBtn);
+                mouseClick(typeBtn, typeBtn.width / 2, typeBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(assistPane.passwordType, "Memorable");
+                compare(assistPane.suggestion, "amber4-cedar9-gr");
+                keyClick(Qt.Key_Return);
+                tryCompare(assistHost, "open", false);
+                compare(newPwField.text, "amber4-cedar9-gr");
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 4 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave4::test_storage_updates_spotlight_password_assistant()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
 });
