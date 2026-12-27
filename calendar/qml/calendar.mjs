@@ -1022,7 +1022,8 @@ function event(part, fallback) {
         if (alarmParts[i].alert !== alarm.alert && !extraAlerts.includes(alarmParts[i].alert))
             extraAlerts.push(alarmParts[i].alert);
     }
-    const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
+    const explicitStamp = when("LAST-MODIFIED") || when("DTSTAMP");
+    const modified = explicitStamp || fallback;
     const transpRaw = text("TRANSP").trim().toUpperCase();
     const travelRaw = text("X-APPLE-TRAVEL-DURATION").trim();
     const travelMinutes = travelRaw !== "" ? duration(travelRaw) : 0;
@@ -1077,6 +1078,7 @@ function event(part, fallback) {
         alarmParts: alarmParts,
         created: when("CREATED") || modified,
         modified: modified,
+        modifiedExplicit: explicitStamp > 0,
         extra: part.props.filter(each => !eventKnown.includes(each.name)),
         parts: part.parts.filter(inner => !consumedAlarms.has(inner)),
     };
@@ -1311,15 +1313,40 @@ function componentPropValue(part, propName) {
     return found ? String(found.value || "") : "";
 }
 
+function eventSequence(ev) {
+    if (!ev || !Array.isArray(ev.extra))
+        return 0;
+    const found = ev.extra.find(p => p && p.name === "SEQUENCE");
+    if (!found)
+        return 0;
+    const n = Number(String(found.value || "").trim());
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}
+
+// RFC 5545 / macOS Calendar conflict resolution: compare SEQUENCE first, then
+// explicit LAST-MODIFIED/DTSTAMP. Re-importing an older or identical invite
+// never overwrites a newer version or the user's own local edits.
+function isIncomingEventNewer(existing, incoming) {
+    const exSeq = eventSequence(existing);
+    const inSeq = eventSequence(incoming);
+    if (inSeq !== exSeq)
+        return inSeq > exSeq;
+    // If the incoming file carries neither LAST-MODIFIED nor DTSTAMP, do not
+    // overwrite an existing event that already lives in the target calendar.
+    if (incoming.modifiedExplicit === false)
+        return false;
+    return Number(incoming.modified || 0) > Number(existing.modified || 0);
+}
+
 // Merges a parsed .ics (`incoming`) into an existing writable calendar (`target`):
 // - Keeps repeating series UIDs and their RECURRENCE-ID overrides linked together.
-// - Upserts events by (UID, RECURRENCE-ID) so importing the same file twice does
-//   not create duplicates and updated occurrences replace old ones in place.
+// - Upserts events by (UID, RECURRENCE-ID) only when incoming has higher SEQUENCE
+//   or newer LAST-MODIFIED/DTSTAMP so re-importing an old invite never undoes edits.
 // - Preserves custom VTIMEZONE and non-event components (e.g., VTODO) from
 //   `incoming.others`, deduplicated by TZID / (component name + UID).
 export function mergeImportedCalendar(target, incoming) {
     if (!target || !incoming)
-        return { added: 0, updated: 0, othersAdded: 0, othersUpdated: 0 };
+        return { added: 0, updated: 0, skipped: 0, othersAdded: 0, othersUpdated: 0 };
     if (!Array.isArray(target.events))
         target.events = [];
     if (!Array.isArray(target.others))
@@ -1331,6 +1358,7 @@ export function mergeImportedCalendar(target, incoming) {
 
     let added = 0;
     let updated = 0;
+    let skipped = 0;
     let anonSeq = 0;
     for (const ev of (incoming.events || [])) {
         const copy = Object.assign({}, ev);
@@ -1340,8 +1368,13 @@ export function mergeImportedCalendar(target, incoming) {
         }
         const key = importEventKey(copy);
         if (byKey.has(key)) {
-            target.events[byKey.get(key)] = copy;
-            updated += 1;
+            const idx = byKey.get(key);
+            if (isIncomingEventNewer(target.events[idx], copy)) {
+                target.events[idx] = copy;
+                updated += 1;
+            } else {
+                skipped += 1;
+            }
         } else {
             byKey.set(key, target.events.length);
             target.events.push(copy);
@@ -1383,7 +1416,7 @@ export function mergeImportedCalendar(target, incoming) {
         othersAdded += 1;
     }
 
-    return { added, updated, othersAdded, othersUpdated };
+    return { added, updated, skipped, othersAdded, othersUpdated };
 }
 
 export function writeCalendar(calendar) {

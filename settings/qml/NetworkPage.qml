@@ -133,13 +133,10 @@ Page {
         ]
         onChosen: (value) => {
             if (value === "order") {
-                const list = [];
-                for (const s of (Network.connected ?? []))
-                    if (s.uuid) list.push({ uuid: s.uuid, name: s.name });
-                for (const s of (Network.others ?? []))
-                    if (s.uuid) list.push({ uuid: s.uuid, name: s.name });
+                const list = Network.orderedServices();
                 serviceOrderDialog.services = list;
                 serviceOrderDialog.selectedIndex = list.length > 0 ? 0 : -1;
+                serviceOrderDialog.errorText = "";
                 serviceOrderSheet.open = true;
             } else {
                 App.openModule("kcm_networkmanagement");
@@ -153,7 +150,20 @@ Page {
         settings: page.settings
         sheetWidth: 359
         chromeless: true
+        onOpenChanged: if (!open) serviceOrderDialog.errorText = ""
         onAccepted: serviceOrderDialog.accepted()
+        Connections {
+            target: Network
+            function onServiceOrderDone(ok, message) {
+                if (!serviceOrderSheet.open)
+                    return;
+                if (ok) {
+                    serviceOrderSheet.close();
+                } else {
+                    serviceOrderDialog.errorText = message || qsTr("Couldn't save service order.");
+                }
+            }
+        }
         NetworkServiceOrderSheet {
             id: serviceOrderDialog
             objectName: "networkServiceOrderDialog"
@@ -161,10 +171,12 @@ Page {
             dark: Look.dark
             onCancelled: serviceOrderSheet.close()
             onAccepted: {
-                const uuids = orderedUuids();
-                if (uuids.length > 0)
-                    Network.setServiceOrder(uuids);
-                serviceOrderSheet.close();
+                errorText = "";
+                const ids = orderedIds();
+                if (ids.length > 0)
+                    Network.setServiceOrder(ids);
+                else
+                    serviceOrderSheet.close();
             }
         }
     }

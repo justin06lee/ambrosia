@@ -14,9 +14,12 @@
 #include <NetworkManagerQt/Manager>
 #include <NetworkManagerQt/Settings>
 
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QProcess>
 #include <QStandardPaths>
 #include <algorithm>
+#include <memory>
 
 using namespace NetworkManager;
 
@@ -195,15 +198,37 @@ void Network::refresh()
         if (const int n = ++named[name]; n > 1)
             name += QLatin1Char(' ') + QString::number(n);
         // One the user has named goes by that (Details…'s Name).
-        if (const Connection::Ptr saved = connectionOf(device);
-            saved && device->type() != Device::Wifi && !saved->name().startsWith(QLatin1String("Wired connection")))
+        const Connection::Ptr saved = connectionOf(device);
+        if (saved && device->type() != Device::Wifi && !saved->name().startsWith(QLatin1String("Wired connection")))
             name = saved->name();
+        int routeMetric = -1;
+        auto readMetric = [](const Connection::Ptr &c) -> int {
+            if (!c || !c->settings())
+                return -1;
+            const auto ipv4 = c->settings()->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>();
+            return (ipv4 && ipv4->routeMetric() >= 0) ? ipv4->routeMetric() : -1;
+        };
+        if (device->type() == Device::Wifi) {
+            for (const Connection::Ptr &c : listConnections()) {
+                if (!c || !c->settings() || c->settings()->connectionType() != ConnectionSettings::Wireless)
+                    continue;
+                const QString iface = c->settings()->interfaceName();
+                if (!iface.isEmpty() && iface != device->interfaceName())
+                    continue;
+                const int m = readMetric(c);
+                if (m >= 0 && (routeMetric < 0 || m < routeMetric))
+                    routeMetric = m;
+            }
+        } else {
+            routeMetric = readMetric(saved);
+        }
         const QVariantMap service{
             {QStringLiteral("id"), device->uni()},
             {QStringLiteral("name"), name},
             {QStringLiteral("kind"), kindOf(device->type())},
             {QStringLiteral("state"), stateOf(device)},
-            {QStringLiteral("uuid"), connectionOf(device) ? connectionOf(device)->uuid() : QString()},
+            {QStringLiteral("uuid"), saved ? saved->uuid() : QString()},
+            {QStringLiteral("routeMetric"), routeMetric},
         };
         (service.value(QStringLiteral("state")) == QLatin1String("connected") ? connected : others).append(service);
     }
@@ -300,27 +325,142 @@ void Network::applyDetails(const QString &uuid, const QVariantMap &changes)
     });
 }
 
-void Network::setServiceOrder(const QStringList &orderedUuids)
+QVariantList Network::orderedServices() const
 {
-    const auto plan = ambrosia::network::buildServiceOrderMetrics(orderedUuids);
-    if (plan.isEmpty() || dryRun("set network service order (route metrics)"))
-        return;
-    for (const auto &[uuid, metric] : plan) {
-        const Connection::Ptr connection = findConnectionByUuid(uuid);
-        if (!connection || !connection->settings())
-            continue;
-        auto settings = connection->settings();
-        if (auto ipv4 = settings->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>()) {
-            ipv4->setInitialized(true);
-            ipv4->setRouteMetric(metric);
+    QVector<ambrosia::network::ServiceOrderEntry> entries;
+    int rank = 0;
+    auto collect = [&](const QVariantList &list) {
+        for (const QVariant &v : list) {
+            const QVariantMap m = v.toMap();
+            const QString id = m.value(QStringLiteral("id")).toString();
+            if (id.isEmpty())
+                continue;
+            entries.append({
+                id,
+                m.value(QStringLiteral("name")).toString(),
+                m.value(QStringLiteral("kind")).toString(),
+                m.value(QStringLiteral("routeMetric"), -1).toInt(),
+                rank++,
+            });
         }
-        if (auto ipv6 = settings->setting(Setting::Ipv6).dynamicCast<Ipv6Setting>()) {
-            ipv6->setInitialized(true);
-            ipv6->setRouteMetric(metric);
-        }
-        connection->update(settings->toMap());
+    };
+    collect(m_connected);
+    collect(m_others);
+    const auto sorted = ambrosia::network::sortServicesByMetric(entries);
+    QVariantList out;
+    for (const auto &e : sorted) {
+        out.append(QVariantMap{
+            {QStringLiteral("id"), e.id},
+            {QStringLiteral("name"), e.name},
+            {QStringLiteral("kind"), e.kind},
+            {QStringLiteral("routeMetric"), e.metric},
+        });
     }
-    m_refresh.start();
+    return out;
+}
+
+void Network::setServiceOrder(const QStringList &orderedIds)
+{
+    const auto plan = ambrosia::network::buildServiceOrderMetrics(orderedIds);
+    if (plan.isEmpty()) {
+        Q_EMIT serviceOrderDone(true, {});
+        return;
+    }
+    if (dryRun("set network service order (route metrics)")) {
+        Q_EMIT serviceOrderDone(true, {});
+        return;
+    }
+
+    struct PendingUpdate {
+        Connection::Ptr conn;
+        Device::Ptr activeDev;
+        NMVariantMapMap map;
+    };
+    QVector<PendingUpdate> updates;
+    QSet<QString> seenConns;
+
+    for (const auto &[id, metric] : plan) {
+        const Device::Ptr dev = findNetworkInterface(id);
+        QVector<Connection::Ptr> targets;
+        if (dev && dev->type() == Device::Wifi) {
+            // Apply Wi-Fi priority across ALL saved wireless profiles for this
+            // interface (and unbound profiles) so switching SSIDs keeps the order.
+            for (const Connection::Ptr &c : listConnections()) {
+                if (!c || !c->settings() || c->settings()->connectionType() != ConnectionSettings::Wireless)
+                    continue;
+                const QString iface = c->settings()->interfaceName();
+                if (iface.isEmpty() || iface == dev->interfaceName())
+                    targets.append(c);
+            }
+        } else if (dev) {
+            if (const Connection::Ptr c = connectionOf(dev))
+                targets.append(c);
+        } else if (const Connection::Ptr byUuid = findConnectionByUuid(id)) {
+            targets.append(byUuid);
+        }
+
+        for (const Connection::Ptr &conn : targets) {
+            if (!conn || !conn->settings() || seenConns.contains(conn->uuid()))
+                continue;
+            seenConns.insert(conn->uuid());
+            auto settings = conn->settings();
+            if (auto ipv4 = settings->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>()) {
+                ipv4->setInitialized(true);
+                ipv4->setRouteMetric(metric);
+            }
+            if (auto ipv6 = settings->setting(Setting::Ipv6).dynamicCast<Ipv6Setting>()) {
+                ipv6->setInitialized(true);
+                ipv6->setRouteMetric(metric);
+            }
+            Device::Ptr liveDev;
+            if (dev && dev->activeConnection() && dev->activeConnection()->uuid() == conn->uuid())
+                liveDev = dev;
+            updates.append({conn, liveDev, settings->toMap()});
+        }
+    }
+
+    if (updates.isEmpty()) {
+        Q_EMIT serviceOrderDone(false, tr("No saved network profiles could be updated."));
+        return;
+    }
+
+    struct BatchState {
+        int remaining = 0;
+        QString firstError;
+        QVector<QPair<Device::Ptr, NMVariantMapMap>> liveReapplies;
+    };
+    auto state = std::make_shared<BatchState>();
+    state->remaining = updates.size();
+
+    for (const PendingUpdate &u : updates) {
+        QDBusPendingReply<> reply = u.conn->update(u.map);
+        auto *watcher = new QDBusPendingCallWatcher(reply, this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, state, liveDev = u.activeDev, map = u.map] {
+            watcher->deleteLater();
+            if (watcher->isError()) {
+                if (state->firstError.isEmpty())
+                    state->firstError = watcher->error().message().isEmpty()
+                        ? tr("Couldn't update network service order.")
+                        : watcher->error().message();
+            } else if (liveDev) {
+                state->liveReapplies.append({liveDev, map});
+            }
+            if (--state->remaining == 0) {
+                if (!state->firstError.isEmpty()) {
+                    Q_EMIT serviceOrderDone(false, state->firstError);
+                    return;
+                }
+                // Reapply updated metrics immediately onto active devices so the
+                // live routing table reflects the new order without reconnecting.
+                for (const auto &[d, m] : state->liveReapplies) {
+                    if (d)
+                        d->reapplyConnection(m, 0, 0);
+                }
+                m_refresh.start();
+                Q_EMIT serviceOrderDone(true, {});
+            }
+        });
+    }
 }
 
 void Network::readFirewall()

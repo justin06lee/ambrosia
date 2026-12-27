@@ -12,6 +12,10 @@ QtObject {
     property string dockBadge: "inbox"
     property string downloadsFolder: "~/Downloads"
     property bool followUpSuggestions: true
+    // Focus Filter: OFF by default ("") — Mail never hides mail during Focus
+    // until the user explicitly chooses a Focus mode and filter scope in Settings.
+    property string focusFilterFocusMode: ""
+    property string focusFilterScope: "vip"
 
     // Fonts & Colors
     property string listFont: "Inter 13"
@@ -73,6 +77,8 @@ QtObject {
         property alias dockBadge: prefs.dockBadge
         property alias downloadsFolder: prefs.downloadsFolder
         property alias followUpSuggestions: prefs.followUpSuggestions
+        property alias focusFilterFocusMode: prefs.focusFilterFocusMode
+        property alias focusFilterScope: prefs.focusFilterScope
         property alias listFont: prefs.listFont
         property alias messageFont: prefs.messageFont
         property alias fixedFont: prefs.fixedFont

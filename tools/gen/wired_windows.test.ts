@@ -911,7 +911,7 @@ QtObject {
             id: "m1", mailbox: "inbox", accountId: "acc1",
             sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@example.com",
             subject: "Q4 Budget Review", body: "Please review.",
-            date: "Today", timestamp: 1798000000000, unread: true, flagged: false,
+            date: "Today", timestamp: 1798000000000, unread: true, flagged: true,
             attachments: [], cc: "", bcc: "", threadId: "t1"
         },
         {
@@ -919,7 +919,7 @@ QtObject {
             sender: "Weekly Digest <news@list.example>", from: "news@list.example", to: "user@example.com",
             subject: "Weekly Newsletter", body: "Top stories.",
             date: "Today", timestamp: 1797990000000, unread: true, flagged: false,
-            listUnsubscribe: "https://list.example/unsub?id=42",
+            listUnsubscribe: "https://list.example/unsub?token=a%2Bb%3Dc%20d",
             attachments: [], cc: "", bcc: "", threadId: "t2"
         },
         {
@@ -1149,16 +1149,27 @@ Item {
             tryCompare(qOverlay, "visible", false);
             compare(mailWin.mailbox, "custom:work");
 
-            // 4. FocusFilterBar & UnsubscribeSuggestionPopover (Round TR)
+            // 4. FocusFilterBar (OFF by default!) & UnsubscribeSuggestionPopover (Round TR + TT)
             mailWin.mailbox = "inbox";
             wait(20);
             const focusBar = findByName(mailWin, "mailFocusFilterBar");
             const focusToggle = findByName(mailWin, "focusFilterToggleBtn");
             verify(focusBar && focusToggle);
+            compare(Prefs.focusFilterFocusMode, "");
             compare(focusBar.visible, false);
             compare(mailWin.listed.length, 3);
-            // Turning on Work Focus shows FocusFilterBar & filters mailing-list messages out of Inbox
+            // Turning on Do Not Disturb or Work with default settings hides ZERO mail!
+            App.focusMode = "Do Not Disturb";
+            wait(15);
+            compare(focusBar.visible, false);
+            compare(mailWin.listed.length, 3);
             App.focusMode = "Work";
+            wait(15);
+            compare(focusBar.visible, false);
+            compare(mailWin.listed.length, 3);
+            // Explicitly configuring Work Focus -> VIPs & Flagged activates FocusFilterBar & filters Inbox
+            Prefs.focusFilterFocusMode = "Work";
+            Prefs.focusFilterScope = "vip";
             wait(20);
             compare(focusBar.visible, true);
             compare(mailWin.listed.length, 1);
@@ -1166,8 +1177,14 @@ Item {
             mouseClick(focusToggle, focusToggle.width / 2, focusToggle.height / 2, Qt.LeftButton);
             wait(20);
             compare(mailWin.listed.length, 3);
+            // Ending Focus and turning Work Focus back on resets "Turn Off" override!
+            App.focusMode = "";
+            wait(15);
+            App.focusMode = "Work";
+            wait(20);
+            compare(mailWin.listed.length, 1);
 
-            // UnsubscribeSuggestionPopover: hidden on m1 (no List-Unsubscribe), visible on m2 (HTTPS) and m3 (mailto)
+            // UnsubscribeSuggestionPopover: Unsubscribe opens exact encoded URL & keeps banner visible; Ignore hides it
             const unsubBanner = findByName(mailWin, "mailUnsubscribeBanner");
             const unsubIgnore = findByName(mailWin, "unsubscribeIgnoreBtn");
             const unsubBtn = findByName(mailWin, "unsubscribeActionBtn");
@@ -1178,20 +1195,18 @@ Item {
             mailWin.selectedId = "m2";
             wait(20);
             compare(mailWin.showUnsubscribeBanner, true);
-            // Unsubscribe on HTTPS mailing list calls App.openExternalUrl and hides banner for m2
             mouseClick(unsubBtn, unsubBtn.width / 2, unsubBtn.height / 2, Qt.LeftButton);
             wait(20);
             compare(App.openedUrls.length, 1);
-            compare(App.openedUrls[0], "https://list.example/unsub?id=42");
-            compare(mailWin.showUnsubscribeBanner, false);
-            // Switching to m3 still shows its banner; clicking Ignore hides m3 without opening URL
-            mailWin.selectedId = "m3";
-            wait(20);
-            compare(mailWin.showUnsubscribeBanner, true);
+            compare(App.openedUrls[0], "https://list.example/unsub?token=a%2Bb%3Dc%20d");
+            compare(mailWin.showUnsubscribeBanner, true); // still visible until Ignore!
             mouseClick(unsubIgnore, unsubIgnore.width / 2, unsubIgnore.height / 2, Qt.LeftButton);
             wait(20);
             compare(mailWin.showUnsubscribeBanner, false);
-            compare(App.openedUrls.length, 1);
+            // Switching to m3 still shows its banner
+            mailWin.selectedId = "m3";
+            wait(20);
+            compare(mailWin.showUnsubscribeBanner, true);
 
             mailWin.close();
         }
@@ -4400,17 +4415,24 @@ QtObject {
                 source: `import QtQuick
 QtObject {
     property var connected: [
-        { id: "eth0", name: "Ethernet", kind: "ethernet", state: "connected", uuid: "eth-uuid" },
-        { id: "wlan0", name: "Wi-Fi", kind: "wifi", state: "connected", uuid: "wifi-uuid" }
+        { id: "eth0", name: "Ethernet", kind: "ethernet", state: "connected", uuid: "eth-uuid", routeMetric: 200 },
+        { id: "wlan0", name: "Wi-Fi", kind: "wifi", state: "connected", uuid: "wifi-uuid", routeMetric: 300 }
     ]
     property var others: [
-        { id: "usb0", name: "USB LAN", kind: "ethernet", state: "disconnected", uuid: "usb-uuid" }
+        { id: "usb0", name: "USB LAN", kind: "ethernet", state: "disconnected", uuid: "usb-uuid", routeMetric: 100 }
     ]
     property var vpn: ({})
     property var vpns: []
     property bool firewallActive: false
     property string firewallBackend: "firewalld"
     property var orderCalls: []
+    property bool failNextOrder: false
+    property var savedOrder: [
+        { id: "usb0", name: "USB LAN", kind: "ethernet", routeMetric: 100 },
+        { id: "eth0", name: "Ethernet", kind: "ethernet", routeMetric: 200 },
+        { id: "wlan0", name: "Wi-Fi", kind: "wifi", routeMetric: 300 }
+    ]
+    signal serviceOrderDone(bool ok, string message)
     function readFirewall() {}
     function setFirewallActive(on) {}
     function setActive(id, on) {}
@@ -4418,7 +4440,22 @@ QtObject {
     function setVpnActive(u, on) {}
     function details(u) { return ({}); }
     function applyDetails(u, c) {}
-    function setServiceOrder(uuids) { orderCalls = orderCalls.concat([uuids]); }
+    function orderedServices() { return savedOrder; }
+    function setServiceOrder(ids) {
+        orderCalls = orderCalls.concat([ids]);
+        if (failNextOrder) {
+            failNextOrder = false;
+            serviceOrderDone(false, "Authorization cancelled.");
+            return;
+        }
+        const byId = {};
+        for (let i = 0; i < savedOrder.length; ++i) byId[savedOrder[i].id] = savedOrder[i];
+        const next = [];
+        for (let i = 0; i < ids.length; ++i)
+            if (byId[ids[i]]) next.push(Object.assign({}, byId[ids[i]], { routeMetric: (i + 1) * 100 }));
+        savedOrder = next;
+        serviceOrderDone(true, "");
+    }
 }`,
             },
             {
@@ -4528,7 +4565,8 @@ Item {
                 setWin.requestActivate();
                 wait(60);
 
-                // 1. Network: More -> Set Service Order… -> Escape cancels with 0 calls; reopen -> move Wi-Fi above Ethernet -> Return saves exact UUID order!
+                // 1. Network: More -> Set Service Order… shows SAVED metric order (USB LAN first even though disconnected!),
+                //    refusal keeps sheet open with inline error, acceptance saves & persists order on reopen!
                 setWin.choose("network");
                 wait(50);
                 const moreMenu = findByName(setWin, "networkMoreMenu");
@@ -4538,6 +4576,7 @@ Item {
                 moreMenu.chosen("order");
                 tryCompare(orderHost, "opacity", 1.0);
                 compare(orderDlg.services.length, 3);
+                compare(orderDlg.services[0].id, "usb0");
                 keyClick(Qt.Key_Escape);
                 tryCompare(orderHost, "open", false);
                 compare(Network.orderCalls.length, 0);
@@ -4551,10 +4590,22 @@ Item {
                 wait(15);
                 mouseClick(upBtn, upBtn.width / 2, upBtn.height / 2, Qt.LeftButton);
                 wait(15);
+                // First attempt refused (e.g. polkit cancelled) -> sheet STAYS OPEN & shows error
+                Network.failNextOrder = true;
+                keyClick(Qt.Key_Return);
+                wait(25);
+                compare(orderHost.open, true);
+                verify(orderDlg.errorText.indexOf("Authorization cancelled") >= 0);
+                // Retry succeeds -> sheet closes and reopening shows newly saved order!
                 keyClick(Qt.Key_Return);
                 tryCompare(orderHost, "open", false);
-                compare(Network.orderCalls.length, 1);
-                compare(Network.orderCalls[0], ["wifi-uuid", "eth-uuid", "usb-uuid"]);
+                compare(Network.orderCalls.length, 2);
+                compare(Network.orderCalls[1], ["eth0", "usb0", "wlan0"]);
+                moreMenu.chosen("order");
+                tryCompare(orderHost, "opacity", 1.0);
+                compare(orderDlg.services[0].id, "eth0");
+                keyClick(Qt.Key_Escape);
+                tryCompare(orderHost, "open", false);
 
                 // 2. Printers: PrinterInfoGeneralPane edits Location & persists via Printers.updatePrinterInfo; status-only markers use PrinterSupplyStatusRow!
                 setWin.choose("printers");

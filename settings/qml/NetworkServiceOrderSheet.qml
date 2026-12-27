@@ -15,21 +15,24 @@ Rectangle {
     property bool hostedInSheet: false
 
     property string locationName: matchNib ? "Item1" : "Automatic"
-    // Each entry may be a string or { uuid, name } so callers get ordered UUIDs back.
+    // Each entry may be a string or { id, name } (or { uuid, name }) so callers get ordered IDs back.
     property var services: matchNib ? [] : ["Wi-Fi", "Ethernet", "Thunderbolt Bridge", "USB 10/100/1000 LAN"]
     property int selectedIndex: -1
+    property string errorText: ""
 
     function labelOf(item) {
         if (item === null || item === undefined) return "";
         if (typeof item === "string") return item;
-        return String(item.name || item.uuid || "");
+        return String(item.name || item.id || item.uuid || "");
     }
-    function orderedUuids() {
+    function orderedIds() {
         const out = [];
         for (let i = 0; i < (services ? services.length : 0); ++i) {
             const it = services[i];
-            if (it && typeof it === "object" && it.uuid)
-                out.push(String(it.uuid));
+            if (it && typeof it === "object") {
+                const key = it.id || it.uuid || "";
+                if (key) out.push(String(key));
+            }
         }
         return out;
     }
@@ -193,14 +196,17 @@ Rectangle {
         }
     }
 
-    // Instruction label
+    // Instruction / inline error label
     Text {
-        x: 82.5; y: 232; width: 194.5
+        objectName: "netOrderErrorLabel"
+        x: 20; y: 232; width: 319
         horizontalAlignment: Text.AlignHCenter
-        text: "Drag services to change order."
+        elide: Text.ElideRight
+        text: root.errorText !== "" ? root.errorText : "Drag services to change order."
         font.family: Theme.uiFont
-        font.pixelSize: 13
-        color: root.labelColor
+        font.pixelSize: root.errorText !== "" ? 11 : 13
+        renderType: Text.NativeRendering
+        color: root.errorText !== "" ? (root.dark ? "#ff453a" : "#ff3b30") : root.labelColor
     }
 
     // Up / Down reorder buttons (hidden in nib screenshot mode; real keyboard/click reorder)

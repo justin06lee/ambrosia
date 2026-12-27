@@ -2889,7 +2889,15 @@ int main() {
         }
     });
 
-    test("Round TQ: network_order.h builds ascending deduplicated route metrics & printers_args.h builds lpadmin modify args", () => {
+    test("Round TQ + TT: network_order.h sorts by saved metric (not connected-first) & builds ascending route metrics; printers_args.h builds lpadmin modify args", () => {
+        const netCpp = readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8");
+        expect(netCpp).toContain("QDBusPendingCallWatcher");
+        expect(netCpp).toContain("reapplyConnection");
+        expect(netCpp).toContain("serviceOrderDone");
+        const accCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
+        expect(accCpp).toContain("void Accounts::callPicture(");
+        expect(accCpp).toContain("Q_EMIT pictureDone(false, err)");
+
         const qtPrefix = "/opt/homebrew/opt/qtbase";
         const qtInclude = `${qtPrefix}/include`;
         const qtLib = `${qtPrefix}/lib`;
@@ -2913,6 +2921,18 @@ int main() {
     assert(plan[0].first == "wifi-1" && plan[0].second == 100);
     assert(plan[1].first == "eth-2" && plan[1].second == 200);
     assert(plan[2].first == "usb-3" && plan[2].second == 300);
+
+    // Saved metric order wins over connected-first fallbackRank
+    QVector<ambrosia::network::ServiceOrderEntry> raw{
+        {"eth0", "Ethernet", "ethernet", 300, 0},
+        {"wlan0", "Wi-Fi", "wifi", -1, 1},
+        {"usb0", "USB LAN", "ethernet", 100, 2},
+    };
+    auto sorted = ambrosia::network::sortServicesByMetric(raw);
+    assert(sorted.size() == 3);
+    assert(sorted[0].id == "usb0");
+    assert(sorted[1].id == "eth0");
+    assert(sorted[2].id == "wlan0");
 
     auto mod = ambrosia::printers::buildLpadminModifyArgs("Desk_Laser", "Desk Laser Pro", "Studio B");
     assert(mod == QStringList({"-p", "Desk_Laser", "-D", "Desk Laser Pro", "-L", "Studio B"}));
@@ -2972,9 +2992,9 @@ int main() {
 
 int main() {
     using ambrosia::mail::parseListUnsubscribe;
-    // Prefers https:// over mailto: and http://
-    assert(parseListUnsubscribe("<mailto:unsub@list.example>, <https://list.example/unsub?id=9>") == "https://list.example/unsub?id=9");
-    assert(parseListUnsubscribe("<mailto:leave@list.example?subject=unsubscribe>") == "mailto:leave@list.example?subject=unsubscribe");
+    // Prefers https:// over mailto: and http://, and preserves %20, %2B, %3D in tokens (FullyEncoded)
+    assert(parseListUnsubscribe("<mailto:unsub@list.example>, <https://list.example/unsub?token=a%2Bb%3Dc%20d>") == "https://list.example/unsub?token=a%2Bb%3Dc%20d");
+    assert(parseListUnsubscribe("<mailto:leave@list.example?subject=opt%20out%2Bnow%3D1>") == "mailto:leave@list.example?subject=opt%20out%2Bnow%3D1");
     assert(parseListUnsubscribe("<http://list.example/out>") == "http://list.example/out");
     // Rejects unsafe schemes
     assert(parseListUnsubscribe("<javascript:alert(1)>, <file:///etc/passwd>, <data:text/html,hi>").isEmpty());

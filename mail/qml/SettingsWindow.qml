@@ -232,9 +232,41 @@ PreferencesWindow {
                 }
             }
 
-            RightLabel { rightEdge: 205; topY: 168; text: "Follow Up:"; opacity: 0.45 }
+            RightLabel { rightEdge: 205; topY: 168; text: "Focus filter:" }
+            Popup {
+                x: 213; y: 164; width: 220
+                items: [
+                    { text: "Off", value: "" },
+                    { text: "Do Not Disturb", value: "Do Not Disturb" },
+                    { text: "Work", value: "Work" },
+                    { text: "Personal", value: "Personal" },
+                    { text: "Sleep", value: "Sleep" },
+                    { text: "Reduce Interruptions", value: "Reduce Interruptions" },
+                ]
+                current: Prefs.focusFilterFocusMode
+                onChosen: (v) => Prefs.focusFilterFocusMode = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 204; text: "Focus shows:"; opacity: Prefs.focusFilterFocusMode !== "" ? 1.0 : 0.45 }
+            Popup {
+                x: 213; y: 200; width: 220
+                enabled: Prefs.focusFilterFocusMode !== ""
+                opacity: enabled ? 1.0 : 0.45
+                items: {
+                    const list = [{ text: "VIPs & Flagged", value: "vip" }];
+                    for (const acc of (MailStore.accounts || [])) {
+                        if (acc && acc.id)
+                            list.push({ text: acc.name || acc.email || acc.id, value: "account:" + acc.id });
+                    }
+                    return list;
+                }
+                current: Prefs.focusFilterScope
+                onChosen: (v) => Prefs.focusFilterScope = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 238; text: "Follow Up:"; opacity: 0.45 }
             Check {
-                x: 213; y: 168
+                x: 213; y: 238
                 text: "Enable message follow up suggestions"
                 checked: false
                 enabled: false // Unavailable: message follow-up suggestions are not implemented
@@ -243,7 +275,7 @@ PreferencesWindow {
             HelpCircle {
                 x: 503; y: 232
                 helpTitle: "General Mail Settings"
-                helpBody: "Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, and where downloaded attachments are saved."
+                helpBody: "Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies."
             }
         }
     }

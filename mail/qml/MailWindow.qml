@@ -280,7 +280,19 @@ Window {
     }
 
     property bool focusFilterOverrideOff: false
-    readonly property bool focusFilterActive: Boolean(App.focusMode && App.focusMode !== "") && !focusFilterOverrideOff
+    // Focus Filter is OFF by default until the user configures Prefs.focusFilterFocusMode
+    // in Mail Settings. Never silently hides messages during Do Not Disturb or unconfigured Focuses.
+    readonly property bool focusFilterConfigured: Boolean(App.focusMode && App.focusMode !== "")
+        && Boolean(Prefs.focusFilterFocusMode && Prefs.focusFilterFocusMode !== "")
+        && App.focusMode === Prefs.focusFilterFocusMode
+    readonly property bool focusFilterActive: focusFilterConfigured && !focusFilterOverrideOff
+    // Reset any temporary "Turn Off" override whenever Focus changes or ends.
+    Connections {
+        target: App
+        function onFocusModeChanged() {
+            win.focusFilterOverrideOff = false;
+        }
+    }
     property var dismissedUnsubscribeIds: ({})
     readonly property bool showUnsubscribeBanner: {
         const id = currentMsg && currentMsg.id ? String(currentMsg.id) : "";
@@ -298,15 +310,14 @@ Window {
         const target = currentMsg && currentMsg.listUnsubscribe ? String(currentMsg.listUnsubscribe).trim() : "";
         if (!id || !target) return;
         const lower = target.toLowerCase();
+        // Opening a compose draft or browser page does not complete unsubscribing;
+        // keep the banner visible until the user explicitly chooses Ignore.
         if (lower.startsWith("mailto:")) {
             openMailto(target);
-            dismissUnsubscribeFor(id);
             showToast("Unsubscribe draft opened");
         } else if (lower.startsWith("https://") || lower.startsWith("http://")) {
-            if (App.openExternalUrl(target)) {
-                dismissUnsubscribeFor(id);
+            if (App.openExternalUrl(target))
                 showToast("Opened unsubscribe page");
-            }
         }
     }
 
@@ -330,7 +341,13 @@ Window {
             arr = MailStore.filtered(mailbox, category, searchQuery, filterEnabled && unreadOnly).slice();
         }
         if (focusFilterActive && mailbox === "inbox") {
-            arr = arr.filter(m => !m.listUnsubscribe || Boolean(m.flagged) || MailStore.isVip(m.from || m.sender || ""));
+            const scope = String(Prefs.focusFilterScope || "vip");
+            if (scope.startsWith("account:")) {
+                const wantAcc = scope.slice(8);
+                arr = arr.filter(m => String(m.accountId || m.account || "") === wantAcc);
+            } else {
+                arr = arr.filter(m => Boolean(m.flagged) || MailStore.isVip(m.from || m.sender || ""));
+            }
         }
         if (filterEnabled) {
             if (flaggedOnly)
@@ -1386,7 +1403,7 @@ Window {
             FocusFilterBar {
                 id: focusFilterBar
                 objectName: "mailFocusFilterBar"
-                visible: Boolean(App.focusMode && App.focusMode !== "")
+                visible: win.focusFilterConfigured
                 anchors {
                     left: parent.left; right: parent.right
                     top: win.filterEnabled ? filterChips.bottom : (win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom)

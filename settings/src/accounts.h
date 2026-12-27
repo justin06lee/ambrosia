@@ -86,6 +86,7 @@ private:
     void readAutoLogin();
     void readGroups();
     void call(const QString &path, const QString &method, const QVariantList &arguments, const char *what);
+    void callPicture(const QString &path, const QString &iconFile, const char *what);
 
     QVariantList m_users;
     QVariantList m_groups;

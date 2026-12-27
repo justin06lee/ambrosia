@@ -215,18 +215,42 @@ void Accounts::setFullName(const QString &path, const QString &name)
         call(path, u"SetRealName"_s, {clean}, "set a user's full name");
 }
 
+void Accounts::callPicture(const QString &path, const QString &iconFile, const char *what)
+{
+    if (dryRun(what)) {
+        Q_EMIT pictureDone(true, {});
+        return;
+    }
+    QDBusMessage message = QDBusMessage::createMethodCall(accounts, path, userInterface, u"SetIconFile"_s);
+    message.setArguments({iconFile});
+    message.setInteractiveAuthorizationAllowed(true);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message, 120000), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        if (watcher->isError()) {
+            const QString err = watcher->error().message().isEmpty()
+                ? tr("Couldn't change the user's picture.")
+                : watcher->error().message();
+            qWarning("Settings: AccountsService SetIconFile: %s", qPrintable(err));
+            Q_EMIT pictureDone(false, err);
+            return;
+        }
+        read();
+        Q_EMIT pictureDone(true, {});
+    });
+}
+
 void Accounts::setPicture(const QString &path, const QString &file)
 {
     const QString local = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
-    call(path, u"SetIconFile"_s, {local}, "set a user's picture");
+    callPicture(path, local, "set a user's picture");
 }
 
 void Accounts::setCroppedPicture(const QString &path, const QString &file, qreal zoom)
 {
     const QString local = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
     if (zoom <= 0.001) {
-        setPicture(path, local);
-        Q_EMIT pictureDone(true, {});
+        callPicture(path, local, "set a user's picture");
         return;
     }
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -240,8 +264,7 @@ void Accounts::setCroppedPicture(const QString &path, const QString &file, qreal
         Q_EMIT pictureDone(false, tr("Couldn't save the cropped picture."));
         return;
     }
-    call(path, u"SetIconFile"_s, {dest}, "set a user's cropped picture");
-    Q_EMIT pictureDone(true, {});
+    callPicture(path, dest, "set a user's cropped picture");
 }
 
 void Accounts::deleteUser(qlonglong uid, bool removeHome)

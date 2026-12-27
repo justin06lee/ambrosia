@@ -1198,14 +1198,34 @@ describe("ICS import merge (Round TO: RECURRENCE-ID pairing, idempotent re-impor
         expect(out1).toContain("BEGIN:VTODO");
         expect(out1).toContain("SUMMARY:Bring slides");
 
-        // Re-importing the exact same .ics makes ZERO duplicates (updates in place)
-        const parsedAgain = C.parseCalendar(ics.replace("Weekly Sync (Moved)", "Weekly Sync (Moved v2)"), "invite.ics", now + 1000);
-        const second = C.mergeImportedCalendar(target, parsedAgain);
+        // Re-importing the exact same .ics with no newer SEQUENCE/LAST-MODIFIED does NOT overwrite user edits!
+        target.events[1].title = "User Edited Title";
+        C.touch(target.events[1], now + 5000);
+        const reimportOld = C.parseCalendar(ics, "invite.ics", now + 9000);
+        const skippedRes = C.mergeImportedCalendar(target, reimportOld);
+        expect(skippedRes.added).toBe(0);
+        expect(skippedRes.updated).toBe(0);
+        expect(skippedRes.skipped).toBe(2);
+        expect(target.events.length).toBe(2);
+        expect(target.events[1].title).toBe("User Edited Title");
+
+        // Importing a revision with higher SEQUENCE:2 updates in place even over local edit
+        const icsSeq2 = ics
+            .replace("SUMMARY:Weekly Sync (Moved)", "SEQUENCE:2\r\nSUMMARY:Weekly Sync (Moved v2)");
+        const parsedSeq2 = C.parseCalendar(icsSeq2, "invite.ics", now + 1000);
+        const second = C.mergeImportedCalendar(target, parsedSeq2);
         expect(second.added).toBe(0);
-        expect(second.updated).toBe(2);
+        expect(second.updated).toBe(1);
+        expect(second.skipped).toBe(1);
         expect(second.othersAdded).toBe(0);
         expect(second.othersUpdated).toBe(2);
         expect(target.events.length).toBe(2);
+        expect(target.events[1].title).toBe("Weekly Sync (Moved v2)");
+        // Importing a stale SEQUENCE:1 with a newer LAST-MODIFIED does NOT downgrade SEQUENCE:2
+        const icsStaleSeq1 = ics
+            .replace("SUMMARY:Weekly Sync (Moved)", "SEQUENCE:1\r\nLAST-MODIFIED:20990101T000000Z\r\nSUMMARY:Stale Downgrade");
+        const staleRes = C.mergeImportedCalendar(target, C.parseCalendar(icsStaleSeq1, "invite.ics", now + 20000));
+        expect(staleRes.updated).toBe(0);
         expect(target.events[1].title).toBe("Weekly Sync (Moved v2)");
         const out2 = C.writeCalendar(target);
         expect((out2.match(/TZID:Custom\/AmbrosiaZone/g) ?? []).length).toBe(1);
