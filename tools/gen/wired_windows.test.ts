@@ -5572,6 +5572,31 @@ Item {
                 tryCompare(calWin, "visible", false);
                 verify(Store.diskMap[repCalId].indexOf("Saved Weekly Sync") >= 0);
 
+                // Round VK: Calendar SettingsWindow unbacked checkboxes honestly disabled & unchecked
+                const calSet = Qt.createQmlObject('import Calendar; SettingsWindow { visible: true }', calWin);
+                verify(calSet);
+                calSet.current = 2; // Alerts tab
+                wait(40);
+                for (const name of ["calLocalOnlyAlertsCheck", "calTimeToLeaveCheck", "calShowSharedMessagesCheck", "calShowInvitationMessagesCheck"]) {
+                    const chk = findByName(calSet, name);
+                    verify(chk, "missing " + name);
+                    compare(chk.enabled, false);
+                    compare(chk.checked, false);
+                }
+                calSet.current = 3; // Advanced tab
+                wait(40);
+                for (const name of ["calSeparateWindowsCheck", "calAskBeforeSendingCheck"]) {
+                    const chk = findByName(calSet, name);
+                    verify(chk, "missing " + name);
+                    compare(chk.enabled, false);
+                    compare(chk.checked, false);
+                }
+                const wkChk = findByName(calSet, "calWeekNumbersCheck");
+                verify(wkChk);
+                compare(wkChk.enabled, true);
+                calSet.close();
+                calSet.destroy();
+
                 calWin.close();
             }
         }
