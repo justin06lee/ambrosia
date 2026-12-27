@@ -1,5 +1,7 @@
 #pragma once
 
+#include "folderview.h"
+
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QSettings>
@@ -71,6 +73,7 @@ class Prefs : public QObject
 public:
     static Prefs *instance();
     static Prefs *create(QQmlEngine *, QJSEngine *);
+    ~Prefs() override;
 
     QString newWindow() const;
     void setNewWindow(const QString &place);
@@ -180,12 +183,14 @@ private:
     explicit Prefs(QObject *parent = nullptr);
     bool set(const QString &key, const QVariant &value);
     void refreshConfHash();
+    void flushRecentFolders(bool onQuit = false);
     void emitExternalIfChanged(bool externalChanged, bool alreadyChanged, bool alreadyFolderViews);
     void warnCorruptKey(const QString &settingsKey, const QString &heading, const QString &what);
 
     mutable QSettings m_settings;
     QFileSystemWatcher m_watcher;
     QByteArray m_confHash;
+    FolderViewPrefs::RecentFoldersBuffer m_recents;
     int m_tab = 0;
     bool m_folderViewsCorruptWarned = false;
     bool m_folderOptionsCorruptWarned = false;
