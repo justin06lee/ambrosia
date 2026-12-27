@@ -494,7 +494,7 @@ int main(int argc, char **argv) {
         // Persisted after EACH send (3 due items -> 3 checkpoints)
         expect(snapshots.length).toBe(3);
         // After m1 succeeds, m2 and m3 are STILL saved on disk (if Mail quits here, nothing is lost)
-        expect(snapshots[0].map((x) => x.id)).toEqual(["m2", "m3", "m4"]);
+        expect(snapshots[0]?.map((x) => x.id)).toEqual(["m2", "m3", "m4"]);
         // Final state: m1 gone, m2 & m3 kept and marked failed, m4 untouched
         expect(res.sent).toBe(1);
         expect(res.failed).toBe(2);
