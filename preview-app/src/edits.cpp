@@ -1,4 +1,5 @@
 #include "edits.h"
+#include "../../kit/docmeta.h"
 
 #include <QBuffer>
 #include <QColorSpace>
@@ -377,6 +378,7 @@ bool Edits::losslessTurnJpeg(const QString &path, int quarterTurns)
     const QByteArray dirEnc = QFile::encodeName(targetInfo.absolutePath());
 
     QFile::setPermissions(made, QFile::permissions(targetPath));
+    DocMeta::copyXattrs(targetPath, made);
     // Sync the staged file to disk before atomically replacing targetPath so a
     // power cut right after rename cannot leave an empty picture.
     int fd = ::open(madeEnc.constData(), O_RDWR);
@@ -444,7 +446,13 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     const QByteArray preservedJpegMeta = (format == "jpeg" && info.isFile())
         ? extractJpegMetadata(path, !picture.colorSpace().isValid())
         : QByteArray();
-    QSaveFile out(path);
+    const QString targetPath = (info.isSymLink() && !info.canonicalFilePath().isEmpty())
+        ? info.canonicalFilePath()
+        : path;
+    const DocMeta::XattrList savedXattrs = QFileInfo(targetPath).isFile()
+        ? DocMeta::snapshotXattrs(targetPath)
+        : DocMeta::XattrList{};
+    QSaveFile out(targetPath);
     if (!out.open(QIODevice::WriteOnly)) {
         if (why)
             *why = out.errorString();
@@ -480,11 +488,18 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
             return false;
         }
     }
+    bool xattrsAppliedToFd = false;
+    if (!savedXattrs.isEmpty() && out.handle() >= 0) {
+        DocMeta::applyXattrsFd(out.handle(), savedXattrs);
+        xattrsAppliedToFd = true;
+    }
     if (!out.commit()) {
         if (why)
             *why = out.errorString();
         return false;
     }
+    if (!savedXattrs.isEmpty() && !xattrsAppliedToFd)
+        DocMeta::applyXattrs(targetPath, savedXattrs);
     return true;
 }
 

@@ -15713,6 +15713,7 @@ describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again 
             writeFileSync(
                 cpp,
                 `#include "preview-app/src/edits.h"
+#include "kit/docmeta.h"
 #include <QBuffer>
 #include <QColor>
 #include <QDir>
@@ -16097,6 +16098,80 @@ int main(int argc, char **argv) {
         // And reading through the symlink sees the same turned picture!
         const QImage turnedViaLink = QImageReader(linkPath).read();
         assert(!turnedViaLink.isNull() && turnedViaLink.size() == QSize(16, 32));
+    }
+
+    // 9) Round ZX: Finder tags (user.xdg.tags) and comments (user.xdg.comment) survive BOTH
+    //    lossless JPEG turn (jpegtran + rename) AND QSaveFile re-encode / edit saves!
+    {
+        auto readAttr = [](const QString &p, const char *key) -> QByteArray {
+            const QByteArray enc = QFile::encodeName(p);
+#ifdef Q_OS_MAC
+            const ssize_t sz = ::getxattr(enc.constData(), key, nullptr, 0, 0, XATTR_NOFOLLOW);
+#else
+            const ssize_t sz = ::lgetxattr(enc.constData(), key, nullptr, 0);
+#endif
+            if (sz <= 0)
+                return {};
+            QByteArray v(int(sz), '\0');
+#ifdef Q_OS_MAC
+            const ssize_t got = ::getxattr(enc.constData(), key, v.data(), size_t(v.size()), 0, XATTR_NOFOLLOW);
+#else
+            const ssize_t got = ::lgetxattr(enc.constData(), key, v.data(), size_t(v.size()));
+#endif
+            return got > 0 ? v.left(int(got)) : QByteArray();
+        };
+        auto writeComment = [](const QString &p, const QByteArray &val) -> bool {
+            const QByteArray enc = QFile::encodeName(p);
+#ifdef Q_OS_MAC
+            return ::setxattr(enc.constData(), "user.xdg.comment", val.constData(), size_t(val.size()), 0, XATTR_NOFOLLOW) == 0;
+#else
+            return ::lsetxattr(enc.constData(), "user.xdg.comment", val.constData(), size_t(val.size()), 0) == 0;
+#endif
+        };
+
+        // (a) Lossless turn on symlinked JPEG preserves tags & comment on target!
+        const QString realJpg = dir + "/xattr_lossless.jpg";
+        const QString linkJpg = dir + "/xattr_lossless_link.jpg";
+        QImage orig(32, 16, QImage::Format_RGB32);
+        orig.fill(QColor(40, 80, 120));
+        assert(orig.save(realJpg, "JPEG", 95));
+        assert(QFile::link(realJpg, linkJpg));
+        assert(DocMeta::writeTags(realJpg, {"Work", "Blue"}));
+        assert(writeComment(realJpg, "sunset beach"));
+        assert(Edits::losslessTurnJpeg(linkJpg, 1));
+        assert(QFileInfo(linkJpg).isSymLink());
+        assert(DocMeta::readTags(realJpg) == QStringList({"Work", "Blue"}));
+        assert(readAttr(realJpg, "user.xdg.comment") == "sunset beach");
+
+        // (b) QSaveFile re-encode turn (odd-sided JPEG) AND edited PNG save preserve tags & comment!
+        const QString oddJpg = dir + "/xattr_odd.jpg";
+        QImage oddImg(21, 19, QImage::Format_RGB32);
+        oddImg.fill(QColor(150, 90, 40));
+        assert(oddImg.save(oddJpg, "JPEG", 95));
+        assert(DocMeta::writeTags(oddJpg, {"Travel", "Green"}));
+        assert(writeComment(oddJpg, "odd-sided note"));
+        QString why;
+        assert(Edits::writePicture(oddJpg, 1, &why));
+        assert(DocMeta::readTags(oddJpg) == QStringList({"Travel", "Green"}));
+        assert(readAttr(oddJpg, "user.xdg.comment") == "odd-sided note");
+
+        const QString edPng = dir + "/xattr_edit.png";
+        QImage pngImg(20, 16, QImage::Format_RGBA8888);
+        pngImg.fill(QColor(10, 20, 30));
+        assert(pngImg.save(edPng, "PNG"));
+        assert(DocMeta::writeTags(edPng, {"Design", "Purple"}));
+        assert(writeComment(edPng, "edited png comment"));
+        QImage mod = Edits::read(edPng);
+        mod.fill(QColor(220, 100, 50));
+        Edits::set(edPng, mod);
+        assert(Edits::writePicture(edPng, 0, &why));
+        assert(DocMeta::readTags(edPng) == QStringList({"Design", "Purple"}));
+        assert(readAttr(edPng, "user.xdg.comment") == "edited png comment");
+        Edits::drop(edPng);
+
+        // (c) Best-effort xattr helpers never fail on invalid fd / missing path
+        DocMeta::applyXattrsFd(-1, {{"user.xdg.tags", "Nope"}});
+        DocMeta::applyXattrs(dir + "/does_not_exist.png", {{"user.xdg.tags", "Nope"}});
     }
 
     std::puts("ZP_PREVIEW_SAVE_OK");
