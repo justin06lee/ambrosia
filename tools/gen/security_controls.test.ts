@@ -13960,6 +13960,20 @@ int main(int argc, char **argv) {
         const QString v = QString::fromLocal8Bit(argv[4]);
         return FolderViewPrefs::commitKey(s, k, v, false) ? 0 : 2;
     }
+    if (argc == 4 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-recents-add")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        FolderViewPrefs::RecentFoldersBuffer b(10);
+        b.loadFrom(s);
+        if (!b.record(QUrl::fromLocalFile(QString::fromLocal8Bit(argv[3]))))
+            return 2;
+        return b.flush(s, nullptr, 5000) ? 0 : 3;
+    }
+    if (argc == 3 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-recents-clear")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        FolderViewPrefs::RecentFoldersBuffer b(10);
+        b.loadFrom(s);
+        return b.clear(s, nullptr, 5000) ? 0 : 2;
+    }
     const QString tmpDir = QString::fromLocal8Bit(argv[1]);
 
     // 1) kitNoteRecent returns false with exact corruptPath, leaves broken bytes untouched,
@@ -14408,6 +14422,65 @@ int main(int argc, char **argv) {
                     assert(hsZa.externalChanged == true);
                     assert(bufA.reloadIfClean(yxS) == true);
                     assert(bufA.list().contains(bFolderUrl));
+                }
+
+                // 4j) Round ZB: Two-process locked merge of pending recent folders!
+                //     (1) Process B adds a folder during Process A's pause -> A's flush keeps BOTH A's and B's folders!
+                //     (2) Process B clears the menu during Process A's pause -> A's flush leaves ONLY what A visited since
+                //         (NEVER resurrecting pre-clear folders)!
+                {
+                    const QString zbDir = tmpDir + "/zb-recents";
+                    assert(QDir().mkpath(zbDir));
+                    const QString zbIni = zbDir + "/files.conf";
+                    QSettings zbS(zbIni, QSettings::IniFormat);
+                    const QString u0 = QUrl::fromLocalFile(madeDirs[0]).toString();
+                    const QString u1 = QUrl::fromLocalFile(madeDirs[1]).toString();
+                    const QString u2 = QUrl::fromLocalFile(madeDirs[2]).toString();
+                    const QString u3 = QUrl::fromLocalFile(madeDirs[3]).toString();
+                    assert(FolderViewPrefs::commitKey(zbS, QStringLiteral("recentFolders"), QStringList{u0}, false, 5000));
+
+                    // Case 1: B adds madeDirs[2] during A's debounce pause after A visited madeDirs[1]
+                    FolderViewPrefs::RecentFoldersBuffer bufA(500);
+                    bufA.loadFrom(zbS);
+                    QByteArray zbHash = FolderViewPrefs::fileContentHash(zbIni);
+                    assert(bufA.record(QUrl::fromLocalFile(madeDirs[1])));
+                    assert(bufA.list() == (QStringList{u1, u0}));
+
+                    QProcess pAddB;
+                    pAddB.start(QCoreApplication::applicationFilePath(),
+                                {QStringLiteral("--worker-recents-add"), zbIni, madeDirs[2]});
+                    assert(pAddB.waitForFinished(10000) && pAddB.exitStatus() == QProcess::NormalExit && pAddB.exitCode() == 0);
+
+                    bool listChanged = false;
+                    FolderViewPrefs::CommitHashSync hsZb1{&zbHash, false};
+                    assert(bufA.flush(zbS, &hsZb1, 5000, &listChanged));
+                    assert(hsZb1.externalChanged == true);
+                    assert(listChanged == true);
+                    assert(bufA.list() == (QStringList{u1, u2, u0}));
+                    {
+                        QSettings diskZb1(zbIni, QSettings::IniFormat);
+                        assert(diskZb1.value(QStringLiteral("recentFolders")).toStringList() == (QStringList{u1, u2, u0}));
+                    }
+
+                    // Case 2: B clears the menu during A's debounce pause after A visited madeDirs[3]
+                    assert(bufA.record(QUrl::fromLocalFile(madeDirs[3])));
+                    assert(bufA.list() == (QStringList{u3, u1, u2, u0}));
+
+                    QProcess pClearB;
+                    pClearB.start(QCoreApplication::applicationFilePath(),
+                                  {QStringLiteral("--worker-recents-clear"), zbIni});
+                    assert(pClearB.waitForFinished(10000) && pClearB.exitStatus() == QProcess::NormalExit && pClearB.exitCode() == 0);
+
+                    bool listChanged2 = false;
+                    FolderViewPrefs::CommitHashSync hsZb2{&zbHash, false};
+                    assert(bufA.flush(zbS, &hsZb2, 5000, &listChanged2));
+                    assert(hsZb2.externalChanged == true);
+                    assert(listChanged2 == true);
+                    assert(bufA.list() == (QStringList{u3}));
+                    {
+                        QSettings diskZb2(zbIni, QSettings::IniFormat);
+                        assert(diskZb2.value(QStringLiteral("recentFolders")).toStringList() == (QStringList{u3}));
+                    }
                 }
             }
         }
