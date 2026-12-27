@@ -1286,9 +1286,10 @@ int main(int argc, char **argv) {
                 writeFileSync(join(mailMod, "Typing.qml"), `import QtQuick\nQtObject { function typed() { return false; } }\n`);
                 symlinkSync(join(ROOT, "mail/qml/ComposeSheet.qml"), join(mailUiMod, "ComposeSheet.qml"));
                 symlinkSync(join(ROOT, "mail/qml/LinkSheet.qml"), join(mailUiMod, "LinkSheet.qml"));
+                symlinkSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), join(mailUiMod, "RemindMeSheet.qml"));
                 symlinkSync(join(ROOT, "mail/qml/Look.qml"), join(mailUiMod, "Look.qml"));
                 symlinkSync(join(ROOT, "calculator/qml/mathnotes.mjs"), join(mailUiMod, "mathnotes.mjs"));
-                writeFileSync(join(mailUiMod, "qmldir"), "module MailUI\nsingleton Look 1.0 Look.qml\nComposeSheet 1.0 ComposeSheet.qml\nLinkSheet 1.0 LinkSheet.qml\n");
+                writeFileSync(join(mailUiMod, "qmldir"), "module MailUI\nsingleton Look 1.0 Look.qml\nComposeSheet 1.0 ComposeSheet.qml\nLinkSheet 1.0 LinkSheet.qml\nRemindMeSheet 1.0 RemindMeSheet.qml\n");
                 writeFileSync(
                     join(dir, "tst_compose_scheduled.qml"),
                     `import QtQuick
@@ -1897,6 +1898,143 @@ int main(int argc, char **argv) {
             if (run.status !== 0)
                 throw new Error(`test_sy failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("ROUND_SY_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test("Round SZ: RemindMeSheet is reachable from MailWindow & ComposeSheet and opens/schedules custom date/time via real mouse clicks", async () => {
+        const { scanReachability } = await import(join(ROOT, "tools/reachability.ts"));
+        const reach = scanReachability(ROOT);
+        expect(reach.reachableSet.has("mail/qml/RemindMeSheet.qml")).toBe(true);
+
+        const mw = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mw).toContain("Remind Me Later…");
+        expect(mw).toContain("win.openRemindMeLater()");
+        expect(mw).toContain("id: remindMeLaterSheet");
+        expect(mw).toContain("App.scheduleReminder(");
+
+        // Real qmltestrunner test: open ComposeSheet -> click Send split chevron -> click "Send Later…"
+        // -> RemindMeSheet opens -> click day 15 + time stepper + Schedule -> scheduleRequested fires with exact epoch ms
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-sz-mail-"));
+        try {
+            const { mkdirSync, symlinkSync } = await import("node:fs");
+            const mailMod = join(dir, "Mail");
+            const mailUiMod = join(dir, "MailUI");
+            mkdirSync(mailMod, { recursive: true });
+            mkdirSync(mailUiMod, { recursive: true });
+            writeFileSync(join(mailMod, "qmldir"), "module Mail\nsingleton Prefs 1.0 Prefs.qml\nsingleton MailStore 1.0 MailStore.qml\nsingleton App 1.0 App.qml\nTyping 1.0 Typing.qml\n");
+            writeFileSync(join(mailMod, "Prefs.qml"), `pragma Singleton\nimport QtQuick\nQtObject { property string messageFormat: "rich"; property bool markExternalDomains: false; property string internalDomains: ""; property bool autoCopySelf: false; property string autoCopyKind: "bcc"; property string fixedFont: "Menlo 12"; property string messageFont: "SF Pro 13"; property int undoSendDelay: 0; property bool smartQuotes: false; property bool smartDashes: false; property bool textReplacement: false }\n`);
+            writeFileSync(join(mailMod, "MailStore.qml"), `pragma Singleton\nimport QtQuick\nQtObject { function saveDraft() { return "draft-1"; } function searchContacts() { return []; } function sendMessage() { return ""; } }\n`);
+            writeFileSync(join(mailMod, "App.qml"), `pragma Singleton\nimport QtQuick\nQtObject { signal attachmentsChosen(var paths); property bool speaking: false; function chooseAttachments() {} function speak() {} function stopSpeaking() {} function mailFilePath(u) { return u; } }\n`);
+            writeFileSync(join(mailMod, "Typing.qml"), `import QtQuick\nQtObject { function typed() { return false; } }\n`);
+            symlinkSync(join(ROOT, "mail/qml/ComposeSheet.qml"), join(mailUiMod, "ComposeSheet.qml"));
+            symlinkSync(join(ROOT, "mail/qml/LinkSheet.qml"), join(mailUiMod, "LinkSheet.qml"));
+            symlinkSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), join(mailUiMod, "RemindMeSheet.qml"));
+            symlinkSync(join(ROOT, "mail/qml/Look.qml"), join(mailUiMod, "Look.qml"));
+            symlinkSync(join(ROOT, "calculator/qml/mathnotes.mjs"), join(mailUiMod, "mathnotes.mjs"));
+            writeFileSync(join(mailUiMod, "qmldir"), "module MailUI\nsingleton Look 1.0 Look.qml\nComposeSheet 1.0 ComposeSheet.qml\nLinkSheet 1.0 LinkSheet.qml\nRemindMeSheet 1.0 RemindMeSheet.qml\n");
+            writeFileSync(
+                join(dir, "tst_compose_sendlater.qml"),
+                `import QtQuick
+import QtTest
+import Mail
+import MailUI as MailUI
+
+Item {
+    width: 640
+    height: 520
+
+    property var scheduledPayload: null
+
+    MailUI.ComposeSheet {
+        id: compose
+        visible: false
+        onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId) => {
+            scheduledPayload = { to: to, subject: subject, body: body, sendAtMs: sendAtMs };
+        }
+    }
+
+    TestCase {
+        name: "MailSendLaterWired"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_send_later_custom_picker_from_compose() {
+            scheduledPayload = null;
+            compose.openWith("alice@example.com", "Quarterly Plan", "See attached.", "", "", "", [], "", "");
+            wait(20);
+
+            const chev = findByName(compose, "sendLaterChevron");
+            verify(chev !== null, "sendLaterChevron exists");
+            mouseClick(chev, chev.width / 2, chev.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(compose.sendLaterMenuOpen, true);
+
+            const customOpt = findByName(compose, "sendLaterOption_custom");
+            verify(customOpt !== null, "Send Later... menu item exists");
+            mouseClick(customOpt, customOpt.width / 2, customOpt.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(compose.customScheduleOpen, true);
+
+            const picker = findByName(compose, "sendLaterPicker");
+            verify(picker !== null, "RemindMeSheet instantiated inside ComposeSheet");
+            picker.year = 2026;
+            picker.month = 12;
+            picker.selectedDay = 3;
+            picker.hour12 = 10;
+            picker.minute = 30;
+            picker.isPM = false;
+            wait(20);
+
+            const day15 = findByName(picker, "calDay_15");
+            const timeStep = findByName(picker, "timeStepper");
+            const schBtn = findByName(picker, "scheduleBtn");
+            verify(day15 && timeStep && schBtn);
+
+            mouseClick(day15, day15.width / 2, day15.height / 2, Qt.LeftButton);
+            mouseClick(timeStep, timeStep.width / 2, 4, Qt.LeftButton); // +1 min -> 10:31 AM
+            wait(15);
+            mouseClick(schBtn, schBtn.width / 2, schBtn.height / 2, Qt.LeftButton);
+            wait(20);
+
+            compare(compose.customScheduleOpen, false);
+            compare(compose.visible, false);
+            verify(scheduledPayload !== null, "scheduleRequested emitted");
+            compare(scheduledPayload.to, "alice@example.com");
+            const expectedMs = new Date(2026, 11, 15, 10, 31, 0, 0).getTime();
+            compare(scheduledPayload.sendAtMs, expectedMs);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner,
+                [
+                    "-platform", "offscreen",
+                    "-import", join(ROOT, "dist/qml"),
+                    "-import", join(ROOT, "tools/qmlshot/stubs"),
+                    "-import", dir,
+                    "-input", dir,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (run.status !== 0)
+                throw new Error(`qmltestrunner MailSendLaterWired failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::MailSendLaterWired::test_send_later_custom_picker_from_compose()");
+            expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

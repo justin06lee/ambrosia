@@ -18,6 +18,7 @@ Rectangle {
     property string errorText: ""
     property bool sendLaterMenuOpen: false
     property bool closeConfirmOpen: false
+    property bool customScheduleOpen: false
     property bool plainFormat: Prefs.messageFormat === "plain"
     property var attachments: []
     property var hostWindow: null
@@ -70,6 +71,24 @@ Rectangle {
             sheet.errorText = "Enter at least one recipient.";
             return;
         }
+        if (preset === "custom") {
+            const now = new Date();
+            const def = new Date(now.getTime() + 60 * 60000);
+            sendLaterPicker.todayYear = now.getFullYear();
+            sendLaterPicker.todayMonth = now.getMonth() + 1;
+            sendLaterPicker.todayDay = now.getDate();
+            sendLaterPicker.year = def.getFullYear();
+            sendLaterPicker.month = def.getMonth() + 1;
+            sendLaterPicker.selectedDay = def.getDate();
+            const h24 = def.getHours();
+            sendLaterPicker.isPM = h24 >= 12;
+            const h12 = h24 % 12;
+            sendLaterPicker.hour12 = h12 === 0 ? 12 : h12;
+            sendLaterPicker.minute = def.getMinutes();
+            sheet.customScheduleOpen = true;
+            sendLaterPicker.forceActiveFocus();
+            return;
+        }
         const now = new Date();
         let targetMs = now.getTime() + 15 * 60000;
         if (preset === "1h") {
@@ -82,6 +101,11 @@ Rectangle {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
             targetMs = d.getTime();
         }
+        sheet.scheduleAtEpoch(targetMs);
+    }
+
+    function scheduleAtEpoch(targetMs) {
+        sheet.customScheduleOpen = false;
         sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice(), sheet.scheduledId);
         sheet.scheduledId = "";
         sheet.visible = false;
@@ -129,6 +153,7 @@ Rectangle {
         errorText = "";
         sendLaterMenuOpen = false;
         closeConfirmOpen = false;
+        customScheduleOpen = false;
         visible = true;
         Qt.callLater(() => (toAddr ? bodyEdit : toField).forceActiveFocus());
     }
@@ -264,7 +289,8 @@ Rectangle {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !linkSheet.visible
         onActivated: {
-            if (sheet.closeConfirmOpen) sheet.closeConfirmOpen = false;
+            if (sheet.customScheduleOpen) sheet.customScheduleOpen = false;
+            else if (sheet.closeConfirmOpen) sheet.closeConfirmOpen = false;
             else if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
             else sheet.closeWithoutSending();
         }
@@ -354,6 +380,7 @@ Rectangle {
                             font.family: Theme.uiFont; font.pixelSize: 11; color: "#ffffff"; renderType: Text.NativeRendering
                         }
                         MouseArea {
+                            objectName: "sendLaterChevron"
                             anchors { left: sendDiv.right; right: parent.right; top: parent.top; bottom: parent.bottom }
                             cursorShape: Qt.PointingHandCursor
                             onClicked: sheet.sendLaterMenuOpen = !sheet.sendLaterMenuOpen
@@ -778,10 +805,12 @@ Rectangle {
                     { key: "15m", label: "Send in 15 Minutes" },
                     { key: "1h", label: "Send in 1 Hour" },
                     { key: "tonight", label: "Send Tonight (9:00 PM)" },
-                    { key: "tomorrow", label: "Send Tomorrow (8:00 AM)" }
+                    { key: "tomorrow", label: "Send Tomorrow (8:00 AM)" },
+                    { key: "custom", label: "Send Later…" }
                 ]
                 Rectangle {
                     required property var modelData
+                    objectName: "sendLaterOption_" + modelData.key
                     width: parent.width; height: 26; radius: 7
                     color: slMa.containsMouse ? Look.accent : "transparent"
                     Text {
@@ -797,6 +826,39 @@ Rectangle {
                         onClicked: sheet.triggerSchedule(parent.modelData.key)
                     }
                 }
+            }
+        }
+    }
+    // Custom Send Later date & time sheet (RemindMeSheet in Send Later mode)
+    Rectangle {
+        visible: sheet.customScheduleOpen
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.28)
+        z: 65
+        MouseArea { anchors.fill: parent; onClicked: {} }
+        Rectangle {
+            anchors.centerIn: parent
+            width: sendLaterPicker.implicitWidth
+            height: sendLaterPicker.implicitHeight
+            radius: 16
+            clip: true
+            color: Look.sheetFill
+            border.width: 1
+            border.color: Look.sheetRim
+            RemindMeSheet {
+                id: sendLaterPicker
+                objectName: "sendLaterPicker"
+                anchors.fill: parent
+                title: "Send Later"
+                subtitle: "Set a date and time for when Mail should send this message."
+                confirmLabel: "Schedule"
+                showRemove: false
+                onScheduled: (y, m, d, h12, min, pm) => {
+                    const h24 = (h12 % 12) + (pm ? 12 : 0);
+                    const targetMs = new Date(y, m - 1, d, h24, min, 0, 0).getTime();
+                    sheet.scheduleAtEpoch(targetMs);
+                }
+                onCancelled: sheet.customScheduleOpen = false
             }
         }
     }

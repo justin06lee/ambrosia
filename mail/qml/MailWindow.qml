@@ -521,6 +521,40 @@ Window {
         interval: 3500
         onTriggered: win.remindToastText = ""
     }
+    property bool remindMeLaterOpen: false
+    function openRemindMeLater() {
+        if (selectedId === "") return;
+        const now = new Date();
+        const def = new Date(now.getTime() + 60 * 60000);
+        remindMeLaterSheet.todayYear = now.getFullYear();
+        remindMeLaterSheet.todayMonth = now.getMonth() + 1;
+        remindMeLaterSheet.todayDay = now.getDate();
+        remindMeLaterSheet.year = def.getFullYear();
+        remindMeLaterSheet.month = def.getMonth() + 1;
+        remindMeLaterSheet.selectedDay = def.getDate();
+        const h24 = def.getHours();
+        remindMeLaterSheet.isPM = h24 >= 12;
+        const h12 = h24 % 12;
+        remindMeLaterSheet.hour12 = h12 === 0 ? 12 : h12;
+        remindMeLaterSheet.minute = def.getMinutes();
+        remindMeLaterOpen = true;
+        remindMeLaterSheet.forceActiveFocus();
+    }
+    function remindSelectedAt(year, month, day, hour12, minute, isPM) {
+        remindMeLaterOpen = false;
+        if (selectedId === "") return;
+        const m = currentMsg;
+        const h24 = (hour12 % 12) + (isPM ? 12 : 0);
+        const d = new Date(year, month - 1, day, h24, minute, 0, 0);
+        const pad = (n) => (n < 10 ? "0" : "") + n;
+        const dueIso = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
+            + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
+        const label = Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
+        if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
+            remindToastText = "Reminder set: " + label;
+            remindToastTimer.restart();
+        }
+    }
     function remindSelected(preset) {
         if (selectedId === "") return;
         const m = currentMsg;
@@ -1434,6 +1468,8 @@ Window {
                     Platform.MenuItem { text: "Tonight"; onTriggered: win.remindSelected("tonight") }
                     Platform.MenuItem { text: "Tomorrow"; onTriggered: win.remindSelected("tomorrow") }
                     Platform.MenuItem { text: "Next Week"; onTriggered: win.remindSelected("nextWeek") }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Remind Me Later…"; onTriggered: win.openRemindMeLater() }
                 }
                 Platform.MenuSeparator {}
                 Platform.Menu {
@@ -2059,6 +2095,35 @@ Window {
                         anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                         onClicked: if (win.scheduledEmails.length > 0) win.cancelScheduledEmail(win.scheduledEmails[0].id)
                     }
+                }
+            }
+        }
+        // macOS 27 Mail Remind Me Later custom date/time sheet
+        Rectangle {
+            visible: win.remindMeLaterOpen
+            anchors.fill: parent
+            color: Look.sheetScrim
+            z: 45
+            MouseArea { anchors.fill: parent; onClicked: {} }
+            Rectangle {
+                anchors.centerIn: parent
+                width: remindMeLaterSheet.implicitWidth
+                height: remindMeLaterSheet.implicitHeight
+                radius: 16
+                clip: true
+                color: Look.sheetFill
+                border.width: 1
+                border.color: Look.sheetRim
+                RemindMeSheet {
+                    id: remindMeLaterSheet
+                    objectName: "remindMeLaterSheet"
+                    anchors.fill: parent
+                    title: "Remind Me"
+                    subtitle: "Set a reminder for when Mail should remind you to reply to this message."
+                    confirmLabel: "Remind Me"
+                    showRemove: false
+                    onScheduled: (y, m, d, h12, min, pm) => win.remindSelectedAt(y, m, d, h12, min, pm)
+                    onCancelled: win.remindMeLaterOpen = false
                 }
             }
         }
