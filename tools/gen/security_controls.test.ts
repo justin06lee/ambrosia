@@ -13822,6 +13822,22 @@ printf 'PNG' > "$out"; exit 0`,
             expect(rYmConflict.stderr).toContain("appearance");
             expect(JSON.parse(readFileSync(join(cfgDirYm, "settings.json"), "utf8"))).toEqual({ appearance: "custom", dockSize: 48 });
 
+            // (d) Round YS: Two consecutive failed repeat patches in the SAME run (T2 dark + T3 light/dark
+            //     both stopping before settings.json write) MUST keep pendingPrev equal to live data[k] ("light"),
+            //     NOT the unwritten previous `last` ("dark"), so exit restore still puts "auto" back!
+            rmSync(bakDirYm, { recursive: true, force: true });
+            writeFileSync(join(cfgDirYm, "settings.json"), JSON.stringify({ appearance: "auto", dockSize: 48 }, null, 2) + "\n");
+            mkYmBin("ambrosia-settings", `sleep 10`);
+            const rYsTwoFail = spawnSync("bash", [scriptCopy, "--only", "T2,T3", "--out", join(tmp, "outYs")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...envYm, AMBROSIA_TENET_TEST_STOP_BEFORE_WRITE: "pending" },
+            });
+            expect(rYsTwoFail.stdout).toContain("PASS   T2-files-light");
+            expect(rYsTwoFail.stdout).toContain("FAIL   T2-files-dark");
+            expect(JSON.parse(readFileSync(join(cfgDirYm, "settings.json"), "utf8"))).toEqual({ appearance: "auto", dockSize: 48 });
+            expect(existsSync(join(bakDirYm, "settings-keys.json"))).toBe(false);
+
             // 2E) Round XX: kwinrc [Effect-zoom] modified externally (current=Meta != script-last=Control) -> MUST NOT overwrite!
             const kwinState = join(tmp, "kwin-zoom.state");
             writeFileSync(kwinState, "Meta");

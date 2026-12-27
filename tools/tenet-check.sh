@@ -479,7 +479,7 @@ for k, val in updates:
         else:
             keys[k] = {"hadOld": False, "last": val}
     else:
-        keys[k]["pendingPrev"] = keys[k]["last"]
+        keys[k]["pendingPrev"] = data[k]
         keys[k]["last"] = val
     data[k] = val
 
