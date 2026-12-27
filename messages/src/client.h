@@ -50,7 +50,8 @@ public:
     Q_INVOKABLE void refreshChats();
     Q_INVOKABLE void selectChat(const QString &guid);
     Q_INVOKABLE void sendText(const QString &text);
-    Q_INVOKABLE void sendTextTo(const QString &chatGuid, const QString &text);
+    Q_INVOKABLE void sendTextTo(const QString &chatGuid, const QString &text, const QString &scheduleId = QString());
+    Q_INVOKABLE void retryMessage(const QString &messageGuid);
     Q_INVOKABLE bool sendAttachment(const QString &filePath);
     Q_INVOKABLE bool sendAttachmentTo(const QString &chatGuid, const QString &filePath);
     Q_INVOKABLE void openAttachment(const QString &guid, const QString &name, const QString &localPath = QString());
@@ -77,6 +78,7 @@ Q_SIGNALS:
     void activeChatChanged();
     void messagesChanged();
     void connectFinished(bool ok, const QString &message);
+    void sendFinished(const QString &chatGuid, const QString &tempGuid, const QString &scheduleId, bool ok, bool timedOut, const QString &error);
     void saveError(const QString &message);
 
 private:
@@ -92,6 +94,13 @@ private:
     QString initialsOf(const QString &name) const;
     QString formatTimestamp(qint64 ms) const;
     QUrl apiUrl(const QString &path, const QList<QPair<QString, QString>> &extra = {}) const;
+
+    void markSendFailed(const QString &chatGuid, const QString &tempGuid, const QString &scheduleId,
+                        bool timedOut, const QString &errorText);
+    void clearPendingMessage(const QString &chatGuid, const QString &tempGuid);
+    void clearFailedMessage(const QString &chatGuid, const QString &tempGuid);
+    QString sanitizeNetworkError(const QString &raw) const;
+    int sendTimeoutMs() const;
 
     static MessagesClient *s_instance;
     QNetworkAccessManager m_net;
@@ -110,6 +119,8 @@ private:
     QString m_activeChatGuid;
     QVariantList m_activeMessages;
     QHash<QString, QVariantList> m_localMessages;
+    QHash<QString, QVariantList> m_pendingMessages;
+    QHash<QString, QVariantList> m_failedMessages;
     QVariantList m_contacts;
     QHash<QString, QString> m_addrToName;
 };

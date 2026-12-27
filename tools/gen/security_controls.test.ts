@@ -6107,14 +6107,34 @@ int main(int argc, char **argv) {
     const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
 
     // Tiny local mock BlueBubbles HTTP server on 127.0.0.1
+    // sendMode: "ok" | "fail500" | "hang"
+    QString sendMode = QStringLiteral("ok");
+    int postTextCount = 0;
     QTcpServer srv;
     assert(srv.listen(QHostAddress::LocalHost, 0));
     QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&]() {
         while (QTcpSocket *sock = srv.nextPendingConnection()) {
-            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock]() {
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock, &sendMode, &postTextCount]() {
                 const QByteArray req = sock->read(16384);
+                if (req.contains("/api/v1/message/text")) {
+                    ++postTextCount;
+                    if (sendMode == QLatin1String("hang")) {
+                        // Hold connection open so QNetworkReply hits TimeoutError!
+                        return;
+                    }
+                    if (sendMode == QLatin1String("fail500")) {
+                        const QByteArray errBody = "{\\"status\\":500,\\"message\\":\\"Server refused\\"}";
+                        const QByteArray resp = "HTTP/1.1 500 Internal Server Error\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: "
+                            + QByteArray::number(errBody.size()) + "\\r\\n\\r\\n" + errBody;
+                        sock->write(resp);
+                        sock->disconnectFromHost();
+                        return;
+                    }
+                }
                 QByteArray body = "{\\"status\\":200,\\"data\\":{\\"os_version\\":\\"27.3\\",\\"server_version\\":\\"1.9\\"}}";
                 if (req.contains("/api/v1/chat/query"))
+                    body = "{\\"status\\":200,\\"data\\":[]}";
+                if (req.contains("/api/v1/chat/") && req.contains("/message"))
                     body = "{\\"status\\":200,\\"data\\":[]}";
                 const QByteArray resp = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: "
                     + QByteArray::number(body.size()) + "\\r\\n\\r\\n" + body;
@@ -6168,6 +6188,70 @@ int main(int argc, char **argv) {
         assert(connOk);
         assert(c.connected());
         assert(errs.isEmpty());
+
+        // Round WZ: Real HTTP 500 refusal, Retry -> 200 OK, and real TimeoutError against fake server!
+        auto waitSend = [&](bool &okOut, bool &toOut, QString &tempOut, QString &schedOut, QString &errOut) -> bool {
+            QEventLoop loop;
+            bool fired = false;
+            auto conn = QObject::connect(&c, &MessagesClient::sendFinished, &loop,
+                [&](const QString &, const QString &tg, const QString &sid, bool ok, bool to, const QString &err) {
+                    fired = true;
+                    okOut = ok;
+                    toOut = to;
+                    tempOut = tg;
+                    schedOut = sid;
+                    errOut = err;
+                    loop.quit();
+                });
+            QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+            loop.exec();
+            QObject::disconnect(conn);
+            return fired;
+        };
+        c.selectChat("iMessage;-;alice@example.com");
+        // (1) HTTP 500 refusal -> bubble marked delivered=false, failed=true, timedOut=false!
+        sendMode = QStringLiteral("fail500");
+        bool sOk = true, sTo = true;
+        QString sTemp, sSched, sErr;
+        c.sendTextTo("iMessage;-;alice@example.com", "Refused msg", "sched-500");
+        assert(waitSend(sOk, sTo, sTemp, sSched, sErr));
+        assert(!sOk && !sTo && sSched == "sched-500" && !sErr.isEmpty());
+        assert(!sErr.contains("TopSecretBBPass"));
+        bool foundFailed = false;
+        for (const QVariant &mv : c.activeMessages()) {
+            const QVariantMap m = mv.toMap();
+            if (m.value("guid").toString() == sTemp) {
+                foundFailed = true;
+                assert(!m.value("delivered").toBool());
+                assert(m.value("failed").toBool());
+                assert(!m.value("timedOut").toBool());
+            }
+        }
+        assert(foundFailed);
+        // (2) Retry once server accepts (HTTP 200) -> ok=true!
+        sendMode = QStringLiteral("ok");
+        c.retryMessage(sTemp);
+        assert(waitSend(sOk, sTo, sTemp, sSched, sErr));
+        assert(sOk && !sTo && sSched == "sched-500");
+        // (3) Real TimeoutError (250ms cap) -> delivered=false, failed=true, timedOut=true!
+        qputenv("AMBROSIA_MESSAGES_SEND_TIMEOUT_MS", "250");
+        sendMode = QStringLiteral("hang");
+        c.sendTextTo("iMessage;-;alice@example.com", "Hanging msg", "sched-to");
+        assert(waitSend(sOk, sTo, sTemp, sSched, sErr));
+        assert(!sOk && sTo && sSched == "sched-to");
+        bool foundTimedOut = false;
+        for (const QVariant &mv : c.activeMessages()) {
+            const QVariantMap m = mv.toMap();
+            if (m.value("guid").toString() == sTemp) {
+                foundTimedOut = true;
+                assert(!m.value("delivered").toBool());
+                assert(m.value("failed").toBool());
+                assert(m.value("timedOut").toBool());
+            }
+        }
+        assert(foundTimedOut);
+        sendMode = QStringLiteral("ok");
+        qunsetenv("AMBROSIA_MESSAGES_SEND_TIMEOUT_MS");
 
         // Round UY: disconnectServer on read-only config dir MUST fail, keep connected/status honest & NOT pretend password was cleared!
         assert(::chmod(QFile::encodeName(cfgDir).constData(), 0500) == 0);
@@ -9488,6 +9572,7 @@ QtObject {
     property var activeChat: ({ guid: "chat-1", displayName: "Alice", handle: "alice@example.com", service: "iMessage", isGroup: false })
     property var sentCalls: []
     property var sentToCalls: []
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
     function filteredChats(q, u) { return chats; }
     function pinnedChats() { return []; }
     function isPinned(g) { return false; }
@@ -9498,7 +9583,8 @@ QtObject {
     function selectChat(g) { activeChatGuid = g; }
     function refreshChats() {}
     function sendText(t) { sentCalls = sentCalls.concat([t]); }
-    function sendTextTo(g, t) { sentToCalls = sentToCalls.concat([{ guid: g, text: t }]); }
+    function sendTextTo(g, t, sid) { sentToCalls = sentToCalls.concat([{ guid: g, text: t, scheduleId: sid || "" }]); }
+    function retryMessage(guid) {}
     function sendAttachment(g, p) {}
     function sendTapback(g, k) {}
     function deleteChat(g) {}
@@ -9557,17 +9643,56 @@ Item {
             compare(win.flushDueScheduled(), 0);
             compare(win.scheduledList.length, 1);
             compare(MessagesClient.sentToCalls.length, 0);
-            // sendScheduledNow while offline MUST refuse & keep item!
+            // sendScheduledNow while offline MUST refuse, keep item, AND show visible scheduleErrorBanner!
+            function findObj(node, nm) {
+                if (!node) return null;
+                if (node.objectName === nm) return node;
+                const ch = node.children || [];
+                for (let k = 0; k < ch.length; ++k) {
+                    const hit = findObj(ch[k], nm);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+            const errBanner = findObj(win.contentItem, "scheduleErrorBanner");
+            const errLabel = findObj(win.contentItem, "scheduleErrorLabel");
+            verify(errBanner && errLabel);
+            compare(errBanner.visible, false);
             compare(win.sendScheduledNow("s1"), false);
             compare(win.scheduledList.length, 1);
             verify(win.scheduleErrorText.indexOf("Connect") >= 0);
+            compare(errBanner.visible, true);
+            verify(errLabel.text.indexOf("Connect") >= 0);
 
-            // 2) Once connected, flushDueScheduled dispatches cleanly and clears queue!
+            // 2) Round WZ: Connected flushDueScheduled keeps item in scheduledMessagesJson while in flight!
             MessagesClient.connected = true;
             compare(win.flushDueScheduled(), 1);
-            compare(win.scheduledList.length, 0);
+            compare(win.scheduledList.length, 1); // STILL persisted until server accepts!
             compare(MessagesClient.sentToCalls.length, 1);
-            compare(MessagesClient.sentToCalls[0].text, "Don't lose me");
+            compare(MessagesClient.sentToCalls[0].scheduleId, "s1");
+            // Duplicate timer tick while in-flight MUST NOT resend!
+            compare(win.flushDueScheduled(), 0);
+            compare(MessagesClient.sentToCalls.length, 1);
+
+            // (a) Server timeout -> item stays persisted with failed=true, timedOut=true, banner visible,
+            //     AND subsequent flushDueScheduled ticks MUST NOT auto-resend a timed-out message!
+            MessagesClient.sendFinished("chat-1", "temp-1", "s1", false, true, "Request timed out");
+            wait(15);
+            compare(win.scheduledList.length, 1);
+            compare(win.scheduledList[0].failed, true);
+            compare(win.scheduledList[0].timedOut, true);
+            compare(errBanner.visible, true);
+            compare(win.flushDueScheduled(), 0);
+            compare(MessagesClient.sentToCalls.length, 1);
+
+            // (b) Explicit manual Retry via sendScheduledNow("s1") -> server accepts ok=true -> NOW cleared!
+            compare(win.sendScheduledNow("s1"), true);
+            compare(MessagesClient.sentToCalls.length, 2);
+            compare(win.scheduledList.length, 1); // still persisted until ok=true
+            MessagesClient.sendFinished("chat-1", "temp-2", "s1", true, false, "");
+            wait(15);
+            compare(win.scheduledList.length, 0);
+            compare(errBanner.visible, false);
 
             // 3) 0, 1, and 500 messages scale cleanly without crashing!
             MessagesClient.chats = [];
