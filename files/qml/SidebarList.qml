@@ -22,6 +22,11 @@ Flickable {
     readonly property real glyphSize: iconSizeMode === "small" ? 17.5 : (iconSizeMode === "large" ? 25.5 : Finder.sidebarGlyph)
     readonly property int dotSize: iconSizeMode === "small" ? 10 : (iconSizeMode === "large" ? 14 : 12)
     readonly property int labelFontSize: iconSizeMode === "small" ? 11 : (iconSizeMode === "large" ? 15 : 13)
+    // Keep left pill inset (10.25 pt) and icon-to-label gap (6.25 pt) balanced across
+    // small/medium/large while leaving medium at Finder.sidebarIconX / sidebarLabelX.
+    readonly property real iconX: iconSizeMode === "small" ? (Finder.sidebarIconX - 2) : (iconSizeMode === "large" ? (Finder.sidebarIconX + 2) : Finder.sidebarIconX)
+    readonly property real labelX: iconSizeMode === "small" ? (Finder.sidebarLabelX - 4) : (iconSizeMode === "large" ? (Finder.sidebarLabelX + 4) : Finder.sidebarLabelX)
+    readonly property int pillRadius: iconSizeMode === "small" ? 8 : (iconSizeMode === "large" ? 11 : 10)
     Connections {
         target: Places
         function onOpened(volume, url) {
@@ -98,13 +103,13 @@ Flickable {
                             anchors.rightMargin: list.scrollbarReserve ? 20 : 8
                             anchors.topMargin: 2
                             anchors.bottomMargin: 2
-                            radius: 10
+                            radius: list.pillRadius
                             color: row.dropLit ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08))
                             visible: row.current || row.dropLit
                         }
                         Glyph {
                             visible: row.modelData.glyph !== undefined
-                            x: list.leading + Finder.sidebarIconX - width / 2
+                            x: list.leading + list.iconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
                             size: list.glyphSize
@@ -116,7 +121,7 @@ Flickable {
                         Rectangle {
                             // A tag's color dot.
                             visible: row.modelData.color !== undefined
-                            x: list.leading + Finder.sidebarIconX - width / 2
+                            x: list.leading + list.iconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             width: list.dotSize
                             height: list.dotSize
@@ -126,7 +131,7 @@ Flickable {
                         Label {
                             id: title
                             visible: !row.renaming
-                            x: list.leading + Finder.sidebarLabelX - Finder.sidebarInset + 8
+                            x: list.leading + list.labelX - Finder.sidebarInset + 8
                             width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10))
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
