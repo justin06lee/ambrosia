@@ -60,15 +60,16 @@ Q_SIGNALS:
     void changed();
     void accountsChanged();
     void syncingChanged();
+    void saveError(const QString &message);
 
 private:
     void load();
-    void save() const;
+    bool save();
     void loadAccounts();
-    void saveAccounts() const;
+    bool saveAccounts();
     void loadContacts();
     void loadVips();
-    void saveVips() const;
+    bool saveVips();
     static QString normalizeVipKey(const QString &sender);
     void seedWelcomeIfEmpty();
     QString classifyCategory(const QString &from, const QString &subject) const;

@@ -501,9 +501,20 @@ Window {
         if (!list.some(a => a && String(a.id || "").trim() === pref))
             Prefs.sendFromAccount = "auto";
     }
+    property string saveErrorText: ""
+    function reportSaveError(msg) {
+        saveErrorText = String(msg || qsTr("Couldn’t save mail changes."));
+        mailSaveErrorTimer.restart();
+    }
+    Timer {
+        id: mailSaveErrorTimer
+        interval: 8000
+        onTriggered: win.saveErrorText = ""
+    }
     Connections {
         target: MailStore
         function onAccountsChanged() { win.reconcileSendFromAccount(); }
+        function onSaveError(message) { win.reportSaveError(message); }
     }
     function resolveSendAccountId(explicitAccountId) {
         reconcileSendFromAccount();
@@ -2427,6 +2438,53 @@ Window {
                     disallowPast: true
                     onScheduled: (y, m, d, h12, min, pm) => win.remindSelectedAt(y, m, d, h12, min, pm)
                     onCancelled: win.remindMeLaterOpen = false
+                }
+            }
+        }
+        // Mail storage error banner (0 px when idle).
+        Rectangle {
+            id: mailSaveErrorBanner
+            objectName: "mailSaveErrorBanner"
+            visible: win.saveErrorText !== ""
+            z: 95
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            width: Math.min(parent.width - 32, mailSaveErrorRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            color: Look.dark ? "#542222" : "#fdecec"
+            border.width: 0.75
+            border.color: Look.dark ? "#a84444" : "#d98282"
+            Row {
+                id: mailSaveErrorRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "mailSaveErrorLabel"
+                    text: win.saveErrorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#ffdede" : "#8a1c1c"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ffb4b4" : "#a82424"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.saveErrorText = ""
+                    }
                 }
             }
         }
