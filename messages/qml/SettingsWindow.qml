@@ -46,6 +46,7 @@ PreferencesWindow {
         signal clicked()
         height: 24
         radius: 6
+        opacity: enabled ? 1 : 0.45
         color: ma.pressed ? settings.btnPressed : settings.btnFace
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: settings.dark ? "#9a9a9a" : "#444444"
@@ -167,10 +168,10 @@ PreferencesWindow {
             Check {
                 x: 204.5; y: 127
                 text: "Share Name and Photo"
-                checked: Prefs.shareNamePhoto
-                onToggled: Prefs.shareNamePhoto = !Prefs.shareNamePhoto
+                checked: false
+                enabled: false // Unavailable: Name and Photo sharing over relay is not implemented
             }
-            Name { text: "Share Automatically:"; topY: 157 }
+            Name { text: "Share Automatically:"; topY: 157; opacity: 0.45 }
             Popup {
                 x: 204.5; y: 153
                 items: [
@@ -178,7 +179,7 @@ PreferencesWindow {
                     { text: "Always Ask", value: "ask" },
                 ]
                 current: Prefs.shareAutomatically
-                onChosen: (v) => Prefs.shareAutomatically = v
+                enabled: false // Unavailable: Name and Photo sharing over relay is not implemented
             }
 
             Rectangle {
@@ -226,8 +227,8 @@ PreferencesWindow {
             Check {
                 x: 204.5; y: 310
                 text: "Summarize messages"
-                checked: Prefs.summarizeMessages
-                onToggled: Prefs.summarizeMessages = !Prefs.summarizeMessages
+                checked: false
+                enabled: false // Unavailable: message summarization is not implemented
             }
             Check {
                 x: 204.5; y: 340
@@ -250,8 +251,8 @@ PreferencesWindow {
             Check {
                 x: 204.5; y: 430
                 text: "Auto-play message effects"
-                checked: Prefs.autoPlayEffects
-                onToggled: Prefs.autoPlayEffects = !Prefs.autoPlayEffects
+                checked: false
+                enabled: false // Unavailable: message bubble/screen effects playback is not implemented
             }
             Check {
                 x: 204.5; y: 460
@@ -261,18 +262,13 @@ PreferencesWindow {
             }
 
             // Suggestions & Sound
-            Name { text: "Suggestions:"; topY: 488 }
+            Name { text: "Suggestions:"; topY: 488; opacity: 0.45 }
             FlatButton {
                 x: 204.5; y: 484
                 width: 80.5
                 text: "Choose…"
-                onClicked: {
-                    Prefs.summarizeMessages = !Prefs.summarizeMessages;
-                    msgNotifBtn.notice = Prefs.summarizeMessages
-                        ? "Smart message summaries and contact suggestions enabled."
-                        : "Smart message summaries and contact suggestions paused.";
-                    msgNoticeTimer.restart();
-                }
+                enabled: false // Unavailable: smart message suggestions are not implemented
+                onClicked: {}
             }
             Name { text: "Message received sound:"; topY: 517.5 }
             Popup {
@@ -451,14 +447,14 @@ PreferencesWindow {
             Check {
                 x: 204.5; y: 66
                 text: "Enable Messages in iCloud"
-                checked: Prefs.enableMessagesInICloud
-                onToggled: Prefs.enableMessagesInICloud = !Prefs.enableMessagesInICloud
+                checked: false
+                enabled: false // Unavailable: Messages syncs via local Mac Relay, not iCloud
             }
             Check {
                 x: 204.5; y: 96
                 text: "Send read receipts"
-                checked: Prefs.sendReadReceipts
-                onToggled: Prefs.sendReadReceipts = !Prefs.sendReadReceipts
+                checked: false
+                enabled: false // Unavailable: sending read receipts over relay is not implemented
             }
             FlatButton {
                 x: 204.5; y: 134
@@ -491,8 +487,8 @@ PreferencesWindow {
 
             Text {
                 x: 28; y: 28
-                text: Prefs.automaticSharing ? "Automatic Sharing: ON" : "Automatic Sharing: OFF"
-                color: settings.colors.label.primary
+                text: "Automatic Sharing: Not available"
+                color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 600
@@ -502,7 +498,7 @@ PreferencesWindow {
                 x: 28; y: 52
                 width: 430
                 wrapMode: Text.WordWrap
-                text: "Content shared in Messages can automatically appear in selected apps. When turned off, content that you pin will still appear in apps."
+                text: "Shared with You cross-app syndication is not implemented on Ambrosia."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -511,8 +507,9 @@ PreferencesWindow {
             FlatButton {
                 x: 485; y: 24
                 width: 85
-                text: Prefs.automaticSharing ? "Turn Off…" : "Turn On"
-                onClicked: Prefs.automaticSharing = !Prefs.automaticSharing
+                text: "Turn On"
+                enabled: false // Unavailable: Shared with You cross-app syndication is not implemented
+                onClicked: {}
             }
             Rectangle {
                 x: 28; y: 100
@@ -524,12 +521,12 @@ PreferencesWindow {
                 Column {
                     x: 14; y: 12
                     spacing: 12
-                    Check { text: "Photos"; enabled: Prefs.automaticSharing; checked: Prefs.sharePhotos; onToggled: Prefs.sharePhotos = !Prefs.sharePhotos }
-                    Check { text: "Safari"; enabled: Prefs.automaticSharing; checked: Prefs.shareSafari; onToggled: Prefs.shareSafari = !Prefs.shareSafari }
-                    Check { text: "Music"; enabled: Prefs.automaticSharing; checked: Prefs.shareMusic; onToggled: Prefs.shareMusic = !Prefs.shareMusic }
-                    Check { text: "Podcasts"; enabled: Prefs.automaticSharing; checked: Prefs.sharePodcasts; onToggled: Prefs.sharePodcasts = !Prefs.sharePodcasts }
-                    Check { text: "TV"; enabled: Prefs.automaticSharing; checked: Prefs.shareTv; onToggled: Prefs.shareTv = !Prefs.shareTv }
-                    Check { text: "News"; enabled: Prefs.automaticSharing; checked: Prefs.shareNews; onToggled: Prefs.shareNews = !Prefs.shareNews }
+                    Check { text: "Photos"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: "Safari"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: "Music"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: "Podcasts"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: "TV"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: "News"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
                 }
             }
         }

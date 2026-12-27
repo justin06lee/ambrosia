@@ -235,6 +235,12 @@ bool App::exists(const QString &path) const
     return QFileInfo::exists(path);
 }
 
+qint64 App::fileSize(const QString &path) const
+{
+    const QFileInfo fi(path);
+    return (fi.exists() && fi.isFile()) ? fi.size() : 0;
+}
+
 void App::chooseFolder(const QString &from)
 {
     if (m_choosing)

@@ -16,60 +16,59 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string statusText: "Repairing library permissions…"
+    property string statusText: "Rescanning Photos library…"
     property real progress: 0.0
+    property bool running: false
+    property bool failed: false
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
     readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: progress > 0 && activeControls
-        ? "#017aff"
-        : "#aaaaaa"
+    readonly property color barFill: failed
+        ? (dark ? "#ff453a" : "#d70015")
+        : (progress > 0 && activeControls ? "#017aff" : "#aaaaaa")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
 
     function open() {
-        statusText = "Repairing library permissions…";
+        statusText = "Rescanning Photos library…";
         progress = 0.0;
+        running = false;
+        failed = false;
         if (!matchNib)
             activeControls = true;
         visible = true;
         if (!matchNib) {
-            progress = 0.15;
+            running = true;
+            progress = 0.2;
             Library.rescan();
-            repairTimer.restart();
         }
     }
 
     function dismiss() {
-        repairTimer.stop();
-        closeTimer.stop();
+        running = false;
         visible = false;
     }
 
-    Timer {
-        id: repairTimer
-        interval: 180
-        repeat: true
-        onTriggered: {
-            if (Library.scanning) {
-                sheet.statusText = "Rescanning library photos and metadata…";
-                sheet.progress = Math.min(0.85, sheet.progress + 0.12);
-            } else if (sheet.progress < 0.9) {
-                sheet.statusText = "Verifying library albums and thumbnails…";
-                sheet.progress = Math.min(0.95, sheet.progress + 0.25);
+    Connections {
+        target: Library
+        function onRescanFinished(ok, count, error) {
+            if (!sheet.visible || !sheet.running || sheet.matchNib)
+                return;
+            sheet.running = false;
+            sheet.failed = !ok;
+            sheet.progress = ok ? 1.0 : 0.0;
+            if (ok) {
+                sheet.statusText = count === 1
+                    ? "Library rescan complete (1 item)."
+                    : ("Library rescan complete (" + count + " items).");
             } else {
-                sheet.statusText = "Library repair complete.";
-                sheet.progress = 1.0;
-                repairTimer.stop();
-                closeTimer.restart();
+                sheet.statusText = error && error !== ""
+                    ? ("Library rescan failed: " + error)
+                    : "Library rescan failed.";
             }
         }
-    }
-    Timer {
-        id: closeTimer
-        interval: 450
-        repeat: false
-        onTriggered: sheet.dismiss()
     }
 
     visible: false
@@ -96,7 +95,7 @@ Item {
     Rectangle {
         id: card
         width: 492
-        height: 84
+        height: (!sheet.matchNib && !sheet.running) ? 116 : 84
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
@@ -130,10 +129,29 @@ Item {
             }
             Rectangle {
                 x: 0; y: 0
-                width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))
+                width: sheet.progress > 0 ? Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress)))) : 0
                 height: parent.height
                 radius: 4
                 color: sheet.barFill
+            }
+        }
+
+        Rectangle {
+            visible: !sheet.matchNib && !sheet.running
+            x: 400; y: 74; width: 72; height: 24; radius: 6
+            color: doneMa.pressed ? sheet.btnPressed : sheet.btnFill
+            Text {
+                anchors.centerIn: parent
+                text: "Done"
+                color: sheet.labelInk
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: doneMa
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
             }
         }
     }

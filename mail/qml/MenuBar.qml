@@ -115,7 +115,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuItem { text: "Export Mailbox…"; onTriggered: bar.win.exportCurrentMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
-        Platform.MenuItem { text: "Out of Office…"; onTriggered: bar.win.openOutOfOffice() }
+        Platform.MenuItem { text: "Out of Office…"; enabled: false; onTriggered: {} } // Unavailable: server-side Out of Office (Sieve/EWS) is not implemented
         Platform.MenuItem { text: "Quota Limits…"; onTriggered: bar.win.openQuotaLimits() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }

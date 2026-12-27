@@ -515,6 +515,24 @@ void Library::rescan()
         m_again = true;
         return;
     }
+    const QFileInfo rootInfo(m_root);
+    if (!rootInfo.exists() || !rootInfo.isDir() || !rootInfo.isReadable()) {
+        if (m_scanning) {
+            m_scanning = false;
+            Q_EMIT scanningChanged();
+        }
+        const QString err = QStringLiteral("The library folder “%1” couldn’t be read.").arg(m_root);
+        if (auto *app = QCoreApplication::instance()) {
+            const QPointer<Library> self(this);
+            QMetaObject::invokeMethod(app, [self, err] {
+                if (self)
+                    Q_EMIT self->rescanFinished(false, 0, err);
+            }, Qt::QueuedConnection);
+        } else {
+            Q_EMIT rescanFinished(false, 0, err);
+        }
+        return;
+    }
     m_walking = true;
     const int mine = ++*m_walk;
     QHash<QString, Photo> known;
@@ -628,7 +646,9 @@ void Library::take(const QList<Photo> &found, const QStringList &folders, bool d
     if (m_again) {
         m_again = false;
         rescan();
+        return;
     }
+    Q_EMIT rescanFinished(true, int(m_photos.size()), QString());
 }
 
 void Library::sweep() const

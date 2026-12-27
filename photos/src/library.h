@@ -189,6 +189,7 @@ Q_SIGNALS:
     void rootChanged();
     void brought(int count);
     void slideshowExported(bool ok, const QString &outputPath);
+    void rescanFinished(bool ok, int count, const QString &error);
 
 private:
     struct Album {

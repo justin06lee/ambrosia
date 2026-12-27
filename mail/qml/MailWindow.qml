@@ -457,12 +457,29 @@ Window {
             const due = win.scheduledEmails.filter(x => x.sendAt <= now);
             if (due.length === 0) return;
             win.saveScheduledEmails(win.scheduledEmails.filter(x => x.sendAt > now));
+            let sent = 0;
+            let firstFail = null;
+            let firstErr = "";
             for (let i = 0; i < due.length; i++) {
                 const it = due[i];
-                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []);
+                const err = MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []);
+                if (err === "") {
+                    sent++;
+                } else if (firstFail === null) {
+                    firstFail = it;
+                    firstErr = err;
+                }
             }
-            win.remindToastText = due.length === 1 ? "Scheduled message sent" : (due.length + " scheduled messages sent");
-            remindToastTimer.restart();
+            if (firstFail !== null) {
+                win.openDeliveryFallbackFor(firstFail, firstErr);
+                win.remindToastText = sent > 0
+                    ? (sent + " scheduled sent; 1 failed: " + firstErr)
+                    : ("Scheduled message failed: " + firstErr);
+                remindToastTimer.restart();
+            } else if (sent > 0) {
+                win.remindToastText = sent === 1 ? "Scheduled message sent" : (sent + " scheduled messages sent");
+                remindToastTimer.restart();
+            }
         }
     }
     Timer {
