@@ -2904,9 +2904,15 @@ QtObject {
     property string prepareLabel: ""
     property int nextPrepareJobId: 0
     signal editsPrepared(int jobId, var readyPaths, var failedPaths, bool canceled)
+    signal exportFinished(int jobId, int written, int total, var failedNames, bool canceled)
     function prepareEditedFiles(ps, label) {
         const jid = ++nextPrepareJobId;
         Qt.callLater(() => editsPrepared(jid, ps, [], false));
+        return jid;
+    }
+    function sendOutAsync(ps, folder, opts) {
+        const jid = ++nextPrepareJobId;
+        Qt.callLater(() => exportFinished(jid, ps.length, ps.length, [], false));
         return jid;
     }
     function cancelPrepareEdits() {}

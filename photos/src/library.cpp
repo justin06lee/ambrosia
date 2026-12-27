@@ -2377,6 +2377,9 @@ QVariantMap Library::editParams(const QString &path) const
 }
 
 namespace {
+bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
+QString sanitizeFileStem(QString s);
+
 bool renderEditIntoCache(const QString &cacheDir, const QString &path, const QVariantMap &params, QString *outPath)
 {
     if (path.isEmpty() || !outPath)
@@ -2454,7 +2457,6 @@ QString Library::resolvedFileFor(const QString &path, bool *failedOut) const
         *failedOut = true;
     const QString msg = QStringLiteral("Couldn’t render saved edits for “%1”.").arg(QFileInfo(path).fileName());
     m_editRenderErrors.insert(path, msg);
-    Q_EMIT const_cast<Library *>(this)->saveError(msg);
     return {};
 }
 
@@ -2472,14 +2474,27 @@ void Library::cancelPrepareEdits()
         m_prepareCancel->store(true);
     const QList<PrepareJob> dropped = m_prepareQueue;
     m_prepareQueue.clear();
-    for (const PrepareJob &q : dropped)
-        Q_EMIT editsPrepared(q.jobId, {}, {}, true);
+    for (const PrepareJob &q : dropped) {
+        if (q.isExport)
+            Q_EMIT exportFinished(q.jobId, 0, q.paths.size(), {}, true);
+        else
+            Q_EMIT editsPrepared(q.jobId, {}, {}, true);
+    }
 }
 
 int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
 {
     const int jobId = ++m_prepareJobId;
-    m_prepareQueue.append(PrepareJob{jobId, paths, label});
+    m_prepareQueue.append(PrepareJob{jobId, paths, label, 0, false, {}, {}});
+    if (m_activePrepareJobId == 0)
+        startNextPrepareJob();
+    return jobId;
+}
+
+int Library::sendOutAsync(const QStringList &paths, const QUrl &folder, const QVariantMap &options)
+{
+    const int jobId = ++m_prepareJobId;
+    m_prepareQueue.append(PrepareJob{jobId, paths, QStringLiteral("export"), 0, true, folder, options});
     if (m_activePrepareJobId == 0)
         startNextPrepareJob();
     return jobId;
@@ -2502,6 +2517,320 @@ void Library::startNextPrepareJob()
     const PrepareJob job = m_prepareQueue.takeFirst();
     const int jobId = job.jobId;
     m_activePrepareJobId = jobId;
+
+    if (job.isExport) {
+        const QString to = job.exportFolder.isLocalFile() ? job.exportFolder.toLocalFile() : job.exportFolder.toString();
+        const int total = job.paths.size();
+        if (!QFileInfo(to).isDir()) {
+            QStringList failedNames;
+            for (const QString &p : job.paths)
+                failedNames.append(QFileInfo(p).fileName());
+            QPointer<Library> self(this);
+            QMetaObject::invokeMethod(this, [self, jobId, total, failedNames]() {
+                if (!self)
+                    return;
+                self->m_lastActionFailures = failedNames;
+                Q_EMIT self->exportFinished(jobId, 0, total, failedNames, false);
+                if (self->m_activePrepareJobId == jobId) {
+                    self->m_activePrepareJobId = 0;
+                    self->startNextPrepareJob();
+                }
+            }, Qt::QueuedConnection);
+            return;
+        }
+
+        struct ExportSnap {
+            QString origPath;
+            bool isVideo = false;
+            qint64 taken = 0;
+            bool hasTaken = false;
+            QString title;
+            QString albumTitle;
+            bool hasEdits = false;
+            QString cachedEdit;
+            QVariantMap editParams;
+        };
+        QList<ExportSnap> snaps;
+        snaps.reserve(total);
+        for (const QString &p : job.paths) {
+            ExportSnap s;
+            s.origPath = p;
+            const int row = m_rows.value(p, -1);
+            if (row >= 0 && row < m_photos.size()) {
+                s.isVideo = m_photos[row].duration > 0;
+                s.taken = m_photos[row].taken;
+                s.hasTaken = true;
+            }
+            s.title = m_titles.value(p);
+            for (const Album &al : m_albums) {
+                if (al.photos.contains(p)) {
+                    s.albumTitle = al.name;
+                    break;
+                }
+            }
+            s.hasEdits = m_edits.contains(p);
+            if (s.hasEdits) {
+                s.cachedEdit = m_editFiles.value(p);
+                s.editParams = m_edits.value(p);
+            }
+            snaps.append(s);
+        }
+
+        auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
+        m_prepareCancel = cancelFlag;
+        m_preparingEdits = true;
+        m_prepareDone = 0;
+        m_prepareTotal = qMax(1, total);
+        m_prepareLabel = QStringLiteral("export");
+        Q_EMIT prepareEditsChanged();
+
+        const QString cacheDir = m_cache;
+        const QVariantMap options = job.exportOptions;
+        QPointer<Library> self(this);
+        m_editPool.start([self, jobId, snaps, to, options, cacheDir, cancelFlag]() {
+            struct RenderedItem {
+                QString origPath;
+                QVariantMap params;
+                QString renderedPath;
+            };
+            QList<RenderedItem> newlyRendered;
+            QStringList failedNames;
+            int written = 0;
+            int done = 0;
+            bool wasCanceled = false;
+
+            const bool unmodified = options.isEmpty() || options.value(QStringLiteral("unmodified")).toBool();
+            const QString photoKind = options.value(QStringLiteral("photoKind"), QStringLiteral("JPEG")).toString();
+            const QString jpegQuality = options.value(QStringLiteral("jpegQuality"), QStringLiteral("High")).toString();
+            const QString colorProfile = options.value(QStringLiteral("colorProfile"), QStringLiteral("Most Compatible")).toString();
+            const QString sizeChoice = options.value(QStringLiteral("sizeChoice"), QStringLiteral("Full Size")).toString();
+            const QString customDim = options.value(QStringLiteral("customDimension"), QStringLiteral("Dimension")).toString();
+            const int customPx = options.value(QStringLiteral("customPixels")).toString().trimmed().toInt();
+            const bool includeMetadata = options.value(QStringLiteral("includeMetadata"), true).toBool();
+            const QString fileNameFmt = options.value(QStringLiteral("fileNameFormat"), QStringLiteral("Use File Name")).toString();
+            const QString seqPrefix = sanitizeFileStem(options.value(QStringLiteral("sequentialPrefix")).toString());
+            const QString subfolderFmt = options.value(QStringLiteral("subfolderFormat"), QStringLiteral("None")).toString();
+
+            int quality = 88;
+            if (jpegQuality.startsWith(QLatin1String("Low"))) quality = 55;
+            else if (jpegQuality == QLatin1String("Medium")) quality = 75;
+            else if (jpegQuality == QLatin1String("High")) quality = 88;
+            else if (jpegQuality == QLatin1String("Maximum")) quality = 98;
+
+            QByteArray outFormat = "jpeg";
+            QString outExt = QStringLiteral("jpg");
+            if (photoKind == QLatin1String("PNG")) { outFormat = "png"; outExt = QStringLiteral("png"); }
+            else if (photoKind == QLatin1String("TIFF")) { outFormat = "tiff"; outExt = QStringLiteral("tiff"); }
+            else if (photoKind == QLatin1String("HEIC")) { outFormat = "heic"; outExt = QStringLiteral("heic"); }
+
+            const QList<QByteArray> writable = QImageWriter::supportedImageFormats();
+            int seq = 0;
+            for (const ExportSnap &s : snaps) {
+                if (cancelFlag->load()) {
+                    wasCanceled = true;
+                    break;
+                }
+                ++seq;
+                const QFileInfo fi(s.origPath);
+                QString destDir = to;
+                if (!unmodified && subfolderFmt == QLatin1String("Moment Name") && s.hasTaken) {
+                    const QDateTime dt = QDateTime::fromMSecsSinceEpoch(s.taken);
+                    if (dt.isValid()) {
+                        destDir = to + QLatin1Char('/') + dt.toString(QStringLiteral("yyyy-MM-dd"));
+                        QDir().mkpath(destDir);
+                    }
+                }
+                QString stem = fi.completeBaseName();
+                if (!unmodified) {
+                    if (fileNameFmt == QLatin1String("Use Title")) {
+                        const QString titled = sanitizeFileStem(s.title);
+                        if (!titled.isEmpty()) stem = titled;
+                    } else if (fileNameFmt == QLatin1String("Sequential")) {
+                        const QString pfx = seqPrefix.isEmpty() ? QStringLiteral("Photo") : seqPrefix;
+                        stem = QStringLiteral("%1 - %2").arg(pfx).arg(seq);
+                    } else if (fileNameFmt == QLatin1String("Album Name With Number")) {
+                        const QString albumStem = sanitizeFileStem(s.albumTitle);
+                        if (!albumStem.isEmpty()) stem = QStringLiteral("%1 - %2").arg(albumStem).arg(seq);
+                    }
+                }
+
+                bool itemOk = false;
+                if (unmodified || s.isVideo) {
+                    const QString fileName = stem + (fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix()));
+                    const QString target = unique(destDir, fileName);
+                    const QString making = destDir + QLatin1String("/.") + QFileInfo(target).fileName()
+                        + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128);
+                    const bool copied = copyKeeping(s.origPath, making);
+                    if (cancelFlag->load()) {
+                        QFile::remove(making);
+                        wasCanceled = true;
+                        break;
+                    }
+                    if (copied && std::rename(QFile::encodeName(making).constData(), QFile::encodeName(target).constData()) == 0)
+                        itemOk = true;
+                    else
+                        QFile::remove(making);
+                } else {
+                    QString sourcePath = s.origPath;
+                    bool editReady = true;
+                    if (s.hasEdits) {
+                        if (!s.cachedEdit.isEmpty() && QFileInfo(s.cachedEdit).isFile()) {
+                            sourcePath = s.cachedEdit;
+                        } else {
+                            QString rendered;
+                            if (renderEditIntoCache(cacheDir, s.origPath, s.editParams, &rendered)) {
+                                newlyRendered.append(RenderedItem{s.origPath, s.editParams, rendered});
+                                sourcePath = rendered;
+                            } else {
+                                editReady = false;
+                            }
+                        }
+                    }
+                    if (cancelFlag->load()) {
+                        wasCanceled = true;
+                        break;
+                    }
+                    if (editReady && QFileInfo(sourcePath).isFile()) {
+                        QImageReader reader(sourcePath);
+                        reader.setAutoTransform(true);
+                        const QSize imgSize = reader.size();
+                        const bool safeSz = !imgSize.isValid()
+                            || (imgSize.width() <= 32768 && imgSize.height() <= 32768
+                                && qint64(imgSize.width()) * imgSize.height() <= 200'000'000LL);
+                        QImage image = safeSz ? reader.read() : QImage();
+                        if (!image.isNull()) {
+                            QList<QPair<QString, QString>> textMeta;
+                            if (includeMetadata) {
+                                for (const QString &k : reader.textKeys())
+                                    textMeta.append({k, reader.text(k)});
+                            }
+                            if (colorProfile == QLatin1String("sRGB") || colorProfile == QLatin1String("Most Compatible"))
+                                image.convertToColorSpace(QColorSpace(QColorSpace::SRgb));
+                            else if (colorProfile == QLatin1String("Display P3"))
+                                image.convertToColorSpace(QColorSpace(QColorSpace::DisplayP3));
+                            else if (colorProfile == QLatin1String("AdobeRGB"))
+                                image.convertToColorSpace(QColorSpace(QColorSpace::AdobeRgb));
+                            if (!includeMetadata)
+                                image.setColorSpace(QColorSpace());
+
+                            int maxSide = 0;
+                            if (sizeChoice == QLatin1String("Small")) maxSide = 640;
+                            else if (sizeChoice == QLatin1String("Medium")) maxSide = 1280;
+                            else if (sizeChoice == QLatin1String("Large")) maxSide = 2048;
+                            if (maxSide > 0 && qMax(image.width(), image.height()) > maxSide) {
+                                image = image.scaled(maxSide, maxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                            } else if (sizeChoice == QLatin1String("Custom") && customPx > 0) {
+                                if (customDim == QLatin1String("Width") && image.width() > customPx)
+                                    image = image.scaledToWidth(customPx, Qt::SmoothTransformation);
+                                else if (customDim == QLatin1String("Height") && image.height() > customPx)
+                                    image = image.scaledToHeight(customPx, Qt::SmoothTransformation);
+                                else if (customDim == QLatin1String("Dimension") && qMax(image.width(), image.height()) > customPx)
+                                    image = image.scaled(customPx, customPx, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                            }
+                            if (outFormat == "jpeg" && image.hasAlphaChannel()) {
+                                const QColorSpace cs = image.colorSpace();
+                                QImage flat(image.size(), QImage::Format_RGB32);
+                                flat.setDotsPerMeterX(image.dotsPerMeterX());
+                                flat.setDotsPerMeterY(image.dotsPerMeterY());
+                                if (includeMetadata && cs.isValid())
+                                    flat.setColorSpace(cs);
+                                flat.fill(Qt::white);
+                                QPainter p(&flat);
+                                p.drawImage(0, 0, image);
+                                p.end();
+                                image = flat;
+                            }
+
+                            const QString target = unique(destDir, stem + QLatin1Char('.') + outExt);
+                            const QString making = destDir + QLatin1String("/.") + QFileInfo(target).fileName()
+                                + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128);
+                            bool wrote = false;
+                            if (outFormat == "heic") {
+                                const QByteArray qtFmt = writable.contains("heic") ? QByteArray("heic")
+                                                                                   : (writable.contains("heif") ? QByteArray("heif") : QByteArray());
+                                if (!qtFmt.isEmpty()) {
+                                    QImageWriter writer(making, qtFmt);
+                                    writer.setQuality(quality);
+                                    for (const auto &[k, v] : textMeta)
+                                        writer.setText(k, v);
+                                    wrote = writer.write(image);
+                                } else {
+                                    const QString heifEnc = QStandardPaths::findExecutable(QStringLiteral("heif-enc"));
+                                    if (!heifEnc.isEmpty()) {
+                                        const QString tmpPng = making + QStringLiteral(".png");
+                                        if (QImageWriter(tmpPng, "png").write(image)) {
+                                            QStringList heifArgs{QStringLiteral("-q"), QString::number(quality)};
+                                            if (!includeMetadata)
+                                                heifArgs << QStringLiteral("--no-exif");
+                                            heifArgs << QStringLiteral("-o") << making << tmpPng;
+                                            wrote = (runBoundedProcess(heifEnc, heifArgs, 60000) && QFileInfo(making).size() > 0);
+                                        }
+                                        QFile::remove(tmpPng);
+                                    }
+                                }
+                            } else {
+                                QImageWriter writer(making, outFormat);
+                                if (outFormat == "jpeg")
+                                    writer.setQuality(quality);
+                                for (const auto &[k, v] : textMeta)
+                                    writer.setText(k, v);
+                                wrote = writer.write(image);
+                                if (wrote && includeMetadata && outFormat == "jpeg")
+                                    spliceExportJpegMetadata(s.origPath, making);
+                            }
+                            if (cancelFlag->load()) {
+                                QFile::remove(making);
+                                wasCanceled = true;
+                                break;
+                            }
+                            if (wrote && std::rename(QFile::encodeName(making).constData(), QFile::encodeName(target).constData()) == 0)
+                                itemOk = true;
+                            else
+                                QFile::remove(making);
+                        }
+                    }
+                }
+                if (itemOk)
+                    ++written;
+                else
+                    failedNames.append(fi.fileName());
+                ++done;
+                if (QCoreApplication *app = QCoreApplication::instance()) {
+                    QMetaObject::invokeMethod(app, [self, jobId, done]() {
+                        if (self && self->m_activePrepareJobId == jobId && self->m_preparingEdits) {
+                            self->m_prepareDone = done;
+                            Q_EMIT self->prepareEditsChanged();
+                        }
+                    }, Qt::QueuedConnection);
+                }
+            }
+
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(app, [self, jobId, written, total = int(snaps.size()), failedNames, wasCanceled, newlyRendered]() {
+                    if (!self)
+                        return;
+                    for (const RenderedItem &r : newlyRendered) {
+                        if (self->m_edits.contains(r.origPath) && self->m_edits.value(r.origPath) == r.params) {
+                            const QString prev = self->m_editFiles.value(r.origPath);
+                            self->m_editFiles.insert(r.origPath, r.renderedPath);
+                            self->m_editRenderErrors.remove(r.origPath);
+                            if (!prev.isEmpty() && prev != r.renderedPath)
+                                QFile::remove(prev);
+                        } else {
+                            QFile::remove(r.renderedPath);
+                        }
+                    }
+                    self->m_lastActionFailures = failedNames;
+                    Q_EMIT self->exportFinished(jobId, written, total, failedNames, wasCanceled);
+                    if (self->m_activePrepareJobId == jobId) {
+                        self->m_activePrepareJobId = 0;
+                        self->startNextPrepareJob();
+                    }
+                }, Qt::QueuedConnection);
+            }
+        });
+        return;
+    }
 
     struct PrepItem {
         QString origPath;
@@ -2879,7 +3208,7 @@ void Library::copy(const QStringList &paths)
     for (const QString &path : paths) {
         bool failed = false;
         const QString eff = resolvedFileFor(path, &failed);
-        if (failed || eff.isEmpty()) {
+        if (failed || eff.isEmpty() || !QFileInfo(eff).isFile()) {
             m_lastActionFailures.append(QFileInfo(path).fileName());
             continue;
         }
@@ -2907,8 +3236,6 @@ void Library::copy(const QStringList &paths)
         else
             delete mime;
     }
-    if (!m_lastActionFailures.isEmpty())
-        Q_EMIT saveError(formatFailedPhotoList(QStringLiteral("copy"), m_lastActionFailures));
 }
 
 QStringList Library::addresses(const QStringList &paths) const
