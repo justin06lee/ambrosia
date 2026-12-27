@@ -64,6 +64,205 @@ inline void fsyncParentDir(const QString &filePath)
     }
 }
 
+namespace detail
+{
+struct FileCursor {
+    QFile &file;
+    QByteArray buf;
+    qsizetype idx = 0;
+    qsizetype len = 0;
+    qint64 filePos = 0;
+
+    explicit FileCursor(QFile &f) : file(f), buf(65536, Qt::Uninitialized) {}
+
+    qint64 pos() const { return filePos + idx; }
+
+    bool refill() {
+        filePos = file.pos();
+        len = file.read(buf.data(), buf.size());
+        idx = 0;
+        return len > 0;
+    }
+
+    int nextByte() {
+        if (idx >= len && !refill())
+            return -1;
+        return static_cast<quint8>(buf[idx++]);
+    }
+
+    bool skip(qint64 n) {
+        if (n < 0)
+            return false;
+        const qint64 rem = len - idx;
+        if (n <= rem) {
+            idx += static_cast<qsizetype>(n);
+            return true;
+        }
+        const qint64 target = pos() + n;
+        if (target > file.size() || !file.seek(target))
+            return false;
+        filePos = target;
+        idx = 0;
+        len = 0;
+        return true;
+    }
+
+    bool seekToFF() {
+        for (;;) {
+            if (idx >= len && !refill())
+                return false;
+            const void *hit = std::memchr(buf.constData() + idx, 0xFF, static_cast<size_t>(len - idx));
+            if (hit) {
+                idx = static_cast<qsizetype>(static_cast<const char *>(hit) - buf.constData()) + 1;
+                return true;
+            }
+            idx = len;
+        }
+    }
+};
+
+inline bool isIsoBmffFtyp(const QByteArray &buf, int off, qint64 avail)
+{
+    if (off < 0 || buf.size() < off + 16 || avail < 16)
+        return false;
+    const quint32 boxSize = (quint32(static_cast<quint8>(buf[off])) << 24)
+        | (quint32(static_cast<quint8>(buf[off + 1])) << 16)
+        | (quint32(static_cast<quint8>(buf[off + 2])) << 8)
+        | quint32(static_cast<quint8>(buf[off + 3]));
+    if (boxSize < 16 || qint64(boxSize) > avail || boxSize > 4096)
+        return false;
+    if (std::memcmp(buf.constData() + off + 4, "ftyp", 4) != 0)
+        return false;
+    for (int i = 0; i < 4; ++i) {
+        const quint8 c = static_cast<quint8>(buf[off + 8 + i]);
+        if (c < 0x20 || c > 0x7E)
+            return false;
+    }
+    return true;
+}
+} // namespace detail
+
+// Walk JPEG segments to the main image's SOS scan(s), skipping APP/EXIF
+// payloads (so an embedded EXIF thumbnail's 0xFF 0xD9 never counts), and return
+// the byte offset immediately after the main image's EOI (0xFF 0xD9), or -1 if
+// invalid or truncated.
+inline qint64 jpegMainImageEndOffset(QFile &f)
+{
+    if (!f.seek(0))
+        return -1;
+    detail::FileCursor cur(f);
+    if (cur.nextByte() != 0xFF || cur.nextByte() != 0xD8)
+        return -1;
+
+    bool sawSos = false;
+    int pendingMarker = -1;
+    while (true) {
+        int marker = pendingMarker;
+        pendingMarker = -1;
+        if (marker < 0) {
+            if (cur.nextByte() != 0xFF)
+                return -1;
+            do {
+                marker = cur.nextByte();
+            } while (marker == 0xFF);
+            if (marker < 0)
+                return -1;
+        }
+        if (marker == 0xD9)
+            return sawSos ? cur.pos() : -1;
+        if (marker == 0x00)
+            return -1;
+        if (marker == 0x01 || marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD7))
+            continue;
+
+        const int hi = cur.nextByte();
+        const int lo = cur.nextByte();
+        if (hi < 0 || lo < 0)
+            return -1;
+        const int segLen = (hi << 8) | lo;
+        if (segLen < 2 || !cur.skip(segLen - 2))
+            return -1;
+
+        if (marker == 0xDA) {
+            sawSos = true;
+            while (true) {
+                if (!cur.seekToFF())
+                    return -1;
+                int next;
+                do {
+                    next = cur.nextByte();
+                } while (next == 0xFF);
+                if (next < 0)
+                    return -1;
+                if (next == 0x00 || (next >= 0xD0 && next <= 0xD7))
+                    continue;
+                if (next == 0xD9)
+                    return cur.pos();
+                pendingMarker = next;
+                break;
+            }
+        }
+    }
+}
+
+inline bool jpegHasMainEoi(QFile &f)
+{
+    return jpegMainImageEndOffset(f) > 0;
+}
+
+struct MotionVideoRange {
+    qint64 offset = -1;
+    qint64 length = 0;
+    bool valid() const { return offset > 0 && length > 0; }
+};
+
+// Detect an embedded motion-photo video clip sitting after the main JPEG EOI
+// (standard ISO BMFF MP4/MOV `ftyp` trailer or Samsung `MotionPhoto_Data` + `ftyp`).
+// Non-video trailing bytes return an invalid range so they are not copied.
+inline MotionVideoRange findMotionVideoTrailer(const QString &srcPath)
+{
+    constexpr qint64 maxTrailerBytes = 256ll << 20;
+    QFile f(srcPath);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const qint64 totalSize = f.size();
+    const qint64 eoiEnd = jpegMainImageEndOffset(f);
+    if (eoiEnd <= 0 || eoiEnd >= totalSize)
+        return {};
+    const qint64 trailerLen = totalSize - eoiEnd;
+    if (trailerLen < 16 || trailerLen > maxTrailerBytes)
+        return {};
+    if (!f.seek(eoiEnd))
+        return {};
+    const QByteArray head = f.read(48);
+    if (detail::isIsoBmffFtyp(head, 0, trailerLen))
+        return {eoiEnd, trailerLen};
+    if (head.startsWith("MotionPhoto_Data") && detail::isIsoBmffFtyp(head, 16, trailerLen - 16))
+        return {eoiEnd, trailerLen};
+    return {};
+}
+
+inline bool appendRangeFromFile(const QString &srcPath, const MotionVideoRange &range, QIODevice &dst)
+{
+    if (!range.valid())
+        return true;
+    QFile sf(srcPath);
+    if (!sf.open(QIODevice::ReadOnly) || !sf.seek(range.offset))
+        return false;
+    QByteArray buf(65536, Qt::Uninitialized);
+    qint64 remaining = range.length;
+    while (remaining > 0) {
+        const qint64 want = qMin<qint64>(remaining, buf.size());
+        const qint64 got = sf.read(buf.data(), want);
+        if (got <= 0)
+            return false;
+        if (dst.write(buf.constData(), got) != got)
+            return false;
+        remaining -= got;
+    }
+    return true;
+}
+
 inline void sanitizeExif(QByteArray &payload, bool resetOrientation)
 {
     if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
@@ -518,6 +717,16 @@ inline bool losslessTurnJpeg(const QString &path, int quarterTurns, QString *why
         QFile::remove(made);
         return false;
     }
+    const MotionVideoRange videoTrailer = findMotionVideoTrailer(targetPath);
+    if (videoTrailer.valid()) {
+        QFile mf(made);
+        if (!mf.open(QIODevice::WriteOnly | QIODevice::Append)
+            || !appendRangeFromFile(targetPath, videoTrailer, mf)
+            || !mf.flush()) {
+            QFile::remove(made);
+            return false;
+        }
+    }
 
     const QByteArray madeEnc = QFile::encodeName(made);
     const QByteArray targetEnc = QFile::encodeName(targetPath);
@@ -610,6 +819,9 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     const QByteArray preservedJpegMeta = (fmt == "jpeg")
         ? extractJpegMetadata(targetPath, !picture.colorSpace().isValid())
         : QByteArray();
+    const MotionVideoRange videoTrailer = (fmt == "jpeg")
+        ? findMotionVideoTrailer(targetPath)
+        : MotionVideoRange{};
     const DocMeta::XattrList savedXattrs = DocMeta::snapshotXattrs(targetPath);
 
     QSaveFile out(targetPath);
@@ -647,6 +859,12 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
             out.cancelWriting();
             return false;
         }
+    }
+    if (videoTrailer.valid() && !appendRangeFromFile(targetPath, videoTrailer, out)) {
+        if (why)
+            *why = QStringLiteral("Failed to preserve motion photo video trailer.");
+        out.cancelWriting();
+        return false;
     }
     bool xattrsAppliedToFd = false;
     if (!savedXattrs.isEmpty() && out.handle() >= 0) {

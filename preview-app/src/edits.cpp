@@ -38,124 +38,6 @@ Store &store()
     static Store kept;
     return kept;
 }
-
-struct FileCursor {
-    QFile &file;
-    QByteArray buf;
-    qsizetype idx = 0;
-    qsizetype len = 0;
-    qint64 filePos = 0;
-
-    explicit FileCursor(QFile &f) : file(f), buf(65536, Qt::Uninitialized) {}
-
-    qint64 pos() const { return filePos + idx; }
-
-    bool refill() {
-        filePos = file.pos();
-        len = file.read(buf.data(), buf.size());
-        idx = 0;
-        return len > 0;
-    }
-
-    int nextByte() {
-        if (idx >= len && !refill())
-            return -1;
-        return static_cast<quint8>(buf[idx++]);
-    }
-
-    bool skip(qint64 n) {
-        if (n < 0)
-            return false;
-        const qint64 rem = len - idx;
-        if (n <= rem) {
-            idx += static_cast<qsizetype>(n);
-            return true;
-        }
-        const qint64 target = pos() + n;
-        if (target > file.size() || !file.seek(target))
-            return false;
-        filePos = target;
-        idx = 0;
-        len = 0;
-        return true;
-    }
-
-    bool seekToFF() {
-        for (;;) {
-            if (idx >= len && !refill())
-                return false;
-            const void *hit = std::memchr(buf.constData() + idx, 0xFF, static_cast<size_t>(len - idx));
-            if (hit) {
-                idx = static_cast<qsizetype>(static_cast<const char *>(hit) - buf.constData()) + 1;
-                return true;
-            }
-            idx = len;
-        }
-    }
-};
-
-// Walk JPEG segments to the main image's SOS scan(s), skipping APP/EXIF
-// payloads (so an embedded EXIF thumbnail's 0xFF 0xD9 never counts), and
-// verify the main image stream reaches a real EOI marker (0xFF 0xD9) even
-// when trailing data (motion photo, MPF, Samsung trailer) follows it.
-bool jpegHasMainEoi(QFile &f)
-{
-    if (!f.seek(0))
-        return false;
-    FileCursor cur(f);
-    if (cur.nextByte() != 0xFF || cur.nextByte() != 0xD8)
-        return false;
-
-    bool sawSos = false;
-    int pendingMarker = -1;
-    while (true) {
-        int marker = pendingMarker;
-        pendingMarker = -1;
-        if (marker < 0) {
-            if (cur.nextByte() != 0xFF)
-                return false;
-            do {
-                marker = cur.nextByte();
-            } while (marker == 0xFF);
-            if (marker < 0)
-                return false;
-        }
-        if (marker == 0xD9)
-            return sawSos;
-        if (marker == 0x00)
-            return false;
-        if (marker == 0x01 || marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD7))
-            continue;
-
-        const int hi = cur.nextByte();
-        const int lo = cur.nextByte();
-        if (hi < 0 || lo < 0)
-            return false;
-        const int segLen = (hi << 8) | lo;
-        if (segLen < 2 || !cur.skip(segLen - 2))
-            return false;
-
-        if (marker == 0xDA) {
-            sawSos = true;
-            while (true) {
-                if (!cur.seekToFF())
-                    return false;
-                int next;
-                do {
-                    next = cur.nextByte();
-                } while (next == 0xFF);
-                if (next < 0)
-                    return false;
-                if (next == 0x00 || (next >= 0xD0 && next <= 0xD7))
-                    continue;
-                if (next == 0xD9)
-                    return true;
-                pendingMarker = next;
-                break;
-            }
-        }
-    }
-}
 }
 
 bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
@@ -301,6 +183,9 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
             *why = PictureTurn::lockedSaveMessage();
         return false;
     }
+    const PictureTurn::MotionVideoRange videoTrailer = (format == "jpeg" && QFileInfo(targetPath).isFile())
+        ? PictureTurn::findMotionVideoTrailer(targetPath)
+        : PictureTurn::MotionVideoRange{};
     const DocMeta::XattrList savedXattrs = QFileInfo(targetPath).isFile()
         ? DocMeta::snapshotXattrs(targetPath)
         : DocMeta::XattrList{};
@@ -340,6 +225,12 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
             return false;
         }
     }
+    if (videoTrailer.valid() && !PictureTurn::appendRangeFromFile(targetPath, videoTrailer, out)) {
+        if (why)
+            *why = QStringLiteral("Failed to preserve motion photo video trailer.");
+        out.cancelWriting();
+        return false;
+    }
     bool xattrsAppliedToFd = false;
     if (!savedXattrs.isEmpty() && out.handle() >= 0) {
         DocMeta::applyXattrsFd(out.handle(), savedXattrs);
@@ -352,6 +243,7 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     }
     if (!savedXattrs.isEmpty() && !xattrsAppliedToFd)
         DocMeta::applyXattrs(targetPath, savedXattrs);
+    PictureTurn::fsyncParentDir(targetPath);
     return true;
 }
 
@@ -379,7 +271,7 @@ bool Edits::revertFromDisk(const QString &path, bool forceDrop)
     // ignoring any EOI inside an APP1 EXIF thumbnail.
     if (fmt == "jpeg") {
         QFile f(path);
-        if (!f.open(QIODevice::ReadOnly) || !jpegHasMainEoi(f))
+        if (!f.open(QIODevice::ReadOnly) || !PictureTurn::jpegHasMainEoi(f))
             return false;
     }
     const QImage decoded = reader.read();

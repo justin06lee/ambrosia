@@ -16981,6 +16981,85 @@ int main(int argc, char **argv) {
         assert(back.colorSpace().isValid() && back.colorSpace().primaries() == QColorSpace::Primaries::DciP3D65);
     }
 
+    // 7) Round AAE: Motion photo video trailers (MP4 ftyp & Samsung MotionPhoto_Data + MP4)
+    //    survive BYTE-FOR-BYTE at the end of the file across BOTH lossless turn AND re-encode
+    //    through ALL THREE callers (Preview, Files, Photos); non-video trailers are NOT copied!
+    {
+        auto makeTinyMp4 = []() {
+            QByteArray mp4;
+            // ftyp box (20 bytes): size=20, type="ftyp", major="mp42", minor=0, compat="isom"
+            mp4.append(QByteArray("\\x00\\x00\\x00\\x14" "ftypmp42\\x00\\x00\\x00\\x00isom", 20));
+            // mdat box (24 bytes): size=24, type="mdat", 16-byte distinct payload
+            mp4.append(QByteArray("\\x00\\x00\\x00\\x18" "mdatMOTIONCLIP_12345", 24));
+            return mp4;
+        };
+        const QByteArray mp4Clip = makeTinyMp4();
+        const QByteArray samsungClip = QByteArray("MotionPhoto_Data") + mp4Clip;
+        const QByteArray nonVideoGarbage = QByteArray("RANDOM_NON_VIDEO_TRAILER_BYTES_987654321");
+
+        auto readTrailerAfterEoi = [](const QString &p) -> QByteArray {
+            QFile f(p);
+            assert(f.open(QIODevice::ReadOnly));
+            const qint64 eoiEnd = PictureTurn::jpegMainImageEndOffset(f);
+            assert(eoiEnd > 0);
+            assert(f.seek(eoiEnd));
+            return f.readAll();
+        };
+
+        for (const auto &caller : callers) {
+            const QString mdir = root + QStringLiteral("/motion_") + QString::fromLatin1(caller.name);
+            assert(QDir().mkpath(mdir));
+
+            // (a) Lossless turn (32x16) with MP4 clip -> turned to 16x32 AND exact MP4 bytes at end!
+            {
+                const QString p = mdir + "/lossless_mp4.jpg";
+                QImage orig(32, 16, QImage::Format_RGB32);
+                orig.fill(QColor(25, 130, 210));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(mp4Clip) == mp4Clip.size()); }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == QSize(16, 32));
+                assert(readTrailerAfterEoi(p) == mp4Clip);
+            }
+
+            // (b) Re-encode turn (odd-sided 21x19) with MP4 clip -> turned to 19x21 AND exact MP4 bytes at end!
+            {
+                const QString p = mdir + "/reencode_mp4.jpg";
+                QImage orig(21, 19, QImage::Format_RGB32);
+                orig.fill(QColor(210, 80, 40));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(mp4Clip) == mp4Clip.size()); }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == QSize(19, 21));
+                assert(readTrailerAfterEoi(p) == mp4Clip);
+            }
+
+            // (c) Samsung MotionPhoto_Data + MP4 trailer -> exact bytes preserved!
+            {
+                const QString p = mdir + "/samsung_mp4.jpg";
+                QImage orig(32, 16, QImage::Format_RGB32);
+                orig.fill(QColor(90, 170, 50));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(samsungClip) == samsungClip.size()); }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == QSize(16, 32));
+                assert(readTrailerAfterEoi(p) == samsungClip);
+            }
+
+            // (d) Non-video trailing garbage -> NOT carried over!
+            {
+                const QString p = mdir + "/nonvideo_trailer.jpg";
+                QImage orig(21, 19, QImage::Format_RGB32);
+                orig.fill(QColor(60, 60, 180));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(nonVideoGarbage) == nonVideoGarbage.size()); }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == QSize(19, 21));
+                assert(readTrailerAfterEoi(p).isEmpty());
+            }
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
