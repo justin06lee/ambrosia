@@ -879,29 +879,82 @@ Window {
             choose(key);
     }
 
-    // Calendar files from elsewhere ([{ name, text }]): each becomes a
-    // calendar of its own, under the name it says (else its file's).
-    function importEventsIntoCalendar(targetCal, read) {
-        if (!targetCal || !read) return;
-        const existingUids = new Set(targetCal.events.map(e => e.uid));
-        for (const ev of read.events) {
-            const copy = Object.assign({}, ev);
-            if (!copy.uid || existingUids.has(copy.uid))
-                copy.uid = "imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-            existingUids.add(copy.uid);
-            targetCal.events.push(copy);
+    // Calendar files from elsewhere ([{ name, text }]): merge into an existing
+    // writable calendar (keeping UID/RECURRENCE-ID links, updating duplicates in
+    // place, and preserving VTIMEZONE/other components) or create a new calendar.
+    property var pendingImportQueue: []
+
+    function importEventsIntoCalendar(targetCal, reads) {
+        if (!targetCal) return;
+        const list = Array.isArray(reads) ? reads : [reads];
+        let earliest = undefined;
+        for (const read of list) {
+            if (!read) continue;
+            Logic.mergeImportedCalendar(targetCal, read);
+            for (const ev of (read.events || [])) {
+                if (ev.start && ev.start.date && (earliest === undefined || ev.start.date < earliest))
+                    earliest = ev.start.date;
+            }
         }
         Store.write(targetCal.id, Logic.writeCalendar(targetCal));
         revision += 1;
         sidebarShown = true;
         listChosen = targetCal.id;
-        const first = read.events.map(each => each.start.date).sort()[0];
-        if (first !== undefined && view !== "year" && !targetCal.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
-            goTo(first);
+        if (earliest !== undefined && view !== "year" && !targetCal.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
+            goTo(earliest);
+    }
+
+    function createCalendarsFromImports(batch) {
+        let last = null;
+        for (const item of batch) {
+            const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
+            if (!item.text.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
+                item.read.color = free.value;
+            const id = addCalendar(item.read.name, item.read.color, item.read);
+            last = calendarOf(id);
+        }
+        if (last !== null) {
+            sidebarShown = true;
+            listChosen = last.id;
+            const first = last.events.map(each => each.start.date).sort()[0];
+            if (first !== undefined && view !== "year" && !last.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
+                goTo(first);
+        }
+    }
+
+    function pumpImportQueue() {
+        if (addEventsSheet.visible || pendingImportQueue.length === 0)
+            return;
+        const batch = pendingImportQueue[0];
+        pendingImportQueue = pendingImportQueue.slice(1);
+        const writable = calendars.filter(c => !c.subscriptionUrl && !c.readOnly);
+        if (writable.length === 0) {
+            createCalendarsFromImports(batch);
+            pumpImportQueue();
+            return;
+        }
+        const choices = writable.map(c => ({ id: c.id, label: c.name }))
+            .concat([{ id: "__new__", label: qsTr("New Calendar") }]);
+        const totalEvents = batch.reduce((sum, item) => sum + item.read.events.length, 0);
+        const msg = batch.length > 1
+            ? qsTr("These %1 files contain %2 events. Please select a destination calendar:").arg(batch.length).arg(totalEvents)
+            : qsTr("This calendar contains new events. Please select a destination calendar:");
+        addEventsSheet.open(choices, (chosenIdx, chosenItem) => {
+            const destId = chosenItem && chosenItem.id !== undefined ? chosenItem.id : "";
+            const dest = destId !== "__new__" ? calendarOf(destId) : null;
+            if (dest)
+                importEventsIntoCalendar(dest, batch.map(item => item.read));
+            else
+                createCalendarsFromImports(batch);
+            pumpImportQueue();
+        }, () => {
+            pumpImportQueue();
+        }, msg);
     }
 
     function takeIn(files) {
         let last = null;
+        const interactiveBatch = [];
         for (const file of Array.from(files)) {
             if (file.subscribeUrl) {
                 subscribeSheet.open(file.subscribeUrl);
@@ -912,29 +965,9 @@ Window {
                 read.subscriptionUrl = file.subscriptionUrl;
             if (read.events.length === 0 && read.others.length === 0)
                 continue;
-            // When importing events (not a subscription) and writable calendars exist,
-            // ask which destination calendar should receive them via AddEventsSheet.
             const writable = calendars.filter(c => !c.subscriptionUrl && !c.readOnly);
             if (!file.subscriptionUrl && read.events.length > 0 && writable.length > 0) {
-                const names = writable.map(c => c.name).concat([qsTr("New Calendar")]);
-                const pendingRead = read;
-                const pendingText = file.text;
-                addEventsSheet.open(names, (chosenName) => {
-                    const dest = writable.find(c => c.name === chosenName);
-                    if (dest) {
-                        importEventsIntoCalendar(dest, pendingRead);
-                    } else {
-                        const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
-                        if (!pendingText.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
-                            pendingRead.color = free.value;
-                        const id = addCalendar(pendingRead.name, pendingRead.color, pendingRead);
-                        const created = calendarOf(id);
-                        if (created) {
-                            sidebarShown = true;
-                            listChosen = created.id;
-                        }
-                    }
-                });
+                interactiveBatch.push({ read: read, text: file.text });
                 continue;
             }
             const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
@@ -942,6 +975,10 @@ Window {
                 read.color = free.value;
             const id = addCalendar(read.name, read.color, read);
             last = calendarOf(id);
+        }
+        if (interactiveBatch.length > 0) {
+            pendingImportQueue = pendingImportQueue.concat([interactiveBatch]);
+            pumpImportQueue();
         }
         if (last === null)
             return;

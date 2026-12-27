@@ -1143,3 +1143,72 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(ignored[0].alert).toBeNull();
     });
 });
+
+describe("ICS import merge (Round TO: RECURRENCE-ID pairing, idempotent re-import, VTIMEZONE/VTODO preservation)", () => {
+    test("keeps repeating series and RECURRENCE-ID override on one UID, deduplicates re-imports, and preserves VTIMEZONE + VTODO", () => {
+        const ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VTIMEZONE",
+            "TZID:Custom/AmbrosiaZone",
+            "BEGIN:STANDARD",
+            "DTSTART:19700101T000000",
+            "TZOFFSETFROM:+0900",
+            "TZOFFSETTO:+0900",
+            "END:STANDARD",
+            "END:VTIMEZONE",
+            "BEGIN:VTODO",
+            "UID:todo-1",
+            "SUMMARY:Bring slides",
+            "END:VTODO",
+            "BEGIN:VEVENT",
+            "UID:series-1",
+            "SUMMARY:Weekly Sync",
+            "DTSTART;TZID=Custom/AmbrosiaZone:20261207T100000",
+            "DTEND;TZID=Custom/AmbrosiaZone:20261207T110000",
+            "RRULE:FREQ=WEEKLY;COUNT=3",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "UID:series-1",
+            "RECURRENCE-ID;TZID=Custom/AmbrosiaZone:20261214T100000",
+            "SUMMARY:Weekly Sync (Moved)",
+            "DTSTART;TZID=Custom/AmbrosiaZone:20261215T140000",
+            "DTEND;TZID=Custom/AmbrosiaZone:20261215T150000",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ].join("\r\n");
+
+        const target = C.freshCalendar("work", "Work", C.blue, 0);
+        const parsed = C.parseCalendar(ics, "invite.ics", now);
+        const first = C.mergeImportedCalendar(target, parsed);
+        expect(first.added).toBe(2);
+        expect(first.updated).toBe(0);
+        expect(first.othersAdded).toBe(2);
+        expect(target.events.length).toBe(2);
+        // Master and detached RECURRENCE-ID copy MUST share the exact same UID
+        expect(target.events[0].uid).toBe("series-1");
+        expect(target.events[1].uid).toBe("series-1");
+        expect(target.events[1].recurrence?.date).toBe("2026-12-14");
+        // Verify original 2026-12-14 occurrence is suppressed by the detached copy
+        const nextAfterDec07 = C.occurrenceBeside(target, target.events[0], "2026-12-07", 1);
+        expect(nextAfterDec07).toBe("2026-12-21");
+        // Custom VTIMEZONE and VTODO survive round-trip write
+        const out1 = C.writeCalendar(target);
+        expect(out1).toContain("TZID:Custom/AmbrosiaZone");
+        expect(out1).toContain("BEGIN:VTODO");
+        expect(out1).toContain("SUMMARY:Bring slides");
+
+        // Re-importing the exact same .ics makes ZERO duplicates (updates in place)
+        const parsedAgain = C.parseCalendar(ics.replace("Weekly Sync (Moved)", "Weekly Sync (Moved v2)"), "invite.ics", now + 1000);
+        const second = C.mergeImportedCalendar(target, parsedAgain);
+        expect(second.added).toBe(0);
+        expect(second.updated).toBe(2);
+        expect(second.othersAdded).toBe(0);
+        expect(second.othersUpdated).toBe(2);
+        expect(target.events.length).toBe(2);
+        expect(target.events[1].title).toBe("Weekly Sync (Moved v2)");
+        const out2 = C.writeCalendar(target);
+        expect((out2.match(/TZID:Custom\/AmbrosiaZone/g) ?? []).length).toBe(1);
+        expect((out2.match(/BEGIN:VTODO/g) ?? []).length).toBe(1);
+    });
+});

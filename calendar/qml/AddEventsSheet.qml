@@ -17,9 +17,22 @@ Item {
 
     property string titleText: "Adding new events"
     property string messageText: "This calendar contains new events. Please select a destination calendar:"
+    // Each entry may be a string or an object { id, label } so callers resolve by
+    // stable id/index even when two calendars share a name or one is named "New Calendar".
     property var calendars: ["Item1", "Item2", "Item3"]
     property int selectedIndex: 0
+    property bool menuOpen: false
+    property int menuIndex: 0
     property var onAccept: null
+    property var onCancel: null
+
+    function labelOf(item) {
+        if (item === null || item === undefined) return "";
+        if (typeof item === "string") return item;
+        if (item.label !== undefined) return String(item.label);
+        if (item.name !== undefined) return String(item.name);
+        return String(item);
+    }
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
@@ -30,25 +43,55 @@ Item {
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
-    function open(calendarList, cb) {
+    function open(calendarList, cb, cancelCb, customMessage) {
         if (calendarList && calendarList.length > 0)
             calendars = calendarList;
+        if (customMessage !== undefined && customMessage !== null && String(customMessage).length > 0)
+            messageText = String(customMessage);
+        else
+            messageText = "This calendar contains new events. Please select a destination calendar:";
         selectedIndex = 0;
+        menuIndex = 0;
+        menuOpen = false;
         onAccept = cb || null;
+        onCancel = cancelCb || null;
         visible = true;
     }
 
     function dismiss() {
+        const cancel = onCancel;
+        menuOpen = false;
         visible = false;
         onAccept = null;
+        onCancel = null;
+        if (cancel)
+            cancel();
     }
 
     function submit() {
         const cb = onAccept;
-        const chosen = calendars[selectedIndex] || "";
-        dismiss();
+        const idx = selectedIndex;
+        const chosen = calendars[idx];
+        menuOpen = false;
+        visible = false;
+        onAccept = null;
+        onCancel = null;
         if (cb)
-            cb(chosen);
+            cb(idx, chosen);
+    }
+
+    function openMenu() {
+        if (!calendars || calendars.length === 0) return;
+        menuIndex = Math.max(0, Math.min(calendars.length - 1, selectedIndex));
+        menuOpen = true;
+        calPopupBtn.forceActiveFocus();
+    }
+
+    function pickMenuIndex(idx) {
+        if (!calendars || idx < 0 || idx >= calendars.length) return;
+        selectedIndex = idx;
+        menuIndex = idx;
+        menuOpen = false;
     }
 
     visible: false
@@ -58,7 +101,13 @@ Item {
         anchors.fill: parent
         visible: !sheet.matchNib
         color: sheet.dark ? "#66000000" : "#33000000"
-        MouseArea { anchors.fill: parent; onClicked: {} }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                if (sheet.menuOpen)
+                    sheet.menuOpen = false;
+            }
+        }
     }
 
     MultiEffect {
@@ -116,19 +165,23 @@ Item {
 
         // Destination calendar popup (20, 104, 307×24, r=7)
         Rectangle {
+            id: calPopupBtn
             x: 20
             y: 104
             width: 307
             height: 24
             radius: 7
-            color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: (popMa.pressed || sheet.menuOpen) ? sheet.ctrlPressed : sheet.ctrlFill
+            activeFocusOnTab: true
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: qsTr("Destination calendar")
 
             Text {
                 x: 12
                 y: 0
                 width: parent.width - 34
                 height: parent.height
-                text: sheet.calendars[sheet.selectedIndex] || ""
+                text: sheet.labelOf(sheet.calendars[sheet.selectedIndex])
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -167,7 +220,18 @@ Item {
                 id: popMa
                 objectName: "addEventsCalPopup"
                 anchors.fill: parent
-                onClicked: sheet.selectedIndex = (sheet.selectedIndex + 1) % sheet.calendars.length
+                onClicked: {
+                    if (sheet.menuOpen)
+                        sheet.menuOpen = false;
+                    else
+                        sheet.openMenu();
+                }
+            }
+
+            Keys.onSpacePressed: (ev) => {
+                if (!sheet.menuOpen) sheet.openMenu();
+                else sheet.pickMenuIndex(sheet.menuIndex);
+                ev.accepted = true;
             }
         }
 
@@ -210,16 +274,116 @@ Item {
         }
     }
 
+    // Real dropdown popup menu (sibling of card so long calendar lists aren't clipped)
+    Rectangle {
+        id: calMenu
+        objectName: "addEventsCalMenu"
+        visible: sheet.menuOpen && !sheet.matchNib
+        z: 10
+        x: card.x + 20
+        y: card.y + 130
+        width: 307
+        height: Math.min(200, (sheet.calendars ? sheet.calendars.length : 0) * 24 + 8)
+        radius: 8
+        color: sheet.dark ? "#2c2a2a" : "#ffffff"
+        border.width: 1
+        border.color: sheet.dark ? "#4a4848" : "#d0d0d0"
+        clip: true
+
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 4
+            contentHeight: menuCol.implicitHeight
+            clip: true
+            Column {
+                id: menuCol
+                width: parent.width
+                Repeater {
+                    model: sheet.calendars
+                    Rectangle {
+                        required property int index
+                        required property var modelData
+                        objectName: "addEventsMenuItem_" + index
+                        width: menuCol.width
+                        height: 24
+                        radius: 5
+                        color: sheet.menuIndex === index
+                            ? sheet.accentBlue
+                            : "transparent"
+                        Text {
+                            x: 8
+                            width: 14
+                            height: parent.height
+                            text: sheet.selectedIndex === index ? "✓" : ""
+                            color: sheet.menuIndex === index ? "#ffffff" : sheet.btnInk
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            verticalAlignment: Text.AlignVCenter
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            x: 24
+                            width: parent.width - 32
+                            height: parent.height
+                            text: sheet.labelOf(modelData)
+                            color: sheet.menuIndex === index ? "#ffffff" : sheet.btnInk
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onEntered: sheet.menuIndex = index
+                            onClicked: sheet.pickMenuIndex(index)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib
-        onActivated: sheet.dismiss()
+        onActivated: {
+            if (sheet.menuOpen)
+                sheet.menuOpen = false;
+            else
+                sheet.dismiss();
+        }
     }
     Shortcut {
         sequences: ["Return", "Enter"]
         enabled: sheet.visible && !sheet.matchNib
-        onActivated: sheet.submit()
+        onActivated: {
+            if (sheet.menuOpen)
+                sheet.pickMenuIndex(sheet.menuIndex);
+            else
+                sheet.submit();
+        }
+    }
+    Shortcut {
+        sequence: "Down"
+        enabled: sheet.visible && sheet.menuOpen && !sheet.matchNib
+        onActivated: {
+            if (sheet.calendars && sheet.calendars.length > 0)
+                sheet.menuIndex = Math.min(sheet.calendars.length - 1, sheet.menuIndex + 1);
+        }
+    }
+    Shortcut {
+        sequence: "Up"
+        enabled: sheet.visible && sheet.menuOpen && !sheet.matchNib
+        onActivated: {
+            if (sheet.calendars && sheet.calendars.length > 0)
+                sheet.menuIndex = Math.max(0, sheet.menuIndex - 1);
+        }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: {
+        if (menuOpen) menuOpen = false;
+        else dismiss();
+    }
 }

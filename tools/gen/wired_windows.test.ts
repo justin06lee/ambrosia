@@ -3681,8 +3681,9 @@ QtObject {
     signal remindersChanged()
     function read() {
         return [
-            { id: "home", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Home\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nEND:VCALENDAR\\r\\n" },
-            { id: "work", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#34C759\\r\\nEND:VCALENDAR\\r\\n" }
+            { id: "work-1", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nX-AMBROSIA-ORDER:0\\r\\nEND:VCALENDAR\\r\\n" },
+            { id: "work-2", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#34C759\\r\\nX-AMBROSIA-ORDER:1\\r\\nEND:VCALENDAR\\r\\n" },
+            { id: "cal-named-new", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:New Calendar\\r\\nX-APPLE-CALENDAR-COLOR:#FF9500\\r\\nX-AMBROSIA-ORDER:2\\r\\nEND:VCALENDAR\\r\\n" }
         ];
     }
     function readReminders() { return []; }
@@ -3719,34 +3720,95 @@ Item {
                 Theme.reduceMotion = true;
                 calWin.requestActivate();
                 wait(60);
-                const ics = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\n"
-                    + "BEGIN:VEVENT\\r\\nUID:ev-1\\r\\nSUMMARY:Design Sync\\r\\nDTSTART;VALUE=DATE:20261228\\r\\nDTEND;VALUE=DATE:20261229\\r\\nEND:VEVENT\\r\\n"
+                const icsSeries = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\n"
+                    + "BEGIN:VTIMEZONE\\r\\nTZID:Custom/TeamZone\\r\\nBEGIN:STANDARD\\r\\nDTSTART:19700101T000000\\r\\nTZOFFSETFROM:+0900\\r\\nTZOFFSETTO:+0900\\r\\nEND:STANDARD\\r\\nEND:VTIMEZONE\\r\\n"
+                    + "BEGIN:VTODO\\r\\nUID:td-1\\r\\nSUMMARY:Prep notes\\r\\nEND:VTODO\\r\\n"
+                    + "BEGIN:VEVENT\\r\\nUID:ser-1\\r\\nSUMMARY:Weekly Sync\\r\\nDTSTART;TZID=Custom/TeamZone:20261207T100000\\r\\nDTEND;TZID=Custom/TeamZone:20261207T110000\\r\\nRRULE:FREQ=WEEKLY;COUNT=3\\r\\nEND:VEVENT\\r\\n"
+                    + "BEGIN:VEVENT\\r\\nUID:ser-1\\r\\nRECURRENCE-ID;TZID=Custom/TeamZone:20261214T100000\\r\\nSUMMARY:Weekly Sync Moved\\r\\nDTSTART;TZID=Custom/TeamZone:20261215T140000\\r\\nDTEND;TZID=Custom/TeamZone:20261215T150000\\r\\nEND:VEVENT\\r\\n"
+                    + "END:VCALENDAR\\r\\n";
+                const icsSecond = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\n"
                     + "BEGIN:VEVENT\\r\\nUID:ev-2\\r\\nSUMMARY:Ship Review\\r\\nDTSTART;VALUE=DATE:20261229\\r\\nDTEND;VALUE=DATE:20261230\\r\\nEND:VEVENT\\r\\n"
                     + "END:VCALENDAR\\r\\n";
 
                 const addSheet = findByName(calWin, "addEventsSheet");
                 const calPop = findByName(calWin, "addEventsCalPopup");
-                verify(addSheet && calPop);
+                const calMenu = findByName(calWin, "addEventsCalMenu");
+                verify(addSheet && calPop && calMenu);
 
-                // 1. Import opens AddEventsSheet -> Escape cancels with 0 Store.write calls
-                calWin.takeIn([{ name: "invite.ics", text: ics }]);
+                // 1. Multi-file import opens AddEventsSheet once; clicking popup opens real menu;
+                //    first Escape closes ONLY menu (not sheet), second Escape cancels sheet with 0 writes.
+                calWin.takeIn([{ name: "a.ics", text: icsSeries }, { name: "b.ics", text: icsSecond }]);
                 tryCompare(addSheet, "visible", true);
+                compare(calMenu.visible, false);
+                mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
+                tryCompare(calMenu, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(calMenu, "visible", false);
+                compare(addSheet.visible, true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(addSheet, "visible", false);
                 compare(Store.writeCalls.length, 0);
 
-                // 2. Re-import -> click popup to pick "Work" (2nd calendar) -> Return imports BOTH events into "work", leaving "home" untouched!
-                calWin.takeIn([{ name: "invite.ics", text: ics }]);
+                // 2. Re-import 2 files -> open menu -> Down to 2nd "Work" (id "work-2", same name as "work-1"!)
+                //    -> Return picks item & closes menu (sheet stays open!) -> Return submits sheet.
+                calWin.takeIn([{ name: "a.ics", text: icsSeries }, { name: "b.ics", text: icsSecond }]);
                 tryCompare(addSheet, "visible", true);
                 mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
-                wait(20);
-                compare(addSheet.calendars[addSheet.selectedIndex], "Work");
+                tryCompare(calMenu, "visible", true);
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Return);
+                tryCompare(calMenu, "visible", false);
+                compare(addSheet.visible, true);
+                compare(addSheet.selectedIndex, 1);
                 keyClick(Qt.Key_Return);
                 tryCompare(addSheet, "visible", false);
                 compare(Store.writeCalls.length, 1);
-                compare(Store.writeCalls[0].id, "work");
-                verify(Store.writeCalls[0].text.indexOf("SUMMARY:Design Sync") >= 0);
+                compare(Store.writeCalls[0].id, "work-2");
+                verify(Store.writeCalls[0].text.indexOf("SUMMARY:Weekly Sync") >= 0);
+                verify(Store.writeCalls[0].text.indexOf("SUMMARY:Weekly Sync Moved") >= 0);
                 verify(Store.writeCalls[0].text.indexOf("SUMMARY:Ship Review") >= 0);
+                verify(Store.writeCalls[0].text.indexOf("TZID:Custom/TeamZone") >= 0);
+                verify(Store.writeCalls[0].text.indexOf("BEGIN:VTODO") >= 0);
+                // Master and RECURRENCE-ID override kept the exact same UID "ser-1"
+                const uidMatches = Store.writeCalls[0].text.match(/UID:ser-1/g) || [];
+                compare(uidMatches.length, 2);
+
+                // 3. Re-importing the exact same file into "work-2" creates ZERO duplicates!
+                calWin.takeIn([{ name: "a.ics", text: icsSeries }]);
+                tryCompare(addSheet, "visible", true);
+                mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
+                tryCompare(calMenu, "visible", true);
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Return);
+                keyClick(Qt.Key_Return);
+                tryCompare(addSheet, "visible", false);
+                compare(Store.writeCalls.length, 2);
+                const veventMatches = Store.writeCalls[1].text.match(/BEGIN:VEVENT/g) || [];
+                compare(veventMatches.length, 3); // ser-1 master + ser-1 override + ev-2, NO duplicates!
+
+                // 4. Choosing an existing calendar literally named "New Calendar" (id "cal-named-new")
+                //    imports into it by ID instead of creating a new calendar; AND a queued 2nd takeIn
+                //    arriving while the sheet is open pops up right after!
+                calWin.takeIn([{ name: "c.ics", text: icsSecond }]);
+                tryCompare(addSheet, "visible", true);
+                calWin.takeIn([{ name: "d.ics", text: icsSecond.replace("ev-2", "ev-queued").replace("Ship Review", "Queued Event") }]);
+                mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
+                tryCompare(calMenu, "visible", true);
+                const itemNamedNew = findByName(calWin, "addEventsMenuItem_2");
+                verify(itemNamedNew);
+                mouseClick(itemNamedNew, itemNamedNew.width / 2, itemNamedNew.height / 2, Qt.LeftButton);
+                tryCompare(calMenu, "visible", false);
+                keyClick(Qt.Key_Return);
+                // Queued 2nd import immediately re-opens sheet!
+                tryCompare(addSheet, "visible", true);
+                compare(Store.writeCalls.length, 3);
+                compare(Store.writeCalls[2].id, "cal-named-new");
+                // Accept queued import into first calendar ("work-1")
+                keyClick(Qt.Key_Return);
+                tryCompare(addSheet, "visible", false);
+                compare(Store.writeCalls.length, 4);
+                compare(Store.writeCalls[3].id, "work-1");
+                verify(Store.writeCalls[3].text.indexOf("SUMMARY:Queued Event") >= 0);
 
                 calWin.close();
             }
