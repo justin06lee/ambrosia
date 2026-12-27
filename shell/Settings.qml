@@ -22,6 +22,8 @@ Singleton {
     property alias accentMode: adapter.accentMode
     property alias glassTint: adapter.glassTint
     property alias highlightColor: adapter.highlightColor
+    property alias folderColor: adapter.folderColor
+    property alias sidebarIconSize: adapter.sidebarIconSize
     property alias iconStyle: adapter.iconStyle
     property alias scrollBarVisibility: adapter.scrollBarVisibility
     property alias doNotDisturb: adapter.doNotDisturb
@@ -173,7 +175,7 @@ Singleton {
     property string lastWritten: ""
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
-        "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "focusMode", "focusSchedules", "focusCustomList", "airdrop",
+        "highlightColor", "folderColor", "sidebarIconSize", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "focusMode", "focusSchedules", "focusCustomList", "airdrop",
         "stageManager", "wallpaper", "wallpaperTint", "wallpaperTintColor", "wallpaperFit", "wallpaperRecent", "wallpaperAsScreenSaver",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
@@ -286,6 +288,8 @@ Singleton {
             property string accentMode: "multicolor"
             property real glassTint: 0.5
             property string highlightColor: "auto"
+            property string folderColor: "auto"
+            property string sidebarIconSize: "medium"
             property string iconStyle: "default"
             property string scrollBarVisibility: "auto"
             property bool doNotDisturb: false

@@ -24,6 +24,8 @@ QtObject {
     property bool wallpaperTint: false
     property string wallpaperColor: ""
     property bool showWindowTitleIcons: true
+    property string sidebarIconSize: "medium"
+    property string folderColor: "auto"
     function openWindow(url) {}
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
@@ -47,6 +49,14 @@ QtObject {
                 source: `import QtQuick
 QtObject {
     property bool showAllExtensions: false
+    property bool tintFolders: true
+    property bool openFoldersInTabs: true
+    property bool desktopHardDisks: false
+    property bool desktopExternalDisks: true
+    property bool desktopOptical: true
+    property bool desktopServers: false
+    property bool syncDesktopDocuments: false
+    property bool suggestFileNames: true
     property bool showBorders: false
 }`,
             },
@@ -5584,6 +5594,8 @@ QtObject {
     property bool wallpaperTint: false
     property string wallpaperColor: ""
     property bool showWindowTitleIcons: true
+    property string sidebarIconSize: "medium"
+    property string folderColor: "auto"
     property bool panelMode: true
     property var expand: []
     property string select: ""
@@ -5659,6 +5671,14 @@ QtObject {
     property bool statusBar: false
     property bool preview: false
     property bool showAllExtensions: false
+    property bool tintFolders: true
+    property bool openFoldersInTabs: true
+    property bool desktopHardDisks: false
+    property bool desktopExternalDisks: true
+    property bool desktopOptical: true
+    property bool desktopServers: false
+    property bool syncDesktopDocuments: false
+    property bool suggestFileNames: true
     property bool showBorders: false
     property bool foldersFirst: false
     property bool keepFoldersOnTop: false
@@ -5753,6 +5773,15 @@ ListModel {
     property int dateLevel: 0
     property bool calculateSizes: false
     property bool showAllExtensions: false
+    property bool tintFolders: true
+    property bool openFoldersInTabs: true
+    property bool desktopHardDisks: false
+    property bool desktopExternalDisks: true
+    property bool desktopOptical: true
+    property bool desktopServers: false
+    property bool syncDesktopDocuments: false
+    property bool suggestFileNames: true
+    property string newWindowTarget: ""
     property bool grouped: false
     property string groupBy: "none"
     property string sortColumn: "name"
@@ -5986,6 +6015,39 @@ Item {
                 wait(20);
                 compare(finderWin.tagShown, true);
                 compare(finderWin.scopeBarShown, false);
+
+                // Round VC: Sidebar icon size & Folder color wired live in Files + Suggest file names honestly disabled
+                const sbList = findByName(finderWin, "finderSidebarList");
+                verify(sbList);
+                compare(sbList.rowHeight, 32);
+                App.sidebarIconSize = "small";
+                compare(sbList.rowHeight, 26);
+                compare(sbList.labelFontSize, 11);
+                App.sidebarIconSize = "large";
+                compare(sbList.rowHeight, 38);
+                compare(sbList.labelFontSize, 15);
+                App.sidebarIconSize = "medium";
+                compare(sbList.rowHeight, 32);
+
+                const fIcon = Qt.createQmlObject('import Files; FileIcon { kind: "folder"; size: 64 }', finderWin.contentItem);
+                verify(fIcon);
+                compare(fIcon.effectiveFolderTint, "");
+                App.folderColor = "purple";
+                compare(fIcon.effectiveFolderTint, "purple");
+                fIcon.tint = "green";
+                compare(fIcon.effectiveFolderTint, "green");
+                App.folderColor = "auto";
+                fIcon.destroy();
+
+                const filesSet = Qt.createQmlObject('import Files; SettingsWindow { visible: true }', finderWin);
+                verify(filesSet);
+                wait(30);
+                const sugChk = findByName(filesSet, "filesSuggestNamesCheck");
+                verify(sugChk);
+                compare(sugChk.enabled, false);
+                compare(sugChk.checked, false);
+                filesSet.close();
+                filesSet.destroy();
 
                 finderWin.close();
             }

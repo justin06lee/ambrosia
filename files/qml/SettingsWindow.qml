@@ -152,11 +152,12 @@ PreferencesWindow {
             }
 
             PrefCheck {
+                objectName: "filesSuggestNamesCheck"
                 x: 30; y: 336.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Suggest file names"
-                checked: Prefs.suggestFileNames
-                onToggled: Prefs.suggestFileNames = !checked
+                checked: false
+                enabled: false // Unavailable: automatic content-based filename suggestion is not implemented
             }
             Text {
                 x: 51
@@ -165,7 +166,8 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
-                text: "Suggested names when renaming, saving, and editing files are based on file content and the names of other files in the folder."
+                opacity: 0.55
+                text: "Not available. Suggested names when renaming, saving, and editing files require content-based naming."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 10
