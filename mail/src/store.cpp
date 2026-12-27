@@ -359,16 +359,34 @@ bool MailStore::addContact(const QString &name, const QString &email)
     const QString needle = cleanEmail.toLower();
 
     QJsonArray arr;
-    if (QFileInfo(m_contactsFile).isFile()) {
+    const QFileInfo cfi(m_contactsFile);
+    if (cfi.exists()) {
+        if (!cfi.isFile()) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file is not a regular file."));
+            return false;
+        }
+        constexpr qint64 kMaxContactsBytes = 16ll << 20;
+        if (cfi.size() > kMaxContactsBytes) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
+            return false;
+        }
         QFile in(m_contactsFile);
         if (!in.open(QIODevice::ReadOnly)) {
             Q_EMIT saveError(QStringLiteral("Couldn’t read contacts (%1). Check permissions.").arg(in.errorString()));
             return false;
         }
+        const QByteArray raw = in.read(kMaxContactsBytes + 1);
+        if (raw.size() > kMaxContactsBytes) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
+            return false;
+        }
         QJsonParseError err{};
-        const QJsonDocument doc = QJsonDocument::fromJson(in.read(16 << 20), &err);
-        if (err.error == QJsonParseError::NoError && doc.isArray())
-            arr = doc.array();
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file is unreadable or corrupt and was left unchanged."));
+            return false;
+        }
+        arr = doc.array();
     }
 
     bool found = false;
