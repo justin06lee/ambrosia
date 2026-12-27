@@ -256,6 +256,20 @@ Item {
             const rim = "#ffffff";
             const cx = width / 2, cy = height / 2;
 
+            function rrect(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
             if (kind === "expLow" || kind === "expHigh") {
                 ctx.fillStyle = kind === "expLow" ? "#1a1a1a" : "#f6f6f6";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.4, 0, Math.PI * 2); ctx.fill();
@@ -303,26 +317,33 @@ Item {
                 ctx.beginPath(); ctx.arc(cx, cy, 5.6, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "satLow" || kind === "satHigh") {
                 const cols = kind === "satLow" ? ["#8c7676", "#768c76", "#76768c"] : ["#ff261b", "#26d930", "#2260ff"];
+                ctx.save();
+                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
+                ctx.clip();
                 for (let i = 0; i < 3; i++) {
                     ctx.fillStyle = cols[i];
-                    ctx.fillRect(3.2 + i * 3.5, 3.2, 3.6, 10.6);
+                    ctx.fillRect(3.0 + i * 3.65, 3.0, 3.75, 10.6);
                 }
+                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
-                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
-                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
+                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
             } else if (kind === "tempLow" || kind === "tempHigh") {
                 const col = kind === "tempLow" ? "#35b4ff" : "#ff8838";
-                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.1;
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0;
+                ctx.lineCap = "butt";
                 for (let i = 0; i < 8; i++) {
                     const a = i * Math.PI / 4;
                     ctx.beginPath();
-                    ctx.moveTo(cx + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4);
+                    ctx.moveTo(cx + Math.cos(a) * 3.9, cy + Math.sin(a) * 3.9);
                     ctx.lineTo(cx + Math.cos(a) * 6.0, cy + Math.sin(a) * 6.0);
                     ctx.stroke();
                 }
                 ctx.fillStyle = col;
-                ctx.beginPath(); ctx.arc(cx, cy, 2.3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, 1.65, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.0;
+                ctx.beginPath(); ctx.arc(cx, cy, 2.25, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "tintLow" || kind === "tintHigh") {
                 ctx.fillStyle = kind === "tintLow" ? "#26c45a" : "#c862c8";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.1, 0, Math.PI * 2); ctx.fill();
@@ -332,31 +353,43 @@ Item {
                 ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "sepLow" || kind === "sepHigh") {
                 const cols = kind === "sepLow" ? ["#646464", "#a0a0a0", "#7c7c7c"] : ["#7a4f1f", "#b6803e", "#8f612a"];
+                ctx.save();
+                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
+                ctx.clip();
                 for (let i = 0; i < 3; i++) {
                     ctx.fillStyle = cols[i];
-                    ctx.fillRect(3.2 + i * 3.5, 3.2, 3.6, 10.6);
+                    ctx.fillRect(3.0 + i * 3.65, 3.0, 3.75, 10.6);
                 }
+                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
-                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
-                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
+                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
             } else if (kind === "shpLow") {
                 const grad = ctx.createLinearGradient(3, 0, 14, 0);
                 grad.addColorStop(0, "#ffffff");
                 grad.addColorStop(1, "#141414");
+                ctx.save();
+                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
+                ctx.clip();
                 ctx.fillStyle = grad;
-                ctx.fillRect(3, 3, 11, 11);
+                ctx.fillRect(3.0, 3.0, 11.0, 10.6);
+                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
-                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
-                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
+                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
             } else if (kind === "shpHigh") {
-                ctx.fillStyle = "#ffffff"; ctx.fillRect(3, 3, 5.5, 11);
-                ctx.fillStyle = "#141414"; ctx.fillRect(8.5, 3, 5.5, 11);
+                ctx.save();
+                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
+                ctx.clip();
+                ctx.fillStyle = "#ffffff"; ctx.fillRect(3.0, 3.0, 5.5, 10.6);
+                ctx.fillStyle = "#141414"; ctx.fillRect(8.5, 3.0, 5.5, 10.6);
+                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
-                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
-                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
+                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
             }
         }
     }
@@ -473,9 +506,9 @@ Item {
                             ctx.clearRect(0, 0, width, height);
                             if (hist && hist.r && hist.r.length > 0) {
                                 const sets = [
-                                    { color: "rgba(182, 54, 48, 0.82)", bins: hist.r },
-                                    { color: "rgba(56, 152, 62, 0.80)", bins: hist.g },
-                                    { color: "rgba(58, 72, 168, 0.85)", bins: hist.b }
+                                    { color: "rgba(188, 63, 63, 0.92)", bins: hist.r },
+                                    { color: "rgba(63, 188, 63, 0.72)", bins: hist.g },
+                                    { color: "rgba(63, 63, 188, 0.76)", bins: hist.b }
                                 ];
                                 for (const s of sets) {
                                     if (!s.bins || s.bins.length === 0) continue;
@@ -485,7 +518,7 @@ Item {
                                     ctx.moveTo(0, height);
                                     for (let i = 0; i < n; ++i) {
                                         const x = (i / Math.max(1, n - 1)) * width;
-                                        const h = Math.max(0, Math.min(1, s.bins[i])) * (height * 0.9);
+                                        const h = Math.max(0, Math.min(1, s.bins[i])) * (height * 0.64);
                                         ctx.lineTo(x, height - h);
                                     }
                                     ctx.lineTo(width, height);
@@ -529,33 +562,36 @@ Item {
                         objectName: "levelHandle_" + modelData
                         readonly property real ratio: modelData === "low" ? sheet.levelLow
                             : (modelData === "mid" ? sheet.levelMid : sheet.levelHigh)
-                        readonly property color fillTone: modelData === "low" ? "#706f6e"
-                            : (modelData === "mid" ? "#a4a3a2" : "#e8e7e6")
-                        x: Math.round(ratio * 268) - 6
-                        y: 103
-                        width: 12; height: 13
+                        x: Math.round(1.25 + ratio * 267.0) - 6
+                        y: 102
+                        width: 12; height: 14
                         onPaint: {
                             const ctx = getContext("2d");
                             if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
-                            // Triangular roof
+                            // Crisp white triangular roof (top edge aligned to y=272 at 2x)
                             ctx.fillStyle = "#ffffff";
                             ctx.beginPath();
                             ctx.moveTo(6, 0.5);
-                            ctx.lineTo(11, 5.5);
-                            ctx.lineTo(1, 5.5);
+                            ctx.lineTo(11.3, 6.5);
+                            ctx.lineTo(0.7, 6.5);
                             ctx.closePath();
                             ctx.fill();
-                            // Slotted base matching macOS 27.3 HUD levels handles
-                            ctx.fillStyle = handleCanvas.fillTone;
+                            // Lower house outline filled with neutral HUD ground, plus bright bar for mid/high
+                            ctx.fillStyle = sheet.ground;
                             ctx.strokeStyle = "#ffffff";
                             ctx.lineWidth = 1.0;
                             ctx.beginPath();
-                            ctx.rect(1.5, 6.5, 9, 5.5);
+                            ctx.rect(1.2, 6.8, 9.6, 6.4);
                             ctx.fill();
                             ctx.stroke();
-                            ctx.fillStyle = "#5f5e5d";
-                            ctx.fillRect(3.2, 8.3, 5.6, 1.8);
+                            if (handleCanvas.modelData === "mid") {
+                                ctx.fillStyle = "#f4f3f2";
+                                ctx.fillRect(2.2, 9.0, 7.6, 2.0);
+                            } else if (handleCanvas.modelData === "high") {
+                                ctx.fillStyle = "#ffffff";
+                                ctx.fillRect(2.2, 9.0, 7.6, 2.0);
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -572,7 +608,7 @@ Item {
                             onPositionChanged: (mouse) => {
                                 if (!pressed) return;
                                 const curX = mapToItem(histBox, mouse.x, 0).x;
-                                const rawRatio = startRatio + (curX - startMouseX) / 268.0;
+                                const rawRatio = startRatio + (curX - startMouseX) / 267.0;
                                 const next = Adjust.clampLevels(handleCanvas.modelData, rawRatio, sheet.levelLow, sheet.levelMid, sheet.levelHigh);
                                 sheet.levelLow = next.levelLow;
                                 sheet.levelMid = next.levelMid;
