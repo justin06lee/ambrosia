@@ -50,8 +50,26 @@ Platform.MenuBar {
         title: "Edit"
         readonly property var field: (bar.calculator.activeFocusItem, bar.calculator.activeTextField())
         readonly property bool secret: bar.calculator.isSecretField(field)
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.calculator.activeTextField(); if (f && f.canUndo) f.undo(); } }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.calculator.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.calculator.canUndoHistory ? "Undo Delete History" : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.calculator.canUndoHistory
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f) { if (f.canUndo) f.undo(); }
+                else bar.calculator.act("undo", bar.calculator.undoHistory);
+            }
+        }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.calculator.canRedoHistory ? "Redo Delete History" : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.calculator.canRedoHistory
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f) { if (f.canRedo) f.redo(); }
+                else bar.calculator.act("redo", bar.calculator.redoHistory);
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.calculator.activeTextField(); if (f && !bar.calculator.isSecretField(f) && !f.readOnly) f.cut(); } }
         Platform.MenuItem {
@@ -67,7 +85,7 @@ Platform.MenuBar {
                 }
             }
         }
-        Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
+        Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; enabled: bar.calculator.hasExpression; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
         Platform.MenuItem {
             text: bar.calculator.mathNotes ? "Copy Math Notes Results" : "Copy All History"
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)

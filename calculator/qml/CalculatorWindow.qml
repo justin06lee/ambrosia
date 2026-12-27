@@ -292,11 +292,45 @@ Window {
         chooseAll();
         deleting = true;
     }
+    // Undo/Redo stack for deleting History entries (restores kept.history too).
+    property var historyUndoStack: []
+    property var historyRedoStack: []
+    readonly property bool canUndoHistory: historyUndoStack.length > 0
+    readonly property bool canRedoHistory: historyRedoStack.length > 0
+    readonly property bool hasExpression: !mathNotes && ((sidebar && chosen.length > 0) || rpn || programmer || Boolean(shown.top && String(shown.top).trim() !== ""))
+
+    function undoHistory() {
+        if (historyUndoStack.length === 0) return false;
+        const entry = historyUndoStack[historyUndoStack.length - 1];
+        historyUndoStack = historyUndoStack.slice(0, -1);
+        historyRedoStack = historyRedoStack.concat([entry]).slice(-30);
+        history = entry.before.slice();
+        chooseOnly(-1);
+        kept.history = History.written(history);
+        return true;
+    }
+    function redoHistory() {
+        if (historyRedoStack.length === 0) return false;
+        const entry = historyRedoStack[historyRedoStack.length - 1];
+        historyRedoStack = historyRedoStack.slice(0, -1);
+        historyUndoStack = historyUndoStack.concat([entry]).slice(-30);
+        history = entry.after.slice();
+        chooseOnly(-1);
+        kept.history = History.written(history);
+        return true;
+    }
+
     function deleteEntry() {
         deleting = false;
         if (chosenEntry < 0)
             return;
-        history = History.without(history, chosen);
+        const before = history.slice();
+        const after = History.without(history, chosen);
+        if (after.length !== before.length) {
+            historyUndoStack = historyUndoStack.concat([{ before: before, after: after.slice() }]).slice(-30);
+            historyRedoStack = [];
+        }
+        history = after;
         chooseOnly(-1);
         kept.history = History.written(history);
     }
@@ -710,7 +744,9 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes && (win.activeFocusItem, win.activeTextField() === null); onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
-    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !win.mathNotes; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !win.activeTextField() && win.canUndoHistory; onActivated: win.act("undo", win.undoHistory); onActivatedAmbiguously: win.act("undo", win.undoHistory) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !win.activeTextField() && win.canRedoHistory; onActivated: win.act("redo", win.redoHistory); onActivatedAmbiguously: win.act("redo", win.redoHistory) }
+    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: win.hasExpression; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
     Shortcut {
         sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]
         enabled: win.mathNotes ? (win.mathNotesText.trim().length > 0) : (!win.programmer && !win.rpn && win.history.length > 0)

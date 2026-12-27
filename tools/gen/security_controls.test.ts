@@ -9004,4 +9004,141 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round WE: real CalculatorWindow.qml guards Copy Expression when empty and supports Undo/Redo for History entry deletion", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-we-calc-"));
+        try {
+            const modDir = join(tmp, "qml", "Calculator");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "calculator/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "calculator/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: true
+    property bool active: true
+    property color accent: "#ff9f0a"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property string currency: "USD"
+    property string regionTemperature: "fahrenheit"
+    property string regionMeasurement: "us"
+    property bool speaking: false
+    property var rates: ({})
+    property string ratesDate: ""
+    property bool ratesFresh: false
+    signal raiseRequested()
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copy(t) {}
+    function paste() { return ""; }
+    function speak(t) {}
+    function stopSpeaking() {}
+    function wantRates() {}
+    function refreshRates() {}
+    function saveHistoryText(w, t) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+}
+`,
+            );
+            const qmldir = ["module Calculator", "singleton App 1.0 MockApp.qml"];
+            for (const f of readdirSync(modDir).sort()) {
+                if (!f.endsWith(".qml")) continue;
+                const stem = f.slice(0, -4);
+                if (["MockApp", "Look"].includes(stem)) continue;
+                qmldir.push(`${stem} 1.0 ${f}`);
+            }
+            if (existsSync(join(modDir, "Look.qml")))
+                qmldir.push("singleton Look 1.0 Look.qml");
+            writeFileSync(join(modDir, "qmldir"), qmldir.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_calc_we.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Calculator
+
+Item {
+    width: 600; height: 600
+    CalculatorWindow { id: win; visible: true }
+
+    TestCase {
+        name: "CalculatorUndoAndGuards"
+        when: windowShown
+
+        function test_calc_copy_expression_guard_and_history_undo() {
+            Theme.reduceMotion = true;
+            wait(50);
+            // 1) Fresh basic state has no expression -> hasExpression is false!
+            win.mode = "basic";
+            win.reverse = false;
+            win.converting = false;
+            win.chooseOnly(-1);
+            win.press("ac");
+            compare(win.hasExpression, false);
+            // 2) Compute 7 + 8 = 15 -> hasExpression becomes true and history records 1 entry!
+            win.press("7");
+            win.press("+");
+            win.press("8");
+            win.press("=");
+            wait(20);
+            compare(win.hasExpression, true);
+            verify(win.history.length >= 1);
+            const countBefore = win.history.length;
+
+            // 3) Delete history entry -> Undo restores it -> Redo deletes again -> Undo restores!
+            win.historyShown = true;
+            win.chooseOnly(0);
+            win.deleteEntry();
+            compare(win.history.length, countBefore - 1);
+            compare(win.canUndoHistory, true);
+            verify(win.undoHistory());
+            compare(win.history.length, countBefore);
+            compare(win.canRedoHistory, true);
+            verify(win.redoHistory());
+            compare(win.history.length, countBefore - 1);
+            verify(win.undoHistory());
+            compare(win.history.length, countBefore);
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-input", tst, "-import", join(tmp, "qml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round WE CalculatorWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::CalculatorUndoAndGuards::test_calc_copy_expression_guard_and_history_undo()");
+            const mb = readFileSync(join(ROOT, "calculator/qml/MenuBar.qml"), "utf8");
+            expect(mb).toContain("enabled: bar.calculator.hasExpression");
+            expect(mb).toContain("bar.calculator.canUndoHistory");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
