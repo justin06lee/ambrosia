@@ -241,14 +241,17 @@ for k, entry in tracked.items():
     had_old = bool(entry.get("hadOld", False))
     old_val = entry.get("old")
     last_val = entry.get("last")
+    has_pending_prev = "pendingPrev" in entry
+    pending_prev = entry.get("pendingPrev")
     cur_present = k in data
     cur_val = data.get(k)
 
     # Already back to pre-run state?
     if (not had_old and not cur_present) or (had_old and cur_present and cur_val == old_val):
         continue
-    # Still holds the value tenet-check itself last wrote -> safe to restore ONLY this key!
-    if cur_present and cur_val == last_val:
+    # Still holds a value tenet-check itself wrote (committed `last`, or `pendingPrev`
+    # if killed between updating the journal and replacing settings.json) -> safe to restore!
+    if cur_present and (cur_val == last_val or (has_pending_prev and cur_val == pending_prev)):
         if had_old:
             data[k] = old_val
             expected_after[k] = (True, old_val)
@@ -426,7 +429,7 @@ fi
 patch_settings() {
     mkdir -p "$BACKUP_DIR" || return 1
     python3 - "$SETTINGS_FILE" "$SETTINGS_JOURNAL" "$SETTINGS_BACKUP" "$@" <<'PY' || return 1
-import json, pathlib, shutil, sys
+import json, os, pathlib, shutil, sys
 
 path = pathlib.Path(sys.argv[1])
 journal_path = pathlib.Path(sys.argv[2])
@@ -458,11 +461,13 @@ for pair in pairs:
     k, raw_v = pair.split("=", 1)
     val = True if raw_v == "true" else (False if raw_v == "false" else raw_v)
     if k in keys:
-        expected_last = keys[k].get("last")
-        if k not in data or data[k] != expected_last:
+        expected_vals = [keys[k].get("last")]
+        if "pendingPrev" in keys[k]:
+            expected_vals.append(keys[k]["pendingPrev"])
+        if k not in data or data[k] not in expected_vals:
             sys.stderr.write(
                 f"tenet-check: REFUSED to patch key {k!r} in {path}: "
-                f"changed externally (current={data.get(k)!r}, script-last={expected_last!r}).\n"
+                f"changed externally (current={data.get(k)!r}, script-last={keys[k].get('last')!r}).\n"
             )
             sys.exit(1)
     updates.append((k, val))
@@ -474,6 +479,7 @@ for k, val in updates:
         else:
             keys[k] = {"hadOld": False, "last": val}
     else:
+        keys[k]["pendingPrev"] = keys[k]["last"]
         keys[k]["last"] = val
     data[k] = val
 
@@ -482,9 +488,23 @@ jtmp = journal_path.with_suffix(".json.tmp")
 jtmp.write_text(json.dumps(journal, indent=2) + "\n", "utf-8")
 jtmp.replace(journal_path)
 
+stop_mode = os.environ.get("AMBROSIA_TENET_TEST_STOP_BEFORE_WRITE", "")
+if stop_mode == "1" or (stop_mode == "pending" and any("pendingPrev" in keys[k] for k, _ in updates)):
+    sys.exit(99)
+
 tmp = path.with_suffix(".json.tenet-tmp")
 tmp.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
 tmp.replace(path)
+
+dropped_pending = False
+for k, _ in updates:
+    if "pendingPrev" in keys[k]:
+        del keys[k]["pendingPrev"]
+        dropped_pending = True
+if dropped_pending:
+    jtmp2 = journal_path.with_suffix(".json.tmp")
+    jtmp2.write_text(json.dumps(journal, indent=2) + "\n", "utf-8")
+    jtmp2.replace(journal_path)
 PY
     pause 0.6
     return 0
