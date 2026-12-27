@@ -416,11 +416,33 @@ def secret_get(account: str, kind: str) -> str:
             pass
     return ""
 
+def _discover_keyring_accounts() -> list[str]:
+    if not _use_secret_tool():
+        return []
+    try:
+        res = subprocess.run(
+            ["secret-tool", "search", "--all", "service", "ambrosia-icloud"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        return []
+    found: list[str] = []
+    for line in (res.stdout + "\n" + res.stderr).splitlines():
+        s = line.strip()
+        if s.startswith("attribute.account = "):
+            acc = s.split("=", 1)[1].strip()
+            if acc and acc not in found:
+                found.append(acc)
+    return found
+
 def secret_clear(account: str) -> None:
+    keyring_errors: list[str] = []
     for kind in ("app_password", "web_session", "web_scnt", "web_session_id"):
         if _use_secret_tool():
             try:
-                subprocess.run(
+                res = subprocess.run(
                     [
                         "secret-tool", "clear",
                         "service", "ambrosia-icloud",
@@ -428,11 +450,15 @@ def secret_clear(account: str) -> None:
                         "kind", kind,
                     ],
                     stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
+                    text=True,
                     timeout=5,
                 )
-            except Exception:
-                pass
+                if res.returncode != 0:
+                    detail = (res.stderr or "").strip() or f"exit {res.returncode}"
+                    keyring_errors.append(f"keyring clear failed for {account} ({kind}): {detail}")
+            except Exception as err:
+                keyring_errors.append(f"keyring clear failed for {account} ({kind}): {err}")
     sf = _secrets_file()
     if sf.exists() or sf.is_symlink():
         sf_text = _read_regular_text(sf, 1 << 20)
@@ -448,6 +474,8 @@ def secret_clear(account: str) -> None:
             if k.startswith(f"{account}:"):
                 data.pop(k, None)
         atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
+    if keyring_errors:
+        raise RuntimeError("; ".join(keyring_errors))
 
 # ---------------------------------------------------------------------------
 # HTTP / WebDAV Helpers
@@ -570,6 +598,48 @@ def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     state["lastSync"]["mail"] = int(time.time())
     return {"ok": True, "email": apple_id}
 
+def _discover_mail_icloud_emails() -> list[str]:
+    acc_path = mail_accounts_file()
+    if not (acc_path.exists() or acc_path.is_symlink()):
+        return []
+    acc_text = _read_regular_text(acc_path, 4 << 20)
+    if acc_text is None:
+        return []
+    try:
+        raw = json.loads(acc_text)
+    except Exception:
+        return []
+    if not isinstance(raw, list):
+        return []
+    emails: list[str] = []
+    for a in raw:
+        if isinstance(a, dict) and (a.get("id") == "icloud" or a.get("provider") == "icloud"):
+            em = str(a.get("email") or "").strip()
+            if em and em not in emails:
+                emails.append(em)
+    return emails
+
+def _discover_secrets_file_accounts() -> list[str]:
+    sf = _secrets_file()
+    if not (sf.exists() or sf.is_symlink()):
+        return []
+    sf_text = _read_regular_text(sf, 1 << 20)
+    if sf_text is None:
+        return []
+    try:
+        data = json.loads(sf_text)
+    except Exception:
+        return []
+    if not isinstance(data, dict):
+        return []
+    accounts: list[str] = []
+    for k in data.keys():
+        if isinstance(k, str) and ":" in k:
+            acc = k.rsplit(":", 1)[0].strip()
+            if acc and acc not in accounts:
+                accounts.append(acc)
+    return accounts
+
 def remove_mail_account(apple_id: str) -> None:
     acc_path = mail_accounts_file()
     if not (acc_path.exists() or acc_path.is_symlink()):
@@ -583,7 +653,13 @@ def remove_mail_account(apple_id: str) -> None:
         raise RuntimeError(f"Refused to overwrite corrupt mail accounts file {acc_path}: {err}") from err
     if not isinstance(raw, list):
         raise RuntimeError(f"Refused to overwrite mail accounts file {acc_path}: root must be a JSON array")
-    kept = [a for a in raw if isinstance(a, dict) and a.get("id") != "icloud" and a.get("email") != apple_id]
+    kept = [
+        a for a in raw
+        if isinstance(a, dict)
+        and a.get("id") != "icloud"
+        and a.get("provider") != "icloud"
+        and (not apple_id or a.get("email") != apple_id)
+    ]
     atomic_write_text(acc_path, json.dumps(kept, indent=2) + "\n", mode=0o600)
 
 # ---------------------------------------------------------------------------
@@ -2227,44 +2303,81 @@ def cmd_set_service(args: argparse.Namespace) -> int:
 def cmd_logout(_args: argparse.Namespace) -> int:
     recovered = False
     backup_path = ""
-    warnings: list[str] = []
+    cleanup_warnings: list[str] = []
     apple_id = ""
     try:
         state = load_state()
-        apple_id = state.get("appleId", "")
-    except Exception as exc:
+        apple_id = str(state.get("appleId") or "").strip()
+    except Exception:
         # Explicit Sign Out / Reset must still work when icloud.json is corrupt:
-        # preserve the broken file beside it so nothing is silently destroyed, then reset.
+        # preserve the broken file beside it first; NEVER delete it if backup rename fails!
         recovered = True
-        warnings.append(str(exc))
         cfg = config_file()
         if cfg.exists() or cfg.is_symlink():
             bak = cfg.with_name(f"{cfg.name}.corrupt-{int(time.time())}")
             try:
                 os.replace(cfg, bak)
                 backup_path = str(bak)
-            except OSError:
-                cfg.unlink(missing_ok=True)
-    if apple_id:
+            except OSError as bak_err:
+                raise RuntimeError(
+                    f"Couldn't back up corrupt state file {cfg} before reset: {bak_err}"
+                ) from bak_err
+
+    # Discover every iCloud account across icloud.json, mail/accounts.json, secrets.json,
+    # and the OS keyring so a corrupt icloud.json never leaves saved passwords behind.
+    accounts_to_clear: list[str] = []
+    for candidate in (
+        ([apple_id] if apple_id else [])
+        + _discover_mail_icloud_emails()
+        + _discover_secrets_file_accounts()
+        + _discover_keyring_accounts()
+    ):
+        if candidate and candidate not in accounts_to_clear:
+            accounts_to_clear.append(candidate)
+
+    for acc in accounts_to_clear:
         try:
-            secret_clear(apple_id)
+            secret_clear(acc)
         except Exception as exc:
-            warnings.append(str(exc))
-        try:
-            remove_mail_account(apple_id)
-        except Exception as exc:
-            warnings.append(str(exc))
+            cleanup_warnings.append(str(exc))
+
+    # If no account could be discovered from a corrupt secrets.json, still warn explicitly!
+    sf = _secrets_file()
+    if (sf.exists() or sf.is_symlink()) and not accounts_to_clear:
+        sf_text = _read_regular_text(sf, 1 << 20)
+        if sf_text is None:
+            cleanup_warnings.append(f"Couldn't read secrets file {sf} to clear saved credentials.")
+        else:
+            try:
+                if not isinstance(json.loads(sf_text), dict):
+                    cleanup_warnings.append(f"Couldn't parse secrets file {sf} to clear saved credentials.")
+            except Exception as err:
+                cleanup_warnings.append(f"Couldn't parse secrets file {sf} to clear saved credentials: {err}")
+
+    # Always attempt to remove the iCloud entry from Mail's accounts.json (even when apple_id == "").
+    try:
+        remove_mail_account(apple_id)
+    except Exception as exc:
+        cleanup_warnings.append(str(exc))
+
     (icloud_state_dir() / "cookies.txt").unlink(missing_ok=True)
     _tier2_state_path().unlink(missing_ok=True)
     fresh = json.loads(json.dumps(DEFAULT_STATE))
+    if cleanup_warnings:
+        fresh["lastError"] = "Sign out could not clear all saved credentials: " + "; ".join(cleanup_warnings)
     save_state(fresh)
-    out: dict[str, Any] = {"ok": True, "state": public_status(fresh)}
+    clean_signout = len(cleanup_warnings) == 0
+    out: dict[str, Any] = {
+        "ok": True,
+        "cleanSignOut": clean_signout,
+        "state": public_status(fresh),
+    }
     if recovered:
         out["recoveredFromCorrupt"] = True
         if backup_path:
             out["backupPath"] = backup_path
-    if warnings:
-        out["warnings"] = warnings
+    if cleanup_warnings:
+        out["warnings"] = cleanup_warnings
     print(json.dumps(out))
     return 0
 

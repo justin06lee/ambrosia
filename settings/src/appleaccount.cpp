@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
@@ -215,6 +216,13 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
             return;
         }
         const bool ok = exitStatus == QProcess::NormalExit && code == 0 && json.value(QStringLiteral("ok")).toBool(true);
+        const bool cleanSignOut = json.value(QStringLiteral("cleanSignOut")).toBool(true);
+        QStringList warningList;
+        for (const QJsonValue &w : json.value(QStringLiteral("warnings")).toArray()) {
+            const QString s = w.toString().trimmed();
+            if (!s.isEmpty())
+                warningList.append(s);
+        }
         if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
             Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
             if (ok)
@@ -227,6 +235,12 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
                 m_lastError = QStringLiteral("iCloud operation failed (exit code %1).").arg(code);
                 Q_EMIT changed();
             }
+        } else if (!cleanSignOut || !warningList.isEmpty()) {
+            const QString joined = warningList.join(QStringLiteral("; "));
+            m_lastError = joined.isEmpty()
+                ? QStringLiteral("Sign out could not clear all saved credentials.")
+                : QStringLiteral("Sign out could not clear all saved credentials: %1").arg(joined);
+            Q_EMIT changed();
         }
     });
     proc->start(executable(), args);

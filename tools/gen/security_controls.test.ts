@@ -10684,6 +10684,16 @@ int main(int argc, char **argv) {
                          int(acc3.stateCorrupt()), int(acc3.signedIn()), qPrintable(acc3.lastError()));
             return 33;
         }
+        // Case D (Round XT): corrupt icloud.json + corrupt mail-accounts.json -> signOut surfaces warning in lastError!
+        { QFile f(cfgPath); if (f.open(QIODevice::WriteOnly)) f.write("{corrupt again"); }
+        { QFile f(cfgDir + "/mail-accounts.json"); if (f.open(QIODevice::WriteOnly)) f.write("{broken mail"); }
+        AppleAccount acc4;
+        acc4.signOut();
+        spin(600);
+        if (!acc4.lastError().contains(QStringLiteral("could not clear"))) {
+            std::fprintf(stderr, "expected cleanup warning in lastError, got: %s\\n", qPrintable(acc4.lastError()));
+            return 34;
+        }
     }
 
     std::printf("XC_APPLEACCOUNT_OK\\n");

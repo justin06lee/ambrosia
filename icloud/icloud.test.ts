@@ -1542,3 +1542,90 @@ test("Round XQ: corrupt icloud.json returns JSON error (no traceback) for status
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("Round XT: corrupt icloud.json logout clears Mail icloud entry & secrets without icloud.json, surfaces cleanup warnings, and refuses if backup rename fails", async () => {
+  const home = mkdtempSync(join(tmpdir(), "ambrosia-xt-icloud-"));
+  try {
+    const cfgDir = join(home, ".config/ambrosia");
+    const mailDir = join(home, ".local/share/ambrosia/mail");
+    const dataDir = join(home, ".local/share/ambrosia/icloud");
+    mkdirSync(cfgDir, { recursive: true });
+    mkdirSync(mailDir, { recursive: true });
+    mkdirSync(dataDir, { recursive: true });
+
+    const env = {
+      ...process.env,
+      HOME: home,
+      XDG_CONFIG_HOME: join(home, ".config"),
+      XDG_DATA_HOME: join(home, ".local/share"),
+      AMBROSIA_ICLOUD_NO_KEYRING: "1",
+    };
+
+    const runCli = async (args: string[], extraEnv: Record<string, string> = {}) => {
+      const proc = Bun.spawn(["python3", SCRIPT, ...args], { env: { ...env, ...extraEnv }, stdout: "pipe", stderr: "pipe" });
+      const [code, stdout, stderr] = await Promise.all([
+        proc.exited,
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+      ]);
+      return { code, stdout: stdout.trim(), stderr: stderr.trim() };
+    };
+
+    // Case 1: corrupt icloud.json + mail-accounts.json has icloud + non-icloud + secrets.json has icloud password
+    const cfgFile = join(cfgDir, "icloud.json");
+    const mailAccFile = join(cfgDir, "mail-accounts.json");
+    const secretsFile = join(dataDir, "secrets.json");
+    writeFileSync(cfgFile, "{corrupt");
+    writeFileSync(mailAccFile, JSON.stringify([
+      { id: "icloud", provider: "icloud", email: "fake@icloud.example", password: "secret-app-pw" },
+      { id: "work", provider: "imap", email: "me@work.example", password: "keep-me" },
+    ]));
+    writeFileSync(secretsFile, JSON.stringify({
+      "fake@icloud.example:app_password": "secret-app-pw",
+      "other@icloud.example:web_session": "tok",
+    }));
+
+    const r1 = await runCli(["logout"]);
+    expect(r1.code).toBe(0);
+    const j1 = JSON.parse(r1.stdout);
+    expect(j1.ok).toBe(true);
+    expect(j1.cleanSignOut).toBe(true);
+    // Mail accounts.json MUST have removed icloud while keeping non-icloud account!
+    const remainingAccs = JSON.parse(readFileSync(mailAccFile, "utf8"));
+    expect(remainingAccs.length).toBe(1);
+    expect(remainingAccs[0].id).toBe("work");
+    // secrets.json MUST be cleared!
+    expect(JSON.parse(readFileSync(secretsFile, "utf8"))).toEqual({});
+
+    // Case 2: corrupt icloud.json + corrupt mail/accounts.json & corrupt secrets.json ->
+    // cleanSignOut MUST be false and warnings MUST explain what couldn't be cleared (persisted in lastError too)!
+    writeFileSync(cfgFile, "{corrupt2");
+    writeFileSync(mailAccFile, "{broken mail accounts");
+    writeFileSync(secretsFile, "{broken secrets");
+    const r2 = await runCli(["logout"]);
+    expect(r2.code).toBe(0);
+    const j2 = JSON.parse(r2.stdout);
+    expect(j2.ok).toBe(true);
+    expect(j2.cleanSignOut).toBe(false);
+    expect(Array.isArray(j2.warnings)).toBe(true);
+    expect(j2.warnings.length).toBeGreaterThanOrEqual(2);
+    expect(String(j2.state.lastError || "")).toContain("could not clear");
+
+    // Case 3: read-only config dir so backup rename os.replace(cfg, bak) fails ->
+    // MUST stop with {"ok": false, "error": ...} (exit 1) and NOT delete the broken icloud.json!
+    writeFileSync(cfgFile, "{corrupt3");
+    const chmodRo = Bun.spawnSync(["chmod", "555", cfgDir]);
+    expect(chmodRo.exitCode).toBe(0);
+    const r3 = await runCli(["logout"]);
+    Bun.spawnSync(["chmod", "755", cfgDir]);
+    expect(r3.code).toBe(1);
+    const j3 = JSON.parse(r3.stdout);
+    expect(j3.ok).toBe(false);
+    expect(String(j3.error || "")).toContain("back up");
+    expect(existsSync(cfgFile)).toBe(true);
+    expect(readFileSync(cfgFile, "utf8")).toBe("{corrupt3");
+  } finally {
+    Bun.spawnSync(["chmod", "-R", "u+rwx", home]);
+    rmSync(home, { recursive: true, force: true });
+  }
+});

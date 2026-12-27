@@ -231,7 +231,7 @@ Page {
         FormRow {
             label: AppleAccount.stateCorrupt ? qsTr("Reset Apple Account State") : qsTr("Sign Out of Apple Account")
             description: AppleAccount.stateCorrupt
-                ? qsTr("Backs up the corrupt state file and signs out cleanly; keeps all local files")
+                ? qsTr("Backs up the corrupt state file and clears saved iCloud credentials; keeps all local files")
                 : qsTr("Clears saved credentials from your keyring; keeps local files")
             PushButton {
                 text: AppleAccount.stateCorrupt ? qsTr("Sign Out & Reset…") : qsTr("Sign Out…")
