@@ -216,7 +216,7 @@ bool runBoundedProcess(const QString &program, const QStringList &args, int time
 // The picture at path a quarter turn, in its place (shared kit/pictureturn.h:
 // refuses locked files, preserves symlinks + xattrs, skips jpegtran on
 // mirrored JPEGs, strips MPF/stale EXIF thumbnail, fsyncs file + folder).
-bool turnWhole(const QString &path, bool left)
+bool turnWhole(const QString &path, bool left, QString *why = nullptr)
 {
     const QFileInfo info(path);
     if (!info.isFile())
@@ -227,9 +227,9 @@ bool turnWhole(const QString &path, bool left)
                                                        {QStringLiteral("tiff"), "tiff"}, {QStringLiteral("bmp"), "bmp"},
                                                        {QStringLiteral("webp"), "webp"}};
     const QByteArray format = formats.value(suffix);
-    if (format.isEmpty() || !QImageWriter::supportedImageFormats().contains(format))
+    if (format.isEmpty())
         return false;
-    return PictureTurn::turnInPlace(path, left ? 3 : 1, format, 95);
+    return PictureTurn::turnInPlace(path, left ? 3 : 1, format, 95, why);
 }
 }
 
@@ -1718,12 +1718,17 @@ int Library::trash(const QStringList &paths)
 
 QStringList Library::rotatePaths(const QStringList &paths, bool left)
 {
+    m_lastRotateError.clear();
     QStringList turned;
     for (const QString &path : paths) {
         const QDateTime was = QFileInfo(path).lastModified();
-        const bool ok = Video::is(path) ? Video::rotate(path, left) : (Shot::turn(path, left) || turnWhole(path, left));
-        if (!ok)
+        QString why;
+        const bool ok = Video::is(path) ? Video::rotate(path, left) : (Shot::turn(path, left) || turnWhole(path, left, &why));
+        if (!ok) {
+            if (m_lastRotateError.isEmpty() && !why.isEmpty())
+                m_lastRotateError = why;
             continue;
+        }
         turned.append(path);
         // The file's time a second on: a picture with no date of its own
         // keeps its place among the others, and is seen to have changed.

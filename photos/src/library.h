@@ -151,6 +151,7 @@ public:
     // A quarter turn each, where they lie: how many turned (or the exact turned paths).
     Q_INVOKABLE int rotate(const QStringList &paths, bool left);
     Q_INVOKABLE QStringList rotatePaths(const QStringList &paths, bool left);
+    Q_INVOKABLE QString lastRotateError() const { return m_lastRotateError; }
     // Losslessly trim a video to [startMs, endMs]; saves a trimmed copy beside
     // the original (or replaces it) and rescans the library.
     Q_INVOKABLE QString trimVideo(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);
@@ -322,6 +323,7 @@ private:
     int m_prepareJobId = 0;
     int m_activePrepareJobId = 0;
     int m_slideshowExportsRunning = 0;
+    QString m_lastRotateError;
     std::shared_ptr<std::atomic<bool>> m_prepareCancel;
     std::shared_ptr<std::atomic<bool>> m_shutdownCancel = std::make_shared<std::atomic<bool>>(false);
     QList<Album> m_albums;

@@ -592,8 +592,9 @@ Window {
         if (turnedPaths.length > 0)
             pushPhotoUndo({ kind: "rotate", label: left ? "Rotate Left" : "Rotate Right", paths: turnedPaths, left: left });
         if (turnedPaths.length < all.length) {
+            const reason = (typeof Library.lastRotateError === "function") ? String(Library.lastRotateError() || "") : "";
             say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turnedPaths.length) + " photos couldn’t be rotated."),
-                "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
+                reason !== "" ? reason : "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
         }
     }
     property var copiedAdjustments: null
