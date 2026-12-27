@@ -163,7 +163,8 @@ void ImapReadOnlySession::start(const ImapTarget &target,
                                 MessageFn onMessage,
                                 FinishFn onFinished,
                                 int timeoutMs,
-                                SkippedFn onSkipped)
+                                SkippedFn onSkipped,
+                                RefusedFn onRefused)
 {
     m_target = target;
     m_emailUtf8 = email.trimmed().toUtf8();
@@ -171,6 +172,7 @@ void ImapReadOnlySession::start(const ImapTarget &target,
     m_selectUids = std::move(selectUids);
     m_onMessage = std::move(onMessage);
     m_onSkipped = std::move(onSkipped);
+    m_onRefused = std::move(onRefused);
     m_onFinished = std::move(onFinished);
     m_timeoutMs = std::max(1000, timeoutMs);
     m_maxMessageBytes = s_testMaxMessageBytes > 0 ? s_testMaxMessageBytes : kMaxLiteralBytes;
@@ -438,6 +440,18 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
         if (m_state == State::WaitSizes) {
             // If a server rejects RFC822.SIZE, fall back to fetching bodies directly (oversized literals are still drained safely).
             m_sizeQueue.clear();
+            fetchNextUid();
+            return;
+        }
+        if (m_state == State::WaitFetch && status == QLatin1String("NO")) {
+            // A single refused/unfetchable message (NO) must not block newer mail in the same mailbox.
+            // Skip this UID, notify the store so it can retry a bounded number of times, and carry on.
+            m_discardingOversizedLiteral = false;
+            m_oversizedLiteralSize = 0;
+            m_fetchMeta.clear();
+            m_fetchBody.clear();
+            if (m_onRefused)
+                m_onRefused(m_currentUid, rest.isEmpty() ? QStringLiteral("Message fetch refused by server") : sanitizeError(rest));
             fetchNextUid();
             return;
         }

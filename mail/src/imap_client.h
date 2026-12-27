@@ -36,6 +36,7 @@ public:
     using SelectUidsFn = std::function<QStringList(const QString &uidValidity, const QStringList &allUids)>;
     using MessageFn = std::function<void(const QString &uid, const QByteArray &rawMessage, bool seen, bool flagged)>;
     using SkippedFn = std::function<void(const QString &uid, qint64 bytes)>;
+    using RefusedFn = std::function<void(const QString &uid, const QString &reason)>;
     using FinishFn = std::function<void(bool ok, const QString &error)>;
 
     explicit ImapReadOnlySession(QObject *parent = nullptr);
@@ -52,7 +53,8 @@ public:
                MessageFn onMessage,
                FinishFn onFinished,
                int timeoutMs = 20000,
-               SkippedFn onSkipped = {});
+               SkippedFn onSkipped = {},
+               RefusedFn onRefused = {});
 
 private:
     enum class State {
@@ -127,6 +129,7 @@ private:
     SelectUidsFn m_selectUids;
     MessageFn m_onMessage;
     SkippedFn m_onSkipped;
+    RefusedFn m_onRefused;
     FinishFn m_onFinished;
 };
 
