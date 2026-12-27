@@ -454,6 +454,7 @@ inline bool jpegHasMainEoi(QFile &f)
 // for standard HDR gain-map markers:
 //   - ISO 21496-1 APP2: "urn:iso:std:iso:ts:21496:-1\0" (28 bytes)
 //   - Adobe/Android Ultra HDR APP1 XMP: "http://ns.adobe.com/hdr-gain-map/1.0/"
+//   - Apple iPhone HDR APP1 XMP: "http://ns.apple.com/HDRGainMap/1.0/"
 inline bool jpegStreamHasGainMapMarker(QFile &f, qint64 streamStart, qint64 streamLimit)
 {
     if (streamStart < 0 || streamStart + 4 > streamLimit || !f.seek(streamStart))
@@ -466,6 +467,7 @@ inline bool jpegStreamHasGainMapMarker(QFile &f, qint64 streamStart, qint64 stre
     const QByteArray xmpStd("http://ns.adobe.com/xap/1.0/\0", 29);
     const QByteArray xmpExt("http://ns.adobe.com/xmp/extension/\0", 35);
     const QByteArray hdrgmNs("http://ns.adobe.com/hdr-gain-map/1.0/");
+    const QByteArray appleHdrNs("http://ns.apple.com/HDRGainMap/1.0/");
 
     for (int step = 0; step < 256 && f.pos() + 2 <= streamLimit; ++step) {
         char b = 0;
@@ -494,7 +496,8 @@ inline bool jpegStreamHasGainMapMarker(QFile &f, qint64 streamStart, qint64 stre
                 return true;
         } else if (marker == 0xE1 && payloadLen >= xmpStd.size()) {
             const QByteArray payload = f.read(payloadLen);
-            if ((payload.startsWith(xmpStd) || payload.startsWith(xmpExt)) && payload.contains(hdrgmNs))
+            if ((payload.startsWith(xmpStd) || payload.startsWith(xmpExt))
+                && (payload.contains(hdrgmNs) || payload.contains(appleHdrNs)))
                 return true;
         }
         if (!f.seek(payloadPos + payloadLen))
