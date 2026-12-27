@@ -7,13 +7,38 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string headingText: "New Folder"
-    property string parentFolderName: "^0"
+    property string parentFolderName: matchNib ? "^0" : ""
     property string folderName: ""
-    property string errorText: "Error Message"
+    property string errorText: matchNib ? "Error Message" : ""
+
+    function focusInput() {
+        folderInput.forceActiveFocus();
+        folderInput.selectAll();
+    }
+    function submit() {
+        const clean = folderName.trim();
+        if (clean === "") {
+            errorText = qsTr("Enter a name for the new folder.");
+            return;
+        }
+        if (clean === "." || clean === ".." || clean.indexOf("/") >= 0) {
+            errorText = qsTr("Folder names can’t contain “/”.");
+            return;
+        }
+        errorText = "";
+        accepted(clean);
+    }
 
     signal accepted(string name)
     signal cancelled()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.cancelled()
+    }
 
     implicitWidth: 320
     implicitHeight: 182
@@ -64,12 +89,15 @@ Item {
             border.width: 1
             border.color: root.fieldRim
             TextInput {
+                id: folderInput
+                objectName: "newFolderNameInput"
                 anchors.fill: parent
                 anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
-                onTextEdited: root.folderName = text
-                onAccepted: root.accepted(root.folderName)
+                onTextEdited: { root.folderName = text; root.errorText = ""; }
+                Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { root.submit(); event.accepted = true; }
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -97,14 +125,14 @@ Item {
             x: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
+            MouseArea { id: cancelMa; objectName: "newFolderCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-            MouseArea { id: createMa; anchors.fill: parent; onClicked: root.accepted(root.folderName) }
+            MouseArea { id: createMa; objectName: "newFolderCreateBtn"; anchors.fill: parent; onClicked: root.submit() }
         }
     }
 }

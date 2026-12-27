@@ -1,4 +1,5 @@
 #include "fileops.h"
+#include "folder_name.h"
 #include "app.h"
 #include "expand.h"
 #include "format.h"
@@ -629,6 +630,19 @@ int FileOps::newFolder(const QUrl &dir)
     if (exists(childUrl(dir, name)))
         return -1;
     const QUrl url = childUrl(dir, name);
+    KIO::MkdirJob *job = KIO::mkdir(url);
+    FileUndoManager::self()->recordJob(FileUndoManager::Mkdir, {}, url, job);
+    return start(job, {url}, QStringLiteral("New Folder"));
+}
+
+int FileOps::newFolderNamed(const QUrl &dir, const QString &name)
+{
+    if (!ambrosia::files::validateFolderName(name).isEmpty())
+        return -1;
+    const QString clean = name.trimmed();
+    const QUrl url = childUrl(dir, clean);
+    if (exists(url))
+        return -1;
     KIO::MkdirJob *job = KIO::mkdir(url);
     FileUndoManager::self()->recordJob(FileUndoManager::Mkdir, {}, url, job);
     return start(job, {url}, QStringLiteral("New Folder"));

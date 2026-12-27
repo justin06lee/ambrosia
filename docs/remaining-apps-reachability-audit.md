@@ -14,16 +14,16 @@ Completes full-repository reachability triage across every remaining app/area af
 |---|---:|---:|---:|---:|---:|---:|
 | `mail` | 26 | 75 | 4 | 0 | 20 | 51 |
 | `preview-app` | 38 | 55 | 2 | 0 | 26 | 27 |
-| `files` | 63 | 53 | 3 | 0 | 32 | 18 |
+| `files` | 64 | 52 | 2 | 0 | 32 | 18 |
 | `disk-utility` | 32 | 25 | 0 | 0 | 7 | 18 |
 | `textedit` | 36 | 25 | 2 | 0 | 15 | 8 |
-| `calendar` | 46 | 19 | 1 | 0 | 8 | 10 |
+| `calendar` | 47 | 18 | 0 | 0 | 8 | 10 |
 | `music` | 28 | 17 | 0 | 0 | 7 | 10 |
 | `reminders` | 28 | 14 | 1 | 0 | 8 | 5 |
 | `messages` | 10 | 7 | 0 | 0 | 2 | 5 |
 | `fontbook` | 29 | 2 | 0 | 0 | 1 | 1 |
 | `kit` | 24 | 16 | 1 | 0 | 10 | 5 |
-| **Subtotal** | **360** | **308** | **14** | **0** | **136** | **158** |
+| **Subtotal** | **362** | **306** | **12** | **0** | **136** | **158** |
 
 ---
 
@@ -70,10 +70,10 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 3. Files (`63/116` reachable, `53` unreachable)
+## 3. Files (`64/116` reachable, `52` unreachable)
+*Wired in Round TN*: `files/qml/NewFolderSheet.qml` (mounted in `FinderWindow.qml` Save panel mode `win.isPanel`, backed by `ambrosia::files::validateFolderName` in `files/src/folder_name.h` + `FileOps::newFolderNamed(dir, name)` in `files/src/fileops.{h,cpp}`, tested inside real `FinderWindow.qml` with `Escape`, invalid name rejection, backend refusal, and two created folders).
 
-### (a) Real Files surfaces worth wiring (3)
-- `files/qml/NewFolderSheet.qml` — modal New Folder prompt for Open/Save panels (`win.isPanel`; normal Finder `⇧⌘N` creates inline).
+### (a) Real Files surfaces worth wiring (2)
 - `files/qml/SearchForSlice.qml`, `files/qml/SearchScopeSlice.qml` — structured search criteria rows if Finder search bar expands to multi-criterion predicates (`SearchCriteriaSheet.qml`).
 
 ### (c) Duplicates of already-working Files surfaces (32 — working version kept)
@@ -127,10 +127,11 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 6. Calendar (`46/65` reachable, `19` unreachable)
+## 6. Calendar (`47/65` reachable, `18` unreachable)
+*Wired in Round TN*: `calendar/qml/AddEventsSheet.qml` (mounted in `CalendarWindow.qml` `takeIn()`, asking destination calendar on `.ics` import when writable calendars exist and writing only to the chosen calendar via `Store.write()`, tested inside real `CalendarWindow.qml` with 2 calendars, 2 imported events, `Escape`, and `Return`).
 
-### (a) Real Calendar surfaces worth wiring (1)
-- `calendar/qml/AddEventsSheet.qml` — choose destination calendar when importing an `.ics` file (`CalendarWindow.qml` currently imports into the active calendar directly).
+### (a) Real Calendar surfaces worth wiring (0)
+*(All Group (a) Calendar surfaces wired.)*
 
 ### (c) Duplicates of already-working Calendar surfaces (8 — working version kept)
 - `calendar/qml/AdvancedPrefsPane.qml`, `calendar/qml/AlertsPrefsPane.qml`, `calendar/qml/GeneralPrefsPane.qml` — **duplicates of tabs inside `calendar/qml/SettingsWindow.qml`**.

@@ -2705,4 +2705,61 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TN: files/src/folder_name.h validates folder names against empty, dot, and slash traversal", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tn-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tn.cpp");
+            const binPath = join(tmp, "test_tn");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QCoreApplication>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "files/src/folder_name.h")}"
+
+int main() {
+    using ambrosia::files::validateFolderName;
+    assert(validateFolderName("Reports").isEmpty());
+    assert(!validateFolderName("").isEmpty());
+    assert(!validateFolderName("   ").isEmpty());
+    assert(!validateFolderName(".").isEmpty());
+    assert(!validateFolderName("..").isEmpty());
+    assert(!validateFolderName("a/b").isEmpty());
+    std::cout << "ROUND_TN_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tn failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TN_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

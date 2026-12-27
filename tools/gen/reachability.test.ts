@@ -12,13 +12,13 @@ const MAX_UNREACHABLE: Record<string, number> = {
     mail: 75,
     calculator: 58,
     "preview-app": 55,
-    files: 53,
+    files: 52,
     photos: 46,
     notes: 44,
     "activity-monitor": 39,
     "disk-utility": 25,
     textedit: 25,
-    calendar: 19,
+    calendar: 18,
     music: 17,
     kit: 16,
     reminders: 14,
@@ -29,7 +29,7 @@ const MAX_UNREACHABLE: Record<string, number> = {
     shell: 0,
 };
 
-const MAX_TOTAL_UNREACHABLE = 2435;
+const MAX_TOTAL_UNREACHABLE = 2433;
 
 describe("QML reachability non-regression", () => {
     test("no app or area increases its unreachable QML count", () => {

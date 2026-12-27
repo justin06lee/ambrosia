@@ -881,6 +881,25 @@ Window {
 
     // Calendar files from elsewhere ([{ name, text }]): each becomes a
     // calendar of its own, under the name it says (else its file's).
+    function importEventsIntoCalendar(targetCal, read) {
+        if (!targetCal || !read) return;
+        const existingUids = new Set(targetCal.events.map(e => e.uid));
+        for (const ev of read.events) {
+            const copy = Object.assign({}, ev);
+            if (!copy.uid || existingUids.has(copy.uid))
+                copy.uid = "imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+            existingUids.add(copy.uid);
+            targetCal.events.push(copy);
+        }
+        Store.write(targetCal.id, Logic.writeCalendar(targetCal));
+        revision += 1;
+        sidebarShown = true;
+        listChosen = targetCal.id;
+        const first = read.events.map(each => each.start.date).sort()[0];
+        if (first !== undefined && view !== "year" && !targetCal.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
+            goTo(first);
+    }
+
     function takeIn(files) {
         let last = null;
         for (const file of Array.from(files)) {
@@ -893,6 +912,31 @@ Window {
                 read.subscriptionUrl = file.subscriptionUrl;
             if (read.events.length === 0 && read.others.length === 0)
                 continue;
+            // When importing events (not a subscription) and writable calendars exist,
+            // ask which destination calendar should receive them via AddEventsSheet.
+            const writable = calendars.filter(c => !c.subscriptionUrl && !c.readOnly);
+            if (!file.subscriptionUrl && read.events.length > 0 && writable.length > 0) {
+                const names = writable.map(c => c.name).concat([qsTr("New Calendar")]);
+                const pendingRead = read;
+                const pendingText = file.text;
+                addEventsSheet.open(names, (chosenName) => {
+                    const dest = writable.find(c => c.name === chosenName);
+                    if (dest) {
+                        importEventsIntoCalendar(dest, pendingRead);
+                    } else {
+                        const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
+                        if (!pendingText.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
+                            pendingRead.color = free.value;
+                        const id = addCalendar(pendingRead.name, pendingRead.color, pendingRead);
+                        const created = calendarOf(id);
+                        if (created) {
+                            sidebarShown = true;
+                            listChosen = created.id;
+                        }
+                    }
+                });
+                continue;
+            }
             const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
             if (!file.text.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
                 read.color = free.value;
@@ -1583,6 +1627,13 @@ Window {
             id: importProgressSheet
             anchors.fill: parent
             window: win
+        }
+        AddEventsSheet {
+            id: addEventsSheet
+            objectName: "addEventsSheet"
+            anchors.fill: parent
+            window: win
+            activeControls: true
         }
         InspectorTimeZoneSheet {
             id: inspectorTimeZoneSheet

@@ -165,6 +165,7 @@ Item {
 
             MouseArea {
                 id: popMa
+                objectName: "addEventsCalPopup"
                 anchors.fill: parent
                 onClicked: sheet.selectedIndex = (sheet.selectedIndex + 1) % sheet.calendars.length
             }
@@ -186,7 +187,7 @@ Item {
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
             }
-            MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+            MouseArea { id: canMa; objectName: "addEventsCancelBtn"; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK button (249, 148, 78×24, r=7)
@@ -205,8 +206,19 @@ Item {
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
             }
-            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
+            MouseArea { id: okMa; objectName: "addEventsOkBtn"; anchors.fill: parent; onClicked: sheet.submit() }
         }
+    }
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.submit()
     }
 
     Keys.onEscapePressed: dismiss()
