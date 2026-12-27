@@ -80,6 +80,8 @@ class ItemInfo : public QObject
     // group and everyone.
     Q_PROPERTY(QString access READ access NOTIFY changed)
     Q_PROPERTY(QVariantList permissions READ permissions NOTIFY changed)
+    Q_PROPERTY(bool applyingPrivileges READ applyingPrivileges NOTIFY applyPrivilegesChanged)
+    Q_PROPERTY(double applyProgress READ applyProgress NOTIFY applyPrivilegesChanged)
 
 public:
     explicit ItemInfo(QObject *parent = nullptr);
@@ -127,23 +129,31 @@ public:
     void setHideExtension(bool hide);
     QString access() const { return m_access; }
     QVariantList permissions() const { return m_permissions; }
+    bool applyingPrivileges() const { return m_applying; }
+    double applyProgress() const { return m_applyProgress; }
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE bool setDefaultApp(const QString &desktopId);
     Q_INVOKABLE bool setPrivilege(int who, const QString &priv);
+    Q_INVOKABLE void applyToEnclosed();
+    Q_INVOKABLE void cancelApplyToEnclosed();
 
 Q_SIGNALS:
     void urlChanged();
     void changed();
     void sizeChanged();
+    void applyPrivilegesChanged();
+    void applyPrivilegesFinished(int updated, int failed);
 
 private:
     struct Count;
+    struct ApplyState;
     void read(bool recount);
     void watch();
     void follow();
     void countFolder();
     void stopCounting();
+    void stopApplying();
 
     QUrl m_url;
     bool m_exists = false;
@@ -172,4 +182,8 @@ private:
     QTimer m_settle; // changes on disk come in bursts
     std::shared_ptr<Count> m_count;
     QTimer m_progress;
+    std::shared_ptr<ApplyState> m_apply;
+    QTimer m_applyPoll;
+    bool m_applying = false;
+    double m_applyProgress = 0.0;
 };

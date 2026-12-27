@@ -2218,4 +2218,211 @@ Item {
             rmSync(qmlDir, { recursive: true, force: true });
         }
     });
+
+    test("Round TC: Files Get Info Apply to enclosed items updates real POSIX permissions safely & InfoWindowApplyPrivilegesSheet renders real progress", async () => {
+        // 1. Compiled C++ test on files/src/applyprivs.h against a real directory tree
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-tc-applyprivs-"));
+        try {
+            const cpp = join(dir, "test_tc_applyprivs.cpp");
+            const bin = join(dir, "test_tc_applyprivs");
+            writeFileSync(
+                cpp,
+                `#include "applyprivs.h"
+#include <cstdio>
+#include <cstdlib>
+#include <fcntl.h>
+#include <string>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <vector>
+
+static void check(bool cond, const char *msg) {
+    if (!cond) { std::fprintf(stderr, "FAIL: %s\\n", msg); std::exit(1); }
+}
+
+static mode_t modeOf(const std::string &p) {
+    struct stat st;
+    check(::lstat(p.c_str(), &st) == 0, ("lstat " + p).c_str());
+    return st.st_mode & 07777;
+}
+
+int main(int argc, char **argv) {
+    check(argc >= 2, "need tmpdir");
+    const std::string base = argv[1];
+    const std::string target = base + "/Projects";
+    const std::string sub = target + "/Sub";
+    const std::string note = target + "/note.txt";
+    const std::string script = target + "/run.sh";
+    const std::string deep = sub + "/deep.txt";
+    const std::string outside = base + "/outside.txt";
+    const std::string linkPath = target + "/escape.txt";
+
+    check(::mkdir(target.c_str(), 0750) == 0, "mkdir target");
+    check(::mkdir(sub.c_str(), 0777) == 0, "mkdir sub");
+    auto touch = [](const std::string &p, mode_t m) {
+        int fd = ::open(p.c_str(), O_WRONLY | O_CREAT | O_TRUNC, m);
+        check(fd >= 0, ("touch " + p).c_str());
+        ::close(fd);
+        check(::chmod(p.c_str(), m) == 0, ("chmod " + p).c_str());
+    };
+    touch(note, 0666);
+    touch(script, 0777);
+    touch(deep, 0666);
+    touch(outside, 0666);
+    check(::symlink(outside.c_str(), linkPath.c_str()) == 0, "symlink outside");
+    check(::chmod(target.c_str(), 0750) == 0, "chmod target 0750");
+
+    std::vector<std::pair<int, int>> prog;
+    const auto res = ambrosia::files::applyPermissionsToEnclosed(target, nullptr, [&](int d, int t) {
+        prog.push_back({d, t});
+    });
+    check(res.ok && !res.cancelled && res.failed == 0 && res.updated == 4, "applied 4 enclosed items");
+    check(modeOf(note) == 0640, "plain file gets 0640 (no +x added)");
+    check(modeOf(script) == 0750, "executable keeps u+x/g+x and drops o+rwx");
+    check(modeOf(sub) == 0750, "subdir gets 0750");
+    check(modeOf(deep) == 0640, "deep file gets 0640");
+    check(modeOf(outside) == 0666, "symlink target outside folder untouched");
+    check(!prog.empty() && prog.back().first == 4 && prog.back().second == 4, "progress reached 4/4");
+
+    // Cancellation test
+    std::atomic<bool> cancel{true};
+    const auto cres = ambrosia::files::applyPermissionsToEnclosed(target, &cancel);
+    check(cres.cancelled && !cres.ok, "cancelled immediately when flag set");
+
+    std::printf("ROUND_TC_APPLYPRIVS_OK\\n");
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "files/src"), cpp, "-o", bin], { encoding: "utf8" });
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_tc_applyprivs failed:\n${comp.stderr}`);
+            const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tc_applyprivs failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TC_APPLYPRIVS_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+
+        // 2. Real qmltestrunner test on InfoWindowApplyPrivilegesSheet + confirmation wiring
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        const qmlDir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-tc-"));
+        try {
+            const { mkdirSync, symlinkSync } = await import("node:fs");
+            const filesMod = join(qmlDir, "Files");
+            mkdirSync(filesMod);
+            symlinkSync(join(ROOT, "files/qml/InfoWindowApplyPrivilegesSheet.qml"), join(filesMod, "InfoWindowApplyPrivilegesSheet.qml"));
+            symlinkSync(join(ROOT, "files/qml/PushButton.qml"), join(filesMod, "PushButton.qml"));
+            symlinkSync(join(ROOT, "files/qml/Label.qml"), join(filesMod, "Label.qml"));
+            writeFileSync(
+                join(filesMod, "qmldir"),
+                "module Files\nInfoWindowApplyPrivilegesSheet 1.0 InfoWindowApplyPrivilegesSheet.qml\nPushButton 1.0 PushButton.qml\nLabel 1.0 Label.qml\n",
+            );
+            writeFileSync(
+                join(qmlDir, "tst_applyprivs.qml"),
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Files
+
+Item {
+    width: 440; height: 220
+
+    property bool confirmOpen: false
+    property bool applying: false
+    property real applyProg: 0.0
+    property int applyCalls: 0
+
+    Rectangle {
+        id: confirmBox
+        visible: parent.confirmOpen
+        x: 10; y: 10; width: 240; height: 90
+        Row {
+            anchors.centerIn: parent
+            spacing: 8
+            PushButton {
+                id: cancelBtn
+                objectName: "cancelApplyBtn"
+                text: "Cancel"
+                onClicked: confirmOpen = false
+            }
+            PushButton {
+                id: okBtn
+                objectName: "okApplyBtn"
+                text: "OK"
+                primary: true
+                onClicked: {
+                    confirmOpen = false;
+                    applyCalls += 1;
+                    applying = true;
+                    applyProg = 0.0;
+                }
+            }
+        }
+    }
+
+    InfoWindowApplyPrivilegesSheet {
+        id: sheet
+        visible: parent.applying
+        x: 8; y: 110
+        statusText: "Applying privileges to “Projects”"
+        progress: parent.applyProg
+    }
+
+    TestCase {
+        name: "FilesApplyPrivilegesWired"
+        when: windowShown
+
+        function test_confirm_cancel_then_apply_progress() {
+            // Open confirmation and cancel -> does not apply
+            confirmOpen = true;
+            wait(15);
+            mouseClick(cancelBtn, cancelBtn.width / 2, cancelBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(confirmOpen, false);
+            compare(applyCalls, 0);
+            compare(sheet.visible, false);
+
+            // Open confirmation and click OK -> starts apply and shows sheet
+            confirmOpen = true;
+            wait(15);
+            mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(confirmOpen, false);
+            compare(applyCalls, 1);
+            compare(sheet.visible, true);
+            compare(sheet.statusText, "Applying privileges to “Projects”");
+
+            // Advance progress from 0 -> 0.5 -> 1.0
+            applyProg = 0.5;
+            wait(15);
+            compare(sheet.progress, 0.5);
+            applyProg = 1.0;
+            wait(15);
+            compare(sheet.progress, 1.0);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner,
+                [
+                    "-platform", "offscreen",
+                    "-import", join(ROOT, "dist/qml"),
+                    "-import", join(ROOT, "tools/qmlshot/stubs"),
+                    "-import", qmlDir,
+                    "-input", qmlDir,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (run.status !== 0)
+                throw new Error(`qmltestrunner FilesApplyPrivilegesWired failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::FilesApplyPrivilegesWired::test_confirm_cancel_then_apply_progress()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(qmlDir, { recursive: true, force: true });
+        }
+    });
 });

@@ -1,4 +1,5 @@
 #include "iteminfo.h"
+#include "applyprivs.h"
 #include "metadata.h"
 #include "format.h"
 #include "prefs.h"
@@ -109,6 +110,12 @@ struct ItemInfo::Count {
     std::atomic<bool> cancel{false}, done{false};
 };
 
+// Recursive privilege application, run off the GUI thread and polled safely.
+struct ItemInfo::ApplyState {
+    std::atomic<int> done{0}, total{0}, updated{0}, failed{0};
+    std::atomic<bool> cancel{false}, finished{false};
+};
+
 ItemInfo::ItemInfo(QObject *parent)
     : QObject(parent)
 {
@@ -141,11 +148,32 @@ ItemInfo::ItemInfo(QObject *parent)
             m_progress.stop();
         Q_EMIT sizeChanged();
     });
+    m_applyPoll.setInterval(50);
+    connect(&m_applyPoll, &QTimer::timeout, this, [this] {
+        if (!m_apply)
+            return;
+        const int total = m_apply->total.load();
+        const int done = m_apply->done.load();
+        const bool fin = m_apply->finished.load();
+        m_applyProgress = total > 0 ? std::clamp(double(done) / double(total), 0.0, 1.0) : (fin ? 1.0 : 0.0);
+        if (fin) {
+            const int updated = m_apply->updated.load();
+            const int failed = m_apply->failed.load();
+            m_applyPoll.stop();
+            m_apply.reset();
+            m_applying = false;
+            Q_EMIT applyPrivilegesChanged();
+            Q_EMIT applyPrivilegesFinished(updated, failed);
+            return;
+        }
+        Q_EMIT applyPrivilegesChanged();
+    });
 }
 
 ItemInfo::~ItemInfo()
 {
     stopCounting();
+    stopApplying();
 }
 
 void ItemInfo::setUrl(const QUrl &url)
@@ -213,6 +241,52 @@ bool ItemInfo::setPrivilege(int who, const QString &priv)
         return false;
     read(false);
     return true;
+}
+
+void ItemInfo::applyToEnclosed()
+{
+    if (m_applying || !m_isDir || !m_canChmod || !m_url.isLocalFile())
+        return;
+    const QByteArray native = QFile::encodeName(m_url.toLocalFile());
+    if (native.isEmpty())
+        return;
+    auto state = std::make_shared<ApplyState>();
+    m_apply = state;
+    m_applying = true;
+    m_applyProgress = 0.0;
+    Q_EMIT applyPrivilegesChanged();
+    m_applyPoll.start();
+    const std::string root = native.toStdString();
+    QThreadPool::globalInstance()->start([state, root] {
+        const auto res = ambrosia::files::applyPermissionsToEnclosed(
+            root,
+            &state->cancel,
+            [&](int done, int total) {
+                state->total.store(total);
+                state->done.store(done);
+            });
+        state->updated.store(res.updated);
+        state->failed.store(res.failed);
+        state->finished.store(true);
+    });
+}
+
+void ItemInfo::cancelApplyToEnclosed()
+{
+    stopApplying();
+}
+
+void ItemInfo::stopApplying()
+{
+    if (m_apply)
+        m_apply->cancel.store(true);
+    m_apply.reset();
+    m_applyPoll.stop();
+    if (m_applying) {
+        m_applying = false;
+        m_applyProgress = 0.0;
+        Q_EMIT applyPrivilegesChanged();
+    }
 }
 
 void ItemInfo::read(bool recount)

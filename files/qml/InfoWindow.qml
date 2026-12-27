@@ -857,9 +857,123 @@ Window {
                         Platform.MenuItem { visible: info.isDir; text: "Write only (Drop Box)"; checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
                         Platform.MenuItem { visible: permMenu.who !== 0; text: "No Access"; checkable: true; checked: permMenu.currentPriv === "No Access"; onTriggered: info.setPrivilege(permMenu.who, "No Access") }
                     }
+                    // macOS Finder Get Info action menu for folders: "Apply to enclosed items…"
+                    Item {
+                        visible: info.isDir && info.canChangePermissions
+                        width: parent.width
+                        height: 26
+                        Rectangle {
+                            id: applyActionBtn
+                            x: 12
+                            y: 4
+                            width: 34
+                            height: 20
+                            radius: 5
+                            color: applyActionMa.pressed ? (Theme.dark ? "#494846" : "#dedede") : (Theme.dark ? "#3a3937" : "#f0f0f0")
+                            border.width: 0.5
+                            border.color: Finder.infoRule
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 3
+                                Glyph { name: "gear"; size: 11; color: Theme.color.label.primary; anchors.verticalCenter: parent.verticalCenter }
+                                Glyph { name: "chevronDown"; size: 8; color: Theme.color.label.secondary; anchors.verticalCenter: parent.verticalCenter }
+                            }
+                            MouseArea {
+                                id: applyActionMa
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: applyActionMenu.open()
+                            }
+                        }
+                        Platform.Menu {
+                            id: applyActionMenu
+                            onAboutToShow: win.menusOpen += 1
+                            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                            Platform.MenuItem {
+                                text: "Apply to enclosed items…"
+                                enabled: info.isDir && info.canChangePermissions && !info.applyingPrivileges
+                                onTriggered: win.applyConfirmOpen = true
+                            }
+                        }
+                    }
                     Item { width: 1; height: 4 }
                 }
             }
+        }
+
+        // Confirmation sheet before recursively changing enclosed item permissions.
+        Rectangle {
+            id: applyConfirmOverlay
+            visible: win.applyConfirmOpen
+            anchors.fill: parent
+            radius: Finder.infoRadius
+            color: Qt.alpha("#000000", Theme.dark ? 0.42 : 0.22)
+            z: 20
+            MouseArea { anchors.fill: parent } // modal scrim (outside click does nothing)
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - 24
+                height: confirmCol.implicitHeight + 24
+                radius: 12
+                color: Theme.dark ? "#2c2a29" : "#f6f6f6"
+                border.width: 1
+                border.color: Theme.dark ? "#4a4846" : "#d8d8d8"
+                Column {
+                    id: confirmCol
+                    x: 12; y: 12; width: parent.width - 24
+                    spacing: 10
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        font.weight: 600
+                        text: "Are you sure you want to change the permissions of all items enclosed in “" + info.name + "”?"
+                    }
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: Theme.color.label.secondary
+                        text: "This action can’t be undone."
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        spacing: 8
+                        PushButton {
+                            text: "Cancel"
+                            onClicked: win.applyConfirmOpen = false
+                        }
+                        PushButton {
+                            text: "OK"
+                            primary: true
+                            onClicked: {
+                                win.applyConfirmOpen = false;
+                                info.applyToEnclosed();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    property bool applyConfirmOpen: false
+
+    // macOS Finder InfoWindowApplyToWindow (424×60) shown while applying permissions to enclosed items.
+    Window {
+        id: applyPrivsWindow
+        transientParent: win
+        modality: Qt.WindowModal
+        flags: Qt.Sheet | Qt.FramelessWindowHint
+        visible: info.applyingPrivileges
+        width: applyPrivsSheet.implicitWidth
+        height: applyPrivsSheet.implicitHeight
+        color: "transparent"
+        InfoWindowApplyPrivilegesSheet {
+            id: applyPrivsSheet
+            dark: Theme.dark
+            statusText: "Applying privileges to “" + info.name + "”"
+            progress: info.applyProgress
         }
     }
 }
