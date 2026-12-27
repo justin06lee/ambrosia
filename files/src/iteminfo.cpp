@@ -1,4 +1,5 @@
 #include "iteminfo.h"
+#include "app.h"
 #include "applyprivs.h"
 #include "metadata.h"
 #include "format.h"
@@ -9,12 +10,14 @@
 #include <KApplicationTrader>
 #include <KDesktopFile>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
 #include <QLocale>
 #include <QMimeDatabase>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSet>
@@ -173,7 +176,10 @@ ItemInfo::ItemInfo(QObject *parent)
 ItemInfo::~ItemInfo()
 {
     stopCounting();
-    stopApplying();
+    // Do NOT silently cancel an in-flight Apply to enclosed items when Get Info closes:
+    // detach polling and let the worker finish (and alert via App::tell if anything fails).
+    m_applyPoll.stop();
+    m_apply.reset();
 }
 
 void ItemInfo::setUrl(const QUrl &url)
@@ -257,7 +263,9 @@ void ItemInfo::applyToEnclosed()
     Q_EMIT applyPrivilegesChanged();
     m_applyPoll.start();
     const std::string root = native.toStdString();
-    QThreadPool::globalInstance()->start([state, root] {
+    const QString folderName = m_name;
+    QPointer<ItemInfo> self(this);
+    QThreadPool::globalInstance()->start([state, root, folderName, self] {
         const auto res = ambrosia::files::applyPermissionsToEnclosed(
             root,
             &state->cancel,
@@ -268,6 +276,17 @@ void ItemInfo::applyToEnclosed()
         state->updated.store(res.updated);
         state->failed.store(res.failed);
         state->finished.store(true);
+        // If Get Info closed before completion and any item failed, still alert the user.
+        if (!res.cancelled && res.failed > 0 && !self) {
+            const int failedCount = res.failed;
+            QMetaObject::invokeMethod(QCoreApplication::instance(), [folderName, failedCount] {
+                const QString msg = failedCount == 1
+                    ? QStringLiteral("1 enclosed item in “%1” couldn’t be changed.").arg(folderName)
+                    : QStringLiteral("%1 enclosed items in “%2” couldn’t be changed.").arg(failedCount).arg(folderName);
+                App::tell({{QStringLiteral("heading"), QStringLiteral("Some permissions couldn’t be applied.")},
+                           {QStringLiteral("detail"), msg}});
+            }, Qt::QueuedConnection);
+        }
     });
 }
 

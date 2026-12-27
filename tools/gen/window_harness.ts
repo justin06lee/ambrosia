@@ -1,0 +1,199 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
+
+export interface FakeTypeSpec {
+    name: string;
+    singleton?: boolean;
+    source: string;
+}
+
+export interface AppModuleBuild {
+    rootTmpDir: string;
+    moduleDir: string;
+    moduleName: string;
+    cleanup: () => void;
+}
+
+/**
+ * Builds a real offscreen QML module directory for an Ambrosia app by reading
+ * its CMakeLists.txt, symlinking EVERY real .qml/.js/.mjs file (including
+ * ../kit/ aliases and singletons), and injecting only fake C++ backend QML types.
+ *
+ * This lets qmltestrunner load the REAL app windows (InfoWindow, EditorWindow,
+ * PreviewWindow, InspectorWindow, MailWindow, SettingsWindow, etc.) offscreen,
+ * drive them with real mouse/keyboard/menu events, and assert what reached the
+ * fake backends.
+ */
+export function buildAppModule(
+    repoRoot: string,
+    appDirName: string,
+    moduleName: string,
+    fakeCppTypes: FakeTypeSpec[],
+    parentTmpDir?: string,
+): AppModuleBuild {
+    const rootTmpDir = parentTmpDir ?? mkdtempSync(join(tmpdir(), `ambrosia-winharness-${appDirName}-`));
+    const moduleDir = join(rootTmpDir, moduleName);
+    mkdirSync(moduleDir, { recursive: true });
+
+    const appDir = join(repoRoot, appDirName);
+    const cmakePath = join(appDir, "CMakeLists.txt");
+    const cmake = existsSync(cmakePath) ? readFileSync(cmakePath, "utf8") : "";
+
+    const singletons = new Set<string>();
+    const aliases = new Map<string, { target: string; typeName: string; aliasFile: string }>();
+
+    // Parse set_source_files_properties(...) from CMakeLists.txt
+    const propRe = /set_source_files_properties\(\s*([^\s)]+)\s+PROPERTIES\s+([^)]+)\)/g;
+    let m: RegExpExecArray | null;
+    while ((m = propRe.exec(cmake)) !== null) {
+        const srcRel = m[1];
+        const props = m[2];
+        if (!srcRel || !props)
+            continue;
+        const isSingleton = /QT_QML_SINGLETON_TYPE\s+TRUE/.test(props);
+        const aliasMatch = props.match(/QT_RESOURCE_ALIAS\s+([^\s)]+)/);
+        const typeMatch = props.match(/QT_QML_SOURCE_TYPENAME\s+([^\s)]+)/);
+        const aliasFile = aliasMatch?.[1] ? basename(aliasMatch[1]) : basename(srcRel);
+        const typeName = typeMatch?.[1] ?? aliasFile.replace(/\.qml$/, "");
+        const absTarget = resolve(appDir, srcRel);
+        if (existsSync(absTarget)) {
+            aliases.set(aliasFile, { target: absTarget, typeName, aliasFile });
+            if (isSingleton)
+                singletons.add(typeName);
+        }
+    }
+
+    const qmldirLines: string[] = [`module ${moduleName}`];
+    const registeredTypes = new Set<string>();
+    const linkedFiles = new Set<string>();
+
+    const fakeNames = new Set(fakeCppTypes.map((f) => f.name));
+
+    // 1. Write fake C++ backend types first (so they take priority if anything collides)
+    for (const fake of fakeCppTypes) {
+        const fileName = `${fake.name}.qml`;
+        const content = fake.singleton && !fake.source.trimStart().startsWith("pragma Singleton")
+            ? `pragma Singleton\n${fake.source}`
+            : fake.source;
+        writeFileSync(join(moduleDir, fileName), content);
+        linkedFiles.add(fileName);
+        registeredTypes.add(fake.name);
+        qmldirLines.push(`${fake.singleton ? "singleton " : ""}${fake.name} 1.0 ${fileName}`);
+    }
+
+    // 2. Symlink ../kit/ and aliased files from CMakeLists.txt
+    for (const [, info] of aliases) {
+        if (linkedFiles.has(info.aliasFile) || fakeNames.has(info.typeName))
+            continue;
+        symlinkSync(info.target, join(moduleDir, info.aliasFile));
+        linkedFiles.add(info.aliasFile);
+        if (info.aliasFile.endsWith(".qml") && !registeredTypes.has(info.typeName)) {
+            registeredTypes.add(info.typeName);
+            qmldirLines.push(`${singletons.has(info.typeName) ? "singleton " : ""}${info.typeName} 1.0 ${info.aliasFile}`);
+        }
+    }
+
+    // Also inspect QML_FILES block for any ../kit/*.qml without explicit alias
+    const kitRefRe = /\.\.\/kit\/([A-Za-z0-9_.-]+\.(?:qml|mjs|js))/g;
+    while ((m = kitRefRe.exec(cmake)) !== null) {
+        const fn = m[1];
+        if (!fn || linkedFiles.has(fn))
+            continue;
+        const abs = resolve(appDir, "../kit", fn);
+        if (!existsSync(abs))
+            continue;
+        const typeName = fn.replace(/\.qml$/, "");
+        if (fakeNames.has(typeName))
+            continue;
+        symlinkSync(abs, join(moduleDir, fn));
+        linkedFiles.add(fn);
+        if (fn.endsWith(".qml") && !registeredTypes.has(typeName)) {
+            registeredTypes.add(typeName);
+            qmldirLines.push(`${singletons.has(typeName) ? "singleton " : ""}${typeName} 1.0 ${fn}`);
+        }
+    }
+
+    // 3. Symlink all real .qml / .js / .mjs files in appDir/qml/
+    const qmlDir = join(appDir, "qml");
+    if (existsSync(qmlDir)) {
+        for (const entry of readdirSync(qmlDir).sort()) {
+            if (!/\.(qml|js|mjs)$/.test(entry))
+                continue;
+            if (linkedFiles.has(entry))
+                continue;
+            const typeName = entry.replace(/\.qml$/, "");
+            if (entry.endsWith(".qml") && fakeNames.has(typeName))
+                continue;
+            symlinkSync(join(qmlDir, entry), join(moduleDir, entry));
+            linkedFiles.add(entry);
+            if (entry.endsWith(".qml") && !registeredTypes.has(typeName)) {
+                registeredTypes.add(typeName);
+                qmldirLines.push(`${singletons.has(typeName) ? "singleton " : ""}${typeName} 1.0 ${entry}`);
+            }
+        }
+    }
+
+    writeFileSync(join(moduleDir, "qmldir"), qmldirLines.join("\n") + "\n");
+
+    return {
+        rootTmpDir,
+        moduleDir,
+        moduleName,
+        cleanup: () => rmSync(rootTmpDir, { recursive: true, force: true }),
+    };
+}
+
+/**
+ * Shared QML helper snippet for traversing both visual items and Window children
+ * by objectName inside TestCase functions.
+ */
+export const QML_FIND_HELPER = `
+    function findByName(node, name) {
+        if (!node) return null;
+        if (node.objectName === name) return node;
+        if (node.contentItem && node.contentItem !== node) {
+            const hit = findByName(node.contentItem, name);
+            if (hit) return hit;
+        }
+        const kids = node.children || [];
+        for (let i = 0; i < kids.length; ++i) {
+            const hit = findByName(kids[i], name);
+            if (hit) return hit;
+        }
+        const res = node.data || [];
+        for (let i = 0; i < res.length; ++i) {
+            const item = res[i];
+            if (item && item !== node) {
+                const hit = findByName(item, name);
+                if (hit) return hit;
+            }
+        }
+        return null;
+    }
+`;
+
+export function runQmlWindowTest(
+    repoRoot: string,
+    testDir: string,
+    testFileName: string,
+    testQmlSource: string,
+    extraImportDirs: string[] = [],
+    timeoutMs = 25000,
+): { status: number | null; stdout: string; stderr: string } {
+    const runner = "/opt/homebrew/bin/qmltestrunner";
+    writeFileSync(join(testDir, testFileName), testQmlSource);
+    const args = [
+        "-platform", "offscreen",
+        "-import", join(repoRoot, "dist/qml"),
+        "-import", join(repoRoot, "tools/qmlshot/stubs"),
+        "-import", testDir,
+    ];
+    for (const dir of extraImportDirs)
+        args.push("-import", dir);
+    args.push("-input", join(testDir, testFileName));
+
+    const res = spawnSync(runner, args, { encoding: "utf8", timeout: timeoutMs });
+    return { status: res.status, stdout: res.stdout ?? "", stderr: res.stderr ?? "" };
+}

@@ -8,6 +8,7 @@
 #include <QStringList>
 
 #include <cerrno>
+#include <sys/stat.h>
 #include <sys/xattr.h>
 
 // Shared document metadata helpers (user.xdg.tags xattr + filesystem write lock)
@@ -84,14 +85,48 @@ inline bool setLocked(const QString &path, bool locked)
 {
     if (path.isEmpty() || !QFileInfo::exists(path))
         return false;
-    QFile f(path);
-    QFileDevice::Permissions perms = f.permissions();
+    const QByteArray encoded = QFile::encodeName(path);
+    struct stat st;
+    if (::lstat(encoded.constData(), &st) != 0 || S_ISLNK(st.st_mode))
+        return false;
+    static constexpr const char kPreLockAttr[] = "user.ambrosia.prelock_mode";
+    const mode_t cur = st.st_mode & 07777;
     if (locked) {
-        perms &= ~(QFileDevice::WriteOwner | QFileDevice::WriteUser | QFileDevice::WriteGroup | QFileDevice::WriteOther);
-    } else {
-        perms |= (QFileDevice::WriteOwner | QFileDevice::WriteUser);
+        // Save the original POSIX mode before removing write bits so Unlock restores
+        // group/other write bits (e.g. 0664 -> 0444 -> 0664 instead of degrading to 0644).
+        if ((cur & (S_IWUSR | S_IWGRP | S_IWOTH)) != 0) {
+            const QByteArray oct = QByteArray::number(int(cur & 0777), 8);
+#ifdef Q_OS_MAC
+            ::setxattr(encoded.constData(), kPreLockAttr, oct.constData(), size_t(oct.size()), 0, XATTR_NOFOLLOW);
+#else
+            ::lsetxattr(encoded.constData(), kPreLockAttr, oct.constData(), size_t(oct.size()), 0);
+#endif
+        }
+        const mode_t next = cur & ~mode_t(S_IWUSR | S_IWGRP | S_IWOTH);
+        return ::chmod(encoded.constData(), next) == 0;
     }
-    return f.setPermissions(perms);
+    mode_t restoreWrite = S_IWUSR;
+    char buf[16] = {};
+#ifdef Q_OS_MAC
+    const ssize_t got = ::getxattr(encoded.constData(), kPreLockAttr, buf, sizeof(buf) - 1, 0, XATTR_NOFOLLOW);
+#else
+    const ssize_t got = ::lgetxattr(encoded.constData(), kPreLockAttr, buf, sizeof(buf) - 1);
+#endif
+    if (got > 0) {
+        bool ok = false;
+        const uint saved = QByteArray(buf, int(got)).trimmed().toUInt(&ok, 8);
+        if (ok && (saved & (S_IWUSR | S_IWGRP | S_IWOTH)) != 0)
+            restoreWrite = mode_t(saved & (S_IWUSR | S_IWGRP | S_IWOTH));
+    }
+    const mode_t next = cur | restoreWrite;
+    if (::chmod(encoded.constData(), next) != 0)
+        return false;
+#ifdef Q_OS_MAC
+    ::removexattr(encoded.constData(), kPreLockAttr, XATTR_NOFOLLOW);
+#else
+    ::lremovexattr(encoded.constData(), kPreLockAttr);
+#endif
+    return true;
 }
 
 } // namespace DocMeta

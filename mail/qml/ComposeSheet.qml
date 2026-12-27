@@ -105,11 +105,17 @@ Rectangle {
     }
 
     function scheduleAtEpoch(targetMs) {
+        if (!Number.isFinite(targetMs) || targetMs <= Date.now()) {
+            sendLaterPicker.validationError = "Choose a future date and time.";
+            sheet.errorText = "Choose a future date and time.";
+            return false;
+        }
         sheet.customScheduleOpen = false;
         sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice(), sheet.scheduledId);
         sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
+        return true;
     }
 
     anchors.fill: parent
@@ -853,6 +859,7 @@ Rectangle {
                 subtitle: "Set a date and time for when Mail should send this message."
                 confirmLabel: "Schedule"
                 showRemove: false
+                disallowPast: true
                 onScheduled: (y, m, d, h12, min, pm) => {
                     const h24 = (h12 % 12) + (pm ? 12 : 0);
                     const targetMs = new Date(y, m - 1, d, h24, min, 0, 0).getTime();

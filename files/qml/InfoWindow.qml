@@ -39,6 +39,14 @@ Window {
             if (!comments.activeFocus)
                 comments.text = comment;
         }
+        onApplyPrivilegesFinished: (updated, failed) => {
+            if (failed > 0) {
+                win.applyErrorText = failed === 1
+                    ? "1 enclosed item in “" + info.name + "” couldn’t be changed."
+                    : (failed + " enclosed items in “" + info.name + "” couldn’t be changed.");
+                win.applyErrorOpen = true;
+            }
+        }
     }
 
     // Name & Extension: a new name renames the item, as Finder's field does.
@@ -864,6 +872,7 @@ Window {
                         height: 26
                         Rectangle {
                             id: applyActionBtn
+                            objectName: "applyActionBtn"
                             x: 12
                             y: 4
                             width: 34
@@ -887,9 +896,11 @@ Window {
                         }
                         Platform.Menu {
                             id: applyActionMenu
+                            objectName: "applyActionMenu"
                             onAboutToShow: win.menusOpen += 1
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                             Platform.MenuItem {
+                                objectName: "applyToEnclosedMenuItem"
                                 text: "Apply to enclosed items…"
                                 enabled: info.isDir && info.canChangePermissions && !info.applyingPrivileges
                                 onTriggered: win.applyConfirmOpen = true
@@ -904,6 +915,7 @@ Window {
         // Confirmation sheet before recursively changing enclosed item permissions.
         Rectangle {
             id: applyConfirmOverlay
+            objectName: "applyConfirmOverlay"
             visible: win.applyConfirmOpen
             anchors.fill: parent
             radius: Finder.infoRadius
@@ -940,10 +952,12 @@ Window {
                         anchors.right: parent.right
                         spacing: 8
                         PushButton {
+                            objectName: "applyCancelBtn"
                             text: "Cancel"
                             onClicked: win.applyConfirmOpen = false
                         }
                         PushButton {
+                            objectName: "applyOkBtn"
                             text: "OK"
                             primary: true
                             onClicked: {
@@ -955,9 +969,61 @@ Window {
                 }
             }
         }
+
+        // Error sheet shown when one or more enclosed items could not be changed.
+        Rectangle {
+            id: applyErrorOverlay
+            objectName: "applyErrorOverlay"
+            visible: win.applyErrorOpen
+            anchors.fill: parent
+            radius: Finder.infoRadius
+            color: Qt.alpha("#000000", Theme.dark ? 0.42 : 0.22)
+            z: 25
+            MouseArea { anchors.fill: parent }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - 24
+                height: errCol.implicitHeight + 24
+                radius: 12
+                color: Theme.dark ? "#2c2a29" : "#f6f6f6"
+                border.width: 1
+                border.color: Theme.dark ? "#4a4846" : "#d8d8d8"
+                Column {
+                    id: errCol
+                    x: 12; y: 12; width: parent.width - 24
+                    spacing: 10
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        font.weight: 600
+                        text: "Some permissions couldn’t be applied."
+                    }
+                    Label {
+                        objectName: "applyErrorDetail"
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: Theme.color.label.secondary
+                        text: win.applyErrorText
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        PushButton {
+                            objectName: "applyErrorOkBtn"
+                            text: "OK"
+                            primary: true
+                            onClicked: win.applyErrorOpen = false
+                        }
+                    }
+                }
+            }
+        }
     }
 
     property bool applyConfirmOpen: false
+    property bool applyErrorOpen: false
+    property string applyErrorText: ""
 
     // macOS Finder InfoWindowApplyToWindow (424×60) shown while applying permissions to enclosed items.
     Window {
