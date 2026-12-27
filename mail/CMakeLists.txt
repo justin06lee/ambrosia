@@ -52,6 +52,7 @@ qt_add_qml_module(ambrosia-mail
         ../calculator/qml/mathnotes.mjs
         qml/Main.qml
         qml/MailWindow.qml
+        qml/scheduled.mjs
         qml/Look.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml

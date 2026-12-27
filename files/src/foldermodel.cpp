@@ -4,7 +4,7 @@
 #include "contents.h"
 #include "format.h"
 #include "index.h"
-#include "metadata.h"
+#include "itemmeta.h"
 #include "prefs.h"
 #include "sortkey.h"
 #include "tags.h"
@@ -1421,69 +1421,38 @@ const FolderModel::CachedItemMeta &FolderModel::itemMetaFor(const QUrl &url, con
     if (m_metaCache.size() >= 2048)
         m_metaCache.clear();
 
-    CachedItemMeta meta;
-    if (dir) {
-        int count = 0;
-        if (DIR *d = ::opendir(QFile::encodeName(path).constData())) {
-            while (const dirent *ent = ::readdir(d)) {
-                const char *n = ent->d_name;
-                if (n[0] == '.' && (n[1] == '\0' || (n[1] == '.' && n[2] == '\0')))
-                    continue;
-                if (!m_showHidden && n[0] == '.')
-                    continue;
-                ++count;
-                if (count >= 100000)
-                    break;
-            }
-            ::closedir(d);
-        }
-        meta.emptyDir = (count == 0);
-        if (count == 0)
-            meta.itemInfo = QStringLiteral("No items");
-        else if (count == 1)
-            meta.itemInfo = QStringLiteral("1 item");
-        else
-            meta.itemInfo = QStringLiteral("%1 items").arg(count);
-    } else {
-        const QString name = QFileInfo(path).fileName();
-        const QString ext = QFileInfo(name).suffix().toLower();
-        static const QSet<QString> imageExts = {
-            QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"),
-            QStringLiteral("gif"), QStringLiteral("bmp"), QStringLiteral("tif"), QStringLiteral("tiff"),
-            QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("avif"), QStringLiteral("jxl"),
-            QStringLiteral("ico"), QStringLiteral("svg"),
-        };
-        static const QSet<QString> mediaExts = {
-            QStringLiteral("wav"), QStringLiteral("mp3"), QStringLiteral("m4a"), QStringLiteral("flac"),
-            QStringLiteral("ogg"), QStringLiteral("opus"), QStringLiteral("aac"), QStringLiteral("aiff"),
-            QStringLiteral("aif"), QStringLiteral("mp4"), QStringLiteral("mov"), QStringLiteral("m4v"),
-            QStringLiteral("mkv"), QStringLiteral("webm"), QStringLiteral("avi"),
-        };
-        if (imageExts.contains(ext)) {
-            QImageReader reader(path);
-            reader.setAutoTransform(true);
-            QSize sz = reader.size();
-            if (reader.transformation() & QImageIOHandler::TransformationRotate90)
-                sz.transpose();
-            if (sz.isValid() && sz.width() > 0 && sz.height() > 0)
-                meta.itemInfo = QStringLiteral("%1×%2").arg(sz.width()).arg(sz.height());
-        } else if (mediaExts.contains(ext)) {
-            struct stat st{};
-            if (::stat(QFile::encodeName(path).constData(), &st) == 0 && S_ISREG(st.st_mode)) {
-                QFile f(path);
-                if (f.open(QIODevice::ReadOnly)) {
-                    const QList<Metadata::Row> rows = Metadata::read(f, name, {});
-                    for (const Metadata::Row &row : rows) {
-                        if (row.label == QLatin1String("Duration") && !row.value.isEmpty()) {
-                            meta.itemInfo = row.value;
-                            break;
-                        }
-                    }
-                }
-            }
+    // Never touch the filesystem on the GUI thread (data()): insert a pending
+    // placeholder and probe off-thread on QThreadPool, emitting dataChanged
+    // when ready.
+    auto it = m_metaCache.insert(key, CachedItemMeta{true, false, {}});
+    const QPointer<FolderModel> self(const_cast<FolderModel *>(this));
+    const quint64 gen = m_generation;
+    const bool showHidden = m_showHidden;
+    QThreadPool::globalInstance()->start([self, key, url, path, dir, showHidden, gen] {
+        const FolderItemMeta::Result res = FolderItemMeta::probe(path, dir, showHidden);
+        if (!self)
+            return;
+        QMetaObject::invokeMethod(self, [self, key, url, gen, res] {
+            if (self)
+                self->finishItemMeta(key, url, gen, res.emptyDir, res.itemInfo);
+        }, Qt::QueuedConnection);
+    });
+    return *it;
+}
+
+void FolderModel::finishItemMeta(const QString &key, const QUrl &url, quint64 generation, bool emptyDir, const QString &itemInfo)
+{
+    m_metaCache.insert(key, CachedItemMeta{false, emptyDir, itemInfo});
+    if (generation != m_generation)
+        return;
+    const int n = rowCount();
+    for (int row = 0; row < n; ++row) {
+        if (urlAt(row) == url) {
+            const QModelIndex idx = index(row, 0);
+            Q_EMIT dataChanged(idx, idx, {EmptyDirRole, ItemInfoRole});
+            break;
         }
     }
-    return *m_metaCache.insert(key, meta);
 }
 
 QVariant FolderModel::data(const QModelIndex &index, int role) const

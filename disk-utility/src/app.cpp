@@ -235,9 +235,15 @@ bool App::exists(const QString &path) const
     return QFileInfo::exists(path);
 }
 
+QString App::localPath(const QUrl &url) const
+{
+    return url.isLocalFile() ? url.toLocalFile() : url.toString();
+}
+
 qint64 App::fileSize(const QString &path) const
 {
-    const QFileInfo fi(path);
+    const QString local = path.startsWith(QLatin1String("file://")) ? QUrl(path).toLocalFile() : path;
+    const QFileInfo fi(local);
     return (fi.exists() && fi.isFile()) ? fi.size() : 0;
 }
 

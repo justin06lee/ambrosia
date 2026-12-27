@@ -645,9 +645,9 @@ Window {
     Connections {
         target: App
         function onImageChosen(file) {
+            const p = App.localPath(file);
             if (win.pendingImageOp === "resizeImage") {
                 win.pendingImageOp = "";
-                const p = String(file).replace(/^file:\/\//, "");
                 if (p !== "") {
                     const name = App.folderName(p) || p;
                     if (win.isAttachedImage(p))
@@ -659,7 +659,6 @@ Window {
             }
             if (win.pendingImageOp === "convert") {
                 win.pendingImageOp = "";
-                const p = String(file).replace(/^file:\/\//, "");
                 if (p !== "")
                     win.runConvertSheet(p);
                 return;
@@ -667,14 +666,12 @@ Window {
             if (win.pendingImageOp === "verify" || win.pendingImageOp === "scanRestore") {
                 const isScan = win.pendingImageOp === "scanRestore";
                 win.pendingImageOp = "";
-                const p = String(file).replace(/^file:\/\//, "");
                 if (p !== "")
                     win.runVerifyImage(p, isScan);
                 return;
             }
             if (win.pendingImageOp === "restoreSource") {
                 win.pendingImageOp = "";
-                const p = String(file).replace(/^file:\/\//, "");
                 if (p !== "") {
                     const entry = { text: App.folderName(p) || p, value: p };
                     restoreSheet.sourceOptions = [entry].concat(restoreSheet.sourceOptions.filter(x => x !== "No volumes available"));
