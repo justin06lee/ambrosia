@@ -3481,6 +3481,7 @@ Item {
                 // Round YJ: canceled copy and sharing jobs show concise user feedback instead of staying silent
                 const photosAlert = findByName(photosWin, "photosAlert");
                 verify(photosAlert !== null);
+                photosAlert.clearQueue();
                 if (photosAlert.visible) {
                     keyClick(Qt.Key_Escape);
                     tryCompare(photosAlert, "visible", false, 500);
@@ -3530,6 +3531,53 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(photosAlert, "visible", false, 500);
                 Library.exportingSlideshow = false;
+
+                // Round YP: Alert queues concurrent prompts instead of overwriting open questions or dropping callbacks!
+                // (a) Export cancels while quit question is open -> quit question stays visible;
+                //     answering Keep Running then surfaces the queued "Export canceled." notice!
+                Library.preparingEdits = true;
+                Library.prepareLabel = "export";
+                photosWin.close();
+                tryCompare(photosAlert, "title", "Photos is exporting photos.", 500);
+                Library.exportFinished(999, 0, 1, [], true);
+                wait(20);
+                // Quit question MUST still be on top, NOT replaced by Export canceled!
+                compare(photosAlert.title, "Photos is exporting photos.");
+                compare(photosAlert.queue.length, 1);
+                // Jobs finish while quit question is still open -> Keep Running keeps window open & shows queued notice!
+                Library.preparingEdits = false;
+                photosAlert.answer("keep");
+                compare(photosWin.visible, true);
+                tryCompare(photosAlert, "title", "Export canceled.", 500);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+
+                // (b) Delete confirmation is open while an export runs -> close() queues quit behind it,
+                //     preserving the delete callback, and then shows the quit question!
+                let deleteAnsweredRole = "";
+                photosAlert.ask("Delete 1 Photo?", "Are you sure?", [
+                    { text: "Delete", role: "delete", primary: true },
+                    { text: "Cancel", role: "cancel", cancel: true }
+                ], role => { deleteAnsweredRole = role; });
+                compare(photosAlert.title, "Delete 1 Photo?");
+                Library.preparingEdits = true;
+                Library.prepareLabel = "export";
+                photosWin.close();
+                // Delete confirmation MUST remain visible, NOT overwritten by quit question!
+                compare(photosAlert.title, "Delete 1 Photo?");
+                photosAlert.answer("cancel");
+                compare(deleteAnsweredRole, "cancel");
+                // Now the queued quit question appears!
+                tryCompare(photosAlert, "title", "Photos is exporting photos.", 500);
+                // Even if jobs finish while the quit question is up, Cancel & Quit STILL closes the window!
+                Library.preparingEdits = false;
+                photosAlert.answer("quit");
+                tryCompare(photosWin, "visible", false, 500);
+                compare(photosWin.closingConfirmed, true);
+                // Re-open briefly for Round YK check below
+                photosWin.closingConfirmed = false;
+                Library.cancelAllCalls = 0;
+                photosWin.visible = true;
 
                 // Round YK: closing while an export runs refuses close and asks Keep Running vs Cancel & Quit
                 Library.preparingEdits = true;
