@@ -12930,3 +12930,102 @@ exit 0`,
         }
     });
 });
+
+describe("Round XR: once-per-launch user feedback & safe recovery for every XJ corrupt-file guard", () => {
+    test("kitNoteRecent & FolderViewPrefs return false with path on corrupt data (leaving bytes untouched) and kitClearRecents explicitly recovers", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xr-guards-"));
+        try {
+            const qtLib = "/opt/homebrew/lib";
+            const qtInclude = "/opt/homebrew/include";
+            const cpp = join(tmp, "test_xr.cpp");
+            const bin = join(tmp, "test_xr");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QSettings>
+#include <QUrl>
+#include <cassert>
+#include <cstdio>
+#include "${join(ROOT, "kit/recents.h")}"
+#include "${join(ROOT, "files/src/folderview.h")}"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString tmpDir = QString::fromLocal8Bit(argv[1]);
+
+    // 1) kitNoteRecent returns false with exact corruptPath, leaves broken bytes untouched,
+    //    and explicit kitClearRecents() resets cleanly so subsequent kitNoteRecent succeeds!
+    const QString recPath = kitRecentsFile(QStringLiteral("xrapp"));
+    QDir().mkpath(QFileInfo(recPath).absolutePath());
+    const QByteArray broken = "{corrupt recents";
+    { QFile f(recPath); assert(f.open(QIODevice::WriteOnly)); f.write(broken); }
+    const QString doc = tmpDir + "/doc.txt";
+    { QFile f(doc); assert(f.open(QIODevice::WriteOnly)); f.write("hello"); }
+    QString reportedPath;
+    assert(!kitNoteRecent(QStringLiteral("xrapp"), QUrl::fromLocalFile(doc), &reportedPath));
+    assert(reportedPath == recPath);
+    { QFile f(recPath); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == broken); }
+
+    // Explicit user Clear Menu recovers cleanly:
+    kitClearRecents(QStringLiteral("xrapp"));
+    assert(kitNoteRecent(QStringLiteral("xrapp"), QUrl::fromLocalFile(doc), &reportedPath));
+    assert(kitRecents(QStringLiteral("xrapp")).contains(QUrl::fromLocalFile(doc).toString()));
+
+    // 2) FolderViewPrefs returns false on corrupt JSON (so Prefs can alert once per launch!)
+    const QString ini = tmpDir + "/files.ini";
+    QSettings settings(ini, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("folderViewsJson"), QStringLiteral("{broken"));
+    settings.setValue(QStringLiteral("folderOptionsJson"), QStringLiteral("[broken]"));
+    settings.sync();
+    assert(!FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("list"), true));
+    assert(!FolderViewPrefs::clear(settings, QUrl::fromLocalFile(tmpDir)));
+    assert(!FolderViewPrefs::setOption(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("iconSize"), 64));
+    assert(!FolderViewPrefs::clearOptions(settings, QUrl::fromLocalFile(tmpDir)));
+    assert(settings.value(QStringLiteral("folderViewsJson")).toString() == QStringLiteral("{broken"));
+    assert(settings.value(QStringLiteral("folderOptionsJson")).toString() == QStringLiteral("[broken]"));
+
+    std::puts("XR_GUARDS_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_xr failed: ${c.stderr}`);
+            const home = join(tmp, "home");
+            mkdirSync(home, { recursive: true });
+            const r = spawnSync(bin, [home], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    HOME: home,
+                    XDG_CONFIG_HOME: join(home, ".config"),
+                    XDG_DATA_HOME: join(home, ".local/share"),
+                },
+            });
+            if (r.status !== 0) throw new Error(`test_xr failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("XR_GUARDS_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

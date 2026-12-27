@@ -1957,13 +1957,27 @@ void App::noteRecent(const QStringList &files)
 {
     if (!m_options.grab.isEmpty())
         return;
-    for (int i = qMin<int>(files.size(), 10) - 1; i >= 0; --i)
-        kitNoteRecent(QStringLiteral("preview"), QUrl(files.at(i)));
+    QString corruptPath;
+    bool ok = true;
+    for (int i = qMin<int>(files.size(), 10) - 1; i >= 0; --i) {
+        if (!kitNoteRecent(QStringLiteral("preview"), QUrl(files.at(i)), &corruptPath)) {
+            ok = false;
+            break;
+        }
+    }
+    if (!ok) {
+        if (!m_recentsCorruptWarned) {
+            m_recentsCorruptWarned = true;
+            Q_EMIT recentsCorrupt(corruptPath);
+        }
+        return;
+    }
     Q_EMIT recentsChanged();
 }
 
 void App::clearRecents()
 {
+    m_recentsCorruptWarned = false;
     kitClearRecents(QStringLiteral("preview"));
     Q_EMIT recentsChanged();
 }

@@ -242,6 +242,7 @@ Q_SIGNALS:
     void openMarkupRequested(const QStringList &files);
     void chooseCancelled();
     void recentsChanged();
+    void recentsCorrupt(const QString &path);
     void exportMeasured(int asked, qint64 bytes);
     void pictureChanged();
     void clipboardChanged();
@@ -265,5 +266,6 @@ private:
     // The changed picture in the store, the view told.
     bool change(const QUrl &file, int quarterTurns, const std::function<QImage(const QImage &)> &how);
     bool m_choosing = false;
+    bool m_recentsCorruptWarned = false;
     KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };

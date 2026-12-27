@@ -1320,16 +1320,33 @@ Window {
         const finalId = id && id !== "" ? id : ("sf-" + Date.now().toString(36));
         const entry = { id: finalId, name: cleanName, matchMode: matchMode === "any" ? "any" : "all", rules: cleanRules };
         const exists = smartFolders.some(s => s.id === finalId);
+        const prev = smartFolders;
         const next = exists ? smartFolders.map(s => s.id === finalId ? entry : s) : smartFolders.concat([entry]);
+        if (!Store.saveSmartFolders(next)) {
+            if (!smartFoldersCorruptWarned) {
+                smartFoldersCorruptWarned = true;
+                reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged. Fix or move it aside to recover.");
+            }
+            smartFolders = prev;
+            return;
+        }
         smartFolders = next;
-        Store.saveSmartFolders(next);
         sidebarShown = true;
         chooseFolder(Logic.smartPrefix + finalId);
     }
+    property bool smartFoldersCorruptWarned: false
     function deleteSmartFolder(id) {
+        const prev = smartFolders;
         const next = smartFolders.filter(s => s.id !== id);
+        if (!Store.saveSmartFolders(next)) {
+            if (!smartFoldersCorruptWarned) {
+                smartFoldersCorruptWarned = true;
+                reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged. Fix or move it aside to recover.");
+            }
+            smartFolders = prev;
+            return;
+        }
         smartFolders = next;
-        Store.saveSmartFolders(next);
         if (folder === Logic.smartPrefix + id)
             chooseFolder(Logic.home);
     }

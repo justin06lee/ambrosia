@@ -181,4 +181,6 @@ private:
     mutable QSettings m_settings;
     QFileSystemWatcher m_watcher;
     int m_tab = 0;
+    bool m_folderViewCorruptWarned = false;
+    bool m_smartFoldersCorruptWarned = false;
 };

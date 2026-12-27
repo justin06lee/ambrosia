@@ -678,6 +678,8 @@ Window {
     property bool ready: false
     property bool collectionsCorrupt: false
     property bool smartCollectionsCorrupt: false
+    property bool collectionsCorruptWarned: false
+    property bool smartCollectionsCorruptWarned: false
     onViewChanged: if (remembers && ready) kept.view = view
     onSizesChanged: if (remembers && ready) kept.sizes = JSON.stringify(sizes)
     onInfoShownChanged: if (remembers && ready) kept.info = infoShown
@@ -686,7 +688,10 @@ Window {
     onCollectionsChanged: {
         if (!ready) return;
         if (collectionsCorrupt) {
-            win.say("Couldn’t save collections.", "Saved font collections data could not be read and was left unchanged.");
+            if (!collectionsCorruptWarned) {
+                collectionsCorruptWarned = true;
+                win.say("Couldn’t save collections.", "Saved font collections data could not be read and was left unchanged. Fix or move fontbook.conf aside to recover.");
+            }
             return;
         }
         kept.collections = JSON.stringify(collections);
@@ -694,7 +699,10 @@ Window {
     onSmartCollectionsChanged: {
         if (!ready) return;
         if (smartCollectionsCorrupt) {
-            win.say("Couldn’t save smart collections.", "Saved smart collections data could not be read and was left unchanged.");
+            if (!smartCollectionsCorruptWarned) {
+                smartCollectionsCorruptWarned = true;
+                win.say("Couldn’t save smart collections.", "Saved smart collections data could not be read and was left unchanged. Fix or move fontbook.conf aside to recover.");
+            }
             return;
         }
         kept.smartCollections = JSON.stringify(smartCollections);

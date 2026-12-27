@@ -134,22 +134,26 @@ inline void kitWriteRecents(const QString &app, const QStringList &files)
     file.commit();
 }
 
-inline void kitNoteRecent(const QString &app, const QUrl &file)
+inline bool kitNoteRecent(const QString &app, const QUrl &file, QString *corruptPathOut = nullptr)
 {
     if (!file.isLocalFile())
-        return;
+        return true;
     const int limit = kitRecentItemsLimit();
     if (limit <= 0)
-        return;
+        return true;
     bool ok = true;
     QStringList files = kitRecents(app, &ok);
-    if (!ok)
-        return;
+    if (!ok) {
+        if (corruptPathOut)
+            *corruptPathOut = kitRecentsFile(app);
+        return false;
+    }
     files.removeAll(file.toString());
     files.prepend(file.toString());
     while (files.size() > limit)
         files.removeLast();
     kitWriteRecents(app, files);
+    return true;
 }
 
 inline void kitClearRecents(const QString &app)

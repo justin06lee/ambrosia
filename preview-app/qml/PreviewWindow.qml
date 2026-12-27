@@ -882,6 +882,12 @@ Window {
             if (asked === win.exportAsked && win.exportSet)
                 win.exportSet("size", win.sizeWords(bytes));
         }
+        function onRecentsCorrupt(path) {
+            if (!alert.open)
+                alert.ask("Recent items couldn’t be updated.",
+                          "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
+                          [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        }
     }
     function exportAs(onlyPdf) {
         if (!showsDocument)
