@@ -14,10 +14,12 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool activeControls: true
+    property bool hosted: false
     property int activeTab: 0 // 0 = Themes, 1 = Music
     property string playLabel: "Play Slideshow"
     property alias bodyContent: bodyArea.data
 
+    signal tabChanged(int index)
     signal playClicked()
 
     readonly property color sepColor: dark ? "#474646" : "#eaeaea"
@@ -63,9 +65,14 @@ Rectangle {
                     }
 
                     MouseArea {
+                        objectName: "slideshowTab_" + index
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.activeTab = index
+                        onClicked: {
+                            if (!root.hosted)
+                                root.activeTab = index;
+                            root.tabChanged(index);
+                        }
                     }
                 }
             }
@@ -105,6 +112,7 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "slideshowPlayBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.playClicked()

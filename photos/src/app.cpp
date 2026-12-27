@@ -20,6 +20,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QDir>
+#include <QDirIterator>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -35,6 +36,8 @@
 #include <QTimer>
 #include <QVector>
 #include <QWindow>
+
+#include <algorithm>
 
 App *App::s_instance = nullptr;
 
@@ -259,6 +262,40 @@ void App::chooseMusicFile()
             handle->setTransientParent(parent);
     }
     dialog->open();
+}
+
+QVariantList App::scanMusicLibrary() const
+{
+    QVariantList out;
+    const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::MusicLocation);
+    if (dirs.isEmpty())
+        return out;
+    const QString root = dirs.first();
+    if (!QFileInfo::exists(root))
+        return out;
+    static const QStringList kFilters = {
+        QStringLiteral("*.mp3"), QStringLiteral("*.m4a"), QStringLiteral("*.aac"),
+        QStringLiteral("*.wav"), QStringLiteral("*.flac"), QStringLiteral("*.ogg"),
+        QStringLiteral("*.opus"),
+    };
+    QDirIterator it(root, kFilters, QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                    QDirIterator::Subdirectories);
+    constexpr int kMaxTracks = 200;
+    while (it.hasNext() && out.size() < kMaxTracks) {
+        const QString filePath = it.next();
+        const QFileInfo fi(filePath);
+        if (!fi.isFile())
+            continue;
+        out.append(QVariantMap{
+            {QStringLiteral("title"), fi.completeBaseName()},
+            {QStringLiteral("path"), fi.absoluteFilePath()},
+        });
+    }
+    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("title")).toString()
+                   .compare(b.toMap().value(QStringLiteral("title")).toString(), Qt::CaseInsensitive) < 0;
+    });
+    return out;
 }
 
 void App::chooseSlideshowTarget(const QString &suggestedName)

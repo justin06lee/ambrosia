@@ -180,14 +180,36 @@ QtObject {
         App.shareText(target, title, body);
     }
     // The Print panel, over the window (kit/Printing.qml): the note as a
-    // PDF made for the paper chosen there.
+    // PDF made for the paper chosen there, with Notes' PrintAccessoryView options.
+    property Component notesPrintAccessory: Component {
+        PrintAccessoryView {
+            property var printPanel: null
+            dark: printPanel ? printPanel.dark : Theme.dark
+            hosted: true
+            printHeaderFooter: printPanel ? Boolean(printPanel.printHeaderFooter) : true
+            rewrapToFit: printPanel && printPanel.appOptions && printPanel.appOptions.rewrapToFit !== undefined
+                ? Boolean(printPanel.appOptions.rewrapToFit)
+                : true
+            onPrintHeaderFooterRequested: (checked) => {
+                if (printPanel)
+                    printPanel.setAppOption("printHeaderFooter", checked);
+            }
+            onRewrapToFitRequested: (checked) => {
+                if (printPanel)
+                    printPanel.setAppOption("rewrapToFit", checked);
+            }
+        }
+    }
     function printOut() {
         if (window.open === null || window.isChosenLocked)
             return;
         const title = Logic.titleOf(window.open);
         Printing.show({
             title: title,
-            make: (file, size) => hands.exportPdf(file, title, size),
+            accessoryTitle: "Notes",
+            accessory: notesPrintAccessory,
+            initialOptions: { printHeaderFooter: true, rewrapToFit: true },
+            make: (file, size, opts) => hands.exportPdf(file, title, size, opts || ({})),
             save: () => editing.exportPdf(),
         }, window);
     }

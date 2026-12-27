@@ -69,6 +69,7 @@ Platform.MenuBar {
             onTriggered: bar.photos.act("exportOriginal", bar.photos.exportOriginals)
         }
         Platform.MenuItem { text: "Play Slideshow"; enabled: bar.photos.canPlay; onTriggered: bar.photos.playSlideshow() }
+        Platform.MenuItem { text: "Slideshow Settings…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.openSlideshowAuthor() }
         Platform.MenuItem { text: "Export Slideshow…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.act("exportSlideshow", bar.photos.exportSlideshow) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }

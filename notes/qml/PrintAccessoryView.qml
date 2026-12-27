@@ -7,10 +7,14 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool hosted: false
     property bool printHeaderFooter: true
     property bool showRewrap: true
     property bool rewrapToFit: true
     property bool activeControls: true
+
+    signal printHeaderFooterRequested(bool checked)
+    signal rewrapToFitRequested(bool checked)
 
     implicitWidth: 406
     implicitHeight: 49
@@ -60,18 +64,30 @@ Item {
         color: root.ground
 
         CheckRow {
+            objectName: "notesPrintHeaderFooterCheck"
             x: 108.5; y: 5
             checked: root.printHeaderFooter
             label: "Print header and footer"
-            onToggled: root.printHeaderFooter = !root.printHeaderFooter
+            onToggled: {
+                const next = !root.printHeaderFooter;
+                if (!root.hosted)
+                    root.printHeaderFooter = next;
+                root.printHeaderFooterRequested(next);
+            }
         }
 
         CheckRow {
+            objectName: "notesPrintRewrapCheck"
             visible: root.showRewrap
             x: 108.5; y: 27
             checked: root.rewrapToFit
             label: "Rewrap contents to fit page"
-            onToggled: root.rewrapToFit = !root.rewrapToFit
+            onToggled: {
+                const next = !root.rewrapToFit;
+                if (!root.hosted)
+                    root.rewrapToFit = next;
+                root.rewrapToFitRequested(next);
+            }
         }
     }
 }

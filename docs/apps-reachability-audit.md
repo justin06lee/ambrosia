@@ -20,14 +20,14 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 
 ---
 
-## 1. Photos (`43/88` reachable, `45` unreachable)
+## 1. Photos (`48/88` reachable, `40` unreachable)
 
 *Wired in Round TH*: `photos/qml/KeywordsManagerSheet.qml` (`Window ▸ Keyword Manager`, `⌘K`, backed by `Library.keywords`/`Library.setKeywords` & `Prefs.keywordCatalog`, tested inside real `PhotosWindow.qml`). `photos/qml/SettingsWindow.qml` is live via `Preferences.show("Photos", "SettingsWindow")`.
 *Wired in Round TY*: `photos/qml/CollectionPickerSheet.qml` (`Image ▸ Add to ▸ Choose Album…` & context menu, backed by `Library.albums`, `Library.addToAlbum(id, paths)` & `Library.newAlbum(name, paths)` with ID-based disambiguation, real dropdown menu, and name validation, tested inside real `PhotosWindow.qml`).
+*Wired in Round UF*: `photos/qml/SlideshowAuthorSidebar.qml`, `photos/qml/SlideshowDurationPane.qml`, `photos/qml/SlideshowTransitionPane.qml`, `photos/qml/SlideshowMusicSettingsPane.qml`, and `photos/qml/MusicPickerPane.qml` (`File ▸ Slideshow Settings…`, driving `Slideshow.qml`'s `fitToMusic`, `hold`, `fade`, `transitionStyle`, `transitionDirection` `U|D|L|R`, and `musicPath` via `App.scanMusicLibrary()` + `App.chooseMusicFile()`, with unidirectional parent bindings and Escape/Return handling, tested inside real `PhotosWindow.qml`).
 
-### (a) Real Photos panes/sheets worth wiring (5)
-- `photos/qml/MusicPickerPane.qml` — pick slideshow audio track (could back `ExportSlideshowSheet` / Slideshow music picker instead of plain file chooser).
-- `photos/qml/SlideshowAuthorSidebar.qml`, `photos/qml/SlideshowDurationPane.qml`, `photos/qml/SlideshowMusicSettingsPane.qml`, `photos/qml/SlideshowTransitionPane.qml` — slideshow authoring sidebar panes (duration, music, transition) if Slideshow authoring grows beyond `ExportSlideshowSheet`.
+### (a) Real Photos panes/sheets worth wiring (0)
+*(All 5 slideshow authoring panes wired in Round UF.)*
 
 ### (c) Duplicates of already-working Photos surfaces (18 — working version kept)
 - `photos/qml/ExportFailureSheet.qml` — **duplicate of `photos/qml/ExportResultsSheet.qml`** (both match `IPXExportFailureWindow.nib` 680×535; `ExportResultsSheet.qml` is already wired into `PhotosWindow.qml` with `window` binding, modal backdrop, Escape/Return shortcuts, and `App.reveal`, whereas `ExportFailureSheet.qml` is a standalone raw rectangle without backdrop/shortcuts).
@@ -45,13 +45,14 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 
 ---
 
-## 2. Notes (`42/84` reachable, `42` unreachable)
+## 2. Notes (`43/84` reachable, `41` unreachable)
 
 *Wired in Round TH*: `notes/qml/RecentlyDeletedHeader.qml` (mounted at the top of `NoteList.qml` when viewing Recently Deleted) and `notes/qml/GridTrashFolderHeader.qml` (mounted at the top of `NoteGallery.qml` when viewing Recently Deleted), both tested inside real `NotesWindow.qml`. `notes/qml/SettingsWindow.qml` is live via `Preferences.show("Notes", "SettingsWindow")`.
 *Wired in Round UC*: `notes/qml/ImportNotesAccessory.qml` (mounted in `NotesWindow.qml` `File ▸ Import to Notes…` confirmation sheet with real `"Preserve folder structure on import"` creating parent folders via `Store.createFolder()`) and `notes/qml/NoteProgressSheet.qml` (cancellable incremental batch import progress overlay with `Stop`/`Escape` and `ImportErrorSheet` reporting on read/write/folder failures), tested inside real `NotesWindow.qml` Test 8.
+*Wired in Round UF*: `notes/qml/PrintAccessoryView.qml` (mounted inside `kit/PrintPanel.qml` app options section via `notes/qml/Editing.qml` `File ▸ Print…`, driving real `Editor::exportPdf(..., options)` header/footer painting and `rewrapToFit` wrap mode, tested inside real `NotesWindow.qml` Test 8).
 
-### (a) Real Notes panes/sheets worth wiring (1)
-- `notes/qml/PrintAccessoryView.qml` — Notes-specific print options accessory (include date/title header) if `kit/Printing.qml` gains app accessories.
+### (a) Real Notes panes/sheets worth wiring (0)
+*(Notes PrintAccessoryView wired in Round UF.)*
 
 ### (c) Duplicates of already-working Notes surfaces (28 — working version kept)
 - `notes/qml/NotesGeneralSettingsPane.qml` — **duplicate of `notes/qml/SettingsWindow.qml`** (`SettingsWindow.qml` is already live via `Preferences.show("Notes", "SettingsWindow")` with all real `Prefs` controls and honest disabled labels for unavailable iCloud/account controls).

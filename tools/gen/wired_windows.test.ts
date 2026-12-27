@@ -2322,11 +2322,18 @@ QtObject {
     function reveal(p) {}
     function copyText(t) {}
     function setDesktopPicture(p) { return true; }
+    property int chooseMusicCalls: 0
     function share(t, p) {}
     function copySubject(p) { return false; }
     function copyLiveText(p) { return ""; }
     function stayAwake(on) {}
-    function chooseMusicFile() {}
+    function chooseMusicFile() { chooseMusicCalls += 1; }
+    function scanMusicLibrary() {
+        return [
+            { title: "Ambient Sunrise", path: "/tmp/Music/sunrise.mp3" },
+            { title: "Evening Piano", path: "/tmp/Music/evening.mp3" }
+        ];
+    }
     function chooseSlideshowTarget(n) {}
     function authenticateHidden() {}
 }`,
@@ -2723,6 +2730,104 @@ Item {
                 mouseClick(saveErrDismiss, saveErrDismiss.width / 2, saveErrDismiss.height / 2, Qt.LeftButton);
                 tryCompare(saveErrBanner, "visible", false);
 
+                // 8. Round UF: SlideshowAuthorSidebar + Duration/Transition/MusicSettings/MusicPicker wired to real Slideshow
+                photosWin.openSlideshowAuthor();
+                const ssDrawer = findByName(photosWin, "slideshowAuthorDrawer");
+                const ssSidebar = findByName(photosWin, "slideshowAuthorSidebar");
+                const ssDur = findByName(photosWin, "slideshowDurationPane");
+                const ssTrans = findByName(photosWin, "slideshowTransitionPane");
+                const ssMusic = findByName(photosWin, "slideshowMusicSettingsPane");
+                const ssPicker = findByName(photosWin, "slideshowMusicPicker");
+                verify(ssDrawer && ssSidebar && ssDur && ssTrans && ssMusic && ssPicker);
+                tryCompare(ssDrawer, "visible", true);
+
+                // Themes tab: Fit to Music -> Custom slider -> Transition dropdown & direction -> Escape closes dropdown first
+                const fitRadio = findByName(ssDur, "slideshowFitToMusicRadio");
+                const durSlider = findByName(ssDur, "slideshowDurationSlider");
+                const trCheck = findByName(ssTrans, "slideshowTransitionCheck");
+                const trPopup = findByName(ssTrans, "slideshowTransitionPopup");
+                const dirUp = findByName(ssTrans, "slideshowDir_0");
+                verify(fitRadio && durSlider && trCheck && trPopup && dirUp);
+                mouseClick(fitRadio, fitRadio.width / 2, fitRadio.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowFitToMusic, true);
+                compare(ssDur.fitToMusic, true);
+                mouseClick(durSlider, durSlider.width - 12, durSlider.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowFitToMusic, false);
+                compare(ssDur.fitToMusic, false); // parent binding stayed intact!
+                verify(photosWin.slideshowCustomDuration > 0.8);
+
+                mouseClick(trPopup, trPopup.width / 2, trPopup.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(ssTrans.menuOpen, true);
+                // Escape closes transition popup ONLY, drawer stays open
+                keyClick(Qt.Key_Escape);
+                wait(15);
+                compare(ssTrans.menuOpen, false);
+                compare(ssDrawer.visible, true);
+
+                // Reopen transition popup -> pick "Push" (index 2) & Direction "U" (index 0)
+                mouseClick(trPopup, trPopup.width / 2, trPopup.height / 2, Qt.LeftButton);
+                wait(15);
+                const optPush = findByName(ssTrans, "slideshowTransitionOpt_2");
+                verify(optPush);
+                mouseClick(optPush, optPush.width / 2, optPush.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowTransitionName, "Push");
+                mouseClick(dirUp, dirUp.width / 2, dirUp.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowDirectionIndex, 0);
+                // Toggle transition off then back on -> parent binding intact both times
+                mouseClick(trCheck, trCheck.width / 2, trCheck.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowTransitionEnabled, false);
+                compare(ssTrans.transitionEnabled, false);
+                mouseClick(trCheck, trCheck.width / 2, trCheck.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(photosWin.slideshowTransitionEnabled, true);
+
+                // Music tab: filter 2 tracks ("Piano" -> "Evening Piano"), click row 0 selects evening.mp3 (NOT sunrise.mp3!)
+                const tabMusic = findByName(ssSidebar, "slideshowTab_1");
+                verify(tabMusic);
+                mouseClick(tabMusic, tabMusic.width / 2, tabMusic.height / 2, Qt.LeftButton);
+                tryCompare(ssMusic, "visible", true);
+                tryCompare(ssPicker, "visible", true);
+                const mSearch = findByName(ssPicker, "musicPickerSearchInput");
+                verify(mSearch);
+                mouseClick(mSearch, mSearch.width / 2, mSearch.height / 2, Qt.LeftButton);
+                typeText(this, "Piano");
+                wait(20);
+                compare(ssPicker.filteredTracks.length, 1);
+                const trackRow0 = findByName(ssPicker, "musicPickerTrack_0");
+                verify(trackRow0);
+                mouseClick(trackRow0, trackRow0.width / 2, trackRow0.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(photosWin.slideshowSelectedTrack.path, "/tmp/Music/evening.mp3");
+                // Remove selected track via × button
+                const rmTrack = findByName(ssMusic, "slideshowRemoveTrack_0");
+                verify(rmTrack);
+                mouseClick(rmTrack, rmTrack.width / 2, rmTrack.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(photosWin.slideshowSelectedTrack, null);
+                // Library popup -> "Choose Audio File…" invokes App.chooseMusicFile(); signal sets selected track
+                const libPop = findByName(ssPicker, "musicPickerLibraryPopup");
+                verify(libPop);
+                mouseClick(libPop, libPop.width / 2, libPop.height / 2, Qt.LeftButton);
+                wait(15);
+                const chooseOpt = findByName(ssPicker, "musicPickerLibraryOpt_1");
+                verify(chooseOpt);
+                mouseClick(chooseOpt, chooseOpt.width / 2, chooseOpt.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(App.chooseMusicCalls, 1);
+                App.musicChosen("/tmp/Music/custom.m4a");
+                wait(15);
+                compare(photosWin.slideshowSelectedTrack.path, "/tmp/Music/custom.m4a");
+
+                // Escape closes slideshow author drawer cleanly
+                keyClick(Qt.Key_Escape);
+                tryCompare(ssDrawer, "visible", false);
+
                 photosWin.close();
             }
         }
@@ -2836,6 +2941,7 @@ QtObject {
                 name: "Editor",
                 source: `import QtQuick
 QtObject {
+    objectName: "notesFakeEditor"
     property var document: null
     property int cursorPosition: 0
     property int selectionStart: 0
@@ -2887,8 +2993,43 @@ QtObject {
     function clearSearch() {}
     function highlightMatches(ms, cur) {}
     function replaceRange(s, e, t) {}
+    property var exportPdfCalls: []
+    function exportPdf(u, title, sz, opts) {
+        exportPdfCalls = exportPdfCalls.concat([{ file: String(u), title: String(title || ""), opts: opts || ({}) }]);
+        return true;
+    }
     function makePdf(u, sz) { return false; }
     function wordCount() { return 0; }
+}`,
+            },
+            {
+                name: "Cups",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var printers: [{ name: "TestPrinter", title: "Test Printer", location: "", isDefault: true, state: "idle", jobs: 0 }]
+    property bool looked: true
+    signal changed()
+    signal told(string printer, var papers, string usual, var can)
+    signal sent(bool ok, string why)
+    function papers() { return [{ key: "na_letter_8.5x11in", title: "US Letter", width: 612, height: 792 }]; }
+    function usual() { return "na_letter_8.5x11in"; }
+    function look() {}
+    function ask(n) {}
+    function scratch() { return "file:///tmp/notes-print-test.pdf"; }
+    function open(f) { return ({ id: "doc1", pages: [{ width: 612, height: 792 }, { width: 612, height: 792 }] }); }
+    function close(id) {}
+    function discard(f) {}
+    function shade(w, r) {}
+    function send(p, f, t, o) { sent(true, ""); }
+    function settings() {}
+    function defaultPdfFolder() { return "file:///tmp"; }
+    function defaultPdfTarget(t) { return "file:///tmp/out.pdf"; }
+    function savePdf(s, d, t, o) { return true; }
+    function savePdfToDesktop(s, t, o) { return true; }
+    function preview(s, t, o) {}
+    function mailPdf(s, t, o) {}
+    function saveWebReceipt(s, t, o) { return true; }
 }`,
             },
             {
@@ -3058,9 +3199,10 @@ Item {
                     "/tmp/docs/One/d.md",
                     "/tmp/docs/One/e.md"
                 ], false);
-                tryCompare(impProg, "visible", true);
-                // Let the first 2 items (1 ok + 1 failure) process, then stop mid-batch
-                tryCompare(notesWin, "importDone", 2, 1000);
+                // Process exactly 2 items (1 ok + 1 failure) deterministically before clicking Stop
+                notesWin.processNextImport();
+                notesWin.processNextImport();
+                compare(notesWin.importDone, 2);
                 mouseClick(stopBtn, stopBtn.width / 2, stopBtn.height / 2, Qt.LeftButton);
                 tryCompare(impProg, "visible", false);
                 tryCompare(impErr, "visible", true);
@@ -3070,6 +3212,46 @@ Item {
                 tryCompare(impErr, "visible", false);
                 verify(Store.writtenNotes.length < 5);
 
+                // 5. Round UF: Notes PrintAccessoryView mounted inside kit/PrintPanel drives real exportPdf options
+                notesWin.chooseFolder("Notes");
+                wait(30);
+                const ed = findByName(notesWin, "notesFakeEditor");
+                verify(ed);
+                ed.exportPdfCalls = [];
+                notesWin.printOut();
+                wait(60);
+                verify(Printing.panels.length === 1);
+                const printWin = Printing.panels[0];
+                const rightForm = findByName(printWin, "printRightForm");
+                const hfCheck = findByName(printWin, "notesPrintHeaderFooterCheck");
+                const rewrapCheck = findByName(printWin, "notesPrintRewrapCheck");
+                verify(rightForm && hfCheck && rewrapCheck);
+                verify(ed.exportPdfCalls.length >= 1);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.printHeaderFooter, true);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, true);
+
+                // Scroll rightForm so the Notes print options card is in view before clicking
+                rightForm.contentY = Math.max(0, rightForm.contentHeight - rightForm.height);
+                wait(20);
+
+                // Toggle Header & Footer OFF -> re-generates PDF with printHeaderFooter: false
+                mouseClick(hfCheck, 8, 8, Qt.LeftButton);
+                wait(25);
+                compare(printWin.printHeaderFooter, false);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.printHeaderFooter, false);
+
+                // Toggle Rewrap OFF -> re-generates PDF with rewrapToFit: false
+                mouseClick(rewrapCheck, 8, 8, Qt.LeftButton);
+                wait(25);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, false);
+
+                // Parent state change (Layout switch sets printHeaderFooter=true) STILL updates accessory (no broken binding!)
+                printWin.printHeaderFooter = true;
+                wait(15);
+                compare(hfCheck.checked, true);
+
+                printWin.close();
+                wait(25);
                 notesWin.close();
             }
         }

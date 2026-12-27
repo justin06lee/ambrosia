@@ -2706,12 +2706,14 @@ int Editor::replaceAll(const QString &what, const QString &with)
     return count;
 }
 
-bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &size) const
+bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &size, const QVariantMap &options) const
 {
     const QTextDocument *document = text_();
     const QString dest = file.toLocalFile();
     if (!document || dest.isEmpty())
         return false;
+    const bool printHeaderFooter = options.value(QStringLiteral("printHeaderFooter"), false).toBool();
+    const bool rewrapToFit = options.value(QStringLiteral("rewrapToFit"), true).toBool();
     const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
     {
     QPdfWriter writer(tmpDest);
@@ -2851,8 +2853,50 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
             cursor.insertImage(image);
         }
     }
+    if (!rewrapToFit) {
+        QTextOption opt = paper.defaultTextOption();
+        opt.setWrapMode(QTextOption::ManualWrap);
+        paper.setDefaultTextOption(opt);
+    }
     paper.setPageSize(page);
-    paper.print(&writer);
+    if (!printHeaderFooter) {
+        paper.print(&writer);
+    } else {
+        QPainter painter(&writer);
+        if (!painter.isActive()) {
+            QFile::remove(tmpDest);
+            return false;
+        }
+        const int totalPages = qMax(1, paper.pageCount());
+        const qreal scale = qreal(writer.resolution()) / qMax<qreal>(1.0, dots);
+        QFont hfFont = font;
+        hfFont.setPointSizeF(9.0);
+        const QRectF paintPx = writer.pageLayout().paintRectPixels(writer.resolution());
+        for (int p = 0; p < totalPages; ++p) {
+            if (p > 0)
+                writer.newPage();
+            painter.save();
+            painter.scale(scale, scale);
+            painter.translate(0, -p * page.height());
+            paper.drawContents(&painter, QRectF(0, p * page.height(), page.width(), page.height()));
+            painter.restore();
+
+            painter.save();
+            painter.setFont(hfFont);
+            painter.setPen(QColor(0x66, 0x66, 0x66));
+            const qreal bandH = writer.resolution() * 0.35;
+            if (!title.trimmed().isEmpty()) {
+                painter.drawText(QRectF(0, -bandH, paintPx.width(), bandH),
+                                 Qt::AlignLeft | Qt::AlignVCenter,
+                                 title.trimmed());
+            }
+            painter.drawText(QRectF(0, paintPx.height(), paintPx.width(), bandH),
+                             Qt::AlignRight | Qt::AlignVCenter,
+                             QStringLiteral("Page %1 of %2").arg(p + 1).arg(totalPages));
+            painter.restore();
+        }
+        painter.end();
+    }
     }
     if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
         QFile::remove(tmpDest);

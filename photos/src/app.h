@@ -91,6 +91,7 @@ public:
     Q_INVOKABLE void stayAwake(bool on);
     // File pickers for Slideshow background music and Export Slideshow (.mp4).
     Q_INVOKABLE void chooseMusicFile();
+    Q_INVOKABLE QVariantList scanMusicLibrary() const;
     Q_INVOKABLE void chooseSlideshowTarget(const QString &suggestedName);
     // Authenticate via polkit (Ambrosia Authorization dialog) to unlock the Hidden album.
     Q_INVOKABLE void authenticateHidden();

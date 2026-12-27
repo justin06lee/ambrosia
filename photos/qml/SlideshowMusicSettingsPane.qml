@@ -13,9 +13,11 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool hosted: false
     property var selectedTracks: []
     property var libraryTracks: []
     property bool libraryExpanded: true
+    property alias libraryContent: librarySlot.data
 
     signal toggleLibraryClicked()
     signal trackRemoved(int index)
@@ -48,10 +50,33 @@ Rectangle {
             Text {
                 x: 4; anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title || ""
+                textFormat: Text.PlainText
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
-                elide: Text.ElideRight; width: parent.width - 8
+                elide: Text.ElideRight; width: parent.width - 28
+            }
+            Rectangle {
+                objectName: "slideshowRemoveTrack_" + index
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
+                width: 18; height: 18; radius: 9
+                color: rmTrackMa.containsMouse ? root.btnFill : "transparent"
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u00D7"
+                    color: root.headingInk
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: rmTrackMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.trackRemoved(index)
+                }
             }
         }
     }
@@ -73,19 +98,29 @@ Rectangle {
         color: root.btnFill
 
         MouseArea {
+            objectName: "slideshowMusicToggleBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.libraryExpanded = !root.libraryExpanded;
+                if (!root.hosted)
+                    root.libraryExpanded = !root.libraryExpanded;
                 root.toggleLibraryClicked();
             }
         }
     }
 
+    // Optional embedded MusicPickerPane slot when hosted inside PhotosWindow
+    Item {
+        id: librarySlot
+        x: 0; y: 405; width: root.width; height: Math.max(0, root.height - 405)
+        visible: root.libraryExpanded && children.length > 0
+        clip: true
+    }
+
     // Music library list (x=22, y=405, w=195, h=255)
     ListView {
-        x: 22; y: 405; width: 195; height: 255
-        visible: root.libraryExpanded
+        x: 22; y: 405; width: 195; height: Math.max(0, root.height - 464)
+        visible: root.libraryExpanded && librarySlot.children.length === 0
         clip: true
         model: root.libraryTracks
         delegate: Rectangle {
@@ -95,6 +130,7 @@ Rectangle {
             Text {
                 x: 4; anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title || ""
+                textFormat: Text.PlainText
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
