@@ -1607,10 +1607,10 @@ describe("QML runtime hygiene", () => {
                 missing.push(`${rel} missing increaseContrast/showBorders styling`);
         }
 
-        // KeyboardShortcutsSheet recorder + Accessibility category, Slider FKA focus ring, MenuBar privacy shapes, KDecoration3 contrast
+        // KeyboardShortcutsSheet honest read-only reference + Accessibility category + kcm_keys link, Slider FKA focus ring, MenuBar privacy shapes, KDecoration3 contrast
         const kbdSrc = readFileSync(join(ROOT, "settings/qml/KeyboardShortcutsSheet.qml"), "utf8");
-        if (!kbdSrc.includes("recordingId") || !kbdSrc.includes("formatKeyEvent") || !kbdSrc.includes('"accessibility"'))
-            missing.push("settings/qml/KeyboardShortcutsSheet.qml missing shortcut recorder or accessibility category");
+        if (!kbdSrc.includes('"accessibility"') || !kbdSrc.includes("kcm_keys") || kbdSrc.includes("customShortcuts"))
+            missing.push("settings/qml/KeyboardShortcutsSheet.qml missing accessibility category / kcm_keys link or still writes dead customShortcuts");
 
         const sliderSrc = readFileSync(join(ROOT, "settings/qml/Slider.qml"), "utf8");
         if (!sliderSrc.includes("slider.activeFocus"))
