@@ -136,6 +136,7 @@ Rectangle {
 
         TextInput {
             id: nameInput
+            objectName: "nameInput"
             x: 7; y: 0; width: parent.width - 14; height: parent.height
             topPadding: 0.5
             text: root.documentName
@@ -202,6 +203,7 @@ Rectangle {
         }
         TextInput {
             id: tagsInput
+            objectName: "tagsInput"
             x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.tags
             onTextChanged: root.tags = text
@@ -253,6 +255,7 @@ Rectangle {
     }
     Rectangle {
         id: whereBtn
+        objectName: "whereBtn"
         x: 71.5; y: root.yShift + 85; width: 196.5; height: 24; radius: 6
         color: root.ctrlFill
         enabled: root.canMove
@@ -367,6 +370,7 @@ Rectangle {
     // Padlock toggle
     Canvas {
         id: lockBtn
+        objectName: "lockBtn"
         x: 278.5; y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
         property color ink: Theme.dark ? "#7d7c7c" : "#c5c5c5"

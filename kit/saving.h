@@ -40,9 +40,14 @@ public:
     Q_INVOKABLE void browse(int id, const QString &folder, const QString &name, const QString &filter);
     // Known Files tags ({ name, color }) for Save panel tag autocomplete.
     Q_INVOKABLE QVariantList knownTags() const;
-    // Writes comma-separated user.xdg.tags xattr onto a saved file (retrying
-    // briefly for asynchronous writers like Preview export).
+    // Reads comma-separated user.xdg.tags xattr from a file.
+    Q_INVOKABLE QStringList readTags(const QString &path) const;
+    // Writes comma-separated user.xdg.tags xattr onto a saved file (empty list
+    // clears tags; retries briefly for asynchronous writers like Preview export).
     Q_INVOKABLE void applyTags(const QString &path, const QStringList &tags);
+    // Filesystem write-lock state for DocumentTitlebarPopover Locked toggle.
+    Q_INVOKABLE bool isLocked(const QString &path) const;
+    Q_INVOKABLE bool setLocked(const QString &path, bool locked) const;
     // The shadow KWin draws round the panel (the app's own shadow.cpp).
     Q_INVOKABLE void shade(QQuickWindow *window, int radius);
 
