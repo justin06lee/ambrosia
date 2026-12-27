@@ -4,6 +4,8 @@
 #include <QFile>
 #include <QFileDevice>
 #include <QFileInfo>
+#include <QList>
+#include <QPair>
 #include <QString>
 #include <QStringList>
 
@@ -127,6 +129,111 @@ inline bool setLocked(const QString &path, bool locked)
     ::lremovexattr(encoded.constData(), kPreLockAttr);
 #endif
     return true;
+}
+
+using XattrList = QList<QPair<QByteArray, QByteArray>>;
+
+// Snapshot extended attributes (Finder tags, comments, custom user.* attrs)
+// from a file so atomic staged-file replacements can carry them onto the
+// new inode. Returns empty on filesystems without xattr support.
+inline XattrList snapshotXattrs(const QString &path)
+{
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return {};
+    const QByteArray encoded = QFile::encodeName(path);
+#ifdef Q_OS_MAC
+    const ssize_t listSz = ::listxattr(encoded.constData(), nullptr, 0, XATTR_NOFOLLOW);
+#else
+    const ssize_t listSz = ::llistxattr(encoded.constData(), nullptr, 0);
+#endif
+    if (listSz <= 0 || listSz > (1 << 20))
+        return {};
+    QByteArray names(int(listSz), '\0');
+#ifdef Q_OS_MAC
+    const ssize_t gotNames = ::listxattr(encoded.constData(), names.data(), size_t(names.size()), XATTR_NOFOLLOW);
+#else
+    const ssize_t gotNames = ::llistxattr(encoded.constData(), names.data(), size_t(names.size()));
+#endif
+    if (gotNames <= 0)
+        return {};
+    XattrList out;
+    int pos = 0;
+    while (pos < int(gotNames) && out.size() < 128) {
+        const int nul = names.indexOf('\0', pos);
+        const int end = (nul < 0 || nul > int(gotNames)) ? int(gotNames) : nul;
+        const QByteArray name = names.mid(pos, end - pos);
+        pos = end + 1;
+        if (name.isEmpty())
+            continue;
+#ifndef Q_OS_MAC
+        // On Linux only user.* extended attributes are writable by regular users;
+        // skip security.*/system.*/trusted.* labels.
+        if (!name.startsWith("user."))
+            continue;
+#endif
+#ifdef Q_OS_MAC
+        const ssize_t valSz = ::getxattr(encoded.constData(), name.constData(), nullptr, 0, 0, XATTR_NOFOLLOW);
+#else
+        const ssize_t valSz = ::lgetxattr(encoded.constData(), name.constData(), nullptr, 0);
+#endif
+        if (valSz < 0 || valSz > (256 << 10))
+            continue;
+        QByteArray val(int(valSz), '\0');
+        if (valSz > 0) {
+#ifdef Q_OS_MAC
+            const ssize_t gotVal = ::getxattr(encoded.constData(), name.constData(), val.data(), size_t(val.size()), 0, XATTR_NOFOLLOW);
+#else
+            const ssize_t gotVal = ::lgetxattr(encoded.constData(), name.constData(), val.data(), size_t(val.size()));
+#endif
+            if (gotVal < 0)
+                continue;
+            val.truncate(int(gotVal));
+        }
+        out.append({name, val});
+    }
+    return out;
+}
+
+// Best-effort copy of snapshotted xattrs onto a path (never fails a save on
+// filesystems without xattr support or read-only/restricted namespaces).
+inline void applyXattrs(const QString &path, const XattrList &attrs)
+{
+    if (path.isEmpty() || attrs.isEmpty())
+        return;
+    const QByteArray encoded = QFile::encodeName(path);
+    for (const auto &entry : attrs) {
+        const QByteArray &name = entry.first;
+        const QByteArray &val = entry.second;
+#ifdef Q_OS_MAC
+        ::setxattr(encoded.constData(), name.constData(), val.constData(), size_t(val.size()), 0, XATTR_NOFOLLOW);
+#else
+        ::lsetxattr(encoded.constData(), name.constData(), val.constData(), size_t(val.size()), 0);
+#endif
+    }
+}
+
+// Best-effort copy of snapshotted xattrs onto an open file descriptor (e.g. a
+// staged save handle before commit). Never fails a save.
+inline void applyXattrsFd(int fd, const XattrList &attrs)
+{
+    if (fd < 0 || attrs.isEmpty())
+        return;
+    for (const auto &entry : attrs) {
+        const QByteArray &name = entry.first;
+        const QByteArray &val = entry.second;
+#ifdef Q_OS_MAC
+        ::fsetxattr(fd, name.constData(), val.constData(), size_t(val.size()), 0, 0);
+#else
+        ::fsetxattr(fd, name.constData(), val.constData(), size_t(val.size()), 0);
+#endif
+    }
+}
+
+inline void copyXattrs(const QString &fromPath, const QString &toPath)
+{
+    const XattrList attrs = snapshotXattrs(fromPath);
+    if (!attrs.isEmpty())
+        applyXattrs(toPath, attrs);
 }
 
 } // namespace DocMeta
