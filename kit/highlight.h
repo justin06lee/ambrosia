@@ -465,25 +465,27 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastCustomFocuses = std::make_shared<QStringList>(kitCustomFocusModes(initial));
     auto lastSidebarSize = std::make_shared<QString>(kitSidebarIconSize(initial));
     auto lastFolderColor = std::make_shared<QString>(kitFolderColor(initial));
-    auto statSig = [](const QString &p) -> QPair<qint64, qint64> {
-        const QFileInfo fi(p);
-        return fi.exists() ? QPair<qint64, qint64>{fi.lastModified().toMSecsSinceEpoch(), fi.size()} : QPair<qint64, qint64>{-1, -1};
+    auto readBytes = [](const QString &p) -> QByteArray {
+        QFile f(p);
+        if (!QFileInfo(p).isFile() || !f.open(QIODevice::ReadOnly))
+            return {};
+        return f.read(1024 * 1024);
     };
-    auto lastKdeSig = std::make_shared<QPair<qint64, qint64>>(statSig(file));
-    auto lastAmbSig = std::make_shared<QPair<qint64, qint64>>(statSig(ambFile));
-    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, lastSidebarSize, lastFolderColor, cb = std::move(onChanged)]() {
+    auto lastKdeBytes = std::make_shared<QByteArray>(readBytes(file));
+    auto lastAmbBytes = std::make_shared<QByteArray>(readBytes(ambFile));
+    auto check = [watcher, file, ambDir, ambFile, readBytes, lastKdeBytes, lastAmbBytes, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, lastSidebarSize, lastFolderColor, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
             watcher->addPath(ambDir);
         if (QFileInfo::exists(ambFile) && !watcher->files().contains(ambFile))
             watcher->addPath(ambFile);
-        const auto kdeSig = statSig(file);
-        const auto ambSig = statSig(ambFile);
-        if (kdeSig == *lastKdeSig && ambSig == *lastAmbSig)
+        const QByteArray kdeBytes = readBytes(file);
+        const QByteArray ambBytes = readBytes(ambFile);
+        if (kdeBytes == *lastKdeBytes && ambBytes == *lastAmbBytes)
             return;
-        *lastKdeSig = kdeSig;
-        *lastAmbSig = ambSig;
+        *lastKdeBytes = kdeBytes;
+        *lastAmbBytes = ambBytes;
         const QJsonObject cur = kitAmbrosiaSettings();
         const QString now = kitHighlightColor();
         const bool nowDiff = kitDifferentiateWithoutColor();

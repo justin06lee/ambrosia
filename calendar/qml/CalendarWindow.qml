@@ -37,6 +37,8 @@ Window {
     // just made (its title is to be typed).
     property string chosen: ""
     property string card: ""
+    property bool stale: false
+    onCardChanged: if (card === "" && stale) sync()
     // The day last clicked on, where nothing is ("": none).
     property string picked: ""
     // What was cut or copied: { calendar (its file's name), event }.
@@ -154,8 +156,14 @@ Window {
         settle();
     }
     // The files changed (another program's doing, or this one's own):
-    // read again only if one says something else than is known.
+    // read again only if one says something else than is known. Defer
+    // while an event inspector card is open so active edits aren't wiped.
     function sync() {
+        if (card !== "") {
+            stale = true;
+            return;
+        }
+        stale = false;
         const read = Array.from(Store.read());
         let same = read.length === Object.keys(known).length;
         for (const file of read) {

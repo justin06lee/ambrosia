@@ -44,11 +44,40 @@ Store::Store(const QString &root)
     m_settled.setSingleShot(true);
     m_settled.setInterval(250);
     connect(&m_settled, &QTimer::timeout, this, &Store::changed);
-    // The directory says when a file in it is made, renamed or removed,
-    // which is how programs save (a file changed in place is seen when
-    // the window next comes forward).
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_settled.start(); });
+    // Watch both the directory (atomic renames / creations / removals)
+    // and each .ics file inside it (in-place edits by external tools).
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        watchFiles();
+        m_settled.start();
+    });
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] {
+        watchFiles();
+        m_settled.start();
+    });
     m_watcher.addPath(m_root);
+    watchFiles();
+}
+
+void Store::watchFiles()
+{
+    if (!m_watcher.directories().contains(m_root) && QDir(m_root).exists())
+        m_watcher.addPath(m_root);
+    const QFileInfoList files = QDir(m_root).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
+    QStringList wanted;
+    wanted.reserve(files.size());
+    for (const QFileInfo &info : files) {
+        if (info.isFile() && !info.fileName().startsWith(QLatin1Char('.')))
+            wanted.append(info.absoluteFilePath());
+    }
+    const QStringList current = m_watcher.files();
+    for (const QString &p : current) {
+        if (!wanted.contains(p))
+            m_watcher.removePath(p);
+    }
+    for (const QString &p : wanted) {
+        if (!current.contains(p))
+            m_watcher.addPath(p);
+    }
 }
 
 Store *Store::create(QQmlEngine *, QJSEngine *)

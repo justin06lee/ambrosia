@@ -408,12 +408,62 @@ Window {
     // says so itself when one can't be). True when all were. Only pictures
     // that actually saved have their turns and undo history cleared so a
     // failed/read-only save never destroys the user's Undo stack.
-    function save() {
+    property var diskStamps: ({})
+    function captureDiskStamps() {
+        if (typeof App.fileStamp !== "function")
+            return;
+        const next = Object.assign({}, diskStamps);
+        for (let i = 0; i < files.length; ++i) {
+            const u = String(files[i] || "");
+            if (u !== "" && !(u in next))
+                next[u] = String(App.fileStamp(files[i]) || "");
+        }
+        diskStamps = next;
+    }
+    onFilesChanged: captureDiskStamps()
+
+    function save(forceOverwrite) {
+        const dirty = changedOnes();
+        if (!forceOverwrite && typeof App.fileStamp === "function") {
+            let missingFile = "";
+            let changedFile = "";
+            for (const i of dirty) {
+                const u = String(files[i] || "");
+                const orig = String(diskStamps[u] || "");
+                if (orig === "")
+                    continue;
+                const cur = String(App.fileStamp(files[i]) || "");
+                if (cur === "missing") {
+                    missingFile = u;
+                    break;
+                }
+                if (cur !== "" && cur !== orig) {
+                    changedFile = u;
+                    break;
+                }
+            }
+            if (missingFile !== "") {
+                alert.ask("The document “" + App.name(missingFile) + "” was moved or deleted.",
+                          "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
+                          [{ text: "Save Again", role: "overwrite", primary: true },
+                           { text: "Cancel", role: "cancel", cancel: true }],
+                          (role) => { if (role === "overwrite") win.save(true); });
+                return false;
+            }
+            if (changedFile !== "") {
+                alert.ask("The document “" + App.name(changedFile) + "” has been changed by another application.",
+                          "Saving will overwrite the changes made on disk since you opened or last saved it.",
+                          [{ text: "Overwrite", role: "overwrite", primary: true },
+                           { text: "Cancel", role: "cancel", cancel: true }],
+                          (role) => { if (role === "overwrite") win.save(true); });
+                return false;
+            }
+        }
         let all = true;
         let savedAny = false;
         const burnFailed = {};
         if (view && view.burn) {
-            for (const i of changedOnes()) {
+            for (const i of dirty) {
                 if (!view.burn(i)) {
                     burnFailed[i] = true;
                     all = false;
@@ -421,11 +471,14 @@ Window {
             }
         }
         const turns = Object.assign({}, view?.turns ?? {});
-        for (const i of changedOnes()) {
+        const nextStamps = Object.assign({}, diskStamps);
+        for (const i of dirty) {
             if (burnFailed[i])
                 continue;
             if (App.save(files[i], turns[i] ?? 0)) {
                 turns[i] = 0;
+                if (typeof App.fileStamp === "function")
+                    nextStamps[String(files[i] || "")] = String(App.fileStamp(files[i]) || "");
                 if (view && view.forgetAt)
                     view.forgetAt(i);
                 savedAny = true;
@@ -433,6 +486,7 @@ Window {
                 all = false;
             }
         }
+        diskStamps = nextStamps;
         if (view) {
             view.turns = turns;
             if (savedAny) {
@@ -727,6 +781,7 @@ Window {
     }
 
     Component.onCompleted: {
+        captureDiskStamps();
         arrange();
         visible = true;
         takeKeys();

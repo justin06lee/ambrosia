@@ -4876,8 +4876,8 @@ describe("QML runtime hygiene", () => {
         const printCpp = readFileSync(join(ROOT, "kit/printing.cpp"), "utf8");
         if (!printCpp.includes("QMutexLocker docLock(entry.mutex.get());") || !printCpp.includes("QFileInfo(sendPath).isFile()"))
             missing.push("kit/printing.cpp missing per-document PDFium mutex or send() FIFO guard");
-        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("if (kdeSig == *lastKdeSig && ambSig == *lastAmbSig)"))
-            missing.push("kit/highlight.h missing stat-cached watcher signature check");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("if (kdeBytes == *lastKdeBytes && ambBytes == *lastAmbBytes)"))
+            missing.push("kit/highlight.h missing content-cached watcher guard");
         if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes("QMimeDatabase::MatchExtension"))
             missing.push("kit/share.h missing non-blocking MatchExtension FIFO guard");
         if (!readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8").includes("if (!QFileInfo(profile).isFile())"))

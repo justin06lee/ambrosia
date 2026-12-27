@@ -120,6 +120,9 @@ public:
     Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height, double dpi = 0, bool resample = true);
     Q_INVOKABLE int imageDpi(const QUrl &file) const;
     Q_INVOKABLE qint64 fileSize(const QUrl &file) const;
+    // Content/mtime fingerprint of `file` on disk ("missing" if absent) so
+    // PreviewWindow detects external edits or deletions before overwriting.
+    Q_INVOKABLE QString fileStamp(const QUrl &file) const;
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
     // Tools ▸ Remove Background (⇧⌘K): edge-seeded perceptual cutout with soft border feathering.
     Q_INVOKABLE bool removeBackground(const QUrl &file, int quarterTurns);
