@@ -17,11 +17,13 @@ FocusScope {
         return (p.startsWith("file://") || p.startsWith("qrc:")) ? p : ("file://" + p.split("/").map(encodeURIComponent).join("/"));
     }
     readonly property bool hasPictureBg: finder.iconBackgroundMode === "picture" && backgroundPictureSource !== ""
-    // Live macOS 27.3 Finder (out/ref/sc-mac-finder-picbg-27-3/mac-picbg-{light,dark}-srgb.png):
-    // over a Picture background, Finder draws NO label pill in either Light or Dark,
-    // and uses plain black filename ink (#000000) and blue item-info ink (#0068da) in both themes.
-    readonly property color unselectedLabelInk: hasPictureBg ? "#000000" : Theme.color.label.primary
-    readonly property color itemInfoInk: hasPictureBg ? "#0068da" : Theme.accent.bg
+    // Live macOS 27.3 Finder (out/ref/sc-mac-finder-picbg-27-3 & sj-mac-colorbg-revsort-27-3):
+    // over BOTH Picture and Color custom backgrounds (dark navy #172444 and light cream #f2e2c4),
+    // Finder draws NO label pill in either Light or Dark, and uses plain black filename ink (#000000)
+    // and blue item-info ink (#0068da) in both themes.
+    readonly property bool hasCustomBg: hasPictureBg || finder.iconBackgroundMode === "color"
+    readonly property color unselectedLabelInk: hasCustomBg ? "#000000" : Theme.color.label.primary
+    readonly property color itemInfoInk: hasCustomBg ? "#0068da" : Theme.accent.bg
 
     FontMetrics {
         id: labelMetrics
@@ -326,7 +328,7 @@ FocusScope {
                     text: pane.middleLabel(cell.displayName, width - leftPadding)
                     style: Theme.text.callout
                     font.pixelSize: pane.finder.viewTextSize
-                    font.variableAxes: Theme.axesFor(pane.finder.viewTextSize, !pane.hasPictureBg && Theme.dark)
+                    font.variableAxes: Theme.axesFor(pane.finder.viewTextSize, !pane.hasCustomBg && Theme.dark)
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : pane.unselectedLabelInk
                 }
                 Label {
@@ -338,8 +340,8 @@ FocusScope {
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight
                     font.pixelSize: 10
-                    font.weight: pane.hasPictureBg ? 400 : 500
-                    font.variableAxes: Theme.axesFor(10, !pane.hasPictureBg && Theme.dark)
+                    font.weight: pane.hasCustomBg ? 400 : 500
+                    font.variableAxes: Theme.axesFor(10, !pane.hasCustomBg && Theme.dark)
                     text: cell.isDir ? (cell.kindShort || "Folder") : (/\d+\s*[×x]\s*\d+/.test(cell.sizeText) ? cell.sizeText : "")
                     color: pane.itemInfoInk
                 }
