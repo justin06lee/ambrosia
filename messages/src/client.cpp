@@ -668,17 +668,123 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                 entry.insert(QStringLiteral("attachments"), attList);
             out.append(entry);
         }
+        const QVariantList failed = m_failedMessages.value(chatGuid);
+        for (const QVariant &fv : failed)
+            out.append(fv);
+        const QVariantList pending = m_pendingMessages.value(chatGuid);
+        for (const QVariant &pv : pending)
+            out.append(pv);
         m_activeMessages = out;
         Q_EMIT messagesChanged();
     });
 }
 
-void MessagesClient::sendText(const QString &text)
+QString MessagesClient::sanitizeNetworkError(const QString &raw) const
 {
-    sendTextTo(m_activeChatGuid, text);
+    QString err = raw.trimmed();
+    err.replace(QRegularExpression(QStringLiteral("password=[^&\\s\"']+")), QStringLiteral("password=***"));
+    if (!m_password.isEmpty())
+        err.replace(m_password, QStringLiteral("***"));
+    return err.isEmpty() ? QStringLiteral("Server refused the message.") : err;
 }
 
-void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
+int MessagesClient::sendTimeoutMs() const
+{
+    const QByteArray env = qgetenv("AMBROSIA_MESSAGES_SEND_TIMEOUT_MS");
+    if (!env.isEmpty()) {
+        bool ok = false;
+        const int v = env.toInt(&ok);
+        if (ok && v >= 50 && v <= 60000)
+            return v;
+    }
+    return 10000;
+}
+
+void MessagesClient::clearPendingMessage(const QString &chatGuid, const QString &tempGuid)
+{
+    if (m_pendingMessages.contains(chatGuid)) {
+        QVariantList &pl = m_pendingMessages[chatGuid];
+        for (int i = pl.size() - 1; i >= 0; --i) {
+            if (pl[i].toMap().value(QStringLiteral("guid")).toString() == tempGuid)
+                pl.removeAt(i);
+        }
+        if (pl.isEmpty())
+            m_pendingMessages.remove(chatGuid);
+    }
+}
+
+void MessagesClient::clearFailedMessage(const QString &chatGuid, const QString &tempGuid)
+{
+    if (m_failedMessages.contains(chatGuid)) {
+        QVariantList &fl = m_failedMessages[chatGuid];
+        for (int i = fl.size() - 1; i >= 0; --i) {
+            if (fl[i].toMap().value(QStringLiteral("guid")).toString() == tempGuid)
+                fl.removeAt(i);
+        }
+        if (fl.isEmpty())
+            m_failedMessages.remove(chatGuid);
+    }
+}
+
+void MessagesClient::markSendFailed(const QString &chatGuid, const QString &tempGuid, const QString &scheduleId,
+                                    bool timedOut, const QString &errorText)
+{
+    const QString msg = errorText.isEmpty()
+        ? (timedOut ? QStringLiteral("Request timed out — message may have been sent.") : QStringLiteral("Not Delivered"))
+        : errorText;
+    QVariantMap failedEntry;
+    if (m_pendingMessages.contains(chatGuid)) {
+        QVariantList &pl = m_pendingMessages[chatGuid];
+        for (int i = pl.size() - 1; i >= 0; --i) {
+            if (pl[i].toMap().value(QStringLiteral("guid")).toString() == tempGuid) {
+                failedEntry = pl[i].toMap();
+                pl.removeAt(i);
+                break;
+            }
+        }
+        if (pl.isEmpty())
+            m_pendingMessages.remove(chatGuid);
+    }
+    if (failedEntry.isEmpty() && chatGuid == m_activeChatGuid) {
+        for (int i = 0; i < m_activeMessages.size(); ++i) {
+            const QVariantMap m = m_activeMessages[i].toMap();
+            if (m.value(QStringLiteral("guid")).toString() == tempGuid) {
+                failedEntry = m;
+                break;
+            }
+        }
+    }
+    if (!failedEntry.isEmpty()) {
+        failedEntry[QStringLiteral("delivered")] = false;
+        failedEntry[QStringLiteral("sending")] = false;
+        failedEntry[QStringLiteral("failed")] = true;
+        failedEntry[QStringLiteral("timedOut")] = timedOut;
+        failedEntry[QStringLiteral("errorText")] = msg;
+        clearFailedMessage(chatGuid, tempGuid);
+        m_failedMessages[chatGuid].append(failedEntry);
+        if (chatGuid == m_activeChatGuid) {
+            bool updated = false;
+            for (int i = 0; i < m_activeMessages.size(); ++i) {
+                if (m_activeMessages[i].toMap().value(QStringLiteral("guid")).toString() == tempGuid) {
+                    m_activeMessages[i] = failedEntry;
+                    updated = true;
+                    break;
+                }
+            }
+            if (!updated)
+                m_activeMessages.append(failedEntry);
+            Q_EMIT messagesChanged();
+        }
+    }
+    Q_EMIT sendFinished(chatGuid, tempGuid, scheduleId, false, timedOut, msg);
+}
+
+void MessagesClient::sendText(const QString &text)
+{
+    sendTextTo(m_activeChatGuid, text, QString());
+}
+
+void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text, const QString &scheduleId)
 {
     const QString trimmed = text.trimmed();
     if (trimmed.isEmpty() || chatGuid.isEmpty())
@@ -694,25 +800,29 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
         }
     }
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-    const QVariantMap optimistic{
-        {QStringLiteral("guid"), tempGuid},
-        {QStringLiteral("text"), trimmed},
-        {QStringLiteral("isFromMe"), true},
-        {QStringLiteral("service"), service},
-        {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
-        {QStringLiteral("timestamp"), nowMs},
-        {QStringLiteral("delivered"), true},
-        {QStringLiteral("reactions"), QStringList{}},
-    };
     const bool isActive = (chatGuid == m_activeChatGuid);
-    if (isActive)
-        m_activeMessages.append(optimistic);
     if (!m_connected) {
+        // Offline local preview mode (never used for scheduled sends; UI blocks scheduled sends when offline).
+        const QVariantMap localEntry{
+            {QStringLiteral("guid"), tempGuid},
+            {QStringLiteral("text"), trimmed},
+            {QStringLiteral("isFromMe"), true},
+            {QStringLiteral("service"), service},
+            {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
+            {QStringLiteral("timestamp"), nowMs},
+            {QStringLiteral("delivered"), false},
+            {QStringLiteral("sending"), false},
+            {QStringLiteral("failed"), false},
+            {QStringLiteral("timedOut"), false},
+            {QStringLiteral("errorText"), QString()},
+            {QStringLiteral("reactions"), QStringList{}},
+        };
         if (isActive) {
+            m_activeMessages.append(localEntry);
             m_localMessages[chatGuid] = m_activeMessages;
         } else {
             QVariantList list = m_localMessages.value(chatGuid);
-            list.append(optimistic);
+            list.append(localEntry);
             m_localMessages[chatGuid] = list;
         }
         for (int i = 0; i < m_chats.size(); ++i) {
@@ -728,13 +838,34 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
             Q_EMIT messagesChanged();
         return;
     }
-    if (isActive)
+
+    const QVariantMap optimistic{
+        {QStringLiteral("guid"), tempGuid},
+        {QStringLiteral("text"), trimmed},
+        {QStringLiteral("isFromMe"), true},
+        {QStringLiteral("service"), service},
+        {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
+        {QStringLiteral("timestamp"), nowMs},
+        {QStringLiteral("delivered"), false},
+        {QStringLiteral("sending"), true},
+        {QStringLiteral("failed"), false},
+        {QStringLiteral("timedOut"), false},
+        {QStringLiteral("errorText"), QString()},
+        {QStringLiteral("scheduleId"), scheduleId},
+        {QStringLiteral("reactions"), QStringList{}},
+    };
+    m_pendingMessages[chatGuid].append(optimistic);
+    if (isActive) {
+        m_activeMessages.append(optimistic);
         Q_EMIT messagesChanged();
+    }
 
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/text"));
-    if (!endpoint.isValid())
+    if (!endpoint.isValid()) {
+        markSendFailed(chatGuid, tempGuid, scheduleId, false, QStringLiteral("Invalid server URL."));
         return;
-    const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
+    }
+    const QNetworkRequest req = makeApiRequest(endpoint, true, sendTimeoutMs());
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = chatGuid;
     body[QStringLiteral("tempGuid")] = tempGuid;
@@ -742,14 +873,91 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
     body[QStringLiteral("method")] = QStringLiteral("apple-script");
 
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid, tempGuid, scheduleId] {
         reply->deleteLater();
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QNetworkReply::NetworkError netErr = reply->error();
+        if (netErr != QNetworkReply::NoError || httpStatus >= 400) {
+            const bool timedOut = (netErr == QNetworkReply::TimeoutError || netErr == QNetworkReply::OperationCanceledError);
+            const QString err = timedOut
+                ? QStringLiteral("Request timed out — message may have been sent.")
+                : sanitizeNetworkError(reply->errorString());
+            markSendFailed(chatGuid, tempGuid, scheduleId, timedOut, err);
+            return;
+        }
+        clearPendingMessage(chatGuid, tempGuid);
+        clearFailedMessage(chatGuid, tempGuid);
+        if (chatGuid == m_activeChatGuid) {
+            for (int i = 0; i < m_activeMessages.size(); ++i) {
+                QVariantMap m = m_activeMessages[i].toMap();
+                if (m.value(QStringLiteral("guid")).toString() == tempGuid) {
+                    m[QStringLiteral("delivered")] = true;
+                    m[QStringLiteral("sending")] = false;
+                    m[QStringLiteral("failed")] = false;
+                    m[QStringLiteral("timedOut")] = false;
+                    m[QStringLiteral("errorText")] = QString();
+                    m_activeMessages[i] = m;
+                    break;
+                }
+            }
+            Q_EMIT messagesChanged();
+        }
+        Q_EMIT sendFinished(chatGuid, tempGuid, scheduleId, true, false, QString());
         if (!m_connected)
             return;
         refreshChats();
         if (!m_activeChatGuid.isEmpty())
             fetchMessages(m_activeChatGuid);
     });
+}
+
+void MessagesClient::retryMessage(const QString &messageGuid)
+{
+    if (messageGuid.isEmpty())
+        return;
+    QString targetChat = m_activeChatGuid;
+    QString targetText;
+    QString targetSchedId;
+    for (auto it = m_failedMessages.begin(); it != m_failedMessages.end(); ++it) {
+        const QVariantList &list = it.value();
+        for (int i = 0; i < list.size(); ++i) {
+            const QVariantMap m = list[i].toMap();
+            if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
+                targetChat = it.key();
+                targetText = m.value(QStringLiteral("text")).toString();
+                targetSchedId = m.value(QStringLiteral("scheduleId")).toString();
+                break;
+            }
+        }
+        if (!targetText.isEmpty())
+            break;
+    }
+    if (targetText.isEmpty()) {
+        for (int i = 0; i < m_activeMessages.size(); ++i) {
+            const QVariantMap m = m_activeMessages[i].toMap();
+            if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
+                targetText = m.value(QStringLiteral("text")).toString();
+                targetSchedId = m.value(QStringLiteral("scheduleId")).toString();
+                break;
+            }
+        }
+    }
+    if (targetText.isEmpty() || targetChat.isEmpty())
+        return;
+    if (!m_connected) {
+        Q_EMIT sendFinished(targetChat, messageGuid, targetSchedId, false, false,
+                            QStringLiteral("Connect to BlueBubbles before retrying."));
+        return;
+    }
+    clearFailedMessage(targetChat, messageGuid);
+    if (targetChat == m_activeChatGuid) {
+        for (int i = m_activeMessages.size() - 1; i >= 0; --i) {
+            if (m_activeMessages[i].toMap().value(QStringLiteral("guid")).toString() == messageGuid)
+                m_activeMessages.removeAt(i);
+        }
+        Q_EMIT messagesChanged();
+    }
+    sendTextTo(targetChat, targetText, targetSchedId);
 }
 
 bool MessagesClient::sendAttachment(const QString &filePath)
@@ -801,7 +1009,11 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
         {QStringLiteral("service"), service},
         {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
         {QStringLiteral("timestamp"), nowMs},
-        {QStringLiteral("delivered"), true},
+        {QStringLiteral("delivered"), false},
+        {QStringLiteral("sending"), m_connected},
+        {QStringLiteral("failed"), false},
+        {QStringLiteral("timedOut"), false},
+        {QStringLiteral("errorText"), QString()},
         {QStringLiteral("reactions"), QStringList{}},
         {QStringLiteral("attachments"), attList},
     };
@@ -830,12 +1042,15 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
             Q_EMIT messagesChanged();
         return true;
     }
+    m_pendingMessages[chatGuid].append(optimistic);
     if (isActive)
         Q_EMIT messagesChanged();
 
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/attachment"));
-    if (!endpoint.isValid())
+    if (!endpoint.isValid()) {
+        markSendFailed(chatGuid, tempGuid, QString(), false, QStringLiteral("Invalid server URL."));
         return false;
+    }
     auto *multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
     auto addField = [multiPart](const QByteArray &fieldName, const QString &val) {
         QHttpPart part;
@@ -867,8 +1082,21 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
     const QNetworkRequest req = makeApiRequest(endpoint, false, 30000);
     QNetworkReply *reply = m_net.post(req, multiPart);
     multiPart->setParent(reply);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid, tempGuid] {
         reply->deleteLater();
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QNetworkReply::NetworkError netErr = reply->error();
+        if (netErr != QNetworkReply::NoError || httpStatus >= 400) {
+            const bool timedOut = (netErr == QNetworkReply::TimeoutError || netErr == QNetworkReply::OperationCanceledError);
+            const QString err = timedOut
+                ? QStringLiteral("Attachment upload timed out — it may have been sent.")
+                : sanitizeNetworkError(reply->errorString());
+            markSendFailed(chatGuid, tempGuid, QString(), timedOut, err);
+            return;
+        }
+        clearPendingMessage(chatGuid, tempGuid);
+        clearFailedMessage(chatGuid, tempGuid);
+        Q_EMIT sendFinished(chatGuid, tempGuid, QString(), true, false, QString());
         if (!m_connected)
             return;
         refreshChats();
@@ -1271,6 +1499,10 @@ void MessagesClient::deleteMessage(const QString &messageGuid)
             removed = true;
             break;
         }
+    }
+    if (!m_activeChatGuid.isEmpty() && m_failedMessages.contains(m_activeChatGuid)) {
+        clearFailedMessage(m_activeChatGuid, messageGuid);
+        removed = true;
     }
     if (!m_activeChatGuid.isEmpty() && m_localMessages.contains(m_activeChatGuid)) {
         QVariantList &local = m_localMessages[m_activeChatGuid];

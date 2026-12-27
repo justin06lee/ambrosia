@@ -63,8 +63,15 @@ Window {
         composeInput.forceActiveFocus();
     }
     property string scheduleErrorText: ""
+    property var inFlightScheduled: ({})
     function saveScheduled(list) {
         Prefs.scheduledMessagesJson = JSON.stringify(list);
+    }
+    function setScheduledInFlight(id, active) {
+        const next = Object.assign({}, inFlightScheduled || {});
+        if (active) next[id] = true;
+        else delete next[id];
+        inFlightScheduled = next;
     }
     function dispatchComposer() {
         const txt = composeInput.text.trim();
@@ -80,7 +87,10 @@ Window {
                 id: "sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
                 chatGuid: MessagesClient.activeChatGuid,
                 text: txt,
-                sendAt: sendLaterAt
+                sendAt: sendLaterAt,
+                failed: false,
+                timedOut: false,
+                errorText: ""
             }]);
             saveScheduled(next);
             sendLaterAt = 0;
@@ -90,36 +100,76 @@ Window {
         }
         sendLaterAt = 0;
         MessagesClient.sendText(txt);
-        if (Prefs.playSoundEffects) App.playSendSound();
+        if (!MessagesClient.connected && Prefs.playSoundEffects) App.playSendSound();
         composeInput.text = "";
     }
     function sendScheduledNow(id) {
         const item = scheduledList.find(x => x.id === id);
         if (!item) return false;
+        if (inFlightScheduled && inFlightScheduled[id])
+            return false;
         if (!MessagesClient.connected) {
             scheduleErrorText = qsTr("Connect to BlueBubbles before sending scheduled messages.");
             return false;
         }
         scheduleErrorText = "";
-        saveScheduled(scheduledList.filter(x => x.id !== id));
-        MessagesClient.sendTextTo(item.chatGuid, item.text);
-        if (Prefs.playSoundEffects) App.playSendSound();
+        // Clear any prior failure state while retrying, but KEEP item persisted in
+        // scheduledMessagesJson until MessagesClient.sendFinished confirms ok === true!
+        saveScheduled(scheduledList.map(x => x.id === id
+            ? Object.assign({}, x, { failed: false, timedOut: false, errorText: "" })
+            : x));
+        setScheduledInFlight(id, true);
+        MessagesClient.sendTextTo(item.chatGuid, item.text, id);
         return true;
     }
     function cancelScheduled(id) {
+        setScheduledInFlight(id, false);
         saveScheduled(scheduledList.filter(x => x.id !== id));
     }
     function flushDueScheduled() {
         if (!MessagesClient.connected) return 0;
         const now = Date.now();
-        const due = win.scheduledList.filter(x => x.sendAt <= now);
+        // Never auto-resend an item that is already in flight, previously failed,
+        // or timed out (a timeout may have already been delivered on the server!).
+        const due = win.scheduledList.filter(x =>
+            x.sendAt <= now
+            && !x.failed
+            && !x.timedOut
+            && !(win.inFlightScheduled && win.inFlightScheduled[x.id])
+        );
         if (due.length === 0) return 0;
-        win.saveScheduled(win.scheduledList.filter(x => x.sendAt > now));
         for (let i = 0; i < due.length; i++) {
-            MessagesClient.sendTextTo(due[i].chatGuid, due[i].text);
+            setScheduledInFlight(due[i].id, true);
+            MessagesClient.sendTextTo(due[i].chatGuid, due[i].text, due[i].id);
         }
-        if (Prefs.playSoundEffects) App.playSendSound();
         return due.length;
+    }
+    Connections {
+        target: MessagesClient
+        function onSendFinished(chatGuid, tempGuid, scheduleId, ok, timedOut, error) {
+            if (scheduleId !== "")
+                win.setScheduledInFlight(scheduleId, false);
+            if (ok) {
+                if (scheduleId !== "")
+                    win.saveScheduled(win.scheduledList.filter(x => x.id !== scheduleId));
+                win.scheduleErrorText = "";
+                if (Prefs.playSoundEffects) App.playSendSound();
+                return;
+            }
+            const errMsg = String(error || (timedOut ? qsTr("Request timed out — message may have been sent.") : qsTr("Not Delivered")));
+            if (scheduleId !== "") {
+                win.saveScheduled(win.scheduledList.map(x => x.id === scheduleId
+                    ? Object.assign({}, x, { failed: true, timedOut: Boolean(timedOut), errorText: errMsg })
+                    : x));
+                win.scheduleErrorText = timedOut
+                    ? qsTr("Scheduled send timed out — check if it arrived before retrying.")
+                    : qsTr("Scheduled send failed: %1").arg(errMsg);
+            } else {
+                win.scheduleErrorText = timedOut
+                    ? qsTr("Send timed out — check if it arrived before retrying.")
+                    : qsTr("Not Delivered: %1").arg(errMsg);
+            }
+        }
     }
     Timer {
         interval: 1000
@@ -1481,9 +1531,11 @@ Window {
 
                             Text {
                                 anchors { right: parent.right; rightMargin: 22; top: parent.top }
-                                text: "Send Later · " + win.formatScheduleTime(modelData.sendAt)
+                                text: modelData.failed === true
+                                    ? (modelData.timedOut === true ? "Timed Out · May Have Been Sent" : "Not Delivered")
+                                    : (win.inFlightScheduled && win.inFlightScheduled[modelData.id] ? "Sending…" : ("Send Later · " + win.formatScheduleTime(modelData.sendAt)))
                                 font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
-                                color: Look.imessageBlue; renderType: Text.NativeRendering
+                                color: modelData.failed === true ? "#ff453a" : Look.imessageBlue; renderType: Text.NativeRendering
                             }
                             Rectangle {
                                 id: schedCard
@@ -1491,9 +1543,9 @@ Window {
                                 width: Math.min(msgList.width * 0.66, Math.max(180, schedCol.implicitWidth + 24))
                                 height: schedCol.implicitHeight + 16
                                 radius: 16
-                                color: Look.dark ? "#1a0a84ff" : "#12007aff"
+                                color: modelData.failed === true ? (Look.dark ? "#26ff453a" : "#18ff3b30") : (Look.dark ? "#1a0a84ff" : "#12007aff")
                                 border.width: 1
-                                border.color: Look.imessageBlue
+                                border.color: modelData.failed === true ? "#ff453a" : Look.imessageBlue
 
                                 Column {
                                     id: schedCol
@@ -1507,13 +1559,22 @@ Window {
                                         font.family: Theme.uiFont; font.pixelSize: 13
                                         color: Look.ink; renderType: Text.NativeRendering
                                     }
+                                    Text {
+                                        visible: modelData.failed === true && String(modelData.errorText || "") !== ""
+                                        width: parent.width
+                                        text: String(modelData.errorText || "")
+                                        textFormat: Text.PlainText
+                                        wrapMode: Text.Wrap
+                                        font.family: Theme.uiFont; font.pixelSize: 11
+                                        color: "#ff453a"; renderType: Text.NativeRendering
+                                    }
                                     Row {
                                         anchors.right: parent.right
                                         spacing: 8
                                         Text {
-                                            text: "Send Now"
+                                            text: modelData.failed === true ? "Retry" : "Send Now"
                                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
-                                            color: Look.imessageBlue; renderType: Text.NativeRendering
+                                            color: modelData.failed === true ? "#ff453a" : Look.imessageBlue; renderType: Text.NativeRendering
                                             MouseArea {
                                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                                 onClicked: win.sendScheduledNow(modelData.id)
@@ -1578,7 +1639,7 @@ Window {
                     width: msgList.width
                     height: topPad + bubble.height
                         + (msgRow.attachments.length > 0 ? attCol.height + 6 : 0)
-                        + (isLast && fromMe && modelData.delivered ? 18 : 0)
+                        + ((fromMe && (modelData.failed === true || modelData.sending === true || (isLast && modelData.delivered === true))) ? 20 : 0)
                         + (reactions.length > 0 ? 22 : 0)
 
                     // Iconic macOS 26 iMessage curved corner tail on the last bubble of a sender run
@@ -1821,14 +1882,34 @@ Window {
                         }
                     }
 
-                    // "Delivered" / "Read" receipt under last sent bubble (reflects recipient status)
-                    Text {
-                        visible: msgRow.isLast && msgRow.fromMe && modelData.delivered === true
+                    // Delivery / failure / retry receipt under sent bubbles
+                    Row {
+                        visible: msgRow.fromMe && (modelData.failed === true || modelData.sending === true || (msgRow.isLast && modelData.delivered === true))
                         anchors { right: bubble.right; rightMargin: 6; top: bubble.bottom; topMargin: 3 }
-                        text: modelData.read === true ? "Read" : "Delivered"
-                        font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
-                        color: Look.tertiary
-                        renderType: Text.NativeRendering
+                        spacing: 8
+                        Text {
+                            text: modelData.failed === true
+                                ? (modelData.timedOut === true ? qsTr("Timed Out — May Have Been Sent") : qsTr("Not Delivered"))
+                                : (modelData.sending === true ? qsTr("Sending…") : (modelData.read === true ? qsTr("Read") : qsTr("Delivered")))
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
+                            color: modelData.failed === true ? "#ff453a" : Look.tertiary
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            visible: modelData.failed === true
+                            text: qsTr("Retry")
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
+                            color: "#ff453a"
+                            renderType: Text.NativeRendering
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: MessagesClient.retryMessage(modelData.guid)
+                            }
+                        }
                     }
                 }
             }
@@ -1939,6 +2020,42 @@ Window {
                                 onClicked: win.schedulePreset(parent.modelData.key)
                             }
                         }
+                    }
+                }
+            }
+
+            // Visible schedule & send error banner directly above composer (0 px when idle)
+            Rectangle {
+                id: scheduleErrorBanner
+                objectName: "scheduleErrorBanner"
+                visible: win.scheduleErrorText !== ""
+                anchors { left: composeBar.left; right: composeBar.right; bottom: composeBar.top; bottomMargin: win.sendLaterAt > 0 && !win.sendLaterOpen ? 34 : 6 }
+                height: Math.max(26, schedErrLabel.implicitHeight + 10)
+                radius: 12
+                color: Look.dark ? "#e83a1d1c" : "#f8ffeceb"
+                border.width: 0.5
+                border.color: Look.dark ? "#a0ff453a" : "#80ff3b30"
+                z: 14
+                Text {
+                    id: schedErrLabel
+                    objectName: "scheduleErrorLabel"
+                    anchors { left: parent.left; leftMargin: 12; right: schedErrClose.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    text: win.scheduleErrorText
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                    color: Look.dark ? "#ff6961" : "#c92a2a"
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    id: schedErrClose
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    text: "×"
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                    color: Look.secondary; renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.scheduleErrorText = ""
                     }
                 }
             }
