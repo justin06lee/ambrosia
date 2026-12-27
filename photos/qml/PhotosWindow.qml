@@ -1693,6 +1693,65 @@ Window {
             }
         }
 
+        // Library save failure banner (shown whenever Library::save() fails for any change)
+        Rectangle {
+            id: saveErrorBanner
+            objectName: "photosSaveErrorBanner"
+            property string message: ""
+            visible: message !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 20
+            width: Math.min(parent.width - 40, saveErrRow.implicitWidth + 28)
+            height: 34
+            radius: 17
+            z: 60
+            color: Look.dark ? "#ee3a2424" : "#f6fff2f2"
+            border.width: 1
+            border.color: Look.dark ? "#90ff453a" : "#80d9382e"
+            Row {
+                id: saveErrRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "photosSaveErrorText"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: saveErrorBanner.message
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.dark ? "#ffd6d4" : "#9c1d16"
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Dismiss"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.accent.bg
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        objectName: "photosSaveErrorDismiss"
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: saveErrorBanner.message = ""
+                    }
+                }
+            }
+        }
+        Connections {
+            target: Library
+            function onSaveError(msg) {
+                saveErrorBanner.message = String(msg || "Couldn’t save library changes.");
+                saveErrTimer.restart();
+            }
+        }
+        Timer {
+            id: saveErrTimer
+            interval: 6000
+            onTriggered: saveErrorBanner.message = ""
+        }
+
         // The window's rim, over everything.
         Rectangle {
             anchors.fill: parent

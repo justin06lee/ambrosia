@@ -16,8 +16,8 @@ Item {
     property bool matchNib: false
     property bool hostedInSheet: false
 
-    property var markerTypes: ["Left Tab Stop", "Right Tab Stop", "First Line Indent", "Left Indent", "Right Indent"]
-    property string markerType: "Right Tab Stop"
+    property var markerTypes: ["Left Tab Stop", "First Line Indent", "Left Indent", "Right Indent"]
+    property string markerType: matchNib ? "Right Tab Stop" : "Left Tab Stop"
     property string markerValue: ""
     property string errorText: ""
     property bool typeMenuOpen: false

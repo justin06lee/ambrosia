@@ -194,6 +194,7 @@ Q_SIGNALS:
     void brought(int count);
     void slideshowExported(bool ok, const QString &outputPath);
     void rescanFinished(bool ok, int count, const QString &error);
+    void saveError(const QString &message);
 
 private:
     struct Album {
@@ -227,6 +228,7 @@ private:
 
     void load();
     bool save() const;
+    bool commitSave(const QString &what);
     void loadIndex();
     void saveIndex() const;
     void recomputeDuplicates();

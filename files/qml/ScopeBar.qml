@@ -39,8 +39,10 @@ Item {
         onAddCriterionClicked: {
             bar.extraSliceOpen = !bar.extraSliceOpen;
             if (bar.extraSliceOpen) {
-                searchForSlice.text = bar.finder.searchText || "";
+                searchForSlice.text = bar.finder.searchTag || "";
                 searchForSlice.fieldInput.forceActiveFocus();
+            } else if (bar.finder.searchTag !== "") {
+                bar.finder.setSearchTag("");
             }
         }
     }
@@ -90,19 +92,24 @@ Item {
         }
     }
 
+    // Additional condition row toggled by "+": filters by Finder tag (search:?...&tag=...),
+    // combining cleanly with the toolbar query and Kind criterion rather than duplicating toolbar search.
     SearchForSlice {
         id: searchForSlice
         objectName: "finderSearchForSlice"
         visible: bar.extraSliceOpen
         embedded: true
         dark: Finder.dark
+        label: "Tag:"
         y: 2 * Finder.scopeRow
         width: bar.width
         height: Finder.scopeRow
-        onEdited: (q) => bar.finder.typeSearch(q)
-        onAccepted: (q) => bar.finder.typeSearch(q)
+        onEdited: (tag) => bar.finder.setSearchTag(tag)
+        onAccepted: (tag) => bar.finder.setSearchTag(tag)
         onCancelled: {
             bar.extraSliceOpen = false;
+            if (bar.finder.searchTag !== "")
+                bar.finder.setSearchTag("");
             bar.finder.focusResults();
         }
     }
