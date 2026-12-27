@@ -2643,6 +2643,7 @@ int main() {
                 throw new Error(`test_tl failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TL_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -2846,6 +2847,7 @@ int main() {
                 throw new Error(`test_tp failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TP_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -2903,6 +2905,7 @@ int main() {
                 throw new Error(`test_tn failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TN_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3028,6 +3031,7 @@ int main() {
                 throw new Error(`test_tq failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TQ_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3121,6 +3125,7 @@ int main() {
                 throw new Error(`test_tr failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TR_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3214,6 +3219,7 @@ int main() {
                 throw new Error(`test_tu failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TU_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3332,6 +3338,7 @@ int main() {
                 throw new Error(`test_tw failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TW_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3413,6 +3420,7 @@ int main() {
                 throw new Error(`test_tx failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_TX_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -3507,6 +3515,7 @@ int main() {
                 throw new Error(`test_ua failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_UA_CPP_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -5487,6 +5496,7 @@ int main(int argc, char **argv) {
                 throw new Error(`test_ve_charsets failed (status=${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("VE_CHARSETS_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -5575,6 +5585,7 @@ Item {
                 throw new Error(`RecordingStopReachable failed:\nstdout=${r.stdout}\nstderr=${r.stderr}`);
             expect(r.stdout).toContain("PASS   : qmltestrunner::RecordingStopReachable::test_stop_stays_visible_with_live_activity_off()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -6473,6 +6484,7 @@ int main(int argc, char **argv) {
                 throw new Error(`test_ut_clip failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
             expect(run.stdout).toContain("ROUND_UT_CLIPBOARD_PASTE_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -6722,6 +6734,7 @@ int main(int argc, char **argv) {
                 }
             }
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -7910,6 +7923,7 @@ Item {
             expect(r.stdout).toContain("PASS   : qmltestrunner::MusicSettingsDeadControlsVL::test_unbacked_controls_disabled_and_live_enabled()");
             expect(r.stderr).not.toContain("ReferenceError");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -8031,6 +8045,7 @@ Item {
             const spotSrc = readFileSync(join(ROOT, "settings/qml/SpotlightPage.qml"), "utf8");
             expect(spotSrc).toContain("Preferences.all.searchImprove !== false");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -8779,6 +8794,7 @@ int main() {
             expect(accessCpp).toContain("bool Access::scrollZoom()");
             expect(accessCpp).toContain("void Access::setScrollZoom(bool on)");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -9115,6 +9131,7 @@ Item {
             expect(mb).toContain('enabled: hasTracks');
             expect(mb).toContain('enabled: hasQueue');
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -9407,6 +9424,7 @@ Item {
             expect(mb).toContain("enabled: bar.book.hasDuplicates");
             expect(mb).toContain("enabled: bar.book.hasSampleText");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -9586,6 +9604,7 @@ Item {
             expect(mb).toContain("enabled: bar.calculator.hasExpression");
             expect(mb).toContain("bar.calculator.canUndoHistory");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -9808,6 +9827,7 @@ Item {
                 throw new Error(`Round WT MessagesWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
             expect(r.stdout).toContain("PASS   : qmltestrunner::MessagesWalkthroughWT::test_scheduled_offline_safety_and_scale()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -10058,6 +10078,7 @@ Item {
                 throw new Error(`Round WV DiskUtilityWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
             expect(r.stdout).toContain("PASS   : qmltestrunner::DiskUtilityWalkthroughWV::test_pending_op_cancel_safety_and_scale()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -10477,6 +10498,7 @@ Item {
                 throw new Error(`XB FontBookWindow failed:\n${rf.stdout}\n${rf.stderr}`);
             expect(rf.stdout).toContain("PASS   : qmltestrunner::FontBookExportXB::test_export_finished_shows_alert()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -10882,6 +10904,7 @@ Item {
                 expect(rn.stdout).toContain("PASS   : qmltestrunner::NetworkFirewallErrorXC::test_firewall_error_shown_and_cleared()");
             }
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -11056,6 +11079,7 @@ int main(int argc, char **argv) {
                 expect(run.stdout).toContain(`XD_STORE_${tag}_OK`);
             }
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -11236,6 +11260,7 @@ Item {
                 throw new Error(`XD TextEdit failed:\n${rte.stdout}\n${rte.stderr}`);
             expect(rte.stdout).toContain("PASS   : qmltestrunner::TextEditConflictXD::test_refuses_silent_overwrite_on_external_edit_and_delete()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -11411,6 +11436,7 @@ inline void explicit_bzero(void *p, size_t n) {
                 throw new Error(`xe failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
             expect(run.stdout).toContain("XE_ADDCONTACT_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -11780,6 +11806,7 @@ Item {
                 expect(rq.stdout).toContain("PASS   : qmltestrunner::MessagesAttemptedCrashXG::test_attempted_persisted_and_never_auto_resent_after_restart()");
             }
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -12207,6 +12234,7 @@ int main(int argc, char **argv) {
             if (rHdr.status !== 0) throw new Error(`test_xj_hdrs failed (${rHdr.status}): ${rHdr.stdout} ${rHdr.stderr}`);
             expect(rHdr.stdout).toContain("XJ_HDRS_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -12658,6 +12686,7 @@ int main(int argc, char **argv) {
             if (r.status !== 0) throw new Error(`test_xk_photos failed (${r.status}): ${r.stdout} ${r.stderr}`);
             expect(r.stdout).toContain("XK_PHOTOS_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -13460,43 +13489,52 @@ int main(int argc, char **argv) {
     // Subsequent set() on folderViewsJson now succeeds cleanly!
     assert(FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("list"), true));
 
-    // 3) Round XZ: saveJsonObject, saveSmartFolder (add + single-write rename), and removeSmartFolder
-    //    MUST check QSettings::status() after sync() on a read-only file/dir and leave old entries intact!
-    const QUrl sf1(QStringLiteral("search:?kind=document&title=Invoices"));
-    const QUrl sf2(QStringLiteral("search:?kind=document&title=Taxes"));
-    const QUrl sf3(QStringLiteral("search:?kind=image&title=Receipts"));
-    assert(FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("Invoices"), sf1));
+    // 3) Round XZ + YC: saveJsonObject, saveSmartFolder (add + single-write rename), removeSmartFolder,
+    //    and commitKey (customFavorites) MUST fail cleanly on read-only disk AND recover on the SAME
+    //    QSettings instance once writable again (no sticky QSettings::status() poison, and failed "two"
+    //    MUST NOT leak to disk later!).
+    const QUrl sf1(QStringLiteral("search:?kind=document&title=One"));
+    const QUrl sf2(QStringLiteral("search:?kind=document&title=Two"));
+    const QUrl sf3(QStringLiteral("search:?kind=image&title=Three"));
+    const QUrl sf4(QStringLiteral("search:?kind=image&title=Four"));
+    assert(FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("one"), sf1));
     assert(FolderViewPrefs::loadSmartFolders(settings).size() == 1);
 
-    // Make ini + dir read-only -> QSettings::sync() fails with AccessError!
+    // Make ini + dir read-only -> writes on the SAME settings instance MUST return false!
     assert(QFile::setPermissions(ini, QFileDevice::ReadOwner));
     assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
     {
-        QSettings roSettings(ini, QSettings::IniFormat);
         bool corrupt = true;
-        // Single-write rename on read-only disk MUST return false (not corrupt) AND preserve "Invoices"!
-        assert(!FolderViewPrefs::saveSmartFolder(roSettings, QStringLiteral("Taxes"), sf2, sf1, &corrupt));
+        assert(!FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("two"), sf2, {}, &corrupt));
         assert(!corrupt);
-        assert(!FolderViewPrefs::saveSmartFolder(roSettings, QStringLiteral("Receipts"), sf3, {}, &corrupt));
+        assert(!FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("two-renamed"), sf2, sf1, &corrupt));
         assert(!corrupt);
-        assert(!FolderViewPrefs::removeSmartFolder(roSettings, sf1, &corrupt));
+        assert(!FolderViewPrefs::removeSmartFolder(settings, sf1, &corrupt));
         assert(!corrupt);
-        assert(!FolderViewPrefs::set(roSettings, QUrl::fromLocalFile(tmpDir), QStringLiteral("icon"), false, &corrupt));
+        assert(!FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("icon"), false, &corrupt));
         assert(!corrupt);
-        const QVariantList stillThere = FolderViewPrefs::loadSmartFolders(roSettings);
+        assert(!FolderViewPrefs::commitKey(settings, QStringLiteral("sidebar/customFavorites"), QStringList{QStringLiteral("/tmp/fav")}, false));
+        const QVariantList stillThere = FolderViewPrefs::loadSmartFolders(settings);
         assert(stillThere.size() == 1);
-        assert(stillThere[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("Invoices"));
+        assert(stillThere[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("one"));
     }
+    // Repair permissions -> SAME settings instance MUST save "three", "four", and customFavorites cleanly!
     assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
     assert(QFile::setPermissions(ini, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
-    // Writable again: single-write rename atomically replaces Invoices -> Taxes in place!
+    assert(FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("three"), sf3));
+    assert(FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("four"), sf4, sf3));
+    assert(FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("icon"), false));
+    assert(FolderViewPrefs::commitKey(settings, QStringLiteral("sidebar/customFavorites"), QStringList{QStringLiteral("/tmp/fav1")}, false));
+    assert(FolderViewPrefs::commitKey(settings, QStringLiteral("sidebar/customFavorites"), QStringList{QStringLiteral("/tmp/fav1"), QStringLiteral("/tmp/fav2")}, false));
+    // Read back from disk with a brand-new QSettings: MUST have "one" and "four", NEVER failed "two"!
     {
-        QSettings rwSettings(ini, QSettings::IniFormat);
-        assert(FolderViewPrefs::saveSmartFolder(rwSettings, QStringLiteral("Taxes"), sf2, sf1));
-        const QVariantList renamed = FolderViewPrefs::loadSmartFolders(rwSettings);
-        assert(renamed.size() == 1);
-        assert(renamed[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("Taxes"));
-        assert(renamed[0].toMap().value(QStringLiteral("url")).toString() == sf2.toString());
+        QSettings diskCheck(ini, QSettings::IniFormat);
+        const QVariantList onDisk = FolderViewPrefs::loadSmartFolders(diskCheck);
+        assert(onDisk.size() == 2);
+        assert(onDisk[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("one"));
+        assert(onDisk[1].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("four"));
+        assert(FolderViewPrefs::get(diskCheck, QUrl::fromLocalFile(tmpDir)).value(QStringLiteral("view")).toString() == QStringLiteral("icon"));
+        assert(diskCheck.value(QStringLiteral("sidebar/customFavorites")).toStringList() == (QStringList{QStringLiteral("/tmp/fav1"), QStringLiteral("/tmp/fav2")}));
     }
 
     std::puts("XR_GUARDS_OK");
@@ -13538,6 +13576,7 @@ int main(int argc, char **argv) {
             if (r.status !== 0) throw new Error(`test_xr failed (${r.status}): ${r.stdout} ${r.stderr}`);
             expect(r.stdout).toContain("XR_GUARDS_OK");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -13866,6 +13905,7 @@ Item {
             if (rMsg.status !== 0) throw new Error(`XS Messages timer test failed:\n${rMsg.stdout}\n${rMsg.stderr}`);
             expect(rMsg.stdout).toContain("PASS   : qmltestrunner::MessagesDiskRefusalTimerXS::test_real_timer_fires_once_and_manual_retry_works()");
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -13936,6 +13976,7 @@ sys.exit(0)
             const p5 = runProbe(5, { "text/plain": "public-note", "application/x-kde-passwordManagerHint": "public" });
             expect(parseSafeProbeOutput(p5.stdout, 5)).toEqual({ ok: true, seq: 5, text: "public-note" });
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
@@ -14049,6 +14090,7 @@ int main(int argc, char **argv) {
             const shareSrc = readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8");
             expect(shareSrc).toContain('line.trimmed() == u"_share_printers=1"_s');
         } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
