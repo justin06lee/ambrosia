@@ -46,6 +46,7 @@ public:
     Q_INVOKABLE QString sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc = QString(), const QStringList &attachments = QStringList());
 
     Q_INVOKABLE void addAccount(const QString &name, const QString &email, const QString &imapHost, const QString &smtpHost, const QString &password);
+    Q_INVOKABLE QVariantMap updateAccountSmtp(const QString &id, const QString &smtpHost, int smtpPort, bool useTls);
     Q_INVOKABLE void removeAccount(const QString &id);
     Q_INVOKABLE void syncAll();
     Q_INVOKABLE QVariantList searchContacts(const QString &query) const;

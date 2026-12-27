@@ -16,22 +16,65 @@ Rectangle {
     property bool activeControls: false
     property bool matchNib: false
     property bool showTabPill: true
+    // Each entry: { accountId, description, host, port, useTls, userName, accountName }
     property var servers: []
+    property int selectedIndex: 0
     property int activeTab: 0
     property string descriptionText: ""
     property string userNameText: ""
     property string passwordText: ""
     property string hostNameText: ""
-    property bool autoManage: true
+    property bool autoManage: false
     property string portText: ""
-    property bool useTls: false
-    property string authMethod: "<Noloc>"
+    property bool useTls: true
+    property string authMethod: "Password"
+    property string errorText: ""
 
     signal addServerClicked()
     signal removeServerClicked()
     signal helpClicked()
     signal cancelled()
     signal accepted()
+
+    function selectRow(idx) {
+        if (!Array.isArray(servers) || idx < 0 || idx >= servers.length) {
+            selectedIndex = -1;
+            descriptionText = "";
+            userNameText = "";
+            passwordText = "";
+            hostNameText = "";
+            portText = "";
+            useTls = true;
+            return;
+        }
+        selectedIndex = idx;
+        const row = servers[idx];
+        descriptionText = String(row.description || row.accountName || "");
+        userNameText = String(row.userName || "");
+        passwordText = "";
+        hostNameText = String(row.host || "");
+        portText = String(row.port || (row.useTls !== false ? 465 : 587));
+        useTls = row.useTls !== false;
+        errorText = "";
+    }
+
+    onServersChanged: {
+        if (!matchNib && Array.isArray(servers) && servers.length > 0)
+            selectRow(Math.max(0, Math.min(selectedIndex, servers.length - 1)));
+        else if (!matchNib)
+            selectRow(-1);
+    }
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.cancelled()
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.accepted()
+    }
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
@@ -60,27 +103,49 @@ Rectangle {
     readonly property color checkOffFill: dark ? "#3d3b3b" : "#eeeeee"
     readonly property color boxPopFill: dark ? "#424141" : "#e9e9e9"
     readonly property color disPopFill: dark ? "#373737" : "#f1f1f1"
-    readonly property bool hasSelection: !matchNib && servers.length > 0
+    readonly property bool hasSelection: !matchNib && Array.isArray(servers) && selectedIndex >= 0 && selectedIndex < servers.length
 
     component SmtpField: Rectangle {
+        id: fld
         property string value: ""
         property string placeholder: ""
         property bool rightAlign: false
+        property bool editable: false
+        property string inputName: ""
+        signal edited(string nextText)
         height: 24; radius: 6
         color: root.fieldFill
-        border.width: 1
-        border.color: root.fieldBorder
+        border.width: fldInput.activeFocus ? 2 : 1
+        border.color: fldInput.activeFocus ? Theme.accent.bg : root.fieldBorder
 
         Text {
+            visible: !fld.editable || fld.value.length === 0
             x: 6.5; y: 0; width: parent.width - 13; height: parent.height
-            text: parent.value.length > 0 ? parent.value : parent.placeholder
-            color: parent.value.length > 0 ? root.labelInk : root.phInk
+            text: (!fld.editable && fld.value.length > 0) ? fld.value : fld.placeholder
+            color: (!fld.editable && fld.value.length > 0) ? root.labelInk : root.phInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
-            horizontalAlignment: parent.rightAlign ? Text.AlignRight : Text.AlignLeft
+            horizontalAlignment: fld.rightAlign ? Text.AlignRight : Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
+        }
+
+        TextInput {
+            id: fldInput
+            objectName: fld.inputName
+            visible: fld.editable
+            enabled: fld.editable
+            x: 6.5; y: 0; width: parent.width - 13; height: parent.height
+            text: fld.value
+            color: root.labelInk
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            clip: true
+            selectByMouse: true
+            horizontalAlignment: fld.rightAlign ? TextInput.AlignRight : TextInput.AlignLeft
+            verticalAlignment: TextInput.AlignVCenter
+            onTextEdited: fld.edited(text)
         }
     }
 
@@ -102,23 +167,71 @@ Rectangle {
         }
         Rectangle { x: 1; y: 28; width: 429; height: 1; color: root.headerLine }
         Rectangle { x: 1; y: 29; width: 429; height: 0.5; color: root.headerShadow }
+
+        ListView {
+            visible: !root.matchNib
+            x: 1; y: 30; width: 429; height: 111
+            clip: true
+            model: root.servers
+            delegate: Item {
+                required property var modelData
+                required property int index
+                objectName: "smtpServerRow_" + index
+                width: ListView.view ? ListView.view.width : 429
+                height: 22
+                readonly property bool isSel: index === root.selectedIndex
+                Rectangle {
+                    anchors.fill: parent
+                    color: parent.isSel ? Theme.accent.bg : "transparent"
+                }
+                Text {
+                    x: 10; width: 96; height: parent.height
+                    text: String(modelData.description || modelData.accountName || "")
+                    color: parent.isSel ? "#ffffff" : root.labelInk
+                    elide: Text.ElideRight
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 115; width: 96; height: parent.height
+                    text: String(modelData.host || "")
+                    color: parent.isSel ? "#ffffff" : root.labelInk
+                    elide: Text.ElideRight
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 221; width: 196; height: parent.height
+                    text: String(modelData.accountName || "")
+                    color: parent.isSel ? "#ffffff" : root.labelInk
+                    elide: Text.ElideRight
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.selectRow(index)
+                }
+            }
+        }
     }
 
-    // Segmented + | - control (x=20, y=166, w=48, h=24, r=7)
+    // Segmented + | - control (standalone SMTP add/remove is tied to Accounts)
     Rectangle {
         x: 20; y: 166; width: 48; height: 24; radius: 7
         color: root.btnFill
+        opacity: root.matchNib ? 1.0 : 0.45
         Item {
             x: 0; y: 0; width: 24; height: 24
             Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
             Rectangle { anchors.centerIn: parent; width: 1.25; height: 10; radius: 0.6; color: root.btnInk }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addServerClicked() }
+            MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.addServerClicked() }
         }
         Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: root.segDiv }
         Item {
             x: 24; y: 0; width: 24; height: 24
             Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeServerClicked() }
+            MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.removeServerClicked() }
         }
     }
 
@@ -163,11 +276,19 @@ Rectangle {
     SmtpField { x: 189; y: 298; width: 242.5; value: root.passwordText; placeholder: root.hasSelection ? "" : "No Selection" }
 
     Text { x: 75; y: 332; width: 106.5; height: 16; text: "Host Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    SmtpField { x: 189; y: 328; width: 242.5; value: root.hostNameText; placeholder: root.hasSelection ? "" : "No Selection" }
+    SmtpField {
+        x: 189; y: 328; width: 242.5
+        value: root.hostNameText
+        placeholder: root.hasSelection ? "smtp.example.com" : "No Selection"
+        editable: root.hasSelection
+        inputName: "smtpHostInput"
+        onEdited: (t) => { root.hostNameText = t; root.errorText = ""; }
+    }
 
-    // Automatically manage connection settings
+    // Automatically manage connection settings (disabled: manual host/port/TLS edited below)
     Item {
         x: 190; y: 359; width: 240; height: 14
+        opacity: root.matchNib ? 1.0 : 0.45
         Rectangle {
             width: 14; height: 14; radius: 4
             color: (root.hasSelection && root.autoManage) ? root.checkOnFill : root.checkOffFill
@@ -185,12 +306,19 @@ Rectangle {
                 }
             }
         }
-        Text { x: 17.5; y: 0; height: 14; text: "Automatically manage connection settings"; color: root.hasSelection ? root.headerInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        MouseArea { anchors.fill: parent; enabled: root.hasSelection; onClicked: root.autoManage = !root.autoManage }
+        Text { x: 17.5; y: 0; height: 14; text: "Automatically manage connection settings"; color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     }
 
     Text { x: 75; y: 384; width: 106.5; height: 16; text: "Port:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    SmtpField { x: 189; y: 380; width: 148; value: root.portText; placeholder: root.hasSelection ? "" : "0"; rightAlign: true }
+    SmtpField {
+        x: 189; y: 380; width: 148
+        value: root.portText
+        placeholder: root.hasSelection ? "465" : "0"
+        rightAlign: true
+        editable: root.hasSelection
+        inputName: "smtpPortInput"
+        onEdited: (t) => { root.portText = t; root.errorText = ""; }
+    }
 
     Item {
         x: 344; y: 385; width: 90; height: 14
@@ -212,7 +340,7 @@ Rectangle {
             }
         }
         Text { x: 17.5; y: 0; height: 14; text: "Use TLS/SSL"; color: root.hasSelection ? root.headerInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        MouseArea { anchors.fill: parent; enabled: root.hasSelection; onClicked: root.useTls = !root.useTls }
+        MouseArea { objectName: "smtpTlsCheck"; anchors.fill: parent; enabled: root.hasSelection; onClicked: root.useTls = !root.useTls }
     }
 
     Text { x: 75; y: 413; width: 106.5; height: 16; text: "Authentication:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
@@ -241,6 +369,17 @@ Rectangle {
         }
     }
 
+    Text {
+        objectName: "smtpErrorLabel"
+        visible: root.errorText !== ""
+        x: 54; y: 468; width: 245
+        elide: Text.ElideRight
+        text: root.errorText
+        color: Theme.color.palette.red
+        font.family: Theme.uiFont; font.pixelSize: 11
+        renderType: Text.NativeRendering
+    }
+
     // Bottom buttons: Help ?, Cancel, OK (y=463)
     Rectangle {
         x: 20; y: 463; width: 24; height: 24; radius: 12; color: root.btnFill
@@ -250,11 +389,11 @@ Rectangle {
     Rectangle {
         x: 307; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
+        MouseArea { objectName: "smtpCancelBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
     Rectangle {
         x: 385; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
+        MouseArea { objectName: "smtpOkBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }

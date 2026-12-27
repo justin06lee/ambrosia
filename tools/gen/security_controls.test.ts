@@ -3309,4 +3309,72 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TX: mail/src/smtp_url.h validates SMTP hosts/ports/TLS and RFC 5322 header names", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tx-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tx.cpp");
+            const binPath = join(tmp, "test_tx");
+            writeFileSync(
+                cppPath,
+                `#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "mail/src/smtp_url.h")}"
+
+int main() {
+    using namespace ambrosia::mail;
+    auto tls = buildSmtpUrl("smtp.fastmail.com", 465, true);
+    assert(tls.ok && tls.url == "smtps://smtp.fastmail.com:465");
+    auto starttls = buildSmtpUrl("smtp.fastmail.com", 587, false);
+    assert(starttls.ok && starttls.url == "smtp://smtp.fastmail.com:587");
+    auto defPort = buildSmtpUrl("mail.example.org", 0, true);
+    assert(defPort.ok && defPort.url == "smtps://mail.example.org:465");
+    // Reject bad schemes, whitespace/injection, bad ports
+    assert(!buildSmtpUrl("", 465, true).ok);
+    assert(!buildSmtpUrl("http://evil.example", 465, true).ok);
+    assert(!buildSmtpUrl("smtp.example.com/inject", 465, true).ok);
+    assert(!buildSmtpUrl("smtp.example.com", 70000, true).ok);
+
+    assert(isValidHeaderName("X-Mailer"));
+    assert(isValidHeaderName("List-Id"));
+    assert(!isValidHeaderName(""));
+    assert(!isValidHeaderName("Bad:Header"));
+    assert(!isValidHeaderName("Bad Header"));
+
+    std::cout << "ROUND_TX_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tx failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TX_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

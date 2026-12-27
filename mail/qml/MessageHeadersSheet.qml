@@ -8,7 +8,10 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property var headers: []
+    property int selectedIndex: -1
+    property string errorText: ""
 
     signal addHeaderRequested()
     signal accepted(var headers)
@@ -16,6 +19,58 @@ Item {
 
     implicitWidth: 346
     implicitHeight: 231
+
+    function isValidHeaderName(raw) {
+        const s = String(raw || "").trim();
+        if (s.length === 0 || s.length > 128)
+            return false;
+        for (let i = 0; i < s.length; ++i) {
+            const c = s.charCodeAt(i);
+            if (c < 33 || c > 126 || c === 58) // printable ASCII except ':'
+                return false;
+        }
+        return true;
+    }
+
+    function commitDraftHeader() {
+        const clean = headerInput.text.trim();
+        if (clean === "") {
+            errorText = "Enter a header name (for example, X-Mailer).";
+            return false;
+        }
+        if (!isValidHeaderName(clean)) {
+            errorText = "Header names cannot contain spaces or colons.";
+            return false;
+        }
+        errorText = "";
+        const cur = Array.isArray(headers) ? headers.slice() : [];
+        if (!cur.some(h => String(h).toLowerCase() === clean.toLowerCase()))
+            cur.push(clean);
+        headers = cur;
+        selectedIndex = cur.length - 1;
+        headerInput.text = "";
+        return true;
+    }
+
+    function removeSelected() {
+        if (!Array.isArray(headers) || selectedIndex < 0 || selectedIndex >= headers.length)
+            return;
+        const cur = headers.slice();
+        cur.splice(selectedIndex, 1);
+        headers = cur;
+        selectedIndex = cur.length > 0 ? Math.min(selectedIndex, cur.length - 1) : -1;
+    }
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.cancelled()
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && !root.matchNib && !headerInput.activeFocus
+        onActivated: root.accepted(root.headers)
+    }
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#262626"
@@ -31,10 +86,10 @@ Item {
         anchors.fill: parent
         color: root.ground
 
-        // Table box (20, 20, 306x157)
+        // Table box (20, 20, 306x130 when live so inline add field fits cleanly; 306x157 in matchNib)
         Rectangle {
             x: 20; y: 20
-            width: 306; height: 157
+            width: 306; height: root.matchNib ? 157 : 124
             color: root.tableBg
             border.width: 1
             border.color: root.tableRim
@@ -51,14 +106,14 @@ Item {
                 renderType: Text.NativeRendering
             }
 
-            // Column divider tick (x=280, y=27..43 in window => x=260, y=7, h=16 inside box)
+            // Column divider tick
             Rectangle {
                 x: 260; y: 7
                 width: 1; height: 16
                 color: root.colTick
             }
 
-            // Header bottom hairline (y=48 in window => y=28 inside box)
+            // Header bottom hairline
             Rectangle {
                 x: 1; y: 28
                 width: 304; height: 1
@@ -72,24 +127,82 @@ Item {
 
             ListView {
                 x: 1; y: 30
-                width: 304; height: 126
+                width: 304; height: parent.height - 31
                 clip: true
                 model: root.headers
                 delegate: Item {
                     required property string modelData
-                    width: ListView.view.width
+                    required property int index
+                    objectName: "msgHeaderRow_" + index
+                    width: ListView.view ? ListView.view.width : 304
                     height: 20
+                    Rectangle {
+                        anchors.fill: parent
+                        color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
+                    }
                     Text {
                         x: 9
+                        width: parent.width - 18
+                        elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        color: root.ink
+                        color: index === root.selectedIndex ? "#ffffff" : root.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                         renderType: Text.NativeRendering
                     }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.selectedIndex = index
+                    }
                 }
             }
+        }
+
+        // Inline new-header input (live mode only; hidden in matchNib)
+        Rectangle {
+            visible: !root.matchNib
+            x: 20; y: 150
+            width: 306; height: 22
+            radius: 5
+            color: root.tableBg
+            border.width: headerInput.activeFocus ? 2 : 1
+            border.color: headerInput.activeFocus ? Theme.accent.bg : root.tableRim
+            TextInput {
+                id: headerInput
+                objectName: "msgHeaderAddInput"
+                anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
+                verticalAlignment: TextInput.AlignVCenter
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                clip: true
+                selectByMouse: true
+                onTextEdited: root.errorText = ""
+                Keys.onReturnPressed: root.commitDraftHeader()
+                Keys.onEnterPressed: root.commitDraftHeader()
+                Text {
+                    visible: headerInput.text === ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Add header (e.g. X-Mailer, List-Id)"
+                    color: root.dark ? "#7a7a7a" : "#8c8c8c"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                }
+            }
+        }
+
+        Text {
+            objectName: "msgHeaderErrorLabel"
+            visible: !root.matchNib && root.errorText !== ""
+            x: 20; y: 173
+            width: 306
+            elide: Text.ElideRight
+            text: root.errorText
+            color: Theme.color.palette.red
+            font.family: Theme.uiFont
+            font.pixelSize: 10
+            renderType: Text.NativeRendering
         }
 
         // "+" button (20, 187, 37.5x24, r=7)
@@ -114,8 +227,37 @@ Item {
 
             MouseArea {
                 id: addMa
+                objectName: "msgHeaderAddBtn"
                 anchors.fill: parent
-                onClicked: root.addHeaderRequested()
+                onClicked: {
+                    if (root.matchNib)
+                        root.addHeaderRequested();
+                    else
+                        root.commitDraftHeader();
+                }
+            }
+        }
+
+        // "-" remove button (live mode only)
+        Rectangle {
+            visible: !root.matchNib
+            x: 63; y: 187
+            width: 37.5; height: 24
+            radius: 7
+            opacity: root.selectedIndex >= 0 ? 1.0 : 0.45
+            color: remMa.pressed ? root.btnPressed : root.btnBg
+            Rectangle {
+                anchors.centerIn: parent
+                width: 10; height: 1.15
+                radius: 0.5
+                color: root.ink
+            }
+            MouseArea {
+                id: remMa
+                objectName: "msgHeaderRemoveBtn"
+                anchors.fill: parent
+                enabled: root.selectedIndex >= 0
+                onClicked: root.removeSelected()
             }
         }
 
@@ -137,6 +279,7 @@ Item {
             }
             MouseArea {
                 id: cancelMa
+                objectName: "msgHeaderCancelBtn"
                 anchors.fill: parent
                 onClicked: root.cancelled()
             }
@@ -160,6 +303,7 @@ Item {
             }
             MouseArea {
                 id: okMa
+                objectName: "msgHeaderOkBtn"
                 anchors.fill: parent
                 onClicked: root.accepted(root.headers)
             }

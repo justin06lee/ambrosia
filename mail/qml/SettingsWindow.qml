@@ -346,6 +346,15 @@ PreferencesWindow {
                 text: "Sync All Mail"
                 onClicked: MailStore.syncAll()
             }
+            FlatButton {
+                objectName: "mailEditSmtpBtn"
+                x: 146; y: 216
+                width: 168
+                text: "Edit SMTP Server List…"
+                enabled: (MailStore.accounts || []).length > 0
+                opacity: enabled ? 1.0 : 0.45
+                onClicked: settings.openSmtpServerList()
+            }
             HelpCircle {
                 x: 503; y: 232
                 helpTitle: "Mail Accounts"
@@ -520,14 +529,28 @@ PreferencesWindow {
 
             Label13 { x: 41; y: 122; text: "Show message headers:" }
             Popup {
+                objectName: "mailHeaderDetailPopup"
                 x: 198.5; y: 118; width: 115
                 items: [
                     { text: "None", value: "none" },
                     { text: "Default", value: "default" },
                     { text: "All", value: "all" },
+                    { text: "Custom…", value: "custom" },
                 ]
                 current: Prefs.headerDetail
-                onChosen: (v) => Prefs.headerDetail = v
+                onChosen: (v) => {
+                    if (v === "custom")
+                        settings.openMessageHeadersSheet();
+                    else
+                        Prefs.headerDetail = v;
+                }
+            }
+            FlatButton {
+                objectName: "mailEditHeadersBtn"
+                visible: Prefs.headerDetail === "custom"
+                x: 322; y: 118; width: 108
+                text: "Edit Headers…"
+                onClicked: settings.openMessageHeadersSheet()
             }
 
             Check {
@@ -758,6 +781,102 @@ PreferencesWindow {
                 ]
                 current: String(Prefs.undoSendDelay)
                 onChosen: (v) => Prefs.undoSendDelay = Number(v) || 0
+            }
+        }
+    }
+
+    function openSmtpServerList() {
+        const list = (MailStore.accounts || []).map(a => ({
+            accountId: String(a.id || ""),
+            description: String(a.name || a.email || "SMTP"),
+            host: String(a.smtpHost || ""),
+            port: Number(a.smtpPort || (a.smtpUseTls === false ? 587 : 465)),
+            useTls: a.smtpUseTls !== false,
+            userName: String(a.email || ""),
+            accountName: String(a.name || a.email || ""),
+        }));
+        smtpSheet.servers = list;
+        smtpSheet.errorText = "";
+        smtpSheet.selectRow(list.length > 0 ? 0 : -1);
+        smtpDialogWin.show();
+        smtpDialogWin.requestActivate();
+    }
+
+    function openMessageHeadersSheet() {
+        let cur = [];
+        try {
+            const parsed = JSON.parse(String(Prefs.customHeadersJson || "[]"));
+            if (Array.isArray(parsed))
+                cur = parsed.slice();
+        } catch (e) {}
+        headersSheet.headers = cur;
+        headersSheet.selectedIndex = cur.length > 0 ? 0 : -1;
+        headersSheet.errorText = "";
+        headersDialogWin.show();
+        headersDialogWin.requestActivate();
+    }
+
+    Window {
+        id: smtpDialogWin
+        objectName: "mailSmtpDialogWin"
+        transientParent: settings
+        modality: Qt.WindowModal
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        width: 471; height: 507
+        minimumWidth: 471; maximumWidth: 471
+        minimumHeight: 507; maximumHeight: 507
+        color: "transparent"
+        visible: false
+        SmtpServerListSheet {
+            id: smtpSheet
+            objectName: "mailSmtpServerListSheet"
+            anchors.fill: parent
+            dark: settings.dark
+            activeControls: true
+            onHelpClicked: settings.showHelp("SMTP Servers", "Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account.")
+            onCancelled: smtpDialogWin.close()
+            onAccepted: {
+                if (!smtpSheet.hasSelection) {
+                    smtpDialogWin.close();
+                    return;
+                }
+                const row = smtpSheet.servers[smtpSheet.selectedIndex];
+                const portNum = parseInt(String(smtpSheet.portText || "").trim(), 10);
+                if (!Number.isFinite(portNum) || portNum < 1 || portNum > 65535) {
+                    smtpSheet.errorText = "Port must be between 1 and 65535.";
+                    return;
+                }
+                const res = MailStore.updateAccountSmtp(row.accountId, smtpSheet.hostNameText, portNum, smtpSheet.useTls);
+                if (res && res.ok) {
+                    smtpDialogWin.close();
+                } else {
+                    smtpSheet.errorText = (res && res.error) ? String(res.error) : "Couldn't save SMTP settings.";
+                }
+            }
+        }
+    }
+
+    Window {
+        id: headersDialogWin
+        objectName: "mailHeadersDialogWin"
+        transientParent: settings
+        modality: Qt.WindowModal
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        width: 346; height: 231
+        minimumWidth: 346; maximumWidth: 346
+        minimumHeight: 231; maximumHeight: 231
+        color: "transparent"
+        visible: false
+        MessageHeadersSheet {
+            id: headersSheet
+            objectName: "mailMessageHeadersSheet"
+            anchors.fill: parent
+            dark: settings.dark
+            onCancelled: headersDialogWin.close()
+            onAccepted: (hdrList) => {
+                Prefs.customHeadersJson = JSON.stringify(hdrList || []);
+                Prefs.headerDetail = "custom";
+                headersDialogWin.close();
             }
         }
     }
