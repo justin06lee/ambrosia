@@ -972,20 +972,6 @@ void MailStore::syncAll()
     m_statusText = QStringLiteral("Checking for Mail…");
     Q_EMIT syncingChanged();
 
-    // Fetch latest 15 UIDs via curl imaps:// for the first account asynchronously.
-    const QVariantMap acc = m_accounts.first().toMap();
-    const QString imap = acc.value(QStringLiteral("imapHost")).toString();
-    const QString email = acc.value(QStringLiteral("email")).toString();
-    const QString pass = acc.value(QStringLiteral("password")).toString();
-    const QString accName = acc.value(QStringLiteral("name")).toString();
-    const QString accId = acc.value(QStringLiteral("id")).toString();
-    if (imap.isEmpty() || email.isEmpty()) {
-        m_syncing = false;
-        m_statusText.clear();
-        Q_EMIT syncingChanged();
-        return;
-    }
-
     auto escCurl = [](QString s) {
         s.remove(QLatin1Char('\r'));
         s.remove(QLatin1Char('\n'));
@@ -993,99 +979,135 @@ void MailStore::syncAll()
         s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
         return s;
     };
-    QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
 
-    QString cleanImap = imap.trimmed();
-    cleanImap.remove(QLatin1Char('\r'));
-    cleanImap.remove(QLatin1Char('\n'));
-    QString baseUrl;
-    if (cleanImap.contains(QStringLiteral("://"))) {
-        if (!cleanImap.startsWith(QLatin1String("imap://"), Qt::CaseInsensitive)
-            && !cleanImap.startsWith(QLatin1String("imaps://"), Qt::CaseInsensitive)) {
+    auto remaining = std::make_shared<int>(0);
+    auto anyChanged = std::make_shared<bool>(false);
+    auto finishOne = [this, remaining, anyChanged]() {
+        if (*remaining > 0)
+            --(*remaining);
+        if (*remaining == 0) {
+            if (*anyChanged) {
+                save();
+                Q_EMIT changed();
+            }
             m_syncing = false;
             m_statusText.clear();
             Q_EMIT syncingChanged();
-            return;
         }
-        baseUrl = cleanImap;
-    } else {
-        baseUrl = QStringLiteral("imaps://") + cleanImap;
-    }
-    while (baseUrl.endsWith(QLatin1Char('/')))
-        baseUrl.chop(1);
-    auto *proc = new QProcess(this);
-    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
-        if (err != QProcess::FailedToStart)
-            return;
-        proc->deleteLater();
-        m_syncing = false;
-        m_statusText.clear();
-        Q_EMIT syncingChanged();
-    });
-    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-            [this, proc, baseUrl, email, authCfg, accName, accId](int code, QProcess::ExitStatus status) mutable {
-        const QString out = QString::fromUtf8(proc->read(4 << 20)).trimmed();
-        proc->deleteLater();
-        if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
-            const QStringList nums = out.section(QStringLiteral("SEARCH"), 1).trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
-            const int take = std::min<int>(10, int(nums.size()));
-            for (int k = 0; k < take; ++k) {
-                const QString seq = nums.at(nums.size() - 1 - k);
-                if (seq.isEmpty() || !std::all_of(seq.cbegin(), seq.cend(), [](QChar c) { return c.isDigit(); }))
-                    continue;
-                const QString msgId = accName + QLatin1Char(':') + seq;
-                if (!messageById(msgId).isEmpty())
-                    continue;
-                QProcess fp;
-                fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
-                                                  QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
-                                                  QStringLiteral("--max-redirs"), QStringLiteral("0"),
-                                                  QStringLiteral("--connect-timeout"), QStringLiteral("10"),
-                                                  QStringLiteral("--max-time"), QStringLiteral("15"),
-                                                  QStringLiteral("--max-filesize"), QStringLiteral("33554432"),
-                                                  QStringLiteral("--config"), QStringLiteral("-"),
-                                                  QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq});
-                if (!fp.waitForStarted(3000))
-                    continue;
-                fp.write(authCfg);
-                fp.closeWriteChannel();
-                if (!fp.waitForFinished(8000)) {
-                    fp.kill();
-                    fp.waitForFinished(2000);
-                } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
-                    const QString raw = QString::fromUtf8(fp.read(32 << 20));
-                    QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
-                    m[QStringLiteral("id")] = msgId;
-                    if (m.value(QStringLiteral("to")).toString().isEmpty())
-                        m[QStringLiteral("to")] = email;
-                    m[QStringLiteral("category")] = classifyCategory(
-                        m.value(QStringLiteral("from")).toString(),
-                        m.value(QStringLiteral("subject")).toString());
-                    m_messages.append(m);
+    };
+
+    // Fetch latest UIDs via curl imaps:// across EVERY configured account asynchronously;
+    // one account failing or misconfigured never prevents the remaining accounts from syncing.
+    const QVariantList accountsSnapshot = m_accounts;
+    for (const QVariant &v : accountsSnapshot) {
+        const QVariantMap acc = v.toMap();
+        const QString imap = acc.value(QStringLiteral("imapHost")).toString();
+        const QString email = acc.value(QStringLiteral("email")).toString();
+        const QString pass = acc.value(QStringLiteral("password")).toString();
+        const QString accName = acc.value(QStringLiteral("name")).toString();
+        const QString accId = acc.value(QStringLiteral("id")).toString();
+        if (imap.isEmpty() || email.isEmpty())
+            continue;
+
+        QString cleanImap = imap.trimmed();
+        cleanImap.remove(QLatin1Char('\r'));
+        cleanImap.remove(QLatin1Char('\n'));
+        QString baseUrl;
+        if (cleanImap.contains(QStringLiteral("://"))) {
+            if (!cleanImap.startsWith(QLatin1String("imap://"), Qt::CaseInsensitive)
+                && !cleanImap.startsWith(QLatin1String("imaps://"), Qt::CaseInsensitive)) {
+                continue;
+            }
+            baseUrl = cleanImap;
+        } else {
+            baseUrl = QStringLiteral("imaps://") + cleanImap;
+        }
+        while (baseUrl.endsWith(QLatin1Char('/')))
+            baseUrl.chop(1);
+
+        QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
+        ++(*remaining);
+        auto done = std::make_shared<bool>(false);
+        auto *proc = new QProcess(this);
+        connect(proc, &QProcess::errorOccurred, this, [proc, done, finishOne](QProcess::ProcessError err) mutable {
+            if (err != QProcess::FailedToStart || *done)
+                return;
+            *done = true;
+            proc->deleteLater();
+            finishOne();
+        });
+        connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+                [this, proc, baseUrl, email, authCfg, accName, accId, done, anyChanged, finishOne](int code, QProcess::ExitStatus status) mutable {
+            if (*done)
+                return;
+            *done = true;
+            const QString out = QString::fromUtf8(proc->read(4 << 20)).trimmed();
+            proc->deleteLater();
+            if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
+                const QStringList nums = out.section(QStringLiteral("SEARCH"), 1).trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+                const int take = std::min<int>(10, int(nums.size()));
+                for (int k = 0; k < take; ++k) {
+                    const QString seq = nums.at(nums.size() - 1 - k);
+                    if (seq.isEmpty() || !std::all_of(seq.cbegin(), seq.cend(), [](QChar c) { return c.isDigit(); }))
+                        continue;
+                    const QString legacyId = accName + QLatin1Char(':') + seq;
+                    const QString msgId = (accId.isEmpty() ? accName : accId) + QLatin1Char(':') + seq;
+                    if (!messageById(msgId).isEmpty() || !messageById(legacyId).isEmpty())
+                        continue;
+                    QProcess fp;
+                    fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                                      QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
+                                                      QStringLiteral("--max-redirs"), QStringLiteral("0"),
+                                                      QStringLiteral("--connect-timeout"), QStringLiteral("10"),
+                                                      QStringLiteral("--max-time"), QStringLiteral("15"),
+                                                      QStringLiteral("--max-filesize"), QStringLiteral("33554432"),
+                                                      QStringLiteral("--config"), QStringLiteral("-"),
+                                                      QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq});
+                    if (!fp.waitForStarted(3000))
+                        continue;
+                    fp.write(authCfg);
+                    fp.closeWriteChannel();
+                    if (!fp.waitForFinished(8000)) {
+                        fp.kill();
+                        fp.waitForFinished(2000);
+                    } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
+                        const QString raw = QString::fromUtf8(fp.read(32 << 20));
+                        QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
+                        m[QStringLiteral("id")] = msgId;
+                        if (m.value(QStringLiteral("to")).toString().isEmpty())
+                            m[QStringLiteral("to")] = email;
+                        m[QStringLiteral("category")] = classifyCategory(
+                            m.value(QStringLiteral("from")).toString(),
+                            m.value(QStringLiteral("subject")).toString());
+                        m_messages.append(m);
+                        *anyChanged = true;
+                    }
                 }
             }
-            save();
-            Q_EMIT changed();
-        }
+            if (!authCfg.isEmpty())
+                ::explicit_bzero(authCfg.data(), size_t(authCfg.size()));
+            finishOne();
+        });
+        proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                             QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
+                                             QStringLiteral("--max-redirs"), QStringLiteral("0"),
+                                             QStringLiteral("--connect-timeout"), QStringLiteral("10"),
+                                             QStringLiteral("--max-time"), QStringLiteral("25"),
+                                             QStringLiteral("--max-filesize"), QStringLiteral("4194304"),
+                                             QStringLiteral("--config"), QStringLiteral("-"),
+                                             QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
+                                             QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
+        proc->write(authCfg);
+        proc->closeWriteChannel();
         if (!authCfg.isEmpty())
             ::explicit_bzero(authCfg.data(), size_t(authCfg.size()));
+    }
+
+    if (*remaining == 0) {
         m_syncing = false;
         m_statusText.clear();
         Q_EMIT syncingChanged();
-    });
-    proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
-                                         QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
-                                         QStringLiteral("--max-redirs"), QStringLiteral("0"),
-                                         QStringLiteral("--connect-timeout"), QStringLiteral("10"),
-                                         QStringLiteral("--max-time"), QStringLiteral("25"),
-                                         QStringLiteral("--max-filesize"), QStringLiteral("4194304"),
-                                         QStringLiteral("--config"), QStringLiteral("-"),
-                                         QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
-                                         QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
-    proc->write(authCfg);
-    proc->closeWriteChannel();
-    if (!authCfg.isEmpty())
-        ::explicit_bzero(authCfg.data(), size_t(authCfg.size()));
+    }
 }
 
 namespace {

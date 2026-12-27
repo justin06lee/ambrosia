@@ -496,12 +496,18 @@ Window {
     property string searchScope: "computer"
     property string searchKind: "any"
     property string searchTag: ""
+    property bool sidebarTagView: false
     property url searchFolder: startUrl
     readonly property bool searching: url.toString().startsWith("search:")
-    readonly property bool tagShown: url.toString().startsWith("search:?tag=") && url.toString().indexOf("&") < 0
+    readonly property bool tagShown: searching && sidebarTagView
     readonly property bool scopeBarShown: searching && !tagShown
     property bool keepSearch: false
+    function goSidebarTag(targetUrl) {
+        sidebarTagView = true;
+        go(targetUrl);
+    }
     function openSearch() {
+        sidebarTagView = false;
         if (!searchOpen) {
             if (!scopeBarShown) {
                 searchFolder = local ? url : Places.place("home");
@@ -526,8 +532,11 @@ Window {
             params.push("mode=" + searchToken.mode);
         if (searchKind !== "any")
             params.push("kind=" + searchKind);
-        if (tag !== "")
+        if (tag !== "") {
             params.push("tag=" + encodeURIComponent(tag));
+            // Distinguish search-mode Tag criterion from sidebar tag views across history navigation.
+            params.push("src=search");
+        }
         return "search:?" + params.join("&");
     }
     function newSmartFolder() {
@@ -612,6 +621,7 @@ Window {
         keepSearch = false;
     }
     function updateSearch() {
+        sidebarTagView = false;
         const target = searchTarget();
         if (target === "") {
             if (scopeBarShown)
@@ -685,7 +695,9 @@ Window {
         if (keepSearch)
             return;
         const s = target.toString();
-        if (s.startsWith("search:") && !(s.startsWith("search:?tag=") && s.indexOf("&") < 0)) {
+        const isSidebarTag = s.startsWith("search:?tag=") && s.indexOf("&") < 0;
+        if (s.startsWith("search:") && !isSidebarTag) {
+            sidebarTagView = false;
             const params = {};
             for (const part of s.slice(s.indexOf("?") + 1).split("&")) {
                 const eq = part.indexOf("=");
@@ -703,6 +715,7 @@ Window {
             if (searchTag !== "")
                 scopeBar.extraSliceOpen = true;
         } else {
+            sidebarTagView = isSidebarTag;
             searchOpen = false;
             searchText = "";
             searchToken = null;

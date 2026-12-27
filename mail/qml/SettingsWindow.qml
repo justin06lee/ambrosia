@@ -793,6 +793,17 @@ PreferencesWindow {
         }
     }
 
+    Connections {
+        target: MailStore
+        function onAccountsChanged() {
+            const pref = String(Prefs.sendFromAccount || "auto").trim();
+            if (pref !== "" && pref !== "auto"
+                && !(MailStore.accounts || []).some(a => a && String(a.id || "").trim() === pref)) {
+                Prefs.sendFromAccount = "auto";
+            }
+        }
+    }
+
     function openSmtpServerList() {
         const accs = MailStore.accounts || [];
         const sendFrom = String(Prefs.sendFromAccount || "auto");
