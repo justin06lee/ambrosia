@@ -3926,6 +3926,7 @@ int main(int argc, char **argv) {
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ul-mail-"));
         try {
             const mocOut = join(tmp, "moc_store.cpp");
+            const mocImapOut = join(tmp, "moc_imap_client.cpp");
             const mocRun = spawnSync(
                 moc,
                 [
@@ -3941,6 +3942,21 @@ int main(int argc, char **argv) {
             );
             if (mocRun.status !== 0)
                 throw new Error(`moc mail/src/store.h failed: ${mocRun.stderr}`);
+            const mocImapRun = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    join(ROOT, "mail/src/imap_client.h"),
+                    "-o",
+                    mocImapOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocImapRun.status !== 0)
+                throw new Error(`moc mail/src/imap_client.h failed: ${mocImapRun.stderr}`);
 
             const harnessCpp = join(tmp, "test_ul_mail.cpp");
             const binPath = join(tmp, "test_ul_mail");
@@ -4048,7 +4064,9 @@ int main(int argc, char **argv) {
                     `-I${join(ROOT, "mail/src")}`,
                     harnessCpp,
                     join(ROOT, "mail/src/store.cpp"),
+                    join(ROOT, "mail/src/imap_client.cpp"),
                     mocOut,
+                    mocImapOut,
                     "-framework",
                     "QtCore",
                     "-framework",
@@ -4086,81 +4104,246 @@ int main(int argc, char **argv) {
         }
     });
 
-    test("Round UQ: real compiled MailStore::syncAll async UID+UIDVALIDITY fetch with fake curl on PATH", () => {
+    test("Round UQ + UV: real compiled MailStore::syncAll async TLS/STARTTLS IMAP fetch uses EXAMINE + BODY.PEEK[] and never sets \\Seen", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
         const qtLib = "/opt/homebrew/lib";
         const qtInclude = "/opt/homebrew/include";
         if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
             return;
 
-        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uq-mailsync-"));
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uv-mailsync-"));
+        let serverProc: ReturnType<typeof Bun.spawn> | null = null;
         try {
-            const fakeBin = join(tmp, "bin");
-            const stateFile = join(tmp, "imap-phase.txt");
-            mkdirSync(fakeBin, { recursive: true });
-            writeFileSync(stateFile, "phase1");
-            const fakeCurl = join(fakeBin, "curl");
+            // Generate a temporary self-signed TLS certificate for 127.0.0.1 (test-only fake IMAP server).
+            const certPem = join(tmp, "cert.pem");
+            const keyPem = join(tmp, "key.pem");
+            const sslConf = join(tmp, "openssl.cnf");
             writeFileSync(
-                fakeCurl,
+                sslConf,
+                `[req]
+distinguished_name = dn
+x509_extensions = v3_req
+prompt = no
+[dn]
+CN = 127.0.0.1
+[v3_req]
+basicConstraints = CA:TRUE
+subjectAltName = IP:127.0.0.1,DNS:localhost
+`,
+            );
+            const genCert = spawnSync(
+                "openssl",
+                ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPem, "-out", certPem, "-days", "1", "-config", sslConf],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (genCert.status !== 0)
+                throw new Error(`openssl cert generation failed: ${genCert.stderr}`);
+
+            const stateFile = join(tmp, "imap-phase.txt");
+            const portsFile = join(tmp, "imap-ports.json");
+            const auditFile = join(tmp, "imap-audit.json");
+            const serverPy = join(tmp, "fake_imap_server.py");
+            writeFileSync(stateFile, "phase1");
+            writeFileSync(
+                serverPy,
                 `#!/usr/bin/env python3
-import sys, time, os
+import json, os, socket, ssl, sys, threading, time
 
-args = sys.argv[1:]
-url = ""
-cmd = ""
-for i, a in enumerate(args):
-    if a == "--url" and i + 1 < len(args):
-        url = args[i + 1]
-    elif a == "-X" and i + 1 < len(args):
-        cmd = args[i + 1]
-_ = sys.stdin.read()
+cert_file, key_file, state_file, ports_file, audit_file = sys.argv[1:6]
 
-phase = open(${JSON.stringify(stateFile)}).read().strip()
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
 
-if "broken.test" in url:
-    sys.stderr.write("curl: (67) Login denied with password S3cr3t!Pass\\n")
-    sys.exit(67)
+lock = threading.Lock()
+audit = {
+    "connections": {"slow": 0, "work2": 0, "broken": 0, "notls": 0},
+    "select_calls": 0,
+    "examine_calls": 0,
+    "non_peek_fetches": 0,
+    "peek_fetches": 0,
+    "seen_mutated": [],
+    "cleartext_logins": 0,
+}
 
-if "slow.test" in url:
-    if cmd.startswith("STATUS"):
-        time.sleep(0.30)
-        print("* STATUS INBOX (UIDVALIDITY 777)")
-        sys.exit(0)
-    if cmd == "UID SEARCH ALL":
-        if phase == "phase1":
-            print("* SEARCH 101 102")
-        else:
-            # UID 101 deleted on server, UID 103 arrived -> sequence numbers would still be 1 2!
-            print("* SEARCH 102 103")
-        sys.exit(0)
-    if ";UIDVALIDITY=777/;UID=101" in url:
-        print("From: Alice <alice@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Existing Legacy Mail\\r\\nDate: Mon, 01 Dec 2026 10:00:00 +0000\\r\\nMessage-ID: <uid-101@slow.test>\\r\\n\\r\\nLegacy body.")
-        sys.exit(0)
-    if ";UIDVALIDITY=777/;UID=102" in url:
-        print("From: Bob <bob@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Second Mail\\r\\nDate: Mon, 01 Dec 2026 11:00:00 +0000\\r\\nMessage-ID: <uid-102@slow.test>\\r\\n\\r\\nSecond body.")
-        sys.exit(0)
-    if ";UIDVALIDITY=777/;UID=103" in url:
-        print("From: Carol <carol@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: New Mail After Delete\\r\\nDate: Mon, 01 Dec 2026 12:00:00 +0000\\r\\nMessage-ID: <uid-103@slow.test>\\r\\n\\r\\nAfter delete body.")
-        sys.exit(0)
+def flush_audit():
+    with lock:
+        tmp_p = audit_file + ".tmp"
+        with open(tmp_p, "w") as f:
+            json.dump(audit, f)
+        os.replace(tmp_p, audit_file)
 
-if "work2.test" in url:
-    if cmd.startswith("STATUS"):
-        print("* STATUS INBOX (UIDVALIDITY 888)")
-        sys.exit(0)
-    if cmd == "UID SEARCH ALL":
-        print("* SEARCH 1")
-        sys.exit(0)
-    if ";UIDVALIDITY=888/;UID=1" in url:
-        print("From: Dave <dave@work2.test>\\r\\nTo: u2@work2.test\\r\\nSubject: Second Same-Name Account Mail\\r\\nDate: Mon, 01 Dec 2026 13:00:00 +0000\\r\\nMessage-ID: <uid-1@work2.test>\\r\\n\\r\\nWork2 body.")
-        sys.exit(0)
+SLOW_MSGS = {
+    "101": (
+        r"\\Seen",
+        b"From: Alice <alice@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Existing Legacy Mail\\r\\nDate: Mon, 01 Dec 2026 10:00:00 +0000\\r\\nMessage-ID: <uid-101@slow.test>\\r\\n\\r\\nLegacy body line 1.\\r\\nLegacy body line 2.\\r\\n",
+    ),
+    "102": (
+        r"\\Flagged",
+        b"From: Bob <bob@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Second Mail\\r\\nDate: Mon, 01 Dec 2026 11:00:00 +0000\\r\\nMessage-ID: <uid-102@slow.test>\\r\\n\\r\\nUnread flagged body.\\r\\n",
+    ),
+    "103": (
+        "",
+        b"From: Carol <carol@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: New Mail After Delete\\r\\nDate: Mon, 01 Dec 2026 12:00:00 +0000\\r\\nMessage-ID: <uid-103@slow.test>\\r\\n\\r\\nAfter delete body.\\r\\n",
+    ),
+}
 
-sys.stderr.write("unexpected fake curl call: " + repr(args) + "\\n")
-sys.exit(2)
+WORK2_MSGS = {
+    "1": (
+        "",
+        b"From: Dave <dave@work2.test>\\r\\nTo: u2@work2.test\\r\\nSubject: Second Same-Name Account Mail\\r\\nDate: Mon, 01 Dec 2026 13:00:00 +0000\\r\\nMessage-ID: <uid-1@work2.test>\\r\\n\\r\\nWork2 STARTTLS body.\\r\\n",
+    ),
+}
+
+def handle_conn(raw_sock, role):
+    with lock:
+        audit["connections"][role] += 1
+    flush_audit()
+
+    is_tls = False
+    conn = raw_sock
+    try:
+        if role in ("slow", "broken"):
+            conn = ctx.wrap_socket(raw_sock, server_side=True)
+            is_tls = True
+        if role == "slow":
+            time.sleep(0.25)
+        conn.sendall(b"* OK Fake IMAP Ready\\r\\n")
+        buf = b""
+        selected_ro = False
+        while True:
+            data = conn.recv(4096)
+            if not data:
+                break
+            buf += data
+            while b"\\r\\n" in buf:
+                line, buf = buf.split(b"\\r\\n", 1)
+                s = line.decode("utf-8", "replace")
+                parts = s.split(" ", 2)
+                tag = parts[0]
+                verb = parts[1].upper() if len(parts) > 1 else ""
+                rest = parts[2] if len(parts) > 2 else ""
+
+                if verb == "CAPABILITY":
+                    if role == "notls":
+                        conn.sendall(b"* CAPABILITY IMAP4rev1\\r\\n")
+                    else:
+                        conn.sendall(b"* CAPABILITY IMAP4rev1 STARTTLS\\r\\n")
+                    conn.sendall(f"{tag} OK CAPABILITY completed\\r\\n".encode())
+                elif verb == "STARTTLS":
+                    if role == "notls":
+                        conn.sendall(f"{tag} NO STARTTLS unavailable\\r\\n".encode())
+                    else:
+                        conn.sendall(f"{tag} OK Begin TLS negotiation\\r\\n".encode())
+                        conn = ctx.wrap_socket(conn, server_side=True)
+                        is_tls = True
+                elif verb == "LOGIN":
+                    if not is_tls:
+                        with lock:
+                            audit["cleartext_logins"] += 1
+                        flush_audit()
+                    if role == "broken":
+                        conn.sendall(f"{tag} NO Login denied with password S3cr3t!Pass\\r\\n".encode())
+                    else:
+                        conn.sendall(f"{tag} OK LOGIN completed\\r\\n".encode())
+                elif verb == "SELECT":
+                    selected_ro = False
+                    with lock:
+                        audit["select_calls"] += 1
+                    flush_audit()
+                    conn.sendall(f"{tag} OK SELECT completed\\r\\n".encode())
+                elif verb == "EXAMINE":
+                    selected_ro = True
+                    with lock:
+                        audit["examine_calls"] += 1
+                    flush_audit()
+                    uv = "777" if role == "slow" else "888"
+                    conn.sendall(f"* 2 EXISTS\\r\\n* OK [UIDVALIDITY {uv}] UIDs valid\\r\\n".encode())
+                    conn.sendall(f"{tag} OK [READ-ONLY] EXAMINE completed\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("SEARCH"):
+                    phase = open(state_file).read().strip()
+                    if role == "slow":
+                        uids = "101 102" if phase == "phase1" else "102 103"
+                    else:
+                        uids = "1"
+                    conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
+                    conn.sendall(f"{tag} OK UID SEARCH completed\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH"):
+                    toks = rest.split(" ", 2)
+                    uid = toks[1] if len(toks) > 1 else ""
+                    upper_rest = rest.upper()
+                    if "BODY.PEEK[]" in upper_rest:
+                        with lock:
+                            audit["peek_fetches"] += 1
+                    else:
+                        with lock:
+                            audit["non_peek_fetches"] += 1
+                            if not selected_ro:
+                                audit["seen_mutated"].append(f"{role}:{uid}")
+                    flush_audit()
+                    msgs = SLOW_MSGS if role == "slow" else WORK2_MSGS
+                    if uid in msgs:
+                        flags, body = msgs[uid]
+                        hdr = f"* 1 FETCH (UID {uid} FLAGS ({flags}) BODY[] {{{len(body)}}}\\r\\n".encode()
+                        conn.sendall(hdr + body + b")\\r\\n")
+                    conn.sendall(f"{tag} OK UID FETCH completed\\r\\n".encode())
+                elif verb == "LOGOUT":
+                    conn.sendall(b"* BYE\\r\\n")
+                    conn.sendall(f"{tag} OK LOGOUT completed\\r\\n".encode())
+                    return
+                else:
+                    conn.sendall(f"{tag} OK done\\r\\n".encode())
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+ports = {}
+sockets = []
+for role in ("slow", "work2", "broken", "notls"):
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)
+    ports[role] = srv.getsockname()[1]
+    sockets.append((srv, role))
+
+    def accept_loop(s=srv, r=role):
+        while True:
+            try:
+                c, _ = s.accept()
+            except OSError:
+                break
+            threading.Thread(target=handle_conn, args=(c, r), daemon=True).start()
+
+    threading.Thread(target=accept_loop, daemon=True).start()
+
+flush_audit()
+with open(ports_file + ".tmp", "w") as f:
+    json.dump(ports, f)
+os.replace(ports_file + ".tmp", ports_file)
+
+# Stay alive until parent kills us (max 30s safety cap).
+time.sleep(30)
 `,
                 { mode: 0o755 },
             );
 
+            serverProc = Bun.spawn(["python3", "-u", serverPy, certPem, keyPem, stateFile, portsFile, auditFile], {
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            const deadline = Date.now() + 5000;
+            while (!existsSync(portsFile) && Date.now() < deadline)
+                Bun.sleepSync(20);
+            if (!existsSync(portsFile))
+                throw new Error("Fake TLS IMAP server failed to bind ports");
+            const ports = JSON.parse(readFileSync(portsFile, "utf8")) as Record<string, number>;
+
             const mocOut = join(tmp, "moc_store.cpp");
+            const mocImapOut = join(tmp, "moc_imap_client.cpp");
             const mocRun = spawnSync(
                 moc,
                 [
@@ -4176,9 +4359,24 @@ sys.exit(2)
             );
             if (mocRun.status !== 0)
                 throw new Error(`moc mail/src/store.h failed: ${mocRun.stderr}`);
+            const mocImapRun = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    join(ROOT, "mail/src/imap_client.h"),
+                    "-o",
+                    mocImapOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocImapRun.status !== 0)
+                throw new Error(`moc mail/src/imap_client.h failed: ${mocImapRun.stderr}`);
 
-            const harnessCpp = join(tmp, "test_uq_mailsync.cpp");
-            const binPath = join(tmp, "test_uq_mailsync");
+            const harnessCpp = join(tmp, "test_uv_mailsync.cpp");
+            const binPath = join(tmp, "test_uv_mailsync");
             writeFileSync(
                 harnessCpp,
                 `#include <QCoreApplication>
@@ -4189,9 +4387,11 @@ sys.exit(2)
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSslCertificate>
 #include <QTimer>
 #include <cassert>
 #include <iostream>
+#include "mail/src/imap_client.h"
 #include "mail/src/store.h"
 
 static void waitSyncDone(MailStore &store) {
@@ -4209,10 +4409,19 @@ int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     const QString dataDir = QString::fromLocal8Bit(argv[1]);
     const QString stateFile = QString::fromLocal8Bit(argv[2]);
+    const QString certFile = QString::fromLocal8Bit(argv[3]);
+    const int slowPort = QString::fromLocal8Bit(argv[4]).toInt();
+    const int work2Port = QString::fromLocal8Bit(argv[5]).toInt();
+    const int brokenPort = QString::fromLocal8Bit(argv[6]).toInt();
+    const int noTlsPort = QString::fromLocal8Bit(argv[7]).toInt();
+
+    QFile cf(certFile);
+    assert(cf.open(QIODevice::ReadOnly));
+    const QList<QSslCertificate> caCerts = QSslCertificate::fromDevice(&cf, QSsl::Pem);
+    assert(!caCerts.isEmpty());
+    ambrosia::mail::ImapReadOnlySession::setTestCaCertificates(caCerts);
 
     // Pre-seed a legacy message (old seq-based id "Work:1", no accountId, Message-ID <uid-101@slow.test>)
-    // to verify upgrading to UIDs NEVER duplicates existing messages AND two same-named "Work" accounts
-    // don't hide each other!
     QDir().mkpath(dataDir);
     {
         QJsonArray msgs;
@@ -4238,22 +4447,34 @@ int main(int argc, char **argv) {
         mf.write(QJsonDocument(msgs).toJson());
     }
 
-    // Pre-seed 3 accounts: "Work" (slow.test), second "Work" (work2.test, SAME NAME!), and "Broken" (broken.test)
+    // Pre-seed 4 accounts:
+    //  1) "Work" (implicit TLS imaps://127.0.0.1:slowPort, 250ms delay)
+    //  2) "Work" (STARTTLS imap://127.0.0.1:work2Port, SAME display name!)
+    //  3) "Broken" (implicit TLS, rejects LOGIN echoing S3cr3t!Pass)
+    //  4) "NoTls" (imap:// without STARTTLS -> MUST refuse cleartext login!)
     const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
     QDir().mkpath(cfgDir);
     {
         QJsonArray accs;
         accs.append(QJsonObject{
             {"id", "acc-slow"}, {"name", "Work"}, {"email", "u1@slow.test"},
-            {"imapHost", "imaps://slow.test"}, {"smtpHost", "smtp.slow.test"}, {"password", "pw1"}
+            {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(slowPort)},
+            {"smtpHost", "smtp.slow.test"}, {"password", "pw1"}
         });
         accs.append(QJsonObject{
             {"id", "acc-work2"}, {"name", "Work"}, {"email", "u2@work2.test"},
-            {"imapHost", "imaps://work2.test"}, {"smtpHost", "smtp.work2.test"}, {"password", "pw2"}
+            {"imapHost", QStringLiteral("imap://127.0.0.1:%1").arg(work2Port)},
+            {"smtpHost", "smtp.work2.test"}, {"password", "pw2"}
         });
         accs.append(QJsonObject{
             {"id", "acc-broken"}, {"name", "Broken"}, {"email", "bad@broken.test"},
-            {"imapHost", "imaps://broken.test"}, {"smtpHost", "smtp.broken.test"}, {"password", "S3cr3t!Pass"}
+            {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(brokenPort)},
+            {"smtpHost", "smtp.broken.test"}, {"password", "S3cr3t!Pass"}
+        });
+        accs.append(QJsonObject{
+            {"id", "acc-notls"}, {"name", "NoTls"}, {"email", "no@notls.test"},
+            {"imapHost", QStringLiteral("imap://127.0.0.1:%1").arg(noTlsPort)},
+            {"smtpHost", "smtp.notls.test"}, {"password", "NeverSendMe"}
         });
         QFile af(cfgDir + "/mail-accounts.json");
         assert(af.open(QIODevice::WriteOnly));
@@ -4266,23 +4487,25 @@ int main(int argc, char **argv) {
         syncErrors.append(msg);
     });
 
-    // Fetch 1: MUST return immediately (async, non-blocking even though slow.test sleeps 300ms!)
+    // Fetch 1: MUST return immediately (async, non-blocking even though slow server sleeps 250ms!)
     QElapsedTimer t;
     t.start();
     store.syncAll();
     const qint64 callMs = t.elapsed();
-    assert(callMs < 200); // Non-blocking!
+    assert(callMs < 200);
     assert(store.syncing());
     waitSyncDone(store);
 
-    // Verify failing account reported WITHOUT leaking password!
+    // Verify failing accounts reported WITHOUT leaking passwords!
     assert(!syncErrors.isEmpty());
     assert(syncErrors.last().contains("Broken"));
     assert(!syncErrors.last().contains("S3cr3t!Pass"));
     assert(syncErrors.last().contains("[redacted]"));
+    assert(syncErrors.last().contains("NoTls"));
+    assert(syncErrors.last().contains("STARTTLS"));
+    assert(!syncErrors.last().contains("NeverSendMe"));
 
-    // Verify UIDs fetched & legacy <uid-101@slow.test> migrated WITHOUT duplication,
-    // AND second same-name "Work" account's UID 1 was NOT hidden by legacy "Work:1"!
+    // Verify full RFC 5322 bodies & server FLAGS arrived intact AND legacy migrated without duplicates!
     int count101 = 0, count102 = 0, countWork2 = 0;
     for (const QVariant &v : store.messages()) {
         const QVariantMap m = v.toMap();
@@ -4294,21 +4517,30 @@ int main(int argc, char **argv) {
     assert(count101 == 1);
     assert(count102 == 1);
     assert(countWork2 == 1);
-    assert(!store.messageById("acc-slow:uid:777:101").isEmpty());
-    assert(!store.messageById("acc-slow:uid:777:102").isEmpty());
-    assert(!store.messageById("acc-work2:uid:888:1").isEmpty());
+
+    const QVariantMap m102 = store.messageById("acc-slow:uid:777:102");
+    assert(!m102.isEmpty());
+    assert(m102.value("body").toString().contains("Unread flagged body."));
+    assert(m102.value("read").toBool() == false);    // Unread stays unread!
+    assert(m102.value("flagged").toBool() == true);  // Server \\Flagged preserved!
+
+    const QVariantMap mWork2 = store.messageById("acc-work2:uid:888:1");
+    assert(!mWork2.isEmpty());
+    assert(mWork2.value("body").toString().contains("Work2 STARTTLS body."));
+    assert(mWork2.value("read").toBool() == false);
 
     // UIDVALIDITY saved per account!
-    bool foundUv777 = false;
+    bool foundUv777 = false, foundUv888 = false;
     for (const QVariant &av : store.accounts()) {
         const QVariantMap a = av.toMap();
         if (a.value("id").toString() == "acc-slow" && a.value("uidValidity").toString() == "777")
             foundUv777 = true;
+        if (a.value("id").toString() == "acc-work2" && a.value("uidValidity").toString() == "888")
+            foundUv888 = true;
     }
-    assert(foundUv777);
+    assert(foundUv777 && foundUv888);
 
     // Fetch 2: Server deleted UID 101 and added UID 103 (sequence numbers shifted!).
-    // With UIDs, UID 103 MUST be fetched cleanly!
     {
         QFile sf(stateFile);
         assert(sf.open(QIODevice::WriteOnly | QIODevice::Truncate));
@@ -4316,10 +4548,12 @@ int main(int argc, char **argv) {
     }
     store.syncAll();
     waitSyncDone(store);
-    assert(!store.messageById("acc-slow:uid:777:103").isEmpty());
-    assert(store.messageById("acc-slow:uid:777:103").value("subject").toString() == "New Mail After Delete");
+    const QVariantMap m103 = store.messageById("acc-slow:uid:777:103");
+    assert(!m103.isEmpty());
+    assert(m103.value("subject").toString() == "New Mail After Delete");
+    assert(m103.value("body").toString().contains("After delete body."));
 
-    std::cout << "ROUND_UQ_MAILSYNC_OK\\n";
+    std::cout << "ROUND_UV_MAILSYNC_OK\\n";
     return 0;
 }
 `,
@@ -4343,7 +4577,9 @@ int main(int argc, char **argv) {
                     `-I${join(ROOT, "mail/src")}`,
                     harnessCpp,
                     join(ROOT, "mail/src/store.cpp"),
+                    join(ROOT, "mail/src/imap_client.cpp"),
                     mocOut,
+                    mocImapOut,
                     "-framework",
                     "QtCore",
                     "-framework",
@@ -4361,26 +4597,58 @@ int main(int argc, char **argv) {
                 { encoding: "utf8", timeout: 30000 },
             );
             if (comp.status !== 0)
-                throw new Error(`clang++ test_uq_mailsync failed (${comp.status}): ${comp.stderr}`);
+                throw new Error(`clang++ test_uv_mailsync failed (${comp.status}): ${comp.stderr}`);
 
             const fakeHome = join(tmp, "home");
             const dataDir = join(tmp, "maildata");
             mkdirSync(fakeHome, { recursive: true });
             mkdirSync(dataDir, { recursive: true });
-            const run = spawnSync(binPath, [dataDir, stateFile], {
-                encoding: "utf8",
-                timeout: 20000,
-                env: {
-                    ...process.env,
-                    HOME: fakeHome,
-                    XDG_CONFIG_HOME: join(fakeHome, ".config"),
-                    PATH: `${fakeBin}:${process.env.PATH || "/usr/bin:/bin"}`,
+            const run = spawnSync(
+                binPath,
+                [
+                    dataDir,
+                    stateFile,
+                    certPem,
+                    String(ports.slow),
+                    String(ports.work2),
+                    String(ports.broken),
+                    String(ports.notls),
+                ],
+                {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: {
+                        ...process.env,
+                        HOME: fakeHome,
+                        XDG_CONFIG_HOME: join(fakeHome, ".config"),
+                    },
                 },
-            });
+            );
             if (run.status !== 0)
-                throw new Error(`test_uq_mailsync failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
-            expect(run.stdout).toContain("ROUND_UQ_MAILSYNC_OK");
+                throw new Error(`test_uv_mailsync failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UV_MAILSYNC_OK");
+
+            // Server-side wire audit: ZERO SELECT, ZERO non-PEEK fetches, ZERO \Seen mutations, ZERO cleartext logins!
+            const audit = JSON.parse(readFileSync(auditFile, "utf8")) as {
+                connections: Record<string, number>;
+                select_calls: number;
+                examine_calls: number;
+                non_peek_fetches: number;
+                peek_fetches: number;
+                seen_mutated: string[];
+                cleartext_logins: number;
+            };
+            expect(audit.select_calls).toBe(0);
+            expect(audit.non_peek_fetches).toBe(0);
+            expect(audit.seen_mutated).toEqual([]);
+            expect(audit.cleartext_logins).toBe(0);
+            expect(audit.examine_calls).toBeGreaterThanOrEqual(4); // 2 syncs x 2 good accounts
+            expect(audit.peek_fetches).toBe(4); // slow: 101, 102, 103 + work2: 1
+            // Single connection per account per sync (2 syncs = 2 connections, NOT 10 per sync!)
+            expect(audit.connections.slow).toBe(2);
+            expect(audit.connections.work2).toBe(2);
         } finally {
+            try { serverProc?.kill(); } catch {}
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
@@ -4403,6 +4671,8 @@ int main(int argc, char **argv) {
                 code: string,
                 frameworks: string[],
                 extraIncludes: string[] = [],
+                extraHeaders: string[] = [],
+                extraSources: string[] = [],
             ) => {
                 const mocOut = join(tmp, `moc_${name}.cpp`);
                 const mocRun = spawnSync(
@@ -4413,6 +4683,7 @@ int main(int argc, char **argv) {
                         `-I${qtLib}/QtCore.framework/Headers`,
                         `-I${qtLib}/QtGui.framework/Headers`,
                         `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`,
                         headerPath,
                         "-o",
                         mocOut,
@@ -4421,6 +4692,29 @@ int main(int argc, char **argv) {
                 );
                 if (mocRun.status !== 0)
                     throw new Error(`moc ${name} failed: ${mocRun.stderr}`);
+
+                const extraMocs: string[] = [];
+                for (let idx = 0; idx < extraHeaders.length; ++idx) {
+                    const em = join(tmp, `moc_${name}_extra_${idx}.cpp`);
+                    const er = spawnSync(
+                        moc,
+                        [
+                            `-F${qtLib}`,
+                            `-I${qtInclude}`,
+                            `-I${qtLib}/QtCore.framework/Headers`,
+                            `-I${qtLib}/QtGui.framework/Headers`,
+                            `-I${qtLib}/QtQml.framework/Headers`,
+                            `-I${qtLib}/QtNetwork.framework/Headers`,
+                            extraHeaders[idx]!,
+                            "-o",
+                            em,
+                        ],
+                        { encoding: "utf8", timeout: 15000 },
+                    );
+                    if (er.status !== 0)
+                        throw new Error(`moc ${extraHeaders[idx]} failed: ${er.stderr}`);
+                    extraMocs.push(em);
+                }
 
                 const harnessCpp = join(tmp, `test_ur_${name}.cpp`);
                 const binPath = join(tmp, `test_ur_${name}`);
@@ -4441,7 +4735,9 @@ int main(int argc, char **argv) {
                     ...extraIncludes.map((p) => `-I${p}`),
                     harnessCpp,
                     cppPath,
+                    ...extraSources,
                     mocOut,
+                    ...extraMocs,
                     ...frameworks.flatMap((f) => ["-framework", f]),
                     `-Wl,-rpath,${qtLib}`,
                     "-o",
@@ -4628,6 +4924,8 @@ int main(int argc, char **argv) {
 `,
                 ["QtCore", "QtGui", "QtQml", "QtDBus", "QtNetwork"],
                 [join(ROOT, "mail/src")],
+                [join(ROOT, "mail/src/imap_client.h")],
+                [join(ROOT, "mail/src/imap_client.cpp")],
             );
             expect(mailOut).toContain("MAIL_FULLDISK_OK");
 
