@@ -280,6 +280,8 @@ Library::Library(const QString &root, bool own)
     m_settle.setInterval(700);
     connect(&m_settle, &QTimer::timeout, this, &Library::rescan);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_settle.start(); });
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        connect(cb, &QClipboard::dataChanged, this, &Library::releaseClipboardPins);
     m_scanning = true;
     rescan();
 }
@@ -289,6 +291,14 @@ Library::~Library()
     // Cancel any active/queued export or edit jobs and wait for m_editPool cleanly
     // so the process never lingers without a window or leaves .making-* temp files.
     cancelAllJobsAndWait();
+    // Clean up any deferred old cached renders no longer referenced by m_editFiles.
+    const QSet<QString> liveValues(m_editFiles.cbegin(), m_editFiles.cend());
+    for (const QString &p : std::as_const(m_deferredDeleteEdits)) {
+        if (!liveValues.contains(p))
+            QFile::remove(p);
+    }
+    m_clipboardPinnedFiles.clear();
+    m_deferredDeleteEdits.clear();
     // A walk under way stops at its next file.
     ++*m_walk;
     QThreadPool::globalInstance()->waitForDone(3000);
@@ -448,14 +458,51 @@ void Library::reconcileEditFiles()
     }
 
     // 2. Clean up stale *.ambrosia-tmp-* files and orphan/superseded rendered files
-    // (including old-params renders left behind by a crash during a re-edit or revertEdits).
+    // (including old-params renders left behind by a crash during a re-edit or revertEdits),
+    // while keeping any cached render still pinned on the clipboard.
     if (editDir.exists()) {
         const QFileInfoList entries = editDir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
         for (const QFileInfo &entry : entries) {
             const QString name = entry.fileName();
+            const QString abs = entry.absoluteFilePath();
+            if (m_clipboardPinnedFiles.contains(abs))
+                continue;
             if (name.contains(QStringLiteral(".ambrosia-tmp-")) || !expectedFiles.contains(name))
-                QFile::remove(entry.absoluteFilePath());
+                QFile::remove(abs);
         }
+    }
+}
+
+void Library::removeSupersededEditFile(const QString &path)
+{
+    if (path.isEmpty())
+        return;
+    if (m_clipboardPinnedFiles.contains(path)) {
+        m_deferredDeleteEdits.insert(path);
+        return;
+    }
+    QFile::remove(path);
+}
+
+void Library::releaseClipboardPins()
+{
+    if (m_settingClipboard)
+        return;
+    if (QClipboard *cb = QGuiApplication::clipboard()) {
+        if (const QMimeData *cur = cb->mimeData()) {
+            if (m_clipboardGen != 0
+                && cur->data(QStringLiteral("application/x-ambrosia-photos-clip-id")) == QByteArray::number(m_clipboardGen)) {
+                return;
+            }
+        }
+    }
+    const QSet<QString> liveValues(m_editFiles.cbegin(), m_editFiles.cend());
+    const QSet<QString> toDelete = m_deferredDeleteEdits;
+    m_clipboardPinnedFiles.clear();
+    m_deferredDeleteEdits.clear();
+    for (const QString &p : toDelete) {
+        if (!liveValues.contains(p))
+            QFile::remove(p);
     }
 }
 
@@ -2267,7 +2314,7 @@ int Library::mergeDuplicateGroup(const QString &key)
                 return 0;
             }
             if (!prevEditFile.isEmpty() && prevEditFile != outPath)
-                QFile::remove(prevEditFile);
+                removeSupersededEditFile(prevEditFile);
             tell(false, {cluster.bestPath});
         }
         return trash(extras);
@@ -2354,7 +2401,7 @@ int Library::mergeAllDuplicates()
             return 0;
         }
         if (!s.prevFile.isEmpty() && s.prevFile != s.outPath)
-            QFile::remove(s.prevFile);
+            removeSupersededEditFile(s.prevFile);
         editedBest.append(s.bestPath);
     }
     if (!editedBest.isEmpty())
@@ -2836,7 +2883,7 @@ void Library::startNextPrepareJob()
                             self->m_editFiles.insert(r.origPath, r.renderedPath);
                             self->m_editRenderErrors.remove(r.origPath);
                             if (!prev.isEmpty() && prev != r.renderedPath)
-                                QFile::remove(prev);
+                                self->removeSupersededEditFile(prev);
                         } else {
                             QFile::remove(r.renderedPath);
                         }
@@ -2926,7 +2973,7 @@ void Library::startNextPrepareJob()
                                 self->m_editFiles.insert(r.origPath, r.renderedPath);
                                 self->m_editRenderErrors.remove(r.origPath);
                                 if (!prev.isEmpty() && prev != r.renderedPath)
-                                    QFile::remove(prev);
+                                    self->removeSupersededEditFile(prev);
                             } else {
                                 QFile::remove(r.renderedPath);
                             }
@@ -2969,7 +3016,7 @@ void Library::startNextPrepareJob()
                         self->m_editFiles.insert(r.origPath, r.renderedPath);
                         self->m_editRenderErrors.remove(r.origPath);
                         if (!prev.isEmpty() && prev != r.renderedPath)
-                            QFile::remove(prev);
+                            self->removeSupersededEditFile(prev);
                         touched = true;
                     } else {
                         // Edit was changed or reverted while rendering: discard stale render file!
@@ -3071,7 +3118,7 @@ void Library::ensureEditRenderedAsync(const QString &path) const
                 self->m_editFiles.insert(path, finalPath);
                 self->m_editRenderErrors.remove(path);
                 if (!prev.isEmpty() && prev != finalPath)
-                    QFile::remove(prev);
+                    self->removeSupersededEditFile(prev);
                 self->tell(false, {path});
             }, Qt::QueuedConnection);
         }
@@ -3118,7 +3165,7 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
         return false;
     }
     if (hadFile && !prevFile.isEmpty() && prevFile != outPath)
-        QFile::remove(prevFile);
+        removeSupersededEditFile(prevFile);
     m_editRenderErrors.remove(path);
     tell(false, {path});
     return true;
@@ -3160,11 +3207,11 @@ void Library::revertEdits(const QString &path)
             return;
         }
         if (!prevFile.isEmpty())
-            QFile::remove(prevFile);
+            removeSupersededEditFile(prevFile);
         m_editRenderErrors.remove(path);
         tell(false, {path});
     } else if (!prevFile.isEmpty()) {
-        QFile::remove(prevFile);
+        removeSupersededEditFile(prevFile);
     }
 }
 
@@ -3242,9 +3289,16 @@ void Library::copy(const QStringList &paths)
     if (!resolved.isEmpty()) {
         auto *mime = new QMimeData;
         QList<QUrl> urls;
-        for (const QString &path : std::as_const(resolved))
+        QSet<QString> nextPins;
+        const QString editsPrefix = m_cache + QStringLiteral("/edits/");
+        for (const QString &path : std::as_const(resolved)) {
             urls.append(QUrl::fromLocalFile(path));
+            if (path.startsWith(editsPrefix))
+                nextPins.insert(path);
+        }
         mime->setUrls(urls);
+        const quint64 gen = ++m_clipboardGen;
+        mime->setData(QStringLiteral("application/x-ambrosia-photos-clip-id"), QByteArray::number(gen));
         if (resolved.size() == 1 && QFileInfo(resolved.first()).isFile()) {
             QImageReader reader(resolved.first());
             reader.setAutoTransform(true);
@@ -3256,10 +3310,24 @@ void Library::copy(const QStringList &paths)
             if (!picture.isNull())
                 mime->setImageData(picture);
         }
-        if (QClipboard *cb = QGuiApplication::clipboard())
+        if (QClipboard *cb = QGuiApplication::clipboard()) {
+            // Release any old deferred renders that are NOT part of this new copy.
+            const QSet<QString> liveValues(m_editFiles.cbegin(), m_editFiles.cend());
+            QSet<QString> stillDeferred;
+            for (const QString &p : std::as_const(m_deferredDeleteEdits)) {
+                if (nextPins.contains(p))
+                    stillDeferred.insert(p);
+                else if (!liveValues.contains(p))
+                    QFile::remove(p);
+            }
+            m_deferredDeleteEdits = stillDeferred;
+            m_clipboardPinnedFiles = nextPins;
+            m_settingClipboard = true;
             cb->setMimeData(mime);
-        else
+            m_settingClipboard = false;
+        } else {
             delete mime;
+        }
     }
 }
 
@@ -4127,7 +4195,7 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
                         const QString prev = self->m_editFiles.value(r.origPath);
                         self->m_editFiles.insert(r.origPath, r.renderedPath);
                         if (!prev.isEmpty() && prev != r.renderedPath)
-                            QFile::remove(prev);
+                            self->removeSupersededEditFile(prev);
                     } else {
                         QFile::remove(r.renderedPath);
                     }

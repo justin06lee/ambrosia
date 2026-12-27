@@ -255,6 +255,8 @@ private:
 
     void load();
     void reconcileEditFiles();
+    void removeSupersededEditFile(const QString &path);
+    void releaseClipboardPins();
     void ensureEditRenderedAsync(const QString &path) const;
     void startNextPrepareJob();
     bool save() const;
@@ -295,6 +297,10 @@ private:
     mutable QHash<QString, QString> m_editFiles;
     mutable QHash<QString, QString> m_editRenderErrors;
     mutable QSet<QString> m_renderingEdits;
+    QSet<QString> m_clipboardPinnedFiles;
+    QSet<QString> m_deferredDeleteEdits;
+    quint64 m_clipboardGen = 0;
+    bool m_settingClipboard = false;
     mutable QThreadPool m_editPool;
     mutable QStringList m_lastActionFailures;
     struct PrepareJob {

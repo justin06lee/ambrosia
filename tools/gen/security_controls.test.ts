@@ -12329,13 +12329,15 @@ describe("Round XK: quit/crash-in-the-middle audit (Mail scheduled, Photos edit 
             const bin = join(tmp, "test_xk_photos");
             writeFileSync(
                 cpp,
-                `#include <QCoreApplication>
+                `#include <QClipboard>
+#include <QCoreApplication>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImage>
+#include <QMimeData>
 #include <QTimer>
 #include <QUrl>
 #include <cassert>
@@ -12853,6 +12855,34 @@ int main(int argc, char **argv) {
                 }
                 for (const QString &fn : QDir(ykDtorDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot))
                     assert(!fn.contains(QStringLiteral(".making-")));
+            }
+
+            // Round YL: Copy an edited photo, edit it again (and even revert), then paste ->
+            // the copied cached render MUST stay on disk until the clipboard changes!
+            {
+                assert(lib8.applyEdits(photoPath, QVariantMap{{"exposure", 0.2}, {"saturation", 1.25}}));
+                const QString v1File = lib8.editedUrl(photoPath).toLocalFile();
+                assert(!v1File.isEmpty() && QFileInfo::exists(v1File));
+                lib8.copy({photoPath});
+                QCoreApplication::processEvents();
+                QClipboard *cb = QGuiApplication::clipboard();
+                assert(cb && cb->mimeData() && cb->mimeData()->urls().contains(QUrl::fromLocalFile(v1File)));
+
+                // Re-edit -> new file v2 created, pinned v1 MUST remain on disk!
+                assert(lib8.applyEdits(photoPath, QVariantMap{{"exposure", -0.3}, {"saturation", 0.4}}));
+                const QString v2File = lib8.editedUrl(photoPath).toLocalFile();
+                assert(!v2File.isEmpty() && v2File != v1File && QFileInfo::exists(v2File));
+                assert(QFileInfo::exists(v1File));
+
+                // Revert -> unpinned v2 is removed immediately, pinned v1 STILL stays on disk!
+                lib8.revertEdits(photoPath);
+                assert(!QFileInfo::exists(v2File));
+                assert(QFileInfo::exists(v1File));
+
+                // Clipboard changes to something else -> deferred v1 is now cleaned up!
+                cb->setText(QStringLiteral("something else"));
+                QCoreApplication::processEvents();
+                assert(!QFileInfo::exists(v1File));
             }
         }
     }
