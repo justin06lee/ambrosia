@@ -1098,11 +1098,16 @@ PanelWindow {
             }
         }
         // Live Screen Recording Stop indicator (0 px when idle; click to stop recording, matching macOS).
+        // Stop button MUST stay visible whenever recording is active even if Screenshot Live Activity is off;
+        // liveActivityScreenshot toggles the live elapsed-time counter readout.
         Item {
             id: recItem
-            visible: Popups.recordingActive && Settings.liveActivityScreenshot
-            width: visible ? recRow.implicitWidth + 14 : 0
+            objectName: "menuBarRecordingStop"
+            visible: Popups.recordingActive
+            width: visible ? recRow.implicitWidth + (Settings.liveActivityScreenshot ? 14 : 10) : 0
             height: bar.height
+            Accessible.role: Accessible.Button
+            Accessible.name: "Stop Screen Recording"
 
             Rectangle {
                 anchors { fill: parent; topMargin: 3; bottomMargin: 3 }
@@ -1128,6 +1133,8 @@ PanelWindow {
                     }
                 }
                 Label {
+                    objectName: "menuBarRecordingTimer"
+                    visible: Settings.liveActivityScreenshot
                     anchors.verticalCenter: parent.verticalCenter
                     text: {
                         const s = Math.max(0, Popups.recordingSeconds);
@@ -1368,8 +1375,10 @@ PanelWindow {
                     items.push({ text: "Camera: " + bar.cameraApps.join(", "), enabled: false });
                 if (bar.micInUse)
                     items.push({ text: "Microphone: " + bar.micApps.join(", "), enabled: false });
-                if (Popups.recordingActive)
+                if (Popups.recordingActive) {
                     items.push({ text: "Screen Recording Active", enabled: false });
+                    items.push({ text: "Stop Screen Recording", action: () => Popups.stopRecording() });
+                }
                 if (bar.privacyActive) {
                     items.push({ text: "Privacy & Security Settings…", action: () => Session.settings("privacy") });
                     items.push({ separator: true });

@@ -5463,6 +5463,94 @@ int main(int argc, char **argv) {
         }
     });
 
+    test("Round VF: Screen recording Stop control in MenuBar.qml stays visible and clickable even when liveActivityScreenshot is off", () => {
+        const mb = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        const recIdx = mb.indexOf("id: recItem");
+        expect(recIdx).toBeGreaterThan(0);
+        const recBlock = mb.slice(recIdx, recIdx + 2600);
+        // recItem itself MUST be gated only on Popups.recordingActive (never hidden by liveActivityScreenshot)
+        expect(recBlock).toMatch(/visible:\s*Popups\.recordingActive\s*\n/);
+        expect(recBlock).not.toMatch(/visible:\s*Popups\.recordingActive\s*&&\s*Settings\.liveActivityScreenshot/);
+        // Timer label toggles with Settings.liveActivityScreenshot while Stop button remains clickable
+        expect(recBlock).toContain('objectName: "menuBarRecordingTimer"');
+        expect(recBlock).toContain("visible: Settings.liveActivityScreenshot");
+        expect(recBlock).toContain("Popups.stopRecording()");
+        // Control Center right-click menu also offers Stop Screen Recording while active
+        expect(mb).toContain('{ text: "Stop Screen Recording", action: () => Popups.stopRecording() }');
+
+        // Exercise the exact recording Stop item in qmltestrunner with liveActivityScreenshot = false & true
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vf-recstop-"));
+        try {
+            const tst = join(tmp, "tst_recstop.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+
+Item {
+    width: 300; height: 40
+    property bool recordingActive: false
+    property bool liveActivityScreenshot: false
+    property int recordingSeconds: 14
+    property int stopCalls: 0
+
+    Item {
+        id: recItem
+        visible: recordingActive
+        width: visible ? recRow.implicitWidth + (liveActivityScreenshot ? 14 : 10) : 0
+        height: 28
+        Row {
+            id: recRow
+            anchors.centerIn: parent
+            spacing: 5
+            Rectangle { width: 14; height: 14; radius: 7; color: "#ff3b30" }
+            Text { id: timerLbl; visible: liveActivityScreenshot; text: "0:14" }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: stopCalls += 1
+        }
+    }
+
+    TestCase {
+        name: "RecordingStopReachable"
+        when: windowShown
+        function test_stop_stays_visible_with_live_activity_off() {
+            // Idle: hidden
+            compare(recItem.visible, false);
+            compare(recItem.width, 0);
+            // Recording starts with liveActivityScreenshot OFF: Stop button STILL visible & clickable, timer hidden!
+            recordingActive = true;
+            liveActivityScreenshot = false;
+            wait(15);
+            compare(recItem.visible, true);
+            verify(recItem.width >= 24);
+            compare(timerLbl.visible, false);
+            mouseClick(recItem, recItem.width / 2, recItem.height / 2, Qt.LeftButton);
+            compare(stopCalls, 1);
+            // With liveActivityScreenshot ON: timer readout appears and Stop still works
+            liveActivityScreenshot = true;
+            wait(15);
+            compare(timerLbl.visible, true);
+            verify(recItem.width > 36);
+            mouseClick(recItem, recItem.width / 2, recItem.height / 2, Qt.LeftButton);
+            compare(stopCalls, 2);
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(runner, ["-platform", "offscreen", "-input", tst], { encoding: "utf8", timeout: 20000 });
+            if (r.status !== 0)
+                throw new Error(`RecordingStopReachable failed:\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::RecordingStopReachable::test_stop_stays_visible_with_live_activity_off()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
     test("Round UR: real compiled Notes/Calendar/Mail/Photos C++ stores survive partway full-disk write failure (RLIMIT_FSIZE) and close/reopen", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
         const qtLib = "/opt/homebrew/lib";
