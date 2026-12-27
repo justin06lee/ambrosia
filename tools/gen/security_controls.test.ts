@@ -17645,6 +17645,87 @@ int main(int argc, char **argv) {
         assert(!QFileInfo::exists(sparseP));
     }
 
+    // 13) Round AAN: Apple iPhone HDR gain map (XMP namespace http://ns.apple.com/HDRGainMap/1.0/):
+    //     turning through Preview, Files, and Photos changes ONLY the 2 orientation bytes,
+    //     Preview pixel edits are refused with bytes unchanged, and an ordinary extra JPEG
+    //     is still NOT mistaken for a gain map.
+    {
+        const QString appleDir = root + "/aan_apple_hdr";
+        assert(QDir().mkpath(appleDir));
+
+        QByteArray primaryRaw;
+        {
+            QImage img(21, 19, QImage::Format_RGB32);
+            img.fill(QColor(200, 150, 90));
+            QBuffer b(&primaryRaw); assert(b.open(QIODevice::WriteOnly));
+            assert(img.save(&b, "JPEG", 95));
+        }
+        QByteArray gmRaw;
+        {
+            QImage gm(16, 16, QImage::Format_Grayscale8);
+            gm.fill(140);
+            QBuffer gb(&gmRaw); assert(gb.open(QIODevice::WriteOnly));
+            assert(gm.save(&gb, "JPEG", 85));
+        }
+        QByteArray appleXmpPl("http://ns.adobe.com/xap/1.0/\\0", 29);
+        appleXmpPl.append("<x:xmpmeta xmlns:x=\\"adobe:ns:meta/\\"><rdf:RDF xmlns:rdf=\\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\\">"
+                          "<rdf:Description xmlns:HDRGainMap=\\"http://ns.apple.com/HDRGainMap/1.0/\\" "
+                          "HDRGainMap:HDRGainMapVersion=\\"65536\\" HDRGainMap:HDRGainMapHeadroom=\\"2.0\\"/>"
+                          "</rdf:RDF></x:xmpmeta>");
+        const QByteArray appleGainMap = PictureTurn::injectJpegMetadata(gmRaw, makeSeg(0xE1, appleXmpPl));
+
+        // Ordinary extra JPEG (even with non-HDR Apple/XMP metadata) is NOT taken for a gain map!
+        {
+            QByteArray otherXmpPl("http://ns.adobe.com/xap/1.0/\\0", 29);
+            otherXmpPl.append("<x:xmpmeta xmlns:x=\\"adobe:ns:meta/\\"><rdf:RDF xmlns:rdf=\\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\\">"
+                              "<rdf:Description xmlns:xmp=\\"http://ns.adobe.com/xap/1.0/\\" xmp:CreatorTool=\\"Camera\\"/>"
+                              "</rdf:RDF></x:xmpmeta>");
+            const QByteArray plainAux = PictureTurn::injectJpegMetadata(gmRaw, makeSeg(0xE1, otherXmpPl));
+            const QString plainP = appleDir + "/ordinary_extra.jpg";
+            const QByteArray plainBytes = PictureTurn::injectJpegMetadata(primaryRaw, makeExifWithThumb(6, "PlainCam")) + plainAux;
+            { QFile f(plainP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(plainBytes) == plainBytes.size()); }
+            assert(!PictureTurn::jpegHasGainMap(plainP));
+        }
+
+        // Turn Apple HDR photo across Preview, Files, and Photos: ONLY the 2 orientation bytes change!
+        for (const auto &caller : callers) {
+            const QString p = appleDir + QStringLiteral("/iphone_hdr_") + QString::fromLatin1(caller.name) + QStringLiteral(".jpg");
+            const QByteArray origBytes = PictureTurn::injectJpegMetadata(primaryRaw, makeExifWithThumb(6, "Apple")) + appleGainMap;
+            { QFile f(p); assert(f.open(QIODevice::WriteOnly)); assert(f.write(origBytes) == origBytes.size()); }
+            assert(PictureTurn::jpegHasGainMap(p));
+
+            assert(caller.turnLeft(p));
+
+            QByteArray afterBytes;
+            { QFile f(p); assert(f.open(QIODevice::ReadOnly)); afterBytes = f.readAll(); }
+            assert(afterBytes.size() == origBytes.size());
+            QList<int> diffIdx;
+            for (int i = 0; i < origBytes.size(); ++i) {
+                if (origBytes[i] != afterBytes[i]) diffIdx.append(i);
+            }
+            assert(diffIdx.size() == 1);
+            assert(quint8(origBytes[diffIdx[0]]) == 6 && quint8(afterBytes[diffIdx[0]]) == 1);
+            assert(quint8(origBytes[diffIdx[0] + 1]) == 0 && quint8(afterBytes[diffIdx[0] + 1]) == 0);
+            assert(PictureTurn::jpegHasGainMap(p));
+        }
+
+        // Preview pixel edit on Apple HDR photo: refused with plain message and bytes unchanged!
+        {
+            const QString editP = appleDir + "/iphone_hdr_edit.jpg";
+            const QByteArray origBytes = PictureTurn::injectJpegMetadata(primaryRaw, makeExifWithThumb(1, "Apple")) + appleGainMap;
+            { QFile f(editP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(origBytes) == origBytes.size()); }
+            QImage edited(21, 19, QImage::Format_RGB32);
+            edited.fill(QColor(20, 190, 60));
+            Edits::set(editP, edited);
+            QString why;
+            assert(!Edits::savePicture(editP, 0, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+            why.clear();
+            assert(!Edits::writePicture(editP, 0, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+            Edits::drop(editP);
+            { QFile f(editP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == origBytes); }
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
