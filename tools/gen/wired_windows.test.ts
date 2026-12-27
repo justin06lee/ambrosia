@@ -5494,7 +5494,7 @@ QtObject {
         return Object.keys(reminderStore).map(id => ({ id: id, text: reminderStore[id] }));
     }
     function writeReminders(id, t) {
-        if (failReminderWrites) return false;
+        if (failReminderWrites || !t) return false;
         const copy = Object.assign({}, reminderStore);
         copy[id] = t;
         reminderStore = copy;
@@ -5895,6 +5895,36 @@ Item {
                 verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill") >= 0);
                 calWin.redo();
                 verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill") < 0);
+
+                // Round WF: Surgical reminder undo — NEVER wipes another reminder added externally,
+                // refuses cleanly when the SAME reminder changed externally, and undoes creating the first reminder!
+                // 1) Move rem-1, then external Reminders app adds rem-2 into same file -> Undo in Calendar keeps rem-2!
+                calWin.undo(); // restore Pay Electric Bill (20261229)
+                calWin.moveReminder(remKey, 1, 0); // 20261230
+                verify(App.reminderStore["rem-1"].indexOf("20261230") >= 0);
+                App.reminderStore = Object.assign({}, App.reminderStore, {
+                    "rem-1": App.reminderStore["rem-1"].replace("END:VCALENDAR", "BEGIN:VTODO\\r\\nUID:rem-ext-2\\r\\nSUMMARY:External Sync Task\\r\\nDUE;VALUE=DATE:20261231\\r\\nEND:VTODO\\r\\nEND:VCALENDAR")
+                });
+                calWin.undo();
+                verify(App.reminderStore["rem-1"].indexOf("20261229") >= 0);
+                verify(App.reminderStore["rem-1"].indexOf("External Sync Task") >= 0);
+                // 2) Same reminder changed externally -> Undo leaves external edit alone, reports conflict, and drops stale entry!
+                calWin.moveReminder(remKey, 1, 0); // 20261230
+                const uBeforeConflict = calWin.undone.length;
+                App.reminderStore = Object.assign({}, App.reminderStore, {
+                    "rem-1": App.reminderStore["rem-1"].replace("Pay Electric Bill", "Pay Electric Bill (Paid)")
+                });
+                calWin.undo();
+                verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill (Paid)") >= 0);
+                verify(calWin.undone.length < uBeforeConflict);
+                // 3) First reminder ever created (brand-new list) -> Undo writes valid empty VCALENDAR (not "") and succeeds!
+                App.reminderStore = ({});
+                calWin.loadReminders();
+                calWin.saveReminder("", "First Ever Reminder", "2026-12-27", "", "");
+                verify(App.reminderStore["reminders"] && App.reminderStore["reminders"].indexOf("First Ever Reminder") >= 0);
+                calWin.undo();
+                verify(App.reminderStore["reminders"].indexOf("BEGIN:VCALENDAR") >= 0);
+                verify(App.reminderStore["reminders"].indexOf("First Ever Reminder") < 0);
 
                 calWin.close();
             }

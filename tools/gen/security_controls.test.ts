@@ -8973,15 +8973,18 @@ Item {
             verify(win.undoFontAction());
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
 
-            // 5) Delete collection -> Undo restores -> Redo deletes!
-            win.collections = ({ "Display": ["Ambrosia Sans"] });
+            // 5) Delete collection -> add another collection -> Undo restores ONLY Display (does NOT wipe Editorial!)
+            win.collections = ({ "Display": ["Ambrosia Sans"], "Body": ["Ambrosia Sans"] });
             win.deleteCollection("Display");
-            compare(Object.keys(win.collections).length, 0);
-            verify(win.undoFontAction());
             compare(Object.keys(win.collections).length, 1);
+            win.collections = Object.assign({}, win.collections, { "Editorial": ["Ambrosia Sans"] });
+            verify(win.undoFontAction());
             compare(Boolean(win.collections["Display"]), true);
+            compare(Boolean(win.collections["Editorial"]), true);
+            compare(Boolean(win.collections["Body"]), true);
             verify(win.redoFontAction());
-            compare(Object.keys(win.collections).length, 0);
+            compare(Boolean(win.collections["Display"]), false);
+            compare(Boolean(win.collections["Editorial"]), true);
 
             win.close();
         }
@@ -9107,19 +9110,34 @@ Item {
             verify(win.history.length >= 1);
             const countBefore = win.history.length;
 
-            // 3) Delete history entry -> Undo restores it -> Redo deletes again -> Undo restores!
+            // 3) Round WF: Delete entry, compute TWO new sums, then Undo -> BOTH new sums survive AND deleted sum returns in its old place!
+            win.press("1"); win.press("+"); win.press("1"); win.press("="); // 2 (now idx 0; 7+8 is idx 1)
+            wait(15);
+            const countThree = win.history.length;
             win.historyShown = true;
-            win.chooseOnly(0);
+            win.chooseOnly(1); // delete 7+8=15
             win.deleteEntry();
-            compare(win.history.length, countBefore - 1);
-            compare(win.canUndoHistory, true);
+            compare(win.history.length, countThree - 1);
+            // Compute two new sums AFTER deleting!
+            win.press("3"); win.press("+"); win.press("4"); win.press("="); // 7
+            win.press("5"); win.press("+"); win.press("6"); win.press("="); // 11
+            wait(15);
+            compare(win.history.length, countThree + 1);
+            // Undo MUST preserve 5+6=11 and 3+4=7 AND restore 7+8=15 in its exact prior slot (after 1+1=2)!
             verify(win.undoHistory());
-            compare(win.history.length, countBefore);
-            compare(win.canRedoHistory, true);
+            compare(win.history.length, countThree + 2);
+            compare(win.history[0].value, 11);
+            compare(win.history[1].value, 7);
+            compare(win.history[2].value, 2);
+            compare(win.history[3].value, 15);
+            // Redo removes ONLY 7+8=15, keeping 11, 7, and 2!
             verify(win.redoHistory());
-            compare(win.history.length, countBefore - 1);
+            compare(win.history.length, countThree + 1);
+            compare(win.history[0].value, 11);
+            compare(win.history[1].value, 7);
+            compare(win.history[2].value, 2);
             verify(win.undoHistory());
-            compare(win.history.length, countBefore);
+            compare(win.history[3].value, 15);
             win.close();
         }
     }
