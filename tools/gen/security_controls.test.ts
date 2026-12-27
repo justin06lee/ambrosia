@@ -17114,3 +17114,139 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round AAF: Preview encryptPdfInPlace uses short unique hidden staging name", () => {
+    test("neighbor <name>.enc.tmp survives untouched on success and failure, and long Korean PDF names succeed", () => {
+        const appCpp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        const fnMatch = appCpp.match(/bool encryptPdfInPlace\(const QString &pdfPath, const QString &password, QString \*why\)\n\{[\s\S]*?\n\}/);
+        expect(fnMatch).not.toBeNull();
+        expect(fnMatch![0]).not.toContain('QStringLiteral(".enc.tmp")');
+        expect(fnMatch![0]).toContain("/.amb-enc-");
+
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aaf-pdfenc-"));
+        try {
+            // Fake qpdf on PATH that writes an encrypted copy to its last argument
+            const fakeBin = join(tmp, "bin");
+            mkdirSync(fakeBin, { recursive: true });
+            const fakeQpdf = join(fakeBin, "qpdf");
+            writeFileSync(
+                fakeQpdf,
+                `#!/bin/sh
+if [ "$FAKE_QPDF_FAIL" = "1" ]; then
+  exit 2
+fi
+in_file="$2"
+out_file="$3"
+printf 'ENCRYPTED:' > "$out_file"
+cat "$in_file" >> "$out_file"
+exit 0
+`,
+                { mode: 0o755 },
+            );
+
+            const cpp = join(tmp, "test_aaf.cpp");
+            const bin = join(tmp, "test_aaf");
+            writeFileSync(
+                cpp,
+                `#include "kit/pictureturn.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryFile>
+#include <QUuid>
+#include <cassert>
+#include <cstdio>
+
+${fnMatch![0]}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dir = QString::fromLocal8Bit(argv[1]);
+
+    // 1) Normal PDF with an existing "<name>.enc.tmp" neighbor file -> neighbor MUST survive untouched!
+    const QString pdfPath = dir + "/report.pdf";
+    const QString neighborPath = pdfPath + ".enc.tmp";
+    { QFile f(pdfPath); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 body"); }
+    { QFile f(neighborPath); assert(f.open(QIODevice::WriteOnly)); f.write("KEEP_MY_NEIGHBOR"); }
+
+    QString why;
+    assert(encryptPdfInPlace(pdfPath, "secret123", &why));
+    {
+        QFile f(pdfPath); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ENCRYPTED:%PDF-1.7 body");
+    }
+    {
+        QFile f(neighborPath); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "KEEP_MY_NEIGHBOR");
+    }
+    assert(QDir(dir).entryList(QStringList{QStringLiteral(".amb-enc-*")}, QDir::Files | QDir::Hidden).isEmpty());
+
+    // 2) Failed encryption -> neighbor STILL survives and zero .amb-enc-* left behind!
+    qputenv("FAKE_QPDF_FAIL", "1");
+    assert(!encryptPdfInPlace(pdfPath, "secret123", &why));
+    qunsetenv("FAKE_QPDF_FAIL");
+    {
+        QFile f(neighborPath); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "KEEP_MY_NEIGHBOR");
+    }
+    assert(QDir(dir).entryList(QStringList{QStringLiteral(".amb-enc-*")}, QDir::Files | QDir::Hidden).isEmpty());
+
+    // 3) Long Korean PDF filename (75 Korean chars + ".pdf" = 229 UTF-8 bytes) succeeds!
+    const QString longPdf = dir + QStringLiteral("/") + QString(75, QChar(0xAC00)) + QStringLiteral(".pdf");
+    { QFile f(longPdf); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 korean"); }
+    assert(encryptPdfInPlace(longPdf, "secret123", &why));
+    {
+        QFile f(longPdf); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ENCRYPTED:%PDF-1.7 korean");
+    }
+
+    std::puts("AAF_PDF_ENC_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_aaf failed: ${c.stderr}`);
+            const workDir = join(tmp, "work");
+            mkdirSync(workDir, { recursive: true });
+            const r = spawnSync(bin, [workDir], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
+                    XDG_RUNTIME_DIR: join(tmp, "rt"),
+                },
+            });
+            if (r.status !== 0) throw new Error(`test_aaf failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("AAF_PDF_ENC_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
