@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <string_view>
 
 namespace ambrosia::access
 {
@@ -29,5 +31,67 @@ inline int mouseKeysSpeedToSteps(double slider)
 inline double mouseKeysStepsToSpeed(int steps)
 {
     return std::clamp((double(steps) - 5.0) / 95.0, 0.0, 1.0);
+}
+
+// Mirrors KWin src/utils/keys.h stringToKeyboardModifiers() used by
+// src/plugins/zoom/zoom.cpp on [Effect-zoom] PointerAxisGestureModifiers.
+// Empty string clears m_zoomInAxisAction / m_zoomOutAxisAction (disabling
+// scroll-wheel zoom while keeping keyboard zoom intact).
+inline bool hasScrollZoomModifier(std::string_view raw)
+{
+    size_t pos = 0;
+    while (pos < raw.size()) {
+        size_t plus = raw.find('+', pos);
+        if (plus == std::string_view::npos)
+            plus = raw.size();
+        std::string_view part = raw.substr(pos, plus - pos);
+        while (!part.empty() && (part.front() == ' ' || part.front() == '\t'))
+            part.remove_prefix(1);
+        while (!part.empty() && (part.back() == ' ' || part.back() == '\t'))
+            part.remove_suffix(1);
+        if (part == "Meta" || part == "Ctrl" || part == "Control" || part == "Alt" || part == "Shift")
+            return true;
+        pos = plus + 1;
+    }
+    return false;
+}
+
+inline std::string kwinModifierToChoice(std::string_view raw)
+{
+    bool hasAlt = false;
+    bool hasMeta = false;
+    bool hasCtrl = false;
+    size_t pos = 0;
+    while (pos < raw.size()) {
+        size_t plus = raw.find('+', pos);
+        if (plus == std::string_view::npos)
+            plus = raw.size();
+        std::string_view part = raw.substr(pos, plus - pos);
+        while (!part.empty() && (part.front() == ' ' || part.front() == '\t'))
+            part.remove_prefix(1);
+        while (!part.empty() && (part.back() == ' ' || part.back() == '\t'))
+            part.remove_suffix(1);
+        if (part == "Alt")
+            hasAlt = true;
+        else if (part == "Meta")
+            hasMeta = true;
+        else if (part == "Control" || part == "Ctrl")
+            hasCtrl = true;
+        pos = plus + 1;
+    }
+    if (hasAlt && !hasCtrl)
+        return "option";
+    if (hasMeta && !hasCtrl)
+        return "command";
+    return "control";
+}
+
+inline std::string choiceToKwinModifier(std::string_view choice)
+{
+    if (choice == "option")
+        return "Alt";
+    if (choice == "command")
+        return "Meta";
+    return "Control";
 }
 }

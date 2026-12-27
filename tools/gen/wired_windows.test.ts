@@ -1863,7 +1863,7 @@ QtObject {
             { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { property string hostname: "ambrosia.local"; property bool ssh: false; property bool smb: false; function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property real speed: 0.5; function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { property real speed: 0.5; property bool naturalScroll: true; function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property bool scrollZoom: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
             {
                 name: "Printers",
                 singleton: true,
@@ -2215,7 +2215,7 @@ QtObject {
     function resetPassword(p, n, h) { resetPasswordDone(true, ""); }
 }`,
             },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property bool scrollZoom: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property bool supported: false; property bool enabled: false; property bool active: false; property bool untilTomorrow: false; property string schedule: "off"; property int from: 1320; property int to: 420; property real warmth: 0.5; property int temperature: 4500; function read() {} }` },
             { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
             { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; function read() {} }` },
@@ -4386,7 +4386,7 @@ QtObject {
             { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool scrollZoom: false; property string scrollZoomModifier: "control"; function read() {} }` },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
@@ -4893,7 +4893,7 @@ QtObject {
             { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool scrollZoom: false; property string scrollZoomModifier: "control"; function read() {} }` },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
@@ -5185,14 +5185,26 @@ Item {
                     compare(r.enabled, false);
                 }
 
-                // Round VP: AccessibilityOptionsPage unbacked rows disabled Not available across Zoom/Display/Motion/Audio/Keyboard
+                // Round VP / VU: AccessibilityOptionsPage — trackpad gesture stays Not available;
+                // scroll gesture switch is live (KWin PointerAxisGestureModifiers) and gates the modifier picker!
                 setWin.choose("accessibility-options?zoom");
                 wait(40);
-                for (const name of ["a11yZoomTrackpadRow", "a11yZoomScrollRow"]) {
-                    const r = findByName(setWin, name);
-                    verify(r, "missing " + name);
-                    compare(r.enabled, false);
-                }
+                compare(findByName(setWin, "a11yZoomTrackpadRow").enabled, false);
+                const scrollRow = findByName(setWin, "a11yZoomScrollRow");
+                const scrollSw = findByName(setWin, "a11yZoomScrollSwitch");
+                const scrollModRow = findByName(setWin, "a11yZoomScrollModRow");
+                verify(scrollRow && scrollSw && scrollModRow);
+                compare(scrollRow.enabled, true);
+                compare(scrollSw.checked, false);
+                compare(scrollModRow.enabled, false);
+                mouseClick(scrollSw, scrollSw.width / 2, scrollSw.height / 2, Qt.LeftButton);
+                wait(30);
+                compare(scrollSw.checked, true);
+                compare(scrollModRow.enabled, true);
+                mouseClick(scrollSw, scrollSw.width / 2, scrollSw.height / 2, Qt.LeftButton);
+                wait(30);
+                compare(scrollSw.checked, false);
+                compare(scrollModRow.enabled, false);
                 setWin.choose("accessibility-options?display");
                 wait(40);
                 for (const name of ["a11yInvertModeRow", "a11yDimFlashingRow", "a11yDisplayContrastRow", "a11yTextSizeRow"]) {
@@ -6382,7 +6394,7 @@ QtObject {
             { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool scrollZoom: false; property string scrollZoomModifier: "control"; function read() {} }` },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property var categories: []; property var details: []; function start() {} function stop() {} }` },
             { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property string state: "upToDate"; property var packages: []; function read() {} }` },
@@ -6684,7 +6696,7 @@ QtObject {
             { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool scrollZoom: false; property string scrollZoomModifier: "control"; function read() {} }` },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property var categories: []; property var details: []; function start() {} function stop() {} }` },
             { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property string state: "upToDate"; property var packages: []; function read() {} }` },
@@ -6919,6 +6931,7 @@ QtObject {
     property real mouseKeysInitialDelay: 0.1
     property real mouseKeysMaxSpeed: 0.25
     property bool invertColors: false
+    property bool scrollZoom: false
     property string scrollZoomModifier: "control"
     property real doubleClickSpeed: 0.67
     property bool monoAudio: false
