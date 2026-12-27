@@ -905,8 +905,13 @@ QtObject {
     property bool clipboardHasImage: false
     property bool speaking: false
     property var savedCalls: []
+    property var stamps: ({})
     property bool failDraw: false
     property var colorAdjustCalls: []
+    function fileStamp(p) {
+        const k = String(p || "");
+        return (k in stamps) ? stamps[k] : ("init:" + k);
+    }
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -1359,6 +1364,55 @@ Item {
             prevWin.doc.find = "t";
             wait(20);
             compare(prevWin.sortedMatchSummaries().length, 500);
+
+            // 5) Round XI: Multi-file conflict names EVERY conflicted file AND askClose->Save->Overwrite carries 'then' through!
+            const f0 = String(imgWin.files[0]);
+            const f1 = String(imgWin.files[1]);
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            App.stamps = {};
+            App.stamps[f0] = "ext-changed-0";
+            App.stamps[f1] = "missing";
+            App.savedCalls = [];
+
+            function findPrevAlert(node) {
+                if (!node) return null;
+                if (typeof node.ask === "function" && typeof node.answer === "function" && node.buttons !== undefined) return node;
+                const ch = node.children || [];
+                for (let ci = 0; ci < ch.length; ++ci) {
+                    const hit = findPrevAlert(ch[ci]);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+            const pal = findPrevAlert(imgWin.contentItem);
+            verify(pal !== null);
+
+            let closeThenRan = 0;
+            imgWin.askClose(() => { closeThenRan += 1; });
+            wait(15);
+            pal.answer("save");
+            wait(15);
+            compare(App.savedCalls.length, 0);
+            compare(pal.visible, true);
+            verify(pal.detail.indexOf(App.name(f0)) >= 0, "missing f0 in: " + pal.detail);
+            verify(pal.detail.indexOf(App.name(f1)) >= 0, "missing f1 in: " + pal.detail);
+            // Cancel writes neither and does not close
+            pal.answer("cancel");
+            wait(15);
+            compare(App.savedCalls.length, 0);
+            compare(closeThenRan, 0);
+
+            // Now Save -> Overwrite All writes BOTH files and runs 'then' to complete close!
+            imgWin.askClose(() => { closeThenRan += 1; });
+            wait(15);
+            pal.answer("save");
+            wait(15);
+            pal.answer("overwrite");
+            wait(15);
+            compare(App.savedCalls.length, 2);
+            compare(closeThenRan, 1);
 
             imgWin.close();
             prevWin.close();
