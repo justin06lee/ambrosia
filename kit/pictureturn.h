@@ -157,6 +157,15 @@ inline bool webpIsAnimated(const QString &path)
     return false;
 }
 
+inline QByteArray detectFormatFromContent(const QString &path)
+{
+    if (path.isEmpty() || !QFileInfo(path).isFile())
+        return {};
+    QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
+    return reader.format().toLower();
+}
+
 // True when a picture file contains more than one page or frame (e.g.
 // multi-page TIFF, animated WebP/GIF/APNG, multi-image ICO). Formats whose
 // QImageReader::imageCount() returns 0 or -1 (cannot tell) still return false
@@ -166,6 +175,7 @@ inline bool hasMultipleFrames(const QString &path)
     if (!QFileInfo(path).isFile())
         return false;
     QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
     if (reader.imageCount() > 1)
         return true;
     return tiffHasMultiplePages(path) || webpIsAnimated(path);
@@ -1016,6 +1026,7 @@ inline bool losslessTurnJpeg(const QString &path, int quarterTurns, QString *why
         return false;
     }
     QImageReader kind(targetPath);
+    kind.setDecideFormatFromContent(true);
     if (kind.format().toLower() != "jpeg")
         return false;
     if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
@@ -1121,7 +1132,8 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
             *why = multiFrameMessage();
         return false;
     }
-    const QByteArray fmt = format.toLower();
+    const QByteArray detected = detectFormatFromContent(targetPath);
+    const QByteArray fmt = !detected.isEmpty() ? detected : format.toLower();
     if (fmt.isEmpty() || !QImageWriter::supportedImageFormats().contains(fmt)) {
         if (why)
             *why = QStringLiteral("Unsupported image format.");
@@ -1139,6 +1151,7 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
         return true;
 
     QImageReader reader(targetPath);
+    reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
     const QSize imgSize = reader.size();
     if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768

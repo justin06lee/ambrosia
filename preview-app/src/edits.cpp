@@ -91,6 +91,7 @@ QImage Edits::read(const QString &path, QString *why)
         return {};
     }
     QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
     const QByteArray detectedFormat = reader.format();
     if (!detectedFormat.isEmpty())
@@ -125,7 +126,7 @@ QByteArray Edits::rememberedFormat(const QString &path)
 QByteArray Edits::formatForSave(const QString &path)
 {
     if (QFileInfo(path).isFile()) {
-        const QByteArray live = QImageReader(path).format().toLower();
+        const QByteArray live = PictureTurn::detectFormatFromContent(path);
         if (!live.isEmpty()) {
             rememberFormat(path, live);
             return live;
@@ -278,6 +279,7 @@ bool Edits::revertFromDisk(const QString &path, bool forceDrop)
     if (path.isEmpty() || !fi.exists() || !fi.isFile() || !fi.isReadable() || fi.size() <= 0)
         return false;
     QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
     const QByteArray fmt = reader.format().toLower();
     if (fmt.isEmpty())
