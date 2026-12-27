@@ -3609,6 +3609,75 @@ Item {
                 verify(notesWin.rowOf(firstKey) !== null);
                 Store.failWriteFolder = "";
 
+                // Round UU: Discard & close main window while another NoteWindow is open,
+                // then showMain() -> closingForSure MUST reset to false so next close still guards!
+                Store.failWriteFolder = "";
+                notesWin.chooseFolder("Notes");
+                wait(25);
+                const reKeyA = notesWin.chosen;
+                const reKeyB = reKeyA === "Notes/n1" ? "Notes/n3" : "Notes/n1";
+                notesWin.openWindow(reKeyB);
+                wait(40);
+                compare(notesWin.windows.length, 1);
+                Store.failWriteFolder = "Notes";
+                notesWin.dirty = true;
+                // First close: vetoed -> Discard Changes (Ctrl+D) -> hides main window (secondary stays open)
+                notesWin.requestActivate();
+                wait(20);
+                notesWin.close();
+                wait(30);
+                compare(notesWin.visible, true);
+                compare(notesWin.alertOpen, true);
+                keyClick(Qt.Key_D, Qt.ControlModifier);
+                tryCompare(notesWin, "visible", false);
+                compare(notesWin.closingForSure, false);
+                // Re-show main window -> edit again with read-only Notes -> next close MUST veto again!
+                notesWin.showMain();
+                tryCompare(notesWin, "visible", true);
+                compare(notesWin.closingForSure, false);
+                notesWin.choose(reKeyA);
+                wait(20);
+                notesWin.dirty = true;
+                notesWin.close();
+                wait(30);
+                compare(notesWin.visible, true); // MUST still be open (refused close)!
+                // Cancel alert with Escape, clean up secondary window & read-only flag
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                Store.failWriteFolder = "";
+                compare(notesWin.save(), true);
+                notesWin.windows[0].gone();
+                wait(20);
+
+                // Round UU: notes/qml/Main.qml onClosing MUST check close.accepted before calling quitHandler!
+                const mainComp = Qt.createComponent("file://${resolve(mod.moduleDir, "Main.qml")}");
+                compare(mainComp.status, Component.Ready);
+                let mainQuitCalls = 0;
+                const mainObj = mainComp.createObject(notesWin);
+                verify(mainObj !== null);
+                mainObj.quitHandler = () => { mainQuitCalls += 1; };
+                const mainWin = mainObj.window;
+                tryCompare(mainWin, "visible", true);
+                wait(30);
+                Store.failWriteFolder = "Notes";
+                mainWin.dirty = true;
+                mainWin.close();
+                wait(40);
+                // Close was vetoed -> mainWin stays open AND quitHandler MUST NOT have been called!
+                compare(mainWin.visible, true);
+                compare(mainWin.alertOpen, true);
+                compare(mainQuitCalls, 0);
+                // Now click "Discard Changes" -> close IS accepted -> quitHandler IS called once!
+                const mainDiscardBtn = findByName(mainWin, "alertBtn_discard");
+                verify(mainDiscardBtn !== null);
+                mouseClick(mainDiscardBtn, mainDiscardBtn.width / 2, mainDiscardBtn.height / 2, Qt.LeftButton);
+                tryCompare(mainWin, "visible", false);
+                wait(30);
+                compare(mainQuitCalls, 1);
+                Store.failWriteFolder = "";
+                mainObj.destroy();
+                wait(20);
+
                 // Empty folder ("Work") renders cleanly without crashing
                 notesWin.chooseFolder("Work");
                 wait(20);
@@ -4004,7 +4073,57 @@ Item {
                 wait(20);
                 compare(remWin.listOf("work").reminders.length, 0);
                 verify(Store.diskMap["reminders"].indexOf("Buy milk") >= 0);
+                // Round UU: Reminders commitEdit() + onClosing on refused save MUST keep editing & draft intact and veto close!
+                remWin.show("list:reminders");
+                wait(20);
+                const r2Key = "reminders/r2";
+                remWin.startEdit(r2Key);
+                wait(20);
+                compare(remWin.editing, r2Key);
+                remWin.draft = "Unsaved Grocery List";
+                Store.failWriteId = "reminders";
+                // commitEdit() on refused write MUST NOT clear editing or lose draft!
+                compare(remWin.commitEdit(), "");
+                wait(20);
+                compare(remWin.editing, r2Key);
+                compare(remWin.draft, "Unsaved Grocery List");
+                compare(remWin.editSaveFailed, true);
+                // Closing window while save fails MUST veto close and keep typed draft!
+                remWin.close();
+                wait(30);
+                compare(remWin.visible, true);
+                compare(remWin.editing, r2Key);
+                compare(remWin.draft, "Unsaved Grocery List");
+                // Keep Editing (Escape) keeps window & draft open
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                compare(remWin.visible, true);
+                compare(remWin.editing, r2Key);
+                compare(remWin.draft, "Unsaved Grocery List");
+                // Writable again -> commitEdit() succeeds and saves the typed title!
+                Store.failWriteId = "";
+                compare(remWin.commitEdit(), r2Key);
+                wait(20);
+                compare(remWin.editing, "");
+                compare(remWin.editSaveFailed, false);
+                verify(Store.diskMap["reminders"].indexOf("Unsaved Grocery List") >= 0);
+
+                // Also test Discard Changes on refused close: closes window cleanly!
+                remWin.startEdit(r2Key);
+                wait(20);
+                remWin.draft = "Discardable Title";
+                Store.failWriteId = "reminders";
+                remWin.close();
+                wait(30);
+                compare(remWin.visible, true);
+                compare(remWin.alertOpen, true);
+                keyClick(Qt.Key_D, Qt.ControlModifier);
+                tryCompare(remWin, "visible", false);
+                Store.failWriteId = "";
+
                 // Empty list view renders cleanly
+                remWin.visible = true;
+                wait(20);
                 remWin.show("list:work");
                 wait(20);
 
@@ -5269,6 +5388,77 @@ Item {
                 wait(20);
                 compare(calWin.calendarOf("work-1").events[0].title, "Typed Unsaved Title");
                 calWin.closeCard();
+
+                // 9. Round UU: Repeating event edit waits for "Only This / All Future" answer and its save result!
+                const icsRep = [
+                    "BEGIN:VCALENDAR",
+                    "VERSION:2.0",
+                    "BEGIN:VEVENT",
+                    "UID:ev-rep-uu",
+                    "SUMMARY:Weekly Sync",
+                    "DTSTART:20261227T100000",
+                    "DTEND:20261227T110000",
+                    "RRULE:FREQ=WEEKLY",
+                    "END:VEVENT",
+                    "END:VCALENDAR"
+                ].join("\\r\\n");
+                calWin.takeIn([{ name: "rep.ics", text: icsRep }]);
+                tryCompare(addSheet, "visible", true);
+                keyClick(Qt.Key_Return);
+                tryCompare(addSheet, "visible", false);
+                let repCalId = "";
+                for (let ci = 0; ci < calWin.calendars.length; ++ci) {
+                    if (calWin.calendars[ci].events.some(e => e.uid === "ev-rep-uu")) {
+                        repCalId = calWin.calendars[ci].id;
+                        break;
+                    }
+                }
+                verify(repCalId !== "");
+                const repKey = repCalId + "/ev-rep-uu//2026-12-27";
+                calWin.openCard(repKey);
+                wait(25);
+                compare(calWin.card, repKey);
+                evTitle.text = "Renamed Weekly Sync";
+
+                // Close window while repeating event has unsaved edits -> MUST veto close and wait for answer!
+                Store.failWriteId = repCalId;
+                calWin.close();
+                wait(30);
+                compare(calWin.visible, true);
+                compare(evCard.pendingScope, true);
+                // Choose "Only This Event" (Return) while calendar is read-only -> save FAILS, card MUST keep typed text & stay open!
+                keyClick(Qt.Key_Return);
+                wait(30);
+                compare(calWin.visible, true);
+                compare(evCard.pendingScope, false);
+                compare(evCard.dirtyFailed, true);
+                compare(evTitle.text, "Renamed Weekly Sync");
+                // Dismiss "Changes could not be saved" alert with Keep Editing (Escape) -> text STILL kept!
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                compare(calWin.visible, true);
+                compare(evTitle.text, "Renamed Weekly Sync");
+
+                // Now make calendar writable, close window -> asks "Only This / All Future" -> Cancel (Escape) keeps window open!
+                Store.failWriteId = "";
+                calWin.close();
+                wait(30);
+                compare(calWin.visible, true);
+                compare(evCard.pendingScope, true);
+                keyClick(Qt.Key_Escape);
+                wait(30);
+                compare(calWin.visible, true);
+                compare(evCard.pendingScope, false);
+
+                // Edit again, close window -> choose "Only This Event" (Return) -> saves AND closes window!
+                evTitle.text = "Saved Weekly Sync";
+                calWin.close();
+                wait(30);
+                compare(calWin.visible, true);
+                compare(evCard.pendingScope, true);
+                keyClick(Qt.Key_Return);
+                tryCompare(calWin, "visible", false);
+                verify(Store.diskMap[repCalId].indexOf("Saved Weekly Sync") >= 0);
 
                 calWin.close();
             }
@@ -6995,22 +7185,65 @@ Item {
             verify(mailErrBanner.width <= mailWin.width - 32);
             mailWin.saveErrorText = "";
 
-            // Round UT cross-app quit-with-unsaved-work:
+            // Round UT + UU cross-app quit-with-unsaved-work:
             //   - With open edited ComposeSheet, requestQuit() opens Save/Don't Save/Cancel instead of quitting!
-            //   - Refused saveDraft("") keeps ComposeSheet open with typed draft intact!
+            //   - Cancel does NOT quit Mail (and clears quitAfterCompose)!
+            //   - Refused saveDraft("") keeps ComposeSheet open with typed draft intact and does NOT quit!
+            //   - Save AND Don't Save BOTH actually invoke quitHandler() after closing ComposeSheet!
+            let mailQuitCalls = 0;
+            mailWin.quitHandler = () => { mailQuitCalls += 1; };
+
             comp.subjField.text = "Unsaved Important Draft";
             mailWin.requestQuit();
             wait(20);
             compare(comp.closeConfirmOpen, true);
             compare(comp.visible, true);
+            compare(mailQuitCalls, 0);
+
+            // 1) Click Cancel -> stays open, does NOT quit, clears quitAfterCompose!
+            const stayBtn = findByName(mailWin, "stayEditingBtn");
+            const saveEditsBtn = findByName(mailWin, "saveEditsBtn");
+            const discardEditsBtn = findByName(mailWin, "discardEditsBtn");
+            verify(stayBtn && saveEditsBtn && discardEditsBtn);
+            mouseClick(stayBtn, stayBtn.width / 2, stayBtn.height / 2, Qt.LeftButton);
+            wait(30);
+            compare(comp.closeConfirmOpen, false);
+            compare(comp.visible, true);
+            compare(mailWin.quitAfterCompose, false);
+            compare(mailQuitCalls, 0);
+
+            // 2) requestQuit() -> Save fails -> stays open with draft intact, does NOT quit!
+            mailWin.requestQuit();
+            wait(20);
+            compare(comp.closeConfirmOpen, true);
             MailStore.failNextDraft = true;
-            compare(comp.saveDraftAndClose(), false);
+            mouseClick(saveEditsBtn, saveEditsBtn.width / 2, saveEditsBtn.height / 2, Qt.LeftButton);
+            wait(30);
             compare(comp.visible, true);
             compare(comp.subjField.text, "Unsaved Important Draft");
             compare(mailWin.quitAfterCompose, false);
-            // Once saveDraft succeeds, saveDraftAndClose saves cleanly & closes
-            compare(comp.saveDraftAndClose(), true);
-            compare(comp.visible, false);
+            compare(mailQuitCalls, 0);
+
+            // 3) requestQuit() -> Save succeeds -> closes compose sheet AND REALLY calls quitHandler()!
+            mailWin.requestQuit();
+            wait(20);
+            compare(comp.closeConfirmOpen, true);
+            mouseClick(saveEditsBtn, saveEditsBtn.width / 2, saveEditsBtn.height / 2, Qt.LeftButton);
+            tryCompare(comp, "visible", false);
+            wait(30);
+            compare(mailQuitCalls, 1);
+
+            // 4) Open another edited compose -> requestQuit() -> Don't Save -> closes AND REALLY calls quitHandler()!
+            mailWin.openCompose("a@b.com", "Second Draft", "body", "");
+            wait(20);
+            comp.subjField.text = "Edited Second Draft";
+            mailWin.requestQuit();
+            wait(20);
+            compare(comp.closeConfirmOpen, true);
+            mouseClick(discardEditsBtn, discardEditsBtn.width / 2, discardEditsBtn.height / 2, Qt.LeftButton);
+            tryCompare(comp, "visible", false);
+            wait(30);
+            compare(mailQuitCalls, 2);
 
             // Empty mailbox state stays clean without crashes
             mailWin.mailbox = "trash";

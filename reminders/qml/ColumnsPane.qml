@@ -443,7 +443,7 @@ Item {
                                             selectByMouse: true
                                             clip: true
                                             text: columnsPane.window.draft
-                                            onTextEdited: columnsPane.window.draft = text
+                                            onTextEdited: { columnsPane.window.draft = text; columnsPane.window.editSaveFailed = false; }
                                             onVisibleChanged: {
                                                 if (visible) {
                                                     text = columnsPane.window.draft;
@@ -453,17 +453,20 @@ Item {
                                             }
                                             Keys.onReturnPressed: {
                                                 const key = columnsPane.window.commitEdit();
-                                                if (key !== "")
+                                                if (!columnsPane.window.editSaveFailed && key !== "")
                                                     columnsPane.window.newReminder(key, colBox.secId);
                                             }
                                             Keys.onEnterPressed: {
                                                 const key = columnsPane.window.commitEdit();
-                                                if (key !== "")
+                                                if (!columnsPane.window.editSaveFailed && key !== "")
                                                     columnsPane.window.newReminder(key, colBox.secId);
                                             }
                                             Keys.onEscapePressed: {
                                                 columnsPane.window.commitEdit();
-                                                columnsPane.take();
+                                                if (columnsPane.window.editSaveFailed)
+                                                    columnsPane.window.askDiscardEditChanges(() => columnsPane.take());
+                                                else
+                                                    columnsPane.take();
                                             }
                                         }
 
@@ -477,7 +480,7 @@ Item {
                                             selectByMouse: true
                                             clip: true
                                             text: columnsPane.window.draftNotes
-                                            onTextEdited: columnsPane.window.draftNotes = text
+                                            onTextEdited: { columnsPane.window.draftNotes = text; columnsPane.window.editSaveFailed = false; }
                                             Label {
                                                 visible: parent.text === ""
                                                 text: "Notes"
@@ -486,11 +489,15 @@ Item {
                                             }
                                             Keys.onReturnPressed: {
                                                 columnsPane.window.commitEdit();
-                                                columnsPane.take();
+                                                if (!columnsPane.window.editSaveFailed)
+                                                    columnsPane.take();
                                             }
                                             Keys.onEscapePressed: {
                                                 columnsPane.window.commitEdit();
-                                                columnsPane.take();
+                                                if (columnsPane.window.editSaveFailed)
+                                                    columnsPane.window.askDiscardEditChanges(() => columnsPane.take());
+                                                else
+                                                    columnsPane.take();
                                             }
                                         }
 

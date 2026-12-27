@@ -24,6 +24,7 @@ Window {
     property var open: null
     property bool dirty: false
     property bool closingForSure: false
+    readonly property bool alertOpen: alert.visible
     property bool formatShown: false
     property bool finding: false
     readonly property bool sketchOpen: pane.sketchOpen

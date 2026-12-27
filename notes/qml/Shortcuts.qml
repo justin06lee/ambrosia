@@ -12,6 +12,8 @@ Item {
     component Key: Shortcut {
         property string name
         property var run
+        property bool allow: true
+        enabled: allow && !(keys.window && keys.window.alertOpen)
         onActivated: keys.window.act(name, run)
         onActivatedAmbiguously: keys.window.act(name, run)
     }

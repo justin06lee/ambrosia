@@ -140,6 +140,7 @@ Rectangle {
                 spacing: 8
                 visible: alert.buttons.length === 2
                 PushButton {
+                    objectName: alert.buttons.length === 2 ? ("alertBtn_" + alert.buttons[1].role) : ""
                     width: 110
                     height: 28
                     radius: 14
@@ -150,6 +151,7 @@ Rectangle {
                     Rectangle { visible: alert.focusedIndex === 0; anchors.fill: parent; anchors.margins: -3; radius: 17; color: "transparent"; border.width: 2.5; border.color: Qt.alpha(Theme.accent.bg, 0.7) }
                 }
                 PushButton {
+                    objectName: alert.buttons.length === 2 ? ("alertBtn_" + alert.buttons[1].role) : ""
                     width: 110
                     height: 28
                     radius: 14
@@ -170,6 +172,7 @@ Rectangle {
                     PushButton {
                         required property var modelData
                         required property int index
+                        objectName: "alertBtn_" + modelData.role
                         width: 228
                         height: 28
                         radius: 14

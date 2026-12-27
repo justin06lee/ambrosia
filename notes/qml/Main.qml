@@ -8,10 +8,12 @@ import Notes
 QtObject {
     id: main
 
+    property var quitHandler: () => Qt.quit()
+
     property NotesWindow window: NotesWindow {
-        onClosing: {
-            if (windows.length === 0)
-                Qt.callLater(Qt.quit);
+        onClosing: (close) => {
+            if (close.accepted && windows.length === 0)
+                Qt.callLater(main.quitHandler);
         }
     }
 

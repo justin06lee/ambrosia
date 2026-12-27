@@ -623,11 +623,13 @@ Window {
     }
     // An event that repeats is changed for this time only or from this
     // time on: asked first.
-    function askWhich(title, detail, one, future, then) {
+    function askWhich(title, detail, one, future, then, onCancel) {
         alert.ask(title, detail, [{ text: one, role: "one", primary: true }, { text: future, role: "future" }, { text: "Cancel", role: "cancel", cancel: true }],
                   (role) => {
                       if (role !== "cancel")
                           then(role);
+                      else if (onCancel)
+                          onCancel();
                       else
                           ++revision;
                   });
@@ -648,11 +650,16 @@ Window {
     // One event changed by `deed`, which is given it: the event itself,
     // or (one that repeats) the copy that stands for this time, or the
     // one that goes on from this time. `which` says which without asking.
-    // Returns false if the calendar could not be saved.
-    function alter(key, deed, which) {
+    // Returns true/false synchronously when applied immediately, or "pending"
+    // when waiting for the repeating-event scope prompt (in which case
+    // `onDone(status)` is called with "ok", "failed", or "cancelled").
+    function alter(key, deed, which, onDone) {
         const at = find(key);
-        if (at === null)
+        if (at === null) {
+            if (onDone)
+                onDone("failed");
             return false;
+        }
         const apply = (scope) => {
             const stamp = Date.now();
             let target = at.event;
@@ -672,13 +679,31 @@ Window {
             Qt.callLater(place);
             return true;
         };
-        if (at.event.repeat === null)
-            return apply("");
-        if (which !== undefined)
-            return apply(which);
+        if (at.event.repeat === null) {
+            const ok = apply("");
+            if (onDone)
+                onDone(ok ? "ok" : "failed");
+            return ok;
+        }
+        if (which !== undefined) {
+            const ok = apply(which);
+            if (onDone)
+                onDone(ok ? "ok" : "failed");
+            return ok;
+        }
         askWhich("You’re changing a repeating event.", "Do you want to change only this occurrence of the event, or this and all future occurrences?",
-                 "Only This Event", "All Future Events", apply);
-        return true;
+                 "Only This Event", "All Future Events",
+                 (role) => {
+                     const ok = apply(role);
+                     if (onDone)
+                         onDone(ok ? "ok" : "failed");
+                 },
+                 () => {
+                     if (onDone)
+                         onDone("cancelled");
+                     ++revision;
+                 });
+        return "pending";
     }
     function moveBy(key, days, minutes) {
         if (days === 0 && minutes === 0)
@@ -1298,22 +1323,43 @@ Window {
         takeKeys();
     }
     property bool closingForSure: false
+    readonly property bool alertOpen: alert.visible
     onClosing: (close) => {
-        if (closingForSure)
+        if (closingForSure) {
+            closingForSure = false;
             return;
-        if (card !== "" && !eventCard.commit()) {
-            close.accepted = false;
-            askDiscardEventChanges(() => {
-                win.closingForSure = true;
-                eventCard.dirtyFailed = false;
-                win.closeCard();
-                win.close();
+        }
+        if (card !== "") {
+            const askDiscardAndClose = () => {
+                askDiscardEventChanges(() => {
+                    win.closingForSure = true;
+                    eventCard.dirtyFailed = false;
+                    win.closeCard();
+                    win.close();
+                });
+            };
+            const res = eventCard.commit((status) => {
+                if (status === "ok") {
+                    win.closingForSure = true;
+                    win.close();
+                } else if (status === "failed") {
+                    askDiscardAndClose();
+                }
             });
+            if (res === "pending") {
+                close.accepted = false;
+                return;
+            }
+            if (!res) {
+                close.accepted = false;
+                askDiscardAndClose();
+            }
         }
     }
 
     onVisibleChanged: {
         if (visible) {
+            closingForSure = false;
             App.decorate(win, Look.windowRadius);
             Qt.callLater(App.shown, win);
         }

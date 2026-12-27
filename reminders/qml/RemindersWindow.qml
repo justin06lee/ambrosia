@@ -583,21 +583,28 @@ Window {
         if (besideRow !== null && beside.list === list && besideRow.depth === 1)
             fresh.parent = besideRow.parent;
         const key = Logic.keyOf(list, fresh);
-        change([list.id], () => Logic.insert(list, fresh, targetSec === "" && beside !== null && beside.list === list ? beside.reminder.uid : ""), key);
+        if (!change([list.id], () => Logic.insert(list, fresh, targetSec === "" && beside !== null && beside.list === list ? beside.reminder.uid : ""), key))
+            return;
         chosen = key;
         info = "";
         draft = "";
         draftNotes = "";
         skipAutoDate = false;
+        editSaveFailed = false;
         editing = key;
         activePane.reveal(key);
     }
     property bool skipAutoDate: false
+    property bool editSaveFailed: false
+    property bool closingForSure: false
+    readonly property bool alertOpen: alert.visible
 
     function startEdit(key) {
         if (editing === key)
             return;
         commitEdit();
+        if (editing !== "" && editSaveFailed)
+            return;
         const at = find(key);
         if (at === null || !rowKeys.includes(key))
             return;
@@ -606,15 +613,40 @@ Window {
         draft = at.reminder.title;
         draftNotes = at.reminder.notes;
         skipAutoDate = false;
+        editSaveFailed = false;
         editing = key;
     }
+    function discardEdit() {
+        editSaveFailed = false;
+        editing = "";
+        draft = "";
+        draftNotes = "";
+        if (stale)
+            sync();
+    }
+    function askDiscardEditChanges(onDiscard) {
+        alert.ask(
+            "Changes to this reminder could not be saved.",
+            "Check that the Reminders folder is writable and has free space. You can keep editing or discard your unsaved changes.",
+            [
+                { text: "Keep Editing", role: "cancel", primary: true, cancel: true },
+                { text: "Discard Changes", role: "discard", discard: true }
+            ],
+            (role) => {
+                if (role === "discard") {
+                    discardEdit();
+                    if (onDiscard)
+                        onDiscard();
+                }
+            });
+    }
     // What was typed is kept; a reminder left with no title goes. Says
-    // the reminder's key, or nothing when it went (or none was typed).
+    // the reminder's key, or nothing when it went (or save failed — in
+    // which case `editing`, `draft` and `editSaveFailed` are preserved).
     function commitEdit() {
         if (editing === "")
             return "";
         const key = editing;
-        editing = "";
         const at = find(key);
         let kept = "";
         if (at !== null) {
@@ -625,9 +657,11 @@ Window {
             const top = undone.length > 0 ? undone[undone.length - 1] : null;
             const fresh = top !== null && top.fresh === key;
             if (title === "") {
-                drop(key);
+                if (!drop(key)) {
+                    editSaveFailed = true;
+                    return "";
+                }
             } else {
-                kept = key;
                 if (title !== at.reminder.title || notes !== at.reminder.notes || typed.tags.length > 0 || dated.due !== null) {
                     const deed = () => {
                         at.reminder.title = title;
@@ -652,15 +686,19 @@ Window {
                         Logic.touch(at.reminder, Date.now());
                     };
                     // (One just made: making it and naming it are one.)
-                    if (fresh)
-                        amend([at.list.id], deed);
-                    else
-                        change([at.list.id], deed);
+                    const ok = fresh ? amend([at.list.id], deed) : change([at.list.id], deed);
+                    if (!ok) {
+                        editSaveFailed = true;
+                        return "";
+                    }
                 }
+                kept = key;
                 if (fresh)
                     top.fresh = "";
             }
         }
+        editing = "";
+        editSaveFailed = false;
         if (stale)
             sync();
         return kept;
@@ -690,14 +728,15 @@ Window {
     function drop(key) {
         const at = find(key);
         if (at === null)
-            return;
+            return true;
         const top = undone.length > 0 ? undone[undone.length - 1] : null;
         if (top !== null && top.fresh === key) {
-            amend([at.list.id], () => Logic.remove(at.list, at.reminder.uid));
+            if (!amend([at.list.id], () => Logic.remove(at.list, at.reminder.uid)))
+                return false;
             undone = undone.slice(0, -1);
-        } else {
-            change([at.list.id], () => Logic.removeWith(at.list, at.reminder.uid));
+            return true;
         }
+        return change([at.list.id], () => Logic.removeWith(at.list, at.reminder.uid));
     }
     // The chosen ones go, each with what is under it: asked first where
     // that takes subtasks not chosen themselves.
@@ -1541,7 +1580,22 @@ Window {
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
     onSidebarWidthChanged: if (ready) kept.sidebarWidth = sidebarWidth
     onViewChanged: if (ready) kept.view = view
-    onClosing: commitEdit()
+    onClosing: (close) => {
+        if (closingForSure) {
+            closingForSure = false;
+            return;
+        }
+        if (editing !== "") {
+            commitEdit();
+            if (editing !== "" || editSaveFailed) {
+                close.accepted = false;
+                askDiscardEditChanges(() => {
+                    win.closingForSure = true;
+                    win.close();
+                });
+            }
+        }
+    }
 
     Component.onCompleted: {
         sidebarShown = kept.sidebar;
@@ -1559,6 +1613,7 @@ Window {
     }
     onVisibleChanged: {
         if (visible) {
+            closingForSure = false;
             App.decorate(win, Look.windowRadius);
             Qt.callLater(App.shown, win);
         }

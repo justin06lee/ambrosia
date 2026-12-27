@@ -75,7 +75,7 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Duplicate Note"
             shortcut: "Ctrl+D"
-            enabled: bar.notes.open !== null && !bar.notes.inDeleted && !bar.notes.isChosenLocked
+            enabled: !bar.notes.alertOpen && bar.notes.open !== null && !bar.notes.inDeleted && !bar.notes.isChosenLocked
             onTriggered: bar.notes.act("duplicate", () => bar.notes.duplicateNote(bar.notes.chosen))
         }
         Platform.MenuItem {

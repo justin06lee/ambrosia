@@ -71,6 +71,8 @@ Item {
     property var was: ({ title: "", location: "", url: "", notes: "" })
     property bool dirtyFailed: false
     property bool committing: false
+    property bool pendingScope: false
+    property var pendingDoneCallbacks: []
 
     function openCustomAlert(idx, currentMinutes) {
         customAlertIndex = idx;
@@ -108,8 +110,15 @@ Item {
         notesField.text = was.notes;
     }
     // The words typed are the event's (one with no title is a New Event).
-    // Returns false if saving failed so typed text is kept in the fields.
-    function commit() {
+    // Returns true/false synchronously when applied immediately, or "pending"
+    // when waiting for the repeating-event scope prompt (`onPendingDone(status)`
+    // runs later with "ok", "failed", or "cancelled").
+    function commit(onPendingDone) {
+        if (pendingScope) {
+            if (onPendingDone)
+                pendingDoneCallbacks.push(onPendingDone);
+            return "pending";
+        }
         if (filled === "" || window.find(filled) === null)
             return true;
         const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
@@ -118,14 +127,46 @@ Item {
             return true;
         }
         committing = true;
-        const ok = window.alter(filled, (each) => {
+        let syncResult = null;
+        const res = window.alter(filled, (each) => {
             each.title = now.title;
             each.location = now.location;
             each.url = now.url;
             each.notes = now.notes;
+        }, undefined, (status) => {
+            const wasPending = pendingScope;
+            pendingScope = false;
+            committing = false;
+            if (status === "ok") {
+                if (now.location !== "")
+                    Prefs.noteLocation(now.location);
+                was = now;
+                dirtyFailed = false;
+                syncResult = true;
+            } else if (status === "failed") {
+                dirtyFailed = true;
+                syncResult = false;
+            } else {
+                dirtyFailed = false;
+                syncResult = false;
+            }
+            if (wasPending) {
+                const cbs = pendingDoneCallbacks.slice();
+                pendingDoneCallbacks = [];
+                for (let i = 0; i < cbs.length; ++i)
+                    cbs[i](status);
+            }
         });
+        if (res === "pending") {
+            pendingScope = true;
+            if (onPendingDone)
+                pendingDoneCallbacks.push(onPendingDone);
+            return "pending";
+        }
         committing = false;
-        if (!ok) {
+        if (syncResult !== null)
+            return syncResult;
+        if (!res) {
             dirtyFailed = true;
             return false;
         }
@@ -136,23 +177,39 @@ Item {
         return true;
     }
     function close() {
-        if (!commit()) {
+        const askDiscard = () => {
             window.askDiscardEventChanges(() => {
                 card.dirtyFailed = false;
                 card.fill();
                 card.window.closeCard();
             });
+        };
+        const res = commit((status) => {
+            if (status === "ok")
+                card.window.closeCard();
+            else if (status === "failed")
+                askDiscard();
+        });
+        if (res === "pending")
+            return;
+        if (!res) {
+            askDiscard();
             return;
         }
         window.closeCard();
     }
     function change(deed, which) {
-        if (!commit())
+        const res = commit((status) => {
+            if (status === "ok")
+                window.alter(card.key, deed, which);
+        });
+        if (res === "pending" || !res)
             return false;
         return window.alter(key, deed, which);
     }
     onKeyChanged: {
-        commit();
+        if (!pendingScope && !committing)
+            commit();
         customAlertIndex = -1;
         filled = key;
         if (key === "") {
@@ -170,10 +227,10 @@ Item {
     Connections {
         target: card.window
         // Changed from elsewhere (Undo, another program, a change not
-        // made after all): shown as it is now, unless being typed or held
-        // after a refused save.
+        // made after all): shown as it is now, unless being typed, waiting
+        // on a repeating-event choice, or held after a refused save.
         function onRevisionChanged() {
-            if (card.visible && !card.committing && !card.dirtyFailed && !titleField.activeFocus && !placeField.activeFocus && !urlField.activeFocus && !notesField.activeFocus && !inviteeField.activeFocus)
+            if (card.visible && !card.committing && !card.pendingScope && !card.dirtyFailed && !titleField.activeFocus && !placeField.activeFocus && !urlField.activeFocus && !notesField.activeFocus && !inviteeField.activeFocus)
                 card.fill();
         }
     }

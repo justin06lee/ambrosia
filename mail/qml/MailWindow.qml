@@ -481,6 +481,7 @@ Window {
         }
     }
     property bool quitAfterCompose: false
+    property var quitHandler: () => Qt.quit()
     function requestQuit() {
         if (pendingSend !== null)
             flushPendingSend();
@@ -489,7 +490,7 @@ Window {
             composeSheet.closeConfirmOpen = true;
             return;
         }
-        Qt.quit();
+        quitHandler();
     }
     onClosing: (close) => {
         if (pendingSend !== null)
@@ -2378,14 +2379,11 @@ Window {
             onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts, accId) => win.updateScheduledEmail(schedId, draftId, to, cc, subject, body, bcc, atts, accId)
             onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId, accId) => win.openDeliveryFallbackFor(
                 { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "", accountId: accId || "" }, reason)
-            onCloseConfirmOpenChanged: {
-                if (!closeConfirmOpen && visible)
-                    win.quitAfterCompose = false;
-            }
+            onCloseCancelled: win.quitAfterCompose = false
             onClosed: {
                 if (win.quitAfterCompose) {
                     win.quitAfterCompose = false;
-                    Qt.callLater(Qt.quit);
+                    Qt.callLater(win.quitHandler);
                 }
             }
         }
