@@ -612,8 +612,10 @@ bool Edits::losslessTurnJpeg(const QString &path, int quarterTurns)
     if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
         return false;
 
-    const QString made = targetInfo.absolutePath() + QStringLiteral("/.") + targetInfo.fileName()
-        + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
+    // Keep the staged filename short so long UTF-8 target names (near NAME_MAX)
+    // never fail with ENAMETOOLONG and silently fall through to lossy re-encode.
+    const QString made = targetInfo.absolutePath() + QStringLiteral("/.amb-turn-")
+        + QUuid::createUuid().toString(QUuid::Id128);
     QFile::remove(made);
     QProcess jp;
     jp.start(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns),
