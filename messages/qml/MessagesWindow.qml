@@ -88,6 +88,7 @@ Window {
                 chatGuid: MessagesClient.activeChatGuid,
                 text: txt,
                 sendAt: sendLaterAt,
+                attempted: false,
                 failed: false,
                 timedOut: false,
                 errorText: ""
@@ -113,14 +114,34 @@ Window {
             return false;
         }
         scheduleErrorText = "";
-        // Clear any prior failure state while retrying, but KEEP item persisted in
-        // scheduledMessagesJson until MessagesClient.sendFinished confirms ok === true!
+        // Persist attempted: true BEFORE firing the POST so a quit/crash mid-request
+        // is treated as a timeout on next launch and never auto-resends!
         saveScheduled(scheduledList.map(x => x.id === id
-            ? Object.assign({}, x, { failed: false, timedOut: false, errorText: "" })
+            ? Object.assign({}, x, { attempted: true, failed: false, timedOut: false, errorText: "" })
             : x));
         setScheduledInFlight(id, true);
         MessagesClient.sendTextTo(item.chatGuid, item.text, id);
         return true;
+    }
+    function recoverInterruptedScheduled() {
+        const list = scheduledList;
+        let changed = false;
+        const next = list.map(x => {
+            if (x && x.attempted && !(inFlightScheduled && inFlightScheduled[x.id])) {
+                changed = true;
+                return Object.assign({}, x, {
+                    attempted: false,
+                    failed: true,
+                    timedOut: true,
+                    errorText: qsTr("Send was interrupted before confirmation — check if it arrived before retrying.")
+                });
+            }
+            return x;
+        });
+        if (changed) {
+            saveScheduled(next);
+            scheduleErrorText = qsTr("A scheduled send was interrupted — check if it arrived before retrying.");
+        }
     }
     function cancelScheduled(id) {
         setScheduledInFlight(id, false);
@@ -129,15 +150,23 @@ Window {
     function flushDueScheduled() {
         if (!MessagesClient.connected) return 0;
         const now = Date.now();
-        // Never auto-resend an item that is already in flight, previously failed,
-        // or timed out (a timeout may have already been delivered on the server!).
+        // Never auto-resend an item that is already in flight, previously attempted
+        // (e.g. interrupted by quit/crash), failed, or timed out!
         const due = win.scheduledList.filter(x =>
             x.sendAt <= now
+            && !x.attempted
             && !x.failed
             && !x.timedOut
             && !(win.inFlightScheduled && win.inFlightScheduled[x.id])
         );
         if (due.length === 0) return 0;
+        const dueIds = {};
+        for (let i = 0; i < due.length; i++)
+            dueIds[due[i].id] = true;
+        // Persist attempted: true BEFORE firing any POST so a quit/crash never duplicates.
+        saveScheduled(win.scheduledList.map(x => dueIds[x.id]
+            ? Object.assign({}, x, { attempted: true })
+            : x));
         for (let i = 0; i < due.length; i++) {
             setScheduledInFlight(due[i].id, true);
             MessagesClient.sendTextTo(due[i].chatGuid, due[i].text, due[i].id);
@@ -159,7 +188,7 @@ Window {
             const errMsg = String(error || (timedOut ? qsTr("Request timed out — message may have been sent.") : qsTr("Not Delivered")));
             if (scheduleId !== "") {
                 win.saveScheduled(win.scheduledList.map(x => x.id === scheduleId
-                    ? Object.assign({}, x, { failed: true, timedOut: Boolean(timedOut), errorText: errMsg })
+                    ? Object.assign({}, x, { attempted: false, failed: true, timedOut: Boolean(timedOut), errorText: errMsg })
                     : x));
                 win.scheduleErrorText = timedOut
                     ? qsTr("Scheduled send timed out — check if it arrived before retrying.")
@@ -405,7 +434,10 @@ Window {
         }
     }
     onVisibleChanged: ensureShown()
-    Component.onCompleted: ensureShown()
+    Component.onCompleted: {
+        recoverInterruptedScheduled();
+        ensureShown();
+    }
 
     MenuBar { win: win }
 

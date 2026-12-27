@@ -421,7 +421,8 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
             return;
         }
         m_connected = true;
-        m_syncFailed = false;
+        m_chatsSyncFailed = false;
+        m_messagesSyncFailed = false;
         m_statusText = m_serverInfo;
         Q_EMIT connectionChanged();
         Q_EMIT connectFinished(true, m_serverInfo);
@@ -452,7 +453,8 @@ void MessagesClient::disconnectServer()
     ++m_connectSeq;
     m_poll.stop();
     m_connected = false;
-    m_syncFailed = false;
+    m_chatsSyncFailed = false;
+    m_messagesSyncFailed = false;
     if (m_busy) {
         m_busy = false;
         Q_EMIT busyChanged();
@@ -486,8 +488,8 @@ void MessagesClient::refreshChats()
                 + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
             m_statusText = msg;
             Q_EMIT connectionChanged();
-            if (!m_syncFailed) {
-                m_syncFailed = true;
+            if (!m_chatsSyncFailed) {
+                m_chatsSyncFailed = true;
                 Q_EMIT saveError(msg);
             }
             return;
@@ -498,16 +500,18 @@ void MessagesClient::refreshChats()
             const QString msg = QStringLiteral("Couldn’t refresh conversations: invalid server response.");
             m_statusText = msg;
             Q_EMIT connectionChanged();
-            if (!m_syncFailed) {
-                m_syncFailed = true;
+            if (!m_chatsSyncFailed) {
+                m_chatsSyncFailed = true;
                 Q_EMIT saveError(msg);
             }
             return;
         }
-        if (m_syncFailed) {
-            m_syncFailed = false;
-            m_statusText = m_serverInfo;
-            Q_EMIT connectionChanged();
+        if (m_chatsSyncFailed) {
+            m_chatsSyncFailed = false;
+            if (!m_messagesSyncFailed) {
+                m_statusText = m_serverInfo;
+                Q_EMIT connectionChanged();
+            }
         }
         const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
         static const QStringList palette = {
@@ -616,8 +620,8 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                 + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
             m_statusText = msg;
             Q_EMIT connectionChanged();
-            if (!m_syncFailed) {
-                m_syncFailed = true;
+            if (!m_messagesSyncFailed) {
+                m_messagesSyncFailed = true;
                 Q_EMIT saveError(msg);
             }
             return;
@@ -628,16 +632,18 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
             const QString msg = QStringLiteral("Couldn’t load messages: invalid server response.");
             m_statusText = msg;
             Q_EMIT connectionChanged();
-            if (!m_syncFailed) {
-                m_syncFailed = true;
+            if (!m_messagesSyncFailed) {
+                m_messagesSyncFailed = true;
                 Q_EMIT saveError(msg);
             }
             return;
         }
-        if (m_syncFailed) {
-            m_syncFailed = false;
-            m_statusText = m_serverInfo;
-            Q_EMIT connectionChanged();
+        if (m_messagesSyncFailed) {
+            m_messagesSyncFailed = false;
+            if (!m_chatsSyncFailed) {
+                m_statusText = m_serverInfo;
+                Q_EMIT connectionChanged();
+            }
         }
         const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
 
@@ -729,6 +735,10 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         const QVariantList pending = m_pendingMessages.value(chatGuid);
         for (const QVariant &pv : pending)
             out.append(pv);
+        std::stable_sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+            return a.toMap().value(QStringLiteral("timestamp")).toLongLong()
+                 < b.toMap().value(QStringLiteral("timestamp")).toLongLong();
+        });
         m_activeMessages = out;
         Q_EMIT messagesChanged();
     });
@@ -971,39 +981,65 @@ void MessagesClient::retryMessage(const QString &messageGuid)
     if (messageGuid.isEmpty())
         return;
     QString targetChat = m_activeChatGuid;
-    QString targetText;
-    QString targetSchedId;
+    QVariantMap found;
     for (auto it = m_failedMessages.begin(); it != m_failedMessages.end(); ++it) {
         const QVariantList &list = it.value();
         for (int i = 0; i < list.size(); ++i) {
             const QVariantMap m = list[i].toMap();
             if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
                 targetChat = it.key();
-                targetText = m.value(QStringLiteral("text")).toString();
-                targetSchedId = m.value(QStringLiteral("scheduleId")).toString();
+                found = m;
                 break;
             }
         }
-        if (!targetText.isEmpty())
+        if (!found.isEmpty())
             break;
     }
-    if (targetText.isEmpty()) {
+    if (found.isEmpty()) {
         for (int i = 0; i < m_activeMessages.size(); ++i) {
             const QVariantMap m = m_activeMessages[i].toMap();
             if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
-                targetText = m.value(QStringLiteral("text")).toString();
-                targetSchedId = m.value(QStringLiteral("scheduleId")).toString();
+                found = m;
                 break;
             }
         }
     }
-    if (targetText.isEmpty() || targetChat.isEmpty())
+    const QString targetText = found.value(QStringLiteral("text")).toString();
+    const QString targetSchedId = found.value(QStringLiteral("scheduleId")).toString();
+    const QVariantList atts = found.value(QStringLiteral("attachments")).toList();
+    QString attachmentPath;
+    if (!atts.isEmpty())
+        attachmentPath = atts.first().toMap().value(QStringLiteral("path")).toString();
+
+    if ((targetText.isEmpty() && attachmentPath.isEmpty()) || targetChat.isEmpty())
         return;
     if (!m_connected) {
         Q_EMIT sendFinished(targetChat, messageGuid, targetSchedId, false, false,
                             QStringLiteral("Connect to BlueBubbles before retrying."));
         return;
     }
+
+    // Retrying an attachment MUST re-send the file, never send its "📎 name" summary as text!
+    if (!atts.isEmpty()) {
+        const QFileInfo fi(attachmentPath);
+        if (attachmentPath.isEmpty() || !fi.isFile() || !fi.isReadable()) {
+            const QString goneMsg = QStringLiteral("Couldn’t retry attachment: original file is no longer available.");
+            markSendFailed(targetChat, messageGuid, targetSchedId, false, goneMsg);
+            Q_EMIT saveError(goneMsg);
+            return;
+        }
+        clearFailedMessage(targetChat, messageGuid);
+        if (targetChat == m_activeChatGuid) {
+            for (int i = m_activeMessages.size() - 1; i >= 0; --i) {
+                if (m_activeMessages[i].toMap().value(QStringLiteral("guid")).toString() == messageGuid)
+                    m_activeMessages.removeAt(i);
+            }
+            Q_EMIT messagesChanged();
+        }
+        sendAttachmentTo(targetChat, attachmentPath);
+        return;
+    }
+
     clearFailedMessage(targetChat, messageGuid);
     if (targetChat == m_activeChatGuid) {
         for (int i = m_activeMessages.size() - 1; i >= 0; --i) {
@@ -1120,7 +1156,17 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
 
     auto *file = new QFile(absPath, multiPart);
     if (!file->open(QIODevice::ReadOnly)) {
+        const QString openErr = QStringLiteral("Couldn’t open attachment: ") + file->errorString();
         delete multiPart;
+        clearPendingMessage(chatGuid, tempGuid);
+        if (isActive) {
+            for (int i = m_activeMessages.size() - 1; i >= 0; --i) {
+                if (m_activeMessages[i].toMap().value(QStringLiteral("guid")).toString() == tempGuid)
+                    m_activeMessages.removeAt(i);
+            }
+            Q_EMIT messagesChanged();
+        }
+        Q_EMIT saveError(openErr);
         return false;
     }
     QString safeDispName = fname;
