@@ -21,6 +21,7 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QTemporaryFile>
 #include <QTimer>
 #include <QUrl>
@@ -1233,7 +1234,7 @@ QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpH
 }
 
 namespace {
-QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId = QString());
+QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId = QString());
 }
 
 void MailStore::syncAll()
@@ -1549,11 +1550,10 @@ void MailStore::syncAll()
                 const quint64 uNum = uid.toULongLong(&okNum);
                 if (okNum && uNum > *accLastProcessedUid)
                     *accLastProcessedUid = uNum;
-                const QString raw = QString::fromUtf8(rawBytes);
-                if (raw.trimmed().isEmpty())
+                if (rawBytes.trimmed().isEmpty())
                     return;
                 const QString msgId = accKey + QStringLiteral(":uid:") + *effUv + QLatin1Char(':') + uid;
-                QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
+                QVariantMap m = parseRfc5322Message(rawBytes, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
                 m[QStringLiteral("id")] = msgId;
                 m[QStringLiteral("imapUid")] = uid;
                 m[QStringLiteral("imapUidValidity")] = *effUv;
@@ -1647,6 +1647,78 @@ QByteArray decodeQuotedPrintableBytes(const QByteArray &in, bool headerMode)
     return out;
 }
 
+QString decodeCharsetBytes(const QByteArray &bytes, const QString &charsetRaw)
+{
+    if (bytes.isEmpty())
+        return {};
+    QString cs = charsetRaw.trimmed().toLower();
+    if (cs.startsWith(QLatin1Char('"')) && cs.endsWith(QLatin1Char('"')) && cs.size() >= 2)
+        cs = cs.mid(1, cs.size() - 2).trimmed();
+    const qsizetype star = cs.indexOf(QLatin1Char('*'));
+    if (star > 0)
+        cs = cs.left(star).trimmed();
+
+    if (cs.isEmpty()) {
+        QStringDecoder utf8(QStringDecoder::Utf8);
+        const QString u = utf8.decode(bytes);
+        if (!utf8.hasError())
+            return u;
+        QStringDecoder w1252("Windows-1252");
+        return w1252.isValid() ? w1252.decode(bytes) : QString::fromLatin1(bytes);
+    }
+
+    if (cs == QLatin1String("utf-8") || cs == QLatin1String("utf8"))
+        return QString::fromUtf8(bytes);
+
+    if (cs == QLatin1String("euc-kr") || cs == QLatin1String("ks_c_5601-1987")
+        || cs == QLatin1String("ks_c_5601-1989") || cs == QLatin1String("ksc5601")
+        || cs == QLatin1String("ksc_5601") || cs == QLatin1String("korean")
+        || cs == QLatin1String("iso-ir-149") || cs == QLatin1String("csksc56011987")
+        || cs == QLatin1String("cp949") || cs == QLatin1String("ms949")
+        || cs == QLatin1String("x-windows-949")) {
+        // windows-949 (UHC) is the WHATWG superset of EUC-KR / KS C 5601-1987 (note: ICU "CP949" is IBM-949, not UHC!).
+        QStringDecoder uhc("windows-949");
+        if (uhc.isValid())
+            return uhc.decode(bytes);
+        QStringDecoder ks("ks_c_5601-1987");
+        if (ks.isValid())
+            return ks.decode(bytes);
+        QStringDecoder euckr("EUC-KR");
+        if (euckr.isValid())
+            return euckr.decode(bytes);
+    }
+
+    if (cs == QLatin1String("iso-8859-1") || cs == QLatin1String("latin1")
+        || cs == QLatin1String("latin-1") || cs == QLatin1String("l1")
+        || cs == QLatin1String("iso_8859-1") || cs == QLatin1String("windows-1252")
+        || cs == QLatin1String("cp1252")) {
+        QStringDecoder w1252("Windows-1252");
+        return w1252.isValid() ? w1252.decode(bytes) : QString::fromLatin1(bytes);
+    }
+
+    const QByteArray lookup = cs.toLatin1();
+    QStringDecoder dec(lookup.constData());
+    if (dec.isValid())
+        return dec.decode(bytes);
+
+    QStringDecoder utf8(QStringDecoder::Utf8);
+    const QString u = utf8.decode(bytes);
+    if (!utf8.hasError())
+        return u;
+    return QString::fromLatin1(bytes);
+}
+
+QString extractCharsetParam(const QString &contentType)
+{
+    static const QRegularExpression csRe(
+        QStringLiteral("charset\\s*=\\s*(?:\"([^\"]+)\"|([^\\s;]+))"),
+        QRegularExpression::CaseInsensitiveOption);
+    const auto m = csRe.match(contentType);
+    if (!m.hasMatch())
+        return {};
+    return (!m.captured(1).isEmpty() ? m.captured(1) : m.captured(2)).trimmed();
+}
+
 QString decodeRfc2047(const QString &input)
 {
     if (!input.contains(QLatin1String("=?")))
@@ -1659,60 +1731,78 @@ QString decodeRfc2047(const QString &input)
     static const QRegularExpression wordRe(QStringLiteral("=\\?([^?\\s]+)\\?([BbQq])\\?([^?\\s]*)\\?="));
     QString out;
     qsizetype pos = 0;
+    QString pendingCharset;
+    QByteArray pendingBytes;
+    auto flushPending = [&] {
+        if (!pendingBytes.isEmpty()) {
+            out += decodeCharsetBytes(pendingBytes, pendingCharset);
+            pendingBytes.clear();
+            pendingCharset.clear();
+        }
+    };
     auto it = wordRe.globalMatch(s);
     while (it.hasNext()) {
         const auto m = it.next();
-        out += s.mid(pos, m.capturedStart() - pos);
+        if (m.capturedStart() > pos) {
+            flushPending();
+            out += s.mid(pos, m.capturedStart() - pos);
+        }
         const QString charset = m.captured(1).toLower();
         const QString enc = m.captured(2).toUpper();
         const QByteArray payload = m.captured(3).toLatin1();
         const QByteArray raw = (enc == QLatin1String("B"))
             ? QByteArray::fromBase64(payload)
             : decodeQuotedPrintableBytes(payload, true);
-        if (charset == QLatin1String("iso-8859-1") || charset == QLatin1String("latin1") || charset == QLatin1String("windows-1252"))
-            out += QString::fromLatin1(raw);
-        else
-            out += QString::fromUtf8(raw);
+        if (!pendingBytes.isEmpty() && pendingCharset == charset) {
+            pendingBytes.append(raw);
+        } else {
+            flushPending();
+            pendingCharset = charset;
+            pendingBytes = raw;
+        }
         pos = m.capturedEnd();
     }
+    flushPending();
     out += s.mid(pos);
     return out;
 }
 
-QByteArray decodeBodyBytes(const QString &body, const QString &encoding)
+QByteArray decodeBodyBytes(const QByteArray &body, const QString &encoding)
 {
     const QString enc = encoding.trimmed().toLower();
     if (enc == QLatin1String("base64")) {
-        QByteArray compact = body.toLatin1();
-        compact.replace('\r', "");
-        compact.replace('\n', "");
-        compact.replace(' ', "");
-        compact.replace('\t', "");
+        QByteArray compact;
+        compact.reserve(body.size());
+        for (char ch : body) {
+            if (ch != '\r' && ch != '\n' && ch != ' ' && ch != '\t')
+                compact.append(ch);
+        }
         return QByteArray::fromBase64(compact);
     }
     if (enc == QLatin1String("quoted-printable"))
-        return decodeQuotedPrintableBytes(body.toUtf8(), false);
-    return body.toUtf8();
+        return decodeQuotedPrintableBytes(body, false);
+    return body;
 }
 
-QString decodeBodyTransfer(const QString &body, const QString &encoding)
+QString decodeBodyTransfer(const QByteArray &body, const QString &encoding, const QString &charset)
 {
-    const QString enc = encoding.trimmed().toLower();
-    if (enc == QLatin1String("base64") || enc == QLatin1String("quoted-printable"))
-        return QString::fromUtf8(decodeBodyBytes(body, encoding));
-    return body;
+    const QByteArray bytes = decodeBodyBytes(body, encoding);
+    return decodeCharsetBytes(bytes, charset);
 }
 
 QString extractFilenameParam(const QString &dispHeader, const QString &ctHeader)
 {
     auto pickFrom = [](const QString &hdr, const QString &param) -> QString {
-        // RFC 5987 extended parameter: filename*=UTF-8''percent%20encoded
+        // RFC 5987 extended parameter: filename*=CHARSET'lang'percent%20encoded
         const QRegularExpression extRe(
-            param + QStringLiteral("\\*\\s*=\\s*[^';\\s]*'[^']*'([^;\\r\\n]+)"),
+            param + QStringLiteral("\\*\\s*=\\s*([^';\\s]*)'[^']*'([^;\\r\\n]+)"),
             QRegularExpression::CaseInsensitiveOption);
         const auto em = extRe.match(hdr);
-        if (em.hasMatch())
-            return QUrl::fromPercentEncoding(em.captured(1).trimmed().toUtf8());
+        if (em.hasMatch()) {
+            const QString extCharset = em.captured(1).trimmed();
+            const QByteArray raw = QByteArray::fromPercentEncoding(em.captured(2).trimmed().toLatin1());
+            return decodeCharsetBytes(raw, extCharset);
+        }
         const QRegularExpression re(
             param + QStringLiteral("\\s*=\\s*(?:\"([^\"]+)\"|([^\\s;]+))"),
             QRegularExpression::CaseInsensitiveOption);
@@ -1776,18 +1866,20 @@ QString stripHtmlToPlain(const QString &html)
     return out.trimmed();
 }
 
-QList<QPair<QString, QString>> parseHeaderList(const QString &headBlock)
+QList<QPair<QString, QByteArray>> parseHeaderListBytes(const QByteArray &headBlock)
 {
-    QList<QPair<QString, QString>> out;
-    for (const QString &line : headBlock.split(QLatin1Char('\n'))) {
-        if ((line.startsWith(QLatin1Char(' ')) || line.startsWith(QLatin1Char('\t'))) && !out.isEmpty()) {
-            out.last().second += QLatin1Char(' ') + line.trimmed();
+    QList<QPair<QString, QByteArray>> out;
+    const QList<QByteArray> lines = headBlock.split('\n');
+    for (const QByteArray &line : lines) {
+        if ((line.startsWith(' ') || line.startsWith('\t')) && !out.isEmpty()) {
+            out.last().second.append(' ');
+            out.last().second.append(line.trimmed());
             continue;
         }
-        const qsizetype colon = line.indexOf(QLatin1Char(':'));
+        const qsizetype colon = line.indexOf(':');
         if (colon > 0) {
-            const QString key = line.left(colon).trimmed().toLower();
-            const QString val = line.mid(colon + 1).trimmed();
+            const QString key = QString::fromLatin1(line.left(colon)).trimmed().toLower();
+            const QByteArray val = line.mid(colon + 1).trimmed();
             if (!key.isEmpty())
                 out.append({key, val});
         }
@@ -1795,15 +1887,27 @@ QList<QPair<QString, QString>> parseHeaderList(const QString &headBlock)
     return out;
 }
 
-QHash<QString, QString> parseHeaderBlock(const QString &headBlock)
+QHash<QString, QByteArray> parseHeaderBlockBytes(const QByteArray &headBlock)
 {
-    QHash<QString, QString> headers;
-    for (const auto &[k, v] : parseHeaderList(headBlock))
+    QHash<QString, QByteArray> headers;
+    for (const auto &[k, v] : parseHeaderListBytes(headBlock))
         headers[k] = v;
     return headers;
 }
 
-QString extractMimeBody(const QString &rawBody, const QString &contentType, const QString &transferEnc,
+QString decodeHeaderValue(const QByteArray &rawVal, const QString &fallbackCharset)
+{
+    if (rawVal.contains("=?"))
+        return decodeRfc2047(QString::fromLatin1(rawVal));
+    // Raw unencoded 8-bit header value: decode via UTF-8 if valid, else message charset / Latin-1.
+    QStringDecoder utf8(QStringDecoder::Utf8);
+    const QString u = utf8.decode(rawVal);
+    if (!utf8.hasError())
+        return u;
+    return decodeCharsetBytes(rawVal, fallbackCharset);
+}
+
+QString extractMimeBody(const QByteArray &rawBody, const QString &contentType, const QString &transferEnc,
                         const QString &attDir = QString(), QVariantList *outAttachments = nullptr, int depth = 0)
 {
     const QString ctLower = contentType.toLower();
@@ -1812,20 +1916,20 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
             QStringLiteral("boundary\\s*=\\s*(?:\"([^\"]+)\"|([^\\s;]+))"),
             QRegularExpression::CaseInsensitiveOption);
         const auto bm = boundaryRe.match(contentType);
-        const QString boundary = bm.hasMatch()
+        const QByteArray boundary = (bm.hasMatch()
             ? (!bm.captured(1).isEmpty() ? bm.captured(1) : bm.captured(2))
-            : QString();
+            : QString()).toLatin1();
         if (!boundary.isEmpty()) {
-            const QString delim = QStringLiteral("--") + boundary;
-            const QString closeDelim = delim + QStringLiteral("--");
+            const QByteArray delim = QByteArray("--") + boundary;
+            const QByteArray closeDelim = delim + QByteArray("--");
             QString plainBest;
             QString fallbackBest;
-            const QStringList lines = rawBody.split(QLatin1Char('\n'));
+            const QList<QByteArray> lines = rawBody.split('\n');
             bool inPart = false;
-            QString curPart;
+            QByteArray curPart;
             int partsSeen = 0;
 
-            auto saveAttachmentPart = [&](const QString &pBody, const QString &pct, const QString &pDisp, const QString &pEnc) {
+            auto saveAttachmentPart = [&](const QByteArray &pBody, const QString &pct, const QString &pDisp, const QString &pEnc) {
                 if (!outAttachments || attDir.isEmpty() || outAttachments->size() >= 16)
                     return;
                 QString fname = extractFilenameParam(pDisp, pct);
@@ -1877,15 +1981,15 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
                 if (!inPart || curPart.trimmed().isEmpty() || partsSeen >= 64)
                     return;
                 ++partsSeen;
-                const qsizetype sep = curPart.indexOf(QStringLiteral("\n\n"));
-                const QString pHead = sep >= 0 ? curPart.left(sep) : QString();
-                const QString pBody = sep >= 0 ? curPart.mid(sep + 2) : curPart;
-                const QHash<QString, QString> ph = parseHeaderBlock(pHead);
-                const QString pDisp = ph.value(QStringLiteral("content-disposition"));
+                const qsizetype sep = curPart.indexOf("\n\n");
+                const QByteArray pHead = sep >= 0 ? curPart.left(sep) : QByteArray();
+                const QByteArray pBody = sep >= 0 ? curPart.mid(sep + 2) : curPart;
+                const QHash<QString, QByteArray> ph = parseHeaderBlockBytes(pHead);
+                const QString pDisp = QString::fromLatin1(ph.value(QStringLiteral("content-disposition")));
                 const QString disp = pDisp.toLower();
-                const QString pct = ph.value(QStringLiteral("content-type"), QStringLiteral("text/plain"));
+                const QString pct = QString::fromLatin1(ph.value(QStringLiteral("content-type"), QByteArray("text/plain")));
                 const QString pctLower = pct.toLower();
-                const QString pEnc = ph.value(QStringLiteral("content-transfer-encoding"));
+                const QString pEnc = QString::fromLatin1(ph.value(QStringLiteral("content-transfer-encoding")));
                 const bool isExplicitAttachment = disp.startsWith(QLatin1String("attachment"));
                 const bool isNamedBinary = !pctLower.contains(QLatin1String("text/"))
                     && !pctLower.contains(QLatin1String("multipart/"))
@@ -1906,7 +2010,7 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
                     fallbackBest = extracted;
             };
 
-            for (const QString &line : lines) {
+            for (const QByteArray &line : lines) {
                 if (line == closeDelim) {
                     flushPart();
                     break;
@@ -1919,8 +2023,8 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
                 }
                 if (inPart) {
                     if (!curPart.isEmpty())
-                        curPart += QLatin1Char('\n');
-                    curPart += line;
+                        curPart.append('\n');
+                    curPart.append(line);
                 }
             }
             if (!plainBest.isEmpty())
@@ -1929,7 +2033,8 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
                 return fallbackBest;
         }
     }
-    const QString decoded = decodeBodyTransfer(rawBody, transferEnc);
+    const QString charset = extractCharsetParam(contentType);
+    const QString decoded = decodeBodyTransfer(rawBody, transferEnc, charset);
     if (ctLower.contains(QLatin1String("text/html")))
         return stripHtmlToPlain(decoded);
     return decoded;
@@ -1943,20 +2048,23 @@ QString formatMailDateLabel(const QDateTime &dt)
     return kitFormatShortDate(local.date());
 }
 
-QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId)
+QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId)
 {
-    QString norm = raw;
-    norm.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
-    const qsizetype sep = norm.indexOf(QStringLiteral("\n\n"));
-    const QString headBlock = sep >= 0 ? norm.left(sep) : norm;
-    const QString rawBody = sep >= 0 ? norm.mid(sep + 2) : QString();
+    QByteArray norm = rawBytes;
+    norm.replace("\r\n", "\n");
+    const qsizetype sep = norm.indexOf("\n\n");
+    const QByteArray headBlock = sep >= 0 ? norm.left(sep) : norm;
+    const QByteArray rawBody = sep >= 0 ? norm.mid(sep + 2) : QByteArray();
 
-    const QList<QPair<QString, QString>> orderedHeaders = parseHeaderList(headBlock);
-    QHash<QString, QString> headers;
+    const QList<QPair<QString, QByteArray>> orderedHeaders = parseHeaderListBytes(headBlock);
+    QHash<QString, QByteArray> headers;
     for (const auto &[k, v] : orderedHeaders)
         headers[k] = v;
 
-    const QString fromRaw = decodeRfc2047(headers.value(QStringLiteral("from")));
+    const QString ctHeader = QString::fromLatin1(headers.value(QStringLiteral("content-type"), QByteArray("text/plain")));
+    const QString msgCharset = extractCharsetParam(ctHeader);
+
+    const QString fromRaw = decodeHeaderValue(headers.value(QStringLiteral("from")), msgCharset);
     QString sender = fromRaw;
     QString fromAddr = fromRaw;
     static const QRegularExpression angleRe(QStringLiteral("^(.*)<([^>]+)>"));
@@ -1970,20 +2078,20 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     if (sender.isEmpty())
         sender = QStringLiteral("Unknown Sender");
 
-    QDateTime dt = QDateTime::fromString(headers.value(QStringLiteral("date")), Qt::RFC2822Date);
+    QDateTime dt = QDateTime::fromString(QString::fromLatin1(headers.value(QStringLiteral("date"))), Qt::RFC2822Date);
     if (!dt.isValid())
         dt = QDateTime::currentDateTime();
     const qint64 ts = dt.toSecsSinceEpoch();
 
     const QString msgUuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    const QString decodedSubj = decodeRfc2047(headers.value(QStringLiteral("subject"))).trimmed();
+    const QString decodedSubj = decodeHeaderValue(headers.value(QStringLiteral("subject")), msgCharset).trimmed();
     const QString subject = decodedSubj.isEmpty() ? QStringLiteral("(No Subject)") : decodedSubj;
     QVariantList attachments;
     const QString msgAttDir = attachmentsRoot.isEmpty() ? QString() : (attachmentsRoot + QLatin1Char('/') + msgUuid);
     const QString body = extractMimeBody(
         rawBody,
-        headers.value(QStringLiteral("content-type"), QStringLiteral("text/plain")),
-        headers.value(QStringLiteral("content-transfer-encoding")),
+        ctHeader,
+        QString::fromLatin1(headers.value(QStringLiteral("content-transfer-encoding"))),
         msgAttDir,
         &attachments);
 
@@ -1992,8 +2100,8 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     msg[QStringLiteral("mailbox")] = mailbox.isEmpty() ? QStringLiteral("inbox") : mailbox;
     msg[QStringLiteral("sender")] = sender;
     msg[QStringLiteral("from")] = fromAddr.isEmpty() ? sender : fromAddr;
-    msg[QStringLiteral("to")] = decodeRfc2047(headers.value(QStringLiteral("to")));
-    msg[QStringLiteral("cc")] = decodeRfc2047(headers.value(QStringLiteral("cc")));
+    msg[QStringLiteral("to")] = decodeHeaderValue(headers.value(QStringLiteral("to")), msgCharset);
+    msg[QStringLiteral("cc")] = decodeHeaderValue(headers.value(QStringLiteral("cc")), msgCharset);
     msg[QStringLiteral("subject")] = subject;
     msg[QStringLiteral("body")] = body;
     msg[QStringLiteral("preview")] = body.simplified().left(140);
@@ -2004,10 +2112,10 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Mac") : accountName;
     if (!accountId.isEmpty())
         msg[QStringLiteral("accountId")] = accountId;
-    const QString rfcMsgId = headers.value(QStringLiteral("message-id")).trimmed();
+    const QString rfcMsgId = QString::fromLatin1(headers.value(QStringLiteral("message-id"))).trimmed();
     if (!rfcMsgId.isEmpty())
         msg[QStringLiteral("messageId")] = rfcMsgId;
-    const QString unsub = ambrosia::mail::parseListUnsubscribe(headers.value(QStringLiteral("list-unsubscribe")));
+    const QString unsub = ambrosia::mail::parseListUnsubscribe(QString::fromLatin1(headers.value(QStringLiteral("list-unsubscribe"))));
     if (!unsub.isEmpty())
         msg[QStringLiteral("listUnsubscribe")] = unsub;
     // Keep all message headers in message order within a 64 KiB total cap
@@ -2016,7 +2124,7 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     int totalBytes = 0;
     constexpr int kMaxHeadersBytes = 65536;
     for (const auto &[key, rawVal] : orderedHeaders) {
-        const QString val = decodeRfc2047(rawVal).trimmed().left(1024);
+        const QString val = decodeHeaderValue(rawVal, msgCharset).trimmed().left(1024);
         if (val.isEmpty())
             continue;
         const int cost = key.size() + val.size();
@@ -2042,7 +2150,7 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return {};
-    const QString raw = QString::fromUtf8(f.read(32 << 20));
+    const QByteArray raw = f.read(32 << 20);
     if (raw.trimmed().isEmpty())
         return {};
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
@@ -2070,38 +2178,39 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return 0;
-    QString raw = QString::fromUtf8(f.read(64 << 20));
-    raw.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+    QByteArray raw = f.read(64 << 20);
+    raw.replace("\r\n", "\n");
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
         : mailbox;
     const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
     const QString accId = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
 
-    QStringList chunks;
-    QString cur;
+    QList<QByteArray> chunks;
+    QByteArray cur;
     constexpr int kMaxMboxMessages = 10000;
-    for (const QString &line : raw.split(QLatin1Char('\n'))) {
-        if (line.startsWith(QLatin1String("From ")) && !cur.trimmed().isEmpty()) {
+    for (const QByteArray &line : raw.split('\n')) {
+        if (line.startsWith("From ") && !cur.trimmed().isEmpty()) {
             chunks.append(cur);
             cur.clear();
             if (chunks.size() >= kMaxMboxMessages)
                 break;
             continue;
         }
-        if (line.startsWith(QLatin1String("From ")) && cur.isEmpty())
+        if (line.startsWith("From ") && cur.isEmpty())
             continue;
-        if (line.startsWith(QLatin1String(">From ")))
-            cur += line.mid(1) + QLatin1Char('\n');
+        if (line.startsWith(">From "))
+            cur.append(line.mid(1));
         else
-            cur += line + QLatin1Char('\n');
+            cur.append(line);
+        cur.append('\n');
     }
     if (!cur.trimmed().isEmpty() && chunks.size() < kMaxMboxMessages)
         chunks.append(cur);
 
     const QVariantList prev = m_messages;
     int added = 0;
-    for (const QString &chunk : chunks) {
+    for (const QByteArray &chunk : chunks) {
         QVariantMap msg = parseRfc5322Message(chunk, targetBox, accName, m_dir + QStringLiteral("/attachments"), accId);
         msg[QStringLiteral("category")] = classifyCategory(msg.value(QStringLiteral("from")).toString(), msg.value(QStringLiteral("subject")).toString());
         m_messages.append(msg);
