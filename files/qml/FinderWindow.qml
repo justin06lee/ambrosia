@@ -658,6 +658,7 @@ Window {
     function closeSearch() {
         const shown = scopeBarShown;
         searchOpen = false;
+        scopeBar.extraSliceOpen = false;
         searchText = "";
         searchToken = null;
         searchKind = "any";
@@ -2093,7 +2094,7 @@ Window {
                 anchors.rightMargin: win.previewShown ? Finder.previewPane : 0
                 // The scope bar's rows push the view down (its top stays
                 // under the toolbar's glass otherwise).
-                anchors.topMargin: (win.scopeBarShown ? 2 * Finder.scopeRow : 0) + win.tabStrip
+                anchors.topMargin: (win.scopeBarShown ? scopeBar.height : 0) + win.tabStrip
                 focus: true
                 // Search results have no columns: the list instead, as in Finder.
                 sourceComponent: win.searching && win.view === "column" ? listPane
@@ -2133,6 +2134,8 @@ Window {
             }
 
             ScopeBar {
+                id: scopeBar
+                objectName: "finderScopeBar"
                 visible: win.scopeBarShown
                 y: Finder.scopeTop + win.tabStrip
                 width: parent.width - (win.previewShown ? Finder.previewPane : 0)

@@ -8,22 +8,22 @@ Completes full-repository reachability triage across every remaining app/area af
 - **(c)** Duplicate of something that already works in this app (**includes explicit diff note vs the working version**)
 - **(d)** No use here (Apple-only services, other macOS apps, unbacked server protocols, or legacy hardware — removal candidate awaiting review)
 
-## Summary Counts (301 remaining unreachable files across 11 apps/areas)
+## Summary Counts (298 remaining unreachable files across 11 apps/areas)
 
 | App / Area | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
 | `mail` | 30 | 71 | 0 | 0 | 20 | 51 |
 | `preview-app` | 39 | 54 | 1 | 0 | 26 | 27 |
-| `files` | 64 | 52 | 2 | 0 | 32 | 18 |
+| `files` | 66 | 50 | 0 | 0 | 32 | 18 |
 | `disk-utility` | 32 | 25 | 0 | 0 | 7 | 18 |
 | `textedit` | 38 | 23 | 0 | 0 | 15 | 8 |
 | `calendar` | 47 | 18 | 0 | 0 | 8 | 10 |
 | `music` | 28 | 17 | 0 | 0 | 7 | 10 |
-| `reminders` | 28 | 14 | 1 | 0 | 8 | 5 |
+| `reminders` | 29 | 13 | 0 | 0 | 8 | 5 |
 | `messages` | 10 | 7 | 0 | 0 | 2 | 5 |
 | `fontbook` | 29 | 2 | 0 | 0 | 1 | 1 |
 | `kit` | 24 | 16 | 0 | 0 | 11 | 5 |
-| **Subtotal** | **367** | **301** | **4** | **0** | **137** | **158** |
+| **Subtotal** | **370** | **298** | **1** | **0** | **137** | **158** |
 
 ---
 
@@ -69,11 +69,12 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 3. Files (`64/116` reachable, `52` unreachable)
+## 3. Files (`66/116` reachable, `50` unreachable)
 *Wired in Round TN*: `files/qml/NewFolderSheet.qml` (mounted in `FinderWindow.qml` Save panel mode `win.isPanel`, backed by `ambrosia::files::validateFolderName` in `files/src/folder_name.h` + `FileOps::newFolderNamed(dir, name)` in `files/src/fileops.{h,cpp}`, tested inside real `FinderWindow.qml` with `Escape`, invalid name rejection, backend refusal, and two created folders).
+*Wired in Round UB*: `files/qml/SearchScopeSlice.qml` (mounted as Row 1 of `ScopeBar.qml`, driving `setSearchScope()`, `openSaveSearch()`, and `+` criterion toggle) and `files/qml/SearchForSlice.qml` (mounted as expandable Row 3 of `ScopeBar.qml`, driving `typeSearch()` with `Return` and `Escape` collapse), tested inside real `FinderWindow.qml` Test 14.
 
-### (a) Real Files surfaces worth wiring (2)
-- `files/qml/SearchForSlice.qml`, `files/qml/SearchScopeSlice.qml` — structured search criteria rows if Finder search bar expands to multi-criterion predicates (`SearchCriteriaSheet.qml`).
+### (a) Real Files surfaces worth wiring (0)
+*(All Group (a) Files surfaces wired.)*
 
 ### (c) Duplicates of already-working Files surfaces (32 — working version kept)
 - `files/qml/InfoWindowBurningSection.qml`, `files/qml/InfoWindowCommentsSection.qml`, `files/qml/InfoWindowGeneralSection.qml`, `files/qml/InfoWindowMoreInfoSection.qml`, `files/qml/InfoWindowNameSection.qml`, `files/qml/InfoWindowOpenWithSection.qml`, `files/qml/InfoWindowPermissionsSection.qml`, `files/qml/InfoWindowPreviewSection.qml`, `files/qml/InfoWindowSimpleHeader.qml`, `files/qml/InfoWindowTaggingHeader.qml` — **duplicates of `InfoWindow.qml` + `InfoSection.qml`** (`InfoWindowBurningSection` is optical-disc only).
@@ -155,11 +156,12 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 8. Reminders (`28/42` reachable, `14` unreachable)
+## 8. Reminders (`29/42` reachable, `13` unreachable)
 *Wired in Round TJ*: `reminders/qml/RepeatWeekdaysPickerBar.qml` (mounted in `InfoCard.qml` for weekly/custom-weekly reminders, persisting real RFC 5545 `FREQ=WEEKLY;BYDAY=...` rules through `reminders.mjs` & `Store.write()`, tested inside real `RemindersWindow.qml` with 2 reminders + `Escape`).
+*Wired in Round UB*: `reminders/qml/SmartListFilterPane.qml` (mounted in `ListSheet.qml` Smart List mode with real `all`/`any` dropdown menu, persisting custom Smart Lists via `addCustomSmartList()` and verified against 2 reminders in real `RemindersWindow.qml` Test 10 with `Escape` and `Return`).
 
-### (a) Real Reminders surfaces worth wiring (1)
-- `reminders/qml/SmartListFilterPane.qml` — filter editor if custom Smart Lists are added beyond the built-in Today/Scheduled/All/Flagged/Completed views.
+### (a) Real Reminders surfaces worth wiring (0)
+*(All Group (a) Reminders surfaces wired.)*
 
 ### (c) Duplicates of already-working Reminders surfaces (8 — working version kept)
 - `reminders/qml/ListDetailSheet.qml` — **duplicate of `reminders/qml/ListSheet.qml`** (live Add List / Show List Info sheet with name, color, and icon).

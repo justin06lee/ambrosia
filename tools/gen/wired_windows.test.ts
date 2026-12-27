@@ -3203,6 +3203,53 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(remWin, "info", "");
 
+                // Round UB: SmartListFilterPane mounted inside ListSheet (Escape cancels; all/any menu + OK creates custom Smart List)
+                const listSheet = findByName(remWin, "remListSheet");
+                const filterPane = findByName(remWin, "smartListFilterPane");
+                verify(listSheet && filterPane);
+                const beforeSmart = remWin.customSmartLists.length;
+                listSheet.makeSmart();
+                tryCompare(listSheet, "visible", true);
+                compare(filterPane.visible, true);
+                compare(filterPane.matchIndex, 0);
+
+                // Open dropdown menu -> Escape closes ONLY dropdown first, then 2nd Escape cancels sheet with 0 lists created
+                const matchPop = findByName(remWin, "smartMatchPopup");
+                verify(matchPop);
+                mouseClick(matchPop, matchPop.width / 2, matchPop.height / 2, Qt.LeftButton);
+                tryCompare(filterPane, "menuOpen", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(filterPane, "menuOpen", false);
+                compare(listSheet.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(listSheet, "visible", false);
+                compare(remWin.customSmartLists.length, beforeSmart);
+
+                // Reopen -> pick "any" from dropdown -> enter #work + Flagged -> OK persists real custom Smart List
+                listSheet.makeSmart();
+                tryCompare(listSheet, "visible", true);
+                mouseClick(matchPop, matchPop.width / 2, matchPop.height / 2, Qt.LeftButton);
+                tryCompare(filterPane, "menuOpen", true);
+                const optAny = findByName(remWin, "smartMatchOpt_any");
+                verify(optAny);
+                mouseClick(optAny, optAny.width / 2, optAny.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(listSheet.matchMode, "any");
+                const tagsIn = findByName(remWin, "remListTagsInput");
+                const flagChk = findByName(remWin, "remListFlaggedCheck");
+                const okBtn = findByName(remWin, "remListOkBtn");
+                verify(tagsIn && flagChk && okBtn);
+                tagsIn.text = "#work";
+                mouseClick(flagChk, flagChk.width / 2, flagChk.height / 2, Qt.LeftButton);
+                wait(10);
+                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+                tryCompare(listSheet, "visible", false);
+                compare(remWin.customSmartLists.length, beforeSmart + 1);
+                const created = remWin.customSmartLists[remWin.customSmartLists.length - 1];
+                compare(created.matchMode, "any");
+                compare(created.flaggedOnly, true);
+                compare(created.tags.join(","), "work");
+
                 remWin.close();
             }
         }
@@ -4490,6 +4537,8 @@ QtObject {
     function setFolderOption(u, k, v) {}
     function clearFolderOptions(u) {}
     function setDefaultsFromFolder(u) {}
+    function usedScope(s) {}
+    function startScope() { return "computer"; }
     function save() {}
 }`,
             },
@@ -4703,6 +4752,43 @@ Item {
                 tryCompare(nfOverlay, "visible", false);
                 compare(FileOps.namedFolderCalls.length, 3);
                 compare(FileOps.namedFolderCalls[2].name, "Archive");
+
+                // 6. Round UB: SearchScopeSlice + SearchForSlice wired inside ScopeBar
+                finderWin.searchFolder = "file:///tmp/home/Documents";
+                finderWin.typeSearch("budget");
+                wait(40);
+                const scopeBar = findByName(finderWin, "finderScopeBar");
+                const scopeSlice = findByName(finderWin, "finderSearchScopeSlice");
+                const forSlice = findByName(finderWin, "finderSearchForSlice");
+                const folderPill = findByName(finderWin, "searchScopePill_folder");
+                const addBtn = findByName(finderWin, "searchScopeAddBtn");
+                verify(scopeBar && scopeSlice && forSlice && folderPill && addBtn);
+                compare(scopeBar.visible, true);
+                compare(forSlice.visible, false);
+                const baseH = scopeBar.height;
+
+                // Click folder scope pill -> switches searchScope to "folder" and updates search URL
+                mouseClick(folderPill, folderPill.width / 2, folderPill.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(finderWin.searchScope, "folder");
+                verify(String(finderWin.url).indexOf("in=") >= 0);
+
+                // Click "+" -> SearchForSlice expands ScopeBar, typing + Return refines search, Escape collapses it
+                mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+                tryCompare(forSlice, "visible", true);
+                verify(scopeBar.height > baseH);
+                const forIn = findByName(finderWin, "searchForSliceInput");
+                verify(forIn);
+                forIn.selectAll();
+                typeText(this, "quarterly");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                compare(finderWin.searchText, "quarterly");
+                verify(String(finderWin.url).indexOf("q=quarterly") >= 0);
+
+                keyClick(Qt.Key_Escape);
+                tryCompare(forSlice, "visible", false);
+                compare(scopeBar.height, baseH);
 
                 finderWin.close();
             }
