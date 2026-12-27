@@ -503,6 +503,14 @@ void Printers::setShared(const QString &name, bool shared)
     run(u"lpadmin"_s, {u"-p"_s, clean, u"-o"_s, shared ? u"printer-is-shared=true"_s : u"printer-is-shared=false"_s}, "toggle printer sharing (lpadmin)");
 }
 
+void Printers::updatePrinterInfo(const QString &name, const QString &description, const QString &location)
+{
+    const QStringList args = ambrosia::printers::buildLpadminModifyArgs(name, description, location);
+    if (args.isEmpty())
+        return;
+    run(u"lpadmin"_s, args, "update printer description and location (lpadmin)");
+}
+
 void Printers::cancelJob(const QString &name, int jobId)
 {
     const QString clean = name.trimmed();

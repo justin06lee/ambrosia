@@ -87,6 +87,14 @@ Page {
                 color: Theme.color.label.secondary
                 text: WiFi.current.state === "connected" ? qsTr("Connected") : qsTr("Connecting…")
             }
+            PushButton {
+                objectName: "wifiWeakSecurityBtn"
+                visible: WiFi.current.ssid !== undefined && !(WiFi.current.secure ?? true)
+                x: 112
+                y: 25
+                text: qsTr("Weak Security")
+                onClicked: wifiNoticeSheet.open = true
+            }
             NetworkSignal {
                 x: 318
                 y: 15
@@ -295,6 +303,25 @@ Page {
                 if (target !== "")
                     WiFi.join(target);
             }
+        }
+    }
+
+    Sheet {
+        id: wifiNoticeSheet
+        objectName: "wifiNoticeSheetHost"
+        settings: page.settings
+        sheetWidth: 450
+        chromeless: true
+        onAccepted: close()
+        WifiInfoNoticeSheet {
+            id: wifiNoticeDialog
+            objectName: "wifiNoticeDialog"
+            matchNib: false
+            hostedInSheet: true
+            dark: Look.dark
+            titleText: qsTr("Weak Security on “%1”").arg(WiFi.current.ssid ?? "")
+            descriptionText: qsTr("This Wi-Fi network does not use encryption. Information sent over this network may be visible to others.")
+            onOkClicked: wifiNoticeSheet.close()
         }
     }
 }

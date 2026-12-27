@@ -11,9 +11,16 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: true
+    property bool hostedInSheet: false
     property string titleText: "<Title>"
     property string descriptionText: "<Description>"
     signal okClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet && !root.matchNib
+        onActivated: root.okClicked()
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
@@ -53,15 +60,18 @@ Item {
         text: root.titleText
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 106; y: 45; width: 324; height: 14
+        x: 106; y: 45; width: 324; height: root.matchNib ? 14 : 40
         text: root.descriptionText
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 11
-        verticalAlignment: Text.AlignVCenter
+        wrapMode: root.matchNib ? Text.NoWrap : Text.WordWrap
+        renderType: Text.NativeRendering
+        verticalAlignment: root.matchNib ? Text.AlignVCenter : Text.AlignTop
     }
 
     Rectangle {
@@ -70,8 +80,9 @@ Item {
         Text {
             anchors.fill: parent; text: "OK"; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
+        MouseArea { objectName: "wifiInfoOkBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
     }
 }

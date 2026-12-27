@@ -127,4 +127,21 @@ inline bool shouldCleanupCancelledQueue(const QString &queueName, bool existedBe
 {
     return !queueName.isEmpty() && !existedBefore;
 }
+
+// Builds lpadmin arguments for updating an existing CUPS queue's description (-D)
+// and location (-L) from PrinterInfoGeneralPane.
+inline QStringList buildLpadminModifyArgs(const QString &queueName, const QString &description, const QString &location)
+{
+    const QString clean = queueName.trimmed();
+    if (clean.isEmpty() || clean.startsWith(QLatin1Char('-')) || clean.size() > 128)
+        return {};
+    for (const QChar c : clean) {
+        if (c.isSpace() || c == QLatin1Char('/') || c == QLatin1Char('\\') || c == QChar(0))
+            return {};
+    }
+    QStringList args{QStringLiteral("-p"), clean};
+    args << QStringLiteral("-D") << description.trimmed();
+    args << QStringLiteral("-L") << location.trimmed();
+    return args;
+}
 }

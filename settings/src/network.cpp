@@ -2,12 +2,15 @@
 
 #include "connectiondetails.h"
 #include "dryrun.h"
+#include "network_order.h"
 
 #include <NetworkManagerQt/ActiveConnection>
 #include <NetworkManagerQt/BluetoothDevice>
 #include <NetworkManagerQt/Connection>
 #include <NetworkManagerQt/ConnectionSettings>
 #include <NetworkManagerQt/Device>
+#include <NetworkManagerQt/Ipv4Setting>
+#include <NetworkManagerQt/Ipv6Setting>
 #include <NetworkManagerQt/Manager>
 #include <NetworkManagerQt/Settings>
 
@@ -295,6 +298,29 @@ void Network::applyDetails(const QString &uuid, const QVariantMap &changes)
         m_refresh.start();
         Q_EMIT detailsChanged();
     });
+}
+
+void Network::setServiceOrder(const QStringList &orderedUuids)
+{
+    const auto plan = ambrosia::network::buildServiceOrderMetrics(orderedUuids);
+    if (plan.isEmpty() || dryRun("set network service order (route metrics)"))
+        return;
+    for (const auto &[uuid, metric] : plan) {
+        const Connection::Ptr connection = findConnectionByUuid(uuid);
+        if (!connection || !connection->settings())
+            continue;
+        auto settings = connection->settings();
+        if (auto ipv4 = settings->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>()) {
+            ipv4->setInitialized(true);
+            ipv4->setRouteMetric(metric);
+        }
+        if (auto ipv6 = settings->setting(Setting::Ipv6).dynamicCast<Ipv6Setting>()) {
+            ipv6->setInitialized(true);
+            ipv6->setRouteMetric(metric);
+        }
+        connection->update(settings->toMap());
+    }
+    m_refresh.start();
 }
 
 void Network::readFirewall()

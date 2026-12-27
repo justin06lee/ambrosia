@@ -10,6 +10,7 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool embedded: false
     property string supplyName: "Black Cartridge"
     property string statusText: "OK"
 
@@ -18,30 +19,32 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.bgColor
+        color: root.embedded ? "transparent" : root.bgColor
     }
 
     Text {
         x: 16
         y: 4
-        width: 320
+        width: Math.max(120, root.width - 150)
         height: 16
         text: root.matchNib ? "<Supply Name>" : root.supplyName
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 344
+        x: root.width - 134
         y: 4
         width: 118
         height: 16
         text: root.matchNib ? "<Status>" : root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         color: root.primaryInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter

@@ -4271,4 +4271,278 @@ Item {
             mod.cleanup();
         }
     });
+
+    test("15. Settings SettingsWindow.qml (Wave 5): Network ServiceOrder, Printers General+SupplyStatus & Wi-Fi WeakSecurity notice wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property string pane: "network"
+    property string startPane: "network"
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property var runCalls: []
+    signal showPane(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args }]); }
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({})
+    function set(k, v) {}
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "Network",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var connected: [
+        { id: "eth0", name: "Ethernet", kind: "ethernet", state: "connected", uuid: "eth-uuid" },
+        { id: "wlan0", name: "Wi-Fi", kind: "wifi", state: "connected", uuid: "wifi-uuid" }
+    ]
+    property var others: [
+        { id: "usb0", name: "USB LAN", kind: "ethernet", state: "disconnected", uuid: "usb-uuid" }
+    ]
+    property var vpn: ({})
+    property var vpns: []
+    property bool firewallActive: false
+    property string firewallBackend: "firewalld"
+    property var orderCalls: []
+    function readFirewall() {}
+    function setFirewallActive(on) {}
+    function setActive(id, on) {}
+    function deleteService(u) {}
+    function setVpnActive(u, on) {}
+    function details(u) { return ({}); }
+    function applyDetails(u, c) {}
+    function setServiceOrder(uuids) { orderCalls = orderCalls.concat([uuids]); }
+}`,
+            },
+            {
+                name: "Printers",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool running: true
+    property bool adding: false
+    property string defaultPrinter: "LaserJet"
+    property string paper: "na_letter_8.5x11in"
+    property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
+    property var updateInfoCalls: []
+    property var printers: [
+        {
+            name: "LaserJet", title: "LaserJet Pro", model: "HP LaserJet",
+            location: "Office", address: "ipp://10.0.0.5/ipp/print",
+            webUrl: "http://10.0.0.5/", state: "idle", jobs: 0,
+            isDefault: true, added: true, shared: false, activeJobs: [],
+            markers: [
+                { name: "Black Toner", level: 12, color: "#1c1c1e" },
+                { name: "Fuser Kit", level: -3, color: "#8e8e93" },
+                { name: "Waste Tray", level: -1, color: "#8e8e93" }
+            ]
+        }
+    ]
+    signal addDone(bool ok, string message)
+    function read() {}
+    function add(a, t, l) {}
+    function cancelAdd() {}
+    function remove(n) {}
+    function printTestPage(n) {}
+    function setPaused(n, p) {}
+    function setShared(n, s) {}
+    function updatePrinterInfo(n, d, l) { updateInfoCalls = updateInfoCalls.concat([{ name: n, description: d, location: l }]); }
+    function cancelJob(n, j) {}
+    function cancelAllJobs(n) {}
+    function queueName(t) { return t; }
+}`,
+            },
+            {
+                name: "WiFi",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool enabled: true
+    property bool blocked: false
+    property bool watching: false
+    property var current: ({ ssid: "CafeFree", secure: false, state: "connected", bars: 3, uuid: "w1" })
+    property var known: []
+    property var others: []
+    signal joinFailed(string ssid, bool needsPassword)
+    function setEnabled(e) {}
+    function join(s) {}
+    function scan() {}
+    function read() {}
+}`,
+            },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string systemName: "Ambrosia"; property string systemVersion: "1.0"; function read() {} function readVersion() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Bluetooth", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property var blockedDevices: []; property var pairingRequest: ({}); function read() {} function submitPairingPasskey(p) {} function confirmPairing(a, i) {} function cancelPairing() {} function unblockDevice(a) {} }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var groups: []; property var pictures: []; property int admins: 1; property bool passwordSet: true; property bool changingPassword: false; property string autoLoginUser: "off"; signal createDone(bool ok, string msg); signal passwordDone(bool ok, string msg); signal resetPasswordDone(bool ok, string msg); signal pictureDone(bool ok, string msg); function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property var categories: []; property var details: []; function start() {} function stop() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property string state: "upToDate"; property var packages: []; function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave5.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 700
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave5"
+            when: windowShown
+
+            function test_network_service_order_printers_general_supply_and_wifi_notice() {
+                Theme.reduceMotion = true;
+                setWin.requestActivate();
+                wait(60);
+
+                // 1. Network: More -> Set Service Order… -> Escape cancels with 0 calls; reopen -> move Wi-Fi above Ethernet -> Return saves exact UUID order!
+                setWin.choose("network");
+                wait(50);
+                const moreMenu = findByName(setWin, "networkMoreMenu");
+                const orderHost = findByName(setWin, "networkServiceOrderSheetHost");
+                const orderDlg = findByName(setWin, "networkServiceOrderDialog");
+                verify(moreMenu && orderHost && orderDlg);
+                moreMenu.chosen("order");
+                tryCompare(orderHost, "opacity", 1.0);
+                compare(orderDlg.services.length, 3);
+                keyClick(Qt.Key_Escape);
+                tryCompare(orderHost, "open", false);
+                compare(Network.orderCalls.length, 0);
+
+                moreMenu.chosen("order");
+                tryCompare(orderHost, "opacity", 1.0);
+                const row1 = findByName(setWin, "netOrderRow_1");
+                const upBtn = findByName(setWin, "netOrderMoveUpBtn");
+                verify(row1 && upBtn);
+                mouseClick(row1, row1.width / 2, row1.height / 2, Qt.LeftButton);
+                wait(15);
+                mouseClick(upBtn, upBtn.width / 2, upBtn.height / 2, Qt.LeftButton);
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(orderHost, "open", false);
+                compare(Network.orderCalls.length, 1);
+                compare(Network.orderCalls[0], ["wifi-uuid", "eth-uuid", "usb-uuid"]);
+
+                // 2. Printers: PrinterInfoGeneralPane edits Location & persists via Printers.updatePrinterInfo; status-only markers use PrinterSupplyStatusRow!
+                setWin.choose("printers");
+                wait(50);
+                const pBtn = findByName(setWin, "printerInfoBtn_LaserJet");
+                const pSheet = findByName(setWin, "printerInfoSheet");
+                verify(pBtn && pSheet);
+                mouseClick(pBtn, pBtn.width / 2, pBtn.height / 2, Qt.LeftButton);
+                tryCompare(pSheet, "opacity", 1.0);
+                const barRow = findByName(setWin, "printerSupplyRow_Black Toner");
+                const okStatusRow = findByName(setWin, "printerSupplyStatusRow_Fuser Kit");
+                const unkStatusRow = findByName(setWin, "printerSupplyStatusRow_Waste Tray");
+                const locInput = findByName(setWin, "printerInfoLocationInput");
+                verify(barRow && okStatusRow && unkStatusRow && locInput);
+                compare(barRow.visible, true);
+                compare(okStatusRow.visible, true);
+                compare(okStatusRow.statusText, "OK");
+                compare(unkStatusRow.visible, true);
+                compare(unkStatusRow.statusText, "Unknown");
+                // Edit location then Escape -> 0 updatePrinterInfo calls
+                mouseClick(locInput, locInput.width / 2, locInput.height / 2, Qt.LeftButton);
+                locInput.selectAll();
+                typeText(this, "Temp");
+                keyClick(Qt.Key_Escape);
+                tryCompare(pSheet, "open", false);
+                compare(Printers.updateInfoCalls.length, 0);
+                // Reopen -> edit location to "Studio B" -> Return persists via updatePrinterInfo
+                mouseClick(pBtn, pBtn.width / 2, pBtn.height / 2, Qt.LeftButton);
+                tryCompare(pSheet, "opacity", 1.0);
+                mouseClick(locInput, locInput.width / 2, locInput.height / 2, Qt.LeftButton);
+                locInput.selectAll();
+                typeText(this, "Studio B");
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(pSheet, "open", false);
+                compare(Printers.updateInfoCalls.length, 1);
+                compare(Printers.updateInfoCalls[0].name, "LaserJet");
+                compare(Printers.updateInfoCalls[0].location, "Studio B");
+
+                // 3. Wi-Fi: Weak Security button on unencrypted network opens WifiInfoNoticeSheet -> Escape closes cleanly
+                setWin.choose("wifi");
+                wait(50);
+                const weakBtn = findByName(setWin, "wifiWeakSecurityBtn");
+                const noticeHost = findByName(setWin, "wifiNoticeSheetHost");
+                const noticeDlg = findByName(setWin, "wifiNoticeDialog");
+                verify(weakBtn && noticeHost && noticeDlg);
+                compare(weakBtn.visible, true);
+                mouseClick(weakBtn, weakBtn.width / 2, weakBtn.height / 2, Qt.LeftButton);
+                tryCompare(noticeHost, "opacity", 1.0);
+                verify(noticeDlg.titleText.indexOf("CafeFree") >= 0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(noticeHost, "open", false);
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 5 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave5::test_network_service_order_printers_general_supply_and_wifi_notice()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
 });

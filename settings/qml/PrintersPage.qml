@@ -132,7 +132,21 @@ Page {
         settings: page.settings
         sheetWidth: 500
         below: 24
-        onAccepted: close()
+        property string editedTitle: ""
+        property string editedLocation: ""
+        property bool infoDirty: false
+        onOpenChanged: {
+            if (open) {
+                editedTitle = page.shown?.title ?? "";
+                editedLocation = page.shown?.location ?? "";
+                infoDirty = false;
+            }
+        }
+        onAccepted: {
+            if (infoDirty && (page.shown?.added ?? false) && page.shownName !== "")
+                Printers.updatePrinterInfo(page.shownName, editedTitle, editedLocation);
+            close();
+        }
         Row {
             spacing: 14
             PaneIcon {
@@ -158,24 +172,27 @@ Page {
         }
         Box {
             width: parent.width
-            FormRow {
-                visible: (page.shown?.model ?? "") !== ""
-                label: qsTr("Kind")
-                value: page.shown?.model ?? ""
-            }
-            FormRow {
-                visible: (page.shown?.location ?? "") !== ""
-                label: qsTr("Location")
-                value: page.shown?.location ?? ""
-            }
-            FormRow {
-                visible: (page.shown?.address ?? "") !== ""
-                label: qsTr("Address")
-                value: page.shown?.address ?? ""
-            }
-            FormRow {
-                label: qsTr("Queue name")
-                value: page.shown?.name ?? ""
+            PrinterInfoGeneralPane {
+                id: printerGeneralPane
+                objectName: "printerGeneralPane"
+                width: parent.width
+                height: 182
+                embedded: true
+                dark: Look.dark
+                canEdit: page.shown?.added ?? false
+                printerName: printerSheet.editedTitle
+                printerLocation: printerSheet.editedLocation
+                printerModel: page.shown?.model ?? ""
+                deviceName: page.shown?.name ?? ""
+                fifthLabel: qsTr("Address")
+                driverVersion: page.shown?.address ?? ""
+                onFieldEdited: (fieldName, value) => {
+                    if (fieldName === "name")
+                        printerSheet.editedTitle = value;
+                    else if (fieldName === "location")
+                        printerSheet.editedLocation = value;
+                    printerSheet.infoDirty = true;
+                }
             }
             FormRow {
                 visible: page.shown?.added ?? false
@@ -210,20 +227,31 @@ Page {
                 model: page.shown?.markers ?? []
                 Item {
                     required property var modelData
+                    readonly property int pct: Number(modelData.level)
+                    readonly property bool isStatusOnly: isNaN(pct) || pct < 0
                     width: parent ? parent.width : 400
                     height: 28
                     PrinterSupplyLevelRow {
                         objectName: "printerSupplyRow_" + (parent.modelData.name ?? "")
+                        visible: !parent.isStatusOnly
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
                         embedded: true
                         supplyName: parent.modelData.name ?? ""
-                        readonly property int pct: Number(parent.modelData.level)
-                        statusOnly: isNaN(pct) || pct < 0
-                        statusText: qsTr("Unknown")
-                        level: statusOnly ? -1 : Math.max(0, Math.min(100, pct)) / 100
-                        warning: !statusOnly && pct <= 15
+                        statusOnly: false
+                        level: parent.isStatusOnly ? 0 : Math.max(0, Math.min(100, parent.pct)) / 100
+                        warning: !parent.isStatusOnly && parent.pct <= 15
                         supplyColor: parent.modelData.color ?? "#1c1c1e"
+                    }
+                    PrinterSupplyStatusRow {
+                        objectName: "printerSupplyStatusRow_" + (parent.modelData.name ?? "")
+                        visible: parent.isStatusOnly
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        embedded: true
+                        dark: Look.dark
+                        supplyName: parent.modelData.name ?? ""
+                        statusText: parent.pct === -3 ? qsTr("OK") : qsTr("Unknown")
                     }
                 }
             }
