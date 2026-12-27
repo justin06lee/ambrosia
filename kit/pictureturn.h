@@ -48,6 +48,16 @@ inline QString unsafeMotionPhotoMessage()
     return QStringLiteral("This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.");
 }
 
+inline QString hdrGainMapTurnMessage()
+{
+    return QStringLiteral("This HDR photo has a gain map and no plain orientation tag, so it can’t be rotated without losing its HDR data.");
+}
+
+inline QString hdrGainMapEditMessage()
+{
+    return QStringLiteral("This HDR photo has a gain map and can’t be saved with edits without losing its HDR data.");
+}
+
 inline bool tiffHasMultiplePages(const QString &path)
 {
     QFile f(path);
@@ -438,6 +448,287 @@ inline qint64 jpegMainImageEndOffset(QFile &f)
 inline bool jpegHasMainEoi(QFile &f)
 {
     return jpegMainImageEndOffset(f) > 0;
+}
+
+// Inspect a JPEG stream's header segments (from `streamStart`, before SOS/EOI)
+// for standard HDR gain-map markers:
+//   - ISO 21496-1 APP2: "urn:iso:std:iso:ts:21496:-1\0" (28 bytes)
+//   - Adobe/Android Ultra HDR APP1 XMP: "http://ns.adobe.com/hdr-gain-map/1.0/"
+inline bool jpegStreamHasGainMapMarker(QFile &f, qint64 streamStart, qint64 streamLimit)
+{
+    if (streamStart < 0 || streamStart + 4 > streamLimit || !f.seek(streamStart))
+        return false;
+    const QByteArray soi = f.read(2);
+    if (soi.size() != 2 || static_cast<quint8>(soi[0]) != 0xFF || static_cast<quint8>(soi[1]) != 0xD8)
+        return false;
+
+    const QByteArray isoUrn("urn:iso:std:iso:ts:21496:-1\0", 28);
+    const QByteArray xmpStd("http://ns.adobe.com/xap/1.0/\0", 29);
+    const QByteArray xmpExt("http://ns.adobe.com/xmp/extension/\0", 35);
+    const QByteArray hdrgmNs("http://ns.adobe.com/hdr-gain-map/1.0/");
+
+    for (int step = 0; step < 256 && f.pos() + 2 <= streamLimit; ++step) {
+        char b = 0;
+        if (!f.getChar(&b) || static_cast<quint8>(b) != 0xFF)
+            break;
+        quint8 marker = 0xFF;
+        while (marker == 0xFF) {
+            if (!f.getChar(&b))
+                return false;
+            marker = static_cast<quint8>(b);
+        }
+        if (marker == 0xDA || marker == 0xD9 || marker == 0x00)
+            break;
+        if (marker == 0x01 || marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD7))
+            continue;
+        const QByteArray lenBytes = f.read(2);
+        if (lenBytes.size() != 2)
+            break;
+        const int segLen = (static_cast<quint8>(lenBytes[0]) << 8) | static_cast<quint8>(lenBytes[1]);
+        const qint64 payloadPos = f.pos();
+        const qint64 payloadLen = qint64(segLen) - 2;
+        if (segLen < 2 || payloadPos + payloadLen > streamLimit)
+            break;
+        if (marker == 0xE2 && payloadLen >= isoUrn.size()) {
+            if (f.read(isoUrn.size()) == isoUrn)
+                return true;
+        } else if (marker == 0xE1 && payloadLen >= xmpStd.size()) {
+            const QByteArray payload = f.read(payloadLen);
+            if ((payload.startsWith(xmpStd) || payload.startsWith(xmpExt)) && payload.contains(hdrgmNs))
+                return true;
+        }
+        if (!f.seek(payloadPos + payloadLen))
+            break;
+    }
+    return false;
+}
+
+// True when a JPEG file contains a secondary HDR gain-map JPEG after the
+// primary image's EOI (identified by ISO 21496-1 APP2 URN or Adobe/Android
+// Ultra HDR `hdrgm` XMP namespace — distinct from ordinary MPF/preview JPEGs).
+inline bool jpegHasGainMap(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const qint64 totalSize = f.size();
+    const qint64 eoiEnd = jpegMainImageEndOffset(f);
+    if (eoiEnd <= 0 || eoiEnd >= totalSize)
+        return false;
+
+    qint64 cur = eoiEnd;
+    for (int aux = 0; aux < 4 && cur + 4 <= totalSize; ++aux) {
+        if (!f.seek(cur))
+            break;
+        const QByteArray sig = f.read(2);
+        if (sig.size() != 2 || static_cast<quint8>(sig[0]) != 0xFF || static_cast<quint8>(sig[1]) != 0xD8)
+            break;
+        const qint64 auxEnd = jpegStreamEndOffset(f, cur);
+        const qint64 headerLimit = (auxEnd > cur) ? auxEnd : qMin(totalSize, cur + (8ll << 20));
+        if (jpegStreamHasGainMapMarker(f, cur, headerLimit))
+            return true;
+        if (auxEnd <= cur)
+            break;
+        cur = auxEnd;
+    }
+    return false;
+}
+
+// Turn a JPEG by updating ONLY its 2-byte EXIF orientation tag (for plain
+// rotations 1, 3, 6, 8) on a staged copy, preserving gain maps, motion video
+// clips, symlinks, permissions, xattrs, and fsync durability. Refuses with a
+// plain message if no plain orientation tag is present.
+inline bool turnJpegOrientationTagOnly(const QString &path, int quarterTurns, QString *why = nullptr)
+{
+    const int turns = ((quarterTurns % 4) + 4) % 4;
+    if (turns == 0)
+        return true;
+    const QFileInfo rawInfo(path);
+    if (!rawInfo.isFile()) {
+        if (why)
+            *why = QStringLiteral("Not a regular file.");
+        return false;
+    }
+    const QString targetPath = resolveTargetPath(path);
+    const QFileInfo targetInfo(targetPath);
+    if (targetPath.isEmpty() || !targetInfo.isFile()) {
+        if (why)
+            *why = QStringLiteral("Not a regular file.");
+        return false;
+    }
+    if (DocMeta::isLocked(targetPath)) {
+        if (why)
+            *why = lockedSaveMessage();
+        return false;
+    }
+
+    QFile rf(targetPath);
+    if (!rf.open(QIODevice::ReadOnly)) {
+        if (why)
+            *why = rf.errorString();
+        return false;
+    }
+    const qint64 totalSize = rf.size();
+    const QByteArray soi = rf.read(2);
+    if (soi.size() != 2 || static_cast<quint8>(soi[0]) != 0xFF || static_cast<quint8>(soi[1]) != 0xD8) {
+        if (why)
+            *why = hdrGainMapTurnMessage();
+        return false;
+    }
+
+    qint64 patchOffset = -1;
+    char patchBytes[2] = {0, 0};
+    for (int step = 0; step < 256 && rf.pos() + 2 <= totalSize; ++step) {
+        char b = 0;
+        if (!rf.getChar(&b) || static_cast<quint8>(b) != 0xFF)
+            break;
+        quint8 marker = 0xFF;
+        while (marker == 0xFF) {
+            if (!rf.getChar(&b))
+                break;
+            marker = static_cast<quint8>(b);
+        }
+        if (marker == 0xFF || marker == 0xDA || marker == 0xD9 || marker == 0x00)
+            break;
+        if (marker == 0x01 || marker == 0xD8 || (marker >= 0xD0 && marker <= 0xD7))
+            continue;
+        const QByteArray lenBytes = rf.read(2);
+        if (lenBytes.size() != 2)
+            break;
+        const int segLen = (static_cast<quint8>(lenBytes[0]) << 8) | static_cast<quint8>(lenBytes[1]);
+        const qint64 payloadPos = rf.pos();
+        const qint64 payloadLen = qint64(segLen) - 2;
+        if (segLen < 2 || payloadPos + payloadLen > totalSize)
+            break;
+        if (marker == 0xE1 && payloadLen >= 14) {
+            const QByteArray payload = rf.read(payloadLen);
+            if (payload.size() == payloadLen && payload.startsWith(QByteArray("Exif\0\0", 6))) {
+                const int tiff = 6;
+                const bool little = (payload[tiff] == 'I' && payload[tiff + 1] == 'I');
+                const bool big = (payload[tiff] == 'M' && payload[tiff + 1] == 'M');
+                if (little || big) {
+                    const auto u8 = [&](int o) -> quint8 { return static_cast<quint8>(payload.at(o)); };
+                    const auto u16 = [&](int o) -> quint32 {
+                        return (o + 2 > payload.size()) ? 0u
+                            : little ? quint32(u8(o) | (u8(o + 1) << 8))
+                                     : quint32((u8(o) << 8) | u8(o + 1));
+                    };
+                    const auto u32 = [&](int o) -> quint32 {
+                        return (o + 4 > payload.size()) ? 0u
+                            : little ? (quint32(u8(o)) | (quint32(u8(o + 1)) << 8)
+                                        | (quint32(u8(o + 2)) << 16) | (quint32(u8(o + 3)) << 24))
+                                     : ((quint32(u8(o)) << 24) | (quint32(u8(o + 1)) << 16)
+                                        | (quint32(u8(o + 2)) << 8) | quint32(u8(o + 3)));
+                    };
+                    if (u16(tiff + 2) == 0x002A) {
+                        const quint32 ifd0Off = u32(tiff + 4);
+                        const qint64 base = qint64(tiff) + qint64(ifd0Off);
+                        if (ifd0Off >= 8 && base + 2 <= payload.size()) {
+                            const quint32 count = qMin<quint32>(u16(int(base)), 512);
+                            for (quint32 i = 0; i < count; ++i) {
+                                const qint64 entry = base + 2 + qint64(i) * 12;
+                                if (entry + 12 > payload.size())
+                                    break;
+                                if (u16(int(entry)) != 0x0112 || u16(int(entry + 2)) != 3 || u32(int(entry + 4)) != 1)
+                                    continue;
+                                static const int rightwards[] = {1, 6, 3, 8};
+                                int now = -1;
+                                const int curVal = int(u16(int(entry + 8)));
+                                for (int k = 0; k < 4; ++k) {
+                                    if (curVal == rightwards[k])
+                                        now = k;
+                                }
+                                if (now >= 0) {
+                                    const int next = rightwards[(now + turns) % 4];
+                                    patchOffset = payloadPos + entry + 8;
+                                    patchBytes[0] = char(little ? next : 0);
+                                    patchBytes[1] = char(little ? 0 : next);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        if (!rf.seek(payloadPos + payloadLen))
+            break;
+    }
+
+    if (patchOffset < 0 || patchOffset + 2 > totalSize) {
+        if (why)
+            *why = hdrGainMapTurnMessage();
+        return false;
+    }
+
+    const QString made = targetInfo.absolutePath() + QStringLiteral("/.amb-turn-")
+        + QUuid::createUuid().toString(QUuid::Id128);
+    QFile::remove(made);
+    QFile wf(made);
+    if (!rf.seek(0) || !wf.open(QIODevice::ReadWrite | QIODevice::Truncate)) {
+        if (why)
+            *why = wf.errorString().isEmpty() ? rf.errorString() : wf.errorString();
+        QFile::remove(made);
+        return false;
+    }
+    QByteArray buf(65536, Qt::Uninitialized);
+    qint64 copied = 0;
+    while (copied < totalSize) {
+        const qint64 want = qMin<qint64>(buf.size(), totalSize - copied);
+        const qint64 got = rf.read(buf.data(), want);
+        if (got <= 0 || wf.write(buf.constData(), got) != got) {
+            if (why)
+                *why = wf.errorString().isEmpty() ? QStringLiteral("Failed to copy HDR photo.") : wf.errorString();
+            wf.close();
+            QFile::remove(made);
+            return false;
+        }
+        copied += got;
+    }
+    rf.close();
+    if (!wf.seek(patchOffset) || wf.write(patchBytes, 2) != 2 || !wf.flush()) {
+        if (why)
+            *why = wf.errorString().isEmpty() ? QStringLiteral("Failed to update orientation tag.") : wf.errorString();
+        wf.close();
+        QFile::remove(made);
+        return false;
+    }
+    wf.close();
+
+    const QByteArray madeEnc = QFile::encodeName(made);
+    const QByteArray targetEnc = QFile::encodeName(targetPath);
+
+    QFile::setPermissions(made, QFile::permissions(targetPath));
+    DocMeta::copyXattrs(targetPath, made);
+    int fd = ::open(madeEnc.constData(), O_RDWR);
+    if (fd < 0)
+        fd = ::open(madeEnc.constData(), O_RDONLY);
+    if (fd < 0) {
+        if (why)
+            *why = QString::fromLocal8Bit(std::strerror(errno));
+        QFile::remove(made);
+        return false;
+    }
+    const int syncRc = ::fsync(fd);
+    const int syncErr = errno;
+    ::close(fd);
+    if (syncRc != 0 && syncErr != EINVAL && syncErr != EROFS) {
+        if (why)
+            *why = QString::fromLocal8Bit(std::strerror(syncErr));
+        QFile::remove(made);
+        return false;
+    }
+
+    if (::rename(madeEnc.constData(), targetEnc.constData()) != 0) {
+        if (why)
+            *why = QString::fromLocal8Bit(std::strerror(errno));
+        QFile::remove(made);
+        return false;
+    }
+
+    fsyncParentDir(targetPath);
+    return true;
 }
 
 struct MotionVideoRange {
@@ -1071,6 +1362,8 @@ inline bool losslessTurnJpeg(const QString &path, int quarterTurns, QString *why
     kind.setDecideFormatFromContent(true);
     if (kind.format().toLower() != "jpeg")
         return false;
+    if (jpegHasGainMap(targetPath))
+        return turnJpegOrientationTagOnly(targetPath, turns, why);
     if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
         return false;
     const MotionTrailerResult motionTrailer = inspectMotionVideoTrailer(targetPath);
@@ -1181,6 +1474,8 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
             *why = QStringLiteral("Unsupported image format.");
         return false;
     }
+    if (fmt == "jpeg" && jpegHasGainMap(targetPath))
+        return turnJpegOrientationTagOnly(targetPath, turns, why);
     const MotionTrailerResult motionTrailer = (fmt == "jpeg")
         ? inspectMotionVideoTrailer(targetPath)
         : MotionTrailerResult{};

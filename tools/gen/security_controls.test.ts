@@ -17419,6 +17419,173 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 11) Round AAL: HDR gain-map JPEGs (hdrgm XMP & ISO 21496-1 APP2, with & without
+    //     a motion video clip): turning changes ONLY the 2 EXIF orientation bytes on a
+    //     staged copy (preserving symlink, xattrs, gain map, and clip byte-for-byte),
+    //     refuses when there is no plain orientation tag (missing or mirrored), and
+    //     Preview refuses saving pixel edits to HDR gain-map photos.
+    {
+        const QString hdrDir = root + "/aal_hdr_gainmap";
+        assert(QDir().mkpath(hdrDir));
+
+        auto makeGainMapJpeg = [&](bool useIso21496) -> QByteArray {
+            QImage gm(16, 16, QImage::Format_Grayscale8);
+            gm.fill(128);
+            QByteArray raw;
+            QBuffer gb(&raw); assert(gb.open(QIODevice::WriteOnly));
+            assert(gm.save(&gb, "JPEG", 85));
+            QByteArray markerSeg;
+            if (useIso21496) {
+                QByteArray pl("urn:iso:std:iso:ts:21496:-1\\0", 28);
+                pl.append(QByteArray(8, '\\0'));
+                markerSeg = makeSeg(0xE2, pl);
+            } else {
+                QByteArray pl("http://ns.adobe.com/xap/1.0/\\0", 29);
+                pl.append("<x:xmpmeta xmlns:x=\\"adobe:ns:meta/\\"><rdf:RDF xmlns:rdf=\\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\\">"
+                          "<rdf:Description xmlns:hdrgm=\\"http://ns.adobe.com/hdr-gain-map/1.0/\\" hdrgm:Version=\\"1.0\\" hdrgm:GainMapMax=\\"2.5\\"/>"
+                          "</rdf:RDF></x:xmpmeta>");
+                markerSeg = makeSeg(0xE1, pl);
+            }
+            return PictureTurn::injectJpegMetadata(raw, markerSeg);
+        };
+        auto makeBigEndianExifOrientation = [&](quint16 orientation) -> QByteArray {
+            QByteArray tiff;
+            tiff.append("MM", 2);
+            tiff.append(char(0x00)); tiff.append(char(0x2A));
+            tiff.append(char(0)); tiff.append(char(0)); tiff.append(char(0)); tiff.append(char(8));
+            tiff.append(char(0)); tiff.append(char(1)); // 1 IFD0 entry
+            tiff.append(char(0x01)); tiff.append(char(0x12)); // Orientation
+            tiff.append(char(0x00)); tiff.append(char(0x03)); // SHORT
+            tiff.append(char(0)); tiff.append(char(0)); tiff.append(char(0)); tiff.append(char(1));
+            tiff.append(char((orientation >> 8) & 0xFF)); tiff.append(char(orientation & 0xFF));
+            tiff.append(char(0)); tiff.append(char(0));
+            tiff.append(QByteArray(4, '\\0')); // nextIFDOffset = 0
+            return makeSeg(0xE1, QByteArray("Exif\\0\\0", 6) + tiff);
+        };
+        auto makePlainPrimaryJpeg = [&]() -> QByteArray {
+            QImage img(21, 19, QImage::Format_RGB32);
+            img.fill(QColor(220, 180, 60));
+            QByteArray raw;
+            QBuffer b(&raw); assert(b.open(QIODevice::WriteOnly));
+            assert(img.save(&b, "JPEG", 95));
+            return raw;
+        };
+
+        const QByteArray hdrgmGainMap = makeGainMapJpeg(false);
+        const QByteArray isoGainMap = makeGainMapJpeg(true);
+        QByteArray mp4Clip;
+        mp4Clip.append(char(0)); mp4Clip.append(char(0)); mp4Clip.append(char(0)); mp4Clip.append(char(24));
+        mp4Clip.append("ftypmp42", 8);
+        mp4Clip.append(QByteArray(12, 'H'));
+        mp4Clip.append("mdatHDR_MOTION_CLIP_BYTES_9876543210");
+
+        // Confirm ordinary extra JPEG (without hdrgm XMP or ISO 21496-1 APP2) is NOT mistaken for an HDR gain map!
+        {
+            const QString plainAuxP = hdrDir + "/non_hdr_aux.jpg";
+            QImage gm(16, 16, QImage::Format_Grayscale8); gm.fill(90);
+            QByteArray plainAux; QBuffer gb(&plainAux); assert(gb.open(QIODevice::WriteOnly)); assert(gm.save(&gb, "JPEG", 85));
+            QByteArray combined = makePlainPrimaryJpeg() + plainAux;
+            { QFile f(plainAuxP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(combined) == combined.size()); }
+            assert(!PictureTurn::jpegHasGainMap(plainAuxP));
+        }
+
+        // (a) hdrgm XMP gain map WITHOUT clip, little-endian EXIF orientation=6 -> turns left to 1;
+        //     ONLY the 2 orientation bytes differ; symlink + xattr preserved across ALL 3 callers!
+        for (const auto &caller : callers) {
+            const QString realP = hdrDir + QStringLiteral("/hdrgm_noclip_") + QString::fromLatin1(caller.name) + QStringLiteral(".jpg");
+            const QString linkP = hdrDir + QStringLiteral("/hdrgm_link_") + QString::fromLatin1(caller.name) + QStringLiteral(".jpg");
+            const QByteArray exif6 = makeExifWithThumb(6, "HDRCam");
+            const QByteArray origBytes = PictureTurn::injectJpegMetadata(makePlainPrimaryJpeg(), exif6) + hdrgmGainMap;
+            { QFile f(realP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(origBytes) == origBytes.size()); }
+            const bool xattrOk = writeXattr(realP, "user.ambrosia.hdrtest", "hdr-keep-me");
+            assert(QFile::link(realP, linkP));
+            assert(PictureTurn::jpegHasGainMap(realP));
+
+            assert(caller.turnLeft(linkP));
+            assert(QFileInfo(linkP).isSymLink() && QFileInfo(linkP).canonicalFilePath() == QFileInfo(realP).canonicalFilePath());
+
+            QByteArray afterBytes;
+            { QFile f(realP); assert(f.open(QIODevice::ReadOnly)); afterBytes = f.readAll(); }
+            assert(afterBytes.size() == origBytes.size());
+            QList<int> diffIdx;
+            for (int i = 0; i < origBytes.size(); ++i) {
+                if (origBytes[i] != afterBytes[i]) diffIdx.append(i);
+            }
+            // Little-endian 6 (06 00) -> 1 (01 00): only the low byte actually changes (1 byte diff inside the 2-byte field)!
+            assert(diffIdx.size() == 1);
+            assert(quint8(origBytes[diffIdx[0]]) == 6 && quint8(afterBytes[diffIdx[0]]) == 1);
+            assert(quint8(origBytes[diffIdx[0] + 1]) == 0 && quint8(afterBytes[diffIdx[0] + 1]) == 0);
+            if (xattrOk)
+                assert(readXattr(realP, "user.ambrosia.hdrtest") == "hdr-keep-me");
+        }
+
+        // (b) ISO 21496-1 gain map WITH motion video clip, big-endian MM EXIF orientation=1 -> turns left to 8;
+        //     ONLY the 2 orientation bytes differ; gain map AND clip bytes remain identical across ALL 3 callers!
+        for (const auto &caller : callers) {
+            const QString p = hdrDir + QStringLiteral("/iso_with_clip_") + QString::fromLatin1(caller.name) + QStringLiteral(".jpg");
+            const QByteArray exif1 = makeBigEndianExifOrientation(1);
+            const QByteArray origBytes = PictureTurn::injectJpegMetadata(makePlainPrimaryJpeg(), exif1) + isoGainMap + mp4Clip;
+            { QFile f(p); assert(f.open(QIODevice::WriteOnly)); assert(f.write(origBytes) == origBytes.size()); }
+            assert(PictureTurn::jpegHasGainMap(p));
+
+            assert(caller.turnLeft(p));
+
+            QByteArray afterBytes;
+            { QFile f(p); assert(f.open(QIODevice::ReadOnly)); afterBytes = f.readAll(); }
+            assert(afterBytes.size() == origBytes.size());
+            QList<int> diffIdx;
+            for (int i = 0; i < origBytes.size(); ++i) {
+                if (origBytes[i] != afterBytes[i]) diffIdx.append(i);
+            }
+            // Big-endian 1 (00 01) -> 8 (00 08): only the second byte of the 2-byte field changes!
+            assert(diffIdx.size() == 1);
+            assert(quint8(origBytes[diffIdx[0] - 1]) == 0 && quint8(afterBytes[diffIdx[0] - 1]) == 0);
+            assert(quint8(origBytes[diffIdx[0]]) == 1 && quint8(afterBytes[diffIdx[0]]) == 8);
+            assert(afterBytes.endsWith(mp4Clip));
+            assert(PictureTurn::jpegHasGainMap(p));
+        }
+
+        // (c) HDR gain map WITHOUT a plain orientation tag (no EXIF, and mirrored orientation=2):
+        //     REFUSE across ALL 3 callers with plain message and bytes unchanged!
+        {
+            const QString noTagP = hdrDir + "/hdr_no_orient.jpg";
+            const QByteArray noTagBytes = makePlainPrimaryJpeg() + hdrgmGainMap;
+            { QFile f(noTagP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(noTagBytes) == noTagBytes.size()); }
+
+            const QString mirrorP = hdrDir + "/hdr_mirror_orient.jpg";
+            const QByteArray mirrorBytes = PictureTurn::injectJpegMetadata(makePlainPrimaryJpeg(), makeExifWithThumb(2, "HDRCam")) + isoGainMap;
+            { QFile f(mirrorP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(mirrorBytes) == mirrorBytes.size()); }
+
+            for (const QString &hp : {noTagP, mirrorP}) {
+                QString why;
+                assert(!Edits::savePicture(hp, 3, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+                why.clear();
+                assert(!PictureTurn::turnInPlace(hp, 3, "jpeg", 95, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+                assert(photosLib.rotatePaths({hp}, true).isEmpty());
+                assert(photosLib.lastRotateError().contains(QStringLiteral("HDR")) && photosLib.lastRotateError().contains(QStringLiteral("gain map")));
+            }
+            { QFile f(noTagP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == noTagBytes); }
+            { QFile f(mirrorP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == mirrorBytes); }
+        }
+
+        // (d) Preview saving pixel edits to an HDR gain-map photo (even with a plain orientation tag):
+        //     REFUSE cleanly with plain message and leave bytes unchanged!
+        {
+            const QString editHdrP = hdrDir + "/hdr_preview_edit.jpg";
+            const QByteArray origBytes = PictureTurn::injectJpegMetadata(makePlainPrimaryJpeg(), makeExifWithThumb(1, "HDRCam")) + hdrgmGainMap;
+            { QFile f(editHdrP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(origBytes) == origBytes.size()); }
+            QImage edited(21, 19, QImage::Format_RGB32);
+            edited.fill(QColor(10, 200, 30));
+            Edits::set(editHdrP, edited);
+            QString why;
+            assert(!Edits::savePicture(editHdrP, 0, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+            why.clear();
+            assert(!Edits::writePicture(editHdrP, 0, &why) && why.contains(QStringLiteral("HDR")) && why.contains(QStringLiteral("gain map")));
+            Edits::drop(editHdrP);
+            { QFile f(editHdrP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == origBytes); }
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }

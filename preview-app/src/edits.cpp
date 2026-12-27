@@ -51,13 +51,22 @@ bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
             *why = PictureTurn::lockedSaveMessage();
         return false;
     }
-    if (PictureTurn::hasMultipleFrames(PictureTurn::resolveTargetPath(path))) {
+    const QString targetPath = PictureTurn::resolveTargetPath(path);
+    if (PictureTurn::hasMultipleFrames(targetPath)) {
         if (why)
             *why = PictureTurn::multiFrameMessage();
         return false;
     }
-    if (formatForSave(path) == "jpeg"
-        && PictureTurn::inspectMotionVideoTrailer(PictureTurn::resolveTargetPath(path)).isUnsafe()) {
+    const bool isJpeg = (formatForSave(path) == "jpeg");
+    if (isJpeg && QFileInfo(targetPath).isFile() && PictureTurn::jpegHasGainMap(targetPath)) {
+        if (changed) {
+            if (why)
+                *why = PictureTurn::hdrGainMapEditMessage();
+            return false;
+        }
+        return PictureTurn::turnJpegOrientationTagOnly(targetPath, turns, why);
+    }
+    if (isJpeg && PictureTurn::inspectMotionVideoTrailer(targetPath).isUnsafe()) {
         if (why)
             *why = PictureTurn::unsafeMotionPhotoMessage();
         return false;
@@ -198,6 +207,11 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     if (QFileInfo(targetPath).isFile() && PictureTurn::hasMultipleFrames(targetPath)) {
         if (why)
             *why = PictureTurn::multiFrameMessage();
+        return false;
+    }
+    if (format == "jpeg" && QFileInfo(targetPath).isFile() && PictureTurn::jpegHasGainMap(targetPath)) {
+        if (why)
+            *why = PictureTurn::hdrGainMapEditMessage();
         return false;
     }
     const PictureTurn::MotionTrailerResult motionTrailer = (format == "jpeg" && QFileInfo(targetPath).isFile())
