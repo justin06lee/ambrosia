@@ -17305,6 +17305,33 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 9) Round AAJ: Content-based format detection — a transparent PNG named ".jpg" MUST stay
+    //    a PNG and preserve its alpha channel through ALL THREE callers (Preview, Files, Photos)!
+    {
+        const QString fmtDir = root + "/aaj_misnamed_png";
+        assert(QDir().mkpath(fmtDir));
+        for (const auto &caller : callers) {
+            const QString p = fmtDir + QStringLiteral("/transparent_") + QString::fromLatin1(caller.name) + QStringLiteral(".jpg");
+            QImage pngImg(20, 10, QImage::Format_RGBA8888);
+            pngImg.fill(QColor(40, 180, 220, 128));
+            assert(pngImg.save(p, "PNG"));
+            // Verify it really starts with PNG signature despite the .jpg extension
+            { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); assert(rf.read(8) == QByteArray("\\x89PNG\\r\\n\\x1a\\n", 8)); }
+
+            assert(caller.turnLeft(p));
+
+            // MUST still be a real PNG (NOT rewritten as JPEG!) with rotated size 10x20 and alpha == 128!
+            { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); assert(rf.read(8) == QByteArray("\\x89PNG\\r\\n\\x1a\\n", 8)); }
+            assert(PictureTurn::detectFormatFromContent(p) == "png");
+            QImageReader rr(p);
+            rr.setDecideFormatFromContent(true);
+            const QImage after = rr.read();
+            assert(!after.isNull() && after.size() == QSize(10, 20));
+            assert(after.hasAlphaChannel());
+            assert(after.pixelColor(2, 2).alpha() == 128);
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
