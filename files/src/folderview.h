@@ -1064,8 +1064,11 @@ public:
     bool clear(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 5000)
     {
         m_timer.stop();
-        if (!commitKey(settings, QStringLiteral("recentFolders"), QVariant(), true, lockTimeoutMs, hashSync))
+        if (!commitKey(settings, QStringLiteral("recentFolders"), QVariant(), true, lockTimeoutMs, hashSync)) {
+            if (m_dirty && !m_pendingAdded.isEmpty())
+                m_timer.start(m_debounceMs);
             return false;
+        }
         m_pendingAdded.clear();
         m_dirty = false;
         m_retryCount = 0;
