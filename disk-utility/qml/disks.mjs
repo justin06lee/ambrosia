@@ -234,10 +234,15 @@ export function backingPathOf(all, item) {
         return "";
     if (item.block && item.block.backingFile)
         return item.block.backingFile;
-    if (item.parent) {
-        const p = find(all, item.parent);
+    if (item.disk) {
+        const p = find(all, item.disk);
         if (p && p.block && p.block.backingFile)
             return p.block.backingFile;
+    }
+    if (item.block && item.block.backing) {
+        const b = find(all, item.block.backing);
+        if (b && b !== item)
+            return backingPathOf(all, b);
     }
     return "";
 }
@@ -249,19 +254,19 @@ export function blocksOverlap(all, src, dst) {
     if (!src || !dst)
         return false;
     const real = (p) => typeof p === "string" && p !== "" && p !== "/";
-    const idOf = (x) => (x && (real(x.key) ? x.key : real(x.id) ? x.id : "")) || "";
-    const parentOf = (x) => (x && (real(x.disk) ? x.disk : real(x.parent) ? x.parent : "")) || "";
-    const srcId = idOf(src);
-    const dstId = idOf(dst);
-    if (srcId !== "" && srcId === dstId)
+    const keyOfItem = (x) => (x && real(x.key) ? x.key : "");
+    const diskOfItem = (x) => (x && real(x.disk) ? x.disk : "");
+    const srcKey = keyOfItem(src);
+    const dstKey = keyOfItem(dst);
+    if (srcKey !== "" && srcKey === dstKey)
         return true;
     const sb = src.block || {};
     const db = dst.block || {};
     if (real(sb.path) && sb.path === db.path)
         return true;
-    const srcParent = parentOf(src);
-    const dstParent = parentOf(dst);
-    if ((srcParent !== "" && srcParent === dstId) || (dstParent !== "" && dstParent === srcId))
+    const srcDisk = diskOfItem(src);
+    const dstDisk = diskOfItem(dst);
+    if ((srcDisk !== "" && srcDisk === dstKey) || (dstDisk !== "" && dstDisk === srcKey))
         return true;
     if (real(sb.partTable) && sb.partTable === db.path)
         return true;
@@ -271,27 +276,25 @@ export function blocksOverlap(all, src, dst) {
         return true;
     if (real(db.backing) && db.backing === sb.path)
         return true;
-    const flat = Array.isArray(all)
-        ? all
-        : (all && Array.isArray(all.disks)
-            ? all.disks.reduce((acc, d) => acc.concat([d], d.parts || []), [])
-            : []);
+    const flat = (all && Array.isArray(all.disks))
+        ? all.disks.reduce((acc, d) => acc.concat([d], d.parts || []), [])
+        : [];
     // Transitive: LUKS cleartext volume whose encrypted backing lives on `dst`
     if (real(sb.backing)) {
         const backItem = flat.find(e => e && e.block && e.block.path === sb.backing);
-        if (backItem && ((parentOf(backItem) !== "" && parentOf(backItem) === dstId) || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === db.path)))
+        if (backItem && ((diskOfItem(backItem) !== "" && diskOfItem(backItem) === dstKey) || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === db.path)))
             return true;
     }
     if (real(db.backing)) {
         const backItem = flat.find(e => e && e.block && e.block.path === db.backing);
-        if (backItem && ((parentOf(backItem) !== "" && parentOf(backItem) === srcId) || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === sb.path)))
+        if (backItem && ((diskOfItem(backItem) !== "" && diskOfItem(backItem) === srcKey) || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === sb.path)))
             return true;
     }
     if (real(sb.drive) && sb.drive === db.drive && (!sb.partition || !db.partition))
         return true;
     const sbf = backingPathOf(all, src);
     const dbf = backingPathOf(all, dst);
-    if (sbf !== "" && sbf === dbf)
+    if (sbf !== "" && sbf === dbf && (!sb.partition || !db.partition || sb.partTable !== db.partTable))
         return true;
     return false;
 }

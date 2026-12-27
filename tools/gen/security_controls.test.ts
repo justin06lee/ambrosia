@@ -651,17 +651,34 @@ int main(int argc, char **argv) {
         expect(duWin).not.toContain('"(new volume)"');
         expect(duWin).toContain("!Logic.blocksOverlap(all, entry, thing)");
 
-        // JS Logic.blocksOverlap check on whole disk <-> partition & LUKS
+        // Round XA: JS Logic.blocksOverlap & backingPathOf checked against REAL Logic.model() items (never hand-made {id,parent} fakes)
         const duLogic = await import(join(ROOT, "disk-utility/qml/disks.mjs"));
-        const allItems = [
-            { id: "disk1", kind: "disk", block: { path: "/org/freedesktop/UDisks2/block_devices/sdb", drive: "/org/freedesktop/UDisks2/drives/D1", partition: false } },
-            { id: "part1", kind: "volume", parent: "disk1", block: { path: "/org/freedesktop/UDisks2/block_devices/sdb1", drive: "/org/freedesktop/UDisks2/drives/D1", partTable: "/org/freedesktop/UDisks2/block_devices/sdb", partition: true } },
-            { id: "luks1", kind: "volume", parent: "part1", block: { path: "/org/freedesktop/UDisks2/block_devices/dm_0", backing: "/org/freedesktop/UDisks2/block_devices/sdb1", partition: false } },
-            { id: "part2", kind: "volume", parent: "disk2", block: { path: "/org/freedesktop/UDisks2/block_devices/sdc1", drive: "/org/freedesktop/UDisks2/drives/D2", partTable: "/org/freedesktop/UDisks2/block_devices/sdc", partition: true } },
+        const D = "/org/freedesktop/UDisks2/drives/";
+        const B = "/org/freedesktop/UDisks2/block_devices/";
+        const realDrives = [
+            { path: D + "D1", vendor: "SanDisk", model: "Ultra", connection: "usb", removable: true, ejectable: true, canPowerOff: true, mediaAvailable: true, size: 32e9 },
+            { path: D + "D2", vendor: "Samsung", model: "T7", connection: "usb", removable: true, ejectable: true, canPowerOff: true, mediaAvailable: true, size: 64e9 },
         ];
-        expect(duLogic.blocksOverlap(allItems, allItems[1], allItems[0])).toBe(true);
-        expect(duLogic.blocksOverlap(allItems, allItems[2], allItems[0])).toBe(true);
-        expect(duLogic.blocksOverlap(allItems, allItems[3], allItems[0])).toBe(false);
+        const realBlocks = [
+            { path: B + "sdb", device: "/dev/sdb", drive: D + "D1", size: 32e9, partitioned: true, table: "gpt", partition: false, usage: "", mounts: [] },
+            { path: B + "sdb1", device: "/dev/sdb1", drive: D + "D1", size: 16e9, partition: true, number: 1, offset: 1048576, partTable: B + "sdb", usage: "crypto", type: "crypto_LUKS", encrypted: true, mounts: [] },
+            { path: B + "dm_0", device: "/dev/dm-0", size: 15.9e9, backing: B + "sdb1", usage: "filesystem", type: "ext4", label: "Vault", filesystem: true, mounts: [] },
+            { path: B + "sdc", device: "/dev/sdc", drive: D + "D2", size: 64e9, partitioned: true, table: "gpt", partition: false, usage: "", mounts: [] },
+            { path: B + "sdc1", device: "/dev/sdc1", drive: D + "D2", size: 63e9, partition: true, number: 1, offset: 1048576, partTable: B + "sdc", usage: "filesystem", type: "ext4", label: "Backup", filesystem: true, mounts: [] },
+            { path: B + "loop1", device: "/dev/loop1", size: 2e9, loop: true, backingFile: "/tmp/attached.img", partitioned: true, table: "gpt", partition: false, usage: "", mounts: [] },
+            { path: B + "loop1p1", device: "/dev/loop1p1", size: 1.9e9, partition: true, number: 1, offset: 1048576, partTable: B + "loop1", usage: "filesystem", type: "ext4", label: "ImgVol", filesystem: true, mounts: [] },
+        ];
+        const realModel = duLogic.model(realBlocks, realDrives);
+        const sdbDisk = duLogic.find(realModel, B + "sdb");
+        const sdb1Luks = duLogic.find(realModel, B + "sdb1");
+        const sdc1Vol = duLogic.find(realModel, B + "sdc1");
+        const loop1Disk = duLogic.find(realModel, B + "loop1");
+        const loop1p1Vol = duLogic.find(realModel, B + "loop1p1");
+        expect(duLogic.blocksOverlap(realModel, sdb1Luks, sdbDisk)).toBe(true);
+        expect(duLogic.blocksOverlap(realModel, sdb1Luks, sdb1Luks)).toBe(true);
+        expect(duLogic.blocksOverlap(realModel, sdc1Vol, sdbDisk)).toBe(false);
+        expect(duLogic.blocksOverlap(realModel, loop1p1Vol, loop1Disk)).toBe(true);
+        expect(duLogic.backingPathOf(realModel, loop1p1Vol)).toBe("/tmp/attached.img");
 
         const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
         expect(disksCpp).toContain('#include "restoreplan.h"');
@@ -9774,7 +9791,8 @@ QtObject {
     function copyText(t) {}
     function saveTextFile(n, t) {}
     function makePrintPdf(t, s, r, f, sz) { return false; }
-    function chooseImage() {}
+    function chooseImage() { chooseImageCalls += 1; }
+    property int chooseImageCalls: 0
     function chooseFolder(f) {}
     function places() { return [{ name: "Home", path: "/tmp" }]; }
     function folderName(p) { return String(p).split("/").pop(); }
@@ -9939,6 +9957,22 @@ Item {
             verify(rs !== null);
             compare(rs.visible, true);
             compare(rs.sourceOptions.length, 499);
+            rs.visible = false;
+
+            // 5) Round XA: Partition volume on an attached loop disk image triggers warnAttachedResize
+            //    (via backingPathOf following '.disk') instead of opening App.chooseImage()!
+            Disks.blocks = blocks.concat([
+                { path: "/org/freedesktop/UDisks2/block_devices/loop9", device: "/dev/loop9", size: 2000000000, loop: true, backingFile: "/tmp/attached-test.img", partitioned: true, table: "gpt", readOnly: false, usage: "", partition: false, mounts: [] },
+                { path: "/org/freedesktop/UDisks2/block_devices/loop9p1", device: "/dev/loop9p1", size: 1900000000, offset: 1048576, table: "", readOnly: false, loop: false, usage: "filesystem", type: "ext4", label: "AttachedVol", uuid: "u-loop9", partition: true, partTable: "/org/freedesktop/UDisks2/block_devices/loop9", number: 1, mounts: [] }
+            ]);
+            wait(20);
+            win.choose("/org/freedesktop/UDisks2/block_devices/loop9p1");
+            wait(15);
+            const callsBefore = App.chooseImageCalls;
+            win.askResizeImage();
+            wait(15);
+            compare(App.chooseImageCalls, callsBefore);
+            compare(win.pendingImageOp, "");
 
             win.close();
         }
