@@ -8319,11 +8319,98 @@ Item {
             compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
 
             // Empty mailbox state stays clean without crashes (and listed.length === 0 disables Export Mailbox)
-            mailWin.mailbox = "trash";
+            mailWin.selectMailbox("trash");
             wait(20);
             compare(mailWin.mailbox, "trash");
             compare(mailWin.listed.length, 0);
             compare(MailStore.countFor("trash", true), 0);
+            mailWin.stepSelection(1);
+            mailWin.deleteSelected();
+
+            // 5) Round WO: Deep multi-step Mail walkthrough!
+            // (a) Multi-step Flag -> Archive -> messageMigrated(oldId -> newId) -> Undo x2 -> Redo!
+            mailWin.mailbox = "inbox";
+            mailWin.selectMessage("acc1:uid:777:101");
+            mailWin.toggleFlagSelected();
+            mailWin.archiveSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "archive");
+            // Simulate IMAP sync migrating acc1:uid:777:101 -> acc1:uid:888:501 while both Flag & Archive are on undo stack!
+            MailStore.messages = MailStore.messages.map(it =>
+                it.id === "acc1:uid:777:101" ? Object.assign({}, it, { id: "acc1:uid:888:501" }) : it);
+            MailStore.messageMigrated("acc1:uid:777:101", "acc1:uid:888:501");
+            MailStore.changed();
+            wait(15);
+            // Undo x2 MUST still undo Archive AND Flag on the migrated ID (never dropped as "gone"!)
+            verify(mailWin.undoAction());
+            compare(MailStore.messageById("acc1:uid:888:501").mailbox, "inbox");
+            verify(mailWin.undoAction());
+            compare(MailStore.messageById("acc1:uid:888:501").flagged, false);
+            // Redo re-flags the migrated ID!
+            verify(mailWin.redoAction());
+            compare(MailStore.messageById("acc1:uid:888:501").flagged, true);
+
+            // (b) deleteCustomMailbox with refused save halfway MUST NOT delete/orphan the custom mailbox!
+            mailWin.createCustomMailbox("On My Mac", "ClientWork");
+            wait(15);
+            compare(mailWin.customMailboxes.length, 1);
+            const cmbId = mailWin.customMailboxes[0].id;
+            const cmbKey = "custom:" + cmbId;
+            MailStore.moveMessage("acc1:uid:888:501", cmbKey);
+            wait(15);
+            MailStore.refuseNextMutation = true;
+            mailWin.saveErrorText = "";
+            compare(mailWin.deleteCustomMailbox(cmbId), false);
+            compare(mailWin.customMailboxes.length, 1); // NOT orphaned!
+            verify(mailWin.saveErrorText.indexOf("kept") >= 0);
+            // Retry without refusal -> moves message to Trash and deletes custom mailbox cleanly
+            mailWin.saveErrorText = "";
+            compare(mailWin.deleteCustomMailbox(cmbId), true);
+            compare(mailWin.customMailboxes.length, 0);
+            compare(MailStore.messageById("acc1:uid:888:501").mailbox, "trash");
+
+            // (c) Refused permanent delete from Trash MUST keep message AND keep selection on it!
+            mailWin.mailbox = "trash";
+            mailWin.selectMessage("acc1:uid:888:501");
+            wait(15);
+            MailStore.refuseNextMutation = true;
+            mailWin.deleteSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:888:501").mailbox, "trash");
+            compare(mailWin.selectedId, "acc1:uid:888:501");
+
+            // (d) 500-message scale test: listed, sortOrder, stepSelection, searchQuery!
+            const bulkMsgs = [];
+            for (let i = 0; i < 500; ++i) {
+                bulkMsgs.push({
+                    id: "bulk-" + i,
+                    account: "Work",
+                    mailbox: "inbox",
+                    subject: i === 250 ? "Needle Quarter Report" : ("Bulk Update #" + i),
+                    sender: "sender" + (i % 20) + "@example.com",
+                    from: "sender" + (i % 20) + "@example.com",
+                    read: (i % 2) === 0,
+                    flagged: (i % 10) === 0,
+                    body: "Body text " + i,
+                    timestamp: 1700000000 + i * 60,
+                });
+            }
+            MailStore.messages = bulkMsgs;
+            MailStore.changed();
+            mailWin.mailbox = "inbox";
+            mailWin.category = "primary";
+            wait(30);
+            compare(mailWin.listed.length, 500);
+            mailWin.sortOrder = "oldest";
+            wait(15);
+            compare(mailWin.listed[0].id, "bulk-0");
+            mailWin.sortOrder = "newest";
+            wait(15);
+            compare(mailWin.listed[0].id, "bulk-499");
+            mailWin.stepSelection(1);
+            compare(mailWin.selectedId, "bulk-499");
+            mailWin.stepSelection(1);
+            compare(mailWin.selectedId, "bulk-498");
 
             setWin.close();
             mailWin.close();

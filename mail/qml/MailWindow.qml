@@ -195,11 +195,16 @@ Window {
         const msgs = MailStore.filtered(key, "all", "", false);
         for (let i = 0; i < msgs.length; ++i)
             MailStore.moveMessage(msgs[i].id, "trash");
+        if (MailStore.filtered(key, "all", "", false).length > 0) {
+            reportSaveError("Couldn’t move all messages to Trash; custom mailbox was kept.");
+            return false;
+        }
         saveCustomMailboxes(customMailboxes.filter(m => m.id !== id));
         if (mailbox === key) {
             mailbox = "inbox";
             selectedId = "";
         }
+        return true;
     }
     readonly property var extraFavorites: {
         try {
@@ -365,8 +370,10 @@ Window {
             if (attachmentsOnly)
                 arr = arr.filter(m => Boolean(m.hasAttachment) || (Array.isArray(m.attachments) && m.attachments.length > 0));
         }
-        if (sortOrder === "oldest" && !Prefs.mostRecentTop)
-            arr.reverse();
+        if (sortOrder === "oldest")
+            arr.sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
+        else if (sortOrder === "newest")
+            arr.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
         else if (sortOrder === "sender")
             arr.sort((a, b) => String(a.sender || "").localeCompare(String(b.sender || "")));
         else if (sortOrder === "subject")
@@ -561,6 +568,14 @@ Window {
             if (win.scheduledEmails.some(it => it && it.draftId === oldId)) {
                 win.saveScheduledEmails(win.scheduledEmails.map(it =>
                     (it && it.draftId === oldId) ? Object.assign({}, it, { draftId: newId }) : it));
+            }
+            const rekeyStack = (arr) => (arr || []).map(e => (e && e.id === oldId) ? Object.assign({}, e, { id: newId }) : e);
+            if ((win.undoState.undo || []).some(e => e && e.id === oldId) || (win.undoState.redo || []).some(e => e && e.id === oldId)) {
+                win.undoState = {
+                    undo: rekeyStack(win.undoState.undo),
+                    redo: rekeyStack(win.undoState.redo),
+                    limit: win.undoState.limit,
+                };
             }
         }
     }
@@ -1263,8 +1278,11 @@ Window {
         }
         // Permanent deletion from Trash cannot be undone.
         const nextId = nextAfterRemoving(id);
-        selectedId = "";
         MailStore.deleteMessage(id);
+        const stillThere = MailStore.messageById(id);
+        if (stillThere && stillThere.id)
+            return;
+        selectedId = "";
         if (nextId !== "")
             selectMessage(nextId);
     }
@@ -1734,7 +1752,7 @@ Window {
                     Text {
                         anchors { right: parent.right; rightMargin: 16 }
                         y: 10
-                        text: mRow.modelData.dateLabel
+                        text: mRow.modelData.dateLabel || ""
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
@@ -1768,7 +1786,7 @@ Window {
                         maximumLineCount: Math.max(1, win.previewLines)
                         wrapMode: Text.Wrap
                         elide: Text.ElideRight
-                        text: mRow.modelData.preview
+                        text: mRow.modelData.preview || ""
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
