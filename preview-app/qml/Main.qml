@@ -17,30 +17,62 @@ QtObject {
     property Component settingsMaker: Component { SettingsWindow {} }
     property var settingsWindow: null
 
+    function findWindowHolding(url) {
+        const target = String(url || "");
+        if (target === "")
+            return null;
+        return windows.find(w => !w.closingForSure && w.files.some(f => String(f) === target)) ?? null;
+    }
+    function isOpenElsewhere(url, exceptWin) {
+        const target = String(url || "");
+        if (target === "")
+            return false;
+        return windows.some(w => w !== exceptWin && !w.closingForSure && w.files.some(f => String(f) === target));
+    }
+
     function open(files, wantMarkup) {
         const showMarkup = Boolean(wantMarkup) || App.markup;
         for (const group of View.groups(files, file => App.isPdf(file), Prefs.separate)) {
-            const have = windows.find(w => w.files.length === group.length && w.files.every((file, i) => file === group[i]));
-            if (have) {
-                if (wantMarkup && have.canMarkup)
-                    have.markupShown = true;
-                App.activate(have);
-                continue;
+            const fresh = [];
+            const seenInFresh = {};
+            let activated = null;
+            for (const file of group) {
+                const key = String(file || "");
+                if (key === "")
+                    continue;
+                const owner = findWindowHolding(key);
+                if (owner) {
+                    const idx = owner.files.findIndex(f => String(f) === key);
+                    if (idx >= 0 && !owner.pdf)
+                        owner.index = idx;
+                    if (wantMarkup && owner.canMarkup)
+                        owner.markupShown = true;
+                    activated = owner;
+                    continue;
+                }
+                if (seenInFresh[key])
+                    continue;
+                seenInFresh[key] = true;
+                fresh.push(file);
             }
+            if (activated)
+                App.activate(activated);
+            if (fresh.length === 0)
+                continue;
             // A PDF's window opens where that PDF's last did, as large; a
             // picture's is fitted to the picture each time, where KWin puts it.
             const made = maker.createObject(null, {
-                files: group,
+                files: fresh,
                 app: main,
-                frameName: App.isPdf(group[0]) ? App.frameFor(group[0]) : "",
+                frameName: App.isPdf(fresh[0]) ? App.frameFor(fresh[0]) : "",
                 markupShown: showMarkup,
             });
             if (!made) {
-                console.warn("Preview: no window for", group, maker.errorString());
+                console.warn("Preview: no window for", fresh, maker.errorString());
                 continue;
             }
             windows = windows.concat([made]);
-            App.noteRecent(group);
+            App.noteRecent(fresh);
             // (A window with changes says no and asks first: its own
             // handler has run by now.)
             made.closing.connect((close) => {

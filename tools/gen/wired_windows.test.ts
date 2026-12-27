@@ -1641,6 +1641,11 @@ QtObject {
     property bool failDraw: false
     property bool failRevert: false
     property var colorAdjustCalls: []
+    property var activatedWindows: []
+    signal openRequested(var files)
+    signal openMarkupRequested(var files)
+    signal chooseCancelled()
+    function takeKept() { return []; }
     function revert(p, forceDrop) {
         const k = String(p || "");
         if (!forceDrop && (failRevert || (k in stamps && stamps[k] === "missing")))
@@ -1659,7 +1664,7 @@ QtObject {
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
     function shown(w) {}
-    function activate(w) {}
+    function activate(w) { activatedWindows = activatedWindows.concat([w]); }
     function isPdf(p) { return String(p).toLowerCase().endsWith(".pdf"); }
     function name(p) { return String(p).split("/").pop(); }
     function nameOf(p) { return String(p).split("/").pop(); }
@@ -1853,6 +1858,10 @@ import Preview
 Item {
     width: 900; height: 800
     ${QML_FIND_HELPER}
+
+    Main {
+        id: previewMain
+    }
 
     PreviewWindow {
         id: prevWin
@@ -2431,6 +2440,60 @@ Item {
             tryCompare(pal, "visible", false, 500);
             compare(App.savedCalls.length, 1);
 
+            // Round ZR: Same picture cannot be opened in two windows (Open, Open Recent, or overlapping group),
+            // and discardAll() keeps Edits intact if another window still holds the file!
+            App.activatedWindows = [];
+            previewMain.open(["file:///tmp/zr-a.png", "file:///tmp/zr-b.png"]);
+            compare(previewMain.windows.length, 1);
+            const zrW1 = previewMain.windows[0];
+            compare(zrW1.files.length, 2);
+            zrW1.index = 1;
+
+            // (1) Re-opening one picture inside an existing group (e.g. Open / Open Recent) brings zrW1 forward
+            //     and selects zr-a.png instead of creating a second window!
+            previewMain.open(["file:///tmp/zr-a.png"]);
+            compare(previewMain.windows.length, 1);
+            compare(zrW1.index, 0);
+            compare(App.activatedWindows.length, 1);
+            compare(App.activatedWindows[0], zrW1);
+
+            // (2) Opening an overlapping group [zr-b.png, zr-c.png] activates zrW1 on zr-b.png
+            //     and opens ONLY the fresh picture [zr-c.png] in a second window!
+            App.activatedWindows = [];
+            previewMain.open(["file:///tmp/zr-b.png", "file:///tmp/zr-c.png"]);
+            compare(previewMain.windows.length, 2);
+            const zrW2 = previewMain.windows[1];
+            compare(zrW1.index, 1);
+            compare(App.activatedWindows.length, 1);
+            compare(App.activatedWindows[0], zrW1);
+            compare(zrW2.files.length, 1);
+            compare(String(zrW2.files[0]), "file:///tmp/zr-c.png");
+            compare(previewMain.isOpenElsewhere("file:///tmp/zr-a.png", zrW2), true);
+            compare(previewMain.isOpenElsewhere("file:///tmp/zr-a.png", zrW1), false);
+            compare(previewMain.isOpenElsewhere("file:///tmp/zr-c.png", zrW1), true);
+
+            // (3) Defense-in-depth in discardAll(): if another window still holds f0,
+            //     closing this window with "Revert Changes" MUST NOT drop f0's edits!
+            App.editedUrls = {};
+            App.editedUrls[f0] = true;
+            App.revertedCalls = [];
+            imgWin.view.turns = { 0: 1 };
+            imgWin.app = { isOpenElsewhere: function(url, exceptWin) { return String(url) === f0; } };
+            imgWin.discardAll();
+            compare(App.edited(f0), true);
+            compare(App.revertedCalls.indexOf(f0), -1);
+
+            // Once no other window holds f0, discardAll() drops f0's edits cleanly.
+            imgWin.view.turns = { 0: 1 };
+            imgWin.app = { isOpenElsewhere: function(url, exceptWin) { return false; } };
+            imgWin.discardAll();
+            compare(App.edited(f0), false);
+            verify(App.revertedCalls.indexOf(f0) >= 0);
+
+            zrW1.closingForSure = true;
+            zrW1.close();
+            zrW2.closingForSure = true;
+            zrW2.close();
             imgWin.close();
             prevWin.close();
         }

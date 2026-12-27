@@ -612,10 +612,14 @@ Window {
         }
     }
     // Discard edits when closing a window ("Revert Changes"): drop in-memory
-    // edits unconditionally even if the file on disk was moved or deleted.
+    // edits unconditionally unless another open window still holds the file.
     function discardAll() {
-        for (const i of changedOnes())
-            App.revert(files[i], true);
+        for (const i of changedOnes()) {
+            const shared = win.app && typeof win.app.isOpenElsewhere === "function"
+                && win.app.isOpenElsewhere(files[i], win);
+            if (!shared)
+                App.revert(files[i], true);
+        }
         if (view) {
             view.dropMarks();
             view.turns = {};
