@@ -128,12 +128,10 @@ export LC_ALL="${LC_ALL:-C.UTF-8}"
 SETTINGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/settings.json"
 BACKUP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ambrosia/tenet-check-backup"
 SETTINGS_BACKUP="$BACKUP_DIR/settings.json.bak"
-SETTINGS_META="$BACKUP_DIR/settings.meta"
-SETTINGS_LAST="$BACKUP_DIR/settings.last"
+SETTINGS_JOURNAL="$BACKUP_DIR/settings-keys.json"
 KWIN_ZOOM_BACKUP="$BACKUP_DIR/kwin-zoom.bak"
 KWIN_ZOOM_LAST="$BACKUP_DIR/kwin-zoom.last"
 SCRATCH_DIR=$(mktemp -d /tmp/ambrosia-tenet-check.XXXXXX)
-SETTINGS_TOUCHED=0
 CREATED_NM_CONNS=()
 CREATED_CUPS_QUEUES=()
 PIDS_TO_STOP=()
@@ -193,57 +191,136 @@ stop_tracked_pids() {
 
 restore_backups() {
     local restore_ok=1
-    if [ -f "$SETTINGS_META" ]; then
-        local existed=""
-        existed=$(grep -m1 '^EXISTED=' "$SETTINGS_META" 2>/dev/null | cut -d= -f2 || true)
-        if [ "$existed" = "1" ]; then
-            if [ -f "$SETTINGS_BACKUP" ]; then
-                if cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null; then
-                    rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST"
-                elif [ -f "$SETTINGS_LAST" ] && [ -f "$SETTINGS_FILE" ] && cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
-                    local sdir
-                    sdir=$(dirname "$SETTINGS_FILE")
-                    mkdir -p "$sdir" 2>/dev/null || true
-                    local rtmp="$SETTINGS_FILE.tenet-restore-tmp"
-                    if cp -f "$SETTINGS_BACKUP" "$rtmp" 2>/dev/null && mv -f "$rtmp" "$SETTINGS_FILE" 2>/dev/null \
-                       && cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE"; then
-                        rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST"
-                    else
-                        rm -f -- "$rtmp" 2>/dev/null || true
-                        printf 'tenet-check: ERROR: could not restore %s — keeping backup at %s\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" >&2
-                        restore_ok=0
-                    fi
-                else
-                    printf 'tenet-check: REFUSED to overwrite %s because it changed outside tenet-check (does not match last script write %s).\n' "$SETTINGS_FILE" "$SETTINGS_LAST" >&2
-                    printf '  Current file: %s\n  Backup file:  %s\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" >&2
-                    printf '  To keep your current settings: rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
-                    printf '  To restore the pre-run backup: cp -f %q %q && rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_FILE" "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
-                    restore_ok=0
-                fi
-            else
-                printf 'tenet-check: ERROR: missing settings backup %s (meta says EXISTED=1)\n' "$SETTINGS_BACKUP" >&2
-                restore_ok=0
-            fi
-        elif [ "$existed" = "0" ]; then
-            if [ ! -e "$SETTINGS_FILE" ]; then
-                rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" "$SETTINGS_LAST" 2>/dev/null || true
-            elif [ -f "$SETTINGS_LAST" ] && cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
-                rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
-                if [ ! -e "$SETTINGS_FILE" ]; then
-                    rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" "$SETTINGS_LAST" 2>/dev/null || true
-                else
-                    printf 'tenet-check: ERROR: could not remove created %s — keeping metadata at %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
-                    restore_ok=0
-                fi
-            else
-                printf 'tenet-check: REFUSED to delete %s because it does not match what tenet-check last wrote (%s).\n' "$SETTINGS_FILE" "$SETTINGS_LAST" >&2
-                printf '  Current file:    %s\n  Backup metadata: %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
-                printf '  To keep your current settings: rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
-                printf '  To remove it (pre-run state):  rm -f %q && rm -f %q %q %q\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
-                restore_ok=0
-            fi
-        else
-            printf 'tenet-check: ERROR: unreadable settings backup metadata at %s — keeping backup\n' "$SETTINGS_META" >&2
+    if [ -f "$SETTINGS_JOURNAL" ]; then
+        if ! python3 - "$SETTINGS_FILE" "$SETTINGS_JOURNAL" "$SETTINGS_BACKUP" <<'PY'
+import json, pathlib, sys
+
+settings_path = pathlib.Path(sys.argv[1])
+journal_path = pathlib.Path(sys.argv[2])
+backup_path = pathlib.Path(sys.argv[3])
+
+try:
+    journal = json.loads(journal_path.read_text("utf-8"))
+    if not isinstance(journal, dict) or not isinstance(journal.get("keys"), dict):
+        raise ValueError("invalid journal schema")
+except Exception as err:
+    sys.stderr.write(f"tenet-check: ERROR: unreadable settings journal {journal_path}: {err} — keeping backup\n")
+    sys.exit(1)
+
+existed = bool(journal.get("existed", False))
+tracked = journal["keys"]
+
+if not settings_path.exists():
+    if not existed or not tracked:
+        journal_path.unlink(missing_ok=True)
+        backup_path.unlink(missing_ok=True)
+        sys.exit(0)
+    sys.stderr.write(
+        f"tenet-check: REFUSED to recreate deleted {settings_path} — keeping backup at {backup_path}.\n"
+        f"  Backup file: {backup_path}\n"
+        f"  To keep it deleted: rm -f {journal_path} {backup_path}\n"
+        f"  To restore backup:  cp -f {backup_path} {settings_path} && rm -f {journal_path} {backup_path}\n"
+    )
+    sys.exit(1)
+
+try:
+    data = json.loads(settings_path.read_text("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("settings.json root is not a JSON object")
+except Exception as err:
+    sys.stderr.write(f"tenet-check: ERROR: could not parse {settings_path} ({err}) — keeping backup at {backup_path}\n")
+    sys.exit(1)
+
+changed = False
+conflicts = {}
+expected_after = {}
+
+for k, entry in tracked.items():
+    if not isinstance(entry, dict):
+        continue
+    had_old = bool(entry.get("hadOld", False))
+    old_val = entry.get("old")
+    last_val = entry.get("last")
+    cur_present = k in data
+    cur_val = data.get(k)
+
+    # Already back to pre-run state?
+    if (not had_old and not cur_present) or (had_old and cur_present and cur_val == old_val):
+        continue
+    # Still holds the value tenet-check itself last wrote -> safe to restore ONLY this key!
+    if cur_present and cur_val == last_val:
+        if had_old:
+            data[k] = old_val
+            expected_after[k] = (True, old_val)
+        else:
+            data.pop(k, None)
+            expected_after[k] = (False, None)
+        changed = True
+    else:
+        # Externally changed by the user or another app: leave this key untouched!
+        conflicts[k] = entry
+
+# Remove created file ONLY if it did not exist before, had no conflicts, and has no user/shell keys left.
+if not existed and not conflicts and len(data) == 0:
+    try:
+        settings_path.unlink(missing_ok=True)
+        if settings_path.exists():
+            raise OSError("file still exists after unlink")
+    except OSError as err:
+        sys.stderr.write(f"tenet-check: ERROR: could not remove created {settings_path}: {err} — keeping backup\n")
+        sys.exit(1)
+    journal_path.unlink(missing_ok=True)
+    backup_path.unlink(missing_ok=True)
+    sys.exit(0)
+
+if changed:
+    tmp = settings_path.with_suffix(".json.tenet-restore-tmp")
+    try:
+        rendered = json.dumps(data, indent=2) + "\n"
+        tmp.write_text(rendered, "utf-8")
+        tmp.replace(settings_path)
+        verify = json.loads(settings_path.read_text("utf-8"))
+        for k, (should_exist, want_val) in expected_after.items():
+            if should_exist:
+                if k not in verify or verify[k] != want_val:
+                    raise OSError(f"verification mismatch for key {k}")
+            else:
+                if k in verify:
+                    raise OSError(f"verification failed: key {k} still present")
+    except Exception as err:
+        tmp.unlink(missing_ok=True)
+        sys.stderr.write(f"tenet-check: ERROR: could not restore {settings_path} ({err}) — keeping backup at {backup_path}\n")
+        sys.exit(1)
+
+if conflicts:
+    # Keep ONLY unresolved conflicted keys in the journal so restored keys stay done.
+    try:
+        jtmp = journal_path.with_suffix(".json.tmp")
+        jtmp.write_text(json.dumps({"existed": existed, "keys": conflicts}, indent=2) + "\n", "utf-8")
+        jtmp.replace(journal_path)
+    except OSError:
+        pass
+    names = ", ".join(sorted(conflicts.keys()))
+    sys.stderr.write(
+        f"tenet-check: REFUSED to overwrite externally changed key(s) in {settings_path}: {names}\n"
+        f"  Current file: {settings_path}\n"
+        f"  Backup file:  {backup_path if backup_path.exists() else journal_path}\n"
+    )
+    for k in sorted(conflicts.keys()):
+        e = conflicts[k]
+        old_desc = repr(e.get("old")) if e.get("hadOld") else "<unset>"
+        sys.stderr.write(f"  Key {k!r}: current={data.get(k)!r}, script-last={e.get('last')!r}, pre-run={old_desc}\n")
+    sys.stderr.write(
+        f"  To keep your current values: rm -f {journal_path} {backup_path}\n"
+        f"  To restore pre-run values:   inspect {backup_path if backup_path.exists() else journal_path} and update {settings_path}, then rm -f {journal_path} {backup_path}\n"
+    )
+    sys.exit(1)
+
+journal_path.unlink(missing_ok=True)
+backup_path.unlink(missing_ok=True)
+sys.exit(0)
+PY
+        then
             restore_ok=0
         fi
     fi
@@ -337,7 +414,7 @@ trap cleanup EXIT
 
 # If a previous run was interrupted by a crash, SIGKILL, or reboot, restore its
 # persistent backup BEFORE any step mutates settings.json or kwinrc.
-if [ -f "$SETTINGS_META" ] || [ -f "$KWIN_ZOOM_BACKUP" ]; then
+if [ -f "$SETTINGS_JOURNAL" ] || [ -f "$KWIN_ZOOM_BACKUP" ]; then
     log "Found leftover backup in $BACKUP_DIR from an interrupted run — restoring first..."
     if ! restore_backups; then
         log "Aborting so leftover backup in $BACKUP_DIR is not overwritten."
@@ -346,54 +423,67 @@ if [ -f "$SETTINGS_META" ] || [ -f "$KWIN_ZOOM_BACKUP" ]; then
     log "Restored leftover backup cleanly."
 fi
 
-backup_settings() {
-    if [ "$SETTINGS_TOUCHED" -eq 0 ]; then
-        mkdir -p "$BACKUP_DIR" || return 1
-        if [ -f "$SETTINGS_FILE" ]; then
-            cp -f "$SETTINGS_FILE" "$SETTINGS_BACKUP.tmp" || return 1
-            cmp -s "$SETTINGS_FILE" "$SETTINGS_BACKUP.tmp" || { rm -f "$SETTINGS_BACKUP.tmp"; return 1; }
-            mv -f "$SETTINGS_BACKUP.tmp" "$SETTINGS_BACKUP" || return 1
-            printf 'EXISTED=1\n' > "$SETTINGS_META.tmp" || return 1
-            mv -f "$SETTINGS_META.tmp" "$SETTINGS_META" || return 1
-        else
-            printf 'EXISTED=0\n' > "$SETTINGS_META.tmp" || return 1
-            mv -f "$SETTINGS_META.tmp" "$SETTINGS_META" || return 1
-        fi
-        SETTINGS_TOUCHED=1
-    fi
-    return 0
-}
-
 patch_settings() {
-    backup_settings || return 1
-    # If we already wrote settings.json earlier in this run and something else changed it
-    # since, refuse to clobber the user's newer edit.
-    if [ -f "$SETTINGS_LAST" ] && [ -f "$SETTINGS_FILE" ] && ! cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
-        printf 'tenet-check: REFUSED to patch %s because it was modified externally during the run.\n' "$SETTINGS_FILE" >&2
-        return 1
-    fi
-    python3 - "$SETTINGS_FILE" "$SETTINGS_LAST" "$@" <<'PY' || return 1
-import json, pathlib, sys
+    mkdir -p "$BACKUP_DIR" || return 1
+    python3 - "$SETTINGS_FILE" "$SETTINGS_JOURNAL" "$SETTINGS_BACKUP" "$@" <<'PY' || return 1
+import json, pathlib, shutil, sys
+
 path = pathlib.Path(sys.argv[1])
-last_path = pathlib.Path(sys.argv[2])
-path.parent.mkdir(parents=True, exist_ok=True)
-data = json.loads(path.read_text("utf-8")) if path.exists() else {}
-if not isinstance(data, dict):
-    raise ValueError("settings.json root is not a JSON object")
-for pair in sys.argv[3:]:
-    k, v = pair.split("=", 1)
-    if v == "true":
-        data[k] = True
-    elif v == "false":
-        data[k] = False
+journal_path = pathlib.Path(sys.argv[2])
+backup_path = pathlib.Path(sys.argv[3])
+pairs = sys.argv[4:]
+
+if path.exists():
+    data = json.loads(path.read_text("utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("settings.json root is not a JSON object")
+else:
+    data = {}
+
+if journal_path.exists():
+    journal = json.loads(journal_path.read_text("utf-8"))
+    if not isinstance(journal, dict) or not isinstance(journal.get("keys"), dict):
+        raise ValueError("settings journal is corrupt")
+else:
+    existed = path.exists()
+    if existed:
+        btmp = backup_path.with_suffix(".bak.tmp")
+        shutil.copyfile(path, btmp)
+        btmp.replace(backup_path)
+    journal = {"existed": existed, "keys": {}}
+
+keys = journal["keys"]
+updates = []
+for pair in pairs:
+    k, raw_v = pair.split("=", 1)
+    val = True if raw_v == "true" else (False if raw_v == "false" else raw_v)
+    if k in keys:
+        expected_last = keys[k].get("last")
+        if k not in data or data[k] != expected_last:
+            sys.stderr.write(
+                f"tenet-check: REFUSED to patch key {k!r} in {path}: "
+                f"changed externally (current={data.get(k)!r}, script-last={expected_last!r}).\n"
+            )
+            sys.exit(1)
+    updates.append((k, val))
+
+for k, val in updates:
+    if k not in keys:
+        if k in data:
+            keys[k] = {"hadOld": True, "old": data[k], "last": val}
+        else:
+            keys[k] = {"hadOld": False, "last": val}
     else:
-        data[k] = v
-rendered = json.dumps(data, indent=2) + "\n"
-last_tmp = last_path.with_suffix(".last.tmp")
-last_tmp.write_text(rendered, "utf-8")
-last_tmp.replace(last_path)
+        keys[k]["last"] = val
+    data[k] = val
+
+path.parent.mkdir(parents=True, exist_ok=True)
+jtmp = journal_path.with_suffix(".json.tmp")
+jtmp.write_text(json.dumps(journal, indent=2) + "\n", "utf-8")
+jtmp.replace(journal_path)
+
 tmp = path.with_suffix(".json.tenet-tmp")
-tmp.write_text(rendered, "utf-8")
+tmp.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
 tmp.replace(path)
 PY
     pause 0.6
