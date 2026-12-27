@@ -17,23 +17,54 @@ Rectangle {
     property var buttons: []
     property var then: null
     property int focusedIndex: -1
+    property var queue: []
+    property string currentTag: ""
 
-    function ask(title, detail, buttons, then) {
+    function clearQueue() {
+        queue = [];
+    }
+    function showNext() {
+        if (visible || queue.length === 0)
+            return;
+        const next = queue[0];
+        queue = queue.slice(1);
+        alert.title = next.title;
+        alert.detail = next.detail;
+        alert.buttons = next.buttons;
+        alert.then = next.then;
+        alert.currentTag = next.tag || "";
+        alert.focusedIndex = -1;
+        visible = true;
+        card.forceActiveFocus();
+    }
+    function ask(title, detail, buttons, then, tag) {
+        const t = tag || "";
+        if (t !== "" && ((visible && currentTag === t) || queue.some(item => item.tag === t)))
+            return;
+        if (visible) {
+            queue = queue.concat([{ title: title, detail: detail, buttons: buttons, then: then, tag: t }]);
+            return;
+        }
         alert.title = title;
         alert.detail = detail;
         alert.buttons = buttons;
         alert.then = then;
+        alert.currentTag = t;
         alert.focusedIndex = -1;
         visible = true;
         card.forceActiveFocus();
     }
     function answer(role) {
-        const then = alert.then;
+        const fn = alert.then;
         alert.then = null;
+        alert.currentTag = "";
         visible = false;
-        window.takeKeys();
-        if (then)
-            then(role);
+        if (fn)
+            fn(role);
+        if (!visible && queue.length > 0)
+            showNext();
+        else if (!visible)
+            window.takeKeys();
     }
 
     visible: false

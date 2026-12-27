@@ -14957,3 +14957,138 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round YU: queued Alert.qml across all 6 remaining native apps (activity-monitor, calendar, fontbook, notes, preview-app, reminders)", () => {
+    const apps: Array<{ dir: string; mod: string; isAM?: boolean }> = [
+        { dir: "activity-monitor", mod: "ActivityMonitor", isAM: true },
+        { dir: "calendar", mod: "Calendar" },
+        { dir: "fontbook", mod: "FontBook" },
+        { dir: "notes", mod: "Notes" },
+        { dir: "preview-app", mod: "Preview" },
+        { dir: "reminders", mod: "Reminders" },
+    ];
+    for (const appInfo of apps) {
+        test(`${appInfo.dir}/qml/Alert.qml queues concurrent prompts without dropping callbacks`, () => {
+            const tmp = mkdtempSync(join(tmpdir(), `ambrosia-yu-${appInfo.dir}-`));
+            try {
+                // Minimal Ambrosia module stub + app module with real Alert.qml
+                const ambDir = join(tmp, "Ambrosia");
+                const appModDir = join(tmp, appInfo.mod);
+                mkdirSync(ambDir, { recursive: true });
+                mkdirSync(appModDir, { recursive: true });
+                writeFileSync(join(ambDir, "qmldir"), "module Ambrosia\nsingleton Theme 1.0 Theme.qml\nLabel 1.0 Label.qml\nPushButton 1.0 PushButton.qml\n");
+                writeFileSync(
+                    join(ambDir, "Theme.qml"),
+                    `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property var accent: ({ bg: "#007aff" })
+    property var text: ({ headline: ({ size: 13 }), body: ({ size: 12 }) })
+}
+`,
+                );
+                writeFileSync(join(ambDir, "Label.qml"), "import QtQuick\nText { property var style: null }\n");
+                writeFileSync(join(ambDir, "PushButton.qml"), "import QtQuick\nRectangle { property string text: ''; property bool primary: false; property bool onAlert: false; signal clicked() }\n");
+
+                copyFileSync(join(ROOT, appInfo.dir, "qml/Alert.qml"), join(appModDir, "Alert.qml"));
+                let qmldir = `module ${appInfo.mod}\nAlert 1.0 Alert.qml\n`;
+                if (appInfo.isAM) {
+                    qmldir += "singleton Sampler 1.0 Sampler.qml\n";
+                    writeFileSync(
+                        join(appModDir, "Sampler.qml"),
+                        `pragma Singleton
+import QtQuick
+QtObject {
+    property int me: 1000
+    property var quitCalls: []
+    property var signalCalls: []
+    function quit(pid, force) { quitCalls = quitCalls.concat([{ pid: pid, force: force }]); return 0; }
+    function quitAsAdministrator(pid, force) {}
+    function sendSignal(pid, sig) { signalCalls = signalCalls.concat([{ pid: pid, sig: sig }]); return 0; }
+    function sendSignalAsAdministrator(pid, sig) {}
+}
+`,
+                    );
+                }
+                writeFileSync(join(appModDir, "qmldir"), qmldir);
+
+                const extraAM = appInfo.isAM
+                    ? `
+        // Activity Monitor extra quit/confirmSignal helpers also queue cleanly!
+        al.quit({ pid: 42, name: "workerA", user: "u", uid: 1000 });
+        al.confirmSignal({ pid: 99, name: "workerB", user: "u", uid: 1000 }, 15, "SIGTERM");
+        compare(al.title, "Are you sure you want to quit this process?");
+        compare(al.queue.length, 1);
+        al.answer("quit");
+        compare(Sampler.quitCalls.length, 1);
+        compare(Sampler.quitCalls[0].pid, 42);
+        compare(al.title, "Send SIGTERM?");
+        al.answer("send");
+        compare(Sampler.signalCalls.length, 1);
+        compare(Sampler.signalCalls[0].pid, 99);
+        compare(al.visible, false);
+`
+                    : "";
+
+                const qmlTest = join(tmp, "tst_alert_queue.qml");
+                writeFileSync(
+                    qmlTest,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import ${appInfo.mod}
+
+Item {
+    width: 400; height: 300
+    QtObject {
+        id: fakeWin
+        property real corner: 12
+        property int takeKeysCount: 0
+        function takeKeys() { takeKeysCount += 1; }
+    }
+    Alert { id: al; anchors.fill: parent; window: fakeWin }
+
+    TestCase {
+        name: "AlertQueue_${appInfo.mod}"
+        function test_queue_preserves_callbacks() {
+            const log = [];
+            al.ask("First question", "Detail 1",
+                   [{ text: "Yes", role: "yes", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                   (r) => log.push("first:" + r));
+            al.ask("Second notice", "Detail 2",
+                   [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                   (r) => log.push("second:" + r));
+            compare(al.visible, true);
+            compare(al.title, "First question");
+            compare(al.queue.length, 1);
+            al.answer("yes");
+            compare(log.join(","), "first:yes");
+            compare(al.visible, true);
+            compare(al.title, "Second notice");
+            compare(al.queue.length, 0);
+            al.answer("ok");
+            compare(log.join(","), "first:yes,second:ok");
+            compare(al.visible, false);
+            verify(fakeWin.takeKeysCount >= 1);
+            ${extraAM}
+        }
+    }
+}
+`,
+                );
+                const r = spawnSync("/opt/homebrew/bin/qmltestrunner", ["-platform", "offscreen", "-import", tmp, "-input", qmlTest], {
+                    encoding: "utf8",
+                    timeout: 20000,
+                });
+                if (r.status !== 0)
+                    throw new Error(`${appInfo.dir} Alert queue test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+                expect(r.stdout).toContain(`PASS   : qmltestrunner::AlertQueue_${appInfo.mod}::test_queue_preserves_callbacks()`);
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        });
+    }
+});
