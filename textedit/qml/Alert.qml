@@ -24,25 +24,30 @@ Rectangle {
         queue = [];
     }
     function showNext() {
-        if (visible || queue.length === 0)
+        while (!visible && queue.length > 0) {
+            const next = queue[0];
+            queue = queue.slice(1);
+            if (typeof next.stillNeeded === "function" && !next.stillNeeded())
+                continue;
+            alert.title = next.title;
+            alert.detail = next.detail;
+            alert.buttons = next.buttons;
+            alert.then = next.then;
+            alert.currentTag = next.tag || "";
+            alert.focusedIndex = -1;
+            visible = true;
+            card.forceActiveFocus();
             return;
-        const next = queue[0];
-        queue = queue.slice(1);
-        alert.title = next.title;
-        alert.detail = next.detail;
-        alert.buttons = next.buttons;
-        alert.then = next.then;
-        alert.currentTag = next.tag || "";
-        alert.focusedIndex = -1;
-        visible = true;
-        card.forceActiveFocus();
+        }
+        if (!visible)
+            window.takeKeys();
     }
-    function ask(title, detail, buttons, then, tag) {
+    function ask(title, detail, buttons, then, tag, stillNeeded) {
         const t = tag || "";
         if (t !== "" && ((visible && currentTag === t) || queue.some(item => item.tag === t)))
             return;
         if (visible) {
-            queue = queue.concat([{ title: title, detail: detail, buttons: buttons, then: then, tag: t }]);
+            queue = queue.concat([{ title: title, detail: detail, buttons: buttons, then: then, tag: t, stillNeeded: stillNeeded || null }]);
             return;
         }
         alert.title = title;
@@ -61,10 +66,8 @@ Rectangle {
         visible = false;
         if (fn)
             fn(role);
-        if (!visible && queue.length > 0)
+        if (!visible)
             showNext();
-        else if (!visible)
-            window.takeKeys();
     }
 
     visible: false

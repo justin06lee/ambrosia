@@ -71,7 +71,16 @@ Window {
                 win.closingConfirmed = true;
                 win.close();
             },
-            "quit"
+            "quit",
+            () => {
+                if (Boolean(Library.hasActiveJobs || Library.preparingEdits))
+                    return true;
+                // Jobs finished before this queued quit prompt reached the front: close as requested.
+                alert.clearQueue();
+                win.closingConfirmed = true;
+                Qt.callLater(() => win.close());
+                return false;
+            }
         );
     }
     // The row open large (-1: none), and its path (the rows may change

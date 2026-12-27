@@ -907,7 +907,39 @@ Item {
                 teAlert.answer("ok");
                 tryCompare(teAlert, "visible", false, 500);
 
+                // Round YV: queued TextEdit "changed" / "moved" alerts re-check live disk state via stillNeeded!
+                // (a) Queue "changed" behind a notice, then restore disk stamp -> stale "changed" prompt skipped & save completes!
+                teAlert.ask("Hold notice", "Waiting", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
+                edWin.save();
+                compare(teAlert.title, "Hold notice");
+                compare(teAlert.queue.length, 1);
+                App.currentStamp = "stamp-1";
+                teAlert.answer("ok");
+                tryCompare(App, "savedPaths", App.savedPaths, 100);
+                wait(30);
+                compare(teAlert.visible, false);
+                compare(App.savedPaths.length, writesBeforeYt + 1);
+
+                // (b) Queue "moved or deleted" behind a notice, then file reappears as "stamp-3" ->
+                //     stale "moved" prompt is skipped and accurate "changed by another application" shows instead!
+                teAlert.ask("Hold notice 2", "Waiting", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "missing";
+                edWin.save();
+                compare(teAlert.title, "Hold notice 2");
+                App.currentStamp = "stamp-3";
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+
                 // Close again -> Save -> Overwrite -> saves text cleanly and closes window!
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
                 edWin.close();
                 tryCompare(teAlert, "visible", true, 500);
                 verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
@@ -916,7 +948,7 @@ Item {
                 verify(teAlert.title.indexOf("has been changed by another application") >= 0);
                 teAlert.answer("overwrite");
                 tryCompare(edWin, "visible", false, 500);
-                compare(App.savedPaths.length, writesBeforeYt + 1);
+                compare(App.savedPaths.length, writesBeforeYt + 2);
                 compare(edWin.closingForSure, true);
                 verify(edWin.edit.text.indexOf("Important unsaved edits") >= 0);
             }
@@ -3634,6 +3666,29 @@ Item {
                 photosAlert.answer("quit");
                 tryCompare(photosWin, "visible", false, 500);
                 compare(photosWin.closingConfirmed, true);
+                // Re-open briefly for Round YV + Round YK checks below
+                photosWin.closingConfirmed = false;
+                Library.cancelAllCalls = 0;
+                photosWin.visible = true;
+
+                // Round YV: close queued behind Delete while export runs, then export finishes BEFORE Delete is answered ->
+                // stale "Photos is exporting photos." prompt MUST NOT appear, and window closes automatically!
+                photosAlert.ask("Delete 1 Photo?", "Are you sure?", [
+                    { text: "Delete", role: "delete", primary: true },
+                    { text: "Cancel", role: "cancel", cancel: true }
+                ], null);
+                Library.preparingEdits = true;
+                Library.prepareLabel = "export";
+                photosWin.close();
+                compare(photosAlert.title, "Delete 1 Photo?");
+                // Export finishes while Delete question is still open!
+                Library.preparingEdits = false;
+                photosAlert.answer("cancel");
+                // Stale quit prompt NEVER shows, and window closes because user asked to close!
+                compare(photosAlert.visible, false);
+                tryCompare(photosWin, "visible", false, 500);
+                compare(photosWin.closingConfirmed, true);
+
                 // Re-open briefly for Round YK check below
                 photosWin.closingConfirmed = false;
                 Library.cancelAllCalls = 0;
