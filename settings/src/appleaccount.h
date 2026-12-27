@@ -23,6 +23,7 @@ class AppleAccount : public QObject
     Q_PROPERTY(bool adpBlocked READ adpBlocked NOTIFY changed)
     Q_PROPERTY(QString webAuthStatus READ webAuthStatus NOTIFY changed)
     Q_PROPERTY(QString lastError READ lastError NOTIFY changed)
+    Q_PROPERTY(bool stateCorrupt READ stateCorrupt NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QVariantMap services READ services NOTIFY changed)
     Q_PROPERTY(QVariantMap counts READ counts NOTIFY changed)
@@ -45,6 +46,7 @@ public:
     bool adpBlocked() const { return m_adpBlocked; }
     QString webAuthStatus() const { return m_webAuthStatus; }
     QString lastError() const { return m_lastError; }
+    bool stateCorrupt() const { return m_stateCorrupt; }
     bool busy() const { return m_busy; }
     QVariantMap services() const { return m_services; }
     QVariantMap counts() const { return m_counts; }
@@ -76,6 +78,7 @@ private:
 
     QFileSystemWatcher m_watcher;
     bool m_signedIn = false;
+    bool m_stateCorrupt = false;
     QString m_appleId;
     QString m_displayName;
     QString m_avatarPath;

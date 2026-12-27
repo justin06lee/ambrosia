@@ -10632,6 +10632,8 @@ int main(int argc, char **argv) {
 #include <QEventLoop>
 #include <QTimer>
 #include <cstdio>
+#include <QDir>
+#include <QFile>
 #include <cstdlib>
 #include "appleaccount.h"
 
@@ -10662,11 +10664,33 @@ int main(int argc, char **argv) {
         return 31;
     }
 
+    // Case C (Round XQ): Corrupt icloud.json sets stateCorrupt=true + lastError, and signOut() recovers via real helper!
+    {
+        const QString cfgDir = QString::fromLocal8Bit(qgetenv("XDG_CONFIG_HOME")) + "/ambrosia";
+        QDir().mkpath(cfgDir);
+        const QString cfgPath = cfgDir + "/icloud.json";
+        { QFile f(cfgPath); f.open(QIODevice::WriteOnly); f.write("{corrupt apple state"); }
+        qputenv("AMBROSIA_ICLOUD_BIN", qgetenv("XQ_REAL_BIN"));
+        qputenv("AMBROSIA_ICLOUD_NO_KEYRING", "1");
+        AppleAccount acc3;
+        if (!acc3.stateCorrupt() || acc3.lastError().isEmpty()) {
+            std::fprintf(stderr, "expected stateCorrupt=true & lastError on corrupt icloud.json\\n");
+            return 32;
+        }
+        acc3.signOut();
+        spin(600);
+        if (acc3.stateCorrupt() || acc3.signedIn() || !acc3.lastError().isEmpty()) {
+            std::fprintf(stderr, "expected clean recovery after signOut, corrupt=%d signedIn=%d err=%s\\n",
+                         int(acc3.stateCorrupt()), int(acc3.signedIn()), qPrintable(acc3.lastError()));
+            return 33;
+        }
+    }
+
     std::printf("XC_APPLEACCOUNT_OK\\n");
     return 0;
 }
 `,
-                { AMBROSIA_ICLOUD_BIN: badBin, XC_NOEXEC_BIN: nonExecBin },
+                { AMBROSIA_ICLOUD_BIN: badBin, XC_NOEXEC_BIN: nonExecBin, XQ_REAL_BIN: join(ROOT, "icloud/ambrosia-icloud"), XDG_CONFIG_HOME: join(tmp, "xq_cfg"), XDG_DATA_HOME: join(tmp, "xq_data") },
             );
             expect(aaOut).toContain("XC_APPLEACCOUNT_OK");
 

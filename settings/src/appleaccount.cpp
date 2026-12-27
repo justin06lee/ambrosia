@@ -75,7 +75,9 @@ QString AppleAccount::executable() const
 
 QString AppleAccount::configPath() const
 {
-    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString base = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (base.isEmpty())
+        base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     if (base.isEmpty())
         base = QDir::homePath() + QStringLiteral("/.config");
     return base + QStringLiteral("/ambrosia/icloud.json");
@@ -93,31 +95,57 @@ QString AppleAccount::initials() const
 void AppleAccount::loadFromDisk()
 {
     const QString path = configPath();
-    QFile f(path);
-    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly)) {
-        if (m_signedIn || !m_appleId.isEmpty()) {
-            m_signedIn = false;
-            m_appleId.clear();
-            m_displayName.clear();
-            m_avatarPath.clear();
-            m_hasAppPassword = false;
-            m_hasWebSession = false;
-            m_twoFactorRequired = false;
-            m_adpBlocked = false;
-            m_webAuthStatus.clear();
+    auto clearSignedIn = [&]() {
+        m_signedIn = false;
+        m_appleId.clear();
+        m_displayName.clear();
+        m_avatarPath.clear();
+        m_hasAppPassword = false;
+        m_hasWebSession = false;
+        m_twoFactorRequired = false;
+        m_adpBlocked = false;
+        m_webAuthStatus.clear();
+        m_services.clear();
+        m_counts.clear();
+        m_lastSync.clear();
+        m_partial.clear();
+    };
+    if (!QFileInfo::exists(path)) {
+        if (m_signedIn || !m_appleId.isEmpty() || m_stateCorrupt || !m_lastError.isEmpty()) {
+            clearSignedIn();
+            m_stateCorrupt = false;
             m_lastError.clear();
-            m_services.clear();
-            m_counts.clear();
-            m_lastSync.clear();
-            m_partial.clear();
             Q_EMIT changed();
         }
         return;
     }
-    QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    constexpr qint64 kMaxStateBytes = 1 << 20;
+    QFile f(path);
+    if (!QFileInfo(path).isFile() || QFileInfo(path).size() > kMaxStateBytes || !f.open(QIODevice::ReadOnly)) {
+        clearSignedIn();
+        m_stateCorrupt = true;
+        m_lastError = QStringLiteral("Couldn’t read Apple Account state (%1). Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        Q_EMIT changed();
         return;
+    }
+    const QByteArray raw = f.read(kMaxStateBytes + 1);
+    if (raw.size() > kMaxStateBytes) {
+        clearSignedIn();
+        m_stateCorrupt = true;
+        m_lastError = QStringLiteral("Apple Account state file (%1) is too large. Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        Q_EMIT changed();
+        return;
+    }
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        clearSignedIn();
+        m_stateCorrupt = true;
+        m_lastError = QStringLiteral("Apple Account state file (%1) is corrupt. Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        Q_EMIT changed();
+        return;
+    }
+    m_stateCorrupt = false;
     const QJsonObject obj = doc.object();
     m_signedIn = obj.value(QStringLiteral("signedIn")).toBool(false);
     m_appleId = obj.value(QStringLiteral("appleId")).toString();
@@ -191,11 +219,14 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
             Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
             if (ok)
                 syncNow();
-        } else if (!ok && m_lastError.isEmpty()) {
-            m_lastError = msg.isEmpty()
-                ? QStringLiteral("iCloud operation failed (exit code %1).").arg(code)
-                : msg;
-            Q_EMIT changed();
+        } else if (!ok) {
+            if (!msg.isEmpty()) {
+                m_lastError = msg;
+                Q_EMIT changed();
+            } else if (m_lastError.isEmpty()) {
+                m_lastError = QStringLiteral("iCloud operation failed (exit code %1).").arg(code);
+                Q_EMIT changed();
+            }
         }
     });
     proc->start(executable(), args);

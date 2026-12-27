@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -1483,4 +1483,62 @@ with tempfile.TemporaryDirectory() as td:
   expect(res.b_exists_after_del).toBe(false);
   expect(res.k1_deletedLocally).toBe(true);
   expect(res.a_content).toBe("BBB");
+});
+
+test("Round XQ: corrupt icloud.json returns JSON error (no traceback) for status/set-service/sync, and logout backs up and recovers", async () => {
+  const home = mkdtempSync(join(tmpdir(), "ambrosia-xq-icloud-"));
+  try {
+    const cfgDir = join(home, ".config/ambrosia");
+    mkdirSync(cfgDir, { recursive: true });
+    const cfgFile = join(cfgDir, "icloud.json");
+    const broken = "{corrupt icloud state";
+    writeFileSync(cfgFile, broken);
+
+    const env = {
+      ...process.env,
+      HOME: home,
+      XDG_CONFIG_HOME: join(home, ".config"),
+      XDG_DATA_HOME: join(home, ".local/share"),
+      AMBROSIA_ICLOUD_NO_KEYRING: "1",
+    };
+
+    const runCli = async (args: string[]) => {
+      const proc = Bun.spawn(["python3", SCRIPT, ...args], { env, stdout: "pipe", stderr: "pipe" });
+      const [code, stdout, stderr] = await Promise.all([
+        proc.exited,
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+      ]);
+      return { code, stdout: stdout.trim(), stderr: stderr.trim() };
+    };
+
+    for (const args of [["status"], ["set-service", "drive", "off"], ["sync"]]) {
+      const r = await runCli(args);
+      expect(r.code).toBe(1);
+      expect(r.stderr).not.toContain("Traceback");
+      const parsed = JSON.parse(r.stdout);
+      expect(parsed.ok).toBe(false);
+      expect(String(parsed.error || "")).toContain("corrupt");
+      // File bytes MUST stay untouched until explicit logout/reset!
+      expect(readFileSync(cfgFile, "utf8")).toBe(broken);
+    }
+
+    // Explicit logout MUST succeed, back up the corrupt file beside it, and reset to clean signed-out state!
+    const rOut = await runCli(["logout"]);
+    expect(rOut.code).toBe(0);
+    expect(rOut.stderr).not.toContain("Traceback");
+    const outJson = JSON.parse(rOut.stdout);
+    expect(outJson.ok).toBe(true);
+    expect(outJson.recoveredFromCorrupt).toBe(true);
+    expect(typeof outJson.backupPath).toBe("string");
+    expect(readFileSync(outJson.backupPath, "utf8")).toBe(broken);
+
+    // Subsequent status succeeds cleanly with signedIn: false
+    const rAfter = await runCli(["status"]);
+    expect(rAfter.code).toBe(0);
+    const afterJson = JSON.parse(rAfter.stdout);
+    expect(afterJson.signedIn).toBe(false);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });

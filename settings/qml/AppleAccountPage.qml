@@ -207,10 +207,11 @@ Page {
         }
     }
 
-    // Sync & Sign Out controls
+    // Sync & Sign Out controls (also shown when state file is corrupt so the user has a safe way out)
     Box {
-        visible: AppleAccount.signedIn
+        visible: AppleAccount.signedIn || AppleAccount.stateCorrupt
         FormRow {
+            visible: AppleAccount.signedIn
             label: qsTr("iCloud Sync")
             description: AppleAccount.busy ? qsTr("Syncing with iCloud…") : qsTr("Automatically syncs every 5 minutes in the background")
             Row {
@@ -228,10 +229,12 @@ Page {
             }
         }
         FormRow {
-            label: qsTr("Sign Out of Apple Account")
-            description: qsTr("Clears saved credentials from your keyring; keeps local files")
+            label: AppleAccount.stateCorrupt ? qsTr("Reset Apple Account State") : qsTr("Sign Out of Apple Account")
+            description: AppleAccount.stateCorrupt
+                ? qsTr("Backs up the corrupt state file and signs out cleanly; keeps all local files")
+                : qsTr("Clears saved credentials from your keyring; keeps local files")
             PushButton {
-                text: qsTr("Sign Out…")
+                text: AppleAccount.stateCorrupt ? qsTr("Sign Out & Reset…") : qsTr("Sign Out…")
                 enabled: !AppleAccount.busy
                 onClicked: AppleAccount.signOut()
             }
