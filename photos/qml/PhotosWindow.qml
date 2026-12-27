@@ -829,10 +829,14 @@ Window {
         const all = targets();
         if (all.length === 1 && !filmOpen) {
             runWithPreparedEdits(all, "wallpaper", (ready, failed) => {
-                if (ready.length > 0)
-                    App.setDesktopPicture(ready[0]);
-                else if (failed.length > 0)
+                if (ready.length > 0) {
+                    if (!App.setDesktopPicture(ready[0])) {
+                        win.say("Desktop picture couldn’t be set.",
+                                "Check that your settings folder is writable and has free disk space.");
+                    }
+                } else if (failed.length > 0) {
                     win.say("1 photo couldn’t be set as desktop picture.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+                }
             });
         }
     }
