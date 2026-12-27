@@ -77,9 +77,11 @@ inline QVector<QPair<QString, int>> buildServiceOrderMetrics(const QStringList &
     return out;
 }
 
-// Builds incremental `nmcli connection modify` arguments that touch ONLY
-// ipv4.route-metric and ipv6.route-metric so existing Wi-Fi/VPN secrets are
-// never overwritten or stripped. Metric -1 restores NetworkManager's default.
+// Builds incremental `nmcli connection modify uuid <uuid>` arguments that touch
+// ONLY ipv4.route-metric and ipv6.route-metric so existing Wi-Fi/VPN secrets
+// are never overwritten or stripped. Note: after `modify`, nmcli treats `--` as
+// a connection name; `uuid <uuid>` is the documented nmcli(1) selector.
+// Metric -1 restores NetworkManager's default.
 inline QStringList buildNmcliMetricArgs(const QString &uuid, int ipv4Metric, int ipv6Metric)
 {
     const QString clean = uuid.trimmed();
@@ -88,7 +90,7 @@ inline QStringList buildNmcliMetricArgs(const QString &uuid, int ipv4Metric, int
     return {
         QStringLiteral("connection"),
         QStringLiteral("modify"),
-        QStringLiteral("--"),
+        QStringLiteral("uuid"),
         clean,
         QStringLiteral("ipv4.route-metric"),
         QString::number(ipv4Metric < 0 ? -1 : ipv4Metric),

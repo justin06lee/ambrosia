@@ -471,7 +471,7 @@ Window {
         if (!p) return;
         const dId = p.draftId || MailStore.saveDraft("", p.to || "", p.cc || "", p.subject || "", p.body || "", p.bcc || "", p.attachments || []);
         p.draftId = dId;
-        const err = MailStore.sendMessage(dId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || []);
+        const err = MailStore.sendMessage(dId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || [], Prefs.sendFromAccount);
         if (err !== "") {
             openDeliveryFallbackFor(p, err);
         } else {
@@ -523,7 +523,7 @@ Window {
             scheduledEmails,
             id,
             Date.now(),
-            (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
+            (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], Prefs.sendFromAccount),
             (next) => saveScheduledEmails(next),
             (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
         );
@@ -567,7 +567,7 @@ Window {
             const res = Scheduled.processDueScheduled(
                 win.scheduledEmails,
                 Date.now(),
-                (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
+                (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], Prefs.sendFromAccount),
                 (next) => win.saveScheduledEmails(next),
                 (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
             );
@@ -1958,7 +1958,10 @@ Window {
                                     }
                                     return out;
                                 }
-                                visible: !win.showAllHeaders && Prefs.headerDetail === "custom" && resolvedHeaders.length > 0
+                                readonly property bool hasStoredHeaders: Boolean(win.currentMsg && win.currentMsg.headers && typeof win.currentMsg.headers === "object" && Object.keys(win.currentMsg.headers).length > 0)
+                                readonly property bool showMissingHeadersNotice: !win.showAllHeaders && Prefs.headerDetail === "custom"
+                                    && customHeaderNames.length > 0 && resolvedHeaders.length === 0 && !hasStoredHeaders
+                                visible: !win.showAllHeaders && Prefs.headerDetail === "custom" && (resolvedHeaders.length > 0 || showMissingHeadersNotice)
                                 width: parent.width
                                 spacing: 2
                                 topPadding: 4
@@ -1975,6 +1978,17 @@ Window {
                                         width: parent.width
                                         renderType: Text.NativeRendering
                                     }
+                                }
+                                Text {
+                                    objectName: "mailCustomHeadersMissingNotice"
+                                    visible: customHeadersCol.showMissingHeadersNotice
+                                    text: "Custom headers aren’t stored for this message."
+                                    textFormat: Text.PlainText
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: Look.tertiary
+                                    wrapMode: Text.Wrap
+                                    width: parent.width
+                                    renderType: Text.NativeRendering
                                 }
                             }
                         }

@@ -381,7 +381,7 @@ void Library::load()
     }
 }
 
-void Library::save() const
+bool Library::save() const
 {
     QJsonObject kept;
     QStringList favorites(m_favorites.begin(), m_favorites.end()), hidden(m_hidden.begin(), m_hidden.end());
@@ -439,14 +439,15 @@ void Library::save() const
         editsObj.insert(it.key(), QJsonObject::fromVariantMap(it.value()));
     kept.insert(QLatin1String("edits"), editsObj);
     QSaveFile file(m_kept);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        const QByteArray payload = QJsonDocument(kept).toJson();
-        if (file.write(payload) == payload.size())
-            file.commit();
-        else
-            file.cancelWriting();
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    const QByteArray payload = QJsonDocument(kept).toJson();
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return false;
     }
+    return file.commit();
 }
 
 void Library::loadIndex()
@@ -1242,13 +1243,19 @@ Library::Album *Library::album(const QString &id)
 
 QString Library::newAlbum(const QString &name, const QStringList &paths)
 {
-    Album made{QUuid::createUuid().toString(QUuid::WithoutBraces).left(8), name.trimmed(), {}, {}};
+    const QString clean = name.trimmed();
+    if (clean.isEmpty())
+        return {};
+    Album made{QUuid::createUuid().toString(QUuid::WithoutBraces).left(8), clean, {}, {}};
     for (const QString &path : paths) {
         if (!made.photos.contains(path))
             made.photos.append(path);
     }
     m_albums.append(made);
-    save();
+    if (!save()) {
+        m_albums.removeLast();
+        return {};
+    }
     tell(true);
     return made.id;
 }
@@ -1273,11 +1280,12 @@ void Library::deleteAlbum(const QString &id)
     tell(true);
 }
 
-void Library::addToAlbum(const QString &id, const QStringList &paths)
+bool Library::addToAlbum(const QString &id, const QStringList &paths)
 {
     Album *which = album(id);
     if (!which)
-        return;
+        return false;
+    const QStringList prev = which->photos;
     bool any = false;
     for (const QString &path : paths) {
         if (which->photos.contains(path))
@@ -1286,9 +1294,13 @@ void Library::addToAlbum(const QString &id, const QStringList &paths)
         any = true;
     }
     if (!any)
-        return;
-    save();
+        return true;
+    if (!save()) {
+        which->photos = prev;
+        return false;
+    }
     tell(true);
+    return true;
 }
 
 void Library::removeFromAlbum(const QString &id, const QStringList &paths)

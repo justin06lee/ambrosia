@@ -102,7 +102,7 @@ Q_SIGNALS:
     void joinFailed(const QString &ssid, bool password);
     // Emitted when a known saved SSID advertises a different security family
     // than the saved profile (e.g. WPA2 downgraded to Open).
-    void securityMismatch(const QString &ssid, const QString &savedSecurity, const QString &currentSecurity);
+    void securityMismatch(const QString &ssid, const QString &savedSecurity, const QString &currentSecurity, bool isDowngrade);
 
 private:
     void findDevice();
@@ -125,4 +125,7 @@ private:
     // take back if it fails: nothing is saved of a network never joined).
     QString m_joining;
     QString m_madePath;
+    // When replacing a profile after a security mismatch, keep the old profile
+    // intact until the new connection actually activates.
+    QString m_replaceOldUuid;
 };

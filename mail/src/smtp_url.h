@@ -10,9 +10,50 @@ struct SmtpUrlResult {
     QString error;
 };
 
-// Validates an SMTP host + port + TLS flag and builds a safe curl URL
-// (smtps://host:port when useTls, else smtp://host:port). Rejects empty hosts,
-// control/whitespace characters, unsupported schemes, and ports outside 1..65535.
+struct SmtpHostParts {
+    QString host;
+    int port = 465;
+    bool useTls = true;
+};
+
+// Splits a saved smtpHost (which may carry an embedded scheme or :port like
+// "smtp.example.com:587" or "smtps://mail.example.com:465") into clean host,
+// port, and useTls fields so opening the SMTP editor never drops a saved port.
+inline SmtpHostParts splitSmtpHostPort(const QString &rawHost, int savedPort, bool savedUseTls)
+{
+    SmtpHostParts out;
+    QString host = rawHost.trimmed();
+    bool useTls = savedUseTls;
+    int port = savedPort > 0 ? savedPort : 0;
+
+    if (host.startsWith(QLatin1String("smtps://"), Qt::CaseInsensitive)) {
+        useTls = true;
+        host = host.mid(8);
+    } else if (host.startsWith(QLatin1String("smtp://"), Qt::CaseInsensitive)) {
+        host = host.mid(7);
+    }
+    if (const qsizetype colon = host.lastIndexOf(QLatin1Char(':')); colon > 0 && !host.contains(QLatin1Char(']'))) {
+        bool parsedOk = false;
+        const int embedded = host.mid(colon + 1).toInt(&parsedOk);
+        if (parsedOk && embedded >= 1 && embedded <= 65535) {
+            if (port <= 0)
+                port = embedded;
+            host = host.left(colon);
+        }
+    }
+    if (port <= 0)
+        port = useTls ? 465 : 587;
+    out.host = host;
+    out.port = port;
+    out.useTls = useTls;
+    return out;
+}
+
+// Validates an SMTP host + port + TLS flag and builds a safe curl URL paired
+// with `--ssl-reqd`:
+//   - Port 465 (or explicit smtps://) -> smtps://host:465 (Implicit TLS)
+//   - Port 587 / other STARTTLS ports (even when useTls=true) -> smtp://host:587
+//     so curl upgrades via STARTTLS (--ssl-reqd) instead of failing on smtps://:587.
 inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
 {
     SmtpUrlResult out;
@@ -21,25 +62,21 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         out.error = QStringLiteral("Enter an SMTP host name.");
         return out;
     }
-    for (const QChar c : host) {
-        if (c.isSpace() || c.unicode() < 0x20 || c == QLatin1Char('\x7f') || c == QLatin1Char('/') || c == QLatin1Char('@')) {
-            // Allow scheme://host only if it's smtp:// or smtps:// without path/userinfo
-            break;
-        }
-    }
-    QString scheme = useTls ? QStringLiteral("smtps") : QStringLiteral("smtp");
+
+    QString explicitScheme;
     if (host.contains(QStringLiteral("://"))) {
         if (host.startsWith(QLatin1String("smtps://"), Qt::CaseInsensitive)) {
-            scheme = QStringLiteral("smtps");
+            explicitScheme = QStringLiteral("smtps");
             host = host.mid(8);
         } else if (host.startsWith(QLatin1String("smtp://"), Qt::CaseInsensitive)) {
-            scheme = QStringLiteral("smtp");
+            explicitScheme = QStringLiteral("smtp");
             host = host.mid(7);
         } else {
             out.error = QStringLiteral("Unsupported SMTP server URL.");
             return out;
         }
     }
+
     // Strip optional trailing :port if embedded in rawHost and port <= 0
     if (const qsizetype colon = host.lastIndexOf(QLatin1Char(':')); colon > 0 && !host.contains(QLatin1Char(']'))) {
         bool parsedOk = false;
@@ -50,6 +87,7 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
             host = host.left(colon);
         }
     }
+
     for (const QChar c : host) {
         if (c.isSpace() || c.unicode() < 0x20 || c == QLatin1Char('\x7f')
             || c == QLatin1Char('/') || c == QLatin1Char('\\') || c == QLatin1Char('@')
@@ -62,11 +100,25 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         out.error = QStringLiteral("Enter an SMTP host name.");
         return out;
     }
-    const int effPort = port > 0 ? port : (scheme == QLatin1String("smtps") ? 465 : 587);
+
+    const int effPort = port > 0
+        ? port
+        : (explicitScheme == QLatin1String("smtp") ? 587 : (useTls ? 465 : 587));
     if (effPort < 1 || effPort > 65535) {
         out.error = QStringLiteral("Port must be between 1 and 65535.");
         return out;
     }
+
+    // Implicit TLS (smtps://) is used for port 465 or explicit smtps:// URLs;
+    // port 587 (and non-465 submission ports) use smtp:// + curl --ssl-reqd (STARTTLS).
+    QString scheme;
+    if (!explicitScheme.isEmpty())
+        scheme = explicitScheme;
+    else if (effPort == 465 && useTls)
+        scheme = QStringLiteral("smtps");
+    else
+        scheme = QStringLiteral("smtp");
+
     out.ok = true;
     out.url = QStringLiteral("%1://%2:%3").arg(scheme, host).arg(effPort);
     return out;

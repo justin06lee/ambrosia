@@ -16,8 +16,9 @@ Rectangle {
     property bool activeControls: false
     property bool matchNib: false
     property bool showTabPill: true
-    // Each entry: { accountId, description, host, port, useTls, userName, accountName }
+    // Each entry: { accountId, description, host, port, useTls, userName, accountName, dirty }
     property var servers: []
+    property int serverRevision: 0
     property int selectedIndex: 0
     property int activeTab: 0
     property string descriptionText: ""
@@ -36,6 +37,21 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
+    // Keeps in-progress edits on the currently selected row in place without
+    // tearing down ListView delegates, so switching rows never discards edits.
+    function syncCurrentToServers() {
+        if (matchNib || !Array.isArray(servers) || selectedIndex < 0 || selectedIndex >= servers.length)
+            return;
+        const cur = servers[selectedIndex];
+        if (!cur)
+            return;
+        cur.host = String(hostNameText || "");
+        cur.portText = String(portText || "");
+        cur.useTls = Boolean(useTls);
+        cur.dirty = true;
+        serverRevision = serverRevision + 1;
+    }
+
     function selectRow(idx) {
         if (!Array.isArray(servers) || idx < 0 || idx >= servers.length) {
             selectedIndex = -1;
@@ -53,15 +69,15 @@ Rectangle {
         userNameText = String(row.userName || "");
         passwordText = "";
         hostNameText = String(row.host || "");
-        portText = String(row.port || (row.useTls !== false ? 465 : 587));
+        portText = row.portText !== undefined ? String(row.portText) : String(row.port || (row.useTls !== false ? 465 : 587));
         useTls = row.useTls !== false;
         errorText = "";
     }
 
     onServersChanged: {
-        if (!matchNib && Array.isArray(servers) && servers.length > 0)
-            selectRow(Math.max(0, Math.min(selectedIndex, servers.length - 1)));
-        else if (!matchNib)
+        if (!matchNib && Array.isArray(servers) && servers.length > 0 && (selectedIndex < 0 || selectedIndex >= servers.length))
+            selectRow(0);
+        else if (!matchNib && (!Array.isArray(servers) || servers.length === 0))
             selectRow(-1);
     }
 
@@ -194,7 +210,7 @@ Rectangle {
                 }
                 Text {
                     x: 115; width: 96; height: parent.height
-                    text: String(modelData.host || "")
+                    text: root.serverRevision >= 0 ? String(modelData.host || "") : ""
                     color: parent.isSel ? "#ffffff" : root.labelInk
                     elide: Text.ElideRight
                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -282,7 +298,7 @@ Rectangle {
         placeholder: root.hasSelection ? "smtp.example.com" : "No Selection"
         editable: root.hasSelection
         inputName: "smtpHostInput"
-        onEdited: (t) => { root.hostNameText = t; root.errorText = ""; }
+        onEdited: (t) => { root.hostNameText = t; root.errorText = ""; root.syncCurrentToServers(); }
     }
 
     // Automatically manage connection settings (disabled: manual host/port/TLS edited below)
@@ -317,7 +333,7 @@ Rectangle {
         rightAlign: true
         editable: root.hasSelection
         inputName: "smtpPortInput"
-        onEdited: (t) => { root.portText = t; root.errorText = ""; }
+        onEdited: (t) => { root.portText = t; root.errorText = ""; root.syncCurrentToServers(); }
     }
 
     Item {
@@ -340,7 +356,17 @@ Rectangle {
             }
         }
         Text { x: 17.5; y: 0; height: 14; text: "Use TLS/SSL"; color: root.hasSelection ? root.headerInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        MouseArea { objectName: "smtpTlsCheck"; anchors.fill: parent; enabled: root.hasSelection; onClicked: root.useTls = !root.useTls }
+        MouseArea { objectName: "smtpTlsCheck"; anchors.fill: parent; enabled: root.hasSelection; onClicked: { root.useTls = !root.useTls; root.syncCurrentToServers(); } }
+    }
+
+    Text {
+        visible: !root.matchNib
+        x: 190; y: 433; width: 242
+        elide: Text.ElideRight
+        text: "TLS required (Implicit TLS on 465; STARTTLS on 587)."
+        color: root.phInk
+        font.family: Theme.uiFont; font.pixelSize: 9
+        renderType: Text.NativeRendering
     }
 
     Text { x: 75; y: 413; width: 106.5; height: 16; text: "Authentication:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }

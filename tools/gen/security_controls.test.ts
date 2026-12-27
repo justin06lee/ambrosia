@@ -2954,11 +2954,13 @@ int main() {
     assert(sorted[1].id == "eth0");
     assert(sorted[2].id == "wlan0");
 
-    // Incremental nmcli modify args (preserves Wi-Fi secrets; -1 restores NM default on rollback)
+    // Incremental nmcli modify args checked against nmcli(1) synopsis
+    // (nmcli connection modify [ id | uuid | path ] <ID> setting.property value ...)
+    // and verified against nmcli 1.46.0 (live Linux test queued for tenet; nmcli not on macOS).
     auto nmArgs = ambrosia::network::buildNmcliMetricArgs("uuid-1", 200, 200);
-    assert(nmArgs == QStringList({"connection", "modify", "--", "uuid-1", "ipv4.route-metric", "200", "ipv6.route-metric", "200"}));
+    assert(nmArgs == QStringList({"connection", "modify", "uuid", "uuid-1", "ipv4.route-metric", "200", "ipv6.route-metric", "200"}));
     auto nmRollback = ambrosia::network::buildNmcliMetricArgs("uuid-1", -1, -1);
-    assert(nmRollback == QStringList({"connection", "modify", "--", "uuid-1", "ipv4.route-metric", "-1", "ipv6.route-metric", "-1"}));
+    assert(nmRollback == QStringList({"connection", "modify", "uuid", "uuid-1", "ipv4.route-metric", "-1", "ipv6.route-metric", "-1"}));
     assert(ambrosia::network::buildNmcliMetricArgs("-bad", 100, 100).isEmpty());
 
     // Rollback & reapply outcome messages
@@ -3263,6 +3265,12 @@ int main() {
     assert(isSecurityMismatch("wpa", "wep"));
     assert(isSecurityMismatch("wpa", "enterprise"));
     assert(isSecurityMismatch("none", "wpa"));
+    // Downgrade vs upgrade distinction (downgrades warn about spoofed hotspots & disable Return default)
+    assert(isSecurityDowngrade("wpa", "none"));
+    assert(isSecurityDowngrade("sae", "wep"));
+    assert(isSecurityDowngrade("enterprise", "wpa"));
+    assert(!isSecurityDowngrade("none", "wpa"));
+    assert(!isSecurityDowngrade("wpa", "enterprise"));
     // Benign WPA2 <-> WPA3 transition mode stays in "personal" family
     assert(!isSecurityMismatch("wpa", "wpa-wpa2"));
     assert(!isSecurityMismatch("wpa", "sae"));
@@ -3328,12 +3336,20 @@ int main() {
 
 int main() {
     using namespace ambrosia::mail;
-    auto tls = buildSmtpUrl("smtp.fastmail.com", 465, true);
-    assert(tls.ok && tls.url == "smtps://smtp.fastmail.com:465");
-    auto starttls = buildSmtpUrl("smtp.fastmail.com", 587, false);
-    assert(starttls.ok && starttls.url == "smtp://smtp.fastmail.com:587");
+    // Port 465 + TLS -> Implicit TLS (smtps://); Port 587 even with TLS ticked -> STARTTLS (smtp:// + --ssl-reqd)
+    auto tls465 = buildSmtpUrl("smtp.fastmail.com", 465, true);
+    assert(tls465.ok && tls465.url == "smtps://smtp.fastmail.com:465");
+    auto starttls587TlsOn = buildSmtpUrl("smtp.fastmail.com", 587, true);
+    assert(starttls587TlsOn.ok && starttls587TlsOn.url == "smtp://smtp.fastmail.com:587");
+    auto starttls587TlsOff = buildSmtpUrl("smtp.fastmail.com", 587, false);
+    assert(starttls587TlsOff.ok && starttls587TlsOff.url == "smtp://smtp.fastmail.com:587");
     auto defPort = buildSmtpUrl("mail.example.org", 0, true);
     assert(defPort.ok && defPort.url == "smtps://mail.example.org:465");
+    // Embedded :587 split preserves port when opening editor
+    auto split587 = splitSmtpHostPort("smtp.example.com:587", 0, true);
+    assert(split587.host == "smtp.example.com" && split587.port == 587);
+    auto split465 = splitSmtpHostPort("smtps://mail.example.com", 0, false);
+    assert(split465.host == "mail.example.com" && split465.port == 465 && split465.useTls);
     // Reject bad schemes, whitespace/injection, bad ports
     assert(!buildSmtpUrl("", 465, true).ok);
     assert(!buildSmtpUrl("http://evil.example", 465, true).ok);

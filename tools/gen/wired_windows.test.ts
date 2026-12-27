@@ -1325,7 +1325,7 @@ QtObject {
     property int scanCalls: 0
     property var joinCalls: []
     signal joinFailed(string ssid, bool password)
-    signal securityMismatch(string ssid, string savedSec, string curSec)
+    signal securityMismatch(string ssid, string savedSec, string curSec, bool isDowngrade)
     function replaceAndJoin(s) {}
     signal detailsChanged()
     function setEnabled(on) { enabled = on; }
@@ -2065,6 +2065,8 @@ QtObject {
     ]
     property var addToAlbumCalls: []
     property var newAlbumCalls: []
+    property bool failNextNewAlbum: false
+    property bool failNextAddToAlbum: false
     property var smartAlbums: []
     property var albumFolders: []
     property var folders: []
@@ -2151,10 +2153,24 @@ QtObject {
         return n;
     }
     function adjustDateTime(ps, d) { return 0; }
-    function newAlbum(n, ps) { newAlbumCalls = newAlbumCalls.concat([{ name: n, paths: ps }]); return "a3"; }
+    function newAlbum(n, ps) {
+        newAlbumCalls = newAlbumCalls.concat([{ name: n, paths: ps }]);
+        if (failNextNewAlbum) {
+            failNextNewAlbum = false;
+            return "";
+        }
+        return "a3";
+    }
     function renameAlbum(id, n) {}
     function deleteAlbum(id) {}
-    function addToAlbum(id, ps) { addToAlbumCalls = addToAlbumCalls.concat([{ id: id, paths: ps }]); }
+    function addToAlbum(id, ps) {
+        addToAlbumCalls = addToAlbumCalls.concat([{ id: id, paths: ps }]);
+        if (failNextAddToAlbum) {
+            failNextAddToAlbum = false;
+            return false;
+        }
+        return true;
+    }
     function removeFromAlbum(id, ps) {}
     function reorderAlbum(id, ps, idx) {}
     function moveAlbumToFolder(a, f) {}
@@ -2383,12 +2399,19 @@ Item {
                 compare(cpErr.visible, true);
                 compare(Library.newAlbumCalls.length, 0);
                 cpSheet.itemName = "Summer 2026";
+                // Refused disk save keeps sheet open with inline error!
+                Library.failNextNewAlbum = true;
+                mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(cpOverlay.visible, true);
+                verify(cpErr.visible && cpErr.text.indexOf("create") >= 0);
+                // Retry succeeds -> closes sheet
                 mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
                 tryCompare(cpOverlay, "visible", false);
-                compare(Library.newAlbumCalls.length, 1);
-                compare(Library.newAlbumCalls[0].name, "Summer 2026");
+                compare(Library.newAlbumCalls.length, 2);
+                compare(Library.newAlbumCalls[1].name, "Summer 2026");
 
-                // Reopen -> pick 2nd "Trips" (id: "a2") -> calls Library.addToAlbum("a2", ...)
+                // Reopen -> pick 2nd "Trips" (id: "a2") -> refused add keeps sheet open, retry succeeds
                 photosWin.openAddToAlbumPicker();
                 tryCompare(cpOverlay, "visible", true);
                 mouseClick(cpPopup, cpPopup.width / 2, cpPopup.height / 2, Qt.LeftButton);
@@ -2397,10 +2420,15 @@ Item {
                 verify(optTrips2);
                 mouseClick(optTrips2, optTrips2.width / 2, optTrips2.height / 2, Qt.LeftButton);
                 wait(15);
+                Library.failNextAddToAlbum = true;
+                mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(cpOverlay.visible, true);
+                verify(cpErr.visible && cpErr.text.indexOf("add") >= 0);
                 mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
                 tryCompare(cpOverlay, "visible", false);
-                compare(Library.addToAlbumCalls.length, 1);
-                compare(Library.addToAlbumCalls[0].id, "a2");
+                compare(Library.addToAlbumCalls.length, 2);
+                compare(Library.addToAlbumCalls[1].id, "a2");
 
                 photosWin.close();
             }
@@ -4612,7 +4640,7 @@ QtObject {
     property var known: []
     property var others: []
     signal joinFailed(string ssid, bool needsPassword)
-    signal securityMismatch(string ssid, string savedSec, string curSec)
+    signal securityMismatch(string ssid, string savedSec, string curSec, bool isDowngrade)
     function replaceAndJoin(s) {}
     function setEnabled(e) {}
     function join(s) {}
@@ -5135,11 +5163,13 @@ QtObject {
     property var others: []
     property var replaceCalls: []
     signal joinFailed(string ssid, bool needsPassword)
-    signal securityMismatch(string ssid, string savedSec, string curSec)
+    signal securityMismatch(string ssid, string savedSec, string curSec, bool isDowngrade)
     function setEnabled(e) {}
     function join(s) {
         if (s === "CorpNet")
-            securityMismatch("CorpNet", "WPA2/WPA3 Personal", "None (Unsecured)");
+            securityMismatch("CorpNet", "WPA2/WPA3 Personal", "None (Unsecured)", true);
+        else if (s === "CafeUpgrade")
+            securityMismatch("CafeUpgrade", "None (Unsecured)", "WPA3 Personal", false);
     }
     function replaceAndJoin(s) { replaceCalls = replaceCalls.concat([s]); }
     function scan() {}
@@ -5233,27 +5263,41 @@ Item {
                 setWin.requestActivate();
                 wait(60);
 
-                // 1. Wi-Fi: securityMismatch opens WifiSecurityMismatchSheet -> Escape cancels (0 replaceAndJoin) -> Return calls WiFi.replaceAndJoin
+                // 1. Wi-Fi: security DOWNGRADE opens spoofed-hotspot warning where Return does NOT join (must click Join explicitly)!
                 setWin.choose("wifi");
                 wait(50);
                 WiFi.join("CorpNet");
                 const misHost = findByName(setWin, "wifiMismatchSheetHost");
                 const misDlg = findByName(setWin, "wifiMismatchDialog");
-                verify(misHost && misDlg);
+                const misJoinBtn = findByName(setWin, "wifiMismatchJoinBtn");
+                verify(misHost && misDlg && misJoinBtn);
                 tryCompare(misHost, "opacity", 1.0);
-                verify(misDlg.titleText.indexOf("CorpNet") >= 0);
-                verify(misDlg.descriptionText.indexOf("WPA2/WPA3 Personal") >= 0);
-                verify(misDlg.descriptionText.indexOf("None (Unsecured)") >= 0);
+                verify(misDlg.titleText.indexOf("downgraded") >= 0);
+                verify(misDlg.descriptionText.indexOf("fake hotspot") >= 0);
+                // Return must NOT trigger Join on a security downgrade
+                keyClick(Qt.Key_Return);
+                wait(25);
+                compare(misHost.open, true);
+                compare(WiFi.replaceCalls.length, 0);
+                // Escape cancels safely
                 keyClick(Qt.Key_Escape);
                 tryCompare(misHost, "open", false);
                 compare(WiFi.replaceCalls.length, 0);
-
+                // Explicit Join click proceeds
                 WiFi.join("CorpNet");
                 tryCompare(misHost, "opacity", 1.0);
-                keyClick(Qt.Key_Return);
+                mouseClick(misJoinBtn, misJoinBtn.width / 2, misJoinBtn.height / 2, Qt.LeftButton);
                 tryCompare(misHost, "open", false);
                 compare(WiFi.replaceCalls.length, 1);
                 compare(WiFi.replaceCalls[0], "CorpNet");
+                // Security upgrade DOES allow Return default
+                WiFi.join("CafeUpgrade");
+                tryCompare(misHost, "opacity", 1.0);
+                verify(misDlg.titleText.indexOf("changed") >= 0);
+                keyClick(Qt.Key_Return);
+                tryCompare(misHost, "open", false);
+                compare(WiFi.replaceCalls.length, 2);
+                compare(WiFi.replaceCalls[1], "CafeUpgrade");
 
                 // 2. Accessibility -> Pointer Control -> Mouse Keys ⓘ opens MouseKeysOptionsSheet
                 setWin.choose("accessibility-options?pointer");
@@ -5330,6 +5374,9 @@ QtObject {
     property bool speaking: false
     property string focusMode: ""
     property var customFocusModes: []
+    property var initialAttachments: []
+    property string initialMailto: ""
+    function isMailFileArg(s) { return false; }
     signal composeRequested(string to, string subject, string body)
     signal composeWithAttachments(var paths)
     signal importFileRequested(string path)
@@ -5366,7 +5413,7 @@ QtObject {
                 source: `import QtQuick
 QtObject {
     property var accounts: [
-        { id: "acc1", name: "Work", email: "user@work.example", smtpHost: "smtp.work.example", smtpPort: 465, smtpUseTls: true },
+        { id: "acc1", name: "Work", email: "user@work.example", smtpHost: "smtp.work.example:587", smtpPort: 0, smtpUseTls: true },
         { id: "acc2", name: "Personal", email: "me@home.example", smtpHost: "smtp.home.example", smtpPort: 465, smtpUseTls: true }
     ]
     property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 1 }]
@@ -5378,6 +5425,13 @@ QtObject {
             date: "Today", timestamp: 1798000000000, unread: true, flagged: false,
             headers: ({ "x-mailer": "Ambrosia Mail", "list-id": "dev.ambrosia.archi" }),
             attachments: [], cc: "", bcc: "", threadId: "t1"
+        },
+        {
+            id: "m2", mailbox: "inbox", account: "Work", accountId: "acc1",
+            sender: "Legacy <old@example.com>", from: "old@example.com", to: "user@work.example",
+            subject: "Legacy Mail Without Stored Headers", body: "Old mail.",
+            date: "Yesterday", timestamp: 1797000000000, unread: false, flagged: false,
+            attachments: [], cc: "", bcc: "", threadId: "t2"
         }
     ]
     property bool syncing: false
@@ -5388,7 +5442,11 @@ QtObject {
     function isVip(s) { return false; }
     function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, cat, q, u) { return messages; }
-    function messageById(id) { return messages[0]; }
+    function messageById(id) {
+        for (let i = 0; i < messages.length; ++i)
+            if (messages[i].id === id) return messages[i];
+        return messages[0];
+    }
     function syncAll() {}
     function publishDockBadge(m) {}
     function updateAccountSmtp(id, host, port, useTls) {
@@ -5450,6 +5508,9 @@ Item {
             mouseClick(editSmtpBtn, editSmtpBtn.width / 2, editSmtpBtn.height / 2, Qt.LeftButton);
             tryCompare(smtpWin, "visible", true);
             compare(smtpSheet.servers.length, 2);
+            // Embedded :587 on acc1 is split cleanly into host + port 587 (never 465!)
+            compare(smtpSheet.hostNameText, "smtp.work.example");
+            compare(smtpSheet.portText, "587");
 
             // Escape cancels with 0 backend writes
             const cancelSmtp = findByName(smtpWin, "smtpCancelBtn");
@@ -5458,7 +5519,7 @@ Item {
             tryCompare(smtpWin, "visible", false);
             compare(MailStore.smtpCalls.length, 0);
 
-            // Reopen -> select 2nd account -> invalid port stays open with error -> backend refusal stays open -> valid save succeeds!
+            // Reopen -> edit Row 0 AND switch to Row 1 -> BOTH edits survive row switch & save on OK!
             mouseClick(editSmtpBtn, editSmtpBtn.width / 2, editSmtpBtn.height / 2, Qt.LeftButton);
             tryCompare(smtpWin, "visible", true);
             const row1 = findByName(smtpWin, "smtpServerRow_1");
@@ -5468,11 +5529,15 @@ Item {
             const okSmtp = findByName(smtpWin, "smtpOkBtn");
             const errLbl = findByName(smtpWin, "smtpErrorLabel");
             verify(row1 && hostIn && portIn && tlsChk && okSmtp && errLbl);
+            smtpSheet.hostNameText = "smtp-new.work.example";
+            smtpSheet.syncCurrentToServers();
+
             mouseClick(row1, row1.width / 2, row1.height / 2, Qt.LeftButton);
             wait(15);
             compare(smtpSheet.selectedIndex, 1);
 
             smtpSheet.portText = "99999";
+            smtpSheet.syncCurrentToServers();
             mouseClick(okSmtp, okSmtp.width / 2, okSmtp.height / 2, Qt.LeftButton);
             wait(15);
             compare(smtpWin.visible, true);
@@ -5481,6 +5546,7 @@ Item {
 
             smtpSheet.hostNameText = "smtp.fastmail.com";
             smtpSheet.portText = "587";
+            smtpSheet.syncCurrentToServers();
             mouseClick(tlsChk, tlsChk.width / 2, tlsChk.height / 2, Qt.LeftButton);
             wait(15);
             compare(smtpSheet.useTls, false);
@@ -5491,12 +5557,15 @@ Item {
             wait(15);
             compare(smtpWin.visible, true);
             verify(errLbl.visible && errLbl.text.indexOf("mail-accounts.json") >= 0);
-            compare(MailStore.smtpCalls.length, 1);
 
-            // Accepted save closes dialog and updates acc2
+            // Accepted save closes dialog and persists BOTH edited accounts (acc1 & acc2)!
+            MailStore.smtpCalls = [];
             mouseClick(okSmtp, okSmtp.width / 2, okSmtp.height / 2, Qt.LeftButton);
             tryCompare(smtpWin, "visible", false);
             compare(MailStore.smtpCalls.length, 2);
+            compare(MailStore.smtpCalls[0].id, "acc1");
+            compare(MailStore.smtpCalls[0].host, "smtp-new.work.example");
+            compare(MailStore.smtpCalls[0].port, 587);
             compare(MailStore.smtpCalls[1].id, "acc2");
             compare(MailStore.smtpCalls[1].host, "smtp.fastmail.com");
             compare(MailStore.smtpCalls[1].port, 587);
@@ -5535,26 +5604,27 @@ Item {
             tryCompare(hdrWin, "visible", false);
             compare(Prefs.headerDetail, "default");
 
-            // Reopen -> add 2 headers -> remove 2nd -> OK persists & MailWindow reader renders custom header!
+            // Reopen -> add "X-Mailer", type "List-Id" WITHOUT clicking + -> OK auto-commits it instead of dropping!
             hdrPopup.chosen("custom");
             tryCompare(hdrWin, "visible", true);
             addIn.text = "X-Mailer";
             mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
             addIn.text = "List-Id";
-            mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
-            compare(hdrSheet.headers.length, 2);
-            mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
-            compare(hdrSheet.headers.length, 1);
             mouseClick(okHdr, okHdr.width / 2, okHdr.height / 2, Qt.LeftButton);
             tryCompare(hdrWin, "visible", false);
             compare(Prefs.headerDetail, "custom");
-            compare(Prefs.customHeadersJson, '["X-Mailer"]');
+            compare(Prefs.customHeadersJson, '["X-Mailer","List-Id"]');
 
             mailWin.selectedId = "m1";
             wait(30);
             const customLine = findByName(mailWin, "mailCustomHeaderLine_x-mailer");
             verify(customLine);
             compare(customLine.text, "X-Mailer: Ambrosia Mail");
+            // Legacy mail without stored headers shows clear notice instead of blank silence
+            mailWin.selectedId = "m2";
+            wait(30);
+            const missingNotice = findByName(mailWin, "mailCustomHeadersMissingNotice");
+            verify(missingNotice && missingNotice.visible);
 
             setWin.close();
             mailWin.close();

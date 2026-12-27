@@ -460,10 +460,12 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
             const QString apSec = securityOf(m_device, ap);
             if (ambrosia::wifi::isSecurityMismatch(savedSec, apSec)) {
                 m_joining.clear();
+                m_replaceOldUuid.clear();
                 Q_EMIT securityMismatch(
                     ssid,
                     ambrosia::wifi::securityDisplayName(savedSec),
-                    ambrosia::wifi::securityDisplayName(apSec));
+                    ambrosia::wifi::securityDisplayName(apSec),
+                    ambrosia::wifi::isSecurityDowngrade(savedSec, apSec));
                 return;
             }
         }
@@ -505,34 +507,32 @@ void WiFi::replaceAndJoin(const QString &ssid, const QString &password, const QS
         return;
     const WirelessNetwork::Ptr network = m_device->findNetwork(ssid);
     const AccessPoint::Ptr ap = network ? network->referenceAccessPoint() : AccessPoint::Ptr();
-    const QString apPath = ap ? ap->uni() : QStringLiteral("/");
-    const QString apSec = ap ? securityOf(m_device, ap) : QStringLiteral("none");
-
-    auto proceedFresh = [this, ssid, apSec, password, user, apPath]() {
-        if (secured(apSec) && password.isEmpty()) {
-            m_joining.clear();
-            Q_EMIT joinFailed(ssid, true);
-            return;
-        }
-        m_joining = ssid;
-        m_madePath.clear();
-        activate(connectionFor(ssid, apSec, password, user, false), ssid, apPath);
-    };
-
-    if (const Connection::Ptr connection = savedNetworks().value(ssid)) {
-        auto *watcher = new QDBusPendingCallWatcher(connection->remove(), this);
-        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid, watcher, proceedFresh](QDBusPendingCallWatcher *) {
-            const bool failed = watcher->isError();
-            watcher->deleteLater();
-            if (failed) {
-                Q_EMIT joinFailed(ssid, false);
-                return;
-            }
-            proceedFresh();
-        });
+    if (!ap) {
+        // Network went out of range before confirmation: never treat it as open
+        // and never delete the existing saved profile.
+        m_joining.clear();
+        m_replaceOldUuid.clear();
+        Q_EMIT joinFailed(ssid, false);
         return;
     }
-    proceedFresh();
+    const QString apPath = ap->uni();
+    const QString apSec = securityOf(m_device, ap);
+    if (secured(apSec) && password.isEmpty()) {
+        // Ask for credentials BEFORE deleting or modifying the old saved profile.
+        m_joining.clear();
+        m_replaceOldUuid.clear();
+        Q_EMIT joinFailed(ssid, true);
+        return;
+    }
+
+    // Keep the old profile intact until the replacement connection actually
+    // activates in deviceStateChanged(); if the join fails or is cancelled,
+    // the original network and its password remain untouched.
+    const Connection::Ptr oldConn = savedNetworks().value(ssid);
+    m_replaceOldUuid = oldConn ? oldConn->uuid() : QString();
+    m_joining = ssid;
+    m_madePath.clear();
+    activate(connectionFor(ssid, apSec, password, user, false), ssid, apPath);
 }
 
 void WiFi::addNetwork(const QString &ssid, const QString &security, const QString &password, const QString &user)
@@ -560,8 +560,10 @@ void WiFi::activate(const NMVariantMapMap &settings, const QString &ssid, const 
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid](QDBusPendingCallWatcher *call) {
         QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> reply = *call;
         if (reply.isError()) {
-            if (m_joining == ssid)
+            if (m_joining == ssid) {
                 m_joining.clear();
+                m_replaceOldUuid.clear();
+            }
             Q_EMIT joinFailed(ssid, false);
         } else if (m_joining == ssid) {
             m_madePath = reply.argumentAt<0>().path();
@@ -577,6 +579,14 @@ void WiFi::deviceStateChanged(int state, int reason)
     if (m_joining.isEmpty())
         return;
     if (state == Device::Activated) {
+        // The replacement connection succeeded; only now remove the stale profile.
+        if (!m_replaceOldUuid.isEmpty()) {
+            if (const Connection::Ptr oldConn = findConnectionByUuid(m_replaceOldUuid)) {
+                if (oldConn->path() != m_madePath)
+                    oldConn->remove();
+            }
+            m_replaceOldUuid.clear();
+        }
         // The connection keeps it now.
         KConfigGroup kept = privateAddresses();
         kept.deleteEntry(m_joining);
@@ -596,6 +606,7 @@ void WiFi::deviceStateChanged(int state, int reason)
     const QString ssid = m_joining;
     m_joining.clear();
     m_madePath.clear();
+    m_replaceOldUuid.clear();
     Q_EMIT joinFailed(ssid, password);
 }
 

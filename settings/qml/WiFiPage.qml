@@ -273,17 +273,102 @@ Page {
     Connections {
         target: WiFi
         function onJoinFailed(ssid, needsPassword) {
-            if (!needsPassword && !otherSheet.open) {
+            if (needsPassword) {
+                wifiPasswordSheet.targetSsid = ssid;
+                wifiPasswordSheet.replacing = (wifiPasswordSheet.pendingReplaceSsid === ssid);
+                wifiPasswordSheet.open = true;
+            } else if (!otherSheet.open) {
+                wifiPasswordSheet.pendingReplaceSsid = "";
                 wifiErrorSheet.failedSsid = ssid;
                 wifiErrorSheet.open = true;
             }
         }
-        function onSecurityMismatch(ssid, savedSec, curSec) {
+        function onSecurityMismatch(ssid, savedSec, curSec, isDowngrade) {
             wifiMismatchSheet.mismatchSsid = ssid;
             wifiMismatchSheet.savedSecurity = savedSec;
             wifiMismatchSheet.currentSecurity = curSec;
+            wifiMismatchSheet.isDowngrade = Boolean(isDowngrade);
             wifiMismatchSheet.open = true;
         }
+    }
+
+    Sheet {
+        id: wifiPasswordSheet
+        objectName: "wifiPasswordSheetHost"
+        property string targetSsid: ""
+        property string pendingReplaceSsid: ""
+        property bool replacing: false
+        property bool showPassword: false
+        settings: page.settings
+        sheetWidth: 400
+        onOpenChanged: {
+            if (open) {
+                wifiPwdField.text = "";
+                showPassword = false;
+                wifiPwdField.forceActiveFocus();
+            } else {
+                wifiPwdField.text = "";
+                showPassword = false;
+            }
+        }
+        onAccepted: {
+            if (wifiPwdField.text.length === 0)
+                return;
+            const ssid = targetSsid;
+            const pwd = wifiPwdField.text;
+            const isReplace = replacing;
+            close();
+            if (isReplace)
+                WiFi.replaceAndJoin(ssid, pwd);
+            else
+                WiFi.join(ssid, pwd);
+        }
+        Label {
+            width: parent.width
+            text: qsTr("Enter the password for “%1”.").arg(wifiPasswordSheet.targetSsid)
+            style: Theme.text.headline
+            wrapMode: Text.Wrap
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                height: 36
+                label: qsTr("Password")
+                NameField {
+                    id: wifiPwdField
+                    objectName: "wifiPwdField"
+                    width: 248
+                    ring: false
+                    echoMode: wifiPasswordSheet.showPassword ? TextInput.Normal : TextInput.Password
+                    Accessible.passwordEdit: echoMode === TextInput.Password
+                    passwordCharacter: "•"
+                    Accessible.name: qsTr("Password")
+                }
+            }
+            FormRow {
+                height: 36
+                label: qsTr("Show password")
+                Switch {
+                    checked: wifiPasswordSheet.showPassword
+                    onToggled: wifiPasswordSheet.showPassword = !wifiPasswordSheet.showPassword
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: {
+                    wifiPasswordSheet.pendingReplaceSsid = "";
+                    wifiPasswordSheet.close();
+                }
+            },
+            PushButton {
+                text: qsTr("Join")
+                primary: true
+                enabled: wifiPwdField.text.length > 0
+                onClicked: wifiPasswordSheet.accepted()
+            }
+        ]
     }
 
     Sheet {
@@ -337,10 +422,14 @@ Page {
         property string mismatchSsid: ""
         property string savedSecurity: ""
         property string currentSecurity: ""
+        property bool isDowngrade: false
         settings: page.settings
         sheetWidth: 450
         chromeless: true
-        onAccepted: wifiMismatchDialog.joinClicked()
+        // Never make Join the default Return action on a security downgrade
+        // (e.g. WPA2/WPA3 -> Open, which may be a spoofed hotspot).
+        acceptOnReturn: !isDowngrade
+        onAccepted: if (!isDowngrade) wifiMismatchDialog.joinClicked()
         WifiSecurityMismatchSheet {
             id: wifiMismatchDialog
             objectName: "wifiMismatchDialog"
@@ -348,14 +437,20 @@ Page {
             hostedInSheet: true
             dark: Look.dark
             networkName: wifiMismatchSheet.mismatchSsid
-            titleText: qsTr("The security settings for “%1” have changed.").arg(wifiMismatchSheet.mismatchSsid)
-            descriptionText: qsTr("This network previously used %1 and now uses %2. Join anyway?").arg(wifiMismatchSheet.savedSecurity, wifiMismatchSheet.currentSecurity)
+            titleText: wifiMismatchSheet.isDowngrade
+                ? qsTr("Security for “%1” has been downgraded.").arg(wifiMismatchSheet.mismatchSsid)
+                : qsTr("The security settings for “%1” have changed.").arg(wifiMismatchSheet.mismatchSsid)
+            descriptionText: wifiMismatchSheet.isDowngrade
+                ? qsTr("This network previously required %1 and now uses %2. A sudden drop in encryption can indicate a fake hotspot. Join anyway?").arg(wifiMismatchSheet.savedSecurity, wifiMismatchSheet.currentSecurity)
+                : qsTr("This network previously used %1 and now uses %2. Join anyway?").arg(wifiMismatchSheet.savedSecurity, wifiMismatchSheet.currentSecurity)
             onCancelClicked: wifiMismatchSheet.close()
             onJoinClicked: {
                 const target = wifiMismatchSheet.mismatchSsid;
                 wifiMismatchSheet.close();
-                if (target !== "")
+                if (target !== "") {
+                    wifiPasswordSheet.pendingReplaceSsid = target;
                     WiFi.replaceAndJoin(target);
+                }
             }
         }
     }
