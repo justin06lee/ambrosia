@@ -13029,3 +13029,331 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round XS: real scheduled-send timers do not storm alerts or leak drafts when disk refuses writes", () => {
+    test("Real MailWindow.qml & MessagesWindow.qml timers over ~10 ticks fire 0 sends, 0 drafts, 1 failure total, and allow manual retry once writable", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xs-timer-"));
+        try {
+            const findChildHelper = `
+            function findObj(root, name) {
+                if (!root) return null;
+                if (root.objectName === name) return root;
+                const kids = root.children || [];
+                for (let i = 0; i < kids.length; i++) {
+                    const hit = findObj(kids[i], name);
+                    if (hit) return hit;
+                }
+                const res = root.data || [];
+                for (let i = 0; i < res.length; i++) {
+                    if (res[i] && res[i].objectName === name) return res[i];
+                }
+                return null;
+            }`;
+
+            // 1) Real MailWindow.qml + real mail/qml/Prefs.qml + real mailScheduledSendTimer
+            const mailBuilt = buildAppModule(ROOT, "mail", "Mail", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "#007aff"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool hour24: false
+    property bool speaking: false
+    property string focusMode: ""
+    property var customFocusModes: []
+    property var initialAttachments: []
+    property string initialMailto: ""
+    property bool failVerify: true
+    property int verifyCalls: 0
+    signal composeRequested(string to, string subject, string body)
+    signal composeWithAttachments(var paths)
+    signal importFileRequested(string path)
+    signal importFilesChosen(var paths)
+    signal attachmentsChosen(var paths)
+    signal downloadsFolderChosen(string path)
+    signal raiseRequested()
+    signal composeMailto(string uri)
+    function verifyConfKey(loc, cat, key, exp) { verifyCalls++; return !failVerify; }
+    function isMailFileArg(s) { return false; }
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function playNewMailSound(s) {}
+    function chooseDownloadsFolder(w, cur) {}
+    function speak(t) {}
+    function stopSpeaking() {}
+    function copyText(t) {}
+    function openExternalUrl(u) { return true; }
+    function scheduleReminder(s, f, d) { return true; }
+    function parseMailto(r) { return ({ to: "", subject: "", body: "", cc: "", bcc: "" }); }
+    function mailFilePath(u) { return ""; }
+    function openUrl(u) {}
+    function pickAttachments() { return []; }
+    function playAlertSound() {}
+    function saveAttachment(s, n) { return ""; }
+    function revealFile(p) {}
+    function printHtml(h, t) {}
+}
+`,
+                },
+                {
+                    name: "MailStore",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property var accounts: [{ id: "acc1", name: "Work", email: "me@work.example" }]
+    property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 0 }]
+    property var messages: []
+    property var drafts: []
+    property var rules: []
+    property bool syncing: false
+    property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    property string syncError: ""
+    property bool hasOnlineAccount: true
+    property int sentCalls: 0
+    property int savedDrafts: 0
+    signal changed()
+    signal storeChanged()
+    signal syncFinished()
+    signal saveError(string message)
+    signal syncErrorSignal(string message)
+    signal messageMigrated(string oldId, string newId)
+    function loadOlderMessages() {}
+    function isVip(s) { return false; }
+    function countFor(mb) { return 0; }
+    function filtered(mb, q, u, f) { return []; }
+    function messagesFor(mb, q) { return []; }
+    function messageById(id) { return null; }
+    function message(id) { return null; }
+    function markRead(id, r) {}
+    function markFlagged(id, f, c) {}
+    function deleteMessage(id) {}
+    function archiveMessage(id) {}
+    function moveMessage(id, mb) {}
+    function saveDraft(id, to, cc, subj, body, bcc, atts, acc) { savedDrafts++; return id || ("draft-" + savedDrafts); }
+    function deleteDraft(id) {}
+    function sendMessage(d, to, cc, subj, body, bcc, atts, acc) { sentCalls++; return ""; }
+    function syncAll() {}
+    function createMailbox(name) {}
+    function emptyTrash() {}
+    function emptyJunk() {}
+}
+`,
+                },
+                { name: "Printer", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }\n` },
+                { name: "Preferences", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { function show(m, t) {} }\n` },
+                { name: "Typing", source: `import QtQuick\nQtObject { property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; function applyAll() {} }\n` },
+                { name: "Spelling", source: `import QtQuick\nQtObject { property var textDocument: null; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; function suggestions(pos) { return []; } function replaceWord(pos, word) {} function ignoreWord(w) {} function learnWord(w) {} function checkNow() {} }\n` },
+            ], join(tmp, "mailmod"));
+            const mailTst = join(tmp, "tst_xs_mail.qml");
+            writeFileSync(
+                mailTst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Mail
+
+Item {
+    ${findChildHelper}
+    MailWindow { id: mailWin; visible: false }
+    TestCase {
+        name: "MailDiskRefusalTimerXS"
+        function test_real_timer_fires_once_no_draft_leak_and_manual_retry_works() {
+            const timer = findObj(mailWin, "mailScheduledSendTimer");
+            verify(timer !== null);
+            timer.interval = 30;
+
+            App.failVerify = true;
+            App.verifyCalls = 0;
+            MailStore.sentCalls = 0;
+            MailStore.savedDrafts = 0;
+            let errorCount = 0;
+            mailWin.onSaveErrorTextChanged.connect(() => { if (mailWin.saveErrorText !== "") errorCount++; });
+
+            // Seed a due scheduled email with EMPTY draftId
+            Prefs.scheduledEmailsJson = JSON.stringify([
+                { id: "xs-m1", draftId: "", accountId: "acc1", to: "a@b.c", cc: "", bcc: "", subject: "Subj", body: "Body", attachments: [], sendAt: Date.now() - 5000 }
+            ]);
+            // Wait ~10 timer periods (320ms)
+            wait(320);
+
+            // Must have attempted disk persist ONCE, sent 0 emails, created 0 drafts, and stopped the timer!
+            compare(MailStore.sentCalls, 0);
+            compare(MailStore.savedDrafts, 0);
+            compare(App.verifyCalls, 1);
+            compare(errorCount, 1);
+            compare(timer.running, false);
+
+            // Once disk is writable, explicit manual Retry clears the in-memory block and sends!
+            App.failVerify = false;
+            mailWin.sendScheduledEmailNow("xs-m1");
+            compare(MailStore.sentCalls, 1);
+            compare(mailWin.scheduledEmails.length, 0);
+        }
+    }
+}
+`,
+            );
+            const mailHome = join(tmp, "mail_home");
+            mkdirSync(join(mailHome, ".config/ambrosia"), { recursive: true });
+            const rMail = spawnSync(
+                "/opt/homebrew/bin/qmltestrunner",
+                ["-platform", "offscreen", "-import", join(ROOT, "dist/qml"), "-import", mailBuilt.rootTmpDir, "-input", mailTst],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: mailHome, XDG_CONFIG_HOME: join(mailHome, ".config") } },
+            );
+            if (rMail.status !== 0) throw new Error(`XS Mail timer test failed:\n${rMail.stdout}\n${rMail.stderr}`);
+            expect(rMail.stdout).toContain("PASS   : qmltestrunner::MailDiskRefusalTimerXS::test_real_timer_fires_once_no_draft_leak_and_manual_retry_works()");
+
+            // 2) Real MessagesWindow.qml + real messages/qml/Prefs.qml + real messagesScheduledSendTimer
+            const msgBuilt = buildAppModule(ROOT, "messages", "Messages", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "#007aff"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool hour24: false
+    property bool speaking: false
+    property bool failVerify: true
+    property int verifyCalls: 0
+    signal openUrlRequested(string url)
+    signal newMessageRequested()
+    signal attachmentChosen(string path)
+    function verifyConfKey(loc, cat, key, exp) { verifyCalls++; return !failVerify; }
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copyText(t) {}
+    function openUrl(u) {}
+    function playSendSound() {}
+    function chooseAttachment() {}
+    function saveTextFile(n, t) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+    function parseMessageUrl(u) { return ({}); }
+    function takeInitialUrl() { return ""; }
+    function takeNewMessage() { return false; }
+    function speak(t) {}
+    function stopSpeaking() {}
+}
+`,
+                },
+                {
+                    name: "MessagesClient",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property bool connected: true
+    property string statusText: "Connected"
+    property string activeChatGuid: "chat-1"
+    property var chats: [{ guid: "chat-1", displayName: "Alice", preview: "Hi", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "alice@example.com" }]
+    property var activeMessages: []
+    property var activeChat: ({ guid: "chat-1", displayName: "Alice", handle: "alice@example.com", service: "iMessage", isGroup: false })
+    property int postCalls: 0
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
+    function filteredChats(q, u) { return chats; }
+    function pinnedChats() { return []; }
+    function isPinned(g) { return false; }
+    function isMuted(g) { return false; }
+    function togglePin(g) {}
+    function toggleMute(g) {}
+    function toggleUnread(g) {}
+    function selectChat(g) { activeChatGuid = g; }
+    function refreshChats() {}
+    function sendText(t) {}
+    function sendTextTo(g, t, sid) { postCalls++; }
+    function retryMessage(guid) {}
+    function sendAttachment(g, p) {}
+    function sendTapback(g, k) {}
+    function deleteChat(g) {}
+    function deleteMessage(g) {}
+    function openAttachment(p) {}
+    function revealAttachment(p) {}
+    function saveAttachment(p) {}
+}
+`,
+                },
+                { name: "Typing", source: `import QtQuick\nQtObject { property var editor: null; property bool smartQuotes: false; property bool smartDashes: false; property bool spelling: false; function offerSpellMenu(x, y) {} }\n` },
+                { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property bool enabled: false; property var underlines: []; function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} }\n` },
+                { name: "Preferences", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { function show(m, t) {} }\n` },
+                { name: "Printer", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }\n` },
+            ], join(tmp, "msgmod"));
+            const msgTst = join(tmp, "tst_xs_msg.qml");
+            writeFileSync(
+                msgTst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Messages
+
+Item {
+    ${findChildHelper}
+    MessagesWindow { id: msgWin; visible: false }
+    TestCase {
+        name: "MessagesDiskRefusalTimerXS"
+        function test_real_timer_fires_once_and_manual_retry_works() {
+            const timer = findObj(msgWin, "messagesScheduledSendTimer");
+            verify(timer !== null);
+            timer.interval = 30;
+
+            App.failVerify = true;
+            App.verifyCalls = 0;
+            MessagesClient.postCalls = 0;
+
+            Prefs.scheduledMessagesJson = JSON.stringify([
+                { id: "xs-s1", chatGuid: "chat-1", text: "Ping", sendAt: Date.now() - 5000, attempted: false, failed: false, timedOut: false, errorText: "" }
+            ]);
+            wait(320);
+
+            compare(MessagesClient.postCalls, 0);
+            compare(App.verifyCalls, 1);
+            compare(timer.running, false);
+            verify(msgWin.scheduleErrorText.indexOf("disk") >= 0);
+
+            // Once disk is writable, explicit manual Retry clears block and sends!
+            App.failVerify = false;
+            compare(msgWin.sendScheduledNow("xs-s1"), true);
+            compare(MessagesClient.postCalls, 1);
+        }
+    }
+}
+`,
+            );
+            const msgHome = join(tmp, "msg_home");
+            mkdirSync(join(msgHome, ".config/ambrosia"), { recursive: true });
+            const rMsg = spawnSync(
+                "/opt/homebrew/bin/qmltestrunner",
+                ["-platform", "offscreen", "-import", join(ROOT, "dist/qml"), "-import", msgBuilt.rootTmpDir, "-input", msgTst],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: msgHome, XDG_CONFIG_HOME: join(msgHome, ".config") } },
+            );
+            if (rMsg.status !== 0) throw new Error(`XS Messages timer test failed:\n${rMsg.stdout}\n${rMsg.stderr}`);
+            expect(rMsg.stdout).toContain("PASS   : qmltestrunner::MessagesDiskRefusalTimerXS::test_real_timer_fires_once_and_manual_retry_works()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

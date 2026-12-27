@@ -648,7 +648,16 @@ Window {
         remindToastTimer.restart();
         return true;
     }
+    property var diskBlockedScheduled: ({})
+    function clearDiskBlockedScheduled(id) {
+        if (!id || !diskBlockedScheduled || !diskBlockedScheduled[id])
+            return;
+        const next = Object.assign({}, diskBlockedScheduled);
+        delete next[id];
+        diskBlockedScheduled = next;
+    }
     function sendScheduledEmailNow(id) {
+        clearDiskBlockedScheduled(id);
         const res = Scheduled.sendScheduledNow(
             scheduledEmails,
             id,
@@ -668,12 +677,14 @@ Window {
         }
     }
     function cancelScheduledEmail(id) {
+        clearDiskBlockedScheduled(id);
         saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
         remindToastText = "Scheduled send canceled";
         remindToastTimer.restart();
     }
     function updateScheduledEmail(scheduledId, draftId, to, cc, subject, body, bcc, attachments, accountId) {
         if (!scheduledId) return;
+        clearDiskBlockedScheduled(scheduledId);
         Scheduled.updateScheduledContent(
             scheduledEmails,
             scheduledId,
@@ -691,17 +702,26 @@ Window {
         );
     }
     Timer {
+        id: scheduledSendTimer
+        objectName: "mailScheduledSendTimer"
         interval: 1000
         repeat: true
-        running: win.scheduledEmails.some(x => x && !x.failed && !x.attempted)
+        running: win.scheduledEmails.some(x => x && !x.failed && !x.attempted && !(win.diskBlockedScheduled && win.diskBlockedScheduled[x.id]))
         onTriggered: {
             const res = Scheduled.processDueScheduled(
                 win.scheduledEmails,
                 Date.now(),
                 (it) => win.sendItemWithStoredAccount(it),
                 (next) => win.saveScheduledEmails(next),
-                (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], it.accountId || "")
+                (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], it.accountId || ""),
+                win.diskBlockedScheduled
             );
+            if (res.diskBlockedIds && res.diskBlockedIds.length > 0) {
+                const blocked = Object.assign({}, win.diskBlockedScheduled || {});
+                for (let i = 0; i < res.diskBlockedIds.length; i++)
+                    blocked[res.diskBlockedIds[i]] = true;
+                win.diskBlockedScheduled = blocked;
+            }
             if (res.failed > 0) {
                 const payload = Object.assign({}, res.firstFail, { scheduledId: res.firstFail.id });
                 win.openDeliveryFallbackFor(payload, res.firstErr);
