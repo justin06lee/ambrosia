@@ -5477,4 +5477,253 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round UX: Notes dark-mode sketch exportPdf renders dark ink on white paper & copy() adapts for external apps", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ux-sketch-pdf-"));
+        try {
+            const mocOut = join(tmp, "moc_editor.cpp");
+            const mocRes = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    join(ROOT, "notes/src/editor.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRes.status !== 0)
+                throw new Error(`moc notes/src/editor.h failed: ${mocRes.stderr}`);
+
+            const harnessCpp = join(tmp, "test_ux_sketch.cpp");
+            const binPath = join(tmp, "test_ux_sketch");
+            writeFileSync(
+                harnessCpp,
+                `#include <QClipboard>
+#include <QDir>
+#include <QGuiApplication>
+#include <QImage>
+#include <QMimeData>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+#include <memory>
+#include "notes/src/editor.h"
+
+static QVariantList makeStrokes(const QString &monoColor, const QString &accentColor) {
+    auto pts = [](double y) {
+        QVariantList p;
+        for (int i = 0; i <= 10; ++i)
+            p.append(QVariantMap{{"x", 40.0 + i * 28.0}, {"y", y}});
+        return p;
+    };
+    return QVariantList{
+        QVariantMap{{"tool", "pen"}, {"color", monoColor}, {"width", 8.0}, {"opacity", 1.0}, {"points", pts(70.0)}},
+        QVariantMap{{"tool", "marker"}, {"color", accentColor}, {"width", 14.0}, {"opacity", 1.0}, {"points", pts(140.0)}},
+    };
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString outDir = QString::fromLocal8Bit(argv[1]);
+    const QString attDir = outDir + "/.attachments";
+    QDir().mkpath(attDir);
+
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { text: '' }\\n", QUrl());
+
+    // 1. Light-mode sketch (dark pen #1c1c1e + blue marker #007aff) -> export light.pdf
+    {
+        std::unique_ptr<QObject> te(comp.create());
+        auto *qdoc = te->property("textDocument").value<QQuickTextDocument *>();
+        QTextDocument *doc = qdoc->textDocument();
+        Editor ed;
+        ed.setDocument(qdoc);
+        ed.setAttachments(attDir);
+        ed.setDark(false);
+        doc->setPlainText(QStringLiteral("Light Mode Sketch\\n"));
+        ed.setCursorPosition(doc->characterCount() - 1);
+        ed.setSelectionStart(doc->characterCount() - 1);
+        ed.setSelectionEnd(doc->characterCount() - 1);
+        assert(ed.insertSketch(360, 200, makeStrokes("#1c1c1e", "#007aff"), "transparent"));
+        assert(ed.exportPdf(QUrl::fromLocalFile(outDir + "/light.pdf"), "Light Mode Sketch", QSizeF(612, 792)));
+    }
+
+    // 2. Dark-mode sketch (white pen #f2f2f2 + red marker #ff3b30) -> export dark.pdf AND copy()!
+    {
+        std::unique_ptr<QObject> te(comp.create());
+        auto *qdoc = te->property("textDocument").value<QQuickTextDocument *>();
+        QTextDocument *doc = qdoc->textDocument();
+        Editor ed;
+        ed.setDocument(qdoc);
+        ed.setAttachments(attDir);
+        ed.setDark(true);
+        doc->setPlainText(QStringLiteral("Dark Mode Sketch\\n"));
+        const int picPos = doc->characterCount() - 1;
+        ed.setCursorPosition(picPos);
+        ed.setSelectionStart(picPos);
+        ed.setSelectionEnd(picPos);
+        assert(ed.insertSketch(360, 200, makeStrokes("#f2f2f2", "#ff3b30"), "transparent"));
+        assert(ed.exportPdf(QUrl::fromLocalFile(outDir + "/dark.pdf"), "Dark Mode Sketch", QSizeF(612, 792)));
+
+        // Copy the dark-mode sketch to clipboard for external apps:
+        // Find the ObjectReplacementCharacter position in doc
+        const QString fullText = doc->toPlainText();
+        const int objIdx = fullText.indexOf(QChar::ObjectReplacementCharacter);
+        assert(objIdx >= 0);
+        ed.setSelectionStart(objIdx);
+        ed.setSelectionEnd(objIdx + 1);
+        ed.copy();
+
+        const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+        assert(mime && mime->hasImage());
+        const QImage clipImg = qvariant_cast<QImage>(mime->imageData());
+        assert(!clipImg.isNull());
+        // Corner must be opaque white so pasting into Dark OR Light apps is readable!
+        const QColor corner = clipImg.pixelColor(2, 2);
+        assert(corner.alpha() == 255 && corner.red() >= 250 && corner.green() >= 250 && corner.blue() >= 250);
+        // Dark adapted monochrome stroke must be present (NOT white-on-white!) and red stroke preserved!
+        int darkInkPx = 0, redInkPx = 0;
+        for (int y = 0; y < clipImg.height(); ++y) {
+            for (int x = 0; x < clipImg.width(); ++x) {
+                const QColor c = clipImg.pixelColor(x, y);
+                if (c.red() < 50 && c.green() < 50 && c.blue() < 50)
+                    ++darkInkPx;
+                if (c.red() - c.green() >= 50 && c.red() - c.blue() >= 50)
+                    ++redInkPx;
+            }
+        }
+        assert(darkInkPx > 200);
+        assert(redInkPx > 200);
+        // Native Notes MIME still preserves original -sketch-d.png filename for theme-adaptive paste inside Notes!
+        const QByteArray notesMime = mime->data(QStringLiteral("application/x-ambrosia-notes"));
+        assert(notesMime.contains("-sketch-d.png"));
+    }
+
+    std::cout << "ROUND_UX_SKETCH_PDF_COPY_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    harnessCpp,
+                    join(ROOT, "notes/src/editor.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtQuick",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_ux_sketch failed (${comp.status}): ${comp.stderr}`);
+
+            const outDir = join(tmp, "out");
+            mkdirSync(outDir, { recursive: true });
+            const run = spawnSync(binPath, [outDir], { encoding: "utf8", timeout: 15000 });
+            if (run.status !== 0)
+                throw new Error(`test_ux_sketch failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UX_SKETCH_PDF_COPY_OK");
+
+            // Rasterize both PDFs with pdftoppm and verify dark-mode sketch PDF actually drew dark ink + red stroke!
+            if (existsSync("/opt/homebrew/bin/pdftoppm")) {
+                for (const kind of ["light", "dark"] as const) {
+                    const pdfPath = join(outDir, `${kind}.pdf`);
+                    const prefix = join(outDir, `${kind}-page`);
+                    const r = spawnSync("/opt/homebrew/bin/pdftoppm", ["-r", "144", pdfPath, prefix], {
+                        encoding: "utf8",
+                        timeout: 15000,
+                    });
+                    if (r.status !== 0)
+                        throw new Error(`pdftoppm ${kind} failed: ${r.stderr}`);
+                    const ppmPath = `${prefix}-1.ppm`;
+                    expect(existsSync(ppmPath)).toBe(true);
+                    if (process.env.UX_SAVE_PDF_PNGS) {
+                        mkdirSync(process.env.UX_SAVE_PDF_PNGS, { recursive: true });
+                        spawnSync("/opt/homebrew/bin/pdftoppm", ["-png", "-r", "144", pdfPath, join(process.env.UX_SAVE_PDF_PNGS, `${kind}-pdf`)], {
+                            encoding: "utf8",
+                            timeout: 15000,
+                        });
+                    }
+                    // Parse binary P6 PPM header ("P6\n<w> <h>\n255\n")
+                    const buf = readFileSync(ppmPath);
+                    let pos = 0;
+                    const readTok = () => {
+                        while (pos < buf.length && (buf[pos]! <= 32 || buf[pos] === 35)) {
+                            if (buf[pos] === 35)
+                                while (pos < buf.length && buf[pos] !== 10) pos++;
+                            else
+                                pos++;
+                        }
+                        const start = pos;
+                        while (pos < buf.length && buf[pos]! > 32) pos++;
+                        return buf.subarray(start, pos).toString("ascii");
+                    };
+                    expect(readTok()).toBe("P6");
+                    const w = Number(readTok());
+                    const h = Number(readTok());
+                    expect(Number(readTok())).toBe(255);
+                    pos++; // single whitespace byte after maxval
+                    let darkPx = 0;
+                    let colorPx = 0;
+                    const yEnd = Math.min(h, 900);
+                    const xEnd = Math.min(w, 1000);
+                    for (let y = 220; y < yEnd; ++y) {
+                        const rowOff = pos + y * w * 3;
+                        for (let x = 100; x < xEnd; ++x) {
+                            const off = rowOff + x * 3;
+                            const rr = buf[off]!;
+                            const gg = buf[off + 1]!;
+                            const bb = buf[off + 2]!;
+                            if (rr < 60 && gg < 60 && bb < 60)
+                                darkPx++;
+                            if (kind === "dark" ? (rr - gg >= 50 && rr - bb >= 50) : (bb - rr >= 50))
+                                colorPx++;
+                        }
+                    }
+                    expect(darkPx).toBeGreaterThan(500);
+                    expect(colorPx).toBeGreaterThan(500);
+                }
+            }
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
