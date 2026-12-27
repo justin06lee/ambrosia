@@ -12600,6 +12600,38 @@ int main(int argc, char **argv) {
             assert(gotFailed.isEmpty());
             assert(!lib8.preparingEdits());
 
+            // Round YD: queuing a 2nd prepareEditedFiles() while a 1st is running MUST run BOTH
+            // to completion without canceling or silently dropping the 1st job!
+            assert(QFile::remove(editFile));
+            assert(QFile::remove(edit2File));
+            {
+                QList<int> doneJobs;
+                QHash<int, int> readyCounts;
+                bool anyCanceled = false;
+                QEventLoop qLoop;
+                auto conn = QObject::connect(&lib8, &Library::editsPrepared, &qLoop,
+                                             [&](int j, const QStringList &ready, const QStringList &, bool canceled) {
+                    doneJobs.append(j);
+                    readyCounts.insert(j, ready.size());
+                    if (canceled) anyCanceled = true;
+                    if (doneJobs.size() >= 2)
+                        qLoop.quit();
+                });
+                QTimer::singleShot(5000, &qLoop, &QEventLoop::quit);
+                const int j1 = lib8.prepareEditedFiles({photoPath}, QStringLiteral("export"));
+                const int j2 = lib8.prepareEditedFiles({photoPath, photo2}, QStringLiteral("copy"));
+                assert(j1 != j2);
+                qLoop.exec();
+                QObject::disconnect(conn);
+                assert(!anyCanceled);
+                assert(doneJobs.size() == 2);
+                assert(doneJobs[0] == j1);
+                assert(doneJobs[1] == j2);
+                assert(readyCounts.value(j1) == 1);
+                assert(readyCounts.value(j2) == 2);
+                assert(!lib8.preparingEdits());
+            }
+
             // Cancel test: remove cached edits, start prepareEditedFiles, immediately cancel!
             assert(QFile::remove(editFile));
             assert(QFile::remove(edit2File));

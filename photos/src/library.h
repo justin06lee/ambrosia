@@ -250,6 +250,7 @@ private:
     void load();
     void reconcileEditFiles();
     void ensureEditRenderedAsync(const QString &path) const;
+    void startNextPrepareJob();
     bool save() const;
     bool commitSave(const QString &what);
     void loadIndex();
@@ -290,11 +291,18 @@ private:
     mutable QSet<QString> m_renderingEdits;
     mutable QThreadPool m_editPool;
     mutable QStringList m_lastActionFailures;
+    struct PrepareJob {
+        int jobId = 0;
+        QStringList paths;
+        QString label;
+    };
+    QList<PrepareJob> m_prepareQueue;
     bool m_preparingEdits = false;
     int m_prepareDone = 0;
     int m_prepareTotal = 0;
     QString m_prepareLabel;
     int m_prepareJobId = 0;
+    int m_activePrepareJobId = 0;
     std::shared_ptr<std::atomic<bool>> m_prepareCancel;
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;

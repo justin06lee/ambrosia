@@ -2470,22 +2470,48 @@ void Library::cancelPrepareEdits()
 {
     if (m_prepareCancel)
         m_prepareCancel->store(true);
+    const QList<PrepareJob> dropped = m_prepareQueue;
+    m_prepareQueue.clear();
+    for (const PrepareJob &q : dropped)
+        Q_EMIT editsPrepared(q.jobId, {}, {}, true);
 }
 
 int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
 {
-    if (m_prepareCancel)
-        m_prepareCancel->store(true);
     const int jobId = ++m_prepareJobId;
+    m_prepareQueue.append(PrepareJob{jobId, paths, label});
+    if (m_activePrepareJobId == 0)
+        startNextPrepareJob();
+    return jobId;
+}
+
+void Library::startNextPrepareJob()
+{
+    if (m_prepareQueue.isEmpty()) {
+        m_activePrepareJobId = 0;
+        if (m_preparingEdits) {
+            m_preparingEdits = false;
+            m_prepareDone = 0;
+            m_prepareTotal = 0;
+            m_prepareLabel.clear();
+            Q_EMIT prepareEditsChanged();
+        }
+        return;
+    }
+
+    const PrepareJob job = m_prepareQueue.takeFirst();
+    const int jobId = job.jobId;
+    m_activePrepareJobId = jobId;
+
     struct PrepItem {
         QString origPath;
         bool needsRender = false;
         QVariantMap params;
     };
     QList<PrepItem> items;
-    items.reserve(paths.size());
+    items.reserve(job.paths.size());
     int missingCount = 0;
-    for (const QString &p : paths) {
+    for (const QString &p : job.paths) {
         PrepItem item;
         item.origPath = p;
         if (m_edits.contains(p)) {
@@ -2500,19 +2526,18 @@ int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
     }
 
     if (missingCount == 0) {
-        if (m_preparingEdits) {
-            m_preparingEdits = false;
-            m_prepareDone = 0;
-            m_prepareTotal = 0;
-            m_prepareLabel.clear();
-            Q_EMIT prepareEditsChanged();
-        }
         QPointer<Library> self(this);
-        QMetaObject::invokeMethod(this, [self, jobId, paths]() {
-            if (self)
-                Q_EMIT self->editsPrepared(jobId, paths, {}, false);
+        const QStringList readyNow = job.paths;
+        QMetaObject::invokeMethod(this, [self, jobId, readyNow]() {
+            if (!self)
+                return;
+            Q_EMIT self->editsPrepared(jobId, readyNow, {}, false);
+            if (self->m_activePrepareJobId == jobId) {
+                self->m_activePrepareJobId = 0;
+                self->startNextPrepareJob();
+            }
         }, Qt::QueuedConnection);
-        return jobId;
+        return;
     }
 
     auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
@@ -2520,7 +2545,7 @@ int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
     m_preparingEdits = true;
     m_prepareDone = 0;
     m_prepareTotal = missingCount;
-    m_prepareLabel = label;
+    m_prepareLabel = job.label;
     Q_EMIT prepareEditsChanged();
 
     const QString cacheDir = m_cache;
@@ -2543,14 +2568,11 @@ int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
                                 self->m_editRenderErrors.remove(pair.first);
                             }
                         }
-                        if (self->m_prepareJobId == jobId) {
-                            self->m_preparingEdits = false;
-                            self->m_prepareDone = 0;
-                            self->m_prepareTotal = 0;
-                            self->m_prepareLabel.clear();
-                            Q_EMIT self->prepareEditsChanged();
-                        }
                         Q_EMIT self->editsPrepared(jobId, {}, {}, true);
+                        if (self->m_activePrepareJobId == jobId) {
+                            self->m_activePrepareJobId = 0;
+                            self->startNextPrepareJob();
+                        }
                     }, Qt::QueuedConnection);
                 }
                 return;
@@ -2569,7 +2591,7 @@ int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
             ++done;
             if (QCoreApplication *app = QCoreApplication::instance()) {
                 QMetaObject::invokeMethod(app, [self, jobId, done]() {
-                    if (self && self->m_prepareJobId == jobId && self->m_preparingEdits) {
+                    if (self && self->m_activePrepareJobId == jobId && self->m_preparingEdits) {
                         self->m_prepareDone = done;
                         Q_EMIT self->prepareEditsChanged();
                     }
@@ -2592,18 +2614,14 @@ int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
                 }
                 if (!newlyRendered.isEmpty() || !failedPaths.isEmpty())
                     self->tell(false, {});
-                if (self->m_prepareJobId == jobId) {
-                    self->m_preparingEdits = false;
-                    self->m_prepareDone = 0;
-                    self->m_prepareTotal = 0;
-                    self->m_prepareLabel.clear();
-                    Q_EMIT self->prepareEditsChanged();
-                }
                 Q_EMIT self->editsPrepared(jobId, readyPaths, failedPaths, false);
+                if (self->m_activePrepareJobId == jobId) {
+                    self->m_activePrepareJobId = 0;
+                    self->startNextPrepareJob();
+                }
             }, Qt::QueuedConnection);
         }
     });
-    return jobId;
 }
 
 void Library::ensureEditRenderedAsync(const QString &path) const
