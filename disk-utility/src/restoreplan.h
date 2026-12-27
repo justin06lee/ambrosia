@@ -11,6 +11,11 @@
 #include <cstring>
 #include <fcntl.h>
 #include <sys/stat.h>
+#ifdef __linux__
+#include <sys/sysmacros.h>
+#elif defined(__APPLE__)
+#include <sys/types.h>
+#endif
 #include <unistd.h>
 
 namespace RestorePlan {
@@ -136,10 +141,46 @@ inline bool pathLivesOnMount(const QString &filePath, const QString &mountPoint)
     return cf == cm || cf.startsWith(cm + QLatin1Char('/'));
 }
 
+// True iff `topDev` sits on top of `bottomDev` in the block stack (i.e.
+// `bottomDev` is a direct or transitive slave of `topDev`, or `bottomDev` is
+// the whole disk owning a partition slave of `topDev`). Distinct sibling LVs
+// (e.g. dm-0 -> sdb1 and dm-1 -> sdb1) do NOT sit on top of each other.
+inline bool sitsOnTopOf(const QString &topDev, const QSet<QString> &topSlaves, const QString &bottomDev)
+{
+    if (topDev.isEmpty() || bottomDev.isEmpty())
+        return false;
+    if (topDev == bottomDev)
+        return true;
+    const bool bottomIsWholeDisk = (baseDiskName(bottomDev) == bottomDev);
+    for (const QString &s : topSlaves) {
+        if (s == bottomDev)
+            return true;
+        if (bottomIsWholeDisk && baseDiskName(s) == bottomDev)
+            return true;
+    }
+    return false;
+}
+
+inline QString blockDevForStatDev(dev_t dev, const QString &sysDevBlockRoot = QStringLiteral("/sys/dev/block"))
+{
+    if (sysDevBlockRoot.isEmpty())
+        return {};
+    const QString linkPath = QStringLiteral("%1/%2:%3")
+        .arg(sysDevBlockRoot)
+        .arg(static_cast<unsigned long>(major(dev)))
+        .arg(static_cast<unsigned long>(minor(dev)));
+    const QFileInfo fi(linkPath);
+    if (!fi.exists() && !fi.isSymLink())
+        return {};
+    const QString target = fi.symLinkTarget();
+    return devShortName(target.isEmpty() ? fi.canonicalFilePath() : target);
+}
+
 // True when restoring `src` onto `dst` would overwrite bytes being read from
 // `src` (same block, whole disk <-> partition, LUKS backing <-> cleartext,
-// LVM/RAID slave lineage via /sys/class/block, overlapping byte range on the
-// same partition table, or same loop image).
+// ancestor/descendant LVM/RAID slave lineage via /sys/class/block, overlapping
+// byte range on the same partition table, or same loop image). Distinct sibling
+// LVM LVs sharing a common PV/disk (dm-0 -> sdb1 vs dm-1 -> sdb1) are allowed.
 inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QString &sysBlockRoot = QStringLiteral("/sys/class/block"), bool *untraceable = nullptr)
 {
     if (isRealPath(src.path) && src.path == dst.path)
@@ -165,8 +206,11 @@ inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QStr
         if ((!sc.isEmpty() && sc == dc) || src.backingFile == dst.backingFile)
             return true;
     }
-    // Same physical drive when either side is a whole disk (not a partition)
-    if (isRealPath(src.drive) && src.drive == dst.drive && (!src.partition || !dst.partition))
+    const QString srcDev = devShortName(src.device);
+    const QString dstDev = devShortName(dst.device);
+    const bool bothStacked = isStackedDev(srcDev) && isStackedDev(dstDev);
+    // Same physical drive when either side is a whole disk (not a partition and not two distinct stacked LVs)
+    if (!bothStacked && isRealPath(src.drive) && src.drive == dst.drive && (!src.partition || !dst.partition))
         return true;
     // Overlapping byte ranges on the same partition table
     if (isRealPath(src.partTable) && src.partTable == dst.partTable && src.size > 0 && dst.size > 0) {
@@ -175,9 +219,9 @@ inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QStr
         if (src.offset < dstEnd && dst.offset < srcEnd)
             return true;
     }
-    // Follow Linux /sys/class/block/<dev>/slaves for LVM/dm/MD RAID stacks
-    const QString srcDev = devShortName(src.device);
-    const QString dstDev = devShortName(dst.device);
+    // Follow Linux /sys/class/block/<dev>/slaves for LVM/dm/MD RAID stacks:
+    // refuse ONLY when one device sits on top of the other (ancestor/descendant),
+    // not when two distinct sibling LVs merely share a common underlying PV/disk.
     if (!srcDev.isEmpty() && !dstDev.isEmpty()) {
         QSet<QString> srcLineage, dstLineage;
         bool srcUntraceable = false, dstUntraceable = false;
@@ -185,19 +229,7 @@ inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QStr
         collectSlaves(sysBlockRoot, dstDev, dstLineage, &dstUntraceable);
         if ((srcUntraceable || dstUntraceable) && untraceable)
             *untraceable = true;
-        // Expand partition members with their parent whole-disk name when the
-        // other side is a whole disk (e.g. dm-0 -> sdb1 overlaps whole disk sdb).
-        const auto matchesAny = [](const QSet<QString> &a, const QSet<QString> &b) {
-            for (const QString &x : a) {
-                if (b.contains(x))
-                    return true;
-                const QString xb = baseDiskName(x);
-                if (xb != x && b.contains(xb))
-                    return true;
-            }
-            return false;
-        };
-        if (matchesAny(srcLineage, dstLineage) || matchesAny(dstLineage, srcLineage))
+        if (sitsOnTopOf(srcDev, srcLineage, dstDev) || sitsOnTopOf(dstDev, dstLineage, srcDev))
             return true;
     }
     return false;
@@ -205,11 +237,18 @@ inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QStr
 
 // Pre-flight validation run BEFORE unmounting, unlocking, or opening the target
 // volume writable in Disks::restore(). Refuses overlapping source/target blocks
-// (including LVM/RAID slaves), untraceable dm/md sources, unknown target/source
-// sizes (<= 0), images living on the target's mount points, non-regular files
-// (FIFOs/dirs/devices via O_NONBLOCK + fstat(S_ISREG)), empty images, self-backing
-// loop images, and any source larger than the target.
-inline Result validateSource(const QString &sourcePath, const BlockInfo &target, const BlockInfo &source, const QString &sysBlockRoot = QStringLiteral("/sys/class/block"))
+// (including ancestor/descendant LVM/RAID slaves), untraceable dm/md sources,
+// unknown target/source sizes (<= 0), images living on the target's mount points
+// OR on an LVM/RAID volume whose slaves include the target disk, non-regular
+// files (FIFOs/dirs/devices via O_NONBLOCK + fstat(S_ISREG)), empty images,
+// self-backing loop images, and any source larger than the target.
+inline Result validateSource(
+    const QString &sourcePath,
+    const BlockInfo &target,
+    const BlockInfo &source,
+    const QString &sysBlockRoot = QStringLiteral("/sys/class/block"),
+    const QString &sysDevBlockRoot = QStringLiteral("/sys/dev/block"),
+    const QString &imageDevOverride = QString())
 {
     if (target.path.isEmpty() || sourcePath.isEmpty())
         return {false, 0, QStringLiteral("Both source and target must be specified.")};
@@ -260,6 +299,25 @@ inline Result validateSource(const QString &sourcePath, const BlockInfo &target,
         return {false, 0, QStringLiteral("Could not inspect restore image: %1").arg(QString::fromLocal8Bit(std::strerror(savedErr)))};
     if (!S_ISREG(st.st_mode))
         return {false, 0, QStringLiteral("Restore image must be a regular file.")};
+
+    // Trace the restore image's own block device down through /sys/class/block/<dev>/slaves
+    // so an image stored on an LVM or MD RAID volume built on the target disk is caught
+    // before unmounting or overwriting the target.
+    const QString targetDev = devShortName(target.device);
+    const QString imgDev = !imageDevOverride.isEmpty()
+        ? devShortName(imageDevOverride)
+        : blockDevForStatDev(st.st_dev, sysDevBlockRoot);
+    if (!imgDev.isEmpty() && !targetDev.isEmpty()) {
+        QSet<QString> imgLineage, targetLineage;
+        bool imgUntraceable = false, targetUntraceable = false;
+        collectSlaves(sysBlockRoot, imgDev, imgLineage, &imgUntraceable);
+        collectSlaves(sysBlockRoot, targetDev, targetLineage, &targetUntraceable);
+        if (sitsOnTopOf(imgDev, imgLineage, targetDev) || sitsOnTopOf(targetDev, targetLineage, imgDev))
+            return {false, 0, QStringLiteral("Restore image is located on the target volume.")};
+        if (imgUntraceable || targetUntraceable)
+            return {false, 0, QStringLiteral("Cannot verify whether restore image resides on target disk.")};
+    }
+
     const qint64 sz = qint64(st.st_size);
     if (sz <= 0)
         return {false, 0, QStringLiteral("Restore image is empty.")};

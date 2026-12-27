@@ -1,6 +1,7 @@
 #include "document.h"
 #include "info.h"
 #include "pages.h"
+#include "pdfperms.h"
 
 #include <QElapsedTimer>
 #include <QFile>
@@ -201,6 +202,15 @@ QStringList Document::keywords() const
     return out;
 }
 
+QVariantMap Document::permissions() const
+{
+    QMutexLocker locker(m_lock.get());
+    const QString path = m_source.toLocalFile();
+    const bool hintEncrypted = m_locked || m_wasUnlocked;
+    const PdfPerms::Permissions perms = PdfPerms::inspectFile(path, hintEncrypted);
+    return perms.toVariantMap(m_locked, m_wasUnlocked);
+}
+
 QVariantList Document::moreInfo(int page) const
 {
     QMutexLocker locker(m_lock.get());
@@ -243,11 +253,12 @@ QVariantList Document::moreInfo(int page) const
     pdfRows.append(row(QStringLiteral("Outline Items"), QLocale().toString(m_outline.size())));
     pdfRows.append(row(QStringLiteral("Links on Page"), open ? QLocale().toString(linksOn(page).size()) : QStringLiteral("0")));
 
+    const PdfPerms::Permissions perms = PdfPerms::inspectFile(path, m_locked || m_wasUnlocked);
     QVariantList secRows;
-    secRows.append(row(QStringLiteral("Encrypted"), encrypted ? QStringLiteral("Yes") : QStringLiteral("No")));
+    secRows.append(row(QStringLiteral("Encrypted"), (encrypted || perms.encrypted) ? QStringLiteral("Yes") : QStringLiteral("No")));
     secRows.append(row(QStringLiteral("Password Required"), (m_locked || m_wasUnlocked) ? QStringLiteral("Yes") : QStringLiteral("No")));
-    secRows.append(row(QStringLiteral("Printing"), open ? QStringLiteral("Allowed") : QStringLiteral("Locked")));
-    secRows.append(row(QStringLiteral("Copying Text"), open ? QStringLiteral("Allowed") : QStringLiteral("Locked")));
+    secRows.append(row(QStringLiteral("Printing"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowPrinting)));
+    secRows.append(row(QStringLiteral("Copying Text"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowCopying)));
 
     return {
         group(QStringLiteral("PDF"), pdfRows),

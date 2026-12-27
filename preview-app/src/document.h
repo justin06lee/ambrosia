@@ -36,6 +36,8 @@ class Document : public QObject
     Q_PROPERTY(bool locked READ locked NOTIFY loaded)
     // It couldn't be read (and isn't just locked).
     Q_PROPERTY(bool failed READ failed NOTIFY loaded)
+    // Real ISO 32000-1 PDF encryption & permission flags (never hardcoded Allowed).
+    Q_PROPERTY(QVariantMap permissions READ permissions NOTIFY loaded)
     // The table of contents, flat: [{title, page, level, y}].
     Q_PROPERTY(QVariantList outline READ outline NOTIFY loaded)
     // What is being looked for; the matches come in page by page.
@@ -57,6 +59,7 @@ public:
     QVariantList pageSizes() const { return m_pageSizes; }
     bool locked() const { return m_locked; }
     bool failed() const { return m_failed; }
+    QVariantMap permissions() const;
     QVariantList outline() const { return m_outline; }
     QString find() const { return m_find; }
     void setFind(const QString &text);
