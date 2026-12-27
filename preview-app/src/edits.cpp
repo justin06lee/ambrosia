@@ -10,10 +10,16 @@
 #include <QList>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QProcess>
 #include <QSaveFile>
 #include <QTransform>
 #include <QUrl>
+#include <QUuid>
+#include <cerrno>
+#include <cstdio>
 #include <cstring>
+#include <fcntl.h>
+#include <unistd.h>
 
 namespace
 {
@@ -325,6 +331,80 @@ QByteArray Edits::formatForSave(const QString &path)
     if (!ext.isEmpty() && QImageWriter::supportedImageFormats().contains(ext))
         return ext;
     return {};
+}
+
+bool Edits::losslessTurnJpeg(const QString &path, int quarterTurns)
+{
+    const int turns = ((quarterTurns % 4) + 4) % 4;
+    if (turns == 0 || has(path))
+        return false;
+    const QFileInfo rawInfo(path);
+    if (!rawInfo.isFile())
+        return false;
+    const QString targetPath = rawInfo.isSymLink() ? rawInfo.canonicalFilePath() : path;
+    if (targetPath.isEmpty())
+        return false;
+    const QFileInfo targetInfo(targetPath);
+    if (!targetInfo.isFile() || formatForSave(targetPath) != "jpeg")
+        return false;
+    QImageReader kind(targetPath);
+    if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
+        return false;
+
+    const QString made = targetInfo.absolutePath() + QStringLiteral("/.") + targetInfo.fileName()
+        + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
+    QFile::remove(made);
+    QProcess jp;
+    jp.start(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns),
+                                          QStringLiteral("-copy"), QStringLiteral("all"),
+                                          QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, targetPath});
+    bool turned = false;
+    if (jp.waitForStarted(5000)) {
+        if (!jp.waitForFinished(30000)) {
+            jp.kill();
+            jp.waitForFinished(2000);
+        } else {
+            turned = jp.exitStatus() == QProcess::NormalExit && jp.exitCode() == 0 && QFileInfo(made).size() > 0;
+        }
+    }
+    if (!turned) {
+        QFile::remove(made);
+        return false;
+    }
+
+    const QByteArray madeEnc = QFile::encodeName(made);
+    const QByteArray targetEnc = QFile::encodeName(targetPath);
+    const QByteArray dirEnc = QFile::encodeName(targetInfo.absolutePath());
+
+    QFile::setPermissions(made, QFile::permissions(targetPath));
+    // Sync the staged file to disk before atomically replacing targetPath so a
+    // power cut right after rename cannot leave an empty picture.
+    int fd = ::open(madeEnc.constData(), O_RDWR);
+    if (fd < 0)
+        fd = ::open(madeEnc.constData(), O_RDONLY);
+    if (fd < 0) {
+        QFile::remove(made);
+        return false;
+    }
+    const int syncRc = ::fsync(fd);
+    const int syncErr = errno;
+    ::close(fd);
+    if (syncRc != 0 && syncErr != EINVAL && syncErr != EROFS) {
+        QFile::remove(made);
+        return false;
+    }
+
+    if (::rename(madeEnc.constData(), targetEnc.constData()) != 0) {
+        QFile::remove(made);
+        return false;
+    }
+
+    const int dirFd = ::open(dirEnc.constData(), O_RDONLY | O_DIRECTORY);
+    if (dirFd >= 0) {
+        ::fsync(dirFd);
+        ::close(dirFd);
+    }
+    return true;
 }
 
 bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)

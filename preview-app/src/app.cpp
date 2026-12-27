@@ -1200,38 +1200,12 @@ bool App::save(const QUrl &file, int quarterTurns)
         Q_EMIT pictureChanged();
         return true;
     };
-    const QFileInfo info(path);
-    const QByteArray format = Edits::formatForSave(path);
     // A JPEG that was only turned: its compressed blocks turned as they
     // are, nothing unpacked and the camera's notes kept. Not one a camera
     // marked mirrored (the turn would go the other way), nor one whose
     // sides aren't whole blocks (jpegtran says no: -perfect).
-    if (!changed && info.isFile() && format == "jpeg") {
-        QImageReader kind(path);
-        if (!(kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))) {
-            const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
-                + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
-            QFile::remove(made);
-            QProcess jp;
-            jp.start(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns), QStringLiteral("-copy"), QStringLiteral("all"),
-                                                  QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path});
-            bool turned = false;
-            if (jp.waitForStarted(5000)) {
-                if (!jp.waitForFinished(30000)) {
-                    jp.kill();
-                    jp.waitForFinished(2000);
-                } else {
-                    turned = jp.exitStatus() == QProcess::NormalExit && jp.exitCode() == 0 && QFileInfo(made).size() > 0;
-                }
-            }
-            if (turned) {
-                QFile::setPermissions(made, QFile::permissions(path));
-                if (::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) == 0)
-                    return done();
-            }
-            QFile::remove(made);
-        }
-    }
+    if (!changed && Edits::losslessTurnJpeg(path, turns))
+        return done();
     QString why;
     if (!Edits::writePicture(path, turns, &why))
         return fail(why);

@@ -15715,6 +15715,7 @@ describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again 
                 `#include "preview-app/src/edits.h"
 #include <QBuffer>
 #include <QColor>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -16069,6 +16070,33 @@ int main(int argc, char **argv) {
         }
         assert(Edits::revertFromDisk(p));
         assert(!Edits::has(p));
+    }
+
+    // 8) Round ZW: Lossless JPEG turn (Edits::losslessTurnJpeg / jpegtran -perfect)
+    //    on a symlinked JPEG MUST keep the symlink a symlink and turn the real target file!
+    {
+        const QString realDir = dir + "/real_dir";
+        const QString linkDir = dir + "/link_dir";
+        assert(QDir().mkpath(realDir));
+        assert(QDir().mkpath(linkDir));
+        const QString realPath = realDir + "/target.jpg";
+        const QString linkPath = linkDir + "/alias.jpg";
+        QImage orig(32, 16, QImage::Format_RGB32);
+        orig.fill(QColor(15, 160, 210));
+        assert(orig.save(realPath, "JPEG", 95));
+        assert(QFile::link(realPath, linkPath));
+        assert(QFileInfo(linkPath).isSymLink());
+        assert(Edits::losslessTurnJpeg(linkPath, 1));
+        // Symlink MUST still be a symlink pointing to realPath!
+        const QFileInfo linkInfo(linkPath);
+        assert(linkInfo.isSymLink());
+        assert(linkInfo.canonicalFilePath() == QFileInfo(realPath).canonicalFilePath());
+        // Target file MUST now be turned (32x16 -> 16x32)!
+        const QImage turnedTarget = QImageReader(realPath).read();
+        assert(!turnedTarget.isNull() && turnedTarget.size() == QSize(16, 32));
+        // And reading through the symlink sees the same turned picture!
+        const QImage turnedViaLink = QImageReader(linkPath).read();
+        assert(!turnedViaLink.isNull() && turnedViaLink.size() == QSize(16, 32));
     }
 
     std::puts("ZP_PREVIEW_SAVE_OK");
