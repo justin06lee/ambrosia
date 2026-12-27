@@ -129,7 +129,9 @@ SETTINGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/settings.json"
 BACKUP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ambrosia/tenet-check-backup"
 SETTINGS_BACKUP="$BACKUP_DIR/settings.json.bak"
 SETTINGS_META="$BACKUP_DIR/settings.meta"
+SETTINGS_LAST="$BACKUP_DIR/settings.last"
 KWIN_ZOOM_BACKUP="$BACKUP_DIR/kwin-zoom.bak"
+KWIN_ZOOM_LAST="$BACKUP_DIR/kwin-zoom.last"
 SCRATCH_DIR=$(mktemp -d /tmp/ambrosia-tenet-check.XXXXXX)
 SETTINGS_TOUCHED=0
 CREATED_NM_CONNS=()
@@ -197,31 +199,47 @@ restore_backups() {
         if [ "$existed" = "1" ]; then
             if [ -f "$SETTINGS_BACKUP" ]; then
                 if cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null; then
-                    rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META"
-                else
+                    rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST"
+                elif [ -f "$SETTINGS_LAST" ] && [ -f "$SETTINGS_FILE" ] && cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
                     local sdir
                     sdir=$(dirname "$SETTINGS_FILE")
                     mkdir -p "$sdir" 2>/dev/null || true
                     local rtmp="$SETTINGS_FILE.tenet-restore-tmp"
                     if cp -f "$SETTINGS_BACKUP" "$rtmp" 2>/dev/null && mv -f "$rtmp" "$SETTINGS_FILE" 2>/dev/null \
                        && cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE"; then
-                        rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META"
+                        rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST"
                     else
                         rm -f -- "$rtmp" 2>/dev/null || true
                         printf 'tenet-check: ERROR: could not restore %s — keeping backup at %s\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" >&2
                         restore_ok=0
                     fi
+                else
+                    printf 'tenet-check: REFUSED to overwrite %s because it changed outside tenet-check (does not match last script write %s).\n' "$SETTINGS_FILE" "$SETTINGS_LAST" >&2
+                    printf '  Current file: %s\n  Backup file:  %s\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" >&2
+                    printf '  To keep your current settings: rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
+                    printf '  To restore the pre-run backup: cp -f %q %q && rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_FILE" "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
+                    restore_ok=0
                 fi
             else
                 printf 'tenet-check: ERROR: missing settings backup %s (meta says EXISTED=1)\n' "$SETTINGS_BACKUP" >&2
                 restore_ok=0
             fi
         elif [ "$existed" = "0" ]; then
-            rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
             if [ ! -e "$SETTINGS_FILE" ]; then
-                rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" 2>/dev/null || true
+                rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" "$SETTINGS_LAST" 2>/dev/null || true
+            elif [ -f "$SETTINGS_LAST" ] && cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
+                rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
+                if [ ! -e "$SETTINGS_FILE" ]; then
+                    rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" "$SETTINGS_LAST" 2>/dev/null || true
+                else
+                    printf 'tenet-check: ERROR: could not remove created %s — keeping metadata at %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
+                    restore_ok=0
+                fi
             else
-                printf 'tenet-check: ERROR: could not remove created %s — keeping metadata at %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
+                printf 'tenet-check: REFUSED to delete %s because it does not match what tenet-check last wrote (%s).\n' "$SETTINGS_FILE" "$SETTINGS_LAST" >&2
+                printf '  Current file:    %s\n  Backup metadata: %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
+                printf '  To keep your current settings: rm -f %q %q %q\n' "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
+                printf '  To remove it (pre-run state):  rm -f %q && rm -f %q %q %q\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" "$SETTINGS_META" "$SETTINGS_LAST" >&2
                 restore_ok=0
             fi
         else
@@ -232,34 +250,62 @@ restore_backups() {
 
     if [ -f "$KWIN_ZOOM_BACKUP" ]; then
         local kwin_ok=1
+        local kwin_conflict=0
         if command -v kwriteconfig6 >/dev/null 2>&1 && command -v kreadconfig6 >/dev/null 2>&1; then
-            local k v got
+            local k v got expected_last
+            # First pass: verify every key still matches either its original backup OR what this script wrote.
             while IFS='=' read -r k v; do
                 [ -n "$k" ] || continue
-                if [ "$v" = "__UNSET__" ]; then
-                    if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" --delete 2>/dev/null; then
-                        kwin_ok=0
-                    else
-                        got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
-                        [ -z "$got" ] || kwin_ok=0
-                    fi
-                else
-                    if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" "$v" 2>/dev/null; then
-                        kwin_ok=0
-                    else
-                        got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
-                        [ "$got" = "$v" ] || kwin_ok=0
-                    fi
+                got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
+                if [ "$v" = "__UNSET__" ] && [ -z "$got" ]; then
+                    continue
+                elif [ "$v" != "__UNSET__" ] && [ "$got" = "$v" ]; then
+                    continue
+                fi
+                expected_last=""
+                if [ -f "$KWIN_ZOOM_LAST" ]; then
+                    expected_last=$(grep -m1 "^${k}=" "$KWIN_ZOOM_LAST" 2>/dev/null | cut -d= -f2- || true)
+                fi
+                if [ -z "$expected_last" ] || [ "$got" != "$expected_last" ]; then
+                    printf 'tenet-check: REFUSED to overwrite kwinrc [Effect-zoom] %s (current=%q, script-last=%q, backup=%q).\n' "$k" "$got" "$expected_last" "$v" >&2
+                    printf '  Live config: kwinrc [Effect-zoom] %s\n  Backup file: %s\n' "$k" "$KWIN_ZOOM_BACKUP" >&2
+                    printf '  To keep current kwinrc: rm -f %q %q\n' "$KWIN_ZOOM_BACKUP" "$KWIN_ZOOM_LAST" >&2
+                    printf '  To restore backup value manually: inspect %q and apply with kwriteconfig6, then remove %q %q\n' "$KWIN_ZOOM_BACKUP" "$KWIN_ZOOM_BACKUP" "$KWIN_ZOOM_LAST" >&2
+                    kwin_conflict=1
+                    kwin_ok=0
                 fi
             done < "$KWIN_ZOOM_BACKUP"
-            qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+            if [ "$kwin_conflict" -eq 0 ]; then
+                while IFS='=' read -r k v; do
+                    [ -n "$k" ] || continue
+                    if [ "$v" = "__UNSET__" ]; then
+                        if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" --delete 2>/dev/null; then
+                            kwin_ok=0
+                        else
+                            got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
+                            [ -z "$got" ] || kwin_ok=0
+                        fi
+                    else
+                        if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" "$v" 2>/dev/null; then
+                            kwin_ok=0
+                        else
+                            got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
+                            [ "$got" = "$v" ] || kwin_ok=0
+                        fi
+                    fi
+                done < "$KWIN_ZOOM_BACKUP"
+                qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+            fi
         else
             kwin_ok=0
         fi
         if [ "$kwin_ok" -eq 1 ]; then
-            rm -f -- "$KWIN_ZOOM_BACKUP"
+            rm -f -- "$KWIN_ZOOM_BACKUP" "$KWIN_ZOOM_LAST"
         else
-            printf 'tenet-check: ERROR: could not verify restored kwinrc [Effect-zoom] — keeping backup at %s\n' "$KWIN_ZOOM_BACKUP" >&2
+            if [ "$kwin_conflict" -eq 0 ]; then
+                printf 'tenet-check: ERROR: could not verify restored kwinrc [Effect-zoom] — keeping backup at %s\n' "$KWIN_ZOOM_BACKUP" >&2
+            fi
             restore_ok=0
         fi
     fi
@@ -320,14 +366,21 @@ backup_settings() {
 
 patch_settings() {
     backup_settings || return 1
-    python3 - "$SETTINGS_FILE" "$@" <<'PY' || return 1
+    # If we already wrote settings.json earlier in this run and something else changed it
+    # since, refuse to clobber the user's newer edit.
+    if [ -f "$SETTINGS_LAST" ] && [ -f "$SETTINGS_FILE" ] && ! cmp -s "$SETTINGS_LAST" "$SETTINGS_FILE" 2>/dev/null; then
+        printf 'tenet-check: REFUSED to patch %s because it was modified externally during the run.\n' "$SETTINGS_FILE" >&2
+        return 1
+    fi
+    python3 - "$SETTINGS_FILE" "$SETTINGS_LAST" "$@" <<'PY' || return 1
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
+last_path = pathlib.Path(sys.argv[2])
 path.parent.mkdir(parents=True, exist_ok=True)
 data = json.loads(path.read_text("utf-8")) if path.exists() else {}
 if not isinstance(data, dict):
     raise ValueError("settings.json root is not a JSON object")
-for pair in sys.argv[2:]:
+for pair in sys.argv[3:]:
     k, v = pair.split("=", 1)
     if v == "true":
         data[k] = True
@@ -335,8 +388,12 @@ for pair in sys.argv[2:]:
         data[k] = False
     else:
         data[k] = v
+rendered = json.dumps(data, indent=2) + "\n"
+last_tmp = last_path.with_suffix(".last.tmp")
+last_tmp.write_text(rendered, "utf-8")
+last_tmp.replace(last_path)
 tmp = path.with_suffix(".json.tenet-tmp")
-tmp.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
+tmp.write_text(rendered, "utf-8")
 tmp.replace(path)
 PY
     pause 0.6
@@ -771,6 +828,13 @@ run_step_t7() {
         return
     fi
 
+    local kltmp="$KWIN_ZOOM_LAST.tmp"
+    printf 'PointerAxisGestureModifiers=Control\n' > "$kltmp"
+    if ! mv -f "$kltmp" "$KWIN_ZOOM_LAST"; then
+        rm -f "$kltmp" 2>/dev/null || true
+        record_fail "T7-kconfig" "could not persist kwinrc last-write record at $KWIN_ZOOM_LAST"
+        return
+    fi
     if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers Control; then
         record_fail "T7-kwinrc" "kwriteconfig6 failed writing PointerAxisGestureModifiers=Control"
         return
