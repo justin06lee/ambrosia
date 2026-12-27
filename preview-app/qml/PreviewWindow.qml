@@ -427,9 +427,10 @@ Window {
         const priorApproved = (approvedStamps && typeof approvedStamps === "object")
             ? approvedStamps
             : ({});
+        const unrecoverableSet = {};
+        const unrecoverableMissingNames = [];
         if (approvedStamps !== true && typeof App.fileStamp === "function") {
             const missingNames = [];
-            const unrecoverableMissingNames = [];
             const changedNames = [];
             const conflictStamps = {};
             for (const i of dirty) {
@@ -443,6 +444,7 @@ Window {
                 if (!isMissing && !isChanged)
                     continue;
                 if (isMissing && !App.edited(files[i])) {
+                    unrecoverableSet[i] = true;
                     unrecoverableMissingNames.push("“" + App.name(u) + "”");
                     continue;
                 }
@@ -453,21 +455,6 @@ Window {
                     missingNames.push("“" + App.name(u) + "”");
                 else
                     changedNames.push("“" + App.name(u) + "”");
-            }
-            if (unrecoverableMissingNames.length > 0) {
-                clearSaveContinuations();
-                const heading = unrecoverableMissingNames.length === 1
-                    ? "The document " + unrecoverableMissingNames[0] + " was moved or deleted and cannot be saved again."
-                    : unrecoverableMissingNames.length + " documents were moved or deleted and cannot be saved again.";
-                const detail = unrecoverableMissingNames.length === 1
-                    ? "The original file is gone and Preview has no edited pixel copy in memory to recreate it."
-                    : "The original files are gone and Preview has no edited pixel copy in memory to recreate them: " + unrecoverableMissingNames.join(", ") + ".";
-                alert.ask(heading,
-                          detail,
-                          [{ text: "OK", role: "ok", primary: true, cancel: true }],
-                          null,
-                          "diskMissingUnrecoverable");
-                return false;
             }
             const totalConflicts = missingNames.length + changedNames.length;
             if (totalConflicts > 0) {
@@ -532,6 +519,10 @@ Window {
         const burnFailed = {};
         if (view && view.burn) {
             for (const i of dirty) {
+                if (unrecoverableSet[i]) {
+                    all = false;
+                    continue;
+                }
                 if (!view.burn(i)) {
                     burnFailed[i] = true;
                     all = false;
@@ -541,6 +532,10 @@ Window {
         const turns = Object.assign({}, view?.turns ?? {});
         const nextStamps = Object.assign({}, diskStamps);
         for (const i of dirty) {
+            if (unrecoverableSet[i]) {
+                all = false;
+                continue;
+            }
             if (burnFailed[i])
                 continue;
             if (App.save(files[i], turns[i] ?? 0)) {
@@ -561,6 +556,20 @@ Window {
                 view.clearSelection();
                 Qt.callLater(view.refit);
             }
+        }
+        if (unrecoverableMissingNames.length > 0) {
+            clearSaveContinuations();
+            const heading = unrecoverableMissingNames.length === 1
+                ? "The document " + unrecoverableMissingNames[0] + " was moved or deleted and cannot be saved again."
+                : unrecoverableMissingNames.length + " documents were moved or deleted and cannot be saved again.";
+            const detail = unrecoverableMissingNames.length === 1
+                ? "The original file is gone and Preview has no edited pixel copy in memory to recreate it."
+                : "The original files are gone and Preview has no edited pixel copy in memory to recreate them: " + unrecoverableMissingNames.join(", ") + ".";
+            alert.ask(heading,
+                      detail,
+                      [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                      null,
+                      "diskMissingUnrecoverable");
         }
         if (all && then)
             then();
