@@ -90,8 +90,24 @@ Platform.MenuBar {
         id: editMenu
         title: "Edit"
         // In a field, its words; elsewhere the chosen pictures.
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && !bar.field.readOnly && bar.field.canUndo; onTriggered: { if (!bar.field.readOnly) bar.field.undo(); } }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && !bar.field.readOnly && bar.field.canRedo; onTriggered: { if (!bar.field.readOnly) bar.field.redo(); } }
+        Platform.MenuItem {
+            text: bar.field === null && bar.photos.undoPhotoActionLabel !== "" ? ("Undo " + bar.photos.undoPhotoActionLabel) : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.photos.canUndoPhotoAction
+            onTriggered: {
+                if (bar.field !== null) { if (!bar.field.readOnly && bar.field.canUndo) bar.field.undo(); }
+                else bar.photos.act("undo", bar.photos.undoPhotoAction);
+            }
+        }
+        Platform.MenuItem {
+            text: bar.field === null && bar.photos.redoPhotoActionLabel !== "" ? ("Redo " + bar.photos.redoPhotoActionLabel) : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.photos.canRedoPhotoAction
+            onTriggered: {
+                if (bar.field !== null) { if (!bar.field.readOnly && bar.field.canRedo) bar.field.redo(); }
+                else bar.photos.act("redo", bar.photos.redoPhotoAction);
+            }
+        }
         Platform.MenuSeparator {}
         readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && !editMenu.secretField && !bar.field.readOnly && bar.field.selectedText !== ""; onTriggered: { if (!editMenu.secretField && !bar.field.readOnly) bar.field.cut(); } }
@@ -266,7 +282,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.photos.act("minimize", bar.photos.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.photos.toggleZoom() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Info"; shortcut: "Ctrl+I"; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
+        Platform.MenuItem { text: "Info"; shortcut: "Ctrl+I"; enabled: bar.some > 0; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
         Platform.MenuItem { text: "Keyword Manager"; shortcut: "Ctrl+K"; onTriggered: bar.photos.act("keywords", bar.photos.openKeywordsManager) }
     }
 }

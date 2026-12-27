@@ -2505,13 +2505,32 @@ QtObject {
     signal slideshowExported(bool ok, string outputPath)
     signal rescanFinished(bool ok, int count, string error)
     signal saveError(string message)
+    property var favMap: ({})
+    property var hiddenMap: ({})
+    property var rotateCalls: []
+    property var removeFromAlbumCalls: []
+    property bool failNextRotate: false
+    property bool failNextFav: false
     function countOf(s) { return s === "library" ? 2 : 0; }
     function setRoot(p) {}
     function rescan() {}
-    function setFavorite(ps, on) {}
-    function setHidden(ps, on) {}
-    function isFavorite(p) { return false; }
-    function isHidden(p) { return false; }
+    function setFavorite(ps, on) {
+        if (failNextFav) { failNextFav = false; return; }
+        const copy = Object.assign({}, favMap);
+        for (let i = 0; i < ps.length; ++i) copy[ps[i]] = !!on;
+        favMap = copy;
+        revision += 1;
+        changed();
+    }
+    function setHidden(ps, on) {
+        const copy = Object.assign({}, hiddenMap);
+        for (let i = 0; i < ps.length; ++i) copy[ps[i]] = !!on;
+        hiddenMap = copy;
+        revision += 1;
+        changed();
+    }
+    function isFavorite(p) { return Boolean(favMap[p]); }
+    function isHidden(p) { return Boolean(hiddenMap[p]); }
     function title(p) { return p.indexOf("mountain") >= 0 ? "Mountain" : "Beach"; }
     function setTitle(p, t) {}
     function caption(p) { return ""; }
@@ -2594,7 +2613,9 @@ QtObject {
         }
         return true;
     }
-    function removeFromAlbum(id, ps) {}
+    function removeFromAlbum(id, ps) {
+        removeFromAlbumCalls = removeFromAlbumCalls.concat([{ id: id, paths: ps }]);
+    }
     function reorderAlbum(id, ps, idx) {}
     function moveAlbumToFolder(a, f) {}
     function albumName(id) { return ""; }
@@ -2611,7 +2632,11 @@ QtObject {
     function mergeDuplicateGroup(k) { return 0; }
     function mergeAllDuplicates() { return 0; }
     function trash(ps) { return 0; }
-    function rotate(ps, l) { return 0; }
+    function rotate(ps, l) {
+        if (failNextRotate) { failNextRotate = false; return 0; }
+        rotateCalls = rotateCalls.concat([{ paths: ps, left: !!l }]);
+        return ps.length;
+    }
     function trimVideo(p, s, e, r) { return ""; }
     function hasEdits(p) { return false; }
     function editParams(p) { return ({}); }
@@ -3001,6 +3026,57 @@ Item {
                 wait(15);
                 compare(photoErrBanner.visible, true);
                 verify(photoErrBanner.width <= photosWin.width - 40);
+
+                // Round VY: Undo/Redo for Rotate, Favorite, Hide, and Remove from Album (+ refused mutation guard)
+                photosWin.go("library");
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                wait(20);
+                compare(photosWin.canUndoPhotoAction, false);
+                // 1) Refused favorite (read-only) must NOT push bogus undo step!
+                Library.failNextFav = true;
+                photosWin.toggleFavorite();
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
+                compare(photosWin.canUndoPhotoAction, false);
+                // 2) Favorite -> Undo -> Redo -> Undo!
+                photosWin.toggleFavorite();
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), true);
+                compare(photosWin.canUndoPhotoAction, true);
+                compare(photosWin.undoPhotoActionLabel, "Favorite");
+                verify(photosWin.undoPhotoAction());
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
+                compare(photosWin.canRedoPhotoAction, true);
+                verify(photosWin.redoPhotoAction());
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), true);
+                verify(photosWin.undoPhotoAction());
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
+                // 3) Rotate Left -> Undo calls Rotate Right -> Redo calls Rotate Left; refused rotate (0 turned) does NOT push!
+                Library.failNextRotate = true;
+                photosWin.rotate(true);
+                compare(photosWin.canUndoPhotoAction, false);
+                photosWin.rotate(true);
+                compare(Library.rotateCalls.length, 1);
+                compare(Library.rotateCalls[0].left, true);
+                verify(photosWin.undoPhotoAction());
+                compare(Library.rotateCalls.length, 2);
+                compare(Library.rotateCalls[1].left, false);
+                verify(photosWin.redoPhotoAction());
+                compare(Library.rotateCalls.length, 3);
+                compare(Library.rotateCalls[2].left, true);
+                // 4) Hide -> Undo unhides!
+                photosWin.setHidden(true);
+                compare(Library.isHidden("/tmp/Pictures/beach.jpg"), true);
+                verify(photosWin.undoPhotoAction());
+                compare(Library.isHidden("/tmp/Pictures/beach.jpg"), false);
+                // 5) Remove from album -> Undo re-adds to album!
+                photosWin.go("album:a2");
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                const prevAdds = Library.addToAlbumCalls.length;
+                photosWin.deletePicked(false);
+                compare(Library.removeFromAlbumCalls.length, 1);
+                compare(Library.removeFromAlbumCalls[0].id, "a2");
+                verify(photosWin.undoPhotoAction());
+                compare(Library.addToAlbumCalls.length, prevAdds + 1);
+                compare(Library.addToAlbumCalls[Library.addToAlbumCalls.length - 1].id, "a2");
 
                 photosWin.close();
             }
