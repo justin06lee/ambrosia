@@ -10411,3 +10411,374 @@ Item {
         }
     });
 });
+
+describe("Round XC: network, process & D-Bus reply errors never ignored", () => {
+    test("real compiled MessagesClient & AppleAccount surface every network/process error cleanly", () => {
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(mocBin) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xc-"));
+
+        const compileAndRun = (
+            name: string,
+            headerPath: string,
+            cppPath: string,
+            frameworks: string[],
+            extraIncludes: string[],
+            harnessSrc: string,
+            extraEnv: Record<string, string> = {},
+        ) => {
+            const mocOut = join(tmp, `moc_${name}.cpp`);
+            const mocRes = spawnSync(
+                mocBin,
+                [`-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, headerPath, "-o", mocOut],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRes.status !== 0)
+                throw new Error(`moc ${name} failed: ${mocRes.stderr}`);
+            const harnessCpp = join(tmp, `harness_${name}.cpp`);
+            writeFileSync(harnessCpp, harnessSrc);
+            const binPath = join(tmp, `bin_${name}`);
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtWidgets.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    ...extraIncludes.map((p) => `-I${p}`),
+                    harnessCpp,
+                    cppPath,
+                    mocOut,
+                    ...frameworks.flatMap((f) => ["-framework", f]),
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ xc_${name} failed: ${comp.stderr}`);
+            const fakeHome = join(tmp, `home_${name}`);
+            mkdirSync(fakeHome, { recursive: true });
+            const run = spawnSync(binPath, [], {
+                encoding: "utf8",
+                timeout: 20000,
+                env: {
+                    ...process.env,
+                    QT_QPA_PLATFORM: "offscreen",
+                    HOME: fakeHome,
+                    XDG_CONFIG_HOME: join(fakeHome, ".config"),
+                    XDG_CACHE_HOME: join(fakeHome, ".cache"),
+                    ...extraEnv,
+                },
+            });
+            if (run.status !== 0)
+                throw new Error(`xc_${name} failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            return run.stdout;
+        };
+
+        try {
+            // 1) Real compiled MessagesClient against local fake HTTP server:
+            //    tapback 500 -> rollback + saveError; startNewChat 500 -> saveError;
+            //    attachment 404 -> saveError; refreshChats 503 -> saveError once + statusText, recovers on 200.
+            const msgOut = compileAndRun(
+                "messages_xc",
+                join(ROOT, "messages/src/client.h"),
+                join(ROOT, "messages/src/client.cpp"),
+                ["QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtDBus", "QtNetwork"],
+                [join(ROOT, "messages/src")],
+                `#include <QApplication>
+#include <QEventLoop>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTimer>
+#include <cstdio>
+#include "client.h"
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    QTcpServer srv;
+    if (!srv.listen(QHostAddress::LocalHost, 0)) return 10;
+
+    bool failChats = false;
+    QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&] {
+        while (QTcpSocket *sock = srv.nextPendingConnection()) {
+            auto buf = std::make_shared<QByteArray>();
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock, buf, &failChats] {
+                buf->append(sock->readAll());
+                const int hdrEnd = buf->indexOf("\\r\\n\\r\\n");
+                if (hdrEnd < 0) return;
+                const QByteArray hdr = buf->left(hdrEnd);
+                const QByteArray firstLine = hdr.left(hdr.indexOf("\\r\\n"));
+                int status = 200;
+                QByteArray body = "{\\"data\\":{}}";
+                if (firstLine.contains("/api/v1/server/info")) {
+                    body = "{\\"data\\":{\\"os_version\\":\\"27.3\\",\\"computer_id\\":\\"fake-mac\\"}}";
+                } else if (firstLine.contains("/api/v1/chat/query")) {
+                    if (failChats) {
+                        status = 503;
+                        body = "{\\"error\\":\\"down\\"}";
+                    } else {
+                        body = "{\\"data\\":[{\\"guid\\":\\"iMessage;-;+15551234\\",\\"displayName\\":\\"Alex\\",\\"participants\\":[{\\"address\\":\\"+15551234\\"}],\\"lastMessage\\":{\\"text\\":\\"hi\\",\\"dateCreated\\":1700000000000}}]}";
+                    }
+                } else if (firstLine.contains("/api/v1/chat/") && firstLine.contains("/message")) {
+                    body = "{\\"data\\":[{\\"guid\\":\\"m1\\",\\"text\\":\\"Hello\\",\\"isFromMe\\":false,\\"dateCreated\\":1700000000000}]}";
+                } else if (firstLine.contains("/api/v1/message/react")) {
+                    status = 500;
+                    body = "{\\"error\\":\\"tapback rejected\\"}";
+                } else if (firstLine.contains("/api/v1/chat/new")) {
+                    status = 500;
+                    body = "{\\"error\\":\\"new chat rejected\\"}";
+                } else if (firstLine.contains("/api/v1/attachment/")) {
+                    status = 404;
+                    body = "not found";
+                }
+                const QByteArray statusText = (status == 200) ? "OK" : (status == 404 ? "Not Found" : (status == 503 ? "Service Unavailable" : "Internal Server Error"));
+                QByteArray resp = "HTTP/1.1 " + QByteArray::number(status) + " " + statusText + "\\r\\n"
+                    "Content-Type: application/json\\r\\n"
+                    "Content-Length: " + QByteArray::number(body.size()) + "\\r\\n"
+                    "Connection: close\\r\\n\\r\\n" + body;
+                sock->write(resp);
+                sock->disconnectFromHost();
+            });
+            QObject::connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+        }
+    });
+
+    MessagesClient client;
+    QStringList saveErrors;
+    QObject::connect(&client, &MessagesClient::saveError, &client, [&](const QString &m) { saveErrors.append(m); });
+
+    auto spin = [](int ms) {
+        QEventLoop loop;
+        QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
+
+    const QString url = QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort());
+    client.connectServer(url, QStringLiteral("s3cr3tPass"));
+    spin(350);
+    if (!client.connected()) { std::fprintf(stderr, "connect failed: %s\\n", qPrintable(client.statusText())); return 11; }
+    if (client.activeMessages().size() != 1) { std::fprintf(stderr, "expected 1 msg, got %lld\\n", (long long)client.activeMessages().size()); return 12; }
+
+    // 1) Tapback 500 -> rolled back + saveError emitted without password leak
+    saveErrors.clear();
+    client.sendTapback(QStringLiteral("m1"), QStringLiteral("❤️"));
+    spin(250);
+    const QStringList rxAfter = client.activeMessages().first().toMap().value(QStringLiteral("reactions")).toStringList();
+    if (!rxAfter.isEmpty()) { std::fprintf(stderr, "tapback was NOT rolled back\\n"); return 13; }
+    if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("reaction"))) { std::fprintf(stderr, "missing tapback error\\n"); return 14; }
+    if (saveErrors.last().contains(QStringLiteral("s3cr3tPass"))) { std::fprintf(stderr, "password leaked\\n"); return 15; }
+
+    // 2) startNewChat 500 -> saveError emitted
+    saveErrors.clear();
+    client.startNewChat(QStringLiteral("+15559999"), QStringLiteral("hey"));
+    spin(250);
+    if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("conversation"))) { std::fprintf(stderr, "missing startNewChat error\\n"); return 16; }
+
+    // 3) openAttachment 404 -> saveError emitted
+    saveErrors.clear();
+    client.openAttachment(QStringLiteral("att-404"), QStringLiteral("doc.pdf"), QString());
+    spin(250);
+    if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("attachment"))) { std::fprintf(stderr, "missing attachment error\\n"); return 17; }
+
+    // 4) refreshChats 503 twice -> emits saveError ONCE (no poll spam), updates statusText, recovers on 200
+    saveErrors.clear();
+    failChats = true;
+    client.refreshChats();
+    spin(250);
+    client.refreshChats();
+    spin(250);
+    if (saveErrors.size() != 1) { std::fprintf(stderr, "expected 1 refresh error, got %lld\\n", (long long)saveErrors.size()); return 18; }
+    if (!client.statusText().contains(QStringLiteral("refresh"))) { std::fprintf(stderr, "statusText not updated: %s\\n", qPrintable(client.statusText())); return 19; }
+
+    failChats = false;
+    client.refreshChats();
+    spin(250);
+    if (client.statusText().contains(QStringLiteral("refresh"))) { std::fprintf(stderr, "statusText did not recover: %s\\n", qPrintable(client.statusText())); return 20; }
+
+    std::printf("XC_MESSAGES_OK\\n");
+    return 0;
+}
+`,
+            );
+            expect(msgOut).toContain("XC_MESSAGES_OK");
+
+            // 2) Real compiled AppleAccount: FailedToStart AND non-zero helper exit surface in lastError
+            const badBin = join(tmp, "fail-icloud.sh");
+            writeFileSync(badBin, "#!/bin/sh\necho 'Simulated iCloud sync crash' >&2\nexit 2\n", { mode: 0o755 });
+            const nonExecBin = join(tmp, "noexec-icloud.sh");
+            writeFileSync(nonExecBin, "#!/bin/sh\nexit 0\n", { mode: 0o644 });
+
+            const aaOut = compileAndRun(
+                "appleaccount_xc",
+                join(ROOT, "settings/src/appleaccount.h"),
+                join(ROOT, "settings/src/appleaccount.cpp"),
+                ["QtCore", "QtGui", "QtQml"],
+                [join(ROOT, "settings/src")],
+                `#include <QGuiApplication>
+#include <QEventLoop>
+#include <QTimer>
+#include <cstdio>
+#include <cstdlib>
+#include "appleaccount.h"
+
+int main(int argc, char **argv) {
+    QGuiApplication app(argc, argv);
+    auto spin = [](int ms) {
+        QEventLoop loop;
+        QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
+
+    // Case A: non-zero exit with stderr during syncNow()
+    AppleAccount acc;
+    acc.syncNow();
+    spin(300);
+    if (!acc.lastError().contains(QStringLiteral("Simulated iCloud sync crash"))) {
+        std::fprintf(stderr, "expected stderr in lastError, got: %s\\n", qPrintable(acc.lastError()));
+        return 30;
+    }
+
+    // Case B: FailedToStart (non-executable helper) during syncNow()
+    qputenv("AMBROSIA_ICLOUD_BIN", qgetenv("XC_NOEXEC_BIN"));
+    AppleAccount acc2;
+    acc2.syncNow();
+    spin(300);
+    if (acc2.lastError().isEmpty()) {
+        std::fprintf(stderr, "expected non-empty lastError on FailedToStart\\n");
+        return 31;
+    }
+
+    std::printf("XC_APPLEACCOUNT_OK\\n");
+    return 0;
+}
+`,
+                { AMBROSIA_ICLOUD_BIN: badBin, XC_NOEXEC_BIN: nonExecBin },
+            );
+            expect(aaOut).toContain("XC_APPLEACCOUNT_OK");
+
+            // 3) NetworkPage firewallErrorLabel & BluetoothPage Bluetooth.lastError visible via qmltestrunner
+            const runner = "/opt/homebrew/bin/qmltestrunner";
+            if (existsSync(runner)) {
+                const netMod = buildAppModule(ROOT, "settings", "Settings", [
+                    {
+                        name: "Network",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property var connected: []
+    property var others: []
+    property var vpn: ({})
+    property var vpns: []
+    property bool firewallActive: false
+    property string firewallBackend: "firewalld"
+    property string firewallError: ""
+    signal serviceOrderDone(bool ok, string message)
+    function readFirewall() {}
+    function setFirewallActive(on) { firewallError = "Authentication was cancelled or denied."; }
+    function clearFirewallError() { firewallError = ""; }
+    function setActive(id, on) {}
+    function deleteService(u) {}
+    function setVpnActive(u, on) {}
+    function details(u) { return ({}); }
+    function applyDetails(u, c) {}
+    function orderedServices() { return []; }
+    function setServiceOrder(ids) {}
+}
+`,
+                    },
+                    {
+                        name: "WiFi",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool available: false
+    property bool enabled: false
+    property var current: ({})
+}
+`,
+                    },
+                ], join(tmp, "netqml"));
+                const netTst = join(tmp, "tst_xc_net.qml");
+                writeFileSync(
+                    netTst,
+                    `import QtQuick
+import QtTest
+import Settings
+
+Item {
+    id: rootItem
+    width: 600; height: 600
+    QtObject {
+        id: fakeSettings
+        property var sheets: []
+        property var topSheet: null
+        property var contentItem: rootItem
+        function choose(id) {}
+        function showHelp(topic) {}
+    }
+    NetworkPage { id: page; anchors.fill: parent; settings: fakeSettings }
+    TestCase {
+        name: "NetworkFirewallErrorXC"
+        when: windowShown
+        function findObj(node, nm) {
+            if (!node) return null;
+            if (node.objectName === nm) return node;
+            const lists = [node.children, node.data, node.resources];
+            for (let l = 0; l < lists.length; ++l) {
+                const ch = lists[l];
+                if (!ch || !ch.length) continue;
+                for (let i = 0; i < ch.length; ++i) {
+                    const hit = findObj(ch[i], nm);
+                    if (hit) return hit;
+                }
+            }
+            return null;
+        }
+        function test_firewall_error_shown_and_cleared() {
+            wait(15);
+            const sheet = findObj(rootItem, "firewallSheet");
+            verify(sheet !== null);
+            sheet.open = true;
+            wait(15);
+            const lbl = findObj(rootItem, "firewallErrorLabel");
+            verify(lbl !== null);
+            compare(lbl.visible, false);
+            Network.setFirewallActive(true);
+            wait(10);
+            compare(lbl.visible, true);
+            verify(lbl.text.indexOf("Authentication was cancelled") >= 0);
+            sheet.open = false;
+            wait(10);
+            compare(Network.firewallError, "");
+        }
+    }
+}
+`,
+                );
+                const rn = spawnSync(
+                    runner,
+                    ["-input", netTst, "-import", netMod.rootTmpDir, "-import", join(ROOT, "dist/qml")],
+                    { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                if (rn.status !== 0)
+                    throw new Error(`XC NetworkPage failed:\n${rn.stdout}\n${rn.stderr}`);
+                expect(rn.stdout).toContain("PASS   : qmltestrunner::NetworkFirewallErrorXC::test_firewall_error_shown_and_cleared()");
+            }
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

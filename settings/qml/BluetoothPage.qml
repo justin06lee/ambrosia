@@ -352,6 +352,11 @@ Page {
     Connections {
         target: Bluetooth
         function onFailed(address, name) {
+            const detail = String(Bluetooth.lastError || "").trim();
+            if (detail !== "") {
+                page.errorText = detail;
+                return;
+            }
             const label = String(name || address || "").trim();
             page.errorText = label !== ""
                 ? qsTr("Couldn’t connect to “%1”. Make sure it is turned on and in range.").arg(label)

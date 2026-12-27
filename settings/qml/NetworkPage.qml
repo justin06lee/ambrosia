@@ -200,13 +200,24 @@ Page {
 
     Sheet {
         id: firewallSheet
+        objectName: "firewallSheet"
         settings: page.settings
         sheetWidth: 380
         below: 20
+        onOpenChanged: if (!open && Network.clearFirewallError) Network.clearFirewallError()
         onAccepted: close()
         Label {
             font.weight: 600
             text: qsTr("Firewall")
+        }
+        Label {
+            objectName: "firewallErrorLabel"
+            visible: (Network.firewallError || "") !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.palette.red
+            text: Network.firewallError || ""
         }
         Box {
             width: parent.width

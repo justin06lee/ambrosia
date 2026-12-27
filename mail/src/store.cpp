@@ -1444,7 +1444,15 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             }
             if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
                 proc.setReadChannel(QProcess::StandardError);
-                return QString::fromUtf8(proc.read(64 * 1024)).trimmed();
+                QString err = QString::fromUtf8(proc.read(64 * 1024)).trimmed();
+                if (!pass.isEmpty())
+                    err.replace(pass, QStringLiteral("***"));
+                if (err.isEmpty()) {
+                    err = (proc.exitStatus() == QProcess::CrashExit)
+                        ? QStringLiteral("Couldn’t send message (curl terminated unexpectedly).")
+                        : QStringLiteral("Couldn’t send message (curl exited with code %1).").arg(proc.exitCode());
+                }
+                return err;
             }
         }
     }
