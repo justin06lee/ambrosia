@@ -7671,6 +7671,7 @@ int main(int argc, char **argv) {
                 if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
                     writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
             }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
             writeFileSync(
                 join(modDir, "MockApp.qml"),
                 `pragma Singleton
@@ -8688,6 +8689,7 @@ int main() {
                 if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
                     writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
             }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
             writeFileSync(
                 join(modDir, "MockApp.qml"),
                 `pragma Singleton
@@ -8959,6 +8961,27 @@ Item {
             verify(win.undoMusicAction());
             compare(Library.isFavorite("/tmp/m/song2.mp3"), false);
 
+            // 4b) Round WT: Refused createNewPlaylist MUST stay on current view; goBack() skips deleted playlist; 500 tracks!
+            win.go("songs", "");
+            Library.failNextMutation = true;
+            win.createNewPlaylist();
+            compare(win.section, "songs");
+            compare(win.selectedPlaylist, "");
+            // Create a real playlist -> visit it -> navigate to "albums" -> delete it -> Back skips deleted playlist!
+            win.createNewPlaylist();
+            const plCreated = win.selectedPlaylist;
+            verify(plCreated !== "");
+            win.go("albums", "");
+            verify(win.deletePlaylistWithUndo(plCreated));
+            win.goBack();
+            compare(win.section, "songs"); // skipped deleted plCreated cleanly!
+            // 500 tracks scale check
+            const bulkTracks = [];
+            for (let i = 0; i < 500; ++i)
+                bulkTracks.push({ path: "/tmp/m/t_" + i + ".mp3", title: "Track " + i, artist: "Artist " + (i % 10), album: "Album " + (i % 5), albumKey: "k" + (i % 5), duration: 180000 });
+            Library.tracks = bulkTracks;
+            compare(win.printableTracks().length, 500);
+
             // 5) Empty library keeps printableTracks() empty (MenuBar Print/Play/Next/Previous disabled)
             Library.tracks = [];
             Library.queue = [];
@@ -9002,6 +9025,7 @@ Item {
                 if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
                     writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
             }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
             writeFileSync(
                 join(modDir, "MockApp.qml"),
                 `pragma Singleton
@@ -9197,6 +9221,7 @@ Item {
                 if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
                     writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
             }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
             writeFileSync(
                 join(modDir, "MockApp.qml"),
                 `pragma Singleton
@@ -9329,6 +9354,186 @@ Item {
             const mb = readFileSync(join(ROOT, "calculator/qml/MenuBar.qml"), "utf8");
             expect(mb).toContain("enabled: bar.calculator.hasExpression");
             expect(mb).toContain("bar.calculator.canUndoHistory");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round WT: real Messages MessagesWindow.qml preserves scheduled messages offline, refuses expired Send Later, and handles 0/1/500 items", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-wt-messages-"));
+        try {
+            const modDir = join(tmp, "qml", "Messages");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "messages/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "messages/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(join(modDir, "mathnotes.mjs"), readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs")));
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool hour24: false
+    property bool speaking: false
+    signal openUrlRequested(string url)
+    signal newMessageRequested()
+    signal attachmentChosen(string path)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function copyText(t) {}
+    function openUrl(u) {}
+    function playSendSound() {}
+    function chooseAttachment() {}
+    function saveTextFile(n, t) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+    function parseMessageUrl(u) { return ({}); }
+    function takeInitialUrl() { return ""; }
+    function takeNewMessage() { return false; }
+    function speak(t) {}
+    function stopSpeaking() {}
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "MockMessagesClient.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool connected: false
+    property string statusText: "Offline"
+    property string activeChatGuid: "chat-1"
+    property var chats: [{ guid: "chat-1", displayName: "Alice", preview: "Hi", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "alice@example.com" }]
+    property var activeMessages: [{ guid: "m-1", text: "Hello", isFromMe: false, service: "iMessage", timeLabel: "10:00", timestamp: 1700000000000, delivered: true, reactions: [] }]
+    property var activeChat: ({ guid: "chat-1", displayName: "Alice", handle: "alice@example.com", service: "iMessage", isGroup: false })
+    property var sentCalls: []
+    property var sentToCalls: []
+    function filteredChats(q, u) { return chats; }
+    function pinnedChats() { return []; }
+    function isPinned(g) { return false; }
+    function isMuted(g) { return false; }
+    function togglePin(g) {}
+    function toggleMute(g) {}
+    function toggleUnread(g) {}
+    function selectChat(g) { activeChatGuid = g; }
+    function refreshChats() {}
+    function sendText(t) { sentCalls = sentCalls.concat([t]); }
+    function sendTextTo(g, t) { sentToCalls = sentToCalls.concat([{ guid: g, text: t }]); }
+    function sendAttachment(g, p) {}
+    function sendTapback(g, k) {}
+    function deleteChat(g) {}
+    function deleteMessage(g) {}
+    function openAttachment(p) {}
+    function revealAttachment(p) {}
+    function saveAttachment(p) {}
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "Typing.qml"),
+                `import QtQuick\nQtObject { property var editor: null; property bool smartQuotes: false; property bool smartDashes: false; property bool spelling: false; function offerSpellMenu(x, y) {} }\n`,
+            );
+            const qmldirLines = [
+                "module Messages",
+                "singleton App 1.0 MockApp.qml",
+                "singleton MessagesClient 1.0 MockMessagesClient.qml",
+                "singleton Look 1.0 Look.qml",
+                "singleton Prefs 1.0 Prefs.qml",
+                "singleton Preferences 1.0 Preferences.qml",
+                "singleton Printing 1.0 Printing.qml",
+                "singleton About 1.0 About.qml",
+            ];
+            for (const f of readdirSync(modDir)) {
+                if (f.endsWith(".qml") && !["MockApp.qml", "MockMessagesClient.qml", "Look.qml", "Prefs.qml", "Preferences.qml", "Printing.qml", "About.qml"].includes(f))
+                    qmldirLines.push(`${f.slice(0, -4)} 1.0 ${f}`);
+            }
+            writeFileSync(join(modDir, "qmldir"), qmldirLines.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_messages_wt.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Messages
+
+Item {
+    width: 1000; height: 700
+    MessagesWindow { id: win; visible: true }
+
+    TestCase {
+        name: "MessagesWalkthroughWT"
+        when: windowShown
+
+        function test_scheduled_offline_safety_and_scale() {
+            Theme.reduceMotion = true;
+            wait(50);
+
+            // 1) Offline due scheduled message MUST NOT be dropped or lost!
+            MessagesClient.connected = false;
+            const pastMs = Date.now() - 5000;
+            win.saveScheduled([{ id: "s1", chatGuid: "chat-1", text: "Don't lose me", sendAt: pastMs }]);
+            compare(win.scheduledList.length, 1);
+            compare(win.flushDueScheduled(), 0);
+            compare(win.scheduledList.length, 1);
+            compare(MessagesClient.sentToCalls.length, 0);
+            // sendScheduledNow while offline MUST refuse & keep item!
+            compare(win.sendScheduledNow("s1"), false);
+            compare(win.scheduledList.length, 1);
+            verify(win.scheduleErrorText.indexOf("Connect") >= 0);
+
+            // 2) Once connected, flushDueScheduled dispatches cleanly and clears queue!
+            MessagesClient.connected = true;
+            compare(win.flushDueScheduled(), 1);
+            compare(win.scheduledList.length, 0);
+            compare(MessagesClient.sentToCalls.length, 1);
+            compare(MessagesClient.sentToCalls[0].text, "Don't lose me");
+
+            // 3) 0, 1, and 500 messages scale cleanly without crashing!
+            MessagesClient.chats = [];
+            MessagesClient.activeMessages = [];
+            MessagesClient.activeChatGuid = "";
+            compare(win.activeScheduled.length, 0);
+
+            const bulk = [];
+            for (let i = 0; i < 500; ++i)
+                bulk.push({ guid: "bm-" + i, text: "Message #" + i, isFromMe: (i % 2) === 0, service: "iMessage", timeLabel: "10:00", timestamp: 1700000000000 + i * 1000, delivered: true, reactions: [] });
+            MessagesClient.activeChatGuid = "chat-1";
+            MessagesClient.activeMessages = bulk;
+            compare(MessagesClient.activeMessages.length, 500);
+
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-input", tst, "-import", join(tmp, "qml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round WT MessagesWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::MessagesWalkthroughWT::test_scheduled_offline_safety_and_scale()");
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }

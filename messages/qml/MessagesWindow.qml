@@ -62,13 +62,20 @@ Window {
         sendLaterOpen = false;
         composeInput.forceActiveFocus();
     }
+    property string scheduleErrorText: ""
     function saveScheduled(list) {
         Prefs.scheduledMessagesJson = JSON.stringify(list);
     }
     function dispatchComposer() {
         const txt = composeInput.text.trim();
         if (txt === "" || MessagesClient.activeChatGuid === "") return;
-        if (sendLaterAt > Date.now()) {
+        scheduleErrorText = "";
+        if (sendLaterAt > 0) {
+            if (sendLaterAt <= Date.now()) {
+                sendLaterAt = 0;
+                scheduleErrorText = qsTr("Scheduled time has already passed. Pick a future time or press Return to send now.");
+                return;
+            }
             const next = scheduledList.concat([{
                 id: "sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
                 chatGuid: MessagesClient.activeChatGuid,
@@ -88,28 +95,37 @@ Window {
     }
     function sendScheduledNow(id) {
         const item = scheduledList.find(x => x.id === id);
-        if (!item) return;
+        if (!item) return false;
+        if (!MessagesClient.connected) {
+            scheduleErrorText = qsTr("Connect to BlueBubbles before sending scheduled messages.");
+            return false;
+        }
+        scheduleErrorText = "";
         saveScheduled(scheduledList.filter(x => x.id !== id));
         MessagesClient.sendTextTo(item.chatGuid, item.text);
         if (Prefs.playSoundEffects) App.playSendSound();
+        return true;
     }
     function cancelScheduled(id) {
         saveScheduled(scheduledList.filter(x => x.id !== id));
+    }
+    function flushDueScheduled() {
+        if (!MessagesClient.connected) return 0;
+        const now = Date.now();
+        const due = win.scheduledList.filter(x => x.sendAt <= now);
+        if (due.length === 0) return 0;
+        win.saveScheduled(win.scheduledList.filter(x => x.sendAt > now));
+        for (let i = 0; i < due.length; i++) {
+            MessagesClient.sendTextTo(due[i].chatGuid, due[i].text);
+        }
+        if (Prefs.playSoundEffects) App.playSendSound();
+        return due.length;
     }
     Timer {
         interval: 1000
         repeat: true
         running: win.scheduledList.length > 0
-        onTriggered: {
-            const now = Date.now();
-            const due = win.scheduledList.filter(x => x.sendAt <= now);
-            if (due.length === 0) return;
-            win.saveScheduled(win.scheduledList.filter(x => x.sendAt > now));
-            for (let i = 0; i < due.length; i++) {
-                MessagesClient.sendTextTo(due[i].chatGuid, due[i].text);
-            }
-            if (Prefs.playSoundEffects) App.playSendSound();
-        }
+        onTriggered: win.flushDueScheduled()
     }
     Shortcut {
         sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]
