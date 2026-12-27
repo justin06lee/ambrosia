@@ -2730,6 +2730,8 @@ QtObject {
 QtObject {
     property string root: "/tmp/notes"
     property string attachments: "/tmp/notes/.attachments"
+    property var createdFolders: []
+    property var writtenNotes: []
     signal changed()
     function folders() { return ["Notes", ".deleted"]; }
     function read() {
@@ -2741,10 +2743,16 @@ QtObject {
     function stamps() { return [{ folder: "Notes", id: "n1", stamp: 1700000000000 }, { folder: ".deleted", id: "n2", stamp: 1700000000000 }]; }
     function stampOf(f, id) { return 1700000000000; }
     function one(f, id) { return ({ text: "# Note", stamp: 1700000000000 }); }
-    function write(f, id, t) { return true; }
+    function write(f, id, t) {
+        writtenNotes = writtenNotes.concat([{ folder: f, id: id, text: t }]);
+        return true;
+    }
     function move(id, a, b) { return true; }
     function remove(f, id) { return true; }
-    function createFolder(n) { return true; }
+    function createFolder(n) {
+        createdFolders = createdFolders.concat([n]);
+        return true;
+    }
     function renameFolder(a, b) { return true; }
     function removeFolder(n) { return true; }
     function prune(u) { return 0; }
@@ -2753,7 +2761,12 @@ QtObject {
     function encryptNote(p, pw) { return ""; }
     function decryptNote(p, pw) { return ({ ok: false }); }
     function writeExternalFile(u, t) { return true; }
-    function readExternalFile(p) { return ({ ok: false }); }
+    function readExternalFile(p) {
+        if (String(p).indexOf("missing") >= 0)
+            return ({ ok: false, name: "missing", text: "" });
+        const base = String(p).split("/").pop().replace(/\.md$/, "");
+        return ({ ok: true, name: base, text: "# " + base + "\\nImported body" });
+    }
 }`,
             },
             {
@@ -2919,6 +2932,66 @@ Item {
                 notesWin.chooseFolder("Notes");
                 wait(25);
                 compare(galleryBanner.visible, false);
+
+                // Round UC: ImportNotesAccessory + NoteProgressSheet wired in File ▸ Import to Notes…
+                notesWin.requestActivate();
+                wait(20);
+                const impConfirm = findByName(notesWin, "notesImportConfirmOverlay");
+                const impAcc = findByName(notesWin, "notesImportAccessory");
+                const impCheck = findByName(notesWin, "importPreserveCheck");
+                const impOk = findByName(notesWin, "notesImportOkBtn");
+                const impProg = findByName(notesWin, "notesImportProgressOverlay");
+                const impErr = findByName(notesWin, "notesImportErrorSheet");
+                verify(impConfirm && impAcc && impCheck && impOk && impProg && impErr);
+
+                // 1. Trigger import of 3 files (2 readable under Projects/, 1 unreadable) -> Escape cancels with 0 writes
+                App.importFilesChosen(["/tmp/docs/Projects/alpha.md", "/tmp/docs/Projects/beta.md", "/tmp/docs/Broken/missing.md"]);
+                tryCompare(impConfirm, "visible", true);
+                compare(impAcc.preserveFolders, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(impConfirm, "visible", false);
+                compare(Store.createdFolders.length, 0);
+                compare(Store.writtenNotes.length, 0);
+
+                // 2. Re-trigger -> Return starts NoteProgressSheet -> creates "Projects" folder, writes 2 notes, reports 1 failure via ImportErrorSheet
+                App.importFilesChosen(["/tmp/docs/Projects/alpha.md", "/tmp/docs/Projects/beta.md", "/tmp/docs/Broken/missing.md"]);
+                tryCompare(impConfirm, "visible", true);
+                keyClick(Qt.Key_Return);
+                tryCompare(impProg, "visible", false, 2000);
+                compare(Store.createdFolders.length, 1);
+                compare(Store.createdFolders[0], "Projects");
+                compare(Store.writtenNotes.length, 2);
+                compare(Store.writtenNotes[0].folder, "Projects");
+                compare(Store.writtenNotes[1].folder, "Projects");
+                tryCompare(impErr, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(impErr, "visible", false);
+
+                // 3. Re-trigger with preserveFolders unchecked -> writes flat into "Notes" with no new folder created
+                Store.createdFolders = [];
+                Store.writtenNotes = [];
+                App.importFilesChosen(["/tmp/docs/Archive/gamma.md", "/tmp/docs/Archive/delta.md"]);
+                tryCompare(impConfirm, "visible", true);
+                mouseClick(impCheck, impCheck.width / 2, impCheck.height / 2, Qt.LeftButton);
+                wait(10);
+                compare(impAcc.preserveFolders, false);
+                mouseClick(impOk, impOk.width / 2, impOk.height / 2, Qt.LeftButton);
+                tryCompare(impProg, "visible", false, 2000);
+                compare(Store.createdFolders.length, 0);
+                compare(Store.writtenNotes.length, 2);
+                compare(Store.writtenNotes[0].folder, "Notes");
+                compare(Store.writtenNotes[1].folder, "Notes");
+
+                // 4. Stop button on NoteProgressSheet halts remaining queued files cleanly
+                Store.writtenNotes = [];
+                const stopBtn = findByName(notesWin, "noteProgressStopBtn");
+                verify(stopBtn);
+                notesWin.startImportBatch(["/tmp/docs/One/a.md", "/tmp/docs/One/b.md", "/tmp/docs/One/c.md", "/tmp/docs/One/d.md"], false);
+                tryCompare(impProg, "visible", true);
+                mouseClick(stopBtn, stopBtn.width / 2, stopBtn.height / 2, Qt.LeftButton);
+                tryCompare(impProg, "visible", false);
+                wait(40);
+                verify(Store.writtenNotes.length < 4);
 
                 notesWin.close();
             }

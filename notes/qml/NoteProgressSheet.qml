@@ -10,11 +10,18 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool hostedInSheet: false
 
     property string statusText: matchNib ? "Do not localize" : "Updating locked notes\u2026"
     property real progress: 0.0
 
     signal stopClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib && !root.hostedInSheet
+        onActivated: root.stopClicked()
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textPrimary: dark ? "#fafafa" : "#060606"
@@ -30,6 +37,7 @@ Item {
     }
 
     Text {
+        objectName: "noteProgressStatus"
         x: 20
         y: 20
         width: 440
@@ -90,7 +98,9 @@ Item {
             font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
+            objectName: "noteProgressStopBtn"
             anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
             onClicked: root.stopClicked()
         }
     }
