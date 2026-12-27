@@ -969,19 +969,34 @@ Window {
         // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
         // document that holds what it has no room for; it stays.
         if (holds && !App.isPackage(file) && (!word || files || word === "html")) {
+            addSaveContinuation("convertRtfd", then);
             alert.ask("Convert this document to RTFD format?",
                       "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
                       [{ text: "Convert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
                       (role) => {
-                          if (role !== "ok")
+                          if (role !== "ok") {
+                              clearSaveContinuations("convertRtfd");
                               return;
+                          }
+                          const run = takeSaveContinuations("convertRtfd");
                           const old = win.file;
                           if (!win.write(String(App.packageFor(old))))
                               return;
                           if (!word)
                               App.discard(old);
-                          if (then)
-                              then();
+                          run();
+                      },
+                      "convertRtfd",
+                      () => {
+                          const stillHolds = win.rich && hands.attachments;
+                          const stillFiles = stillHolds && Docx.holdsFiles(hands.model());
+                          const curWord = win.isWord(win.file);
+                          if (win.file !== "" && stillHolds && !App.isPackage(win.file) && (!curWord || stillFiles || curWord === "html"))
+                              return true;
+                          const run = takeSaveContinuations("convertRtfd");
+                          if (win.file !== "" && !win.closingForSure)
+                              Qt.callLater(() => win.save(run, ""));
+                          return false;
                       });
             return;
         }
