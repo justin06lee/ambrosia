@@ -1009,6 +1009,44 @@ Item {
                 compare(edWin.closingForSure, true);
                 compare(yzQuitCount, 2);
                 verify(edWin.edit.text.indexOf("Important unsaved edits") >= 0);
+
+                // Round ZE: queued "close" carries stillNeeded — Cmd+S hits diskChanged, Quit queues "close" behind it:
+                // (a) Cancel on diskChanged -> document is still edited -> "close" prompt DOES show!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
+                let zeQuitCount = 0;
+                const zeQuitCb = () => { zeQuitCount += 1; };
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                edWin.askClose(zeQuitCb);
+                compare(teAlert.queue.length, 1);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.visible, true);
+                compare(zeQuitCount, 0);
+
+                // (b) Overwrite on diskChanged -> document is now clean -> queued "close" prompt is SKIPPED,
+                //     window closes once and quit continuation runs once!
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                edWin.askClose(zeQuitCb);
+                compare(teAlert.queue.length, 1);
+                teAlert.answer("overwrite");
+                tryCompare(edWin, "visible", false, 500);
+                compare(teAlert.visible, false);
+                compare(edWin.closingForSure, true);
+                compare(zeQuitCount, 1);
             }
         }
     }
@@ -1615,6 +1653,44 @@ Item {
             tryCompare(imgWin, "visible", false, 500);
             compare(App.savedCalls.length, 2);
             compare(prevQuitCount, 2);
+
+            // Round ZE: Preview queued "close" carries stillNeeded — Cmd+S hits diskConflict, Quit queues "close" behind it:
+            // (a) Cancel on diskConflict -> still dirty -> "close" prompt DOES show!
+            imgWin.closingForSure = false;
+            imgWin.visible = true;
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            App.stamps = {};
+            App.stamps[f0] = "ext-changed-0";
+            App.stamps[f1] = "missing";
+            App.savedCalls = [];
+            let prevZeQuit = 0;
+            const prevZeQuitCb = () => { prevZeQuit += 1; };
+            imgWin.save(false, null);
+            tryCompare(pal, "visible", true, 500);
+            imgWin.askClose(prevZeQuitCb);
+            compare(pal.queue.length, 1);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("Do you want to save the changes") >= 0);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", false, 500);
+            compare(imgWin.visible, true);
+            compare(prevZeQuit, 0);
+
+            // (b) Overwrite All on diskConflict -> all dirty images are now saved/clean ->
+            //     queued "close" prompt is SKIPPED, window closes once and quit continuation runs once!
+            imgWin.save(false, null);
+            tryCompare(pal, "visible", true, 500);
+            imgWin.askClose(prevZeQuitCb);
+            compare(pal.queue.length, 1);
+            pal.answer("overwrite");
+            tryCompare(imgWin, "visible", false, 500);
+            compare(pal.visible, false);
+            compare(App.savedCalls.length, 2);
+            compare(imgWin.closingForSure, true);
+            compare(prevZeQuit, 1);
 
             imgWin.close();
             prevWin.close();
