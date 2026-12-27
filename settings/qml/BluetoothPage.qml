@@ -157,18 +157,22 @@ Page {
     // is and its version; forget it, connect or disconnect it.
     Sheet {
         id: deviceSheet
+        objectName: "btDeviceInfoSheet"
         property var device: ({})
         settings: page.settings
         onAccepted: close()
 
         Box {
             width: parent.width
-            FormRow {
-                label: qsTr("Name")
-                NameField {
-                    width: 300
-                    value: deviceSheet.device.name ?? ""
-                    onCommitted: (text) => Bluetooth.rename(deviceSheet.device.address, text)
+            BluetoothDeviceNameRow {
+                objectName: "btDeviceNameRow"
+                width: parent.width
+                embedded: true
+                dark: Look.dark
+                deviceName: deviceSheet.device.name ?? ""
+                onCommitted: (text) => {
+                    if (deviceSheet.device.address && text.trim() !== "")
+                        Bluetooth.rename(deviceSheet.device.address, text.trim());
                 }
             }
         }
@@ -285,6 +289,129 @@ Page {
             hostedInSheet: true
             dark: Look.dark
             onQuitRequested: noHwSheet.close()
+        }
+    }
+
+    // BlueZ Agent pairing prompts (one sheet per BlueZ request type):
+    // RequestPasskey -> BluetoothPasskeyEntrySheet
+    // RequestConfirmation -> BluetoothNumericCompareSheet
+    // RequestAuthorization -> BluetoothJustWorksSheet
+    Connections {
+        target: Bluetooth
+        function onPairingRequestChanged() {
+            const req = Bluetooth.pairingRequest || {};
+            const kind = req.kind || "";
+            passkeyDialog.passkey = "";
+            passkeySheet.open = (kind === "passkey");
+            if (passkeySheet.open)
+                passkeyDialog.focusInput();
+            numericDialog.ignoreDevice = false;
+            numericCompareSheet.open = (kind === "confirm");
+            justWorksDialog.ignoreDevice = false;
+            justWorksSheet.open = (kind === "justWorks");
+        }
+    }
+
+    Sheet {
+        id: passkeySheet
+        objectName: "btPasskeySheetHost"
+        settings: page.settings
+        sheetWidth: 442
+        chromeless: true
+        property bool handled: false
+        onOpenChanged: {
+            if (open) {
+                handled = false;
+            } else if (!handled && (Bluetooth.pairingRequest?.kind ?? "") === "passkey") {
+                Bluetooth.cancelPairing();
+            }
+        }
+        onAccepted: passkeyDialog.submit()
+        BluetoothPasskeyEntrySheet {
+            id: passkeyDialog
+            objectName: "btPasskeyDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            deviceName: Bluetooth.pairingRequest?.name ?? ""
+            onCancelClicked: {
+                passkeySheet.handled = true;
+                Bluetooth.cancelPairing();
+                passkeySheet.close();
+            }
+            onContinueClicked: (key) => {
+                passkeySheet.handled = true;
+                Bluetooth.submitPairingPasskey(key);
+                passkeySheet.close();
+            }
+        }
+    }
+
+    Sheet {
+        id: numericCompareSheet
+        objectName: "btNumericCompareSheetHost"
+        settings: page.settings
+        sheetWidth: 515
+        chromeless: true
+        property bool handled: false
+        onOpenChanged: {
+            if (open) {
+                handled = false;
+            } else if (!handled && (Bluetooth.pairingRequest?.kind ?? "") === "confirm") {
+                Bluetooth.confirmPairing(false, numericDialog.ignoreDevice);
+            }
+        }
+        onAccepted: numericDialog.connected()
+        BluetoothNumericCompareSheet {
+            id: numericDialog
+            objectName: "btNumericCompareDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            deviceName: Bluetooth.pairingRequest?.name ?? ""
+            verificationCode: Bluetooth.pairingRequest?.passkey ?? ""
+            onCancelled: {
+                numericCompareSheet.handled = true;
+                Bluetooth.confirmPairing(false, numericDialog.ignoreDevice);
+                numericCompareSheet.close();
+            }
+            onConnected: {
+                numericCompareSheet.handled = true;
+                Bluetooth.confirmPairing(true, false);
+                numericCompareSheet.close();
+            }
+        }
+    }
+
+    Sheet {
+        id: justWorksSheet
+        objectName: "btJustWorksSheetHost"
+        settings: page.settings
+        sheetWidth: 497
+        chromeless: true
+        property bool handled: false
+        onOpenChanged: {
+            if (open) {
+                handled = false;
+            } else if (!handled && (Bluetooth.pairingRequest?.kind ?? "") === "justWorks") {
+                Bluetooth.confirmPairing(false, justWorksDialog.ignoreDevice);
+            }
+        }
+        onAccepted: justWorksDialog.connected()
+        BluetoothJustWorksSheet {
+            id: justWorksDialog
+            objectName: "btJustWorksDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            deviceName: Bluetooth.pairingRequest?.name ?? ""
+            onCancelled: {
+                justWorksSheet.handled = true;
+                Bluetooth.confirmPairing(false, justWorksDialog.ignoreDevice);
+                justWorksSheet.close();
+            }
+            onConnected: {
+                justWorksSheet.handled = true;
+                Bluetooth.confirmPairing(true, false);
+                justWorksSheet.close();
+            }
         }
     }
 }

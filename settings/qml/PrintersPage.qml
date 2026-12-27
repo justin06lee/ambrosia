@@ -114,6 +114,7 @@ Page {
             anchors.bottom: parent.bottom
             spacing: 10
             PushButton {
+                objectName: "addPrinterBtn"
                 onWindow: true
                 enabled: Printers.running
                 text: qsTr("Add Printer, Scanner, or Fax…")
@@ -182,6 +183,16 @@ Page {
                 Switch {
                     checked: page.shown?.shared ?? false
                     onToggled: Printers.setShared(page.shownName, !checked)
+                }
+            }
+            PrinterWebPageActionRow {
+                objectName: "printerWebPageRow"
+                width: parent.width
+                embedded: true
+                dark: Look.dark
+                onOpenPrinterWebPageRequested: {
+                    if (page.shownName !== "")
+                        App.run("xdg-open", ["http://localhost:631/printers/" + encodeURIComponent(page.shownName)]);
                 }
             }
         }
@@ -330,31 +341,69 @@ Page {
         ]
     }
 
-    // Adding a printer the network search didn't find, by its address.
+    // Adding a printer: macOS Add Printer Default (mDNS/Bonjour) & IP (AirPrint/IPP/LPD/Socket) tabs.
     Sheet {
         id: addSheet
+        objectName: "addPrinterSheet"
         settings: page.settings
-        sheetWidth: 460
-        below: 24
+        sheetWidth: 520
+        below: 20
 
+        property int activeTab: 0 // 0 = Default (discovered nearby), 1 = IP
         property string problem: ""
-        // The name follows the address until it's typed in.
-        property bool nameTyped: false
-        readonly property bool ready: addressField.text.trim() !== "" && !Printers.adding
+        readonly property var nearbyList: Printers.printers
+            .filter(p => p.state === "nearby")
+            .map(p => ({
+                name: p.title || p.name || "",
+                kind: p.model || qsTr("Bonjour"),
+                address: p.address || p.name || "",
+                location: p.location || "",
+                driver: p.model || qsTr("Generic IPP Everywhere")
+            }))
+        readonly property bool ready: !Printers.adding && (
+            activeTab === 0
+                ? defaultPane.selectedPrinter !== null
+                : ipPane.address.trim() !== ""
+        )
         function show() {
-            addressField.text = "";
-            nameField.text = "";
-            locationField.text = "";
-            nameTyped = false;
+            activeTab = nearbyList.length > 0 ? 0 : 1;
+            defaultPane.searchQuery = "";
+            defaultPane.selectedIndex = -1;
+            defaultPane.printerName = "";
+            defaultPane.printerLocation = "";
+            defaultPane.driverName = "";
+            ipPane.address = "";
+            ipPane.protocolIndex = 0;
+            ipPane.queue = "";
+            ipPane.printerName = "";
+            ipPane.printerLocation = "";
+            ipPane.driverName = "";
+            ipPane.inspectorEnabled = false;
+            ipPane.nameTyped = false;
             problem = "";
             open = true;
-            addressField.forceActiveFocus();
+            if (activeTab === 1)
+                ipPane.focusAddress();
+            else
+                defaultPane.focusSearch();
         }
         onAccepted: {
             if (!ready)
                 return;
             problem = "";
-            Printers.add(addressField.text, nameField.text, locationField.text);
+            if (activeTab === 0 && defaultPane.selectedPrinter) {
+                Printers.add(
+                    defaultPane.selectedPrinter.address,
+                    defaultPane.printerName.trim() || defaultPane.selectedPrinter.name,
+                    defaultPane.printerLocation.trim()
+                );
+            } else {
+                Printers.add(
+                    ipPane.buildUri(),
+                    ipPane.printerName.trim(),
+                    ipPane.printerLocation.trim()
+                );
+            }
         }
         Connections {
             target: Printers
@@ -368,53 +417,61 @@ Page {
             }
         }
 
-        Label {
-            text: qsTr("Add Printer")
-            font.weight: 600
-        }
-        Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            style: Theme.text.caption
-            color: Theme.color.label.secondary
-            text: qsTr("Printers on your network appear in the list by themselves. To add another, enter its host name or IP address.")
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Address")
-                NameField {
-                    id: addressField
-                    width: 240
-                    ring: false
-                    activeFocusOnTab: true
-                    placeholder: qsTr("Host name or IP address")
-                    Accessible.name: qsTr("Address")
-                    onTextChanged: if (!addSheet.nameTyped) nameField.text = text.trim().replace(/^[a-z]+:\/\//, "").replace(/[/:].*$/, "")
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 8
+            PushButton {
+                objectName: "addPrinterTab_default"
+                text: qsTr("Default")
+                primary: addSheet.activeTab === 0
+                onClicked: {
+                    addSheet.activeTab = 0;
+                    defaultPane.focusSearch();
                 }
             }
-            FormRow {
-                label: qsTr("Name")
-                NameField {
-                    id: nameField
-                    width: 240
-                    ring: false
-                    activeFocusOnTab: true
-                    Accessible.name: qsTr("Name")
-                    onTextEdited: addSheet.nameTyped = true
-                }
-            }
-            FormRow {
-                label: qsTr("Location")
-                NameField {
-                    id: locationField
-                    width: 240
-                    ring: false
-                    activeFocusOnTab: true
-                    Accessible.name: qsTr("Location")
+            PushButton {
+                objectName: "addPrinterTab_ip"
+                text: qsTr("IP")
+                primary: addSheet.activeTab === 1
+                onClicked: {
+                    addSheet.activeTab = 1;
+                    ipPane.focusAddress();
                 }
             }
         }
+
+        AddPrinterDefaultPane {
+            id: defaultPane
+            objectName: "addPrinterDefaultPane"
+            visible: addSheet.activeTab === 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            dark: Look.dark
+            printers: addSheet.nearbyList
+        }
+
+        AddPrinterIpPane {
+            id: ipPane
+            objectName: "addPrinterIpPane"
+            visible: addSheet.activeTab === 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            dark: Look.dark
+        }
+
+        PrinterQueueProgressBar {
+            objectName: "printerQueueProgressBar"
+            visible: Printers.adding
+            anchors.horizontalCenter: parent.horizontalCenter
+            embedded: true
+            dark: Look.dark
+            spinning: Printers.adding
+            statusText: qsTr("Setting up “%1”…").arg(
+                addSheet.activeTab === 0
+                    ? (defaultPane.printerName || qsTr("Printer"))
+                    : (ipPane.printerName || ipPane.address || qsTr("Printer"))
+            )
+            onCancelClicked: addSheet.close()
+        }
+
         Label {
             width: parent.width
             visible: addSheet.problem !== ""
@@ -423,19 +480,15 @@ Page {
             color: Theme.color.palette.red
             text: addSheet.problem
         }
-        leading: [
-            Spinner {
-                visible: Printers.adding
-                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-            }
-        ]
         trailing: [
             PushButton {
+                objectName: "addPrinterCancelBtn"
                 text: qsTr("Cancel")
                 enabled: !Printers.adding
                 onClicked: addSheet.close()
             },
             PushButton {
+                objectName: "addPrinterSubmitBtn"
                 text: qsTr("Add")
                 primary: true
                 minimumWidth: 70

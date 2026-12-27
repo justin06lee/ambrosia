@@ -41,6 +41,8 @@ public:
     // Your password: done(true, "") or done(false, why), "old" when the old
     // one was wrong.
     Q_INVOKABLE void changePassword(const QString &oldPassword, const QString &newPassword);
+    // Admin reset of another account's password via AccountsService SetPassword (polkit).
+    Q_INVOKABLE void resetPassword(const QString &path, const QString &newPassword, const QString &hint);
     Q_INVOKABLE void createUser(const QString &fullName, const QString &name, const QString &password, bool admin);
     Q_INVOKABLE void deleteUser(qlonglong uid, bool removeHome);
     Q_INVOKABLE void setAdmin(const QString &path, bool admin);
@@ -65,6 +67,7 @@ Q_SIGNALS:
     void autoLoginChanged();
     void groupsChanged();
     void passwordDone(bool ok, const QString &message);
+    void resetPasswordDone(bool ok, const QString &message);
     // A user added or not (message why not).
     void createDone(bool ok, const QString &message);
 

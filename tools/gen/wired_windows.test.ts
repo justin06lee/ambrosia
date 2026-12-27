@@ -1220,6 +1220,7 @@ QtObject {
     property var nearby: []
     property bool discovering: false
     property bool watching: false
+    property var pairingRequest: ({})
     property var enableCalls: []
     function setEnabled(on) { enableCalls = enableCalls.concat([on]); enabled = on; }
     function connectDevice(a) {}
@@ -1227,6 +1228,9 @@ QtObject {
     function rename(a, n) {}
     function forget(a) {}
     function details(a) { return devices[0]; }
+    function submitPairingPasskey(p) { pairingRequest = ({}); }
+    function confirmPairing(a, i) { pairingRequest = ({}); }
+    function cancelPairing() { pairingRequest = ({}); }
 }`,
             },
             {
@@ -1367,12 +1371,14 @@ QtObject {
     property bool changingPassword: false
     signal createDone(bool ok, string msg)
     signal passwordDone(bool ok, string msg)
+    signal resetPasswordDone(bool ok, string msg)
     function read() {}
     function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
     function nameProblem(s) { return ""; }
     function groupNameProblem(s) { return ""; }
     function createUser(f, n, p, a) {}
     function changePassword(o, n) {}
+    function resetPassword(p, n, h) { resetPasswordDone(true, ""); }
 }`,
             },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { property bool stageManager: false; property bool margins: true; function read() {} }` },
@@ -1642,12 +1648,14 @@ QtObject {
     property bool changingPassword: false
     signal createDone(bool ok, string msg)
     signal passwordDone(bool ok, string msg)
+    signal resetPasswordDone(bool ok, string msg)
     function read() {}
     function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
     function nameProblem(s) { return ""; }
     function groupNameProblem(s) { return ""; }
     function createUser(f, n, p, a) {}
     function changePassword(o, n) {}
+    function resetPassword(p, n, h) { resetPasswordDone(true, ""); }
 }`,
             },
             { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
@@ -2725,6 +2733,462 @@ Item {
             if (run.status !== 0)
                 throw new Error(`RealRemindersWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealRemindersWindowRepeatWeekdays::test_repeat_weekdays_picker_saves_rrule_and_escape_closes()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("11. Settings SettingsWindow.qml (Wave 3): Bluetooth pairing+rename, Add Printer Default/IP/Progress/WebPage, Users ResetPassword+AvatarCrop & DateTime Manual wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property string pane: "bluetooth"
+    property bool hasBattery: false
+    property bool hasMouse: true
+    property bool hasTrackpad: true
+    property var runCalls: []
+    signal showRequested(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args || [] }]); }
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({ autoTimeZone: true, clock24: false, timeServer: "" })
+    property var setCalls: []
+    function set(k, v) {
+        setCalls = setCalls.concat([{ key: k, value: v }]);
+        const copy = Object.assign({}, all);
+        copy[k] = v;
+        all = copy;
+    }
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "Bluetooth",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool ready: true
+    property bool enabled: true
+    property bool blocked: false
+    property string name: "Ambrosia"
+    property var devices: [
+        { address: "AA:11:22:33:44:55", name: "Studio Buds", kind: "headphones", connected: true, busy: false, battery: 90 },
+        { address: "BB:11:22:33:44:55", name: "Desk Keys", kind: "keyboard", connected: false, busy: false, battery: 75 }
+    ]
+    property var nearby: []
+    property bool discovering: false
+    property bool watching: false
+    property var pairingRequest: ({})
+    property var passkeySubmits: []
+    property var confirmCalls: []
+    property int cancelCalls: 0
+    property var renameCalls: []
+    function setEnabled(on) { enabled = on; }
+    function connectDevice(a) {}
+    function disconnectDevice(a) {}
+    function rename(a, n) { renameCalls = renameCalls.concat([{ address: a, name: n }]); }
+    function forget(a) {}
+    function details(a) { return devices.find(d => d.address === a) || devices[0]; }
+    function submitPairingPasskey(p) { passkeySubmits = passkeySubmits.concat([p]); pairingRequest = ({}); }
+    function confirmPairing(accept, ignore) { confirmCalls = confirmCalls.concat([{ accept: accept, ignore: !!ignore }]); pairingRequest = ({}); }
+    function cancelPairing() { cancelCalls += 1; pairingRequest = ({}); }
+}`,
+            },
+            {
+                name: "Printers",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool running: true
+    property var printers: [
+        { name: "DeskLaser", title: "Desk Laser", model: "IPP Everywhere", location: "Study", address: "192.168.1.50", state: "idle", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: true, added: true },
+        { name: "HallColor", title: "Hall Color", model: "AirPrint", location: "Hallway", address: "ipp://192.168.1.60/ipp/print", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false },
+        { name: "LabInkjet", title: "Lab Inkjet", model: "AirPrint", location: "Lab", address: "ipp://192.168.1.61/ipp/print", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false }
+    ]
+    property string defaultPrinter: "DeskLaser"
+    property string paper: "na_letter_8.5x11in"
+    property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
+    property bool adding: false
+    property var addCalls: []
+    signal addDone(bool ok, string msg)
+    function read() {}
+    function add(addr, title, loc) {
+        addCalls = addCalls.concat([{ address: addr, title: title, location: loc }]);
+        adding = true;
+        adding = false;
+        addDone(true, "");
+    }
+    function remove(n) {}
+    function printTestPage(n) {}
+    function setPaused(n, p) {}
+    function setShared(n, s) {}
+    function cancelJob(n, id) {}
+    function cancelAllJobs(n) {}
+    function queueName(t) { return String(t).replace(/\\s+/g, "_"); }
+}`,
+            },
+            {
+                name: "Accounts",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var users: [
+        { path: "/u/1", uid: 1000, name: "alice", fullName: "Alice Admin", admin: true, me: true, icon: "" },
+        { path: "/u/2", uid: 1001, name: "bob", fullName: "Bob Standard", admin: false, me: false, icon: "" }
+    ]
+    property var groups: []
+    property var pictures: ["file:///usr/share/pixmaps/a.png", "file:///usr/share/pixmaps/b.png"]
+    property string autoLoginUser: "off"
+    property int admins: 1
+    property bool passwordSet: true
+    property bool changingPassword: false
+    property var resetCalls: []
+    property var pictureCalls: []
+    signal createDone(bool ok, string msg)
+    signal passwordDone(bool ok, string msg)
+    signal resetPasswordDone(bool ok, string msg)
+    function read() {}
+    function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    function nameProblem(s) { return ""; }
+    function groupNameProblem(s) { return ""; }
+    function createUser(f, n, p, a) {}
+    function deleteUser(u, r) {}
+    function setAdmin(p, a) {}
+    function setFullName(p, n) {}
+    function setPicture(p, f) { pictureCalls = pictureCalls.concat([{ path: p, file: f }]); }
+    function setAutoLogin(u) {}
+    function createGroup(n) {}
+    function deleteGroup(n) {}
+    function setGroupMember(g, u, m) {}
+    function changePassword(o, n) {}
+    function resetPassword(p, n, h) {
+        resetCalls = resetCalls.concat([{ path: p, password: n, hint: h }]);
+        resetPasswordDone(true, "");
+    }
+}`,
+            },
+            {
+                name: "DateTime",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool automatic: false
+    property string source: "0.arch.pool.ntp.org"
+    property string zone: "America/Los_Angeles"
+    property string zoneName: "Pacific Standard Time"
+    property string city: "Los Angeles"
+    property var zones: [{ text: "America/Los Angeles", value: "America/Los_Angeles" }]
+    property var setTimeCalls: []
+    property var setAutoCalls: []
+    function read() {}
+    function setAutomatic(on) { setAutoCalls = setAutoCalls.concat([on]); automatic = on; }
+    function setZone(z) { zone = z; }
+    function detectZone() {}
+    function setSource(s) { source = s; }
+    function setTime(t) { setTimeCalls = setTimeCalls.concat([t]); return true; }
+}`,
+            },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "WiFi", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { property var languages: []; property var available: []; property string region: "US"; property var regions: []; property string sampleLong: ""; property string sampleShort: ""; property string sampleNumbers: ""; property string firstDay: "Sunday"; property string dateFormat: ""; property string numberFormat: ""; function addLanguage(c) {} function removeLanguage(c) {} function setRegion(v) {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave3.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 800
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave3"
+            when: windowShown
+
+            function test_bluetooth_printers_users_datetime_wired() {
+                Theme.reduceMotion = true;
+                setWin.requestActivate();
+                wait(60);
+
+                // 1. Bluetooth pairing (3 BlueZ requests) + device rename row
+                setWin.choose("bluetooth");
+                wait(50);
+                // 1a. Passkey entry: Escape cancels, reopen -> real typing + Return submits passkey
+                Bluetooth.pairingRequest = { kind: "passkey", address: "BB:11:22:33:44:55", name: "Desk Keys", passkey: "" };
+                const pkHost = findByName(setWin, "btPasskeySheetHost");
+                const pkInput = findByName(setWin, "btPasskeyInput");
+                verify(pkHost && pkInput);
+                tryCompare(pkHost, "opacity", 1.0);
+                tryCompare(pkInput, "activeFocus", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(pkHost, "open", false);
+                compare(Bluetooth.cancelCalls, 1);
+
+                Bluetooth.pairingRequest = { kind: "passkey", address: "BB:11:22:33:44:55", name: "Desk Keys", passkey: "" };
+                tryCompare(pkHost, "opacity", 1.0);
+                tryCompare(pkInput, "activeFocus", true);
+                typeText(this, "482910");
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(pkHost, "open", false);
+                compare(Bluetooth.passkeySubmits.length, 1);
+                compare(Bluetooth.passkeySubmits[0], "482910");
+
+                // 1b. Numeric comparison (6-digit): Return confirms
+                Bluetooth.pairingRequest = { kind: "confirm", address: "AA:11:22:33:44:55", name: "Studio Buds", passkey: "654321" };
+                const ncHost = findByName(setWin, "btNumericCompareSheetHost");
+                const ncDialog = findByName(setWin, "btNumericCompareDialog");
+                verify(ncHost && ncDialog);
+                tryCompare(ncHost, "opacity", 1.0);
+                compare(ncDialog.verificationCode, "654321");
+                compare(ncDialog.deviceName, "Studio Buds");
+                keyClick(Qt.Key_Return);
+                tryCompare(ncHost, "open", false);
+                compare(Bluetooth.confirmCalls.length, 1);
+                compare(Bluetooth.confirmCalls[0].accept, true);
+
+                // 1c. Just-Works authorization: Escape rejects (with ignoreDevice=true)
+                Bluetooth.pairingRequest = { kind: "justWorks", address: "CC:11:22:33:44:55", name: "Speaker Mini", passkey: "" };
+                const jwHost = findByName(setWin, "btJustWorksSheetHost");
+                const jwDialog = findByName(setWin, "btJustWorksDialog");
+                verify(jwHost && jwDialog);
+                tryCompare(jwHost, "opacity", 1.0);
+                jwDialog.ignoreDevice = true;
+                keyClick(Qt.Key_Escape);
+                tryCompare(jwHost, "open", false);
+                compare(Bluetooth.confirmCalls.length, 2);
+                compare(Bluetooth.confirmCalls[1].accept, false);
+                compare(Bluetooth.confirmCalls[1].ignore, true);
+
+                // 1d. BluetoothDeviceNameRow inside deviceSheet commits rename to Bluetooth.rename
+                const devSheet = findByName(setWin, "btDeviceInfoSheet");
+                const devNameInput = findByName(setWin, "btDeviceNameInput");
+                verify(devSheet && devNameInput);
+                devSheet.device = Bluetooth.details("AA:11:22:33:44:55");
+                devSheet.open = true;
+                tryCompare(devSheet, "opacity", 1.0);
+                devNameInput.forceActiveFocus();
+                devNameInput.selectAll();
+                typeText(this, "My Buds");
+                wait(15);
+                devNameInput.editingFinished();
+                wait(15);
+                compare(Bluetooth.renameCalls.length, 1);
+                compare(Bluetooth.renameCalls[0].address, "AA:11:22:33:44:55");
+                compare(Bluetooth.renameCalls[0].name, "My Buds");
+                keyClick(Qt.Key_Escape);
+                tryCompare(devSheet, "open", false);
+
+                // 2. Printers: PrinterWebPageActionRow + Add Printer Default (2 nearby filtered) & IP (LPD URI)
+                setWin.choose("printers");
+                wait(50);
+                const pInfoBtn = findByName(setWin, "printerInfoBtn_DeskLaser");
+                const pSheet = findByName(setWin, "printerInfoSheet");
+                verify(pInfoBtn && pSheet);
+                mouseClick(pInfoBtn, pInfoBtn.width / 2, pInfoBtn.height / 2, Qt.LeftButton);
+                tryCompare(pSheet, "opacity", 1.0);
+                const webBtn = findByName(setWin, "printerWebPageBtn");
+                verify(webBtn);
+                mouseClick(webBtn, webBtn.width / 2, webBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                verify(App.runCalls.some(c => c.program === "xdg-open" && c.args[0].indexOf("DeskLaser") >= 0));
+                keyClick(Qt.Key_Escape);
+                tryCompare(pSheet, "open", false);
+
+                // Add Printer Default tab: filter 2 nearby printers to "Lab", pick row 0, Return adds it
+                const addBtn = findByName(setWin, "addPrinterBtn");
+                const addHost = findByName(setWin, "addPrinterSheet");
+                verify(addBtn && addHost);
+                mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+                tryCompare(addHost, "opacity", 1.0);
+                const defSearch = findByName(setWin, "addPrinterDefaultSearch");
+                verify(defSearch);
+                tryCompare(defSearch, "activeFocus", true);
+                typeText(this, "Lab");
+                wait(20);
+                const row0 = findByName(setWin, "addPrinterDefaultRow_0");
+                verify(row0);
+                mouseClick(row0, row0.width / 2, row0.height / 2, Qt.LeftButton);
+                wait(20);
+                keyClick(Qt.Key_Return);
+                tryCompare(addHost, "open", false);
+                compare(Printers.addCalls.length, 1);
+                compare(Printers.addCalls[0].address, "ipp://192.168.1.61/ipp/print");
+                compare(Printers.addCalls[0].title, "Lab Inkjet");
+
+                // Add Printer IP tab: switch to IP, type host, switch protocol twice to LPD, Escape cancels -> reopen & Return adds lpd://
+                mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+                tryCompare(addHost, "opacity", 1.0);
+                const ipTab = findByName(setWin, "addPrinterTab_ip");
+                mouseClick(ipTab, ipTab.width / 2, ipTab.height / 2, Qt.LeftButton);
+                wait(20);
+                const ipAddr = findByName(setWin, "addPrinterIpAddress");
+                const ipProto = findByName(setWin, "addPrinterIpProtocol");
+                verify(ipAddr && ipProto);
+                tryCompare(ipAddr, "activeFocus", true);
+                typeText(this, "10.0.0.42");
+                mouseClick(ipProto, ipProto.width / 2, ipProto.height / 2, Qt.LeftButton);
+                mouseClick(ipProto, ipProto.width / 2, ipProto.height / 2, Qt.LeftButton);
+                wait(20);
+                keyClick(Qt.Key_Return);
+                tryCompare(addHost, "open", false);
+                compare(Printers.addCalls.length, 2);
+                compare(Printers.addCalls[1].address, "lpd://10.0.0.42");
+                compare(Printers.addCalls[1].title, "10.0.0.42");
+
+                // 3. Users (2 accounts: alice me + bob standard): ResetAccountPasswordSheet + AvatarCropEditorSheet
+                setWin.choose("users");
+                wait(50);
+                const bobInfo = findByName(setWin, "userInfoBtn_bob");
+                verify(bobInfo);
+                mouseClick(bobInfo, bobInfo.width / 2, bobInfo.height / 2, Qt.LeftButton);
+                wait(35);
+                const resetBtn = findByName(setWin, "userResetPasswordBtn");
+                const resetHost = findByName(setWin, "resetPasswordSheetHost");
+                verify(resetBtn && resetHost);
+                mouseClick(resetBtn, resetBtn.width / 2, resetBtn.height / 2, Qt.LeftButton);
+                tryCompare(resetHost, "opacity", 1.0);
+                const newPw = findByName(setWin, "resetPwNewInput");
+                const verPw = findByName(setWin, "resetPwVerifyInput");
+                verify(newPw && verPw);
+                tryCompare(newPw, "activeFocus", true);
+                // Escape closes & wipes fields
+                typeText(this, "temp1");
+                keyClick(Qt.Key_Escape);
+                tryCompare(resetHost, "open", false);
+                compare(newPw.text, "");
+                compare(Accounts.resetCalls.length, 0);
+                // Reopen, type matching passwords + Return -> Accounts.resetPassword("/u/2", "secret99", "")
+                mouseClick(resetBtn, resetBtn.width / 2, resetBtn.height / 2, Qt.LeftButton);
+                tryCompare(resetHost, "opacity", 1.0);
+                tryCompare(newPw, "activeFocus", true);
+                typeText(this, "secret99");
+                mouseClick(verPw, verPw.width / 2, verPw.height / 2, Qt.LeftButton);
+                typeText(this, "secret99");
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(resetHost, "open", false);
+                compare(Accounts.resetCalls.length, 1);
+                compare(Accounts.resetCalls[0].path, "/u/2");
+                compare(Accounts.resetCalls[0].password, "secret99");
+
+                // AvatarCropEditorSheet from user's avatar -> pick 2nd picture -> Return applies Accounts.setPicture
+                const avatarBtn = findByName(setWin, "userAvatarEditBtn");
+                verify(avatarBtn);
+                mouseClick(avatarBtn, avatarBtn.width / 2, avatarBtn.height / 2, Qt.LeftButton);
+                wait(35);
+                const pic1 = findByName(setWin, "userPictureTile_1");
+                const cropHost = findByName(setWin, "avatarCropSheetHost");
+                verify(pic1 && cropHost);
+                mouseClick(pic1, pic1.width / 2, pic1.height / 2, Qt.LeftButton);
+                tryCompare(cropHost, "opacity", 1.0);
+                keyClick(Qt.Key_Return);
+                tryCompare(cropHost, "open", false);
+                compare(Accounts.pictureCalls.length, 1);
+                compare(Accounts.pictureCalls[0].path, "/u/2");
+                compare(Accounts.pictureCalls[0].file, "file:///usr/share/pixmaps/b.png");
+                keyClick(Qt.Key_Escape); // close userSheet
+                wait(25);
+
+                // 4. Date & Time by hand: DateTimeManualPrefsPane -> pick day 15 + step time + Return calls DateTime.setTime
+                setWin.choose("datetime");
+                wait(50);
+                const setManualBtn = findByName(setWin, "dateTimeSetManualBtn");
+                const dtHost = findByName(setWin, "dateTimeManualSheetHost");
+                verify(setManualBtn && dtHost);
+                mouseClick(setManualBtn, setManualBtn.width / 2, setManualBtn.height / 2, Qt.LeftButton);
+                tryCompare(dtHost, "opacity", 1.0);
+                const dtPane = findByName(setWin, "dateTimeManualPane");
+                verify(dtPane);
+                // Escape cancels without calling DateTime.setTime
+                keyClick(Qt.Key_Escape);
+                tryCompare(dtHost, "open", false);
+                compare(DateTime.setTimeCalls.length, 0);
+
+                // Reopen, click day 15 + time up stepper + Return -> calls DateTime.setTime
+                mouseClick(setManualBtn, setManualBtn.width / 2, setManualBtn.height / 2, Qt.LeftButton);
+                tryCompare(dtHost, "opacity", 1.0);
+                const day15 = findByName(setWin, "dtManualDay_15");
+                const timeUp = findByName(setWin, "dtManualTimeUp");
+                verify(day15 && timeUp);
+                mouseClick(day15, day15.width / 2, day15.height / 2, Qt.LeftButton);
+                mouseClick(timeUp, timeUp.width / 2, timeUp.height / 2, Qt.LeftButton);
+                wait(20);
+                const expectedIso = dtPane.formattedIso();
+                keyClick(Qt.Key_Return);
+                tryCompare(dtHost, "open", false);
+                compare(DateTime.setTimeCalls.length, 1);
+                compare(DateTime.setTimeCalls[0], expectedIso);
+                verify(expectedIso.indexOf("-15 ") >= 0);
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 3 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave3::test_bluetooth_printers_users_datetime_wired()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();

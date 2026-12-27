@@ -9,12 +9,13 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool embedded: false
     property string buttonLabel: "Show Printer Web Page..."
     signal openPrinterWebPageRequested()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#1e1e1e" : "#f6f6f6"
+        color: root.embedded ? "transparent" : (root.dark ? "#1e1e1e" : "#f6f6f6")
     }
 
     Rectangle {
@@ -44,6 +45,7 @@ Item {
         }
 
         MouseArea {
+            objectName: "printerWebPageBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.openPrinterWebPageRequested()

@@ -12,11 +12,26 @@ Rectangle {
     height: implicitHeight
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
-
+    property bool hostedInSheet: false
     property string passkey: ""
+    property string deviceName: ""
+
+    function focusInput() {
+        passkeyInput.forceActiveFocus();
+        passkeyInput.selectAll();
+    }
+    function submit() {
+        root.continueClicked(root.passkey);
+    }
 
     signal cancelClicked()
     signal continueClicked(string key)
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelClicked()
+    }
 
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
@@ -44,11 +59,15 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 144; height: 24; radius: 6; color: root.fieldBg
             TextInput {
+                id: passkeyInput
+                objectName: "btPasskeyInput"
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter
                 text: root.passkey; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 onTextEdited: root.passkey = text
+                Keys.onReturnPressed: (event) => { if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
             }
         }
     }

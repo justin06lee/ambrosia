@@ -14,11 +14,33 @@ Rectangle {
     property bool dark: Theme.dark
     property string searchQuery: ""
     property var printers: []
+    readonly property var filteredPrinters: {
+        const q = (searchQuery || "").trim().toLowerCase();
+        const src = Array.isArray(printers) ? printers : [];
+        if (q === "")
+            return src;
+        return src.filter(p => {
+            const hay = ((p.name || "") + " " + (p.kind || "") + " " + (p.location || "") + " " + (p.address || "")).toLowerCase();
+            return hay.indexOf(q) >= 0;
+        });
+    }
     property int selectedIndex: -1
+    readonly property var selectedPrinter: (selectedIndex >= 0 && selectedIndex < filteredPrinters.length) ? filteredPrinters[selectedIndex] : null
+    onSelectedPrinterChanged: {
+        if (selectedPrinter) {
+            printerName = selectedPrinter.name || "";
+            printerLocation = selectedPrinter.location || "";
+            driverName = selectedPrinter.driver || selectedPrinter.kind || "Generic IPP Everywhere";
+            inspectorEnabled = true;
+        } else {
+            inspectorEnabled = false;
+        }
+    }
     property string printerName: ""
     property string printerLocation: ""
     property string driverName: ""
     property bool inspectorEnabled: false
+    function focusSearch() { searchInput.forceActiveFocus(); }
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
@@ -84,13 +106,15 @@ Rectangle {
         }
 
         TextInput {
+            id: searchInput
+            objectName: "addPrinterDefaultSearch"
             x: 25
             y: 4
             width: 405
             height: 18
             verticalAlignment: TextInput.AlignVCenter
             text: root.searchQuery
-            onTextEdited: root.searchQuery = text
+            onTextEdited: { root.searchQuery = text; root.selectedIndex = -1; }
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.labelText
@@ -169,8 +193,9 @@ Rectangle {
 
             ListView {
                 anchors.fill: parent
-                model: root.printers
+                model: root.filteredPrinters
                 delegate: Rectangle {
+                    objectName: "addPrinterDefaultRow_" + index
                     width: ListView.view.width
                     height: 16
                     color: index === root.selectedIndex ? Theme.accent.bg : "transparent"

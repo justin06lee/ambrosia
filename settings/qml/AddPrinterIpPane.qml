@@ -19,6 +19,24 @@ Rectangle {
     property string printerLocation: ""
     property string driverName: ""
     property bool inspectorEnabled: false
+    property bool nameTyped: false
+
+    function focusAddress() {
+        addressInput.forceActiveFocus();
+    }
+    function buildUri() {
+        const raw = (address || "").trim();
+        if (raw === "")
+            return "";
+        if (raw.indexOf("://") >= 0)
+            return raw;
+        const q = (queue || "").trim().replace(/^\/+/, "");
+        if (protocolIndex === 2)
+            return "lpd://" + raw + (q !== "" ? "/" + q : "");
+        if (protocolIndex === 3)
+            return "socket://" + raw + (raw.indexOf(":") >= 0 ? "" : ":9100");
+        return "ipp://" + raw + "/" + (q !== "" ? q : "ipp/print");
+    }
 
     readonly property var protocols: [
         "AirPrint",
@@ -70,12 +88,22 @@ Rectangle {
             border.color: root.fieldBorder
 
             TextInput {
+                id: addressInput
+                objectName: "addPrinterIpAddress"
                 anchors.fill: parent
                 anchors.leftMargin: 6
                 anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.address
-                onTextEdited: root.address = text
+                onTextEdited: {
+                    root.address = text;
+                    const trimmed = text.trim();
+                    root.inspectorEnabled = trimmed !== "";
+                    if (!root.nameTyped)
+                        root.printerName = trimmed.replace(/^[a-z]+:\/\//i, "").replace(/[/:].*$/, "");
+                    if (root.driverName === "" && trimmed !== "")
+                        root.driverName = "Generic IPP Everywhere";
+                }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -153,7 +181,11 @@ Rectangle {
                     function onDarkChanged() { chev.requestPaint(); }
                 }
             }
-            MouseArea { anchors.fill: parent; onClicked: root.protocolIndex = (root.protocolIndex + 1) % root.protocols.length }
+            MouseArea {
+                objectName: "addPrinterIpProtocol"
+                anchors.fill: parent
+                onClicked: root.protocolIndex = (root.protocolIndex + 1) % root.protocols.length
+            }
         }
 
         Text {
@@ -231,11 +263,12 @@ Rectangle {
             color: root.fieldFill
             border.width: 1; border.color: root.fieldBorder
             TextInput {
+                objectName: "addPrinterIpName"
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
                 enabled: root.inspectorEnabled
                 text: root.printerName
-                onTextEdited: root.printerName = text
+                onTextEdited: { root.nameTyped = true; root.printerName = text }
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering

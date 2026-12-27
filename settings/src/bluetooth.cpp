@@ -1,21 +1,157 @@
 #include "bluetooth.h"
 #include "dryrun.h"
 
+#include <QDBusObjectPath>
 #include <QRegularExpression>
 
 #include <BluezQt/Adapter>
+#include <BluezQt/Agent>
 #include <BluezQt/Battery>
 #include <BluezQt/Device>
 #include <BluezQt/InitManagerJob>
 #include <BluezQt/Manager>
 #include <BluezQt/PendingCall>
+#include <BluezQt/Request>
 #include <BluezQt/Rfkill>
 
 #include <QDir>
 
 #include <algorithm>
+#include <optional>
 
 using namespace BluezQt;
+
+class BluetoothPairingAgent final : public Agent
+{
+public:
+    explicit BluetoothPairingAgent(Bluetooth *owner)
+        : Agent(owner)
+        , m_owner(owner)
+    {
+    }
+
+    QDBusObjectPath objectPath() const override
+    {
+        return QDBusObjectPath(QStringLiteral("/org/ambrosia/settings/bluetooth/agent"));
+    }
+
+    Capability capability() const override
+    {
+        return DisplayYesNo;
+    }
+
+    void requestPasskey(DevicePtr device, const Request<quint32> &request) override
+    {
+        clearPending(true);
+        m_device = device;
+        m_passkeyReq = request;
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("passkey")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), QString()},
+        });
+    }
+
+    void requestConfirmation(DevicePtr device, const QString &passkey, const Request<> &request) override
+    {
+        clearPending(true);
+        m_device = device;
+        m_emptyReq = request;
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("confirm")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), passkey},
+        });
+    }
+
+    void requestAuthorization(DevicePtr device, const Request<> &request) override
+    {
+        clearPending(true);
+        m_device = device;
+        m_emptyReq = request;
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("justWorks")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), QString()},
+        });
+    }
+
+    void cancel() override
+    {
+        clearPending(false);
+        m_owner->setPairingRequest({});
+    }
+
+    void release() override
+    {
+        clearPending(false);
+        m_owner->setPairingRequest({});
+    }
+
+    void submitPasskey(const QString &passkey)
+    {
+        if (!m_passkeyReq.has_value())
+            return;
+        bool ok = false;
+        const quint32 code = passkey.trimmed().toUInt(&ok);
+        auto req = *m_passkeyReq;
+        m_passkeyReq.reset();
+        m_device.clear();
+        m_owner->setPairingRequest({});
+        if (ok && code <= 999999u)
+            req.accept(code);
+        else
+            req.reject();
+    }
+
+    void confirm(bool accept, bool ignore)
+    {
+        if (!m_emptyReq.has_value())
+            return;
+        auto req = *m_emptyReq;
+        auto dev = m_device;
+        m_emptyReq.reset();
+        m_device.clear();
+        m_owner->setPairingRequest({});
+        if (accept) {
+            req.accept();
+        } else {
+            req.reject();
+            if (ignore && dev)
+                dev->setBlocked(true);
+        }
+    }
+
+    void cancelPending()
+    {
+        clearPending(true);
+        m_owner->setPairingRequest({});
+    }
+
+private:
+    void clearPending(bool notifyBluez)
+    {
+        if (m_passkeyReq.has_value()) {
+            if (notifyBluez)
+                m_passkeyReq->cancel();
+            m_passkeyReq.reset();
+        }
+        if (m_emptyReq.has_value()) {
+            if (notifyBluez)
+                m_emptyReq->cancel();
+            m_emptyReq.reset();
+        }
+        m_device.clear();
+    }
+
+    Bluetooth *m_owner;
+    DevicePtr m_device;
+    std::optional<Request<quint32>> m_passkeyReq;
+    std::optional<Request<>> m_emptyReq;
+};
 
 namespace
 {
@@ -106,7 +242,60 @@ Bluetooth::Bluetooth(QObject *parent)
 
 Bluetooth::~Bluetooth()
 {
+    unregisterPairingAgent();
     stopLooking();
+}
+
+void Bluetooth::registerPairingAgent()
+{
+    if (m_agentRegistered || !m_ready || !m_manager || dryRun("register Bluetooth pairing agent"))
+        return;
+    if (!m_agent)
+        m_agent = new BluetoothPairingAgent(this);
+    m_manager->registerAgent(m_agent);
+    m_agentRegistered = true;
+}
+
+void Bluetooth::unregisterPairingAgent()
+{
+    if (m_agent)
+        m_agent->cancelPending();
+    if (!m_agentRegistered || !m_manager || !m_agent)
+        return;
+    m_manager->unregisterAgent(m_agent);
+    m_agentRegistered = false;
+}
+
+void Bluetooth::setPairingRequest(const QVariantMap &req)
+{
+    if (req == m_pairingRequest)
+        return;
+    m_pairingRequest = req;
+    Q_EMIT pairingRequestChanged();
+}
+
+void Bluetooth::submitPairingPasskey(const QString &passkey)
+{
+    if (m_agent)
+        m_agent->submitPasskey(passkey);
+    else
+        setPairingRequest({});
+}
+
+void Bluetooth::confirmPairing(bool accept, bool ignore)
+{
+    if (m_agent)
+        m_agent->confirm(accept, ignore);
+    else
+        setPairingRequest({});
+}
+
+void Bluetooth::cancelPairing()
+{
+    if (m_agent)
+        m_agent->cancelPending();
+    else
+        setPairingRequest({});
 }
 
 void Bluetooth::setUp()
@@ -122,6 +311,8 @@ void Bluetooth::setUp()
     connect(m_manager, &Manager::deviceRemoved, this, later);
     connect(m_manager, &Manager::deviceChanged, this, later);
     findAdapter();
+    if (m_watching)
+        registerPairingAgent();
 }
 
 // The adapter: the one in use if there are more, else the first; a test
@@ -203,10 +394,13 @@ void Bluetooth::setWatching(bool on)
     if (on == m_watching)
         return;
     m_watching = on;
-    if (on)
+    if (on) {
         look();
-    else
+        registerPairingAgent();
+    } else {
+        unregisterPairingAgent();
         stopLooking();
+    }
     Q_EMIT watchingChanged();
 }
 

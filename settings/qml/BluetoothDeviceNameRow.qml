@@ -9,12 +9,14 @@ Item {
 
     property bool isDark: Theme.dark
     property alias dark: root.isDark
+    property bool embedded: false
     property string deviceName: ""
     signal nameEdited(string value)
+    signal committed(string value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.embedded ? "transparent" : (root.isDark ? "#1e1e1e" : "#f6f6f6")
     }
 
     Text {
@@ -29,12 +31,14 @@ Item {
     }
 
     Rectangle {
-        x: 51.5; y: 6; width: 292.5; height: 26; radius: 6
+        x: 51.5; y: 6; width: Math.max(120, root.width - 62); height: 26; radius: 6
         color: root.isDark ? "#161616" : "#ffffff"
         border.width: 1
         border.color: root.isDark ? "#333333" : "#d1d1d1"
 
         TextInput {
+            id: nameInput
+            objectName: "btDeviceNameInput"
             anchors.fill: parent
             anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
@@ -45,6 +49,9 @@ Item {
             color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.NativeRendering
             onTextEdited: { root.deviceName = text; root.nameEdited(text) }
+            onEditingFinished: root.committed(text)
+            Keys.onReturnPressed: (event) => { root.committed(text); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { root.committed(text); event.accepted = true; }
         }
     }
 }
