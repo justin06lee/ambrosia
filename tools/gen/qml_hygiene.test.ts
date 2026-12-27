@@ -3981,8 +3981,9 @@ describe("QML runtime hygiene", () => {
 
         // R2431–R2433: Mail/Messages/AppleAccount/App stores & bounded JPEG/font/index reads
         const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
-        if (!mailStore.includes("--max-filesize") || !mailStore.includes("cleanHeader") || !mailStore.includes("f.read(64 << 20)"))
-            missing.push("mail/src/store.cpp missing IMAP --max-filesize, mbox header sanitization or bounded load");
+        const mailImap = readFileSync(join(ROOT, "mail/src/imap_client.cpp"), "utf8");
+        if (!mailImap.includes("kMaxLiteralBytes") || !mailStore.includes("cleanHeader") || !mailStore.includes("f.read(64 << 20)"))
+            missing.push("mail/src/{store,imap_client}.cpp missing IMAP 32 MiB cap, mbox header sanitization or bounded load");
         const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
         if (!msgClient.includes("if (!endpoint.isValid())") || !msgClient.includes("reply->read(16 << 20)"))
             missing.push("messages/src/client.cpp missing endpoint URL validation or bounded reply reads");
@@ -4941,8 +4942,9 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("!QFileInfo(m_source.toLocalFile()).isFile()"))
             missing.push("preview-app/src/document.cpp missing PDF regular-file FIFO guard");
         const mailStoreSrc = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
-        if (!mailStoreSrc.includes("::explicit_bzero(authCfg.data()") && !mailStoreSrc.includes("::explicit_bzero(authCfg->data()"))
-            missing.push("mail/src/store.cpp missing authCfg explicit_bzero wipe");
+        const mailImapSrc = readFileSync(join(ROOT, "mail/src/imap_client.cpp"), "utf8");
+        if (!mailStoreSrc.includes("::explicit_bzero(authPayload.data()") || !mailImapSrc.includes("::explicit_bzero(m_passUtf8.data()"))
+            missing.push("mail/src/{store,imap_client}.cpp missing credential explicit_bzero wipe");
         if (!readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("QFileInfo(m_cfgFile).isFile()"))
             missing.push("messages/src/client.cpp missing regular-file FIFO guard");
         if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("if (!QFileInfo(filePath).isFile())"))
@@ -5494,9 +5496,14 @@ describe("QML runtime hygiene", () => {
         if (!calcCpp.includes("NoLessSafeRedirectPolicy") || !calcCpp.includes("setMaximumRedirectsAllowed(3)"))
             missing.push("calculator/src/app.cpp missing redirect policy or max redirects");
         const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
-        for (const marker of ["ambrosia-mail-auth-XXXXXX.cfg", '"=smtp,smtps"', '"=imap,imaps"', '"--max-redirs"']) {
+        const mailImap = readFileSync(join(ROOT, "mail/src/imap_client.cpp"), "utf8");
+        for (const marker of ["ambrosia-mail-auth-XXXXXX.cfg", '"=smtp,smtps"', '"--max-redirs"']) {
             if (!mailStore.includes(marker))
                 missing.push(`mail/src/store.cpp missing ${marker}`);
+        }
+        for (const marker of ["EXAMINE INBOX", "BODY.PEEK[]", "VerifyPeer", "Refusing cleartext IMAP login without TLS"]) {
+            if (!mailImap.includes(marker))
+                missing.push(`mail/src/imap_client.cpp missing ${marker}`);
         }
         if (!readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8").includes('u"--proto-redir"_s, u"=https"_s'))
             missing.push("settings/src/datetime.cpp missing curl --proto-redir =https");

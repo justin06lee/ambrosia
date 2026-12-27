@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network Pdf)
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
@@ -36,6 +36,7 @@ qt_add_qml_module(ambrosia-mail
     VERSION 1.0
     SOURCES
         src/app.h src/app.cpp
+        src/imap_client.h src/imap_client.cpp
         src/store.h src/store.cpp
         ../kit/printing.h ../kit/printing.cpp
         ../kit/typing.h
@@ -156,7 +157,7 @@ qt_add_qml_module(ambrosia-mail
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
 target_link_libraries(ambrosia-mail PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
 )
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)
 if(TARGET Qt6::GuiPrivate)
