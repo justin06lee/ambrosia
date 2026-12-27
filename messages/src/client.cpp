@@ -1235,6 +1235,9 @@ void MessagesClient::deleteChat(const QString &guid)
     if ((m_pinnedGuids != prevPinned || m_mutedGuids != prevMuted) && !saveConfig()) {
         m_pinnedGuids = prevPinned;
         m_mutedGuids = prevMuted;
+        m_statusText = QStringLiteral("Couldn’t delete conversation: settings could not be saved (check permissions).");
+        Q_EMIT connectionChanged();
+        Q_EMIT saveError(m_statusText);
         return;
     }
     for (int i = 0; i < m_chats.size(); ++i) {
