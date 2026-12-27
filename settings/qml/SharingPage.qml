@@ -59,6 +59,7 @@ Page {
                 onToggled: row.systemToggled(!row.checked)
             }
             InfoButton {
+                objectName: "shareInfoBtn_" + row.key
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: infoSheet.openFor(row.label, row.key, row.checked, row.useSystemState, row.addressHint)
             }
@@ -199,8 +200,9 @@ Page {
 
     Sheet {
         id: infoSheet
+        objectName: "sharingInfoSheet"
         settings: page.settings
-        sheetWidth: 420
+        sheetWidth: prefKey === "sharingPrinter" ? 464 : 420
         below: 24
         property string titleText: ""
         property string prefKey: ""
@@ -213,6 +215,10 @@ Page {
             prefOn = on;
             useSystem = !!sys;
             addressHint = addr || "";
+            if (k === "sharingPrinter") {
+                Printers.read();
+                Accounts.read();
+            }
             open = true;
         }
         onAccepted: close()
@@ -255,6 +261,22 @@ Page {
                         onClicked: Sharing.copyAddress(infoSheet.addressHint)
                     }
                 }
+            }
+        }
+        PrinterSharingSettingsPane {
+            objectName: "printerSharingPane"
+            visible: infoSheet.prefKey === "sharingPrinter"
+            x: Math.round((parent.width - width) / 2)
+            height: visible ? implicitHeight : 0
+            embedded: true
+            dark: Look.dark
+            statusHeading: Sharing.printerSharing ? qsTr("Printer Sharing is On") : qsTr("Printer Sharing is Off")
+            printers: (Printers.printers ?? []).filter(p => p.added).map(p => ({ name: p.name, title: p.title || p.name, shared: Boolean(p.shared) }))
+            users: [qsTr("Everyone (CUPS network sharing)")].concat((Accounts.users ?? []).map(u => u.fullName || u.name))
+            onPrinterShareToggled: (name, nextShared) => Printers.setShared(name, nextShared)
+            onOpenPrintersSettingsRequested: {
+                infoSheet.close();
+                page.settings.choose("printers");
             }
         }
         trailing: [

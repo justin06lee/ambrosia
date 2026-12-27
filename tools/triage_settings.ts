@@ -54,9 +54,7 @@ const GROUP_A: Record<string, { bucket: string; note: string }> = {
     // Users & Passwords
     "AvatarCropEditorSheet.qml": { bucket: "Users", note: "User Picture avatar crop/zoom picker sheet for UsersPage" },
     "PasswordAssistantPane.qml": { bucket: "Users", note: "Password Assistant strength/generator sheet from Users ▸ Change Password" },
-    "PasswordAssistantPanel.qml": { bucket: "Users", note: "Password Assistant host panel" },
     "PasswordStrengthMeterBar.qml": { bucket: "Users", note: "Password entropy/strength meter bar for Change Password" },
-    "AutoLoginPasswordSheet.qml": { bucket: "Users", note: "Automatic login password confirmation sheet for UsersPage" },
     "ResetAccountPasswordSheet.qml": { bucket: "Users", note: "Admin reset password sheet for standard accounts in UsersPage" },
 
     // Keyboard & Input Sources
@@ -75,7 +73,6 @@ const GROUP_A: Record<string, { bucket: string; note: string }> = {
     "PointerControlOptionsPane.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control options sub-pane" },
     "PointerCameraOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control ▸ Alternative Pointer options" },
     "PointerOptionsActionSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Pointer Control action sheet" },
-    "PointerSpringLoadingDelayRow.qml": { bucket: "Accessibility", note: "Pointer Control spring-loading delay slider row" },
     "SpeakPointerOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Spoken Content ▸ Speak item under the pointer options" },
     "SpokenContentOptionsSheet.qml": { bucket: "Accessibility", note: "Accessibility ▸ Spoken Content options sheet" },
     "SpokenContentPrefsPane.qml": { bucket: "Accessibility", note: "Accessibility ▸ Spoken Content sub-pane" },
@@ -133,6 +130,18 @@ const GROUP_C: Record<string, { working: string; diff: string }> = {
     "MouseKeysToggleRow.qml": {
         working: "settings/qml/AccessibilityOptionsPage.qml",
         diff: "Standalone Mouse Keys toggle row duplicating AccessibilityOptionsPage's pixel-matched Pointer Control Mouse Keys switch bound to Access.mouseKeys",
+    },
+    "PointerSpringLoadingDelayRow.qml": {
+        working: "settings/qml/AccessibilityOptionsPage.qml",
+        diff: "Standalone spring-loading delay slider row duplicating AccessibilityOptionsPage's Pointer Control Spring-loading switch and delay slider bound to Preferences.all.springLoading / springLoadingSpeed",
+    },
+    "PasswordAssistantPanel.qml": {
+        working: "settings/qml/PasswordAssistantPane.qml",
+        diff: "Secondary Password Assistant panel layout duplicating PasswordAssistantPane, which is already wired into UsersPage's Change Password & Add User sheets with CSPRNG generation and EFF wordlist entropy",
+    },
+    "AutoLoginPasswordSheet.qml": {
+        working: "settings/qml/UsersPage.qml",
+        diff: "Legacy raw-password confirmation dialog for automatic login; UsersPage already wires 'Automatically log in as' to Accounts.setAutoLogin() with polkit authentication and FileVault/LUKS guard",
     },
     "WifiAdvancedOptionsPane.qml": {
         working: "settings/qml/WiFiAdvancedSheet.qml",
