@@ -153,8 +153,9 @@ public:
     Q_INVOKABLE void copyText(const QString &text) const;
     Q_INVOKABLE void copyLink(const QString &url, const QString &label = QString()) const;
     // A document's old file put out of the way once it is saved as an
-    // .rtfd in its stead (to the Trash, where it can be had back).
-    Q_INVOKABLE void discard(const QUrl &file) const;
+    // .rtfd in its stead (to the Trash, where it can be had back). Returns
+    // false and leaves the file untouched if moving to Trash fails.
+    Q_INVOKABLE bool discard(const QUrl &file) const;
     // Moves or renames a saved document (or .rtfd package); returns "" on success or an error message.
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
     // File ▸ Move to Trash: moves a saved document (or .rtfd bundle) to the system Trash.

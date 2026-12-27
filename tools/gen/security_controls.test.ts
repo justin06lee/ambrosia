@@ -15614,3 +15614,90 @@ Item {
         });
     }
 });
+
+describe("Round ZO: App::discard never fakes Trash by permanently deleting files", () => {
+    test("textedit/src/app.cpp App::discard refuses and preserves original bytes when Trash fails, and no app fakes Trash with remove", () => {
+        const appCpp = readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8");
+        const m = appCpp.match(/bool App::discard\(const QUrl &file\) const\s*\{[\s\S]*?\n\}/);
+        expect(m).not.toBeNull();
+        expect(m![0]).toContain("QFile::moveToTrash(path)");
+        expect(m![0]).not.toContain("QFile::remove");
+        expect(m![0]).not.toContain("removeRecursively");
+
+        // Verify no other app's moveToTrash site falls back to QFile::remove / removeRecursively
+        for (const rel of [
+            "textedit/src/app.cpp",
+            "preview-app/src/app.cpp",
+            "photos/src/library.cpp",
+            "fontbook/src/library.cpp",
+            "settings/src/storage.cpp",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).not.toMatch(/!QFile::moveToTrash\([^)]*\)\s*(?:\{\s*)?(?:QFile::remove|QDir\([^)]*\)\.removeRecursively)/);
+        }
+
+        // Compile and run exact App::discard logic against a real file in an unwritable dir
+        // with temporary XDG_DATA_HOME Trash -> MUST return false and preserve exact original bytes!
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-zo-discard-"));
+        try {
+            const cpp = join(tmp, "test_zo.cpp");
+            const bin = join(tmp, "test_zo");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QUrl>
+#include <cassert>
+#include <cstdio>
+
+static bool discardLikeApp(const QUrl &file) {
+    const QString path = file.toLocalFile();
+    if (path.isEmpty() || !QFileInfo(path).isFile())
+        return false;
+    return QFile::moveToTrash(path);
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    const QString roDir = root + "/ro";
+    assert(QDir().mkpath(roDir));
+    const QString rtfPath = roDir + "/orig.rtf";
+    const QByteArray payload = "{\\\\rtf1\\\\ansi Important original content}";
+    { QFile f(rtfPath); assert(f.open(QIODevice::WriteOnly)); assert(f.write(payload) == payload.size()); }
+    assert(QFile::setPermissions(roDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+    const bool ok = discardLikeApp(QUrl::fromLocalFile(rtfPath));
+    assert(QFile::setPermissions(roDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+    assert(!ok);
+    assert(QFileInfo::exists(rtfPath));
+    { QFile f(rtfPath); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == payload); }
+    std::puts("ZO_DISCARD_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                ["-std=c++20", "-O1", `-F${qtLib}`, `-I${qtLib}/QtCore.framework/Headers`, `-I${qtInclude}`, cpp, "-framework", "QtCore", `-Wl,-rpath,${qtLib}`, "-o", bin],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_zo failed: ${c.stderr}`);
+            const xdgData = join(tmp, "xdg-data");
+            mkdirSync(xdgData, { recursive: true });
+            const r = spawnSync(bin, [tmp], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...process.env, XDG_DATA_HOME: xdgData },
+            });
+            if (r.status !== 0) throw new Error(`test_zo failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("ZO_DISCARD_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
