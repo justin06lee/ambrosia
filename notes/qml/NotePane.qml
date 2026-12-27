@@ -277,6 +277,7 @@ Item {
 
     // Pictures dragged in from elsewhere land where they are let go.
     DropArea {
+        objectName: "notesDropArea"
         anchors.fill: flick
         enabled: pane.window.editable
         onEntered: (drag) => drag.accepted = drag.hasUrls

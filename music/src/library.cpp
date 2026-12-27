@@ -53,12 +53,20 @@ Library::Library(const QString &root, QObject *parent)
     , m_root(root)
 {
     s_instance = this;
-    QString cacheBase = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QString cacheBase = qEnvironmentVariable("XDG_CACHE_HOME").trimmed();
+    if (!cacheBase.isEmpty())
+        cacheBase += QStringLiteral("/ambrosia-music");
+    if (cacheBase.isEmpty())
+        cacheBase = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     if (cacheBase.isEmpty())
         cacheBase = QDir::homePath() + QStringLiteral("/.cache/ambrosia-music");
     m_cacheDir = cacheBase + QStringLiteral("/art");
     QDir().mkpath(m_cacheDir);
-    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString dataDir = qEnvironmentVariable("XDG_DATA_HOME").trimmed();
+    if (!dataDir.isEmpty())
+        dataDir += QStringLiteral("/ambrosia-music");
+    if (dataDir.isEmpty())
+        dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (dataDir.isEmpty())
         dataDir = QDir::homePath() + QStringLiteral("/.local/share/ambrosia-music");
     QDir().mkpath(dataDir);

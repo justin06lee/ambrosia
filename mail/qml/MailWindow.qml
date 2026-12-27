@@ -2852,6 +2852,7 @@ Window {
         }
 
         DropArea {
+            objectName: "mailWindowDropArea"
             anchors.fill: parent
             enabled: !composeSheet.visible
             keys: ["text/uri-list"]

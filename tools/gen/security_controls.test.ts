@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
+import { buildAppModule } from "./window_harness";
 
 const ROOT = join(import.meta.dir, "../..");
 
@@ -5817,6 +5818,1042 @@ int main(int argc, char **argv) {
                 }
             }
         } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round UZ: real compiled FontBook disable, Music playlists/favorites, TextEdit paste+full-disk, and Preview full-disk+reopen", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uz-e2e-"));
+        try {
+            const rlimitHelper = `
+#include <csignal>
+#include <sys/resource.h>
+struct FileSizeCap {
+    rlimit prev{};
+    bool active = false;
+    explicit FileSizeCap(rlim_t bytes) {
+        std::signal(SIGXFSZ, SIG_IGN);
+        if (getrlimit(RLIMIT_FSIZE, &prev) == 0) {
+            rlimit next = prev;
+            next.rlim_cur = bytes;
+            active = (setrlimit(RLIMIT_FSIZE, &next) == 0);
+        }
+    }
+    ~FileSizeCap() {
+        if (active) setrlimit(RLIMIT_FSIZE, &prev);
+    }
+};
+`;
+
+            // Create minimal test-only header stubs for absent macOS frameworks (KF6WindowSystem, QtPdf, QtMultimedia, TagLib)
+            const stubs = join(tmp, "stubs");
+            mkdirSync(join(stubs, "taglib"), { recursive: true });
+            writeFileSync(join(stubs, "KWindowShadow"), `#pragma once\n#include <QObject>\n#include <QWindow>\nclass KWindowShadow : public QObject { public: bool create() { return false; } void setWindow(QWindow *) {} };\n`);
+            writeFileSync(
+                join(stubs, "KWindowSystem"),
+                `#pragma once\n#include <QString>\n#include <QWindow>\nnamespace KWindowSystem {\ninline void activateWindow(QWindow *) {}\ninline void setCurrentXdgActivationToken(const QString &) {}\n}\n`,
+            );
+            writeFileSync(
+                join(stubs, "QPdfDocument"),
+                `#pragma once\n#include <QIODevice>\n#include <QImage>\n#include <QObject>\n#include <QSizeF>\n#include <QString>\nclass QPdfDocument : public QObject {\npublic:\n    enum class Status { Null, Ready };\n    enum class Error { None, InvalidFileFormat };\n    explicit QPdfDocument(QObject *p = nullptr) : QObject(p) {}\n    Error load(const QString &) { return Error::InvalidFileFormat; }\n    Error load(QIODevice *) { return Error::InvalidFileFormat; }\n    void close() {}\n    Status status() const { return Status::Null; }\n    int pageCount() const { return 0; }\n    QSizeF pagePointSize(int) const { return {}; }\n    QImage render(int, const QSize &) { return {}; }\n};\n`,
+            );
+            writeFileSync(
+                join(stubs, "QAudioOutput"),
+                `#pragma once\n#include <QObject>\nclass QAudioOutput : public QObject {\n    float m_vol = 1.0f;\n    bool m_muted = false;\npublic:\n    explicit QAudioOutput(QObject *p = nullptr) : QObject(p) {}\n    float volume() const { return m_vol; }\n    void setVolume(float v) { m_vol = v; }\n    bool isMuted() const { return m_muted; }\n    void setMuted(bool m) { m_muted = m; }\n};\n`,
+            );
+            writeFileSync(
+                join(stubs, "QMediaPlayer"),
+                `#pragma once
+#include <QObject>
+#include <QUrl>
+class QAudioOutput;
+class QMediaPlayer : public QObject {
+    Q_OBJECT
+    qint64 m_pos = 0;
+public:
+    enum PlaybackState { StoppedState, PlayingState, PausedState };
+    enum MediaStatus { NoMedia, EndOfMedia };
+    explicit QMediaPlayer(QObject *p = nullptr) : QObject(p) {}
+    void setAudioOutput(QAudioOutput *) {}
+    void setSource(const QUrl &) {}
+    void play() {}
+    void pause() {}
+    void stop() {}
+    PlaybackState playbackState() const { return StoppedState; }
+    qint64 position() const { return m_pos; }
+    void setPosition(qint64 p) { m_pos = p; }
+    qint64 duration() const { return 0; }
+Q_SIGNALS:
+    void positionChanged(qint64);
+    void durationChanged(qint64);
+    void playbackStateChanged(QMediaPlayer::PlaybackState);
+    void mediaStatusChanged(QMediaPlayer::MediaStatus);
+};
+`,
+            );
+            const taglibCommon = `#ifndef AMBROSIA_STUB_TAGLIB_H
+#define AMBROSIA_STUB_TAGLIB_H
+#include <string>
+#include <vector>
+#include <map>
+namespace TagLib {
+struct ByteVector { const char *data() const { return ""; } unsigned int size() const { return 0; } };
+struct String { bool isEmpty() const { return true; } std::string to8Bit(bool = false) const { return {}; } };
+struct Picture { ByteVector data() const { return {}; } };
+template <typename T> struct List : std::vector<T> { bool isEmpty() const { return this->empty(); } String toString(const char * = "") const { return {}; } };
+namespace ID3v2 {
+struct Frame { virtual ~Frame() = default; };
+struct AttachedPictureFrame : Frame { ByteVector picture() const { return {}; } };
+struct UnsynchronizedLyricsFrame : Frame { String text() const { return {}; } };
+struct FrameMap { List<Frame *> operator[](const char *) const { return {}; } };
+struct Tag { FrameMap frameListMap() const { return {}; } };
+}
+namespace Ogg {
+struct FieldMap { bool contains(const char *) const { return false; } List<String> operator[](const char *) const { return {}; } };
+struct XiphComment { List<Picture *> pictureList() const { return {}; } FieldMap fieldListMap() const { return {}; } };
+namespace Opus { struct File { explicit File(const char *) {} bool isValid() const { return false; } XiphComment *tag() const { return nullptr; } }; }
+}
+namespace Vorbis { struct File { explicit File(const char *) {} bool isValid() const { return false; } Ogg::XiphComment *tag() const { return nullptr; } }; }
+namespace MPEG { struct File { explicit File(const char *) {} bool isValid() const { return false; } ID3v2::Tag *ID3v2Tag(bool = false) const { return nullptr; } }; }
+namespace FLAC { struct File { explicit File(const char *) {} bool isValid() const { return false; } List<Picture *> pictureList() const { return {}; } bool hasID3v2Tag() const { return false; } ID3v2::Tag *ID3v2Tag(bool = false) const { return nullptr; } Ogg::XiphComment *xiphComment(bool = false) const { return nullptr; } }; }
+namespace MP4 {
+struct CoverArt { ByteVector data() const { return {}; } };
+struct Item { List<CoverArt> toCoverArtList() const { return {}; } List<String> toStringList() const { return {}; } };
+struct Tag { bool contains(const char *) const { return false; } Item item(const char *) const { return {}; } };
+struct File { explicit File(const char *) {} bool isValid() const { return false; } Tag *tag() const { return nullptr; } };
+}
+namespace RIFF {
+namespace WAV { struct File { explicit File(const char *) {} bool isValid() const { return false; } bool hasID3v2Tag() const { return false; } ID3v2::Tag *ID3v2Tag() const { return nullptr; } }; }
+namespace AIFF { struct File { explicit File(const char *) {} bool isValid() const { return false; } bool hasID3v2Tag() const { return false; } ID3v2::Tag *tag() const { return nullptr; } }; }
+}
+struct Tag { String title() const { return {}; } String artist() const { return {}; } String album() const { return {}; } String genre() const { return {}; } unsigned int track() const { return 0; } unsigned int year() const { return 0; } };
+struct AudioProperties { int lengthInMilliseconds() const { return 0; } int bitrate() const { return 0; } int sampleRate() const { return 0; } int channels() const { return 0; } };
+struct FileRef { explicit FileRef(const char *) {} bool isNull() const { return true; } Tag *tag() const { return nullptr; } AudioProperties *audioProperties() const { return nullptr; } };
+}
+#endif
+`;
+            for (const h of [
+                "aifffile.h", "attachedpictureframe.h", "fileref.h", "flacfile.h",
+                "id3v2tag.h", "mp4file.h", "mpegfile.h", "opusfile.h",
+                "tag.h", "unsynchronizedlyricsframe.h", "vorbisfile.h", "wavfile.h", "xiphcomment.h",
+            ]) {
+                writeFileSync(join(stubs, "taglib", h), taglibCommon);
+            }
+
+            const baseIncludes = [
+                `-F${qtLib}`,
+                `-I${qtLib}/QtCore.framework/Headers`,
+                `-I${qtLib}/QtGui.framework/Headers`,
+                `-I${qtLib}/QtWidgets.framework/Headers`,
+                `-I${qtLib}/QtQml.framework/Headers`,
+                `-I${qtLib}/QtQuick.framework/Headers`,
+                `-I${qtLib}/QtDBus.framework/Headers`,
+                `-I${qtInclude}`,
+                `-I${ROOT}`,
+            ];
+
+            const mocFile = (headerPath: string, outName: string, extraInc: string[] = []) => {
+                const out = join(tmp, outName);
+                const r = spawnSync(moc, [...baseIncludes, ...extraInc, headerPath, "-o", out], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                });
+                if (r.status !== 0)
+                    throw new Error(`moc ${headerPath} failed: ${r.stderr}`);
+                return out;
+            };
+
+            // 1) Font Book: real fontbook/src/library.cpp (real fontconfig + freetype2, zero stubs!)
+            {
+                const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "freetype2", "fontconfig"], { encoding: "utf8" });
+                if (pkg.status === 0) {
+                    const pkgFlags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+                    const mocFb = mocFile(join(ROOT, "fontbook/src/library.h"), "moc_fb_lib.cpp");
+                    const cpp = join(tmp, "test_uz_fontbook.cpp");
+                    const bin = join(tmp, "test_uz_fontbook");
+                    writeFileSync(
+                        cpp,
+                        `#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <cassert>
+#include <iostream>
+#include <sys/stat.h>
+${rlimitHelper}
+#include "fontbook/src/library.h"
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString cfgBase = qEnvironmentVariable("XDG_CONFIG_HOME");
+    const QString dataBase = qEnvironmentVariable("XDG_DATA_HOME");
+    assert(!cfgBase.isEmpty() && !dataBase.isEmpty());
+
+    QString targetFamily;
+    {
+        Library lib;
+        const QVariantList fams = lib.families();
+        assert(!fams.isEmpty());
+        targetFamily = fams.first().toMap().value("family").toString();
+        assert(!targetFamily.isEmpty());
+        assert(!lib.isFamilyDisabled(targetFamily));
+
+        // Disable family -> persists both XML rejectfont & JSON store!
+        assert(lib.setFamilyEnabled(targetFamily, false));
+        assert(lib.isFamilyDisabled(targetFamily));
+        assert(QFile::exists(cfgBase + "/fontconfig/conf.d/70-ambrosia-disabled-fonts.conf"));
+        assert(QFile::exists(dataBase + "/ambrosia/fontbook-disabled.json"));
+    }
+
+    // Reopen fresh Library: disabled state persisted!
+    {
+        Library lib;
+        assert(lib.isFamilyDisabled(targetFamily));
+
+        // Read-only conf.d: setFamilyEnabled(true) fails AND rolls back m_disabledFiles!
+        const QString confDir = cfgBase + "/fontconfig/conf.d";
+        assert(::chmod(QFile::encodeName(confDir).constData(), 0500) == 0);
+        assert(!lib.setFamilyEnabled(targetFamily, true));
+        assert(lib.isFamilyDisabled(targetFamily));
+        assert(::chmod(QFile::encodeName(confDir).constData(), 0700) == 0);
+
+        // Full disk (RLIMIT_FSIZE=24) while enabling: fails, rolls back, original JSON intact!
+        {
+            FileSizeCap cap(24);
+            // Disable a 2nd family (or re-enable) hits RLIMIT_FSIZE
+            if (lib.families().size() > 1) {
+                const QString fam2 = lib.families().at(1).toMap().value("family").toString();
+                assert(!lib.setFamilyEnabled(fam2, false));
+                assert(!lib.isFamilyDisabled(fam2));
+            }
+        }
+        // Re-enable cleanly once writable -> persists!
+        assert(lib.setFamilyEnabled(targetFamily, true));
+        assert(!lib.isFamilyDisabled(targetFamily));
+    }
+    {
+        Library lib;
+        assert(!lib.isFamilyDisabled(targetFamily));
+    }
+    std::cout << "UZ_FONTBOOK_OK\\n";
+    return 0;
+}
+`,
+                    );
+                    const c = spawnSync(
+                        "clang++",
+                        [
+                            "-std=c++20", "-O1", ...baseIncludes, `-I${join(ROOT, "fontbook/src")}`,
+                            ...pkgFlags.filter((f) => f.startsWith("-I")),
+                            cpp, join(ROOT, "fontbook/src/library.cpp"), mocFb,
+                            "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                            ...pkgFlags.filter((f) => !f.startsWith("-I")),
+                            `-Wl,-rpath,${qtLib}`, "-o", bin,
+                        ],
+                        { encoding: "utf8", timeout: 30000 },
+                    );
+                    if (c.status !== 0)
+                        throw new Error(`clang++ test_uz_fontbook failed: ${c.stderr}`);
+                    const fbHome = join(tmp, "fb-home");
+                    mkdirSync(fbHome, { recursive: true });
+                    const r = spawnSync(bin, [], {
+                        encoding: "utf8",
+                        timeout: 20000,
+                        env: {
+                            ...process.env,
+                            HOME: fbHome,
+                            XDG_CONFIG_HOME: join(fbHome, ".config"),
+                            XDG_DATA_HOME: join(fbHome, ".local/share"),
+                        },
+                    });
+                    if (r.status !== 0)
+                        throw new Error(`test_uz_fontbook failed: stdout=${r.stdout} stderr=${r.stderr}`);
+                    expect(r.stdout).toContain("UZ_FONTBOOK_OK");
+                }
+            }
+
+            // 2) Music: real music/src/library.cpp playlists + favorites + read-only rollback + RLIMIT_FSIZE + reopen!
+            {
+                const mocMusic = mocFile(join(ROOT, "music/src/library.h"), "moc_music_lib.cpp", [`-I${stubs}`]);
+                const mocPlayer = mocFile(join(stubs, "QMediaPlayer"), "moc_qmediaplayer.cpp", [`-I${stubs}`]);
+                const cpp = join(tmp, "test_uz_music.cpp");
+                const bin = join(tmp, "test_uz_music");
+                writeFileSync(
+                    cpp,
+                    `#include <QCoreApplication>
+#include <QDir>
+#include <cassert>
+#include <iostream>
+#include <sys/stat.h>
+${rlimitHelper}
+#include "music/src/library.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    const QString dataDir = qEnvironmentVariable("XDG_DATA_HOME") + "/ambrosia-music";
+    QString plId;
+    {
+        Library lib(root);
+        plId = lib.createPlaylist("Road Trip");
+        assert(!plId.isEmpty());
+        lib.renamePlaylist(plId, "Late Night Drive");
+        lib.addToPlaylist(plId, "/tmp/song-a.mp3");
+        lib.toggleFavorite("/tmp/song-a.mp3");
+        assert(lib.isFavorite("/tmp/song-a.mp3"));
+    }
+    // Reopen: playlist, renamed title, track & favorite persisted!
+    {
+        Library lib(root);
+        assert(lib.playlists().size() == 1);
+        const QVariantMap pl = lib.playlists().first().toMap();
+        assert(pl.value("id").toString() == plId);
+        assert(pl.value("name").toString() == "Late Night Drive");
+        assert(pl.value("tracks").toStringList().contains("/tmp/song-a.mp3"));
+        assert(lib.isFavorite("/tmp/song-a.mp3"));
+
+        QStringList errs;
+        QObject::connect(&lib, &Library::saveError, &lib, [&](const QString &m) { errs.append(m); });
+
+        // Read-only data dir: createPlaylist, renamePlaylist, addToPlaylist, deletePlaylist, toggleFavorite ALL roll back + emit saveError!
+        assert(::chmod(QFile::encodeName(dataDir).constData(), 0500) == 0);
+        assert(lib.createPlaylist("Blocked").isEmpty());
+        assert(lib.playlists().size() == 1);
+        assert(!errs.isEmpty());
+        lib.renamePlaylist(plId, "Should Roll Back");
+        assert(lib.playlists().first().toMap().value("name").toString() == "Late Night Drive");
+        lib.deletePlaylist(plId);
+        assert(lib.playlists().size() == 1);
+        lib.toggleFavorite("/tmp/song-b.mp3");
+        assert(!lib.isFavorite("/tmp/song-b.mp3"));
+        assert(::chmod(QFile::encodeName(dataDir).constData(), 0700) == 0);
+
+        // Full disk (RLIMIT_FSIZE=24): fails, emits saveError, rolls back!
+        errs.clear();
+        {
+            FileSizeCap cap(24);
+            assert(lib.createPlaylist("Full Disk Playlist").isEmpty());
+            assert(lib.playlists().size() == 1);
+            assert(!errs.isEmpty());
+        }
+    }
+    // Reopen after read-only & full-disk: original playlist & favorite intact!
+    {
+        Library lib(root);
+        assert(lib.playlists().size() == 1);
+        assert(lib.playlists().first().toMap().value("name").toString() == "Late Night Drive");
+        assert(lib.isFavorite("/tmp/song-a.mp3"));
+        assert(!lib.isFavorite("/tmp/song-b.mp3"));
+    }
+    std::cout << "UZ_MUSIC_OK\\n";
+    return 0;
+}
+`,
+                );
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", ...baseIncludes, `-I${stubs}`, `-I${join(ROOT, "music/src")}`,
+                        cpp, join(ROOT, "music/src/library.cpp"), mocMusic, mocPlayer,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (c.status !== 0)
+                    throw new Error(`clang++ test_uz_music failed: ${c.stderr}`);
+                const mHome = join(tmp, "music-home");
+                const mRoot = join(tmp, "music-root");
+                mkdirSync(mHome, { recursive: true });
+                mkdirSync(mRoot, { recursive: true });
+                const r = spawnSync(bin, [mRoot], {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: {
+                        ...process.env,
+                        HOME: mHome,
+                        XDG_DATA_HOME: join(mHome, ".local/share"),
+                        XDG_CACHE_HOME: join(mHome, ".cache"),
+                    },
+                });
+                if (r.status !== 0)
+                    throw new Error(`test_uz_music failed: stdout=${r.stdout} stderr=${r.stderr}`);
+                expect(r.stdout).toContain("UZ_MUSIC_OK");
+            }
+
+            // 3) TextEdit: real QClipboard QImage -> Editor::paste() + real App::write()/read() under RLIMIT_FSIZE=32 + reopen!
+            {
+                const mocEd = mocFile(join(ROOT, "textedit/src/editor.h"), "moc_te_editor.cpp", [`-I${stubs}`]);
+                const mocApp = mocFile(join(ROOT, "textedit/src/app.h"), "moc_te_app.cpp", [`-I${stubs}`]);
+                const cpp = join(tmp, "test_uz_textedit.cpp");
+                const bin = join(tmp, "test_uz_textedit");
+                writeFileSync(
+                    cpp,
+                    `#include <QApplication>
+#include <QClipboard>
+#include <QDir>
+#include <QImage>
+#include <QMimeData>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+#include <memory>
+${rlimitHelper}
+#include "textedit/src/app.h"
+#include "textedit/src/editor.h"
+
+class KWindowShadow;
+KWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }
+namespace Docx {
+bool isZip(const QByteArray &) { return false; }
+bool read(const QByteArray &, QVariantMap *, QString *, QString *) { return false; }
+QString write(const QString &, const QVariantMap &, const QList<std::pair<QString, QByteArray>> &) { return {}; }
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    const QString workDir = QString::fromLocal8Bit(argv[1]);
+    QDir().mkpath(workDir);
+
+    // Part A: Paste a QImage from QClipboard into real TextEdit Editor::paste() + Undo/Redo!
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { text: 'Hello ' }\\n", QUrl());
+    std::unique_ptr<QObject> te(comp.create());
+    auto *qdoc = te->property("textDocument").value<QQuickTextDocument *>();
+    QTextDocument *doc = qdoc->textDocument();
+
+    Editor ed;
+    ed.setDocument(qdoc);
+    ed.setCursorPosition(doc->characterCount() - 1);
+    ed.setSelectionStart(doc->characterCount() - 1);
+    ed.setSelectionEnd(doc->characterCount() - 1);
+
+    QImage clipImg(64, 48, QImage::Format_ARGB32);
+    clipImg.fill(QColor(30, 140, 220));
+    auto *mime = new QMimeData();
+    mime->setImageData(clipImg);
+    QGuiApplication::clipboard()->setMimeData(mime);
+
+    const int lenBefore = doc->characterCount();
+    assert(ed.paste());
+    assert(doc->characterCount() == lenBefore + 1);
+    assert(doc->toPlainText().contains(QChar::ObjectReplacementCharacter));
+    assert(ed.attachments());
+    doc->undo();
+    assert(doc->characterCount() == lenBefore);
+    doc->redo();
+    assert(doc->characterCount() == lenBefore + 1);
+
+    // Part B: Real TextEdit App::write() + App::read() + RLIMIT_FSIZE=32 partway full-disk + reopen!
+    App::Options teOpts;
+    App teApp(teOpts);
+    const QUrl docUrl = QUrl::fromLocalFile(workDir + "/note.txt");
+    const QString origText = QStringLiteral("Original TextEdit content before disk filled up.");
+    assert(teApp.write(docUrl, origText, false, QStringLiteral("UTF-8")).isEmpty());
+    assert(teApp.read(docUrl, QStringLiteral("UTF-8")).value("text").toString() == origText);
+    {
+        FileSizeCap cap(32);
+        const QString err = teApp.write(docUrl, QString(2048, QLatin1Char('X')), false, QStringLiteral("UTF-8"));
+        assert(!err.isEmpty());
+    }
+    // Reopen: original file completely uncorrupted!
+    assert(teApp.read(docUrl, QStringLiteral("UTF-8")).value("text").toString() == origText);
+
+    std::cout << "UZ_TEXTEDIT_OK\\n";
+    return 0;
+}
+`,
+                );
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", ...baseIncludes, `-I${stubs}`, `-I${join(ROOT, "textedit/src")}`,
+                        cpp,
+                        join(ROOT, "textedit/src/editor.cpp"),
+                        join(ROOT, "textedit/src/attachments.cpp"),
+                        join(ROOT, "textedit/src/tables.cpp"),
+                        join(ROOT, "textedit/src/app.cpp"),
+                        mocEd, mocApp,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtWidgets",
+                        "-framework", "QtQml", "-framework", "QtQuick", "-framework", "QtDBus",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 45000 },
+                );
+                if (c.status !== 0)
+                    throw new Error(`clang++ test_uz_textedit failed: ${c.stderr}`);
+                const r = spawnSync(bin, [join(tmp, "te-work")], { encoding: "utf8", timeout: 20000 });
+                if (r.status !== 0)
+                    throw new Error(`test_uz_textedit failed: stdout=${r.stdout} stderr=${r.stderr}`);
+                expect(r.stdout).toContain("UZ_TEXTEDIT_OK");
+            }
+
+            // 4) Preview: real preview-app/src/{app,edits}.cpp App::save() under RLIMIT_FSIZE=64 + reopen!
+            {
+                const mocPv = mocFile(join(ROOT, "preview-app/src/app.h"), "moc_pv_app.cpp", [`-I${stubs}`]);
+                const mocAlert = mocFile(join(ROOT, "kit/alert.h"), "moc_kit_alert.cpp");
+                const cpp = join(tmp, "test_uz_preview.cpp");
+                const bin = join(tmp, "test_uz_preview");
+                writeFileSync(
+                    cpp,
+                    `#include <QApplication>
+#include <QDir>
+#include <QImage>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "preview-app/src/app.h"
+#include "preview-app/src/edits.h"
+
+class KWindowShadow;
+KWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }
+namespace Docx {
+bool isZip(const QByteArray &) { return false; }
+bool read(const QByteArray &, QVariantMap *, QString *, QString *) { return false; }
+QString write(const QString &, const QVariantMap &, const QList<std::pair<QString, QByteArray>> &) { return {}; }
+}
+namespace Info {
+QVariantList picture(const QString &) { return {}; }
+QVariantList pictureMore(const QString &) { return {}; }
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    const QString workDir = QString::fromLocal8Bit(argv[1]);
+    QDir().mkpath(workDir);
+    const QString pngPath = workDir + "/photo.png";
+    const QUrl pngUrl = QUrl::fromLocalFile(pngPath);
+
+    // Seed original 120x120 blue PNG
+    QImage orig(120, 120, QImage::Format_RGB32);
+    orig.fill(QColor(20, 90, 220));
+    assert(orig.save(pngPath, "PNG"));
+
+    App::Options pvOpts;
+    App pvApp(pvOpts);
+    // Normal edit + save succeeds and persists!
+    QImage edited(120, 120, QImage::Format_RGB32);
+    edited.fill(QColor(40, 200, 80));
+    Edits::set(pngPath, edited);
+    assert(pvApp.save(pngUrl, 0));
+    {
+        QImage check(pngPath);
+        assert(!check.isNull() && check.pixelColor(10, 10).green() > 180);
+    }
+
+    // Full-disk (RLIMIT_FSIZE=64) mid-save: save() returns false AND original green PNG stays uncorrupted on reopen!
+    QImage huge(400, 400, QImage::Format_RGB32);
+    for (int y = 0; y < 400; ++y)
+        for (int x = 0; x < 400; ++x)
+            huge.setPixelColor(x, y, QColor((x * 7) % 256, (y * 13) % 256, ((x + y) * 3) % 256));
+    Edits::set(pngPath, huge);
+    {
+        FileSizeCap cap(64);
+        assert(!pvApp.save(pngUrl, 0));
+    }
+    // Reopen from disk: previous green 120x120 PNG is 100% intact!
+    {
+        QImage reopened(pngPath);
+        assert(!reopened.isNull());
+        assert(reopened.width() == 120 && reopened.height() == 120);
+        assert(reopened.pixelColor(10, 10).green() > 180);
+    }
+    std::cout << "UZ_PREVIEW_OK\\n";
+    return 0;
+}
+`,
+                );
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", ...baseIncludes, `-I${stubs}`, `-I${join(ROOT, "preview-app/src")}`,
+                        cpp,
+                        join(ROOT, "preview-app/src/app.cpp"),
+                        join(ROOT, "preview-app/src/edits.cpp"),
+                        mocPv,
+                        mocAlert,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtWidgets",
+                        "-framework", "QtQml", "-framework", "QtQuick", "-framework", "QtDBus",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 45000 },
+                );
+                if (c.status !== 0)
+                    throw new Error(`clang++ test_uz_preview failed: ${c.stderr}`);
+                const r = spawnSync(bin, [join(tmp, "pv-work")], { encoding: "utf8", timeout: 20000 });
+                if (r.status !== 0)
+                    throw new Error(`test_uz_preview failed: stdout=${r.stdout} stderr=${r.stderr}`);
+                expect(r.stdout).toContain("UZ_PREVIEW_OK");
+            }
+
+            // 5) Real OS QDragEnterEvent/QDropEvent (QMimeData::setUrls) into real NotesWindow & MailWindow DropAreas!
+            {
+                const notesMod = buildAppModule(ROOT, "notes", "Notes", [
+                    {
+                        name: "App",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property string show: ""
+    property bool hour24: false
+    property bool speaking: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal newNoteRequested()
+    signal quickNoteRequested()
+    signal picturesChosen(var files, var asker)
+    signal importFilesChosen(var files)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function shareText(t, title, body) {}
+    function choosePictures(a) {}
+    function chooseImportFiles() {}
+    function openFile(p) {}
+    function frameFor(k) { return "note-" + k; }
+    function leaving() { return false; }
+    function keep(k) {}
+    function takeKept() { return []; }
+    function takeNewNote() { return false; }
+    function takeQuickNote() { return false; }
+    function takeFiles() { return []; }
+}`,
+                    },
+                    {
+                        name: "Store",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property string root: "/tmp/notes-drop"
+    property string attachments: "/tmp/notes-drop/.attachments"
+    signal changed()
+    function folders() { return ["Notes", "Work", ".deleted"]; }
+    function read() {
+        return [{ folder: "Notes", id: "n1", text: "# Welcome\\nHello world", stamp: 1700000000000 }];
+    }
+    function stamps() { return [{ folder: "Notes", id: "n1", stamp: 1700000000000 }]; }
+    function stampOf(f, id) { return 1700000000000; }
+    function one(f, id) { return ({ text: "# Welcome\\nHello world", stamp: 1700000000000 }); }
+    function write(f, id, t) { return true; }
+    function move(id, a, b) { return true; }
+    function remove(f, id) { return true; }
+    function createFolder(n) { return true; }
+    function renameFolder(a, b) { return true; }
+    function removeFolder(n) { return true; }
+    function prune(u) { return 0; }
+    function smartFolders() { return []; }
+    function saveSmartFolders(l) { return true; }
+    function encryptNote(p, pw) { return ""; }
+    function decryptNote(p, pw) { return ({ ok: false }); }
+    function writeExternalFile(u, t) { return true; }
+    function readExternalFile(p) { return ({ ok: false, name: "", text: "" }); }
+}`,
+                    },
+                    {
+                        name: "Editor",
+                        source: `import QtQuick
+QtObject {
+    objectName: "fakeDropEditor"
+    property var document: null
+    property int cursorPosition: 0
+    property int selectionStart: 0
+    property int selectionEnd: 0
+    property string monoFamily: "monospace"
+    property color linkColor: "#e4af0a"
+    property bool dark: false
+    property real textScale: 1.0
+    property bool sortCheckedItems: false
+    property string attachments: ""
+    property bool bold: false
+    property bool italic: false
+    property bool underline: false
+    property bool strike: false
+    property string highlight: ""
+    property string kind: "body"
+    property bool quote: false
+    property bool checked: false
+    property string link: ""
+    property var markers: []
+    property var tables: []
+    property var cells: ({})
+    property bool inTable: false
+    property var insertPicturesCalls: []
+    signal edited()
+    signal modified()
+    function load(paragraphs) {}
+    function setParagraphs(paragraphs) {}
+    function paragraphs() { return [{ kind: "title", runs: [{ text: "Welcome" }] }, { kind: "body", runs: [{ text: "Hello world" }] }]; }
+    function read() { return []; }
+    function setKind(k) {}
+    function toggle(mark) {}
+    function toggleBold() {}
+    function toggleItalic() {}
+    function toggleUnderline() {}
+    function toggleStrike() {}
+    function setHighlight(c) {}
+    function toggleQuote() {}
+    function toggleCheck(pos) {}
+    function indent(d) {}
+    function shift(d) {}
+    function setLink(u) {}
+    function insertTable() { return ({ start: 0, end: 0 }); }
+    function insertPicture(p) { return ({ start: 0, end: 0 }); }
+    function insertPictures(files) {
+        const list = Array.from(files || [], u => String(u));
+        insertPicturesCalls = insertPicturesCalls.concat([list]);
+        return list.length;
+    }
+    function tableAction(a) { return ({ start: 0, end: 0 }); }
+    function handleReturn() { return false; }
+    function handleTab(back) { return false; }
+    function handleBackspace() { return false; }
+    function keyed(k, m) { return false; }
+    function search(q) { return []; }
+    function clearSearch() {}
+    function highlightMatches(ms, cur) {}
+    function replaceRange(s, e, t) {}
+    function insertSketch(w, h, s, b) { return true; }
+    function exportPdf(u, t, s, o) { return true; }
+    function makePdf(u, s) { return false; }
+    function wordCount() { return 2; }
+}`,
+                    },
+                    { name: "Cups", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property bool looked: true; signal changed(); signal told(string p, var pa, string u, var c); signal sent(bool o, string w); function papers() { return []; } function usual() { return ""; } function look() {} function ask(n) {} function scratch() { return ""; } function open(f) { return ({}); } function close(i) {} function discard(f) {} function shade(w, r) {} function send(p, f, t, o) {} function settings() {} function defaultPdfFolder() { return "file:///tmp"; } function defaultPdfTarget(t) { return "file:///tmp/out.pdf"; } function savePdf(s, d, t, o) { return true; } function savePdfToDesktop(s, t, o) { return true; } function preview(s, t, o) {} function mailPdf(s, t, o) {} function saveWebReceipt(s, t, o) { return true; } }` },
+                    { name: "Typing", source: `import QtQuick\nQtObject { function transform(e, d, h) {} function applySubstitutions(e, d, s, q, da, r) {} }` },
+                    { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property bool enabled: false; property bool checkGrammar: false; property bool autoCorrect: false; property bool available: false; property var languages: []; property string language: ""; property var underlines: []; function next(p) { return ({}); } function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} function recheck() {} }` },
+                    { name: "SelectionShape", source: `import QtQuick\nItem { property var document: null; property int start: 0; property int end: 0; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property int laid: 0; property var edit: null; property color color: "transparent"; property var rects: []; property bool active: false; property int selectionStart: 0; property int selectionEnd: 0; property int radius: 0; function update() {} }` },
+                ], join(tmp, "drop-notes-mod"));
+
+                const mailMod = buildAppModule(ROOT, "mail", "Mail", [
+                    {
+                        name: "App",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property bool speaking: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property string focusMode: ""
+    property var customFocusModes: []
+    signal composeRequested(string to, string subject, string body)
+    signal composeWithAttachments(var paths)
+    signal importFileRequested(string path)
+    signal importFilesChosen(var paths)
+    signal attachmentsChosen(var paths)
+    signal downloadsFolderChosen(string path)
+    signal raiseRequested()
+    signal composeMailto(string uri)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function playNewMailSound(s) {}
+    function chooseDownloadsFolder(w, cur) {}
+    function speak(t) {}
+    function stopSpeaking() {}
+    function copyText(t) {}
+    function openExternalUrl(u) { return true; }
+    function scheduleReminder(s, f, d) { return true; }
+    function parseMailto(r) { return ({ to: "", subject: "", body: "", cc: "", bcc: "" }); }
+    function mailFilePath(u) {
+        const s = String(u || "");
+        return s.startsWith("file://") ? decodeURIComponent(s.slice(7)) : "";
+    }
+    function openUrl(u) {}
+    function pickAttachments() { return []; }
+    function playAlertSound() {}
+    function saveAttachment(s, n) { return ""; }
+    function revealFile(p) {}
+    function printHtml(h, t) {}
+}`,
+                    },
+                    {
+                        name: "MailStore",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    objectName: "fakeDropMailStore"
+    property var accounts: [{ id: "acc1", name: "Work", email: "user@work.example", smtpHost: "smtp.work.example", smtpPort: 587, smtpUseTls: true }]
+    property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 1 }]
+    property var messages: [{ id: "m1", mailbox: "inbox", account: "Work", accountId: "acc1", sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@work.example", subject: "Hi", body: "Hello", date: "Today", timestamp: 1798000000000, unread: false, flagged: false, attachments: [], cc: "", bcc: "", threadId: "t1" }]
+    property bool syncing: false
+    property string statusText: ""
+    property string olderMailNotice: ""
+    property var importedEmlCalls: []
+    signal changed()
+    signal saveError(string message)
+    signal syncError(string message)
+    signal messageMigrated(string oldId, string newId)
+    function importEmlFile(path, mb) {
+        importedEmlCalls = importedEmlCalls.concat([{ path: String(path), mailbox: String(mb) }]);
+        return "eml-1";
+    }
+    function importMboxFile(path, mb) { return 0; }
+    function isVip(s) { return false; }
+    function markRead(id, r) {}
+    function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
+    function filtered(mb, cat, q, u) { return messages; }
+    function messageById(id) { return messages[0]; }
+    function syncAll() {}
+    function publishDockBadge(m) {}
+    function saveDraft(id, to, cc, subj, body, bcc, atts, accId) { return "d1"; }
+    function sendMessage(id, to, cc, subj, body, bcc, atts, accId) { return ""; }
+}`,
+                    },
+                    { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }` },
+                    { name: "Typing", source: `import QtQuick\nQtObject { property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; function applyAll() {} }` },
+                    { name: "Spelling", source: `import QtQuick\nQtObject { property var textDocument: null; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; function suggestions(p) { return []; } function replaceWord(p, w) {} function ignoreWord(w) {} function learnWord(w) {} function checkNow() {} }` },
+                ], join(tmp, "drop-mail-mod"));
+
+                const cpp = join(tmp, "test_uz_drop.cpp");
+                const bin = join(tmp, "test_uz_drop");
+                writeFileSync(
+                    cpp,
+                    `#include <QApplication>
+#include <QCoreApplication>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+
+static QObject *findByName(QObject *node, const QString &name) {
+    if (!node) return nullptr;
+    if (node->objectName() == name) return node;
+    if (auto *w = qobject_cast<QQuickWindow *>(node)) {
+        if (QObject *hit = findByName(w->contentItem(), name)) return hit;
+    }
+    for (QObject *c : node->children()) {
+        if (QObject *hit = findByName(c, name)) return hit;
+    }
+    if (auto *item = qobject_cast<QQuickItem *>(node)) {
+        for (QQuickItem *c : item->childItems()) {
+            if (QObject *hit = findByName(c, name)) return hit;
+        }
+    }
+    return nullptr;
+}
+
+static bool sendRealDrop(QQuickWindow *win, QQuickItem *target, const QMimeData *mime, bool &enterAccepted) {
+    QPointF pt = target->mapToScene(QPointF(target->width() * 0.5, target->height() * 0.5));
+    QPoint pos = pt.toPoint();
+    QDragEnterEvent enterEv(pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &enterEv);
+    QDragMoveEvent moveEv(pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &moveEv);
+    enterAccepted = enterEv.isAccepted() || moveEv.isAccepted();
+    if (!enterAccepted) {
+        QDragLeaveEvent leaveEv;
+        QCoreApplication::sendEvent(win, &leaveEv);
+        return false;
+    }
+    QDropEvent dropEv(pt, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &dropEv);
+    QCoreApplication::processEvents();
+    return dropEv.isAccepted();
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    const QString distQml = QString::fromLocal8Bit(argv[1]);
+    const QString stubsQml = QString::fromLocal8Bit(argv[2]);
+    const QString notesImport = QString::fromLocal8Bit(argv[3]);
+    const QString mailImport = QString::fromLocal8Bit(argv[4]);
+
+    // A) Real NotesWindow.qml DropArea
+    {
+        QQmlEngine eng;
+        eng.addImportPath(notesImport);
+        eng.addImportPath(stubsQml);
+        eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport Notes\\nNotesWindow { visible: true; width: 960; height: 640 }\\n", QUrl("qrc:/drop_notes.qml"));
+        if (!comp.isReady()) { std::cerr << "NOTES_ERR: " << comp.errorString().toStdString() << "\\n"; return 2; }
+        QObject *obj = comp.create();
+        if (!obj) { std::cerr << "NOTES_CREATE_ERR: " << comp.errorString().toStdString() << "\\n"; return 3; }
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+        QMetaObject::invokeMethod(win, "chooseFolder", Q_ARG(QVariant, QStringLiteral("Notes")));
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *dropArea = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("notesDropArea")));
+        QObject *ed = findByName(win, QStringLiteral("fakeDropEditor"));
+        assert(dropArea != nullptr && ed != nullptr);
+        assert(dropArea->isEnabled());
+
+        // Plain text drag (no URLs) must be rejected by onEntered
+        {
+            QMimeData textMime;
+            textMime.setText(QStringLiteral("plain text"));
+            bool entered = true;
+            sendRealDrop(win, dropArea, &textMime, entered);
+            assert(!entered);
+        }
+        // Real file URL drag (mixed with https://) must be accepted and pass only file:// to Editor::insertPictures!
+        {
+            QMimeData urlMime;
+            urlMime.setUrls({QUrl(QStringLiteral("file:///tmp/from-files.png")), QUrl(QStringLiteral("https://ignored.example/x.png"))});
+            bool entered = false;
+            bool dropped = sendRealDrop(win, dropArea, &urlMime, entered);
+            if (!(entered && dropped)) {
+                QPointF pt = dropArea->mapToScene(QPointF(dropArea->width() * 0.5, dropArea->height() * 0.5));
+                std::cerr << "NOTES_DROP_FAIL entered=" << entered << " dropped=" << dropped
+                          << " size=" << dropArea->width() << "x" << dropArea->height()
+                          << " scenePt=" << pt.x() << "," << pt.y()
+                          << " visible=" << dropArea->isVisible() << " enabled=" << dropArea->isEnabled() << "\\n";
+                return 11;
+            }
+            QVariantList calls = ed->property("insertPicturesCalls").toList();
+            assert(calls.size() == 1);
+            QVariantList first = calls[0].toList();
+            assert(first.size() == 1 && first[0].toString() == QStringLiteral("file:///tmp/from-files.png"));
+        }
+        delete obj;
+    }
+
+    // B) Real MailWindow.qml + ComposeSheet.qml DropAreas
+    {
+        QQmlEngine eng;
+        eng.addImportPath(mailImport);
+        eng.addImportPath(stubsQml);
+        eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport Mail\\nMailWindow { visible: true; width: 1000; height: 700 }\\n", QUrl("qrc:/drop_mail.qml"));
+        if (!comp.isReady()) { std::cerr << "MAIL_ERR: " << comp.errorString().toStdString() << "\\n"; return 4; }
+        QObject *obj = comp.create();
+        if (!obj) { std::cerr << "MAIL_CREATE_ERR: " << comp.errorString().toStdString() << "\\n"; return 5; }
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *winDrop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("mailWindowDropArea")));
+        auto *compDrop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("composeDropArea")));
+        assert(winDrop != nullptr && compDrop != nullptr);
+        QObject *compose = compDrop->parent();
+        assert(compose != nullptr);
+        assert(!compose->property("visible").toBool());
+
+        // 1) Drop PDF onto MailWindow -> opens ComposeSheet with /tmp/report.pdf attached!
+        {
+            QMimeData pdfMime;
+            pdfMime.setUrls({QUrl(QStringLiteral("file:///tmp/report.pdf"))});
+            bool entered = false;
+            bool dropped = sendRealDrop(win, winDrop, &pdfMime, entered);
+            assert(entered && dropped);
+            for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+            assert(compose->property("visible").toBool());
+            QVariantList atts = compose->property("attachments").toList();
+            assert(atts.size() == 1 && atts[0].toString() == QStringLiteral("/tmp/report.pdf"));
+        }
+        // 2) Drop PNG onto open ComposeSheet -> appends /tmp/slide.png!
+        {
+            QMimeData imgMime;
+            imgMime.setUrls({QUrl(QStringLiteral("file:///tmp/slide.png"))});
+            bool entered = false;
+            bool dropped = sendRealDrop(win, compDrop, &imgMime, entered);
+            assert(entered && dropped);
+            QVariantList atts = compose->property("attachments").toList();
+            assert(atts.size() == 2 && atts[1].toString() == QStringLiteral("/tmp/slide.png"));
+        }
+        // 3) Close ComposeSheet, drop .eml onto MailWindow -> MailStore.importEmlFile called!
+        QMetaObject::invokeMethod(compose, "discardAndClose");
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        assert(!compose->property("visible").toBool());
+        {
+            QMimeData emlMime;
+            emlMime.setUrls({QUrl(QStringLiteral("file:///tmp/message.eml"))});
+            bool entered = false;
+            bool dropped = sendRealDrop(win, winDrop, &emlMime, entered);
+            assert(entered && dropped);
+            QVariant callsVar;
+            QQmlComponent probe(&eng);
+            probe.setData("import QtQuick\\nimport Mail\\nQtObject { property var calls: MailStore.importedEmlCalls }\\n", QUrl("qrc:/probe_mail.qml"));
+            QObject *pObj = probe.create();
+            assert(pObj != nullptr);
+            QVariantList emlCalls = pObj->property("calls").toList();
+            assert(emlCalls.size() == 1);
+            assert(emlCalls[0].toMap().value(QStringLiteral("path")).toString() == QStringLiteral("/tmp/message.eml"));
+            delete pObj;
+        }
+        delete obj;
+    }
+    std::cout << "UZ_DROP_OK\\n";
+    return 0;
+}
+`,
+                );
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", ...baseIncludes,
+                        cpp,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtWidgets",
+                        "-framework", "QtQml", "-framework", "QtQuick",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 45000 },
+                );
+                if (c.status !== 0)
+                    throw new Error(`clang++ test_uz_drop failed: ${c.stderr}`);
+                const r = spawnSync(
+                    bin,
+                    [join(ROOT, "dist/qml"), join(ROOT, "tools/qmlshot/stubs"), notesMod.rootTmpDir, mailMod.rootTmpDir],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (r.status !== 0)
+                    throw new Error(`test_uz_drop failed: stdout=${r.stdout} stderr=${r.stderr}`);
+                expect(r.stdout).toContain("UZ_DROP_OK");
+            }
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });
