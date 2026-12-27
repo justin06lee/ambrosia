@@ -150,7 +150,7 @@ inline QList<MountEntry> readSystemMountTable()
 #ifdef __linux__
     QFile f(QStringLiteral("/proc/self/mountinfo"));
     if (f.open(QIODevice::ReadOnly))
-        return parseMountInfo(QString::fromUtf8(f.readAll()));
+        return parseMountInfo(QString::fromUtf8(f.read(2 << 20)));
     return {};
 #elif defined(__APPLE__)
     QList<MountEntry> entries;

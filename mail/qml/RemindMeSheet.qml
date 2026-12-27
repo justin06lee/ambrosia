@@ -28,6 +28,12 @@ Item {
     signal removed()
     signal cancelled()
 
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelled()
+    }
+
     implicitWidth: 367
     implicitHeight: 327
     focus: visible

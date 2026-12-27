@@ -16,6 +16,13 @@ Item {
 
     property string statusText: "Applying privileges to “^0”"
     property real progress: 0.0
+    signal cancelClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelClicked()
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"

@@ -224,7 +224,7 @@ inline Permissions inspectFile(const QString &path, bool hintEncrypted = false)
     const qint64 sz = file.size();
     QByteArray data;
     if (sz <= 2 * 1024 * 1024) {
-        data = file.readAll();
+        data = file.read(2 * 1024 * 1024);
     } else {
         // Large PDF: read first 128 KiB + last 256 KiB (covers trailer & /Encrypt object).
         data = file.read(131072);

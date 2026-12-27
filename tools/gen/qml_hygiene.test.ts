@@ -4549,8 +4549,9 @@ describe("QML runtime hygiene", () => {
             missing.push("kit/typing.h missing applySubstitutions selection length delta");
         if (!readFileSync(join(ROOT, "kit/wallpaper.h"), "utf8").includes("in.read(8 << 20)"))
             missing.push("kit/wallpaper.h missing 8 MiB settings.json read cap");
-        if (!readFileSync(join(ROOT, "kit/saving.cpp"), "utf8").includes("lremovexattr(encoded.constData(), \"user.xdg.tags\")"))
-            missing.push("kit/saving.cpp missing lremovexattr on empty tags clear");
+        const savingAndMeta = readFileSync(join(ROOT, "kit/saving.cpp"), "utf8") + "\n" + readFileSync(join(ROOT, "kit/docmeta.h"), "utf8");
+        if (!savingAndMeta.includes("lremovexattr(encoded.constData(), \"user.xdg.tags\")"))
+            missing.push("kit/saving.cpp + kit/docmeta.h missing lremovexattr on empty tags clear");
         if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("m_folder->isValid()"))
             missing.push("kit/printing.cpp missing QTemporaryDir::isValid() guard");
 

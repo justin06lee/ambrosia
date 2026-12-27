@@ -974,6 +974,7 @@ Window {
             dark: Theme.dark
             statusText: "Applying privileges to “" + info.name + "”"
             progress: info.applyProgress
+            onCancelClicked: info.cancelApplyToEnclosed()
         }
     }
 }
