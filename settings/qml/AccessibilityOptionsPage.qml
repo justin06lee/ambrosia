@@ -9,6 +9,12 @@ Page {
     id: page
 
     readonly property string kind: settings.anchor
+    property int screenFlashCount: 0
+    function triggerScreenFlash() {
+        screenFlashCount += 1;
+        screenFlashOverlay.opacity = 0.65;
+        screenFlashTimer.restart();
+    }
 
     Component.onCompleted: Access.read()
 
@@ -620,6 +626,23 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.flashScreen
                 onToggled: Access.flashScreen = !checked
+            }
+        }
+        Item {
+            width: parent.width
+            height: 38
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Preview alert screen flash")
+            }
+            PushButton {
+                objectName: "a11yTestScreenFlashBtn"
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Test Screen Flash…")
+                onClicked: flashTestSheet.open = true
             }
         }
         Item {
@@ -1549,5 +1572,39 @@ Page {
                 onClicked: pointerOptionsSheet.accepted()
             }
         ]
+    }
+
+    Sheet {
+        id: flashTestSheet
+        objectName: "a11yFlashTestSheet"
+        settings: page.settings
+        chromeless: true
+        sheetWidth: 450
+        onAccepted: close()
+        AccessibilityFlashAlertPreviewPane {
+            objectName: "a11yFlashAlertPreviewPane"
+            onTestFlashClicked: page.triggerScreenFlash()
+        }
+    }
+
+    Rectangle {
+        id: screenFlashOverlay
+        objectName: "screenFlashOverlay"
+        parent: page.settings.contentItem
+        anchors.fill: parent
+        z: 500
+        color: "#ffffff"
+        opacity: 0
+        visible: opacity > 0
+        Behavior on opacity {
+            NumberAnimation { duration: Theme.reduceMotion ? 0 : 140 }
+        }
+    }
+
+    Timer {
+        id: screenFlashTimer
+        interval: 160
+        repeat: false
+        onTriggered: screenFlashOverlay.opacity = 0
     }
 }

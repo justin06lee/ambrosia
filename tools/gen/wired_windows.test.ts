@@ -1095,7 +1095,7 @@ Item {
         }
     });
 
-    test("5. Settings SettingsWindow.qml: Wi-Fi error sheet, Bluetooth off/no-hw sheets, Keyboard AddInputSourceSheet, Language AddPreferredLanguageSheet & LockScreenMessageSheet wired end-to-end", () => {
+    test("5. Settings SettingsWindow.qml (Wave 1): Wi-Fi, Bluetooth, Keyboard, Language & Lock Screen sheets wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
             {
                 name: "App",
@@ -1114,8 +1114,13 @@ QtObject {
     property bool wallpaperTint: false
     property string wallpaperColor: ""
     property bool showWindowTitleIcons: true
+    property string pane: "wifi"
     property string initialPane: "wifi"
     property string page: "wifi"
+    property bool hasBattery: false
+    property bool hasMouse: true
+    property bool hasTrackpad: true
+    property var runCalls: []
     signal showRequested(string id)
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
@@ -1124,6 +1129,8 @@ QtObject {
     function activate(w) {}
     function hasModule(m) { return false; }
     function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args || [] }]); }
     function openUrl(u) {}
 }`,
             },
@@ -1266,8 +1273,28 @@ QtObject {
             },
             { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string chip: ""; property string memory: ""; property string os: "Ambrosia"; property string kernel: ""; property var displays: []; property var storage: []; function read() {} }` },
             { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { property var outputs: []; property var inputs: []; property var alerts: []; property real outputVolume: 0.5; property bool outputMuted: false; property real inputVolume: 0.5; property real alertVolume: 0.5; property string alertSound: ""; property bool feedback: false; property real level: 0; function read() {} }` },
-            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var screens: []; property bool nightShift: false; function read() {} }` },
-            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool supported: false; property bool enabled: false; property string schedule: "off"; property int temperature: 4500; function read() {} }` },
+            {
+                name: "Displays",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var list: [
+        { id: 1, name: "Built-in Display", builtIn: true, primary: true, scale: 2, defaultScale: 2, scales: [{ scale: 2, width: 1512, height: 982 }], rate: "60", rates: [{ id: "60", text: "60 Hz" }], rotation: "0", profile: "srgb", profiles: [{ id: "srgb", name: "Color LCD" }], dimmable: true, brightness: 0.7, hdrCapable: false, hdr: false, useAs: "main" },
+        { id: 2, name: "Studio Display", builtIn: false, primary: false, scale: 2, defaultScale: 2, scales: [{ scale: 2, width: 2560, height: 1440 }], rate: "60", rates: [{ id: "60", text: "60 Hz" }], rotation: "0", profile: "srgb", profiles: [{ id: "srgb", name: "Display P3" }], dimmable: false, brightness: 1.0, hdrCapable: false, hdr: false, useAs: "extended" }
+    ]
+    property bool showAsList: false
+    property var useAsCalls: []
+    function read() {}
+    function setScale(id, s) {}
+    function setRate(id, r) {}
+    function setRotation(id, r) {}
+    function setProfile(id, p) {}
+    function setBrightness(id, v) {}
+    function setHdr(id, on) {}
+    function setUseAs(id, mode) { useAsCalls = useAsCalls.concat([{ id: id, mode: mode }]); }
+}`,
+            },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property bool supported: false; property bool enabled: false; property bool active: false; property bool untilTomorrow: false; property string schedule: "off"; property int from: 1320; property int to: 420; property real warmth: 0.5; property int temperature: 4500; function read() {} }` },
             { name: "Network", singleton: true, source: `import QtQuick\nQtObject { property var services: []; property var vpns: []; property bool firewall: false; function read() {} }` },
             { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: ""; property bool firewallInstalled: false; property bool firewallActive: false; property var apps: []; function read() {} }` },
             { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property bool checking: false; property var available: []; property string status: ""; function check() {} }` },
@@ -1277,9 +1304,54 @@ QtObject {
             { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { property string hostname: "ambrosia.local"; property bool ssh: false; property bool smb: false; function read() {} }` },
             { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property real speed: 0.5; function read() {} }` },
             { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { property real speed: 0.5; property bool naturalScroll: true; function read() {} }` },
-            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool reduceMotion: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
-            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property string defaultPrinter: ""; property string paper: "iso_a4_210x297mm"; property var papers: []; property bool adding: false; function read() {} }` },
-            { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var current: ({ name: "User", username: "user", admin: true }); property bool autoLogin: false; function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
+            {
+                name: "Printers",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool running: true
+    property var printers: [
+        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
+    ]
+    property string defaultPrinter: "LaserJet"
+    property string paper: "iso_a4_210x297mm"
+    property var papers: [{ text: "A4", value: "iso_a4_210x297mm" }]
+    property bool adding: false
+    property var testPageCalls: []
+    signal addDone(bool ok, string message)
+    function read() {}
+    function printTestPage(n) { testPageCalls = testPageCalls.concat([n]); }
+    function setShared(n, s) {}
+    function setPaused(n, p) {}
+    function remove(n) {}
+    function add(a, t, l) {}
+    function cancelJob(n, id) {}
+    function cancelAllJobs(n) {}
+}`,
+            },
+            {
+                name: "Accounts",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var users: [{ path: "/u/1", uid: 1000, name: "justin", fullName: "Justin", admin: true, me: true, icon: "" }]
+    property var groups: []
+    property var pictures: []
+    property string autoLoginUser: "off"
+    property int admins: 1
+    property bool passwordSet: true
+    property bool changingPassword: false
+    signal createDone(bool ok, string msg)
+    signal passwordDone(bool ok, string msg)
+    function read() {}
+    function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    function nameProblem(s) { return ""; }
+    function groupNameProblem(s) { return ""; }
+    function createUser(f, n, p, a) {}
+    function changePassword(o, n) {}
+}`,
+            },
             { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { property bool stageManager: false; property bool margins: true; function read() {} }` },
             { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { property bool signedIn: false; property string name: ""; property string email: ""; property var services: ({}); property bool syncing: false; property bool partial: false; function read() {} }` },
             { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
@@ -1309,6 +1381,7 @@ Item {
 
             function test_wifi_bluetooth_keyboard_language_lockscreen_sheets() {
                 Theme.reduceMotion = true;
+                setWin.requestActivate();
                 wait(60);
 
                 // 1. Wi-Fi: joinFailed(ssid, false) opens WifiErrorDiagnosticsSheet -> Try Again scans & retries join
@@ -1401,8 +1474,319 @@ Item {
 `,
             );
             if (run.status !== 0)
-                throw new Error(`RealSettingsWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                throw new Error(`RealSettingsWindow Wave 1 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave1::test_wifi_bluetooth_keyboard_language_lockscreen_sheets()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("6. Settings SettingsWindow.qml (Wave 2): Printers SupplyLevel+Utility, Displays ConnectedMode, Users PasswordStrength & Accessibility Shortcut+Flash wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property string pane: "printers"
+    property bool hasBattery: false
+    property bool hasMouse: true
+    property bool hasTrackpad: true
+    property var runCalls: []
+    signal showRequested(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args || [] }]); }
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({ a11yShortcutFeature: 0, a11yShortcut: false })
+    property var setCalls: []
+    function set(k, v) {
+        setCalls = setCalls.concat([{ key: k, value: v }]);
+        const copy = Object.assign({}, all);
+        copy[k] = v;
+        all = copy;
+    }
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "Printers",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool running: true
+    property var printers: [
+        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
+    ]
+    property string defaultPrinter: "LaserJet"
+    property string paper: "iso_a4_210x297mm"
+    property var papers: [{ text: "A4", value: "iso_a4_210x297mm" }]
+    property bool adding: false
+    property var testPageCalls: []
+    signal addDone(bool ok, string message)
+    function read() {}
+    function printTestPage(n) { testPageCalls = testPageCalls.concat([n]); }
+    function setShared(n, s) {}
+    function setPaused(n, p) {}
+    function remove(n) {}
+    function add(a, t, l) {}
+    function cancelJob(n, id) {}
+    function cancelAllJobs(n) {}
+}`,
+            },
+            {
+                name: "Displays",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var list: [
+        { id: 1, name: "Built-in Display", builtIn: true, primary: true, scale: 2, defaultScale: 2, scales: [{ scale: 2, width: 1512, height: 982 }], rate: "60", rates: [{ id: "60", text: "60 Hz" }], rotation: "0", profile: "srgb", profiles: [{ id: "srgb", name: "Color LCD" }], dimmable: true, brightness: 0.7, hdrCapable: false, hdr: false, useAs: "main" },
+        { id: 2, name: "Studio Display", builtIn: false, primary: false, scale: 2, defaultScale: 2, scales: [{ scale: 2, width: 2560, height: 1440 }], rate: "60", rates: [{ id: "60", text: "60 Hz" }], rotation: "0", profile: "srgb", profiles: [{ id: "srgb", name: "Display P3" }], dimmable: false, brightness: 1.0, hdrCapable: false, hdr: false, useAs: "extended" }
+    ]
+    property bool showAsList: false
+    property var useAsCalls: []
+    function read() {}
+    function setScale(id, s) {}
+    function setRate(id, r) {}
+    function setRotation(id, r) {}
+    function setProfile(id, p) {}
+    function setBrightness(id, v) {}
+    function setHdr(id, on) {}
+    function setUseAs(id, mode) { useAsCalls = useAsCalls.concat([{ id: id, mode: mode }]); }
+}`,
+            },
+            {
+                name: "Accounts",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var users: [{ path: "/u/1", uid: 1000, name: "justin", fullName: "Justin", admin: true, me: true, icon: "" }]
+    property var groups: []
+    property var pictures: []
+    property string autoLoginUser: "off"
+    property int admins: 1
+    property bool passwordSet: true
+    property bool changingPassword: false
+    signal createDone(bool ok, string msg)
+    signal passwordDone(bool ok, string msg)
+    function read() {}
+    function suggestName(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    function nameProblem(s) { return ""; }
+    function groupNameProblem(s) { return ""; }
+    function createUser(f, n, p, a) {}
+    function changePassword(o, n) {}
+}`,
+            },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool zoom: false; property string zoomStyle: "full"; property string zoomInKeys: ""; property string zoomOutKeys: ""; property string scrollZoomKeys: ""; property bool colorFilters: false; property int colorFilter: 0; property real pointerSize: 0; property bool shakeToLocate: false; property bool reduceMotion: false; property bool steadyCursor: false; property bool flashScreen: false; property bool stickyKeys: false; property bool slowKeys: false; property bool mouseKeys: false; property bool invertColors: false; property string scrollZoomModifier: "control"; property real doubleClickSpeed: 0.67; property bool monoAudio: false; property bool zoomSmoothImages: false; property bool zoomFollowFocus: false; property bool stickyKeysBeep: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property bool supported: false; property bool enabled: false; property bool active: false; property bool untilTomorrow: false; property string schedule: "off"; property int from: 1320; property int to: 420; property real warmth: 0.5; property int temperature: 4500; function read() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "WiFi", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Bluetooth", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: ""; function read() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave2.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 800
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave2"
+            when: windowShown
+
+            function test_printers_displays_users_accessibility_sheets() {
+                Theme.reduceMotion = true;
+                wait(30);
+
+                // 1. Printers: open printer info sheet -> real PrinterSupplyLevelRow shows CUPS marker + low warning -> open PrinterUtilityActionsPane -> Clean Print Heads honestly disabled -> Open Printer Utility & Print Test Page reach backends
+                const prInfoBtn = findByName(setWin, "printerInfoBtn_LaserJet");
+                const prInfoSheet = findByName(setWin, "printerInfoSheet");
+                verify(prInfoBtn && prInfoSheet);
+                mouseClick(prInfoBtn, prInfoBtn.width / 2, prInfoBtn.height / 2, Qt.LeftButton);
+                tryCompare(prInfoSheet, "opacity", 1.0);
+                wait(30);
+                const supplyRow = findByName(setWin, "printerSupplyRow_Black Toner");
+                const prUtilBtn = findByName(setWin, "printerUtilityBtn");
+                const utilSheet = findByName(setWin, "printerUtilitySheet");
+                verify(supplyRow && prUtilBtn && utilSheet);
+                compare(supplyRow.warning, true);
+                verify(Math.abs(supplyRow.level - 0.12) < 0.01);
+                mouseClick(prUtilBtn, prUtilBtn.width / 2, prUtilBtn.height / 2, Qt.LeftButton);
+                tryCompare(utilSheet, "opacity", 1.0);
+                wait(30);
+                const utilOpen = findByName(setWin, "printerUtilityOpenBtn");
+                const utilTest = findByName(setWin, "printerUtilityTestPageBtn");
+                const utilClean = findByName(setWin, "printerUtilityCleanBtn");
+                verify(utilOpen && utilTest && utilClean);
+                compare(utilClean.enabled, false);
+                mouseClick(utilOpen, utilOpen.width / 2, utilOpen.height / 2, Qt.LeftButton);
+                tryCompare(utilSheet, "open", false);
+                compare(App.runCalls.length, 1);
+                compare(App.runCalls[0].program, "xdg-open");
+                compare(App.runCalls[0].args[0], "http://localhost:631/printers/LaserJet");
+                wait(30);
+                mouseClick(prUtilBtn, prUtilBtn.width / 2, prUtilBtn.height / 2, Qt.LeftButton);
+                tryCompare(utilSheet, "opacity", 1.0);
+                wait(30);
+                mouseClick(utilTest, utilTest.width / 2, utilTest.height / 2, Qt.LeftButton);
+                tryCompare(utilSheet, "open", false);
+                compare(Printers.testPageCalls.length, 1);
+                compare(Printers.testPageCalls[0], "LaserJet");
+                const prDoneBtn = findByName(setWin, "printerDoneBtn");
+                verify(prDoneBtn);
+                wait(30);
+                mouseClick(prDoneBtn, prDoneBtn.width / 2, prDoneBtn.height / 2, Qt.LeftButton);
+                tryCompare(setWin, "underSheet", false);
+
+                // 2. Displays: multi-display Mode… opens DisplayConnectedModePane -> Mirror & Extend call Displays.setUseAs(2, ...)
+                setWin.choose("displays");
+                wait(30);
+                const modeBtn = findByName(setWin, "displayModeBtn");
+                const modeSheet = findByName(setWin, "displayModeSheet");
+                verify(modeBtn && modeSheet);
+                mouseClick(modeBtn, modeBtn.width / 2, modeBtn.height / 2, Qt.LeftButton);
+                tryCompare(modeSheet, "opacity", 1.0);
+                wait(30);
+                const mirrorBtn = findByName(setWin, "displayMirrorBtn");
+                const extendBtn = findByName(setWin, "displayExtendBtn");
+                verify(mirrorBtn && extendBtn);
+                mouseClick(mirrorBtn, mirrorBtn.width / 2, mirrorBtn.height / 2, Qt.LeftButton);
+                tryCompare(modeSheet, "open", false);
+                compare(Displays.useAsCalls.length, 1);
+                compare(Displays.useAsCalls[0].id, 2);
+                compare(Displays.useAsCalls[0].mode, "mirror");
+                wait(30);
+                mouseClick(modeBtn, modeBtn.width / 2, modeBtn.height / 2, Qt.LeftButton);
+                tryCompare(modeSheet, "opacity", 1.0);
+                wait(30);
+                mouseClick(extendBtn, extendBtn.width / 2, extendBtn.height / 2, Qt.LeftButton);
+                tryCompare(modeSheet, "open", false);
+                compare(Displays.useAsCalls.length, 2);
+                compare(Displays.useAsCalls[1].mode, "extended");
+
+                // 3. Users: Add User… -> PasswordStrengthMeterBar scores Weak vs Strong passwords live
+                setWin.choose("users");
+                wait(30);
+                const addUserBtn = findByName(setWin, "usersAddUserBtn");
+                verify(addUserBtn);
+                mouseClick(addUserBtn, addUserBtn.width / 2, addUserBtn.height / 2, Qt.LeftButton);
+                tryCompare(setWin, "underSheet", true);
+                wait(30);
+                const pwField = findByName(setWin, "addUserPasswordField");
+                const pwMeter = findByName(setWin, "newUserPasswordStrength");
+                verify(pwField && pwMeter);
+                pwField.text = "abc";
+                tryCompare(pwMeter, "visible", true);
+                compare(pwMeter.strengthLabel, "Weak");
+                const weakVal = pwMeter.strength;
+                pwField.text = "Correct-Horse-99!Battery";
+                tryCompare(pwMeter, "strengthLabel", "Strong");
+                verify(pwMeter.strength > weakVal);
+                const addCancelBtn = findByName(setWin, "addUserCancelBtn");
+                verify(addCancelBtn);
+                mouseClick(addCancelBtn, addCancelBtn.width / 2, addCancelBtn.height / 2, Qt.LeftButton);
+                tryCompare(setWin, "underSheet", false);
+
+                // 4. Accessibility: Shortcut row opens AccessibilityShortcutPickerSheet -> selecting Invert Colors & OK saves to Preferences
+                setWin.choose("accessibility");
+                wait(30);
+                const shortcutRow = findByName(setWin, "a11yRow_shortcut");
+                const shortcutHost = findByName(setWin, "a11yShortcutSheet");
+                verify(shortcutRow && shortcutHost);
+                shortcutRow.activate();
+                tryCompare(shortcutHost, "opacity", 1.0);
+                wait(30);
+                const pickRow2 = findByName(setWin, "a11yShortcutRow_2");
+                const pickOk = findByName(setWin, "a11yShortcutOkBtn");
+                verify(pickRow2 && pickOk);
+                mouseClick(pickRow2, pickRow2.width / 2, pickRow2.height / 2, Qt.LeftButton);
+                wait(30);
+                mouseClick(pickOk, pickOk.width / 2, pickOk.height / 2, Qt.LeftButton);
+                tryCompare(shortcutHost, "open", false);
+                verify(Preferences.setCalls.some(c => c.key === "a11yShortcutFeature" && c.value === 2));
+                verify(Preferences.setCalls.some(c => c.key === "a11yShortcut" && c.value === true));
+
+                // 5. Accessibility Audio: Test Screen Flash… opens AccessibilityFlashAlertPreviewPane -> clicking triggers visual flash overlay
+                setWin.choose("accessibility-options?audio");
+                wait(30);
+                const testFlashBtn = findByName(setWin, "a11yTestScreenFlashBtn");
+                const flashHost = findByName(setWin, "a11yFlashTestSheet");
+                verify(testFlashBtn && flashHost);
+                mouseClick(testFlashBtn, testFlashBtn.width / 2, testFlashBtn.height / 2, Qt.LeftButton);
+                tryCompare(flashHost, "opacity", 1.0);
+                wait(30);
+                const flashBtn = findByName(setWin, "a11yFlashTriggerBtn");
+                const flashOverlay = findByName(setWin, "screenFlashOverlay");
+                verify(flashBtn && flashOverlay);
+                mouseClick(flashBtn, flashBtn.width / 2, flashBtn.height / 2, Qt.LeftButton);
+                tryCompare(flashOverlay, "visible", true);
+                flashHost.close();
+                tryCompare(flashHost, "open", false);
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 2 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave2::test_printers_displays_users_accessibility_sheets()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();

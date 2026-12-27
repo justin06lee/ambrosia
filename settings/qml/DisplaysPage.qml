@@ -18,6 +18,15 @@ Item {
 
     property int chosen: 0
     readonly property var display: Displays.list[Math.min(chosen, Displays.list.length - 1)] ?? null
+    function secondaryDisplay() {
+        if (page.display && !(page.display.primary ?? false))
+            return page.display;
+        for (let i = 0; i < Displays.list.length; i++) {
+            if (!(Displays.list[i].primary ?? false))
+                return Displays.list[i];
+        }
+        return page.display;
+    }
 
     // Fixed display band pinned below the toolbar (y=0..158); cards scroll beneath it.
     Item {
@@ -188,12 +197,17 @@ Item {
             }
             PopupMenu {
                 id: addDisplayMenu
-                items: [
+                items: Displays.list.length > 1 ? [
+                    { text: qsTr("Detect Displays"), value: "detect" },
+                    { text: qsTr("Display Mode…"), value: "mode" },
+                    { text: qsTr("Display Arrangement…"), value: "arrange" },
+                ] : [
                     { text: qsTr("Detect Displays"), value: "detect" },
                     { text: qsTr("Display Arrangement…"), value: "arrange" },
                 ]
                 onChosen: (v) => {
                     if (v === "detect") Displays.read();
+                    else if (v === "mode") displayModeSheet.open = true;
                     else advancedSheet.open = true;
                 }
             }
@@ -345,21 +359,29 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use as")
             }
-            PopUpButton {
+            Row {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                items: {
-                    const mainName = Displays.list[0]?.name ?? qsTr("Main Display");
-                    const opts = [{ text: qsTr("Main display"), value: "main" }];
-                    if (!(page.display?.primary ?? true)) {
-                        opts.push({ text: qsTr("Extended display"), value: "extended" });
-                        opts.push({ text: qsTr("Mirror for %1").arg(mainName), value: "mirror" });
-                    }
-                    return opts;
+                spacing: 8
+                PushButton {
+                    objectName: "displayModeBtn"
+                    text: qsTr("Mode…")
+                    onClicked: displayModeSheet.open = true
                 }
-                current: page.display?.useAs ?? "main"
-                onChosen: (v) => Displays.setUseAs(page.display.id, v)
+                PopUpButton {
+                    items: {
+                        const mainName = Displays.list[0]?.name ?? qsTr("Main Display");
+                        const opts = [{ text: qsTr("Main display"), value: "main" }];
+                        if (!(page.display?.primary ?? true)) {
+                            opts.push({ text: qsTr("Extended display"), value: "extended" });
+                            opts.push({ text: qsTr("Mirror for %1").arg(mainName), value: "mirror" });
+                        }
+                        return opts;
+                    }
+                    current: page.display?.useAs ?? "main"
+                    onChosen: (v) => Displays.setUseAs(page.display.id, v)
+                }
             }
         }
     }
@@ -526,5 +548,28 @@ Item {
     DisplaysAdvancedSheet {
         id: advancedSheet
         settings: page.settings
+    }
+    Sheet {
+        id: displayModeSheet
+        objectName: "displayModeSheet"
+        settings: page.settings
+        chromeless: true
+        sheetWidth: 486
+        onAccepted: close()
+        DisplayConnectedModePane {
+            objectName: "displayConnectedModePane"
+            onMirrorDisplaysClicked: {
+                const target = page.secondaryDisplay();
+                if (target)
+                    Displays.setUseAs(target.id, "mirror");
+                displayModeSheet.close();
+            }
+            onExtendDesktopClicked: {
+                const target = page.secondaryDisplay();
+                if (target)
+                    Displays.setUseAs(target.id, "extended");
+                displayModeSheet.close();
+            }
+        }
     }
 }

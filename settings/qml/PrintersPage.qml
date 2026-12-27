@@ -95,6 +95,7 @@ Page {
                 }
                 InfoButton {
                     id: info
+                    objectName: "printerInfoBtn_" + row.modelData.name
                     x: row.width - Look.boxPadding - width - 2
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: {
@@ -126,8 +127,9 @@ Page {
     // if it's a queue of this computer's.
     Sheet {
         id: printerSheet
+        objectName: "printerInfoSheet"
         settings: page.settings
-        sheetWidth: 440
+        sheetWidth: 500
         below: 24
         onAccepted: close()
         Row {
@@ -138,7 +140,7 @@ Page {
                 tint: "gray"
             }
             Column {
-                width: 440 - 2 * Look.margin - 66
+                width: 500 - 2 * Look.margin - 66
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Label {
@@ -196,41 +198,19 @@ Page {
                 Item {
                     required property var modelData
                     width: parent ? parent.width : 400
-                    height: 30
-                    Row {
-                        anchors.fill: parent
-                        anchors.leftMargin: Look.boxPadding
-                        anchors.rightMargin: Look.boxPadding
-                        spacing: 10
-                        Label {
-                            width: 112
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.name
-                            style: Theme.text.caption
-                            color: Theme.color.label.secondary
-                            elide: Text.ElideRight
-                        }
-                        Rectangle {
-                            width: parent.width - 112 - 36 - 20
-                            height: 8
-                            radius: 4
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
-                            Rectangle {
-                                width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(100, Number(modelData.level) || 0)) / 100))
-                                height: parent.height
-                                radius: 4
-                                color: modelData.color
-                            }
-                        }
-                        Label {
-                            width: 36
-                            anchors.verticalCenter: parent.verticalCenter
-                            horizontalAlignment: Text.AlignRight
-                            text: modelData.level + "%"
-                            style: Theme.text.caption
-                            color: Theme.color.label.secondary
-                        }
+                    height: 28
+                    PrinterSupplyLevelRow {
+                        objectName: "printerSupplyRow_" + (parent.modelData.name ?? "")
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        embedded: true
+                        supplyName: parent.modelData.name ?? ""
+                        readonly property int pct: Number(parent.modelData.level)
+                        statusOnly: isNaN(pct) || pct < 0
+                        statusText: qsTr("Unknown")
+                        level: statusOnly ? -1 : Math.max(0, Math.min(100, pct)) / 100
+                        warning: !statusOnly && pct <= 15
+                        supplyColor: parent.modelData.color ?? "#1c1c1e"
                     }
                 }
             }
@@ -272,16 +252,45 @@ Page {
         ]
         trailing: [
             PushButton {
+                objectName: "printerUtilityBtn"
+                text: qsTr("Utility…")
+                onClicked: utilitySheet.open = true
+            },
+            PushButton {
                 text: qsTr("Print Test Page")
                 onClicked: Printers.printTestPage(page.shownName)
             },
             PushButton {
+                objectName: "printerDoneBtn"
                 text: qsTr("Done")
                 primary: true
                 minimumWidth: 70
                 onClicked: printerSheet.accepted()
             }
         ]
+    }
+
+    Sheet {
+        id: utilitySheet
+        objectName: "printerUtilitySheet"
+        settings: page.settings
+        chromeless: true
+        sheetWidth: 500
+        onAccepted: close()
+        PrinterUtilityActionsPane {
+            objectName: "printerUtilityPane"
+            cleanPrintHeadsEnabled: false
+            onOpenUtilityClicked: {
+                if (page.shownName !== "")
+                    App.run("xdg-open", ["http://localhost:631/printers/" + encodeURIComponent(page.shownName)]);
+                utilitySheet.close();
+            }
+            onPrintTestPageClicked: {
+                if (page.shownName !== "")
+                    Printers.printTestPage(page.shownName);
+                utilitySheet.close();
+            }
+        }
     }
 
     Sheet {

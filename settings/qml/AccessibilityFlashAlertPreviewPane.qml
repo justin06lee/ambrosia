@@ -25,6 +25,7 @@ Item {
     }
 
     Rectangle {
+        objectName: "a11yFlashTriggerBtn"
         x: 193
         y: 38
         width: root.matchNib ? 64.5 : Math.max(64.5, btnLabel.implicitWidth + 24)

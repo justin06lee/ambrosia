@@ -17,6 +17,12 @@ Item {
     signal cancelled()
     signal accepted(int index)
 
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelled()
+    }
+
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
@@ -49,6 +55,7 @@ Item {
         clip: true
         model: root.shortcuts
         delegate: Rectangle {
+            objectName: "a11yShortcutRow_" + index
             width: ListView.view.width
             height: 28
             radius: 5
@@ -71,6 +78,7 @@ Item {
     }
 
     Rectangle {
+        objectName: "a11yShortcutCancelBtn"
         x: 336
         y: 323
         width: 66
@@ -94,6 +102,7 @@ Item {
     }
 
     Rectangle {
+        objectName: "a11yShortcutOkBtn"
         x: 414
         y: 323
         width: 66
