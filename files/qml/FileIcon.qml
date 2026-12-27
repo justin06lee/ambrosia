@@ -40,10 +40,12 @@ Item {
 
     readonly property string effectiveFolderTint: {
         if (icon.kind !== "folder") return "";
-        if (icon.tint !== "" && Prefs.tintFolders) return icon.tint;
-        const fc = String(App.folderColor || "auto");
+        if (icon.tint !== "" && Prefs.tintFolders) return icon.tint === "honey" ? "yellow" : icon.tint;
+        const raw = String(App.folderColor || "auto");
+        const fc = raw === "honey" ? "yellow" : raw;
         if (fc !== "auto" && fc !== "blue") return fc;
-        if (fc === "auto" && Theme.accentName && Theme.accentName !== "blue") return Theme.accentName;
+        if (fc === "auto" && Theme.accentName && Theme.accentName !== "blue")
+            return Theme.accentName === "honey" ? "yellow" : Theme.accentName;
         return "";
     }
 

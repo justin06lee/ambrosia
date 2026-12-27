@@ -103,6 +103,8 @@ inline QString kitSidebarIconSize()
 inline QString kitFolderColor(const QJsonObject &obj)
 {
     const QString s = obj.value(QStringLiteral("folderColor")).toString().trimmed().toLower();
+    if (s == QLatin1String("honey"))
+        return QStringLiteral("yellow");
     static const QStringList valid = {
         QStringLiteral("auto"), QStringLiteral("blue"), QStringLiteral("purple"),
         QStringLiteral("pink"), QStringLiteral("red"), QStringLiteral("orange"),

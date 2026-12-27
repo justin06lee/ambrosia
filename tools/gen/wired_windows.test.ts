@@ -6030,24 +6030,40 @@ Item {
                 compare(finderWin.tagShown, true);
                 compare(finderWin.scopeBarShown, false);
 
-                // Round VC: Sidebar icon size & Folder color wired live in Files + Suggest file names honestly disabled
+                // Round VC + VJ: Sidebar icon size & Folder color wired live in Files + Suggest file names honestly disabled
                 const sbList = findByName(finderWin, "finderSidebarList");
                 verify(sbList);
                 compare(sbList.rowHeight, 32);
+                compare(sbList.iconX, 29);
+                compare(sbList.labelX, 46);
                 App.sidebarIconSize = "small";
                 compare(sbList.rowHeight, 26);
                 compare(sbList.labelFontSize, 11);
+                compare(sbList.iconX, 27);
+                compare(sbList.labelX, 42);
                 App.sidebarIconSize = "large";
                 compare(sbList.rowHeight, 38);
                 compare(sbList.labelFontSize, 15);
+                compare(sbList.iconX, 31);
+                compare(sbList.labelX, 50);
                 App.sidebarIconSize = "medium";
                 compare(sbList.rowHeight, 32);
+                compare(sbList.iconX, 29);
+                compare(sbList.labelX, 46);
 
                 const fIcon = Qt.createQmlObject('import Files; FileIcon { kind: "folder"; size: 64 }', finderWin.contentItem);
                 verify(fIcon);
                 compare(fIcon.effectiveFolderTint, "");
                 App.folderColor = "purple";
                 compare(fIcon.effectiveFolderTint, "purple");
+                // System Settings AppearancePage writes "honey" for Yellow; must resolve to "yellow"
+                App.folderColor = "honey";
+                compare(fIcon.effectiveFolderTint, "yellow");
+                App.folderColor = "auto";
+                Theme.accentName = "honey";
+                compare(fIcon.effectiveFolderTint, "yellow");
+                Theme.accentName = "blue";
+                compare(fIcon.effectiveFolderTint, "");
                 fIcon.tint = "green";
                 compare(fIcon.effectiveFolderTint, "green");
                 App.folderColor = "auto";
