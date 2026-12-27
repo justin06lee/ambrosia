@@ -2440,6 +2440,71 @@ Item {
             tryCompare(pal, "visible", false, 500);
             compare(App.savedCalls.length, 1);
 
+            // Round ZV: Multi-picture save() when f0 can be saved and f1 was only turned & deleted:
+            //   1) Plain Cmd+S saves f0, leaves f1 dirty, names f1 in the "cannot be saved again" alert, returns false!
+            App.stamps = {};
+            App.stamps[f0] = "orig-zv0";
+            App.stamps[f1] = "orig-zv1";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            App.editedUrls = {};
+            App.stamps[f1] = "missing";
+            App.savedCalls = [];
+            imgWin.view.dropMarks();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            compare(imgWin.save(false, null), false);
+            // f0 MUST have been saved and cleared; f1 MUST still be dirty!
+            compare(App.savedCalls.length, 1);
+            compare(App.savedCalls[0].file, f0);
+            compare(imgWin.view.turns[0], 0);
+            compare(imgWin.view.turns[1], 2);
+            compare(imgWin.changedOnes().length, 1);
+            compare(imgWin.changedOnes()[0], 1);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f1)) >= 0);
+            verify(pal.title.indexOf("cannot be saved again") >= 0);
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+
+            //   2) Close / Quit ("askClose") -> Save with f0 savable (even with an external change -> Overwrite)
+            //      and f1 turned-only & missing: f0 is saved, f1 stays dirty, window stays open, and Quit DOES NOT proceed!
+            let zvQuitCount = 0;
+            imgWin.closingForSure = false;
+            imgWin.visible = true;
+            App.stamps = {};
+            App.stamps[f0] = "orig-zv0b";
+            App.stamps[f1] = "orig-zv1b";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            App.editedUrls = {};
+            App.stamps[f0] = "ext-zv0b"; // recoverable conflict on f0
+            App.stamps[f1] = "missing";  // unrecoverable missing on f1
+            App.savedCalls = [];
+            imgWin.view.turns = { 0: 1, 1: 3 };
+            imgWin.askClose(() => { zvQuitCount += 1; });
+            tryCompare(pal, "visible", true, 500);
+            pal.answer("save");
+            // First asks Overwrite for f0 (NOT naming f1 on the Overwrite prompt)
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f0)) >= 0);
+            verify(pal.title.indexOf(App.name(f1)) < 0);
+            pal.answer("overwrite");
+            // f0 is saved; f1 triggers "cannot be saved again"; window stays open & quit does NOT run!
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f1)) >= 0);
+            verify(pal.title.indexOf("cannot be saved again") >= 0);
+            compare(App.savedCalls.length, 1);
+            compare(App.savedCalls[0].file, f0);
+            compare(imgWin.view.turns[0], 0);
+            compare(imgWin.view.turns[1], 3);
+            compare(imgWin.changedOnes().length, 1);
+            compare(imgWin.changedOnes()[0], 1);
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+            compare(imgWin.visible, true);
+            compare(imgWin.closingForSure, false);
+            compare(zvQuitCount, 0);
+
             // Round ZR: Same picture cannot be opened in two windows (Open, Open Recent, or overlapping group),
             // and discardAll() keeps Edits intact if another window still holds the file!
             App.activatedWindows = [];
