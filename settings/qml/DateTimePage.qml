@@ -76,6 +76,7 @@ Page {
                         manualDateTimePane.setFromDate(new Date());
                         manualDateTimePane.automatic = DateTime.automatic;
                         manualDateTimePane.timeServer = page.customSource !== "" ? page.customSource : DateTime.source;
+                        manualDateTimePane.snapshotOriginals();
                         clockSheet.open = true;
                     }
                 }
@@ -193,16 +194,22 @@ Page {
         sheetWidth: 622
         chromeless: true
         onAccepted: {
-            if (DateTime.setTime(manualDateTimePane.formattedIso()))
-                close();
+            if (!manualDateTimePane.canSave)
+                return;
+            if (manualDateTimePane.automatic !== DateTime.automatic)
+                DateTime.setAutomatic(manualDateTimePane.automatic);
+            if (!manualDateTimePane.automatic) {
+                if (!DateTime.setTime(manualDateTimePane.formattedIso()))
+                    return;
+            }
+            close();
         }
         DateTimeManualPrefsPane {
             id: manualDateTimePane
             objectName: "dateTimeManualPane"
             hostedInSheet: true
             dark: Look.dark
-            onAutomaticToggled: (on) => DateTime.setAutomatic(on)
-            onRevertClicked: clockSheet.close()
+            onRevertClicked: manualDateTimePane.revertToOriginals()
             onSaveClicked: clockSheet.accepted()
             onOpenLanguageRegionClicked: {
                 clockSheet.close();

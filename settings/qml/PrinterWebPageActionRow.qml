@@ -33,6 +33,7 @@ Item {
         height: 24
         radius: 6
         color: root.dark ? "#303030" : "#e3e3e3"
+        opacity: root.enabled ? 1.0 : 0.42
 
         Text {
             anchors.centerIn: parent
@@ -47,7 +48,8 @@ Item {
         MouseArea {
             objectName: "printerWebPageBtn"
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: root.enabled
+            cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.openPrinterWebPageRequested()
         }
     }

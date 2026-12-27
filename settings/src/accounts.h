@@ -48,6 +48,7 @@ public:
     Q_INVOKABLE void setAdmin(const QString &path, bool admin);
     Q_INVOKABLE void setFullName(const QString &path, const QString &name);
     Q_INVOKABLE void setPicture(const QString &path, const QString &file);
+    Q_INVOKABLE void setCroppedPicture(const QString &path, const QString &file, qreal zoom);
     // The short name a full name suggests, as the Mac makes one.
     Q_INVOKABLE QString suggestName(const QString &fullName) const;
     // Why a short name can't be used, or "".

@@ -153,6 +153,27 @@ Page {
         }
     }
 
+    SectionHeading {
+        visible: Bluetooth.enabled && Bluetooth.blockedDevices.length > 0
+        text: qsTr("Blocked Devices")
+    }
+    Box {
+        visible: Bluetooth.enabled && Bluetooth.blockedDevices.length > 0
+        Repeater {
+            model: Bluetooth.blockedDevices
+            FormRow {
+                id: blockedRow
+                required property var modelData
+                label: modelData.name || modelData.address
+                PushButton {
+                    objectName: "btUnblockBtn_" + blockedRow.modelData.address
+                    text: qsTr("Unblock")
+                    onClicked: Bluetooth.unblockDevice(blockedRow.modelData.address)
+                }
+            }
+        }
+    }
+
     // A paired device's sheet: its name (typed over, it's renamed), what it
     // is and its version; forget it, connect or disconnect it.
     Sheet {
@@ -292,23 +313,25 @@ Page {
         }
     }
 
-    // BlueZ Agent pairing prompts (one sheet per BlueZ request type):
-    // RequestPasskey -> BluetoothPasskeyEntrySheet
+    // BlueZ Agent pairing prompts (KeyboardDisplay capability — one sheet per BlueZ request):
+    // RequestPasskey / RequestPinCode -> BluetoothPasskeyEntrySheet
     // RequestConfirmation -> BluetoothNumericCompareSheet
     // RequestAuthorization -> BluetoothJustWorksSheet
+    // DisplayPasskey / DisplayPinCode -> BluetoothPasskeyPairSheet ("type this code on the keyboard")
     Connections {
         target: Bluetooth
         function onPairingRequestChanged() {
             const req = Bluetooth.pairingRequest || {};
             const kind = req.kind || "";
             passkeyDialog.passkey = "";
-            passkeySheet.open = (kind === "passkey");
+            passkeySheet.open = (kind === "passkey" || kind === "pinCode");
             if (passkeySheet.open)
                 passkeyDialog.focusInput();
             numericDialog.ignoreDevice = false;
             numericCompareSheet.open = (kind === "confirm");
             justWorksDialog.ignoreDevice = false;
             justWorksSheet.open = (kind === "justWorks");
+            displayPasskeySheet.open = (kind === "displayPasskey" || kind === "displayPin");
         }
     }
 
@@ -322,8 +345,10 @@ Page {
         onOpenChanged: {
             if (open) {
                 handled = false;
-            } else if (!handled && (Bluetooth.pairingRequest?.kind ?? "") === "passkey") {
-                Bluetooth.cancelPairing();
+            } else if (!handled) {
+                const k = Bluetooth.pairingRequest?.kind ?? "";
+                if (k === "passkey" || k === "pinCode")
+                    Bluetooth.cancelPairing();
             }
         }
         onAccepted: passkeyDialog.submit()
@@ -411,6 +436,40 @@ Page {
                 justWorksSheet.handled = true;
                 Bluetooth.confirmPairing(true, false);
                 justWorksSheet.close();
+            }
+        }
+    }
+
+    Sheet {
+        id: displayPasskeySheet
+        objectName: "btDisplayPasskeySheetHost"
+        settings: page.settings
+        sheetWidth: 515
+        chromeless: true
+        acceptOnReturn: false
+        property bool handled: false
+        onOpenChanged: {
+            if (open) {
+                handled = false;
+            } else if (!handled) {
+                const k = Bluetooth.pairingRequest?.kind ?? "";
+                if (k === "displayPasskey" || k === "displayPin")
+                    Bluetooth.cancelPairing();
+            }
+        }
+        BluetoothPasskeyPairSheet {
+            id: displayPasskeyDialog
+            objectName: "btDisplayPasskeyDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            headingText: qsTr("Pair with “%1”").arg(Bluetooth.pairingRequest?.name ?? "")
+            explanationText: qsTr("Type this code on “%1”, then press Return to complete pairing.").arg(Bluetooth.pairingRequest?.name ?? qsTr("the device"))
+            passkeyText: Bluetooth.pairingRequest?.passkey ?? ""
+            enteredDigits: Bluetooth.pairingRequest?.entered ?? -1
+            onCancelClicked: {
+                displayPasskeySheet.handled = true;
+                Bluetooth.cancelPairing();
+                displayPasskeySheet.close();
             }
         }
     }

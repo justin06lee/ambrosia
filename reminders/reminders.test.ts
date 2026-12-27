@@ -1047,5 +1047,20 @@ describe("custom smart lists", () => {
         R.setWeeklyDays(mon, [true, false, false, false, false, false, true]);
         expect(mon.repeat).toBe("weekends");
         expect(R.weeklyDaysOf(mon)).toEqual([true, false, false, false, false, false, true]);
+
+        // Preserves INTERVAL, COUNT, UNTIL when toggling days — must NOT collapse to a preset
+        const every3 = reminder("Triweekly", {
+            due: { date: "2026-12-28", time: "" },
+            repeat: "custom",
+            rule: "FREQ=WEEKLY;INTERVAL=3;UNTIL=20270601T000000Z;BYDAY=MO",
+        });
+        R.setWeeklyDays(every3, [false, true, false, true, false, false, false]);
+        expect(every3.repeat).toBe("custom");
+        expect(every3.rule).toBe("FREQ=WEEKLY;INTERVAL=3;UNTIL=20270601T000000Z;BYDAY=MO,WE");
+
+        // Even when Mon-Fri are selected, extra INTERVAL/UNTIL prevents collapsing to "weekdays"
+        R.setWeeklyDays(every3, [false, true, true, true, true, true, false]);
+        expect(every3.repeat).toBe("custom");
+        expect(every3.rule).toBe("FREQ=WEEKLY;INTERVAL=3;UNTIL=20270601T000000Z;BYDAY=MO,TU,WE,TH,FR");
     });
 });

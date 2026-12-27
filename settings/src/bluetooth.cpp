@@ -37,7 +37,10 @@ public:
 
     Capability capability() const override
     {
-        return DisplayYesNo;
+        // KeyboardDisplay handles all 6 BlueZ agent callbacks: RequestPasskey,
+        // RequestPinCode, RequestConfirmation, RequestAuthorization,
+        // DisplayPasskey, and DisplayPinCode.
+        return KeyboardDisplay;
     }
 
     void requestPasskey(DevicePtr device, const Request<quint32> &request) override
@@ -50,6 +53,51 @@ public:
             {QStringLiteral("address"), device ? device->address() : QString()},
             {QStringLiteral("name"), device ? device->name() : QString()},
             {QStringLiteral("passkey"), QString()},
+            {QStringLiteral("entered"), -1},
+        });
+    }
+
+    void requestPinCode(DevicePtr device, const Request<QString> &request) override
+    {
+        clearPending(true);
+        m_device = device;
+        m_pinReq = request;
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("pinCode")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), QString()},
+            {QStringLiteral("entered"), -1},
+        });
+    }
+
+    void displayPasskey(DevicePtr device, const QString &passkey, const QString &entered) override
+    {
+        clearPending(false);
+        m_device = device;
+        m_displayOnly = true;
+        bool ok = false;
+        const int nEntered = entered.toInt(&ok);
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("displayPasskey")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), passkey},
+            {QStringLiteral("entered"), ok ? nEntered : 0},
+        });
+    }
+
+    void displayPinCode(DevicePtr device, const QString &pinCode) override
+    {
+        clearPending(false);
+        m_device = device;
+        m_displayOnly = true;
+        m_owner->setPairingRequest({
+            {QStringLiteral("kind"), QStringLiteral("displayPin")},
+            {QStringLiteral("address"), device ? device->address() : QString()},
+            {QStringLiteral("name"), device ? device->name() : QString()},
+            {QStringLiteral("passkey"), pinCode},
+            {QStringLiteral("entered"), -1},
         });
     }
 
@@ -63,6 +111,7 @@ public:
             {QStringLiteral("address"), device ? device->address() : QString()},
             {QStringLiteral("name"), device ? device->name() : QString()},
             {QStringLiteral("passkey"), passkey},
+            {QStringLiteral("entered"), -1},
         });
     }
 
@@ -76,6 +125,7 @@ public:
             {QStringLiteral("address"), device ? device->address() : QString()},
             {QStringLiteral("name"), device ? device->name() : QString()},
             {QStringLiteral("passkey"), QString()},
+            {QStringLiteral("entered"), -1},
         });
     }
 
@@ -93,6 +143,18 @@ public:
 
     void submitPasskey(const QString &passkey)
     {
+        if (m_pinReq.has_value()) {
+            const QString pin = passkey.trimmed();
+            auto req = *m_pinReq;
+            m_pinReq.reset();
+            m_device.clear();
+            m_owner->setPairingRequest({});
+            if (!pin.isEmpty() && pin.size() <= 16)
+                req.accept(pin);
+            else
+                req.reject();
+            return;
+        }
         if (!m_passkeyReq.has_value())
             return;
         bool ok = false;
@@ -139,18 +201,28 @@ private:
                 m_passkeyReq->cancel();
             m_passkeyReq.reset();
         }
+        if (m_pinReq.has_value()) {
+            if (notifyBluez)
+                m_pinReq->cancel();
+            m_pinReq.reset();
+        }
         if (m_emptyReq.has_value()) {
             if (notifyBluez)
                 m_emptyReq->cancel();
             m_emptyReq.reset();
         }
+        if (m_displayOnly && notifyBluez && m_device)
+            m_device->cancelPairing();
+        m_displayOnly = false;
         m_device.clear();
     }
 
     Bluetooth *m_owner;
     DevicePtr m_device;
     std::optional<Request<quint32>> m_passkeyReq;
+    std::optional<Request<QString>> m_pinReq;
     std::optional<Request<>> m_emptyReq;
+    bool m_displayOnly = false;
 };
 
 namespace
@@ -430,10 +502,19 @@ void Bluetooth::stopLooking()
 
 void Bluetooth::refresh()
 {
-    QVariantList devices, nearby;
+    QVariantList devices, nearby, blockedList;
     if (m_adapter && enabled()) {
         for (const DevicePtr &device : m_adapter->devices()) {
+            const bool isBlocked = device->isBlocked();
             const bool paired = device->isPaired();
+            if (isBlocked) {
+                blockedList << QVariantMap{
+                    {QStringLiteral("address"), device->address()},
+                    {QStringLiteral("name"), device->name().isEmpty() ? device->address() : device->name()},
+                    {QStringLiteral("kind"), kindOf(device->type(), device->name())},
+                };
+                continue;
+            }
             if (!paired && device->remoteName().isEmpty())
                 continue; // nameless: System Settings doesn't list them either
             connect(device.data(), &Device::batteryChanged, &m_refresh, qOverload<>(&QTimer::start), Qt::UniqueConnection);
@@ -461,11 +542,13 @@ void Bluetooth::refresh()
             return byName(a, b);
         });
         std::sort(nearby.begin(), nearby.end(), byName);
+        std::sort(blockedList.begin(), blockedList.end(), byName);
     }
-    if (devices == m_devices && nearby == m_nearby)
+    if (devices == m_devices && nearby == m_nearby && blockedList == m_blockedDevices)
         return;
     m_devices = devices;
     m_nearby = nearby;
+    m_blockedDevices = blockedList;
     Q_EMIT devicesChanged();
 }
 
@@ -487,6 +570,11 @@ void Bluetooth::connectDevice(const QString &address)
         return;
     }
     connect(call, &PendingCall::finished, this, [this, device](PendingCall *call) {
+        const QString reqKind = m_pairingRequest.value(QStringLiteral("kind")).toString();
+        if ((reqKind == QLatin1String("displayPasskey") || reqKind == QLatin1String("displayPin"))
+            && m_pairingRequest.value(QStringLiteral("address")).toString() == device->address()) {
+            setPairingRequest({});
+        }
         if (call->error()) {
             qWarning("Settings: pairing with %s failed: %s", qPrintable(device->name()), qPrintable(call->errorText()));
             done(device->address(), false, device->name());
@@ -544,6 +632,16 @@ void Bluetooth::forget(const QString &address)
         return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr())
         m_adapter->removeDevice(device);
+}
+
+void Bluetooth::unblockDevice(const QString &address)
+{
+    if (dryRun("unblock Bluetooth device"))
+        return;
+    if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr()) {
+        device->setBlocked(false);
+        m_refresh.start();
+    }
 }
 
 QVariantMap Bluetooth::details(const QString &address) const

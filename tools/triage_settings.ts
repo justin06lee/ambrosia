@@ -120,9 +120,9 @@ const GROUP_C: Record<string, { working: string; diff: string }> = {
         working: "settings/qml/BluetoothPasskeyEntrySheet.qml",
         diff: "Overlapping passkey prompt sheet for BlueZ RequestPasskey; BluetoothPasskeyEntrySheet is the wired IOBluetoothUI PasskeyPanel sheet",
     },
-    "BluetoothPasskeyPairSheet.qml": {
-        working: "settings/qml/BluetoothPasskeyEntrySheet.qml",
-        diff: "CoreBluetoothUI passkey pairing variant duplicating the wired BluetoothPasskeyEntrySheet",
+    "BluetoothPasskeyTypeSheet.qml": {
+        working: "settings/qml/BluetoothPasskeyPairSheet.qml",
+        diff: "Overlapping type-passkey-on-keyboard sheet; BluetoothPasskeyPairSheet is wired for BlueZ DisplayPasskey/DisplayPinCode (with Cancel only, matching BlueZ auto-complete on Return)",
     },
     "BluetoothDevicePairingSheet.qml": {
         working: "settings/qml/BluetoothPage.qml",

@@ -9,6 +9,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool openUtilityEnabled: true
     property bool cleanPrintHeadsEnabled: true
     signal openUtilityClicked()
     signal printTestPageClicked()
@@ -45,7 +46,7 @@ Item {
         }
     }
 
-    UtilityButton { objectName: "printerUtilityOpenBtn"; y: 16; label: "Open Printer Utility"; onTriggered: root.openUtilityClicked() }
+    UtilityButton { objectName: "printerUtilityOpenBtn"; y: 16; label: "Open Printer Utility"; enabled: root.openUtilityEnabled; onTriggered: root.openUtilityClicked() }
     UtilityButton { objectName: "printerUtilityTestPageBtn"; y: 52; label: "Print Test Page"; onTriggered: root.printTestPageClicked() }
     UtilityButton { objectName: "printerUtilityCleanBtn"; y: 88; label: "Clean Print Heads"; enabled: root.cleanPrintHeadsEnabled; onTriggered: root.cleanPrintHeadsClicked() }
 }

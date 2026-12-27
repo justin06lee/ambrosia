@@ -2390,14 +2390,21 @@ Window {
                     objectName: "openMailboxQuicklyBar"
                     width: parent.width
                     dark: Look.dark
+                    onQueryTextChanged: {
+                        openMailboxOverlay.selectedIndex = 0;
+                        quickMailboxList.positionViewAtBeginning();
+                    }
                     onCancelled: openMailboxOverlay.visible = false
                     onMoveDelta: (d) => {
                         if (openMailboxOverlay.matches.length === 0) return;
                         openMailboxOverlay.selectedIndex = (openMailboxOverlay.selectedIndex + d + openMailboxOverlay.matches.length) % openMailboxOverlay.matches.length;
+                        quickMailboxList.positionViewAtIndex(openMailboxOverlay.selectedIndex, ListView.Contain);
                     }
                     onAccepted: openMailboxOverlay.commitCurrent()
                 }
                 ListView {
+                    id: quickMailboxList
+                    objectName: "quickMailboxList"
                     y: openMailboxBar.implicitHeight + 2
                     width: parent.width
                     height: Math.min(6, openMailboxOverlay.matches.length) * 28

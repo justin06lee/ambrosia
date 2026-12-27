@@ -12,6 +12,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string address: ""
     property int protocolIndex: 0
     property string queue: ""
@@ -31,19 +32,14 @@ Rectangle {
         if (raw.indexOf("://") >= 0)
             return raw;
         const q = (queue || "").trim().replace(/^\/+/, "");
-        if (protocolIndex === 2)
-            return "lpd://" + raw + (q !== "" ? "/" + q : "");
-        if (protocolIndex === 3)
-            return "socket://" + raw + (raw.indexOf(":") >= 0 ? "" : ":9100");
+        // Both AirPrint and Internet Printing Protocol - IPP use IPP Everywhere
+        // (CUPS lpadmin -m everywhere).
         return "ipp://" + raw + "/" + (q !== "" ? q : "ipp/print");
     }
 
-    readonly property var protocols: [
-        "AirPrint",
-        "Internet Printing Protocol - IPP",
-        "Line Printer Daemon - LPD",
-        "HP Jetdirect - Socket"
-    ]
+    readonly property var protocols: matchNib
+        ? ["AirPrint", "Internet Printing Protocol - IPP", "Line Printer Daemon - LPD", "HP Jetdirect - Socket"]
+        : ["AirPrint", "Internet Printing Protocol - IPP"]
 
     readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"

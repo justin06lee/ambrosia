@@ -35,11 +35,13 @@ class Bluetooth : public QObject
     // connected from here), battery (percent, or -1)}], by name.
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     Q_PROPERTY(QVariantList nearby READ nearby NOTIFY devicesChanged)
+    // Devices previously ignored via "Ignore this device" (BlueZ Blocked=true).
+    Q_PROPERTY(QVariantList blockedDevices READ blockedDevices NOTIFY devicesChanged)
     Q_PROPERTY(bool discovering READ discovering NOTIFY discoveringChanged)
     // While the page shows: looks for devices and lets them find this one.
     Q_PROPERTY(bool watching READ watching WRITE setWatching NOTIFY watchingChanged)
     // Active BlueZ pairing agent prompt, or {}:
-    // {kind: "passkey" | "confirm" | "justWorks", address, name, passkey}.
+    // {kind: "passkey" | "pinCode" | "confirm" | "justWorks" | "displayPasskey" | "displayPin", address, name, passkey, entered}.
     Q_PROPERTY(QVariantMap pairingRequest READ pairingRequest NOTIFY pairingRequestChanged)
 
 public:
@@ -53,6 +55,7 @@ public:
     QString name() const;
     QVariantList devices() const { return m_devices; }
     QVariantList nearby() const { return m_nearby; }
+    QVariantList blockedDevices() const { return m_blockedDevices; }
     bool discovering() const;
     bool watching() const { return m_watching; }
     void setWatching(bool on);
@@ -64,6 +67,7 @@ public:
     Q_INVOKABLE void disconnectDevice(const QString &address);
     Q_INVOKABLE void rename(const QString &address, const QString &name);
     Q_INVOKABLE void forget(const QString &address);
+    Q_INVOKABLE void unblockDevice(const QString &address);
     // {name, address, kind, connected, paired, battery}
     Q_INVOKABLE QVariantMap details(const QString &address) const;
     // Responds to the active BlueZ agent pairingRequest.
@@ -104,6 +108,7 @@ private:
     QTimer m_renew;
     QVariantList m_devices;
     QVariantList m_nearby;
+    QVariantList m_blockedDevices;
     QSet<QString> m_busy;
     bool m_watching = false;
     bool m_ready = false;

@@ -2535,4 +2535,96 @@ int main() {
             }
         }
     });
+
+    test("Round TL: avatar_crop writes real zoomed PNG & printers_args enforces IPP-only lpadmin + printer EWS webUrl", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tl-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tl.cpp");
+            const binPath = join(tmp, "test_tl");
+            const srcPng = join(tmp, "src.png");
+            const dstPng = join(tmp, "cropped.png");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QCoreApplication>
+#include <QtGui/QImage>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "settings/src/avatar_crop.h")}"
+#include "${join(ROOT, "settings/src/printers_args.h")}"
+
+int main() {
+    // 1. Avatar crop writes a real 256x256 PNG whose zoomed center excludes the outer red border
+    QImage src(200, 200, QImage::Format_ARGB32);
+    src.fill(QColor(220, 20, 20)); // red outer border
+    for (int y = 50; y < 150; ++y)
+        for (int x = 50; x < 150; ++x)
+            src.setPixelColor(x, y, QColor(20, 200, 40)); // green inner 100x100 square
+    assert(src.save("${srcPng}", "PNG"));
+
+    assert(ambrosia::avatar::cropAvatarImage("${srcPng}", 1.0, "${dstPng}", 256));
+    QImage out("${dstPng}");
+    assert(!out.isNull());
+    assert(out.width() == 256 && out.height() == 256);
+    // At zoom=1.0 (scale=2.5), cropSide = 80x80 centered inside the 100x100 green square -> corners must be green, NOT red!
+    const QColor tl = out.pixelColor(4, 4);
+    const QColor ctr = out.pixelColor(128, 128);
+    assert(tl.green() > 180 && tl.red() < 40);
+    assert(ctr.green() > 180 && ctr.red() < 40);
+
+    // 2. Printers lpadmin arg builder: accepts IPP/AirPrint, rejects LPD & Socket up front
+    auto ipp = ambrosia::printers::buildLpadminAddArgs("192.168.1.50", "Desk Laser", "Study");
+    assert(ipp.ok);
+    assert(ipp.uri == "ipp://192.168.1.50/ipp/print");
+    assert(ipp.args == QStringList({"-p", "Desk_Laser", "-E", "-v", "ipp://192.168.1.50/ipp/print", "-m", "everywhere", "-D", "Desk Laser", "-L", "Study"}));
+
+    auto lpd = ambrosia::printers::buildLpadminAddArgs("lpd://10.0.0.5/raw", "Old", "");
+    assert(!lpd.ok && !lpd.error.isEmpty());
+    auto sock = ambrosia::printers::buildLpadminAddArgs("socket://10.0.0.5:9100", "Jet", "");
+    assert(!sock.ok && !sock.error.isEmpty());
+
+    // 3. Printer Web Page URL: prefers printer-more-info, falls back to network host EWS, never localhost, empty for USB
+    assert(ambrosia::printers::printerWebUrl("https://printer.local/admin", "ipp://192.168.1.50/ipp/print") == "https://printer.local/admin");
+    assert(ambrosia::printers::printerWebUrl("", "ipp://192.168.1.50/ipp/print") == "http://192.168.1.50/");
+    assert(ambrosia::printers::printerWebUrl("", "usb://HP/LaserJet?serial=123").isEmpty());
+    assert(ambrosia::printers::printerWebUrl("http://localhost:631/printers/x", "ipp://localhost:631/printers/x").isEmpty());
+
+    std::cout << "ROUND_TL_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-I${qtInclude}/QtGui`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tl failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TL_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

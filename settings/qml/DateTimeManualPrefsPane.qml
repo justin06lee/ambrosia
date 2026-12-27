@@ -10,6 +10,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
+    property bool matchNib: false
     property bool hostedInSheet: false
     color: dark ? "#242222" : "#ffffff"
 
@@ -22,15 +23,63 @@ Rectangle {
     property int minute: 0
     property int second: 0
     property bool pm: false
+
+    // Snapshot of values when opened so Revert restores everything cleanly
+    // without having sent any premature timedated D-Bus calls.
+    property bool origAutomatic: false
+    property string origTimeServer: "Apple (time.apple.com.)"
+    property int origYear: 2020
+    property int origMonth: 2
+    property int origDay: 28
+    property int origHour: 9
+    property int origMinute: 0
+    property int origSecond: 0
+    property bool origPm: false
+
+    readonly property bool manualEnabled: !automatic
+    readonly property bool isDirty: automatic !== origAutomatic
+        || year !== origYear || month !== origMonth || day !== origDay
+        || hour !== origHour || minute !== origMinute || second !== origSecond || pm !== origPm
+    readonly property bool canSave: !automatic || (automatic !== origAutomatic)
+
     signal openLanguageRegionClicked()
     signal revertClicked()
     signal saveClicked()
-    signal automaticToggled(bool on)
 
     onHourChanged: analogClock.requestPaint()
     onMinuteChanged: analogClock.requestPaint()
     onSecondChanged: analogClock.requestPaint()
     onPmChanged: analogClock.requestPaint()
+    onAutomaticChanged: {
+        dateStep.requestPaint();
+        timeStep.requestPaint();
+        ntpChev.requestPaint();
+        calNav.requestPaint();
+        analogClock.requestPaint();
+    }
+
+    function snapshotOriginals() {
+        origAutomatic = automatic;
+        origTimeServer = timeServer;
+        origYear = year;
+        origMonth = month;
+        origDay = day;
+        origHour = hour;
+        origMinute = minute;
+        origSecond = second;
+        origPm = pm;
+    }
+    function revertToOriginals() {
+        automatic = origAutomatic;
+        timeServer = origTimeServer;
+        year = origYear;
+        month = origMonth;
+        day = origDay;
+        hour = origHour;
+        minute = origMinute;
+        second = origSecond;
+        pm = origPm;
+    }
 
     function setFromDate(d) {
         if (!d) return;
@@ -80,7 +129,9 @@ Rectangle {
     }
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color disInk: dark ? "#606060" : "#cbcbcb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color activeDateInk: automatic ? disInk : labelInk
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPress: dark ? "#444242" : "#dadada"
     readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
@@ -107,14 +158,39 @@ Rectangle {
     // Top row: Set date and time automatically + NTP combo box
     Rectangle {
         x: 50; y: 22; width: 16; height: 16; radius: 4.5
-        color: root.cbFill
-        MouseArea { anchors.fill: parent; onClicked: { root.automatic = !root.automatic; root.automaticToggled(root.automatic); } }
+        color: root.matchNib ? (root.dark ? "#343232" : "#f5f5f5")
+             : (root.automatic ? (root.dark ? "#0a84ff" : "#007aff") : root.cbFill)
+        Canvas {
+            id: autoCheck
+            visible: root.automatic && !root.matchNib
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                if (!ctx) return
+                ctx.reset()
+                ctx.strokeStyle = "#ffffff"
+                ctx.lineWidth = 1.8
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(4.0, 8.3)
+                ctx.lineTo(6.8, 11.2)
+                ctx.lineTo(12.2, 5.0)
+                ctx.stroke()
+            }
+            Connections { target: root; function onAutomaticChanged() { autoCheck.requestPaint() } }
+        }
+        MouseArea {
+            objectName: "dtManualAutoCheck"
+            anchors.fill: parent
+            onClicked: root.automatic = !root.automatic
+        }
     }
     Text {
         x: 72; y: 22; height: 16
         text: "Set date and time automatically:"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.ctrlInk
+        color: root.matchNib ? root.disInk : root.ctrlInk
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
@@ -122,12 +198,13 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
+        opacity: root.matchNib ? 0.45 : 1.0
 
         Text {
             x: 8; y: 0; width: parent.width - 36; height: parent.height
             text: root.timeServer
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.labelInk
+            color: root.matchNib ? root.disInk : root.labelInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -152,8 +229,9 @@ Rectangle {
         }
     }
 
-    // Section headings
+    // Section headings (hidden in automatic/locked nib state)
     Text {
+        visible: !root.automatic
         x: 160; y: 53; width: 92; height: 16
         text: "Today's Date"
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -162,6 +240,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
     Text {
+        visible: !root.automatic
         x: 380; y: 53; width: 93; height: 16
         text: "Current Time"
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -170,7 +249,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Date field + stepper
+    // Date field + stepper (disabled & greyed while automatic is on)
     Rectangle {
         x: 153.5; y: 73; width: 80; height: 26; radius: 6
         color: root.pickerFill; border.width: 1; border.color: root.pickerBorder
@@ -178,12 +257,14 @@ Rectangle {
             anchors.centerIn: parent
             text: root.month + "/" + root.day + "/" + root.year
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.labelInk
+            color: root.activeDateInk
         }
     }
     Rectangle {
         x: 236.5; y: 74; width: 20; height: 24; radius: 5
         color: root.stepFill
+        enabled: root.manualEnabled
+        opacity: root.manualEnabled ? 1.0 : 0.45
         Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: dateStep
@@ -204,11 +285,13 @@ Rectangle {
         MouseArea {
             objectName: "dtManualDateUp"
             x: 0; y: 0; width: parent.width; height: 12
+            enabled: root.manualEnabled
             onClicked: root.stepDay(1)
         }
         MouseArea {
             objectName: "dtManualDateDown"
             x: 0; y: 12; width: parent.width; height: 12
+            enabled: root.manualEnabled
             onClicked: root.stepDay(-1)
         }
     }
@@ -219,6 +302,8 @@ Rectangle {
         color: root.calBg
         border.width: 0.5
         border.color: root.calBorder
+        enabled: root.manualEnabled
+        opacity: root.manualEnabled ? 1.0 : 0.72
 
         Rectangle {
             x: 0; y: 0; width: parent.width; height: 0.5
@@ -234,7 +319,7 @@ Rectangle {
             x: 3; y: 4; height: 15
             text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || "Jan") + " " + root.year
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-            color: root.calTitleInk
+            color: root.automatic ? root.calHdrInk : root.calTitleInk
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -325,7 +410,7 @@ Rectangle {
         }
     }
 
-    // Time field + stepper
+    // Time field + stepper (disabled & greyed while automatic is on)
     Rectangle {
         x: 372; y: 72; width: 85; height: 26; radius: 6
         color: root.pickerFill; border.width: 1; border.color: root.pickerBorder
@@ -333,12 +418,14 @@ Rectangle {
             anchors.centerIn: parent
             text: root.hour + ":" + (root.minute < 10 ? "0" : "") + root.minute + ":" + (root.second < 10 ? "0" : "") + root.second + (root.pm ? " PM" : " AM")
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.labelInk
+            color: root.activeDateInk
         }
     }
     Rectangle {
         x: 460; y: 73; width: 20; height: 24; radius: 5
         color: root.stepFill
+        enabled: root.manualEnabled
+        opacity: root.manualEnabled ? 1.0 : 0.45
         Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: timeStep
@@ -359,97 +446,129 @@ Rectangle {
         MouseArea {
             objectName: "dtManualTimeUp"
             x: 0; y: 0; width: parent.width; height: 12
+            enabled: root.manualEnabled
             onClicked: root.stepMinute(1)
         }
         MouseArea {
             objectName: "dtManualTimeDown"
             x: 0; y: 12; width: parent.width; height: 12
+            enabled: root.manualEnabled
             onClicked: root.stepMinute(-1)
         }
     }
 
     // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5)
-    Canvas {
-        id: analogClock
+    Item {
         x: 367; y: 122.5; width: 120; height: 120
-        onPaint: {
-            var ctx = getContext("2d")
-            if (!ctx) return
-            ctx.reset()
-            var cx = 60, cy = 60
 
-            // Outer brushed metallic bezel
-            var grad = ctx.createLinearGradient(0, 0, 0, 120)
-            grad.addColorStop(0.0, "#d2e8ee")
-            grad.addColorStop(0.5, "#a7b4b8")
-            grad.addColorStop(1.0, "#767574")
-            ctx.fillStyle = grad
-            ctx.beginPath()
-            ctx.arc(cx, cy, 59.5, 0, Math.PI * 2)
-            ctx.fill()
+        // Clock face + bezel
+        Canvas {
+            id: clockFace
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                if (!ctx) return
+                ctx.reset()
+                var cx = 60, cy = 60
 
-            // Inner off-white clock face (#fcfdfe) with subtle rim
-            ctx.fillStyle = "#fcfdfe"
-            ctx.strokeStyle = "#9d9e9f"
-            ctx.lineWidth = 1.0
-            ctx.beginPath()
-            ctx.arc(cx, cy, 53.5, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.stroke()
+                var grad = ctx.createLinearGradient(0, 0, 0, 120)
+                grad.addColorStop(0.0, "#d2e8ee")
+                grad.addColorStop(0.5, "#a7b4b8")
+                grad.addColorStop(1.0, "#767574")
+                ctx.fillStyle = grad
+                ctx.beginPath()
+                ctx.arc(cx, cy, 59.5, 0, Math.PI * 2)
+                ctx.fill()
 
-            // Numerals 1..12
-            ctx.fillStyle = "#000000"
-            ctx.font = "12px '" + Theme.uiFont + "'"
-            ctx.textAlign = "center"
-            ctx.textBaseline = "middle"
-            for (var n = 1; n <= 12; n++) {
-                var a = (n - 3) * Math.PI / 6
-                var r = 44.0
-                ctx.fillText(String(n), cx + r * Math.cos(a), cy + r * Math.sin(a))
+                ctx.fillStyle = "#fcfdfe"
+                ctx.strokeStyle = "#9d9e9f"
+                ctx.lineWidth = 1.0
+                ctx.beginPath()
+                ctx.arc(cx, cy, 53.5, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.stroke()
             }
+        }
 
-            // AM / PM label
-            ctx.fillStyle = "#989898"
-            ctx.font = "12px '" + Theme.uiFont + "'"
-            ctx.fillText(root.pm ? "PM" : "AM", cx, cy + 17)
+        // Crisp QML Text numerals 1..12 (matches Mac's 19px @2x cap height cleanly without Context2D font warnings)
+        Repeater {
+            model: 12
+            Text {
+                required property int index
+                readonly property int num: index + 1
+                readonly property real angle: (num - 3) * Math.PI / 6
+                readonly property real radius: 44.5
+                x: 60 + radius * Math.cos(angle) - width / 2
+                y: 60 + radius * Math.sin(angle) - height / 2
+                text: String(num)
+                color: "#000000"
+                font.family: Theme.uiFont
+                font.pixelSize: 14
+                font.weight: Font.Normal
+                renderType: Text.NativeRendering
+            }
+        }
 
-            // Hour hand (9:00)
-            var ha = ((root.hour % 12) + root.minute / 60.0 - 3) * Math.PI / 6
-            ctx.strokeStyle = "#000000"
-            ctx.lineWidth = 2.6
-            ctx.lineCap = "round"
-            ctx.beginPath()
-            ctx.moveTo(cx, cy)
-            ctx.lineTo(cx + 32 * Math.cos(ha), cy + 32 * Math.sin(ha))
-            ctx.stroke()
+        // AM / PM label inside clock face
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 70
+            text: root.pm ? "PM" : "AM"
+            color: "#989898"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
 
-            // Minute hand (12:00)
-            var ma = (root.minute - 15) * Math.PI / 30
-            ctx.lineWidth = 2.4
-            ctx.beginPath()
-            ctx.moveTo(cx, cy)
-            ctx.lineTo(cx + 46 * Math.cos(ma), cy + 46 * Math.sin(ma))
-            ctx.stroke()
+        // Clock hands layered over numerals (3.0pt black hour & minute hands so 1.0pt red second hand sits cleanly centered inside minute hand at 12)
+        Canvas {
+            id: analogClock
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                if (!ctx) return
+                ctx.reset()
+                var cx = 60, cy = 60
 
-            // Red second hand
-            var sa = (root.second - 15) * Math.PI / 30
-            ctx.strokeStyle = "#d92020"
-            ctx.lineWidth = 1.2
-            ctx.beginPath()
-            ctx.moveTo(cx - 5 * Math.cos(sa), cy - 5 * Math.sin(sa))
-            ctx.lineTo(cx + 49 * Math.cos(sa), cy + 49 * Math.sin(sa))
-            ctx.stroke()
+                // Hour hand (3.0pt = 6px @2x)
+                var ha = ((root.hour % 12) + root.minute / 60.0 - 3) * Math.PI / 6
+                ctx.strokeStyle = "#000000"
+                ctx.lineWidth = 3.0
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.moveTo(cx, cy)
+                ctx.lineTo(cx + 31 * Math.cos(ha), cy + 31 * Math.sin(ha))
+                ctx.stroke()
 
-            // Center pivot
-            ctx.fillStyle = "#d92020"
-            ctx.beginPath()
-            ctx.arc(cx, cy, 2.2, 0, Math.PI * 2)
-            ctx.fill()
+                // Minute hand (3.0pt = 6px @2x)
+                var ma = (root.minute - 15) * Math.PI / 30
+                ctx.lineWidth = 3.0
+                ctx.beginPath()
+                ctx.moveTo(cx, cy)
+                ctx.lineTo(cx + 46 * Math.cos(ma), cy + 46 * Math.sin(ma))
+                ctx.stroke()
+
+                // Thin red second hand (1.0pt = 2px @2x, #ff3c31)
+                var sa = (root.second - 15) * Math.PI / 30
+                ctx.strokeStyle = "#ff3c31"
+                ctx.lineWidth = 1.0
+                ctx.beginPath()
+                ctx.moveTo(cx - 5 * Math.cos(sa), cy - 5 * Math.sin(sa))
+                ctx.lineTo(cx + 48 * Math.cos(sa), cy + 48 * Math.sin(sa))
+                ctx.stroke()
+
+                // Center pivot
+                ctx.fillStyle = "#ff3c31"
+                ctx.beginPath()
+                ctx.arc(cx, cy, 2.2, 0, Math.PI * 2)
+                ctx.fill()
+            }
         }
     }
 
-    // Revert & Save buttons
+    // Revert & Save buttons (hidden in locked/automatic nib state; Save disabled while automatic is unchanged)
     Rectangle {
+        visible: !root.matchNib && (!root.automatic || root.isDirty)
         x: 241.5; y: 265; width: 63.5; height: 24; radius: 6
         color: revertMa.pressed ? root.btnPress : root.btnFill
         Text {
@@ -460,14 +579,17 @@ Rectangle {
         MouseArea { id: revertMa; objectName: "dtManualRevertBtn"; anchors.fill: parent; onClicked: root.revertClicked() }
     }
     Rectangle {
+        visible: !root.matchNib && (!root.automatic || root.isDirty)
         x: 317; y: 265; width: 63.5; height: 24; radius: 6
         color: saveMa.pressed ? root.btnPress : root.btnFill
+        enabled: root.canSave
+        opacity: root.canSave ? 1.0 : 0.45
         Text {
             anchors.centerIn: parent
             text: "Save"
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
         }
-        MouseArea { id: saveMa; objectName: "dtManualSaveBtn"; anchors.fill: parent; onClicked: root.saveClicked() }
+        MouseArea { id: saveMa; objectName: "dtManualSaveBtn"; anchors.fill: parent; enabled: root.canSave; onClicked: root.saveClicked() }
     }
 
     // Bottom footer row
