@@ -150,7 +150,15 @@ describe("Spotlight Clipboard History", () => {
 import QtQuick
 QtObject {
     property string clipboardText: ""
-    property string nextProbeResult: "OK"
+    // Mode: "auto" delivers immediately on start; "manual" lets tests interleave stop/start & late callbacks.
+    property bool manualProbe: false
+    property string nextProbeKind: "OK" // "OK" | "SECRET" | "NO_TOOL" | "ERR" | "EMPTY" | "GARBAGE"
+    property string nextProbeBodyOverride: ""
+    property var lastProc: null
+    property int startedSeq: 0
+    property string startedBody: ""
+    property bool emitStaleOnStop: false
+    property string staleOnStopPayload: ""
 }
 `,
             );
@@ -172,12 +180,38 @@ QtObject {
     property var command: []
     property var stdout: null
     property bool running: false
+    property int activeSeq: 0
+    function deliver(payload) {
+        if (!stdout) return;
+        stdout.text = payload;
+        stdout.streamFinished();
+    }
     onRunningChanged: {
-        if (running && stdout) {
-            stdout.text = Quickshell.nextProbeResult;
-            running = false;
-            stdout.streamFinished();
+        Quickshell.lastProc = this;
+        if (!running) {
+            if (Quickshell.emitStaleOnStop && stdout) {
+                const p = Quickshell.staleOnStopPayload;
+                Quickshell.emitStaleOnStop = false;
+                stdout.text = p;
+                stdout.streamFinished();
+            }
+            return;
         }
+        const seq = command.length >= 5 ? Number(command[4]) : 0;
+        activeSeq = seq;
+        Quickshell.startedSeq = seq;
+        if (Quickshell.manualProbe)
+            return;
+        const body = Quickshell.nextProbeBodyOverride !== "" ? Quickshell.nextProbeBodyOverride : Quickshell.clipboardText;
+        let out = "";
+        if (Quickshell.nextProbeKind === "OK") out = "OK:" + seq + "\\n" + body;
+        else if (Quickshell.nextProbeKind === "SECRET") out = "SECRET:" + seq + "\\n";
+        else if (Quickshell.nextProbeKind === "NO_TOOL") out = "NO_TOOL:" + seq + "\\n";
+        else if (Quickshell.nextProbeKind === "ERR") out = "ERR:" + seq + "\\n";
+        else if (Quickshell.nextProbeKind === "GARBAGE") out = "unexpected error\\n";
+        else out = "";
+        running = false;
+        deliver(out);
     }
 }
 `,
@@ -219,12 +253,58 @@ Item {
             ClipboardHistory.record("second copied line");
             compare(ClipboardHistory.count, 2);
 
-            // Round VH: Clipboard copy with x-kde-passwordManagerHint=secret MUST NOT be recorded!
-            Quickshell.nextProbeResult = "SECRET";
-            Quickshell.clipboardText = "my-keepass-password-123";
+            // Round VH + VQ: fail-closed on SECRET, EMPTY, NO_TOOL, ERR, and GARBAGE
+            for (const kind of ["SECRET", "EMPTY", "NO_TOOL", "ERR", "GARBAGE"]) {
+                Quickshell.nextProbeKind = kind;
+                Quickshell.clipboardText = "blocked-" + kind + "-value";
+                compare(ClipboardHistory.count, 2);
+            }
+
+            // Round VQ: clipboard changed between probe body and current clipboard -> MUST NOT record!
+            Quickshell.nextProbeKind = "OK";
+            Quickshell.nextProbeBodyOverride = "earlier-clip-A";
+            Quickshell.clipboardText = "newer-secret-B";
             compare(ClipboardHistory.count, 2);
-            // Normal clipboard copy (probe returns OK) IS recorded!
-            Quickshell.nextProbeResult = "OK";
+            Quickshell.nextProbeBodyOverride = "";
+
+            // Round VQ: rapid copy A followed immediately by secret B!
+            // Stopping probe A emits A's stale OK:<seqA> + newline + copy A (while pendingText is already secret B),
+            // and probe B then finishes with SECRET:<seqB>. Neither A's stale OK nor secret B may record secret B!
+            Quickshell.manualProbe = true;
+            Quickshell.clipboardText = "copy-A-public";
+            const seqA = Quickshell.startedSeq;
+            verify(seqA > 0);
+            // Prepare stale emission when copy B stops probe A
+            Quickshell.emitStaleOnStop = true;
+            Quickshell.staleOnStopPayload = "OK:" + seqA + "\\ncopy-A-public";
+            Quickshell.clipboardText = "secret-B-keepass";
+            const seqB = Quickshell.startedSeq;
+            verify(seqB > seqA);
+            compare(ClipboardHistory.count, 2); // stale OK from A did NOT record secret B!
+            // Also simulate empty streamFinished on stop before B answers
+            Quickshell.lastProc.deliver("");
+            compare(ClipboardHistory.count, 2);
+            // Probe B now answers SECRET:<seqB>
+            Quickshell.lastProc.running = false;
+            Quickshell.lastProc.deliver("SECRET:" + seqB + "\\n");
+            compare(ClipboardHistory.count, 2);
+
+            // Also simulate clipboard mutating after probe C starts before probe C answers OK:<seqC> + newline + copy-C
+            Quickshell.clipboardText = "copy-C-before-mutation";
+            const seqC = Quickshell.startedSeq;
+            Quickshell.lastProc.running = false;
+            // Mutate clipboard without firing a new OK for C (direct property set triggers D, so test stale C answer after D)
+            Quickshell.clipboardText = "copy-D-secret";
+            const seqD = Quickshell.startedSeq;
+            Quickshell.lastProc.deliver("OK:" + seqC + "\\ncopy-C-before-mutation");
+            compare(ClipboardHistory.count, 2);
+            Quickshell.lastProc.running = false;
+            Quickshell.lastProc.deliver("SECRET:" + seqD + "\\n");
+            compare(ClipboardHistory.count, 2);
+
+            // Normal clipboard copy (exact OK:<seq> + newline + text matching current clipboard) IS recorded!
+            Quickshell.manualProbe = false;
+            Quickshell.nextProbeKind = "OK";
             Quickshell.clipboardText = "normal public text";
             compare(ClipboardHistory.count, 3);
             compare(ClipboardHistory.entries[0].text, "normal public text");
@@ -271,13 +351,80 @@ Item {
                 throw new Error(`RealClipboardHistory failed:\nstdout=${res.stdout}\nstderr=${res.stderr}`);
             expect(res.stdout).toContain("PASS   : qmltestrunner::RealClipboardHistory::test_settings_controls()");
 
-            // Unit assertions on password-manager MIME hint helpers
+            // Real shell probe script tested with a fake wl-paste binary on PATH (and missing wl-paste)
+            const binDir = join(tmp, "fakebin");
+            mkdirSync(binDir, { recursive: true });
+            const fakeWlPaste = join(binDir, "wl-paste");
+            writeFileSync(
+                fakeWlPaste,
+                `#!/bin/sh
+if [ "$FAKE_MODE" = "fail" ]; then exit 1; fi
+if [ "$1" = "--list-types" ]; then
+  if [ "$FAKE_MODE" = "secret" ]; then printf "text/plain\\nx-kde-passwordManagerHint\\n"; exit 0; fi
+  if [ "$FAKE_MODE" = "secret-empty" ]; then printf "text/plain\\nx-kde-passwordManagerHint\\n"; exit 0; fi
+  if [ "$FAKE_MODE" = "race-secret-second" ]; then
+    if [ -f "$FAKE_FLAG" ]; then printf "text/plain\\nx-kde-passwordManagerHint\\n"; exit 0; fi
+    touch "$FAKE_FLAG"
+    printf "text/plain\\n"; exit 0
+  fi
+  printf "text/plain\\n"; exit 0
+fi
+if [ "$1" = "--no-newline" ] && [ "$2" = "--type" ] && [ "$3" = "x-kde-passwordManagerHint" ]; then
+  if [ "$FAKE_MODE" = "secret-empty" ]; then exit 0; fi
+  printf "secret"
+  exit 0
+fi
+if [ "$1" = "--no-newline" ]; then
+  printf "%s" "$FAKE_BODY"
+  exit 0
+fi
+exit 1
+`,
+                { mode: 0o755 },
+            );
+            const runProbe = (seq: number, envExtra: Record<string, string>, includeBin = true) => {
+                const env = {
+                    ...process.env,
+                    PATH: includeBin ? `${binDir}:/usr/bin:/bin` : "/usr/bin:/bin",
+                    ...envExtra,
+                };
+                const p = spawnSync("/bin/sh", ["-c", (ClipHist as any).CLIPBOARD_PROBE_SCRIPT, "sh", String(seq)], {
+                    encoding: "utf8",
+                    env,
+                });
+                expect(p.status).toBe(0);
+                return p.stdout;
+            };
+            // Missing wl-paste -> NO_TOOL -> fail-closed
+            const noToolOut = runProbe(1, {}, false);
+            expect((ClipHist as any).parseSafeProbeOutput(noToolOut, 1).ok).toBe(false);
+            // wl-paste fails -> ERR -> fail-closed
+            const errOut = runProbe(2, { FAKE_MODE: "fail" });
+            expect((ClipHist as any).parseSafeProbeOutput(errOut, 2).ok).toBe(false);
+            // secret hint -> SECRET -> fail-closed
+            const secOut = runProbe(3, { FAKE_MODE: "secret", FAKE_BODY: "pw123" });
+            expect((ClipHist as any).parseSafeProbeOutput(secOut, 3).ok).toBe(false);
+            // empty secret hint -> SECRET -> fail-closed
+            const secEmptyOut = runProbe(4, { FAKE_MODE: "secret-empty", FAKE_BODY: "pw123" });
+            expect((ClipHist as any).parseSafeProbeOutput(secEmptyOut, 4).ok).toBe(false);
+            // clipboard turns secret between --list-types #1 and #2 -> SECRET -> fail-closed
+            const raceOut = runProbe(5, { FAKE_MODE: "race-secret-second", FAKE_FLAG: join(tmp, "flag"), FAKE_BODY: "pw-race" });
+            expect((ClipHist as any).parseSafeProbeOutput(raceOut, 5).ok).toBe(false);
+            // clean clip -> OK:<seq>\n<body>
+            const okOut = runProbe(6, { FAKE_MODE: "ok", FAKE_BODY: "hello world" });
+            const okParsed = (ClipHist as any).parseSafeProbeOutput(okOut, 6);
+            expect(okParsed).toEqual({ ok: true, seq: 6, text: "hello world" });
+            // wrong sequence -> rejected
+            expect((ClipHist as any).parseSafeProbeOutput(okOut, 7).ok).toBe(false);
+
+            // Unit assertions on password-manager MIME hint helpers & PKGBUILD wl-clipboard dep
             expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "secret")).toBe(true);
             expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "")).toBe(true);
             expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "public")).toBe(false);
             expect((ClipHist as any).hasPasswordManagerHint("text/plain\ntext/html\n", "secret")).toBe(false);
-            expect((ClipHist as any).isSecretProbeOutput("SECRET\n")).toBe(true);
-            expect((ClipHist as any).isSecretProbeOutput("OK\n")).toBe(false);
+            expect((ClipHist as any).isSecretProbeOutput("SECRET:1\n")).toBe(true);
+            expect((ClipHist as any).isSecretProbeOutput("OK:1\nhello")).toBe(false);
+            expect(readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8")).toMatch(/package_ambrosia-shell\(\)[\s\S]*?wl-clipboard/);
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }

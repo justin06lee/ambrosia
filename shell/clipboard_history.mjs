@@ -23,8 +23,50 @@ export function hasPasswordManagerHint(mimeTypesText, hintValue = "secret") {
     return val === "" || val === "secret";
 }
 
+// Shell probe run by ClipboardHistory.qml via Quickshell.Io.Process (`sh -c`, arg $1 = probe seq).
+// Fails CLOSED: emits "OK:<seq>\n<exact clipboard text>" ONLY when wl-paste succeeds,
+// neither before nor after reading the text carries x-kde-passwordManagerHint ("secret" or empty),
+// and the clipboard bytes were read without error.
+export const CLIPBOARD_PROBE_SCRIPT =
+    'seq="$1"; '
+    + 'if ! command -v wl-paste >/dev/null 2>&1; then printf "NO_TOOL:%s\\n" "$seq"; exit 0; fi; '
+    + 'check_secret() { '
+    + '  t=$(wl-paste --list-types 2>/dev/null) || return 2; '
+    + '  if printf "%s\\n" "$t" | grep -iq "^\\(application/\\)\\?x-kde-passwordManagerHint$"; then '
+    + '    v=$(wl-paste --no-newline --type x-kde-passwordManagerHint 2>/dev/null | tr "[:upper:]" "[:lower:]" | tr -d "[:space:]"); '
+    + '    if [ -z "$v" ] || [ "$v" = "secret" ]; then return 1; fi; '
+    + '  fi; '
+    + '  return 0; '
+    + '}; '
+    + 'check_secret; rc=$?; '
+    + 'if [ "$rc" -eq 1 ]; then printf "SECRET:%s\\n" "$seq"; exit 0; fi; '
+    + 'if [ "$rc" -ne 0 ]; then printf "ERR:%s\\n" "$seq"; exit 0; fi; '
+    + 'body=$(wl-paste --no-newline 2>/dev/null) || { printf "ERR:%s\\n" "$seq"; exit 0; }; '
+    + 'check_secret; rc=$?; '
+    + 'if [ "$rc" -eq 1 ]; then printf "SECRET:%s\\n" "$seq"; exit 0; fi; '
+    + 'if [ "$rc" -ne 0 ]; then printf "ERR:%s\\n" "$seq"; exit 0; fi; '
+    + 'printf "OK:%s\\n%s" "$seq" "$body"';
+
 export function isSecretProbeOutput(probeOutput) {
-    return String(probeOutput ?? "").trim().toUpperCase() === "SECRET";
+    return String(probeOutput ?? "").trim().toUpperCase().startsWith("SECRET");
+}
+
+// Strict fail-closed parser for CLIPBOARD_PROBE_SCRIPT output.
+// Accepts ONLY an exact "OK:<expectedSeq>\n<probedText>" response.
+// Returns { ok, seq, text }: seq is the parsed integer tag (or -1 if unparseable/empty)
+// so callers can distinguish stale/aborted probes from the active probe.
+export function parseSafeProbeOutput(probeOutput, expectedSeq) {
+    const raw = String(probeOutput ?? "");
+    const nl = raw.indexOf("\n");
+    const header = (nl >= 0 ? raw.slice(0, nl) : raw).replace(/\r$/, "");
+    const body = nl >= 0 ? raw.slice(nl + 1) : "";
+    const m = header.match(/^(OK|SECRET|NO_TOOL|ERR):(\d+)$/);
+    if (!m)
+        return { ok: false, seq: -1, text: "" };
+    const seq = Number(m[2]);
+    if (m[1] !== "OK" || nl < 0 || seq !== Number(expectedSeq))
+        return { ok: false, seq, text: "" };
+    return { ok: true, seq, text: body };
 }
 
 export function makePreview(text) {
