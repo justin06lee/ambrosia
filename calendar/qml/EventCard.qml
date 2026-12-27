@@ -15,6 +15,7 @@ import "calendar.mjs" as Logic
 // own card was not looked at.)
 Item {
     id: card
+    objectName: "calendarEventCard"
 
     required property var window
     readonly property string key: window.card
@@ -64,9 +65,12 @@ Item {
     property string customUnit: "minutes"
     property string customRel: "before"
     // The event the fields were filled for, and what they were filled
-    // with.
+    // with. `dirtyFailed` stays true after a refused save so onRevisionChanged
+    // does not overwrite the user's typed text.
     property string filled: ""
     property var was: ({ title: "", location: "", url: "", notes: "" })
+    property bool dirtyFailed: false
+    property bool committing: false
 
     function openCustomAlert(idx, currentMinutes) {
         customAlertIndex = idx;
@@ -97,42 +101,64 @@ Item {
     function fill() {
         const there = key === "" ? null : window.find(key);
         was = { title: there?.event.title ?? "", location: there?.event.location ?? "", url: there?.event.url ?? "", notes: there?.event.notes ?? "" };
+        dirtyFailed = false;
         titleField.text = was.title;
         placeField.text = was.location;
         urlField.text = was.url;
         notesField.text = was.notes;
     }
     // The words typed are the event's (one with no title is a New Event).
+    // Returns false if saving failed so typed text is kept in the fields.
     function commit() {
         if (filled === "" || window.find(filled) === null)
-            return;
+            return true;
         const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
-        if (now.title === was.title && now.location === was.location && now.url === was.url && now.notes === was.notes)
-            return;
-        if (now.location !== "")
-            Prefs.noteLocation(now.location);
-        was = now;
-        window.alter(filled, (each) => {
+        if (now.title === was.title && now.location === was.location && now.url === was.url && now.notes === was.notes) {
+            dirtyFailed = false;
+            return true;
+        }
+        committing = true;
+        const ok = window.alter(filled, (each) => {
             each.title = now.title;
             each.location = now.location;
             each.url = now.url;
             each.notes = now.notes;
         });
+        committing = false;
+        if (!ok) {
+            dirtyFailed = true;
+            return false;
+        }
+        if (now.location !== "")
+            Prefs.noteLocation(now.location);
+        was = now;
+        dirtyFailed = false;
+        return true;
     }
     function close() {
-        commit();
+        if (!commit()) {
+            window.askDiscardEventChanges(() => {
+                card.dirtyFailed = false;
+                card.fill();
+                card.window.closeCard();
+            });
+            return;
+        }
         window.closeCard();
     }
     function change(deed, which) {
-        commit();
-        window.alter(key, deed, which);
+        if (!commit())
+            return false;
+        return window.alter(key, deed, which);
     }
     onKeyChanged: {
         commit();
         customAlertIndex = -1;
         filled = key;
-        if (key === "")
+        if (key === "") {
+            dirtyFailed = false;
             return;
+        }
         fill();
         if (window.cardNamed) {
             titleField.forceActiveFocus();
@@ -144,9 +170,10 @@ Item {
     Connections {
         target: card.window
         // Changed from elsewhere (Undo, another program, a change not
-        // made after all): shown as it is now, unless being typed.
+        // made after all): shown as it is now, unless being typed or held
+        // after a refused save.
         function onRevisionChanged() {
-            if (card.visible && !titleField.activeFocus && !placeField.activeFocus && !urlField.activeFocus && !notesField.activeFocus && !inviteeField.activeFocus)
+            if (card.visible && !card.committing && !card.dirtyFailed && !titleField.activeFocus && !placeField.activeFocus && !urlField.activeFocus && !notesField.activeFocus && !inviteeField.activeFocus)
                 card.fill();
         }
     }
@@ -301,6 +328,7 @@ Item {
                 height: 22
                 Words {
                     id: titleField
+                    objectName: "eventCardTitleField"
                     width: parent.width - 22
                     height: 22
                     hint: "New Event"
