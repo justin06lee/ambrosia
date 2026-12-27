@@ -5165,6 +5165,23 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(scSheet, "open", false);
 
+                // Round VO: DateTime (real DateTime.source), Displays (HDR gated on hdrCapable + TV Not available), Language (Calendar/Number/Sort Not available)
+                setWin.choose("displays");
+                wait(50);
+                const hdrRow = findByName(setWin, "displaysHdrRow");
+                const tvRow = findByName(setWin, "displaysTvConnectRow");
+                verify(hdrRow && tvRow);
+                compare(hdrRow.enabled, false);
+                compare(tvRow.enabled, false);
+
+                setWin.choose("language");
+                wait(50);
+                for (const name of ["langCalendarRow", "langNumberFormatRow", "langSortOrderRow"]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);

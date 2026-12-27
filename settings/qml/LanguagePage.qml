@@ -9,13 +9,11 @@ import Settings
 Page {
     id: page
 
-    readonly property string calendarKind: Preferences.all.regionCalendar ?? "gregorian"
     readonly property string temperatureUnit: Preferences.all.regionTemperature ?? "celsius"
     readonly property string measurementSystem: Preferences.all.regionMeasurement ?? "metric"
     readonly property string firstDayPref: Preferences.all.regionFirstDay ?? (Region.firstDay || "Sunday")
     readonly property string dateFormatPref: Preferences.all.regionDateFormat ?? (Region.dateFormat || "8/19/26")
-    readonly property string numberFormatPref: Preferences.all.regionNumberFormat ?? (Region.numberFormat || "1,234,567.89")
-    readonly property string sortOrderPref: Preferences.all.regionSortOrder ?? "universal"
+    readonly property string numberFormatPref: Region.numberFormat || "1,234,567.89"
     readonly property bool liveTextOn: Preferences.all.liveText ?? true
     readonly property var regionFormats: ({
         KR: { tz: "GMT+9", currency: "₩", zeroDec: true },
@@ -34,9 +32,6 @@ Page {
         const h24 = Preferences.all.clock24 ?? false;
         const timeStr = h24 ? Qt.formatTime(d, "HH:mm:ss") : Qt.formatTime(d, "h:mm:ss") + "\u202F" + Qt.formatTime(d, "AP");
         const tz = activeRegionMeta.tz;
-        if (calendarKind === "japanese") return "Reiwa 8, December 20 at " + timeStr + " " + tz;
-        if (calendarKind === "buddhist") return "December 20, 2569 BE at " + timeStr + " " + tz;
-        if (calendarKind === "iso8601") return "2026-W51-7 at " + timeStr + " " + tz;
         return "Sunday, December 20, 2026 at " + timeStr + " " + tz;
     }
     readonly property string liveSampleDate: {
@@ -117,17 +112,14 @@ Page {
             }
         }
         FormRow {
+            objectName: "langCalendarRow"
             height: 37
+            enabled: false
+            opacity: 0.55
             label: qsTr("Calendar")
-            PopUpButton {
-                items: [
-                    { text: qsTr("Gregorian"), value: "gregorian" },
-                    { text: qsTr("Japanese"), value: "japanese" },
-                    { text: qsTr("Buddhist"), value: "buddhist" },
-                    { text: qsTr("ISO 8601"), value: "iso8601" },
-                ]
-                current: page.calendarKind
-                onChosen: (value) => Preferences.set("regionCalendar", value)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
@@ -201,29 +193,25 @@ Page {
             }
         }
         FormRow {
+            objectName: "langNumberFormatRow"
             height: 37
+            enabled: false
+            opacity: 0.55
             label: qsTr("Number format")
-            PopUpButton {
-                items: [
-                    { text: "1,234,567.89", value: "1,234,567.89" },
-                    { text: "1 234 567,89", value: "1 234 567,89" },
-                    { text: "1.234.567,89", value: "1.234.567,89" },
-                ]
-                current: page.numberFormatPref
-                onChosen: (value) => Preferences.set("regionNumberFormat", value)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
+            objectName: "langSortOrderRow"
             height: 37.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("List sort order")
-            PopUpButton {
-                items: [
-                    { text: qsTr("Universal"), value: "universal" },
-                    { text: qsTr("English"), value: "english" },
-                    { text: qsTr("Standard"), value: "standard" },
-                ]
-                current: page.sortOrderPref
-                onChosen: (value) => Preferences.set("regionSortOrder", value)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
