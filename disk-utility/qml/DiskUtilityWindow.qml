@@ -333,20 +333,21 @@ Window {
         });
     }
     function askResizeImage() {
-        if (!item) return;
-        const thing = item;
-        const backing = Logic.backingPathOf(all, thing);
-        const curGB = thing.size > 0 ? (thing.size / 1e9).toFixed(2).replace(/\.?0+$/, "") : "";
+        const backing = item ? Logic.backingPathOf(all, item) : "";
+        if (backing !== "") {
+            runResizeImageSheet(backing, item ? item.size : 0, item ? item.name : App.folderName(backing));
+            return;
+        }
+        pendingImageOp = "resizeImage";
+        App.chooseImage();
+    }
+    function runResizeImageSheet(imagePath, knownBytes, labelName) {
+        const curGB = knownBytes > 0 ? (knownBytes / 1e9).toFixed(2).replace(/\.?0+$/, "") : "";
         resizeImageSheet.open(curGB, "GB", (sizeVal, unit) => {
             const bytes = Logic.resizeBytes(sizeVal, unit);
-            if (!backing) {
-                sheets.ask(iconOf, "“" + thing.name + "” can’t be resized.", "Only mounted disk image files (.img) can be resized.",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
-                return;
-            }
-            sheets.progress(iconOf, "Resizing “" + thing.name + "”", "Operation successful.", "Click Done to continue.");
-            Disks.resizeImage(backing, bytes);
-        });
+            sheets.progress(iconOf, "Resizing “" + (labelName || App.folderName(imagePath)) + "”", "", "");
+            Disks.resizeImage(imagePath, bytes);
+        }, knownBytes);
     }
     function askPartition() {
         if (!item || !may.erase)
@@ -414,16 +415,14 @@ Window {
         App.chooseFolder(places.length > 0 ? places[0].path : "");
     }
     function askRaidAssistant() {
-        raidAssistantSheet.open(item ? Logic.sizeText(item.size) : "0 bytes", (cfg) => {
-            sheets.progress(iconOf, "Creating RAID “" + cfg.name + "”", "RAID configuration saved.", "Click Done to continue.");
-            sheets.say("RAID type: " + cfg.typeName + ", Format: " + cfg.format + ", Chunk size: " + cfg.chunkSize + ".");
-            sheets.finish(true, "RAID setup complete.", "Click Done to continue.");
-        });
+        sheets.ask(iconOf, "RAID Assistant is not available.",
+            "Creating software RAID sets is not supported in Disk Utility.",
+            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
     function askDeleteRaid() {
-        if (!item || item.system)
-            return;
-        raidDeleteSheet.open(item.name, null);
+        sheets.ask(iconOf, "Deleting RAID sets is not available.",
+            "Managing software RAID sets is not supported in Disk Utility.",
+            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
     property string pendingFolderOp: ""
     property string pendingImageOp: ""
@@ -620,6 +619,13 @@ Window {
     Connections {
         target: App
         function onImageChosen(file) {
+            if (win.pendingImageOp === "resizeImage") {
+                win.pendingImageOp = "";
+                const p = String(file).replace(/^file:\/\//, "");
+                if (p !== "")
+                    win.runResizeImageSheet(p, 0, App.folderName(p) || p);
+                return;
+            }
             if (win.pendingImageOp === "convert") {
                 win.pendingImageOp = "";
                 const p = String(file).replace(/^file:\/\//, "");

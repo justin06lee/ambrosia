@@ -1,5 +1,6 @@
 #include "disks.h"
 #include "eraseplan.h"
+#include "imageresize.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -935,46 +936,83 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
 void Disks::resizeImage(const QString &backingPath, double newBytes)
 {
     const QString absPath = localPathOf(backingPath);
-    const QFileInfo info(absPath);
-    if (absPath.isEmpty() || !info.exists() || !info.isFile()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Selected item is not backed by a writable disk image file."));
-        return;
+    const QString canonTarget = QFileInfo(absPath).canonicalFilePath();
+    bool isAttached = false;
+    for (const QVariant &entry : std::as_const(m_blocks)) {
+        const QVariantMap b = entry.toMap();
+        if (!b.value(QStringLiteral("loop")).toBool())
+            continue;
+        const QString bf = b.value(QStringLiteral("backingFile")).toString();
+        if (bf.isEmpty())
+            continue;
+        const QString canonBf = QFileInfo(bf).canonicalFilePath();
+        if (bf == absPath || (!canonTarget.isEmpty() && !canonBf.isEmpty() && canonBf == canonTarget)) {
+            isAttached = true;
+            break;
+        }
     }
-    if (!std::isfinite(newBytes) || newBytes < 1048576.0 || newBytes > double(1LL << 50)) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Disk image size must be between 1 MB and 1 PB."));
-        return;
-    }
-    const qint64 target = qint64(newBytes);
-    const qint64 aligned = ((target + 511) / 512) * 512;
-    const qint64 oldSize = info.size();
-    if (aligned < oldSize) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Shrinking disk images is not supported because truncating the file would corrupt the filesystem inside it."));
-        return;
-    }
-    Q_EMIT imageOpLine(QStringLiteral("Resizing %1 from %2 to %3 bytes…").arg(absPath).arg(oldSize).arg(aligned));
 
-    QFile file(absPath);
-    if (!file.open(QIODevice::ReadWrite) || !file.resize(aligned)) {
-        Q_EMIT imageOpDone(false, file.errorString());
+    const QStringList toolDirs = {QStringLiteral("/usr/sbin"), QStringLiteral("/sbin"), QStringLiteral("/usr/bin")};
+    const QString e2fsck = QStandardPaths::findExecutable(QStringLiteral("e2fsck"), toolDirs);
+    const QString resize2fs = QStandardPaths::findExecutable(QStringLiteral("resize2fs"), toolDirs);
+
+    const ImageResize::Plan plan = ImageResize::inspect(absPath, newBytes, isAttached, e2fsck, resize2fs);
+    if (!plan.ok) {
+        Q_EMIT imageOpDone(false, plan.error);
         return;
     }
-    file.close();
 
-    // If growing an ext2/3/4 raw image and resize2fs is installed, expand the filesystem too.
-    const QString resize2fs = QStandardPaths::findExecutable(QStringLiteral("resize2fs"),
-        {QStringLiteral("/usr/sbin"), QStringLiteral("/sbin"), QStringLiteral("/usr/bin")});
-    if (aligned > oldSize && !resize2fs.isEmpty()) {
+    // Step 1: check the unmounted ext2/3/4 filesystem with e2fsck BEFORE growing
+    // the file so resize2fs can run without -f (keeping all resize2fs safety checks).
+    Q_EMIT imageOpLine(QStringLiteral("Checking ext filesystem on %1 with e2fsck…").arg(absPath));
+    auto *fsck = new QProcess(this);
+    fsck->setProcessChannelMode(QProcess::MergedChannels);
+    connect(fsck, &QProcess::errorOccurred, this, [this, fsck](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart)
+            return;
+        const QString errMsg = fsck->errorString();
+        fsck->deleteLater();
+        Q_EMIT imageOpDone(false, QStringLiteral("Filesystem check failed to start (image was not modified): %1").arg(errMsg));
+    });
+    connect(fsck, &QProcess::finished, this, [this, fsck, absPath, plan, resize2fs](int fsckCode, QProcess::ExitStatus fsckStatus) {
+        fsck->setReadChannel(QProcess::StandardOutput);
+        const QString fsckOut = QString::fromUtf8(fsck->read(64 * 1024)).trimmed();
+        if (!fsckOut.isEmpty())
+            Q_EMIT imageOpLine(fsckOut);
+        fsck->deleteLater();
+
+        // e2fsck exit codes: 0 = no errors, 1 = safe errors corrected; >= 2 requires manual repair.
+        if (fsckStatus != QProcess::NormalExit || (fsckCode != 0 && fsckCode != 1)) {
+            Q_EMIT imageOpDone(false, QStringLiteral("e2fsck reported errors (exit code %1); image was not resized.").arg(fsckCode));
+            return;
+        }
+
+        // Step 2: grow the raw image file only after e2fsck succeeds.
+        Q_EMIT imageOpLine(QStringLiteral("Growing %1 from %2 to %3 bytes…").arg(absPath).arg(plan.oldSize).arg(plan.alignedSize));
+        QFile file(absPath);
+        if (!file.open(QIODevice::ReadWrite) || !file.resize(plan.alignedSize)) {
+            Q_EMIT imageOpDone(false, file.errorString());
+            return;
+        }
+        file.close();
+
+        // Step 3: expand the ext filesystem with resize2fs WITHOUT -f so its safety checks remain active.
         auto *proc = new QProcess(this);
         proc->setProcessChannelMode(QProcess::MergedChannels);
-        connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        connect(proc, &QProcess::errorOccurred, this, [this, proc, absPath, plan](QProcess::ProcessError err) {
             if (err != QProcess::FailedToStart)
                 return;
             const QString errMsg = proc->errorString();
             proc->deleteLater();
+            // resize2fs never opened the image, so reverting the file length to oldSize is provably safe.
+            QFile revert(absPath);
+            const bool reverted = revert.open(QIODevice::ReadWrite) && revert.resize(plan.oldSize);
             m_later.start();
-            Q_EMIT imageOpDone(false, QStringLiteral("Image file was grown, but filesystem resize failed to start: %1").arg(errMsg));
+            Q_EMIT imageOpDone(false, reverted
+                ? QStringLiteral("resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.").arg(errMsg).arg(plan.oldSize)
+                : QStringLiteral("resize2fs failed to start (%1), and reverting to %2 bytes failed; the image file remains at %3 bytes.").arg(errMsg).arg(plan.oldSize).arg(plan.alignedSize));
         });
-        connect(proc, &QProcess::finished, this, [this, proc](int code, QProcess::ExitStatus status) {
+        connect(proc, &QProcess::finished, this, [this, proc, plan](int code, QProcess::ExitStatus status) {
             proc->setReadChannel(QProcess::StandardOutput);
             const QString out = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!out.isEmpty())
@@ -982,13 +1020,12 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             const bool ok = (status == QProcess::NormalExit && code == 0);
             proc->deleteLater();
             m_later.start();
-            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("Image file was grown, but resize2fs exited with code %1.").arg(code));
+            // Do not blindly truncate on resize2fs failure: metadata may have been partially updated.
+            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("The image file was grown from %1 to %2 bytes, but resize2fs failed (exit code %3). The file was left at %2 bytes to avoid corrupting the filesystem.").arg(plan.oldSize).arg(plan.alignedSize).arg(code));
         });
-        proc->start(resize2fs, {QStringLiteral("-f"), absPath});
-        return;
-    }
-    m_later.start();
-    Q_EMIT imageOpDone(true, {});
+        proc->start(resize2fs, {absPath});
+    });
+    fsck->start(e2fsck, {QStringLiteral("-f"), QStringLiteral("-p"), absPath});
 }
 
 void Disks::convertImage(const QString &sourcePath, const QString &targetPath, const QString &targetFormat)

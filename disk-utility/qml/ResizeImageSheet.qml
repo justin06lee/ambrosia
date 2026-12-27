@@ -21,12 +21,17 @@ Item {
     property string unit: "GB"
     property var units: ["KB", "MB", "GB", "TB"]
     property bool unitMenuOpen: false
+    property real minBytes: 0
     property var onAccepted: null
 
-    readonly property bool canSubmit: {
+    readonly property real requestedBytes: {
         const v = parseFloat(sizeInput.text.trim());
-        return !isNaN(v) && v > 0;
+        if (isNaN(v) || v <= 0) return 0;
+        const mult = unit === "TB" ? 1e12 : unit === "GB" ? 1e9 : unit === "MB" ? 1e6 : 1e3;
+        return v * mult;
     }
+    readonly property bool tooSmall: minBytes > 0 && requestedBytes > 0 && requestedBytes <= minBytes
+    readonly property bool canSubmit: requestedBytes > 0 && !tooSmall
     readonly property color ground: dark ? "#272626" : "#ffffff"
     readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
@@ -42,10 +47,11 @@ Item {
     readonly property color bodyInk: dark ? "#ecebeb" : "#262626"
     readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
-    function open(initialSize, initialUnit, cb) {
+    function open(initialSize, initialUnit, cb, currentBytes) {
         sizeText = initialSize || "";
         sizeInput.text = sizeText;
         unit = initialUnit || "GB";
+        minBytes = (currentBytes && currentBytes > 0) ? currentBytes : 0;
         unitMenuOpen = false;
         onAccepted = cb || null;
         visible = true;
@@ -124,6 +130,17 @@ Item {
             font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        Text {
+            visible: !sheet.matchNib && sheet.tooSmall
+            x: 88; y: 49
+            text: "Must be larger than current size."
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.variableAxes: Theme.axesFor(11, sheet.dark)
+            color: sheet.dark ? "#ff6961" : "#d70015"
             renderType: Text.NativeRendering
         }
 
