@@ -111,7 +111,8 @@ private:
     quint64 m_connectSeq = 0;
     bool m_connected = false;
     bool m_busy = false;
-    bool m_syncFailed = false;
+    bool m_chatsSyncFailed = false;
+    bool m_messagesSyncFailed = false;
     QString m_statusText;
     QString m_serverInfo;
     QVariantList m_chats;

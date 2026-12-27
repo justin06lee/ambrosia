@@ -11280,3 +11280,371 @@ inline void explicit_bzero(void *p, size_t n) {
         }
     });
 });
+
+describe("Round XG: Messages attachment retry, open-fail cleanup, split sync flags, timestamp order & crash-safe attempted flag", () => {
+    test("real compiled MessagesClient + MessagesWindow.qml cover all 5 fixes", () => {
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(mocBin) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xg-"));
+        try {
+            // 1) Real compiled MessagesClient against local fake HTTP server
+            const mocOut = join(tmp, "moc_client.cpp");
+            const mocRes = spawnSync(
+                mocBin,
+                [`-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, join(ROOT, "messages/src/client.h"), "-o", mocOut],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRes.status !== 0) throw new Error(`moc client failed: ${mocRes.stderr}`);
+            const hCpp = join(tmp, "test_xg_msg.cpp");
+            const bin = join(tmp, "bin_xg_msg");
+            writeFileSync(
+                hCpp,
+                `#include <QApplication>
+#include <QEventLoop>
+#include <QFile>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTimer>
+#include <cstdio>
+#include <sys/stat.h>
+#include "client.h"
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    const QString tmpDir = QString::fromUtf8(argv[1]);
+    QTcpServer srv;
+    if (!srv.listen(QHostAddress::LocalHost, 0)) return 10;
+
+    bool failChats = false;
+    bool failAttachment = true;
+    bool returnNewerMsg = false;
+    int textPosts = 0;
+    int attPosts = 0;
+    qint64 newerTs = 0;
+
+    QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&] {
+        while (QTcpSocket *sock = srv.nextPendingConnection()) {
+            auto buf = std::make_shared<QByteArray>();
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [&, sock, buf] {
+                buf->append(sock->readAll());
+                const int hdrEnd = buf->indexOf("\\r\\n\\r\\n");
+                if (hdrEnd < 0) return;
+                const QByteArray hdr = buf->left(hdrEnd);
+                const QByteArray firstLine = hdr.left(hdr.indexOf("\\r\\n"));
+                int status = 200;
+                QByteArray body = "{\\"data\\":{}}";
+                if (firstLine.contains("/api/v1/server/info")) {
+                    body = "{\\"data\\":{\\"os_version\\":\\"27.3\\",\\"computer_id\\":\\"fake-mac\\"}}";
+                } else if (firstLine.contains("/api/v1/chat/query")) {
+                    if (failChats) { status = 503; body = "{\\"error\\":\\"down\\"}"; }
+                    else body = "{\\"data\\":[{\\"guid\\":\\"iMessage;-;+15551234\\",\\"displayName\\":\\"Alex\\",\\"participants\\":[{\\"address\\":\\"+15551234\\"}],\\"lastMessage\\":{\\"text\\":\\"hi\\",\\"dateCreated\\":1700000000000}}]}";
+                } else if (firstLine.contains("/api/v1/chat/") && firstLine.contains("/message")) {
+                    if (returnNewerMsg) {
+                        body = "{\\"data\\":[{\\"guid\\":\\"m2\\",\\"text\\":\\"Newer\\",\\"isFromMe\\":false,\\"dateCreated\\":" + QByteArray::number(newerTs) + "},{\\"guid\\":\\"m1\\",\\"text\\":\\"Older\\",\\"isFromMe\\":false,\\"dateCreated\\":1700000000000}]}";
+                    } else {
+                        body = "{\\"data\\":[{\\"guid\\":\\"m1\\",\\"text\\":\\"Older\\",\\"isFromMe\\":false,\\"dateCreated\\":1700000000000}]}";
+                    }
+                } else if (firstLine.contains("/api/v1/message/text")) {
+                    ++textPosts;
+                    status = 500;
+                    body = "{\\"error\\":\\"nope\\"}";
+                } else if (firstLine.contains("/api/v1/message/attachment")) {
+                    ++attPosts;
+                    if (failAttachment) { status = 500; body = "{\\"error\\":\\"upload failed\\"}"; }
+                    else { status = 200; body = "{\\"data\\":{\\"guid\\":\\"att-ok\\"}}"; }
+                }
+                const QByteArray stText = (status == 200) ? "OK" : (status == 503 ? "Service Unavailable" : "Internal Server Error");
+                QByteArray resp = "HTTP/1.1 " + QByteArray::number(status) + " " + stText + "\\r\\n"
+                    "Content-Type: application/json\\r\\nContent-Length: " + QByteArray::number(body.size()) + "\\r\\nConnection: close\\r\\n\\r\\n" + body;
+                sock->write(resp);
+                sock->disconnectFromHost();
+            });
+            QObject::connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+        }
+    });
+
+    MessagesClient client;
+    QStringList saveErrors;
+    QObject::connect(&client, &MessagesClient::saveError, &client, [&](const QString &m) { saveErrors.append(m); });
+    auto spin = [](int ms) { QEventLoop l; QTimer::singleShot(ms, &l, &QEventLoop::quit); l.exec(); };
+
+    client.connectServer(QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort()), QStringLiteral("pw"));
+    spin(300);
+    if (!client.connected()) return 11;
+
+    // 1) Attachment upload fails (500) -> retryMessage MUST POST /attachment (NOT /text)!
+    const QString attPath = tmpDir + QStringLiteral("/doc.txt");
+    { QFile f(attPath); f.open(QIODevice::WriteOnly); f.write("hello attachment"); }
+    textPosts = 0; attPosts = 0; failAttachment = true;
+    if (!client.sendAttachmentTo(QStringLiteral("iMessage;-;+15551234"), attPath)) return 12;
+    spin(250);
+    if (attPosts != 1 || textPosts != 0) return 13;
+    QString failedAttGuid;
+    for (const QVariant &v : client.activeMessages()) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("failed")).toBool())
+            failedAttGuid = m.value(QStringLiteral("guid")).toString();
+    }
+    if (failedAttGuid.isEmpty()) return 14;
+
+    // Delete file -> retry must refuse with "no longer available" and make 0 HTTP calls!
+    QFile::remove(attPath);
+    saveErrors.clear();
+    client.retryMessage(failedAttGuid);
+    spin(150);
+    if (textPosts != 0 || attPosts != 1) return 15;
+    if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("no longer available"))) return 16;
+
+    // Restore file -> retry MUST POST /attachment and succeed (0 text posts)!
+    { QFile f(attPath); f.open(QIODevice::WriteOnly); f.write("hello attachment"); }
+    failAttachment = false;
+    client.retryMessage(failedAttGuid);
+    spin(250);
+    if (attPosts != 2 || textPosts != 0) return 17;
+
+    // 2) Unreadable file in sendAttachmentTo -> returns false AND leaves 0 stuck "Sending…" bubbles!
+    const QString lockedPath = tmpDir + QStringLiteral("/locked.txt");
+    { QFile f(lockedPath); f.open(QIODevice::WriteOnly); f.write("secret"); }
+    ::chmod(lockedPath.toUtf8().constData(), 0000);
+    const bool openOk = client.sendAttachmentTo(QStringLiteral("iMessage;-;+15551234"), lockedPath);
+    ::chmod(lockedPath.toUtf8().constData(), 0644);
+    if (openOk) return 18;
+    for (const QVariant &v : client.activeMessages()) {
+        if (v.toMap().value(QStringLiteral("sending")).toBool()) return 19;
+    }
+
+    // 3) Separate sync failure flags: chats fails (503) while messages succeeds (200) -> NO error spam!
+    saveErrors.clear();
+    failChats = true;
+    client.refreshChats();
+    spin(200);
+    client.selectChat(QStringLiteral("iMessage;-;+15551234")); // triggers fetchMessages (200)
+    spin(200);
+    client.refreshChats(); // still 503 -> must NOT re-emit saveError!
+    spin(200);
+    if (saveErrors.size() != 1) { std::fprintf(stderr, "expected 1 chat err, got %lld\\n", (long long)saveErrors.size()); return 20; }
+    failChats = false;
+
+    // 4) Timestamp ordering: failed bubble sits BEFORE a newer server message!
+    client.sendTextTo(QStringLiteral("iMessage;-;+15551234"), QStringLiteral("Failed Earlier"));
+    spin(200);
+    qint64 failedTs = 0;
+    for (const QVariant &v : client.activeMessages()) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("text")).toString() == QLatin1String("Failed Earlier"))
+            failedTs = m.value(QStringLiteral("timestamp")).toLongLong();
+    }
+    newerTs = failedTs + 60000;
+    returnNewerMsg = true;
+    client.selectChat(QStringLiteral("iMessage;-;+15551234"));
+    spin(250);
+    const QVariantList msgs = client.activeMessages();
+    if (msgs.size() < 3) return 21;
+    // Order must be: Older (1700000000000), Failed Earlier (failedTs), Newer (failedTs + 60000)
+    if (msgs[0].toMap().value(QStringLiteral("text")).toString() != QLatin1String("Older")) return 22;
+    if (msgs[1].toMap().value(QStringLiteral("text")).toString() != QLatin1String("Failed Earlier")) return 23;
+    if (msgs[2].toMap().value(QStringLiteral("text")).toString() != QLatin1String("Newer")) return 24;
+
+    std::printf("XG_MESSAGES_CPP_OK\\n");
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtWidgets.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtInclude}`, `-I${ROOT}`, `-I${join(ROOT, "messages/src")}`,
+                    hCpp, join(ROOT, "messages/src/client.cpp"), mocOut,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtWidgets",
+                    "-framework", "QtQml", "-framework", "QtQuick", "-framework", "QtDBus", "-framework", "QtNetwork",
+                    `-Wl,-rpath,${qtLib}`, "-o", bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0) throw new Error(`clang++ xg_msg failed: ${comp.stderr}`);
+            const fakeHome = join(tmp, "home");
+            mkdirSync(fakeHome, { recursive: true });
+            const run = spawnSync(bin, [tmp], {
+                encoding: "utf8",
+                timeout: 20000,
+                env: { ...process.env, QT_QPA_PLATFORM: "offscreen", HOME: fakeHome, XDG_CONFIG_HOME: join(fakeHome, ".config") },
+            });
+            if (run.status !== 0) throw new Error(`xg_msg failed (${run.status}): ${run.stdout} ${run.stderr}`);
+            expect(run.stdout).toContain("XG_MESSAGES_CPP_OK");
+
+            // 2) Real MessagesWindow.qml: attempted persisted before POST; restart turns attempted into timedOut and never auto-resends!
+            const runner = "/opt/homebrew/bin/qmltestrunner";
+            if (existsSync(runner)) {
+                const msgMod = buildAppModule(ROOT, "messages", "Messages", [
+                    {
+                        name: "App",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: false
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: false
+    property bool active: true
+    property bool offscreen: true
+    property bool hasGrab: false
+    property string grab: ""
+    property bool speaking: false
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function playSendSound() {}
+    function speak(t) { return true; }
+    function stopSpeaking() {}
+    function chooseAttachment(w) {}
+    function openSettings(p) {}
+    function copyText(t) {}
+    function exportPdf(w, p) { return true; }
+}
+`,
+                    },
+                    {
+                        name: "MessagesClient",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool connected: true
+    property bool busy: false
+    property string statusText: "Connected"
+    property string serverUrl: "http://127.0.0.1:1234"
+    property var chats: [{ guid: "c1", name: "Alex", initials: "A", address: "+1", service: "iMessage", preview: "hi", timeLabel: "Now", unread: false, tint: "#34c759" }]
+    property string activeChatGuid: "c1"
+    property var activeMessages: []
+    property var sendCalls: []
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
+    signal saveError(string message)
+    signal connectFinished(bool ok, string message)
+    function filteredChats(q) { return chats; }
+    function activeChat() { return chats[0]; }
+    function pinnedChats() { return []; }
+    function isPinned(g) { return false; }
+    function isMuted(g) { return false; }
+    function selectChat(g) { activeChatGuid = g; }
+    function sendText(t) { sendTextTo(activeChatGuid, t, ""); }
+    function sendTextTo(c, t, sid) { sendCalls = sendCalls.concat([{ chat: c, text: t, sid: sid }]); }
+    function retryMessage(g) {}
+    function sendAttachment(p) { return true; }
+    function searchContacts(q) { return []; }
+    function connectServer(u, p) {}
+    function disconnectServer() {}
+    function refreshChats() {}
+    function startNewChat(a, m) {}
+    function deleteChat(g) {}
+    function deleteMessage(g) {}
+    function togglePin(g) {}
+    function toggleMute(g) {}
+    function toggleUnread(g) {}
+    function sendTapback(g, r) {}
+    function openAttachment(g, n, l) {}
+    function saveAttachment(w, g, n, l) {}
+    function revealAttachment(g, n, l) {}
+}
+`,
+                    },
+                    {
+                        name: "Prefs",
+                        singleton: true,
+                        source: `import QtQuick
+QtObject {
+    property bool playSoundEffects: false
+    property bool filterSpam: false
+    property string scheduledMessagesJson: "[]"
+    property bool showContactPhotos: true
+    property int textSize: 13
+    property bool notifyUnknown: true
+    property string messageReceivedSound: "note"
+    property bool readReceipts: false
+    property bool keepForever: true
+    property string keepMessages: "forever"
+    property bool enableAudioTranscripts: false
+    property bool autoDownloadMedia: false
+}
+`,
+                    },
+                    { name: "Preferences", singleton: true, source: `import QtQuick\nQtObject { function show(m, t) {} }` },
+                    { name: "Printer", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }` },
+                    { name: "Typing", source: `import QtQuick\nQtObject { function transform(e, d, h) {} function applySubstitutions(e, d, s, q, da, r) {} }` },
+                    { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property bool enabled: false; property var underlines: []; function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} }` },
+                ], join(tmp, "msgqml"));
+                const msgTst = join(tmp, "tst_xg_qml.qml");
+                writeFileSync(
+                    msgTst,
+                    `import QtQuick
+import QtTest
+import Messages
+
+Item {
+    width: 900; height: 600
+    Component { id: winComp; MessagesWindow { visible: false } }
+    TestCase {
+        name: "MessagesAttemptedCrashXG"
+        when: windowShown
+        function test_attempted_persisted_and_never_auto_resent_after_restart() {
+            // 1) Create window #1 with a due scheduled item -> flushDueScheduled persists attempted:true BEFORE POST
+            Prefs.scheduledMessagesJson = JSON.stringify([{
+                id: "s-crash", chatGuid: "c1", text: "Don't double send", sendAt: Date.now() - 5000,
+                attempted: false, failed: false, timedOut: false, errorText: ""
+            }]);
+            const w1 = winComp.createObject(null);
+            wait(20);
+            compare(w1.flushDueScheduled(), 1);
+            compare(MessagesClient.sendCalls.length, 1);
+            const savedMidFlight = JSON.parse(Prefs.scheduledMessagesJson);
+            compare(savedMidFlight.length, 1);
+            compare(savedMidFlight[0].attempted, true);
+            // Simulate abrupt quit/crash before sendFinished arrives: destroy w1!
+            w1.destroy();
+            wait(20);
+
+            // 2) Restart: create window #2 -> recoverInterruptedScheduled converts attempted -> timedOut + failed,
+            //    and flushDueScheduled() returns 0 (NEVER auto-resends!).
+            const w2 = winComp.createObject(null);
+            wait(25);
+            const afterRestart = JSON.parse(Prefs.scheduledMessagesJson);
+            compare(afterRestart.length, 1);
+            compare(afterRestart[0].attempted, false);
+            compare(afterRestart[0].failed, true);
+            compare(afterRestart[0].timedOut, true);
+            verify(w2.scheduleErrorText.indexOf("interrupted") >= 0);
+            compare(w2.flushDueScheduled(), 0);
+            compare(MessagesClient.sendCalls.length, 1);
+            w2.destroy();
+        }
+    }
+}
+`,
+                );
+                const rq = spawnSync(
+                    runner,
+                    ["-input", msgTst, "-import", msgMod.rootTmpDir, "-import", join(ROOT, "dist/qml")],
+                    { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+                );
+                if (rq.status !== 0) throw new Error(`XG MessagesWindow failed:\n${rq.stdout}\n${rq.stderr}`);
+                expect(rq.stdout).toContain("PASS   : qmltestrunner::MessagesAttemptedCrashXG::test_attempted_persisted_and_never_auto_resent_after_restart()");
+            }
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
