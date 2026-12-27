@@ -15713,6 +15713,7 @@ describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again 
             writeFileSync(
                 cpp,
                 `#include "preview-app/src/edits.h"
+#include <QBuffer>
 #include <QColor>
 #include <QFile>
 #include <QFileInfo>
@@ -15747,7 +15748,7 @@ static int countJpegIccProfiles(const QByteArray &data) {
             break;
         if (marker == 0xE2) {
             const QByteArray payload = data.mid(pos + 2, segLen - 2);
-            if (payload.startsWith(QByteArray("ICC_PROFILE\0", 12)) && payload.size() >= 14 && quint8(payload[12]) == 1)
+            if (payload.startsWith(QByteArray("ICC_PROFILE\\0", 12)) && payload.size() >= 14 && quint8(payload[12]) == 1)
                 ++profiles;
         }
         pos += segLen;
@@ -15981,6 +15982,93 @@ int main(int argc, char **argv) {
         assert(countJpegIccProfiles(saved) == 0);
         const QImage back = QImageReader(p).read();
         assert(!back.isNull() && back.size() == QSize(19, 21));
+    }
+
+    // 7) Round ZT: Edits::revertFromDisk() walks JPEG segments to the main scan for EOI:
+    //    (a) Good JPEG with 1 MB trailing payload (motion photo / Samsung trailer) -> reverts cleanly!
+    {
+        const QString p = dir + "/motion_trailer.jpg";
+        QImage orig(48, 48, QImage::Format_RGB32);
+        for (int y = 0; y < 48; ++y)
+            for (int x = 0; x < 48; ++x)
+                orig.setPixelColor(x, y, QColor((x * 5) % 255, (y * 7) % 255, 140));
+        assert(orig.save(p, "JPEG", 92));
+        QByteArray jpegBytes;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); jpegBytes = rf.readAll(); }
+        // Append 1 MiB of non-EOI trailer data (e.g. embedded MP4 motion photo)
+        QByteArray trailer(1024 * 1024, 'M');
+        {
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(jpegBytes) == jpegBytes.size());
+            assert(wf.write(trailer) == trailer.size());
+        }
+        QImage edited = orig;
+        edited.fill(QColor(11, 22, 33));
+        Edits::set(p, edited);
+        assert(Edits::has(p));
+        assert(Edits::revertFromDisk(p));
+        assert(!Edits::has(p));
+    }
+
+    //    (b) JPEG with an APP1 EXIF thumbnail (containing 0xFF 0xD8 ... 0xFF 0xD9) truncated mid-scan:
+    //        thumbnail's EOI MUST NOT count; revertFromDisk MUST refuse and keep edits!
+    //        And the full JPEG (with the same thumbnail + 1 MiB trailer) MUST revert cleanly!
+    {
+        const QString p = dir + "/thumb_trunc.jpg";
+        QImage thumb(8, 8, QImage::Format_RGB32);
+        thumb.fill(QColor(10, 200, 30));
+        QByteArray thumbBytes;
+        {
+            QBuffer tb(&thumbBytes);
+            assert(tb.open(QIODevice::WriteOnly));
+            assert(thumb.save(&tb, "JPEG", 80));
+        }
+        assert(thumbBytes.contains(QByteArrayLiteral("\\xFF\\xD9")));
+
+        QByteArray app1Payload = QByteArray("Exif\\0\\0", 6) + thumbBytes;
+        QByteArray app1Seg;
+        const int app1Len = app1Payload.size() + 2;
+        app1Seg.append(char(0xFF));
+        app1Seg.append(char(0xE1));
+        app1Seg.append(char((app1Len >> 8) & 0xFF));
+        app1Seg.append(char(app1Len & 0xFF));
+        app1Seg.append(app1Payload);
+
+        QImage orig(64, 64, QImage::Format_RGB32);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                orig.setPixelColor(x, y, QColor((x * 19) % 255, (y * 23) % 255, ((x + y) * 11) % 255));
+        assert(orig.save(p, "JPEG", 95));
+        QByteArray baseBytes;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); baseBytes = rf.readAll(); }
+        const QByteArray withThumb = Edits::injectJpegMetadata(baseBytes, app1Seg);
+        // Find main SOS (0xFF 0xDA) after the APP1 segment so we truncate strictly inside the main scan!
+        const int sosPos = withThumb.indexOf(QByteArrayLiteral("\\xFF\\xDA"), 2 + app1Seg.size());
+        assert(sosPos > 0);
+        const int truncLen = sosPos + (withThumb.size() - sosPos) / 2;
+        assert(truncLen > sosPos + 16 && truncLen < withThumb.size() - 4);
+        {
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withThumb.left(truncLen)) == truncLen);
+        }
+        QImage edited = orig;
+        edited.fill(QColor(77, 66, 55));
+        Edits::set(p, edited);
+        assert(Edits::has(p));
+        assert(QImageReader(p).canRead());
+        assert(!Edits::revertFromDisk(p)); // MUST reject: APP1 thumbnail EOI must NOT count!
+        assert(Edits::has(p));
+        assert(Edits::read(p).pixelColor(1, 1) == QColor(77, 66, 55));
+
+        // Full JPEG with EXIF thumbnail + 1 MiB trailer -> MUST succeed!
+        QByteArray trailer(1024 * 1024, 'T');
+        {
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withThumb) == withThumb.size());
+            assert(wf.write(trailer) == trailer.size());
+        }
+        assert(Edits::revertFromDisk(p));
+        assert(!Edits::has(p));
     }
 
     std::puts("ZP_PREVIEW_SAVE_OK");
