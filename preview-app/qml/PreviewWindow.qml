@@ -546,10 +546,21 @@ Window {
             then();
         return all;
     }
-    // File ▸ Revert to Saved: the changes let go.
+    // File ▸ Revert to Saved: the changes let go. Refresh diskStamps ONLY for
+    // the reverted files (so already-loaded external changes aren't re-prompted
+    // on the next save, while un-reverted files still keep their original stamps).
     function revert() {
-        for (const i of changedOnes())
+        const reverted = changedOnes();
+        const nextStamps = Object.assign({}, diskStamps);
+        for (const i of reverted) {
             App.revert(files[i]);
+            if (typeof App.fileStamp === "function") {
+                const u = String(files[i] || "");
+                if (u !== "")
+                    nextStamps[u] = String(App.fileStamp(files[i]) || "");
+            }
+        }
+        diskStamps = nextStamps;
         if (view) {
             view.dropMarks();
             view.turns = {};
