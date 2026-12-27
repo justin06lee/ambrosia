@@ -879,6 +879,15 @@ Window {
                                   win.save(then, true);
                               else if (role === "saveas")
                                   win.save(then, true, true);
+                          },
+                          "diskMissing",
+                          () => {
+                              if (win.file === "" || typeof App.fileStamp !== "function")
+                                  return false;
+                              if (String(App.fileStamp(win.file) || "") === "missing")
+                                  return true;
+                              Qt.callLater(() => win.save(then, false));
+                              return false;
                           });
                 return;
             }
@@ -900,6 +909,16 @@ Window {
                                       then();
                                   }
                               }
+                          },
+                          "diskChanged",
+                          () => {
+                              if (win.file === "" || typeof App.fileStamp !== "function")
+                                  return false;
+                              const live = String(App.fileStamp(win.file) || "");
+                              if (live !== "" && live !== "missing" && live !== win.diskStamp)
+                                  return true;
+                              Qt.callLater(() => win.save(then, false));
+                              return false;
                           });
                 return;
             }
