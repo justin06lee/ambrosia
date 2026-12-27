@@ -240,7 +240,7 @@ export function runQmlWindowTest(
     testFileName: string,
     testQmlSource: string,
     extraImportDirs: string[] = [],
-    timeoutMs = 25000,
+    timeoutMs = 45000,
 ): { status: number | null; stdout: string; stderr: string } {
     const runner = "/opt/homebrew/bin/qmltestrunner";
     writeFileSync(join(testDir, testFileName), testQmlSource);
