@@ -947,6 +947,10 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
     const qint64 target = qint64(newBytes);
     const qint64 aligned = ((target + 511) / 512) * 512;
     const qint64 oldSize = info.size();
+    if (aligned < oldSize) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Shrinking disk images is not supported because truncating the file would corrupt the filesystem inside it."));
+        return;
+    }
     Q_EMIT imageOpLine(QStringLiteral("Resizing %1 from %2 to %3 bytes…").arg(absPath).arg(oldSize).arg(aligned));
 
     QFile file(absPath);
@@ -965,18 +969,20 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
         connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
             if (err != QProcess::FailedToStart)
                 return;
+            const QString errMsg = proc->errorString();
             proc->deleteLater();
             m_later.start();
-            Q_EMIT imageOpDone(true, {});
+            Q_EMIT imageOpDone(false, QStringLiteral("Image file was grown, but filesystem resize failed to start: %1").arg(errMsg));
         });
-        connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        connect(proc, &QProcess::finished, this, [this, proc](int code, QProcess::ExitStatus status) {
             proc->setReadChannel(QProcess::StandardOutput);
             const QString out = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!out.isEmpty())
                 Q_EMIT imageOpLine(out);
+            const bool ok = (status == QProcess::NormalExit && code == 0);
             proc->deleteLater();
             m_later.start();
-            Q_EMIT imageOpDone(true, {});
+            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("Image file was grown, but resize2fs exited with code %1.").arg(code));
         });
         proc->start(resize2fs, {QStringLiteral("-f"), absPath});
         return;

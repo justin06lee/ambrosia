@@ -259,4 +259,28 @@ int main(int argc, char **argv) {
             expect(src).not.toMatch(/onPressed:\s*(?:sheet|root)\.(?:accept|dismiss)\(\)/);
         }
     });
+
+    test("Disk Utility disables fake APFS actions and Disks::resizeImage refuses filesystem-corrupting shrink", () => {
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(duWin).not.toContain('sheets.finish(true, "Volume');
+        expect(duWin).not.toContain("convertToApfsSheet.start(");
+        expect(duWin).toContain("APFS volumes are not available.");
+        expect(duWin).toContain("Converting to APFS is not available.");
+
+        const duMenu = readFileSync(join(ROOT, "disk-utility/qml/MenuBar.qml"), "utf8");
+        expect(duMenu).toContain('text: "Add APFS Volume…"; enabled: false');
+        expect(duMenu).toContain('text: "Convert to APFS…"; enabled: false');
+
+        const duTb = readFileSync(join(ROOT, "disk-utility/qml/Toolbar.qml"), "utf8");
+        expect(duTb).toContain("readonly property bool canAdd: false");
+        expect(duTb).toContain("readonly property bool canRemove: false");
+
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        const resizeIdx = disksCpp.indexOf("void Disks::resizeImage(");
+        expect(resizeIdx).toBeGreaterThan(-1);
+        const resizeBody = disksCpp.slice(resizeIdx, resizeIdx + 2600);
+        expect(resizeBody).toContain("if (aligned < oldSize)");
+        expect(resizeBody).toContain("Shrinking disk images is not supported");
+        expect(resizeBody).toContain("status == QProcess::NormalExit && code == 0");
+    });
 });

@@ -371,21 +371,18 @@ Window {
         });
     }
     function addVolume() {
-        if (!item || !may.erase)
+        if (!item)
             return;
-        const thing = item;
-        addApfsVolumeSheet.open(thing.name, (name, fmt, reserve, resUnit, quota, quoUnit) => {
-            sheets.progress(iconOf, "Adding volume “" + name + "”", "Volume “" + name + "” was added.", "Click Done to continue.");
-            sheets.say("Creating volume “" + name + "” (" + fmt + ") in “" + thing.name + "”.");
-            if (reserve !== "") sheets.say("Reserve size: " + reserve + " " + resUnit + ".");
-            if (quota !== "") sheets.say("Quota size: " + quota + " " + quoUnit + ".");
-            sheets.finish(true, "Volume “" + name + "” was added.", "Click Done to continue.");
-        });
+        sheets.ask(iconOf, "APFS volumes are not available.",
+            "Adding APFS volumes is not supported on Linux. Use Partition to create or resize Linux partitions.",
+            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
     function convertToApfs() {
-        if (!item || !may.erase)
+        if (!item)
             return;
-        convertToApfsSheet.start(item.name);
+        sheets.ask(iconOf, "Converting to APFS is not available.",
+            "Converting a volume to Apple File System (APFS) is not supported on Linux.",
+            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
     function askRestore() {
         if (!item || !may.erase || !item.block)
