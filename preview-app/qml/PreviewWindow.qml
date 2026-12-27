@@ -422,20 +422,31 @@ Window {
     }
     onFilesChanged: captureDiskStamps()
 
-    function save(forceOverwrite, then) {
+    function save(approvedStamps, then) {
         const dirty = changedOnes();
-        if (!forceOverwrite && typeof App.fileStamp === "function") {
+        const priorApproved = (approvedStamps && typeof approvedStamps === "object")
+            ? approvedStamps
+            : ({});
+        if (approvedStamps !== true && typeof App.fileStamp === "function") {
             const missingNames = [];
             const changedNames = [];
+            const conflictStamps = {};
             for (const i of dirty) {
                 const u = String(files[i] || "");
                 const orig = String(diskStamps[u] || "");
                 if (orig === "")
                     continue;
                 const cur = String(App.fileStamp(files[i]) || "");
-                if (cur === "missing")
+                const isMissing = (cur === "missing");
+                const isChanged = (!isMissing && cur !== "" && cur !== orig);
+                if (!isMissing && !isChanged)
+                    continue;
+                if ((u in priorApproved) && String(priorApproved[u]) === cur)
+                    continue;
+                conflictStamps[u] = cur;
+                if (isMissing)
                     missingNames.push("“" + App.name(u) + "”");
-                else if (cur !== "" && cur !== orig)
+                else
                     changedNames.push("“" + App.name(u) + "”");
             }
             const totalConflicts = missingNames.length + changedNames.length;
@@ -466,6 +477,7 @@ Window {
                     detail = parts.join(" ");
                     actionLabel = changedNames.length > 0 ? "Overwrite All" : "Save All";
                 }
+                const nextApproved = Object.assign({}, priorApproved, conflictStamps);
                 addSaveContinuation(then);
                 alert.ask(heading,
                           detail,
@@ -474,12 +486,24 @@ Window {
                           (role) => {
                               if (role === "overwrite") {
                                   const run = takeSaveContinuations();
-                                  win.save(true, run);
+                                  win.save(nextApproved, run);
                               } else {
                                   clearSaveContinuations();
                               }
                           },
-                          "diskConflict");
+                          "diskConflict",
+                          () => {
+                              if (typeof App.fileStamp !== "function")
+                                  return false;
+                              for (const u of Object.keys(conflictStamps)) {
+                                  if (String(App.fileStamp(u) || "") !== String(conflictStamps[u])) {
+                                      const run = takeSaveContinuations();
+                                      Qt.callLater(() => win.save(priorApproved, run));
+                                      return false;
+                                  }
+                              }
+                              return true;
+                          });
                 return false;
             }
         }

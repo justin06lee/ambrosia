@@ -1047,6 +1047,51 @@ Item {
                 compare(teAlert.visible, false);
                 compare(edWin.closingForSure, true);
                 compare(zeQuitCount, 1);
+
+                // Round ZF: TextEdit Overwrite approves ONLY the exact stamp shown on the prompt —
+                // (a) diskChanged: file changes stamp-2 -> stamp-3 while prompt is up -> Overwrite re-prompts instead of writing!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
+                const writesBeforeZf = App.savedPaths.length;
+                let zfSaveThen = 0;
+                edWin.save(() => { zfSaveThen += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                // Another app modifies the file AGAIN while the prompt is open!
+                App.currentStamp = "stamp-3";
+                teAlert.answer("overwrite");
+                // MUST NOT overwrite stamp-3 blindly; MUST re-prompt!
+                compare(App.savedPaths.length, writesBeforeZf);
+                compare(zfSaveThen, 0);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                // Answering Overwrite when disk is still stamp-3 now writes once and runs continuation once!
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(App.savedPaths.length, writesBeforeZf + 1);
+                compare(zfSaveThen, 1);
+
+                // (b) diskMissing: file deleted -> while "moved or deleted" prompt is up, another app recreates it at stamp-4 ->
+                //     "Save Again" MUST NOT silently overwrite stamp-4; MUST ask "has been changed by another application"!
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-3";
+                App.currentStamp = "missing";
+                edWin.save(() => { zfSaveThen += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("was moved or deleted") >= 0);
+                App.currentStamp = "stamp-4";
+                teAlert.answer("overwrite");
+                compare(App.savedPaths.length, writesBeforeZf + 1);
+                compare(zfSaveThen, 1);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(App.savedPaths.length, writesBeforeZf + 2);
+                compare(zfSaveThen, 2);
             }
         }
     }
@@ -1691,6 +1736,52 @@ Item {
             compare(App.savedCalls.length, 2);
             compare(imgWin.closingForSure, true);
             compare(prevZeQuit, 1);
+
+            // Round ZF: Preview Overwrite covers ONLY the files named on the card at the stamps they had then!
+            // If another open picture changes while the card is up (or a listed file changes again), it gets asked about again.
+            imgWin.closingForSure = false;
+            imgWin.visible = true;
+            App.stamps = {};
+            App.stamps[f0] = "orig-0";
+            App.stamps[f1] = "orig-1";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            App.stamps[f0] = "ext-a1"; // ONLY f0 conflicted at first save!
+            App.savedCalls = [];
+            let prevZfThen = 0;
+
+            imgWin.save(false, null);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f0)) >= 0, "expected f0 in title: " + pal.title);
+            verify(pal.title.indexOf(App.name(f1)) < 0 && pal.detail.indexOf(App.name(f1)) < 0);
+
+            // While f0's card is up, f1 ALSO changes on disk, and a second save with a continuation arrives:
+            App.stamps[f1] = "ext-b1";
+            imgWin.save(false, () => { prevZfThen += 1; });
+            compare(pal.queue.length, 0);
+
+            // Clicking Overwrite on f0's card MUST NOT silently overwrite f1 (which was never named!) — asks about f1!
+            pal.answer("overwrite");
+            compare(App.savedCalls.length, 0);
+            compare(prevZfThen, 0);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f1)) >= 0, "expected f1 in title: " + pal.title);
+
+            // While f1's card is up, f0 changes AGAIN (ext-a1 -> ext-a2)!
+            App.stamps[f0] = "ext-a2";
+            pal.answer("overwrite");
+            // MUST NOT overwrite f0's newer stamp without asking about f0 again!
+            compare(App.savedCalls.length, 0);
+            compare(prevZfThen, 0);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f0)) >= 0, "expected f0 re-prompt: " + pal.title);
+
+            // Now answering Overwrite with f0=ext-a2 and f1=ext-b1 approved writes BOTH and runs continuation once!
+            pal.answer("overwrite");
+            tryCompare(pal, "visible", false, 500);
+            compare(App.savedCalls.length, 2);
+            compare(prevZfThen, 1);
 
             imgWin.close();
             prevWin.close();

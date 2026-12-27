@@ -834,7 +834,7 @@ Window {
     // Saves, asking where first when it has no file (the Save panel over
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
-    function save(then, forceOverwrite, forceSaveAs) {
+    function save(then, approvedStamp, forceSaveAs) {
         // With files in its text it is an .rtfd, a folder; a Word
         // document has room for pictures, but for no other file.
         const holds = rich && hands.attachments;
@@ -866,78 +866,85 @@ Window {
             return;
         }
         // Check whether Files or another app moved, deleted, or modified this file on disk.
-        if (!forceOverwrite && diskStamp !== "" && typeof App.fileStamp === "function") {
+        // Overwrite approves ONLY the exact stamp shown on the prompt; if the file changes
+        // again before Overwrite is clicked, re-prompt instead of silently overwriting.
+        if (approvedStamp !== true && diskStamp !== "" && typeof App.fileStamp === "function") {
             const curStamp = String(App.fileStamp(file) || "");
-            if (curStamp === "missing") {
-                addSaveContinuation("diskMissing", then);
-                alert.ask("The document “" + name + "” was moved or deleted.",
-                          "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
-                          [{ text: "Save Again", role: "overwrite", primary: true },
-                           { text: "Save As…", role: "saveas" },
-                           { text: "Cancel", role: "cancel", cancel: true }],
-                          (role) => {
-                              if (role === "overwrite") {
-                                  const run = takeSaveContinuations("diskMissing");
-                                  win.save(run, true);
-                              } else if (role === "saveas") {
-                                  const run = takeSaveContinuations("diskMissing");
-                                  win.save(run, true, true);
-                              } else {
-                                  clearSaveContinuations("diskMissing");
-                              }
-                          },
-                          "diskMissing",
-                          () => {
-                              if (win.file === "" || typeof App.fileStamp !== "function") {
-                                  clearSaveContinuations("diskMissing");
-                                  return false;
-                              }
-                              if (String(App.fileStamp(win.file) || "") === "missing")
-                                  return true;
-                              const run = takeSaveContinuations("diskMissing");
-                              Qt.callLater(() => win.save(run, false));
-                              return false;
-                          });
-                return;
-            }
-            if (curStamp !== "" && curStamp !== diskStamp) {
-                addSaveContinuation("diskChanged", then);
-                alert.ask("The document “" + name + "” has been changed by another application.",
-                          "Saving will overwrite the changes made on disk since you opened or last saved it.",
-                          [{ text: "Overwrite", role: "overwrite", primary: true },
-                           { text: "Revert to Disk", role: "revert" },
-                           { text: "Cancel", role: "cancel", cancel: true }],
-                          (role) => {
-                              if (role === "overwrite") {
-                                  const run = takeSaveContinuations("diskChanged");
-                                  win.save(run, true);
-                              } else if (role === "revert") {
-                                  const run = takeSaveContinuations("diskChanged");
-                                  const err = win.load(win.file);
-                                  if (err !== "") {
-                                      alert.ask("The document “" + name + "” could not be reverted.", err,
-                                                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            const stampApproved = (typeof approvedStamp === "string" && approvedStamp !== "" && curStamp === approvedStamp);
+            if (!stampApproved) {
+                if (curStamp === "missing") {
+                    const stampAtPrompt = curStamp;
+                    addSaveContinuation("diskMissing", then);
+                    alert.ask("The document “" + name + "” was moved or deleted.",
+                              "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
+                              [{ text: "Save Again", role: "overwrite", primary: true },
+                               { text: "Save As…", role: "saveas" },
+                               { text: "Cancel", role: "cancel", cancel: true }],
+                              (role) => {
+                                  if (role === "overwrite") {
+                                      const run = takeSaveContinuations("diskMissing");
+                                      win.save(run, stampAtPrompt);
+                                  } else if (role === "saveas") {
+                                      const run = takeSaveContinuations("diskMissing");
+                                      win.save(run, "", true);
                                   } else {
-                                      run();
+                                      clearSaveContinuations("diskMissing");
                                   }
-                              } else {
-                                  clearSaveContinuations("diskChanged");
-                              }
-                          },
-                          "diskChanged",
-                          () => {
-                              if (win.file === "" || typeof App.fileStamp !== "function") {
-                                  clearSaveContinuations("diskChanged");
+                              },
+                              "diskMissing",
+                              () => {
+                                  if (win.file === "" || typeof App.fileStamp !== "function") {
+                                      clearSaveContinuations("diskMissing");
+                                      return false;
+                                  }
+                                  if (String(App.fileStamp(win.file) || "") === stampAtPrompt)
+                                      return true;
+                                  const run = takeSaveContinuations("diskMissing");
+                                  Qt.callLater(() => win.save(run, ""));
                                   return false;
-                              }
-                              const live = String(App.fileStamp(win.file) || "");
-                              if (live !== "" && live !== "missing" && live !== win.diskStamp)
-                                  return true;
-                              const run = takeSaveContinuations("diskChanged");
-                              Qt.callLater(() => win.save(run, false));
-                              return false;
-                          });
-                return;
+                              });
+                    return;
+                }
+                if (curStamp !== "" && curStamp !== diskStamp) {
+                    const stampAtPrompt = curStamp;
+                    addSaveContinuation("diskChanged", then);
+                    alert.ask("The document “" + name + "” has been changed by another application.",
+                              "Saving will overwrite the changes made on disk since you opened or last saved it.",
+                              [{ text: "Overwrite", role: "overwrite", primary: true },
+                               { text: "Revert to Disk", role: "revert" },
+                               { text: "Cancel", role: "cancel", cancel: true }],
+                              (role) => {
+                                  if (role === "overwrite") {
+                                      const run = takeSaveContinuations("diskChanged");
+                                      win.save(run, stampAtPrompt);
+                                  } else if (role === "revert") {
+                                      const run = takeSaveContinuations("diskChanged");
+                                      const err = win.load(win.file);
+                                      if (err !== "") {
+                                          alert.ask("The document “" + name + "” could not be reverted.", err,
+                                                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                                      } else {
+                                          run();
+                                      }
+                                  } else {
+                                      clearSaveContinuations("diskChanged");
+                                  }
+                              },
+                              "diskChanged",
+                              () => {
+                                  if (win.file === "" || typeof App.fileStamp !== "function") {
+                                      clearSaveContinuations("diskChanged");
+                                      return false;
+                                  }
+                                  const live = String(App.fileStamp(win.file) || "");
+                                  if (live === stampAtPrompt)
+                                      return true;
+                                  const run = takeSaveContinuations("diskChanged");
+                                  Qt.callLater(() => win.save(run, ""));
+                                  return false;
+                              });
+                    return;
+                }
             }
         }
         // An .rtf that now holds files becomes an .rtfd beside it, as a
