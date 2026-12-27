@@ -776,6 +776,17 @@ Item {
                 compare(edWin.write(edWin.file), true);
                 compare(edWin.editor.modified, false);
 
+                // Round WC: hasFindQuery disables Find Next / Find Previous until a query is entered
+                compare(edWin.hasFindQuery, false);
+                const fb = findByName(edWin, "editorFindBar");
+                verify(fb);
+                edWin.find(false);
+                wait(15);
+                fb.text = "hello";
+                compare(edWin.hasFindQuery, true);
+                fb.text = "";
+                compare(edWin.hasFindQuery, false);
+
                 edWin.close();
             }
         }
