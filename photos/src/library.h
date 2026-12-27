@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QList>
 #include <QSet>
+#include <QSizeF>
 #include <QStringList>
 #include <QTimer>
 #include <QUrl>

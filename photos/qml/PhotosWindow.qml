@@ -1957,6 +1957,7 @@ Window {
             width: Math.min(parent.width - 40, saveErrRow.implicitWidth + 28)
             height: 34
             radius: 17
+            clip: true
             z: 60
             color: Look.dark ? "#ee3a2424" : "#f6fff2f2"
             border.width: 1
@@ -1968,7 +1969,10 @@ Window {
                 Text {
                     objectName: "photosSaveErrorText"
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, Math.max(80, saveErrorBanner.parent.width - 130))
+                    elide: Text.ElideMiddle
                     text: saveErrorBanner.message
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     color: Look.dark ? "#ffd6d4" : "#9c1d16"

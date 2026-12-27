@@ -4040,6 +4040,7 @@ int main(int argc, char **argv) {
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
                     `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
                     `-I${qtLib}/QtDBus.framework/Headers`,
                     `-I${qtLib}/QtNetwork.framework/Headers`,
                     `-I${qtInclude}`,
@@ -4334,6 +4335,7 @@ int main(int argc, char **argv) {
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
                     `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
                     `-I${qtLib}/QtDBus.framework/Headers`,
                     `-I${qtLib}/QtNetwork.framework/Headers`,
                     `-I${qtInclude}`,
@@ -4378,6 +4380,344 @@ int main(int argc, char **argv) {
             if (run.status !== 0)
                 throw new Error(`test_uq_mailsync failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
             expect(run.stdout).toContain("ROUND_UQ_MAILSYNC_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round UR: real compiled Notes/Calendar/Mail/Photos C++ stores survive partway full-disk write failure (RLIMIT_FSIZE) and close/reopen", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ur-fulldisk-"));
+        try {
+            // Helper to compile & run one real C++ store with RLIMIT_FSIZE partway-write failure + close/reopen.
+            const runBinary = (
+                name: string,
+                headerPath: string,
+                cppPath: string,
+                code: string,
+                frameworks: string[],
+                extraIncludes: string[] = [],
+            ) => {
+                const mocOut = join(tmp, `moc_${name}.cpp`);
+                const mocRun = spawnSync(
+                    moc,
+                    [
+                        `-F${qtLib}`,
+                        `-I${qtInclude}`,
+                        `-I${qtLib}/QtCore.framework/Headers`,
+                        `-I${qtLib}/QtGui.framework/Headers`,
+                        `-I${qtLib}/QtQml.framework/Headers`,
+                        headerPath,
+                        "-o",
+                        mocOut,
+                    ],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (mocRun.status !== 0)
+                    throw new Error(`moc ${name} failed: ${mocRun.stderr}`);
+
+                const harnessCpp = join(tmp, `test_ur_${name}.cpp`);
+                const binPath = join(tmp, `test_ur_${name}`);
+                writeFileSync(harnessCpp, code);
+                const compArgs = [
+                    "-std=c++20",
+                    "-O1",
+                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    ...extraIncludes.map((p) => `-I${p}`),
+                    harnessCpp,
+                    cppPath,
+                    mocOut,
+                    ...frameworks.flatMap((f) => ["-framework", f]),
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ];
+                const comp = spawnSync("clang++", compArgs, { encoding: "utf8", timeout: 30000 });
+                if (comp.status !== 0)
+                    throw new Error(`clang++ test_ur_${name} failed (${comp.status}): ${comp.stderr}`);
+
+                const fakeHome = join(tmp, `home_${name}`);
+                const dataDir = join(tmp, `data_${name}`);
+                mkdirSync(fakeHome, { recursive: true });
+                mkdirSync(dataDir, { recursive: true });
+                const run = spawnSync(binPath, [dataDir], {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: { ...process.env, HOME: fakeHome, XDG_CONFIG_HOME: join(fakeHome, ".config") },
+                });
+                if (run.status !== 0)
+                    throw new Error(`test_ur_${name} failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+                return run.stdout;
+            };
+
+            const rlimitHelper = `
+#include <csignal>
+#include <sys/resource.h>
+struct FileSizeCap {
+    struct rlimit saved{};
+    explicit FileSizeCap(rlim_t bytes) {
+        std::signal(SIGXFSZ, SIG_IGN);
+        getrlimit(RLIMIT_FSIZE, &saved);
+        struct rlimit lim = saved;
+        lim.rlim_cur = bytes;
+        assert(setrlimit(RLIMIT_FSIZE, &lim) == 0);
+    }
+    ~FileSizeCap() {
+        setrlimit(RLIMIT_FSIZE, &saved);
+    }
+};
+`;
+
+            // 1) Notes Store: write 2 notes -> close & reopen -> RLIMIT_FSIZE=32 fails partway -> original intact -> reopen!
+            const notesOut = runBinary(
+                "notes_store",
+                join(ROOT, "notes/src/store.h"),
+                join(ROOT, "notes/src/store.cpp"),
+                `#include <QCoreApplication>
+#include <QDir>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "notes/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    {
+        Store s(root);
+        assert(s.write("Notes", "n1", "# Note One\\nOriginal body text that exceeds 32 bytes cleanly."));
+        assert(s.write("Notes", "n2", "# Note Two\\nSecond item persisted."));
+    }
+    // Close & reopen: both notes survive!
+    {
+        Store s(root);
+        assert(s.read().size() == 2);
+        assert(s.one("Notes", "n1").value("text").toString().contains("Original body text"));
+        // Simulate full disk mid-write (open succeeds, write fails partway at 32 bytes!)
+        {
+            FileSizeCap cap(32);
+            const QString huge = "# Note One\\n" + QString(512, QLatin1Char('X'));
+            assert(!s.write("Notes", "n1", huge));
+        }
+        // Existing file on disk MUST be 100% intact (not truncated, not overwritten)!
+        assert(s.one("Notes", "n1").value("text").toString().contains("Original body text"));
+    }
+    // Reopen again after full-disk recovery -> both notes still intact!
+    {
+        Store s(root);
+        assert(s.read().size() == 2);
+        assert(s.one("Notes", "n1").value("text").toString().contains("Original body text"));
+        assert(s.one("Notes", "n2").value("text").toString().contains("Second item persisted"));
+    }
+    std::cout << "NOTES_FULLDISK_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtGui", "QtQml"],
+            );
+            expect(notesOut).toContain("NOTES_FULLDISK_OK");
+
+            // 2) Calendar Store: write 2 calendars -> close & reopen -> RLIMIT_FSIZE=32 fails partway -> original intact!
+            const calOut = runBinary(
+                "cal_store",
+                join(ROOT, "calendar/src/store.h"),
+                join(ROOT, "calendar/src/store.cpp"),
+                `#include <QCoreApplication>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "calendar/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    const QString calA = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Home\\r\\nBEGIN:VEVENT\\r\\nUID:e1\\r\\nSUMMARY:Original Event\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR\\r\\n";
+    const QString calB = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nEND:VCALENDAR\\r\\n";
+    {
+        Store s(root);
+        assert(s.write("home", calA));
+        assert(s.write("work", calB));
+    }
+    {
+        Store s(root);
+        assert(s.read().size() == 2);
+        {
+            FileSizeCap cap(32);
+            assert(!s.write("home", calA + QString(512, QLatin1Char('Y'))));
+        }
+    }
+    {
+        Store s(root);
+        const QVariantList all = s.read();
+        assert(all.size() == 2);
+        bool foundOrig = false;
+        for (const QVariant &v : all) {
+            if (v.toMap().value("id").toString() == "home" && v.toMap().value("text").toString().contains("Original Event"))
+                foundOrig = true;
+        }
+        assert(foundOrig);
+    }
+    std::cout << "CAL_FULLDISK_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtQml"],
+            );
+            expect(calOut).toContain("CAL_FULLDISK_OK");
+
+            // 3) Mail Store: 2 drafts -> close & reopen -> RLIMIT_FSIZE=64 fails partway -> rollback + original JSON intact!
+            const mailOut = runBinary(
+                "mail_store",
+                join(ROOT, "mail/src/store.h"),
+                join(ROOT, "mail/src/store.cpp"),
+                `#include <QCoreApplication>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "mail/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    QString d1, d2;
+    {
+        MailStore s(root);
+        d1 = s.saveDraft("", "a@example.com", "", "Draft One", "Body 1");
+        d2 = s.saveDraft("", "b@example.com", "", "Draft Two", "Body 2");
+        assert(!d1.isEmpty() && !d2.isEmpty());
+    }
+    {
+        MailStore s(root);
+        assert(!s.messageById(d1).isEmpty());
+        assert(!s.messageById(d2).isEmpty());
+        QStringList errs;
+        QObject::connect(&s, &MailStore::saveError, &s, [&](const QString &m) { errs.append(m); });
+        {
+            FileSizeCap cap(64);
+            const QString failed = s.saveDraft("", "c@example.com", "", "Huge Draft", QString(1024, QLatin1Char('Z')));
+            assert(failed.isEmpty());
+            assert(!errs.isEmpty());
+            s.markRead(d1, false);
+            assert(s.messageById(d1).value("read").toBool() == true); // rolled back!
+        }
+    }
+    // Reopen after full-disk failure: both original drafts intact, no corrupted messages.json!
+    {
+        MailStore s(root);
+        assert(s.messageById(d1).value("subject").toString() == "Draft One");
+        assert(s.messageById(d2).value("subject").toString() == "Draft Two");
+    }
+    std::cout << "MAIL_FULLDISK_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtGui", "QtQml", "QtDBus", "QtNetwork"],
+                [join(ROOT, "mail/src")],
+            );
+            expect(mailOut).toContain("MAIL_FULLDISK_OK");
+
+            // 4) Photos Library: 2 photos + favorite + edits -> close & reopen -> RLIMIT_FSIZE=64 fails partway -> rollback + reopen intact!
+            const photosOut = runBinary(
+                "photos_lib",
+                join(ROOT, "photos/src/library.h"),
+                join(ROOT, "photos/src/library.cpp"),
+                `#include <QCoreApplication>
+#include <QEventLoop>
+#include <QGuiApplication>
+#include <QImage>
+#include <QTimer>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "photos/src/library.h"
+#include "photos/src/shot.h"
+#include "photos/src/thumbs.h"
+#include "photos/src/video.h"
+
+namespace Shot {
+qint64 taken(const QString &) { return 0; }
+bool turn(const QString &, bool) { return false; }
+QVariantMap values(const QString &) { return {}; }
+}
+namespace Video {
+bool available() { return false; }
+const QStringList &kinds() { static const QStringList k; return k; }
+bool is(const QString &) { return false; }
+bool probe(const QString &, Facts &) { return false; }
+bool rotate(const QString &, bool) { return false; }
+QString trim(const QString &, qint64, qint64, bool) { return {}; }
+bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
+}
+QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
+
+static void waitScan(Library &lib) {
+    QEventLoop loop;
+    QObject::connect(&lib, &Library::scanningChanged, &loop, [&]() { if (!lib.scanning()) loop.quit(); });
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+    if (lib.scanning()) loop.exec();
+    QCoreApplication::processEvents();
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    QImage img(48, 48, QImage::Format_ARGB32);
+    img.fill(QColor(40, 120, 220));
+    const QString p1 = root + "/one.png";
+    const QString p2 = root + "/two.png";
+    assert(img.save(p1, "PNG") && img.save(p2, "PNG"));
+    {
+        Library lib(root, false);
+        waitScan(lib);
+        lib.setFavorite({p1}, true);
+        lib.setTitle(p1, "Blue Sky");
+        lib.setTitle(p2, "Ocean");
+    }
+    {
+        Library lib(root, false);
+        waitScan(lib);
+        assert(lib.isFavorite(p1));
+        assert(lib.title(p1) == "Blue Sky");
+        assert(lib.title(p2) == "Ocean");
+        QStringList errs;
+        QObject::connect(&lib, &Library::saveError, &lib, [&](const QString &m) { errs.append(m); });
+        {
+            FileSizeCap cap(64);
+            lib.setTitle(p1, "Corrupted Under Full Disk " + QString(256, QLatin1Char('Q')));
+            assert(!errs.isEmpty());
+            assert(lib.title(p1) == "Blue Sky"); // rolled back!
+        }
+    }
+    {
+        Library lib(root, false);
+        waitScan(lib);
+        assert(lib.isFavorite(p1));
+        assert(lib.title(p1) == "Blue Sky");
+        assert(lib.title(p2) == "Ocean");
+    }
+    std::cout << "PHOTOS_FULLDISK_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtGui", "QtQml"],
+            );
+            expect(photosOut).toContain("PHOTOS_FULLDISK_OK");
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });

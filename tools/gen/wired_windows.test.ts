@@ -2051,10 +2051,11 @@ Item {
                 verify(setErrLbl.text.indexOf("Permission denied") >= 0);
                 setWin.saveErrorText = "";
                 compare(setErrBanner.visible, false);
-                Keyboard.saveError("Couldn’t save text replacements (Read-only file system).");
+                Keyboard.saveError("Couldn’t save text replacements: " + "VeryLongSettingsPathError".repeat(12));
                 wait(20);
                 compare(setErrBanner.visible, true);
                 verify(setErrLbl.text.indexOf("text replacements") >= 0);
+                verify(setErrBanner.width <= setWin.width - 32);
 
                 setWin.close();
             }
@@ -2977,6 +2978,14 @@ Item {
                 // Escape closes slideshow author drawer cleanly
                 keyClick(Qt.Key_Escape);
                 tryCompare(ssDrawer, "visible", false);
+
+                // Round UR: Long library save error banner stays bounded inside Photos window
+                const photoErrBanner = findByName(photosWin, "photosSaveErrorBanner");
+                verify(photoErrBanner !== null);
+                Library.saveError("Couldn’t save library metadata for " + "VeryLongPhotoAlbumOrFileName".repeat(12));
+                wait(15);
+                compare(photoErrBanner.visible, true);
+                verify(photoErrBanner.width <= photosWin.width - 40);
 
                 photosWin.close();
             }
