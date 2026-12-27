@@ -243,14 +243,14 @@ FocusScope {
                 required property url url
                 required property var tags
                 required property string thumb
-                readonly property string cellItemInfo: (typeof model.itemInfo === "string" && model.itemInfo !== "")
-                    ? model.itemInfo
+                required property bool emptyDir
+                required property string itemInfo
+                readonly property string cellItemInfo: cell.itemInfo !== ""
+                    ? cell.itemInfo
                     : (cell.isDir
-                        ? (cell.kindShort || "Folder")
+                        ? ""
                         : ((/\d+\s*[×x]\s*\d+/.test(cell.sizeText) || /^\d{1,2}:\d{2}(?::\d{2})?$/.test(cell.sizeText)) ? cell.sizeText : ""))
-                readonly property bool cellEmptyFolder: cell.isDir && (
-                    (typeof model.emptyDir !== "undefined") ? Boolean(model.emptyDir)
-                    : (cellItemInfo === "No items" || cellItemInfo === "0 items"))
+                readonly property bool cellEmptyFolder: cell.isDir && cell.emptyDir
                 readonly property bool selected: pane.finder.selected[index] === true || (pane.dropCell === index && !pane.finder.springDim)
                 readonly property bool renaming: pane.finder.renaming && pane.finder.editing.toString() === url.toString()
                 function onName(x, y) {
@@ -324,7 +324,7 @@ FocusScope {
                 Label {
                     id: name
                     visible: !cell.renaming
-                    x: pane.labelRight ? (icon.x + icon.width + 14) : 4
+                    x: pane.labelRight ? (icon.x + icon.width + 14) : 3.5
                     y: pane.labelRight
                         ? Math.round((parent.height - paintedHeight - (infoLbl.visible ? infoLbl.implicitHeight + 2 : 0)) / 2)
                         : (icon.y + icon.height + 7.5)
@@ -350,7 +350,7 @@ FocusScope {
                     elide: Text.ElideRight
                     font.pixelSize: 10
                     font.weight: 400
-                    font.variableAxes: Theme.axesFor(10, !pane.hasCustomBg && Theme.dark)
+                    font.variableAxes: ({ "opsz": 10, "GRAD": 400 })
                     text: cell.cellItemInfo
                     color: pane.itemInfoInk
                 }
