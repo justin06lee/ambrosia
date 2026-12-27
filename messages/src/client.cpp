@@ -352,6 +352,10 @@ QUrl MessagesClient::apiUrl(const QString &path, const QList<QPair<QString, QStr
 void MessagesClient::connectServer(const QString &url, const QString &password)
 {
     const quint64 seq = ++m_connectSeq;
+    const QString prevUrl = m_serverUrl;
+    const QString prevPass = m_password;
+    const QString prevInfo = m_serverInfo;
+    const bool prevConnected = m_connected;
     m_serverUrl = url.trimmed();
     m_password = password;
     if (m_serverUrl.isEmpty())
@@ -374,7 +378,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
     Q_EMIT connectionChanged();
 
     QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 8000));
-    connect(reply, &QNetworkReply::finished, this, [this, reply, seq] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, seq, prevUrl, prevPass, prevInfo, prevConnected] {
         reply->deleteLater();
         if (seq != m_connectSeq)
             return;
@@ -406,9 +410,18 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
         const QString srvVer = data.value(QStringLiteral("server_version")).toString();
         m_serverInfo = osVer.isEmpty() ? QStringLiteral("BlueBubbles Connected")
                                        : QStringLiteral("macOS %1 · BlueBubbles %2").arg(osVer, srvVer);
+        if (!saveConfig()) {
+            m_serverUrl = prevUrl;
+            m_password = prevPass;
+            m_serverInfo = prevInfo;
+            m_connected = prevConnected;
+            m_statusText = QStringLiteral("Couldn’t save server settings. Check disk space and permissions.");
+            Q_EMIT connectionChanged();
+            Q_EMIT connectFinished(false, m_statusText);
+            return;
+        }
         m_connected = true;
         m_statusText = m_serverInfo;
-        saveConfig();
         Q_EMIT connectionChanged();
         Q_EMIT connectFinished(true, m_serverInfo);
         refreshChats();
@@ -418,6 +431,22 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
 
 void MessagesClient::disconnectServer()
 {
+    const QString prevUrl = m_serverUrl;
+    const QString prevPass = m_password;
+    const QString prevInfo = m_serverInfo;
+    const bool prevConnected = m_connected;
+    m_serverUrl.clear();
+    m_password.clear();
+    m_serverInfo.clear();
+    if (!saveConfig()) {
+        m_serverUrl = prevUrl;
+        m_password = prevPass;
+        m_serverInfo = prevInfo;
+        m_connected = prevConnected;
+        m_statusText = QStringLiteral("Couldn’t disconnect: saved credentials remain on disk (check permissions).");
+        Q_EMIT connectionChanged();
+        return;
+    }
     ++m_connectSeq;
     m_poll.stop();
     m_connected = false;
@@ -425,10 +454,6 @@ void MessagesClient::disconnectServer()
         m_busy = false;
         Q_EMIT busyChanged();
     }
-    m_serverUrl.clear();
-    m_password.clear();
-    m_serverInfo.clear();
-    saveConfig();
     seedWelcome();
 }
 
@@ -1203,9 +1228,15 @@ void MessagesClient::deleteChat(const QString &guid)
 {
     if (guid.isEmpty())
         return;
+    const QStringList prevPinned = m_pinnedGuids;
+    const QStringList prevMuted = m_mutedGuids;
     m_pinnedGuids.removeAll(guid);
     m_mutedGuids.removeAll(guid);
-    saveConfig();
+    if ((m_pinnedGuids != prevPinned || m_mutedGuids != prevMuted) && !saveConfig()) {
+        m_pinnedGuids = prevPinned;
+        m_mutedGuids = prevMuted;
+        return;
+    }
     for (int i = 0; i < m_chats.size(); ++i) {
         if (m_chats[i].toMap().value(QStringLiteral("guid")).toString() == guid) {
             m_chats.removeAt(i);

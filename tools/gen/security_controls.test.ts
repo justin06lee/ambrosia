@@ -5274,23 +5274,63 @@ int main(int argc, char **argv) {
             );
             expect(remOut).toContain("REMINDERS_STORE_OK");
 
-            // 2) MessagesClient: togglePin/toggleMute persist across close/reopen, roll back on read-only & RLIMIT_FSIZE!
+            // 2) MessagesClient: togglePin/toggleMute, connectServer, disconnectServer & deleteChat check saveConfig()!
             const msgOut = runBin(
                 "messages_client",
                 join(ROOT, "messages/src/client.h"),
                 join(ROOT, "messages/src/client.cpp"),
                 `#include <QApplication>
 #include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTimer>
 #include <cassert>
 #include <iostream>
 #include <sys/stat.h>
 ${rlimitHelper}
 #include "messages/src/client.h"
 
+static bool waitConnect(MessagesClient &c, bool &okOut, QString &msgOut) {
+    QEventLoop loop;
+    bool fired = false;
+    QObject::connect(&c, &MessagesClient::connectFinished, &loop, [&](bool ok, const QString &msg) {
+        fired = true;
+        okOut = ok;
+        msgOut = msg;
+        loop.quit();
+    });
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+    loop.exec();
+    return fired;
+}
+
 int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
     const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
+
+    // Tiny local mock BlueBubbles HTTP server on 127.0.0.1
+    QTcpServer srv;
+    assert(srv.listen(QHostAddress::LocalHost, 0));
+    QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&]() {
+        while (QTcpSocket *sock = srv.nextPendingConnection()) {
+            QObject::connect(sock, &QTcpSocket::readyRead, sock, [sock]() {
+                const QByteArray req = sock->read(16384);
+                QByteArray body = "{\\"status\\":200,\\"data\\":{\\"os_version\\":\\"27.3\\",\\"server_version\\":\\"1.9\\"}}";
+                if (req.contains("/api/v1/chat/query"))
+                    body = "{\\"status\\":200,\\"data\\":[]}";
+                const QByteArray resp = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: "
+                    + QByteArray::number(body.size()) + "\\r\\n\\r\\n" + body;
+                sock->write(resp);
+                sock->disconnectFromHost();
+            });
+            QObject::connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+        }
+    });
+    const QString mockUrl = QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort());
+
     {
         MessagesClient c;
         c.togglePin("chat-1");
@@ -5313,6 +5353,59 @@ int main(int argc, char **argv) {
         assert(!errs.isEmpty());
         c.toggleMute("chat-1");
         assert(!c.isMuted("chat-1"));
+
+        // Round UY: connectServer on read-only config dir MUST fail saveConfig, emit saveError & NOT claim connected!
+        errs.clear();
+        bool connOk = true;
+        QString connMsg;
+        c.connectServer(mockUrl, "TopSecretBBPass");
+        assert(waitConnect(c, connOk, connMsg));
+        assert(!connOk);
+        assert(!c.connected());
+        assert(!errs.isEmpty());
+        assert(c.serverUrl().isEmpty());
+
+        // Restore writability -> connectServer succeeds and writes password to disk!
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0700) == 0);
+        errs.clear();
+        c.connectServer(mockUrl, "TopSecretBBPass");
+        assert(waitConnect(c, connOk, connMsg));
+        assert(connOk);
+        assert(c.connected());
+        assert(errs.isEmpty());
+
+        // Round UY: disconnectServer on read-only config dir MUST fail, keep connected/status honest & NOT pretend password was cleared!
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0500) == 0);
+        errs.clear();
+        c.disconnectServer();
+        assert(!errs.isEmpty());
+        assert(c.connected());
+        assert(c.serverUrl() == mockUrl);
+        assert(c.statusText().contains("credentials remain on disk"));
+
+        // Round UY: deleteChat on pinned chat with read-only config dir MUST roll back pin & NOT drop chat!
+        errs.clear();
+        c.togglePin("welcome-ambrosia"); // fails on RO, so make writable briefly to pin & test deleteChat
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0700) == 0);
+        // Disconnect cleanly now that dir is writable!
+        c.disconnectServer();
+        assert(!c.connected());
+        assert(c.serverUrl().isEmpty());
+        {
+            QFile cf(cfgDir + "/messages.json");
+            assert(cf.open(QIODevice::ReadOnly));
+            assert(!cf.read(65536).contains("TopSecretBBPass"));
+        }
+        // Pin welcome-ambrosia, then make RO and try deleteChat -> MUST roll back pin & keep chat!
+        c.togglePin("welcome-ambrosia");
+        assert(c.isPinned("welcome-ambrosia"));
+        const int chatsBefore = c.chats().size();
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0500) == 0);
+        errs.clear();
+        c.deleteChat("welcome-ambrosia");
+        assert(!errs.isEmpty());
+        assert(c.isPinned("welcome-ambrosia"));
+        assert(c.chats().size() == chatsBefore);
         assert(::chmod(QFile::encodeName(cfgDir).constData(), 0700) == 0);
 
         // Full disk (RLIMIT_FSIZE=24) mid-write: emits saveError, rolls back, leaves messages.json intact!
@@ -5324,13 +5417,14 @@ int main(int argc, char **argv) {
             assert(!errs.isEmpty());
         }
     }
-    // Reopen after read-only & full-disk: original pins/mutes intact!
+    // Reopen after read-only & full-disk: original pins/mutes intact, password cleared!
     {
         MessagesClient c;
         assert(c.isPinned("chat-1"));
         assert(c.isMuted("chat-2"));
         assert(!c.isPinned("chat-3"));
         assert(!c.isPinned("chat-4"));
+        assert(c.serverUrl().isEmpty());
     }
     std::cout << "MESSAGES_CLIENT_OK\\n";
     return 0;
