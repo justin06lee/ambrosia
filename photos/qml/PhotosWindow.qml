@@ -67,9 +67,11 @@ Window {
                     Library.cancelAllJobsAndWait();
                 else
                     Library.cancelPrepareEdits();
+                alert.clearQueue();
                 win.closingConfirmed = true;
                 win.close();
-            }
+            },
+            "quit"
         );
     }
     // The row open large (-1: none), and its path (the rows may change
