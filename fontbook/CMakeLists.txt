@@ -35,6 +35,7 @@ set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS Pr
 set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/undo.mjs PROPERTIES QT_RESOURCE_ALIAS qml/undo.mjs)
 qt_add_qml_module(ambrosia-fontbook
     URI FontBook
     VERSION 1.0
@@ -52,6 +53,7 @@ qt_add_qml_module(ambrosia-fontbook
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
+        ../kit/undo.mjs
         qml/Main.qml
         qml/FontBookWindow.qml
         qml/FontFileWindow.qml

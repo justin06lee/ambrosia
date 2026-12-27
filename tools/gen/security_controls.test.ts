@@ -8858,6 +8858,15 @@ Item {
             compare(Library.playlistTrackPaths("pl-1")[1], "/mnt/usb/offline.mp3");
             compare(Library.playlistTrackPaths("pl-1")[2], "/tmp/m/song2.mp3");
 
+            // 4) Round WH: Stale entry for deleted playlist is dropped and Undo cascades to earlier Favorite!
+            compare(win.toggleFavoriteWithUndo("/tmp/m/song2.mp3"), true);
+            compare(Library.isFavorite("/tmp/m/song2.mp3"), true);
+            compare(win.removeFromPlaylistWithUndo("pl-1", "/tmp/m/song1.mp3"), true);
+            // Playlist deleted outside undo stack -> top undo entry is stale ("gone")!
+            verify(Library.deletePlaylist("pl-1"));
+            verify(win.undoMusicAction());
+            compare(Library.isFavorite("/tmp/m/song2.mp3"), false);
+
             // 5) Empty library keeps printableTracks() empty (MenuBar Print/Play/Next/Previous disabled)
             Library.tracks = [];
             Library.queue = [];
@@ -9046,6 +9055,18 @@ Item {
             verify(win.redoFontAction());
             compare(Boolean(win.collections["Display"]), false);
             compare(Boolean(win.collections["Editorial"]), true);
+
+            // 6) Round WH: Conflicting collection name drops stale entry and cascades to earlier Deactivate Font!
+            win.setFamilyActive("Ambrosia Sans", false);
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
+            win.deleteCollection("Body");
+            compare(Boolean(win.collections["Body"]), false);
+            // User creates a brand-new "Body" collection -> deleting-Body undo entry is now stale ("gone")!
+            win.collections = Object.assign({}, win.collections, { "Body": [] });
+            // Single Undo drops the conflicting "Body" entry and cascades to reactivate "Ambrosia Sans"!
+            verify(win.undoFontAction());
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+            compare(win.collections["Body"].length, 0);
 
             win.close();
         }

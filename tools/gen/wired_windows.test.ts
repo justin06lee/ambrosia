@@ -2615,7 +2615,12 @@ QtObject {
         return "a3";
     }
     function renameAlbum(id, n) {}
-    function deleteAlbum(id) {}
+    function deleteAlbum(id) {
+        albums = albums.filter(a => String(a.id || "") !== String(id || ""));
+        const copy = Object.assign({}, albumPhotoMap);
+        delete copy[id];
+        albumPhotoMap = copy;
+    }
     property var albumPhotoMap: ({ "a2": ["/tmp/Pictures/first.jpg", "/tmp/Pictures/beach.jpg", "/tmp/Pictures/last.jpg"] })
     property bool failNextRemoveFromAlbum: false
     property string unrotatablePath: ""
@@ -3146,6 +3151,20 @@ Item {
                 compare(Library.albumPhotos("a2")[0], "/tmp/Pictures/first.jpg");
                 compare(Library.albumPhotos("a2")[1], "/tmp/Pictures/beach.jpg");
                 compare(Library.albumPhotos("a2")[2], "/tmp/Pictures/last.jpg");
+
+                // 7) Round WH: Shared Undo drops stale album entry when album is deleted and cascades to earlier Favorite!
+                photosWin.go("library");
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                photosWin.toggleFavorite();
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), true);
+                photosWin.go("album:a2");
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                photosWin.deletePicked(false);
+                // Album is deleted -> top undo entry ("Remove from Album" on a2) is now stale ("gone")!
+                Library.deleteAlbum("a2");
+                // Single Undo skips the deleted-album entry and undoes the earlier Favorite instead of jamming!
+                verify(photosWin.undoPhotoAction());
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
 
                 photosWin.close();
             }
@@ -3820,6 +3839,26 @@ Item {
                 verify(notesWin.togglePin(finalRestoredKey));
                 wait(15);
                 compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), !pinBefore);
+                verify(notesWin.undoNoteAction());
+                wait(15);
+                compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), pinBefore);
+
+                // 4) Round WH: Stale entry (permanently deleted note) is dropped so Cmd+Z cascades to earlier Pin!
+                verify(notesWin.togglePin(finalRestoredKey));
+                wait(15);
+                compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), !pinBefore);
+                // Add a temporary note so permanently erasing it doesn't touch n1/n3 used below.
+                const staleTempKey = "Notes/stale_tmp";
+                notesWin.keep({ folder: "Notes", id: "stale_tmp" }, { title: "Stale Temp", body: "bye", created: 1, edited: 1, pinned: false, deleted: 0, from: "" }, false);
+                wait(15);
+                const tempTrashKey = notesWin.drop(staleTempKey, false);
+                wait(15);
+                verify(tempTrashKey.startsWith(".deleted/"));
+                // Permanently erase tempTrashKey from Recently Deleted -> top undo entry is now "gone"!
+                notesWin.drop(tempTrashKey, true);
+                wait(15);
+                verify(notesWin.rowOf(tempTrashKey) === null);
+                // Single Undo drops stale Delete Note and cascades to undo the earlier Pin!
                 verify(notesWin.undoNoteAction());
                 wait(15);
                 compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), pinBefore);
@@ -7979,6 +8018,35 @@ Item {
             verify(mailWin.undoAction());
             wait(15);
             compare(Boolean(MailStore.messageById("acc1:uid:777:101").read), readBefore);
+
+            // 4) Round WH: Stale erased-message entry is dropped and Undo cascades to earlier valid entry!
+            MailStore.messages = MailStore.messages.concat([{
+                id: "acc1:uid:777:102", account: "Work", mailbox: "inbox",
+                subject: "Temp Note", sender: "bob@example.com", read: true, flagged: false, body: "temp"
+            }]);
+            MailStore.changed();
+            wait(15);
+            // Valid earlier action on msg 101:
+            mailWin.selectMessage("acc1:uid:777:101");
+            mailWin.archiveSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "archive");
+            // Newer action on msg 102 (moved to trash), then permanently erased from trash!
+            mailWin.selectMessage("acc1:uid:777:102");
+            mailWin.deleteSelected();
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:102").mailbox, "trash");
+            MailStore.deleteMessage("acc1:uid:777:102");
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:102").id, undefined);
+            // Refused undo on msg 101 stays on top, then retry cascades past erased msg 102 and restores 101 to inbox!
+            MailStore.refuseNextMutation = true;
+            compare(mailWin.undoAction(), false);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "archive");
+            compare(mailWin.canUndoAction, true);
+            verify(mailWin.undoAction());
+            wait(15);
+            compare(MailStore.messageById("acc1:uid:777:101").mailbox, "inbox");
 
             // Empty mailbox state stays clean without crashes (and listed.length === 0 disables Export Mailbox)
             mailWin.mailbox = "trash";

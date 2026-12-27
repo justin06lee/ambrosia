@@ -6,6 +6,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 import "scheduled.mjs" as Scheduled
+import "undo.mjs" as Undo
 
 // Native Ambrosia Mail 3-pane window pixel-matched to macOS 26.6.2 Mail (/tmp/air-mail.png).
 Window {
@@ -1163,66 +1164,57 @@ Window {
         return n + " B";
     }
     // Undo/Redo stack for message actions (Delete/Trash, Archive, Junk, Move, Read, Flag).
-    // Permanent deletion from Trash is not reversible and is never pushed onto undoStack.
-    property var undoStack: []
-    property var redoStack: []
-    readonly property bool canUndoAction: undoStack.length > 0
-    readonly property bool canRedoAction: redoStack.length > 0
-    readonly property string undoActionLabel: undoStack.length > 0 ? String(undoStack[undoStack.length - 1].label || "") : ""
-    readonly property string redoActionLabel: redoStack.length > 0 ? String(redoStack[redoStack.length - 1].label || "") : ""
+    // Permanent deletion from Trash is not reversible and is never pushed onto undoState.
+    property var undoState: Undo.createState(50)
+    readonly property bool canUndoAction: Undo.canUndo(undoState)
+    readonly property bool canRedoAction: Undo.canRedo(undoState)
+    readonly property string undoActionLabel: Undo.undoLabel(undoState)
+    readonly property string redoActionLabel: Undo.redoLabel(undoState)
 
     function pushUndo(entry) {
-        undoStack = undoStack.concat([entry]).slice(-50);
-        redoStack = [];
+        undoState = Undo.push(undoState, entry);
     }
-    function applyUndoEntry(entry, reverse) {
-        if (!entry || !entry.id) return false;
+    function applyUndoEntry(entry, direction) {
+        const reverse = direction === "undo";
+        if (!entry || !entry.id) return "gone";
         const msg = MailStore.messageById(entry.id);
-        if (!msg || !msg.id) return false;
+        if (!msg || !msg.id) return "gone";
         if (entry.kind === "move") {
             const target = reverse ? entry.from : entry.to;
             MailStore.moveMessage(entry.id, target);
             const after = MailStore.messageById(entry.id);
             if (!after || String(after.mailbox || "") !== target)
-                return false;
+                return "refused";
             if (mailbox === target)
                 selectMessage(entry.id);
             else if (selectedId === entry.id)
                 selectedId = nextAfterRemoving(entry.id);
-            return true;
+            return "ok";
         }
         if (entry.kind === "read") {
             const target = reverse ? Boolean(entry.from) : Boolean(entry.to);
             MailStore.markRead(entry.id, target);
             const after = MailStore.messageById(entry.id);
-            return !!(after && Boolean(after.read) === target);
+            return (after && Boolean(after.read) === target) ? "ok" : "refused";
         }
         if (entry.kind === "flag") {
             const target = reverse ? Boolean(entry.from) : Boolean(entry.to);
             if (Boolean(msg.flagged) !== target)
                 MailStore.toggleFlag(entry.id);
             const after = MailStore.messageById(entry.id);
-            return !!(after && Boolean(after.flagged) === target);
+            return (after && Boolean(after.flagged) === target) ? "ok" : "refused";
         }
-        return false;
+        return "gone";
     }
     function undoAction() {
-        if (undoStack.length === 0) return false;
-        const entry = undoStack[undoStack.length - 1];
-        if (!applyUndoEntry(entry, true))
-            return false;
-        undoStack = undoStack.slice(0, -1);
-        redoStack = redoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.undo(undoState, applyUndoEntry);
+        undoState = res.state;
+        return res.applied;
     }
     function redoAction() {
-        if (redoStack.length === 0) return false;
-        const entry = redoStack[redoStack.length - 1];
-        if (!applyUndoEntry(entry, false))
-            return false;
-        redoStack = redoStack.slice(0, -1);
-        undoStack = undoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.redo(undoState, applyUndoEntry);
+        undoState = res.state;
+        return res.applied;
     }
 
     function nextAfterRemoving(id) {

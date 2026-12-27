@@ -34,6 +34,7 @@ set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS 
 set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/undo.mjs PROPERTIES QT_RESOURCE_ALIAS qml/undo.mjs)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-photos
     URI Photos
@@ -50,6 +51,7 @@ qt_add_qml_module(ambrosia-photos
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
+        ../kit/undo.mjs
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml

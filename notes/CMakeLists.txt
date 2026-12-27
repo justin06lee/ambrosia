@@ -35,6 +35,7 @@ set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS 
 set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/undo.mjs PROPERTIES QT_RESOURCE_ALIAS qml/undo.mjs)
 set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS SavePanel.qml)
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIAS SpellingPanel.qml)
@@ -68,6 +69,7 @@ qt_add_qml_module(ambrosia-notes
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
+        ../kit/undo.mjs
         ../kit/SavePanel.qml
         ../kit/Saving.qml
         ../kit/SpellingPanel.qml

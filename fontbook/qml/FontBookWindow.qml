@@ -6,6 +6,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
+import "undo.mjs" as Undo
 
 // Font Book's window, measured from macOS 27's (Look.qml): the sidebar of
 // places down its left side, the toolbar 52 tall over the typefaces as
@@ -287,84 +288,72 @@ Window {
     readonly property bool hasSampleText: customSample !== "" || infoFamily !== null
 
     // Undo/Redo stack for Deactivate/Activate font, Delete Collection, Delete Smart Collection.
-    property var fontUndoStack: []
-    property var fontRedoStack: []
-    readonly property bool canUndoFontAction: fontUndoStack.length > 0
-    readonly property bool canRedoFontAction: fontRedoStack.length > 0
-    readonly property string undoFontActionLabel: fontUndoStack.length > 0 ? String(fontUndoStack[fontUndoStack.length - 1].label || "") : ""
-    readonly property string redoFontActionLabel: fontRedoStack.length > 0 ? String(fontRedoStack[fontRedoStack.length - 1].label || "") : ""
+    property var fontUndoState: Undo.createState(50)
+    readonly property bool canUndoFontAction: Undo.canUndo(fontUndoState)
+    readonly property bool canRedoFontAction: Undo.canRedo(fontUndoState)
+    readonly property string undoFontActionLabel: Undo.undoLabel(fontUndoState)
+    readonly property string redoFontActionLabel: Undo.redoLabel(fontUndoState)
 
     function pushFontUndo(entry) {
-        fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
-        fontRedoStack = [];
+        fontUndoState = Undo.push(fontUndoState, entry);
     }
-    function undoFontAction() {
-        while (fontUndoStack.length > 0) {
-            const entry = fontUndoStack[fontUndoStack.length - 1];
-            if (entry.kind === "active") {
-                if (!Library.setFamilyEnabled(entry.family, Boolean(entry.from))) {
-                    say("Couldn’t " + (entry.from ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
-                    return false;
-                }
-            } else if (entry.kind === "collection") {
+    function applyFontUndoEntry(entry, direction) {
+        const reverse = direction === "undo";
+        if (!entry) return "gone";
+        if (entry.kind === "active") {
+            if (!(families || []).some(f => f && f.family === entry.family))
+                return "gone";
+            const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
+            if (!Library.setFamilyEnabled(entry.family, want)) {
+                say("Couldn’t " + (want ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                return "refused";
+            }
+            return "ok";
+        }
+        if (entry.kind === "collection") {
+            if (reverse) {
                 if (Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
                     say("Couldn’t undo deleting “" + entry.name + "”.", "A collection with that name already exists.");
-                    fontUndoStack = fontUndoStack.slice(0, -1);
-                    continue;
+                    return "gone";
                 }
                 const next = Object.assign({}, collections || {});
                 next[entry.name] = entry.members.slice();
                 collections = next;
-            } else if (entry.kind === "smartCollection") {
-                if ((smartCollections || []).some(sc => sc.id === entry.id)) {
-                    fontUndoStack = fontUndoStack.slice(0, -1);
-                    continue;
-                }
+                return "ok";
+            }
+            if (!Object.prototype.hasOwnProperty.call(collections || {}, entry.name))
+                return "gone";
+            collections = Book.withoutCollection(collections, entry.name);
+            if (section === "collection:" + entry.name) section = "all";
+            return "ok";
+        }
+        if (entry.kind === "smartCollection") {
+            if (reverse) {
+                if ((smartCollections || []).some(sc => sc.id === entry.id))
+                    return "gone";
                 const next = (smartCollections || []).slice();
                 const at = Math.max(0, Math.min(next.length, entry.index));
                 next.splice(at, 0, Object.assign({}, entry.item));
                 smartCollections = next;
-            } else {
-                fontUndoStack = fontUndoStack.slice(0, -1);
-                continue;
+                return "ok";
             }
-            fontUndoStack = fontUndoStack.slice(0, -1);
-            fontRedoStack = fontRedoStack.concat([entry]).slice(-50);
-            return true;
+            if (!(smartCollections || []).some(sc => sc.id === entry.id))
+                return "gone";
+            smartCollections = Book.withoutSmartCollection(smartCollections, entry.id);
+            if (section === "smart:" + entry.id) section = "all";
+            return "ok";
         }
-        return false;
+        return "gone";
+    }
+    function undoFontAction() {
+        const res = Undo.undo(fontUndoState, applyFontUndoEntry);
+        fontUndoState = res.state;
+        return res.applied;
     }
     function redoFontAction() {
-        while (fontRedoStack.length > 0) {
-            const entry = fontRedoStack[fontRedoStack.length - 1];
-            if (entry.kind === "active") {
-                if (!Library.setFamilyEnabled(entry.family, Boolean(entry.to))) {
-                    say("Couldn’t " + (entry.to ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
-                    return false;
-                }
-            } else if (entry.kind === "collection") {
-                if (!Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
-                    fontRedoStack = fontRedoStack.slice(0, -1);
-                    continue;
-                }
-                collections = Book.withoutCollection(collections, entry.name);
-                if (section === "collection:" + entry.name) section = "all";
-            } else if (entry.kind === "smartCollection") {
-                if (!(smartCollections || []).some(sc => sc.id === entry.id)) {
-                    fontRedoStack = fontRedoStack.slice(0, -1);
-                    continue;
-                }
-                smartCollections = Book.withoutSmartCollection(smartCollections, entry.id);
-                if (section === "smart:" + entry.id) section = "all";
-            } else {
-                fontRedoStack = fontRedoStack.slice(0, -1);
-                continue;
-            }
-            fontRedoStack = fontRedoStack.slice(0, -1);
-            fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
-            return true;
-        }
-        return false;
+        const res = Undo.redo(fontUndoState, applyFontUndoEntry);
+        fontUndoState = res.state;
+        return res.applied;
     }
 
     function setFamilyActive(family, active) {

@@ -6,6 +6,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import Photos
 import "photos.mjs" as Logic
+import "undo.mjs" as Undo
 
 // Photos' window, in the frame Calendar's and Reminders' were measured to
 // (Look.qml): a bar 52 tall over everything, the sidebar down the left,
@@ -425,23 +426,27 @@ Window {
     // ---- deeds ----
 
     // Photo action Undo/Redo stack (Rotate, Favorite, Hide, Add/Remove from Album).
-    // Moving to OS Trash is irreversible here and is never pushed onto photoUndoStack.
-    property var photoUndoStack: []
-    property var photoRedoStack: []
-    readonly property bool canUndoPhotoAction: photoUndoStack.length > 0
-    readonly property bool canRedoPhotoAction: photoRedoStack.length > 0
-    readonly property string undoPhotoActionLabel: photoUndoStack.length > 0 ? String(photoUndoStack[photoUndoStack.length - 1].label || "") : ""
-    readonly property string redoPhotoActionLabel: photoRedoStack.length > 0 ? String(photoRedoStack[photoRedoStack.length - 1].label || "") : ""
+    // Moving to OS Trash is irreversible here and is never pushed onto photoUndoState.
+    property var photoUndoState: Undo.createState(50)
+    readonly property var photoUndoStack: photoUndoState.undo
+    readonly property bool canUndoPhotoAction: Undo.canUndo(photoUndoState)
+    readonly property bool canRedoPhotoAction: Undo.canRedo(photoUndoState)
+    readonly property string undoPhotoActionLabel: Undo.undoLabel(photoUndoState)
+    readonly property string redoPhotoActionLabel: Undo.redoLabel(photoUndoState)
 
     function pushPhotoUndo(entry) {
-        photoUndoStack = photoUndoStack.concat([entry]).slice(-50);
-        photoRedoStack = [];
+        photoUndoState = Undo.push(photoUndoState, entry);
     }
-    function applyPhotoUndoEntry(entry, reverse) {
-        if (!entry) return false;
+    function albumExists(id) {
+        return (Library.albums || []).some(a => String(a?.id || "") === String(id || ""));
+    }
+    function applyPhotoUndoEntry(entry, direction) {
+        const reverse = direction === "undo";
+        if (!entry) return "gone";
         if (entry.kind === "rotate") {
+            if (!Array.isArray(entry.paths) || entry.paths.length === 0) return "gone";
             const left = reverse ? !entry.left : entry.left;
-            return Library.rotatePaths(entry.paths, left).length > 0;
+            return Library.rotatePaths(entry.paths, left).length > 0 ? "ok" : "refused";
         }
         if (entry.kind === "favorite") {
             if (reverse) {
@@ -449,10 +454,10 @@ Window {
                 const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
                 if (toOn.length > 0) Library.setFavorite(toOn, true);
                 if (toOff.length > 0) Library.setFavorite(toOff, false);
-                return entry.prevStates.every(s => Boolean(Library.isFavorite(s.path)) === s.on);
+                return entry.prevStates.every(s => Boolean(Library.isFavorite(s.path)) === s.on) ? "ok" : "refused";
             }
             Library.setFavorite(entry.paths, entry.nextOn);
-            return entry.paths.every(p => Boolean(Library.isFavorite(p)) === entry.nextOn);
+            return entry.paths.every(p => Boolean(Library.isFavorite(p)) === entry.nextOn) ? "ok" : "refused";
         }
         if (entry.kind === "hidden") {
             if (reverse) {
@@ -460,40 +465,36 @@ Window {
                 const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
                 if (toOn.length > 0) Library.setHidden(toOn, true);
                 if (toOff.length > 0) Library.setHidden(toOff, false);
-                return entry.prevStates.every(s => Boolean(Library.isHidden(s.path)) === s.on);
+                return entry.prevStates.every(s => Boolean(Library.isHidden(s.path)) === s.on) ? "ok" : "refused";
             }
             Library.setHidden(entry.paths, entry.nextOn);
-            return entry.paths.every(p => Boolean(Library.isHidden(p)) === entry.nextOn);
+            return entry.paths.every(p => Boolean(Library.isHidden(p)) === entry.nextOn) ? "ok" : "refused";
         }
         if (entry.kind === "removeFromAlbum") {
-            if (reverse)
-                return Library.insertIntoAlbumAt(entry.albumId, entry.entries);
-            return Library.removeFromAlbum(entry.albumId, entry.entries.map(e => e.path));
+            if (!albumExists(entry.albumId)) return "gone";
+            const ok = reverse
+                ? Library.insertIntoAlbumAt(entry.albumId, entry.entries)
+                : Library.removeFromAlbum(entry.albumId, entry.entries.map(e => e.path));
+            return ok ? "ok" : "refused";
         }
         if (entry.kind === "addToAlbum") {
-            if (reverse)
-                return Library.removeFromAlbum(entry.albumId, entry.paths);
-            return Library.addToAlbum(entry.albumId, entry.paths);
+            if (!albumExists(entry.albumId)) return "gone";
+            const ok = reverse
+                ? Library.removeFromAlbum(entry.albumId, entry.paths)
+                : Library.addToAlbum(entry.albumId, entry.paths);
+            return ok ? "ok" : "refused";
         }
-        return false;
+        return "gone";
     }
     function undoPhotoAction() {
-        if (photoUndoStack.length === 0) return false;
-        const entry = photoUndoStack[photoUndoStack.length - 1];
-        if (!applyPhotoUndoEntry(entry, true))
-            return false;
-        photoUndoStack = photoUndoStack.slice(0, -1);
-        photoRedoStack = photoRedoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.undo(photoUndoState, applyPhotoUndoEntry);
+        photoUndoState = res.state;
+        return res.applied;
     }
     function redoPhotoAction() {
-        if (photoRedoStack.length === 0) return false;
-        const entry = photoRedoStack[photoRedoStack.length - 1];
-        if (!applyPhotoUndoEntry(entry, false))
-            return false;
-        photoRedoStack = photoRedoStack.slice(0, -1);
-        photoUndoStack = photoUndoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.redo(photoUndoState, applyPhotoUndoEntry);
+        photoUndoState = res.state;
+        return res.applied;
     }
 
     function say(title, detail) {
