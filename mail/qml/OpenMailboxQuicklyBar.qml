@@ -16,8 +16,14 @@ Rectangle {
     property string queryText: ""
     onQueryTextChanged: if (queryInput.text !== queryText) queryInput.text = queryText
     property string placeholderText: "Open Mailbox Quickly"
+    function focusInput() {
+        queryInput.forceActiveFocus();
+        queryInput.selectAll();
+    }
 
     signal accepted(string query)
+    signal cancelled()
+    signal moveDelta(int delta)
 
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#424242" : "#d2d2d2"
@@ -54,6 +60,7 @@ Rectangle {
 
         TextInput {
             id: queryInput
+            objectName: "openMailboxQuicklyInput"
             x: 29.5; y: -0.5; width: parent.width - 44; height: parent.height
             text: root.queryText
             color: root.ink
@@ -65,6 +72,9 @@ Rectangle {
             clip: true
             onTextChanged: root.queryText = text
             onAccepted: root.accepted(text)
+            Keys.onEscapePressed: (e) => { root.cancelled(); e.accepted = true; }
+            Keys.onUpPressed: (e) => { root.moveDelta(-1); e.accepted = true; }
+            Keys.onDownPressed: (e) => { root.moveDelta(1); e.accepted = true; }
         }
 
         Text {

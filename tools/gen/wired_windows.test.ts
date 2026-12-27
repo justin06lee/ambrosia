@@ -1081,6 +1081,28 @@ Item {
             compare(App.reminderCalls.length, 2);
             verify(mailWin.remindToastText.indexOf("Couldn’t save reminder") >= 0);
 
+            // 3. Open Mailbox Quickly (Mailbox ▸ Go to Mailbox… / ⌥⌘J): auto-focus, Escape cancels, typing "Work" + Return switches to custom:work
+            Prefs.customMailboxesJson = JSON.stringify([{ id: "work", name: "Work Projects" }]);
+            mailWin.openMailboxQuickly();
+            wait(25);
+            const qOverlay = findByName(mailWin, "openMailboxOverlay");
+            const qInput = findByName(mailWin, "openMailboxQuicklyInput");
+            verify(qOverlay && qInput);
+            compare(qOverlay.visible, true);
+            tryCompare(qInput, "activeFocus", true);
+            keyClick(Qt.Key_Escape);
+            tryCompare(qOverlay, "visible", false);
+            compare(mailWin.mailbox, "inbox");
+
+            mailWin.openMailboxQuickly();
+            tryCompare(qOverlay, "visible", true);
+            tryCompare(qInput, "activeFocus", true);
+            typeText(this, "Work");
+            wait(15);
+            keyClick(Qt.Key_Return);
+            tryCompare(qOverlay, "visible", false);
+            compare(mailWin.mailbox, "custom:work");
+
             mailWin.close();
         }
     }
@@ -2560,6 +2582,149 @@ Item {
             if (run.status !== 0)
                 throw new Error(`RealActivityMonitor test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealActivityMonitorWindows::test_monitor_opens_inspector_cpu_usage_and_gpu_history()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("10. Reminders RemindersWindow.qml: RepeatWeekdaysPickerBar in InfoCard persists FREQ=WEEKLY;BYDAY=MO,WE,FR into Store & Escape closes InfoCard", () => {
+        const mod = buildAppModule(ROOT, "reminders", "Reminders", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property bool hour24: false
+    property bool dayFirst: false
+    property bool speaking: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal newReminderRequested()
+    signal filesGiven(var files)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function copy(t) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function takeFiles() { return []; }
+    function takeNewReminder() { return false; }
+    function openUrl(u) {}
+    function reveal(p) {}
+    function shareText(t, s, b) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+    function chooseImportFiles() {}
+    function exportIcs(u, t) { return true; }
+    function timeZones() { return ["UTC", "America/New_York"]; }
+    function systemTimeZone() { return "UTC"; }
+}`,
+            },
+            {
+                name: "Store",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string root: "/tmp/reminders"
+    property var writeCalls: []
+    signal changed()
+    function read() {
+        return [{
+            id: "reminders",
+            stamp: 1700000000000,
+            text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Reminders\\r\\n"
+                + "BEGIN:VTODO\\r\\nUID:r1\\r\\nSUMMARY:Standup\\r\\nDUE;VALUE=DATE:20261228\\r\\nRRULE:FREQ=WEEKLY\\r\\nEND:VTODO\\r\\n"
+                + "BEGIN:VTODO\\r\\nUID:r2\\r\\nSUMMARY:Buy milk\\r\\nEND:VTODO\\r\\n"
+                + "END:VCALENDAR\\r\\n"
+        }];
+    }
+    function write(id, text) { writeCalls = writeCalls.concat([{ id: id, text: text }]); return true; }
+    function remove(id) { return true; }
+    function readTemplates() { return []; }
+    function writeTemplate(id, text) { return true; }
+    function removeTemplate(id) { return true; }
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_reminders.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Reminders
+
+Item {
+    width: 1000; height: 750
+    ${QML_FIND_HELPER}
+
+    RemindersWindow {
+        id: remWin
+        visible: true
+
+        TestCase {
+            name: "RealRemindersWindowRepeatWeekdays"
+            when: windowShown
+
+            function test_repeat_weekdays_picker_saves_rrule_and_escape_closes() {
+                Theme.reduceMotion = true;
+                remWin.requestActivate();
+                wait(60);
+                // Select list "reminders" with 2 reminders (r1 weekly due Mon 2026-12-28, r2 plain)
+                remWin.show("list:reminders");
+                wait(30);
+                remWin.choose("reminders/r1");
+                remWin.info = "reminders/r1";
+                wait(35);
+                const picker = findByName(remWin, "repeatWeekdaysPicker");
+                const wedCell = findByName(remWin, "repeatWeekdayCell_3"); // Wed
+                const friCell = findByName(remWin, "repeatWeekdayCell_5"); // Fri
+                verify(picker && wedCell && friCell);
+                compare(picker.visible, true);
+
+                // Toggle Wednesday and Friday -> Store.write receives RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR
+                mouseClick(wedCell, wedCell.width / 2, wedCell.height / 2, Qt.LeftButton);
+                wait(25);
+                mouseClick(friCell, friCell.width / 2, friCell.height / 2, Qt.LeftButton);
+                wait(25);
+                verify(Store.writeCalls.length >= 2);
+                const lastIcs = Store.writeCalls[Store.writeCalls.length - 1].text;
+                verify(lastIcs.indexOf("RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR") >= 0);
+                // Second reminder r2 remains untouched in the written calendar
+                verify(lastIcs.indexOf("SUMMARY:Buy milk") >= 0);
+
+                // Return inside InfoCard keeps the card valid and commits; Escape closes InfoCard
+                keyClick(Qt.Key_Return);
+                wait(20);
+                keyClick(Qt.Key_Escape);
+                tryCompare(remWin, "info", "");
+
+                remWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealRemindersWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealRemindersWindowRepeatWeekdays::test_repeat_weekdays_picker_saves_rrule_and_escape_closes()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();

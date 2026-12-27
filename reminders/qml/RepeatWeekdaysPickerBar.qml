@@ -10,12 +10,13 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property bool matchNib: true
     property var selectedDays: [false, false, false, false, false, false, false]
     signal dayToggled(int dayIndex)
 
     readonly property var dayLabels: ["S", "M", "T", "W", "T", "F", "S"]
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: embedded ? "transparent" : (dark ? "#242222" : "#ffffff")
     readonly property color outerBorder: dark ? "#5b5959" : "#afafaf"
     readonly property color innerDivider: dark ? "#848383" : "#afafaf"
     readonly property color cellTop: dark ? "#3b3939" : "#e3e3e3"
@@ -28,7 +29,7 @@ Item {
     }
 
     Rectangle {
-        x: 0; y: 15; width: 169; height: 23
+        x: 0; y: root.embedded ? 0 : 15; width: 169; height: 23
         color: "transparent"
         border.width: 1
         border.color: root.outerBorder
@@ -47,6 +48,7 @@ Item {
         Repeater {
             model: 7
             delegate: Item {
+                objectName: "repeatWeekdayCell_" + index
                 required property int index
                 x: index * 24
                 y: 1

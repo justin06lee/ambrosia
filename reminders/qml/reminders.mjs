@@ -290,6 +290,62 @@ export function setRepeat(reminder, value) {
     reminder.rule = "";
 }
 
+// Returns a 7-element boolean array [Sun..Sat] for a weekly repeating reminder.
+export function weeklyDaysOf(reminder) {
+    const out = [false, false, false, false, false, false, false];
+    if (!reminder) return out;
+    if (reminder.repeat === "weekdays")
+        return [false, true, true, true, true, true, false];
+    if (reminder.repeat === "weekends")
+        return [true, false, false, false, false, false, true];
+    const rule = String(reminder.rule || "");
+    const m = /BYDAY=([A-Z,]+)/i.exec(rule);
+    if (m) {
+        for (const tok of m[1].toUpperCase().split(",")) {
+            const idx = dayCodes.indexOf(tok.trim());
+            if (idx >= 0) out[idx] = true;
+        }
+        if (out.some(Boolean)) return out;
+    }
+    if (reminder.due && reminder.due.date) {
+        const [y, mo, d] = parts(reminder.due.date);
+        const dow = new Date(y, mo - 1, d).getDay();
+        if (dow >= 0 && dow < 7) out[dow] = true;
+    }
+    return out;
+}
+
+// Updates a weekly reminder's selected weekdays (7-element [Sun..Sat] array),
+// mapping cleanly to standard presets or an RFC 5545 FREQ=WEEKLY;BYDAY=... rule.
+export function setWeeklyDays(reminder, days) {
+    if (!reminder || !Array.isArray(days) || days.length !== 7) return;
+    const active = [];
+    for (let i = 0; i < 7; ++i)
+        if (days[i]) active.push(i);
+    if (active.length === 0) return;
+    if (active.length === 5 && [1, 2, 3, 4, 5].every(d => days[d])) {
+        reminder.repeat = "weekdays";
+        reminder.rule = "";
+        return;
+    }
+    if (active.length === 2 && days[0] && days[6]) {
+        reminder.repeat = "weekends";
+        reminder.rule = "";
+        return;
+    }
+    const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => days[d]);
+    if (ordered.length === 1 && reminder.due && reminder.due.date) {
+        const [y, mo, d] = parts(reminder.due.date);
+        if (new Date(y, mo - 1, d).getDay() === ordered[0]) {
+            reminder.repeat = "weekly";
+            reminder.rule = "";
+            return;
+        }
+    }
+    reminder.repeat = "custom";
+    reminder.rule = "FREQ=WEEKLY;BYDAY=" + ordered.map(d => dayCodes[d]).join(",");
+}
+
 function addMonths(day, by) {
     const [year, month, date] = parts(day);
     const index = year * 12 + month - 1 + by;

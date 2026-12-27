@@ -1030,4 +1030,22 @@ describe("custom smart lists", () => {
         const q3 = R.sections([work, homeList], "all", now, { query: "priority:medium -is:scheduled" });
         expect(q3.flatMap((s: any) => s.rows.map((r: any) => r.title))).toEqual(["Ship gift box"]);
     });
+
+    test("weeklyDaysOf and setWeeklyDays round-trip RFC 5545 BYDAY rules", () => {
+        const mon = reminder("Standup", { due: { date: "2026-12-28", time: "" }, repeat: "weekly" });
+        expect(R.weeklyDaysOf(mon)).toEqual([false, true, false, false, false, false, false]);
+
+        R.setWeeklyDays(mon, [false, true, false, true, false, true, false]);
+        expect(mon.repeat).toBe("custom");
+        expect(mon.rule).toBe("FREQ=WEEKLY;BYDAY=MO,WE,FR");
+        expect(R.weeklyDaysOf(mon)).toEqual([false, true, false, true, false, true, false]);
+
+        R.setWeeklyDays(mon, [false, true, true, true, true, true, false]);
+        expect(mon.repeat).toBe("weekdays");
+        expect(R.weeklyDaysOf(mon)).toEqual([false, true, true, true, true, true, false]);
+
+        R.setWeeklyDays(mon, [true, false, false, false, false, false, true]);
+        expect(mon.repeat).toBe("weekends");
+        expect(R.weeklyDaysOf(mon)).toEqual([true, false, false, false, false, false, true]);
+    });
 });

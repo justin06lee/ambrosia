@@ -111,6 +111,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Archive"; shortcut: "Ctrl+6"; checkable: true; checked: bar.win.mailbox === "archive"; onTriggered: bar.win.selectMailbox("archive") }
         }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Go to Mailbox…"; shortcut: "Alt+Ctrl+J"; onTriggered: bar.win.openMailboxQuickly() }
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuItem { text: "Export Mailbox…"; onTriggered: bar.win.exportCurrentMailbox() }
