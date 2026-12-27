@@ -3959,9 +3959,9 @@ int main(int argc, char **argv) {
     assert(okUpd.value("ok").toBool() == true);
     assert(errors.isEmpty());
 
-    // 2. Make config dir read-only -> updateAccountSmtp fails AND rolls back in-memory account!
-    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfgBase.isEmpty()) cfgBase = QDir::homePath() + "/.config";
+    // 2. Make sandboxed XDG_CONFIG_HOME/ambrosia dir read-only -> updateAccountSmtp fails AND rolls back in-memory account!
+    QString cfgBase = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    assert(!cfgBase.isEmpty());
     const QString cfgDir = cfgBase + "/ambrosia";
     assert(chmod(cfgDir.toLocal8Bit().constData(), 0500) == 0);
 

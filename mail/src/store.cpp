@@ -38,7 +38,9 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     QDir().mkpath(m_dir);
     m_msgFile = m_dir + QStringLiteral("/messages.json");
     m_vipsFile = m_dir + QStringLiteral("/vips.json");
-    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString cfgBase = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (cfgBase.isEmpty())
+        cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     if (cfgBase.isEmpty())
         cfgBase = QDir::homePath() + QStringLiteral("/.config");
     const QString cfgDir = cfgBase + QStringLiteral("/ambrosia");
