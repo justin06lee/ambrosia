@@ -7,11 +7,19 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool hosted: false
     property bool transitionEnabled: true
     property string transitionName: "Item 1"
+    property var transitionChoices: ["Dissolve", "Slide", "Push", "Fade"]
+    property bool menuOpen: false
     property real speedValue: 0.14
     property int directionIndex: 1 // 0=U, 1=D, 2=L, 3=R
     property bool activeControls: true
+
+    signal transitionEnabledRequested(bool enabled)
+    signal transitionNameRequested(string name)
+    signal speedValueRequested(real speed)
+    signal directionIndexRequested(int index)
 
     implicitWidth: 195
     implicitHeight: 178
@@ -47,15 +55,28 @@ Item {
                     c.beginPath(); c.moveTo(4.0, 8.5); c.lineTo(6.8, 11.4); c.lineTo(12.2, 4.8); c.stroke();
                 }
             }
-            MouseArea { anchors.fill: parent; onClicked: root.transitionEnabled = !root.transitionEnabled }
+            MouseArea {
+                objectName: "slideshowTransitionCheck"
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    const next = !root.transitionEnabled;
+                    if (!root.hosted)
+                        root.transitionEnabled = next;
+                    root.transitionEnabledRequested(next);
+                }
+            }
         }
 
         Text { x: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Transition popup (84, 14.5, 108x24, r=7)
         Rectangle {
+            id: transitionPopup
+            objectName: "slideshowTransitionPopup"
             x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
-            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            opacity: root.transitionEnabled ? 1.0 : 0.45
+            Text { x: 12; width: parent.width - 30; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color s: root.ink; onSChanged: requestPaint()
@@ -67,6 +88,12 @@ Item {
                     c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: root.transitionEnabled
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.menuOpen = !root.menuOpen
             }
         }
 
@@ -99,6 +126,20 @@ Item {
                 color: "#ffffff"
                 border.width: root.dark ? 0 : 0.5
                 border.color: "#f4f4f4"
+            }
+            MouseArea {
+                objectName: "slideshowSpeedSlider"
+                anchors.fill: parent
+                enabled: root.transitionEnabled
+                cursorShape: Qt.PointingHandCursor
+                function updateFromX(mx) {
+                    const v = Math.max(0, Math.min(1, mx / 98));
+                    if (!root.hosted)
+                        root.speedValue = v;
+                    root.speedValueRequested(v);
+                }
+                onPressed: (mouse) => updateFromX(mouse.x)
+                onPositionChanged: (mouse) => { if (pressed) updateFromX(mouse.x); }
             }
         }
 
@@ -136,12 +177,71 @@ Item {
                             x: 0; y: 4; width: 1; height: 12
                             color: root.segDiv
                         }
-                        MouseArea { anchors.fill: parent; onClicked: root.directionIndex = index }
+                        MouseArea {
+                            objectName: "slideshowDir_" + index
+                            anchors.fill: parent
+                            enabled: root.transitionEnabled
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!root.hosted)
+                                    root.directionIndex = index;
+                                root.directionIndexRequested(index);
+                            }
+                        }
                     }
                 }
             }
         }
 
         Text { x: 26; y: 111; width: 52.5; horizontalAlignment: Text.AlignRight; text: "Preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+
+        // Dropdown menu for transitionChoices (above sliders)
+        Rectangle {
+            visible: root.menuOpen
+            x: 84; y: 40; width: 108
+            height: transitionMenuCol.implicitHeight + 8
+            radius: 7
+            z: 20
+            color: root.dark ? "#323030" : "#ffffff"
+            border.width: 1
+            border.color: root.dark ? "#545252" : "#d4d4d4"
+
+            Column {
+                id: transitionMenuCol
+                x: 4; y: 4; width: parent.width - 8
+                Repeater {
+                    model: root.transitionChoices
+                    delegate: Rectangle {
+                        required property string modelData
+                        required property int index
+                        objectName: "slideshowTransitionOpt_" + index
+                        width: parent.width; height: 22; radius: 5
+                        color: trOptMa.containsMouse
+                            ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
+                            : "transparent"
+                        Text {
+                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            textFormat: Text.PlainText
+                            color: trOptMa.containsMouse ? "#ffffff" : root.ink
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: trOptMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.menuOpen = false;
+                                if (!root.hosted)
+                                    root.transitionName = modelData;
+                                root.transitionNameRequested(modelData);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

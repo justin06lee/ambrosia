@@ -40,11 +40,18 @@ Window {
     property bool wasActive: false
     // A picture stays this long, of which the transition at each end.
     property int hold: 4500
-    readonly property int fade: 1000
+    property int fade: 1000
+    property bool fitToMusic: false
     property string transitionStyle: "Dissolve"
+    property string transitionDirection: "R" // "U" | "D" | "L" | "R"
     property bool kenBurns: true
     property string activeVideoPath: ""
     property string musicPath: ""
+    readonly property int effectiveHold: {
+        if (fitToMusic && musicPath !== "" && bgMusic && bgMusic.duration > 0 && count > 0)
+            return Math.max(1000, Math.round(bgMusic.duration / count));
+        return Math.max(500, hold);
+    }
     readonly property var videoPlayer: slideVideo.item ? slideVideo.item.player : null
     readonly property var bgMusic: musicLoader.item ? musicLoader.item.player : null
 
@@ -71,6 +78,8 @@ Window {
         two.opacity = 0;
         one.x = 0;
         two.x = 0;
+        one.y = 0;
+        two.y = 0;
         one.scale = 1;
         two.scale = 1;
         first = false;
@@ -170,38 +179,60 @@ Window {
         stopTransitions();
         incoming.z = 2;
         outgoing.z = 1;
-        const dir = direction >= 0 ? 1 : -1;
+        const clampedDur = Math.max(120, Math.min(2500, dur));
+        if (transitionStyle === "None") {
+            incoming.x = 0;
+            incoming.y = 0;
+            outgoing.x = 0;
+            outgoing.y = 0;
+            incoming.opacity = 1;
+            outgoing.opacity = 0;
+            finishTransition();
+            return;
+        }
+        const vertical = (transitionDirection === "U" || transitionDirection === "D");
+        const baseSign = (transitionDirection === "L" || transitionDirection === "U") ? -1 : 1;
+        const dir = (direction >= 0 ? 1 : -1) * baseSign;
         if (transitionStyle === "Slide") {
             outgoing.x = 0;
-            incoming.x = dir * show.width;
+            outgoing.y = 0;
+            incoming.x = vertical ? 0 : (dir * show.width);
+            incoming.y = vertical ? (dir * show.height) : 0;
             incoming.opacity = 1;
             slideAnim.incoming = incoming;
             slideAnim.outgoing = outgoing;
-            slideAnim.time = dur;
+            slideAnim.time = clampedDur;
             slideAnim.restart();
         } else if (transitionStyle === "Push") {
             outgoing.x = 0;
-            incoming.x = dir * show.width;
+            outgoing.y = 0;
+            incoming.x = vertical ? 0 : (dir * show.width);
+            incoming.y = vertical ? (dir * show.height) : 0;
             incoming.opacity = 1;
             pushAnim.incoming = incoming;
             pushAnim.outgoing = outgoing;
-            pushAnim.outTo = -dir * show.width;
-            pushAnim.time = dur;
+            pushAnim.outToX = vertical ? 0 : (-dir * show.width);
+            pushAnim.outToY = vertical ? (-dir * show.height) : 0;
+            pushAnim.time = clampedDur;
             pushAnim.restart();
         } else if (transitionStyle === "Fade") {
             incoming.x = 0;
+            incoming.y = 0;
             outgoing.x = 0;
+            outgoing.y = 0;
             incoming.opacity = 0;
             fadeAnim.incoming = incoming;
             fadeAnim.outgoing = outgoing;
-            fadeAnim.time = Math.max(120, Math.round(dur / 2));
+            fadeAnim.time = Math.max(120, Math.round(clampedDur / 2));
             fadeAnim.restart();
         } else {
             incoming.x = 0;
+            incoming.y = 0;
             outgoing.x = 0;
+            outgoing.y = 0;
             cross.incoming = incoming;
             cross.outgoing = outgoing;
-            cross.time = dur;
+            cross.time = clampedDur;
             cross.restart();
         }
     }
@@ -268,6 +299,7 @@ Window {
         property Image outgoing: null
         property int time: show.fade
         NumberAnimation { target: slideAnim.incoming; property: "x"; to: 0; duration: Theme.reduceMotion ? 0 : slideAnim.time; easing.type: Easing.OutCubic }
+        NumberAnimation { target: slideAnim.incoming; property: "y"; to: 0; duration: Theme.reduceMotion ? 0 : slideAnim.time; easing.type: Easing.OutCubic }
         NumberAnimation { target: slideAnim.outgoing; property: "opacity"; to: 0; duration: Theme.reduceMotion ? 0 : slideAnim.time; easing.type: Easing.OutCubic }
         onFinished: show.finishTransition()
     }
@@ -275,14 +307,18 @@ Window {
         id: pushAnim
         property Image incoming: null
         property Image outgoing: null
-        property real outTo: -show.width
+        property real outToX: -show.width
+        property real outToY: 0
         property int time: show.fade
         NumberAnimation { target: pushAnim.incoming; property: "x"; to: 0; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
-        NumberAnimation { target: pushAnim.outgoing; property: "x"; to: pushAnim.outTo; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.incoming; property: "y"; to: 0; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.outgoing; property: "x"; to: pushAnim.outToX; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.outgoing; property: "y"; to: pushAnim.outToY; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
         onFinished: {
             if (outgoing) {
                 outgoing.opacity = 0;
                 outgoing.x = 0;
+                outgoing.y = 0;
             }
             show.finishTransition();
         }
@@ -298,7 +334,7 @@ Window {
     }
     Timer {
         id: turn
-        interval: show.hold
+        interval: show.effectiveHold
         onTriggered: {
             show.quick = false;
             show.wanted = true;

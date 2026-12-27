@@ -7,15 +7,33 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool hosted: false
     property var libraries: ["Item 1", "Item 2", "Item 3"]
     property int currentLibrary: 0
+    property bool menuOpen: false
     property string query: ""
     property string placeholder: "All"
     property var tracks: []
     property int selectedTrack: -1
 
+    signal librarySelected(int index)
+    signal queryEdited(string text)
     signal previewToggled()
     signal trackChosen(int index)
+    signal trackObjectChosen(var track)
+
+    readonly property var filteredTracks: {
+        const q = String(query || "").trim().toLowerCase();
+        const src = tracks || [];
+        const out = [];
+        for (let i = 0; i < src.length; ++i) {
+            const item = src[i];
+            const title = typeof item === "string" ? item : String((item && item.title) || "");
+            if (q === "" || title.toLowerCase().indexOf(q) >= 0)
+                out.push({ origIndex: i, raw: item, title: title });
+        }
+        return out;
+    }
 
     implicitWidth: 239
     implicitHeight: 376
@@ -79,8 +97,10 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "musicPickerLibraryPopup"
             anchors.fill: parent
-            onClicked: root.currentLibrary = (root.currentLibrary + 1) % Math.max(1, root.libraries.length)
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.menuOpen = !root.menuOpen
         }
     }
 
@@ -93,7 +113,9 @@ Rectangle {
         color: root.ctrlFill
 
         MouseArea {
+            objectName: "musicPickerPreviewBtn"
             anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
             onClicked: root.previewToggled()
         }
     }
@@ -137,13 +159,18 @@ Rectangle {
 
         TextInput {
             id: searchInput
+            objectName: "musicPickerSearchInput"
             x: 25
             y: 0
             width: parent.width - 33
             height: parent.height
             verticalAlignment: TextInput.AlignVCenter
             text: root.query
-            onTextEdited: root.query = text
+            onTextEdited: {
+                if (!root.hosted)
+                    root.query = text;
+                root.queryEdited(text);
+            }
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -175,11 +202,14 @@ Rectangle {
         ListView {
             anchors.fill: parent
             clip: true
-            model: root.tracks
+            model: root.filteredTracks
             delegate: Rectangle {
+                required property var modelData
+                required property int index
+                objectName: "musicPickerTrack_" + index
                 width: ListView.view.width
                 height: 22
-                color: index === root.selectedTrack
+                color: modelData.origIndex === root.selectedTrack
                      ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
                      : "transparent"
 
@@ -188,8 +218,9 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 20
                     elide: Text.ElideRight
-                    text: typeof modelData === "string" ? modelData : (modelData.title || "")
-                    color: index === root.selectedTrack ? "#ffffff" : root.inkPrimary
+                    text: modelData.title
+                    textFormat: Text.PlainText
+                    color: modelData.origIndex === root.selectedTrack ? "#ffffff" : root.inkPrimary
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.variableAxes: ({ "opsz": 12 })
@@ -198,9 +229,61 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        root.selectedTrack = index;
-                        root.trackChosen(index);
+                        if (!root.hosted)
+                            root.selectedTrack = modelData.origIndex;
+                        root.trackChosen(modelData.origIndex);
+                        root.trackObjectChosen(modelData.raw);
+                    }
+                }
+            }
+        }
+    }
+
+    // Library popup menu
+    Rectangle {
+        visible: root.menuOpen
+        x: 23; y: 36; width: 152
+        height: libMenuCol.implicitHeight + 8
+        radius: 7
+        z: 20
+        color: root.dark ? "#323030" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#545252" : "#d4d4d4"
+
+        Column {
+            id: libMenuCol
+            x: 4; y: 4; width: parent.width - 8
+            Repeater {
+                model: root.libraries
+                delegate: Rectangle {
+                    required property string modelData
+                    required property int index
+                    objectName: "musicPickerLibraryOpt_" + index
+                    width: parent.width; height: 22; radius: 5
+                    color: libOptMa.containsMouse
+                        ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
+                        : "transparent"
+                    Text {
+                        x: 8; anchors.verticalCenter: parent.verticalCenter
+                        text: modelData
+                        textFormat: Text.PlainText
+                        color: libOptMa.containsMouse ? "#ffffff" : root.inkPrimary
+                        font.family: Theme.uiFont; font.pixelSize: 12
+                        font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: libOptMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.menuOpen = false;
+                            if (!root.hosted)
+                                root.currentLibrary = index;
+                            root.librarySelected(index);
+                        }
                     }
                 }
             }

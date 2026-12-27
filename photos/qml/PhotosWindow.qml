@@ -744,9 +744,49 @@ Window {
     // all of the row shown, from the one open or chosen (none: the first
     // in view).
     readonly property bool canPlay: !cards && !hiddenLocked && shelf.count > 0
+    property bool slideshowAuthorOpen: false
+    property int slideshowAuthorTab: 0
+    property bool slideshowFitToMusic: false
+    property real slideshowCustomDuration: 0.39 // ~4.5s (1..10s)
+    property bool slideshowTransitionEnabled: true
+    property string slideshowTransitionName: "Dissolve"
+    property real slideshowSpeedValue: 0.43 // ~1.0s (0.25..2.0s)
+    property int slideshowDirectionIndex: 3 // 0=U, 1=D, 2=L, 3=R
+    property bool slideshowLibraryExpanded: true
+    property int slideshowMusicLibraryIndex: 0
+    property string slideshowMusicQuery: ""
+    property var slideshowLibraryTracks: []
+    property var slideshowSelectedTrack: null
+    readonly property var slideshowDirNames: ["U", "D", "L", "R"]
+
+    function syncSlideshowSettings() {
+        slideshow.fitToMusic = slideshowFitToMusic;
+        slideshow.hold = Math.round(1000 + slideshowCustomDuration * 9000);
+        slideshow.fade = Math.round(250 + slideshowSpeedValue * 1750);
+        slideshow.transitionStyle = slideshowTransitionEnabled ? slideshowTransitionName : "None";
+        slideshow.transitionDirection = slideshowDirNames[Math.max(0, Math.min(3, slideshowDirectionIndex))] || "R";
+        slideshow.musicPath = slideshowSelectedTrack && slideshowSelectedTrack.path ? String(slideshowSelectedTrack.path) : "";
+    }
+    function openSlideshowAuthor() {
+        if (!canPlay)
+            return;
+        slideshowLibraryTracks = App.scanMusicLibrary ? Array.from(App.scanMusicLibrary() || []) : [];
+        if (slideshow.musicPath && (!slideshowSelectedTrack || slideshowSelectedTrack.path !== slideshow.musicPath)) {
+            const base = String(slideshow.musicPath).split("/").pop().replace(/\.[^.]+$/, "");
+            slideshowSelectedTrack = { title: base || slideshow.musicPath, path: slideshow.musicPath };
+        }
+        syncSlideshowSettings();
+        slideshowAuthorOpen = true;
+    }
+    function closeSlideshowAuthor() {
+        slideshowAuthorOpen = false;
+        takeKeys();
+    }
     function playSlideshow() {
         if (!canPlay || slideshow.visible)
             return;
+        slideshowAuthorOpen = false;
+        syncSlideshowSettings();
         const chosen = viewing ? [] : pickedPaths();
         if (chosen.length > 1)
             slideshow.play(chosen, 0);
@@ -770,6 +810,13 @@ Window {
     }
     Connections {
         target: App
+        function onMusicChosen(path) {
+            if (!path)
+                return;
+            const base = String(path).split("/").pop().replace(/\.[^.]+$/, "");
+            win.slideshowSelectedTrack = { title: base || path, path: path };
+            win.syncSlideshowSettings();
+        }
         function onSlideshowTargetChosen(outputPath) {
             if (!outputPath || win.pendingSlideshowPaths.length === 0)
                 return;
@@ -1690,6 +1737,175 @@ Window {
                         }
                     }
                 }
+            }
+        }
+
+        // Slideshow Author inspector drawer (File ▸ Slideshow Settings…):
+        // hosts SlideshowAuthorSidebar with Themes (Duration + Transition) & Music (Selected + MusicPickerPane).
+        Item {
+            id: slideshowAuthorDrawer
+            objectName: "slideshowAuthorDrawer"
+            visible: win.slideshowAuthorOpen
+            anchors.top: parent.top
+            anchors.topMargin: Look.toolbar
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: 239
+            z: 50
+
+            Shortcut {
+                sequences: ["Escape", "Ctrl+.", "Meta+."]
+                enabled: win.slideshowAuthorOpen
+                onActivated: {
+                    if (slideshowTransitionPane.menuOpen)
+                        slideshowTransitionPane.menuOpen = false;
+                    else if (slideshowMusicPicker.menuOpen)
+                        slideshowMusicPicker.menuOpen = false;
+                    else
+                        win.closeSlideshowAuthor();
+                }
+            }
+            Shortcut {
+                sequences: ["Return", "Enter"]
+                enabled: win.slideshowAuthorOpen && !slideshowTransitionPane.menuOpen && !slideshowMusicPicker.menuOpen
+                onActivated: win.playSlideshow()
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 1
+                z: 5
+                color: Look.dark ? "#474646" : "#dedede"
+            }
+
+            SlideshowAuthorSidebar {
+                id: slideshowAuthorSidebar
+                objectName: "slideshowAuthorSidebar"
+                anchors.fill: parent
+                dark: Look.dark
+                hosted: true
+                activeTab: win.slideshowAuthorTab
+                onTabChanged: (index) => {
+                    slideshowTransitionPane.menuOpen = false;
+                    slideshowMusicPicker.menuOpen = false;
+                    win.slideshowAuthorTab = index;
+                }
+                onPlayClicked: win.playSlideshow()
+
+                bodyContent: [
+                    Flickable {
+                        visible: win.slideshowAuthorTab === 0
+                        anchors.fill: parent
+                        clip: true
+                        contentWidth: width
+                        contentHeight: themesCol.implicitHeight + 24
+                        Column {
+                            id: themesCol
+                            x: 22; y: 12
+                            width: 195
+                            spacing: 12
+                            SlideshowDurationPane {
+                                id: slideshowDurationPane
+                                objectName: "slideshowDurationPane"
+                                dark: Look.dark
+                                hosted: true
+                                fitToMusic: win.slideshowFitToMusic
+                                customDuration: win.slideshowCustomDuration
+                                onFitToMusicRequested: (fit) => {
+                                    win.slideshowFitToMusic = fit;
+                                    win.syncSlideshowSettings();
+                                }
+                                onCustomDurationRequested: (value) => {
+                                    win.slideshowCustomDuration = value;
+                                    win.syncSlideshowSettings();
+                                }
+                            }
+                            SlideshowTransitionPane {
+                                id: slideshowTransitionPane
+                                objectName: "slideshowTransitionPane"
+                                dark: Look.dark
+                                hosted: true
+                                transitionEnabled: win.slideshowTransitionEnabled
+                                transitionName: win.slideshowTransitionName
+                                speedValue: win.slideshowSpeedValue
+                                directionIndex: win.slideshowDirectionIndex
+                                onTransitionEnabledRequested: (enabled) => {
+                                    win.slideshowTransitionEnabled = enabled;
+                                    win.syncSlideshowSettings();
+                                }
+                                onTransitionNameRequested: (name) => {
+                                    win.slideshowTransitionName = name;
+                                    win.syncSlideshowSettings();
+                                }
+                                onSpeedValueRequested: (speed) => {
+                                    win.slideshowSpeedValue = speed;
+                                    win.syncSlideshowSettings();
+                                }
+                                onDirectionIndexRequested: (idx) => {
+                                    win.slideshowDirectionIndex = idx;
+                                    win.syncSlideshowSettings();
+                                }
+                            }
+                        }
+                    },
+                    SlideshowMusicSettingsPane {
+                        id: slideshowMusicSettingsPane
+                        objectName: "slideshowMusicSettingsPane"
+                        visible: win.slideshowAuthorTab === 1
+                        anchors.fill: parent
+                        dark: Look.dark
+                        hosted: true
+                        selectedTracks: win.slideshowSelectedTrack ? [win.slideshowSelectedTrack] : []
+                        libraryTracks: win.slideshowLibraryTracks
+                        libraryExpanded: win.slideshowLibraryExpanded
+                        onToggleLibraryClicked: win.slideshowLibraryExpanded = !win.slideshowLibraryExpanded
+                        onTrackRemoved: (index) => {
+                            if (index === 0) {
+                                win.slideshowSelectedTrack = null;
+                                win.syncSlideshowSettings();
+                            }
+                        }
+                        libraryContent: [
+                            MusicPickerPane {
+                                id: slideshowMusicPicker
+                                objectName: "slideshowMusicPicker"
+                                anchors.fill: parent
+                                dark: Look.dark
+                                hosted: true
+                                libraries: ["Music Library", "Choose Audio File…"]
+                                currentLibrary: win.slideshowMusicLibraryIndex
+                                query: win.slideshowMusicQuery
+                                placeholder: "Search Music"
+                                tracks: win.slideshowLibraryTracks
+                                selectedTrack: {
+                                    if (!win.slideshowSelectedTrack)
+                                        return -1;
+                                    for (let i = 0; i < win.slideshowLibraryTracks.length; ++i)
+                                        if (win.slideshowLibraryTracks[i].path === win.slideshowSelectedTrack.path)
+                                            return i;
+                                    return -1;
+                                }
+                                onLibrarySelected: (idx) => {
+                                    if (idx === 1) {
+                                        App.chooseMusicFile();
+                                    } else {
+                                        win.slideshowMusicLibraryIndex = idx;
+                                        win.slideshowLibraryTracks = App.scanMusicLibrary ? Array.from(App.scanMusicLibrary() || []) : [];
+                                    }
+                                }
+                                onQueryEdited: (text) => { win.slideshowMusicQuery = text; }
+                                onTrackObjectChosen: (track) => {
+                                    if (!track || !track.path)
+                                        return;
+                                    win.slideshowSelectedTrack = track;
+                                    win.syncSlideshowSettings();
+                                }
+                            }
+                        ]
+                    }
+                ]
             }
         }
 

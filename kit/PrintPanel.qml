@@ -90,9 +90,19 @@ Window {
     property string preset: "default"
     property var savedPresets: []
     property bool layoutOpen: false
+    property bool appOptionsOpen: true
+    property var appOptions: ({})
     property int pagesPerSheet: 1
     property int scalePercent: 100
     property bool printHeaderFooter: false
+    function setAppOption(key, value) {
+        const next = Object.assign({}, appOptions);
+        next[key] = value;
+        appOptions = next;
+        if (key === "printHeaderFooter")
+            printHeaderFooter = Boolean(value);
+        make();
+    }
     // Format sorted 1-based selected page numbers into a compact CUPS page-ranges string ("1,3-5,8").
     function formatPageRanges(pages) {
         const sorted = Array.from(new Set((pages ?? []).map(Number).filter(n => n >= 1 && n <= pageCount))).sort((a, b) => a - b);
@@ -202,12 +212,22 @@ Window {
             return;
         paper = key;
         kept.paper = key;
+        if (job && job.initialOptions) {
+            appOptions = Object.assign({}, job.initialOptions);
+            if (typeof job.initialOptions.printHeaderFooter === "boolean")
+                printHeaderFooter = job.initialOptions.printHeaderFooter;
+        }
         make();
     }
     function turn(sideways) {
         if (sideways === landscape)
             return;
         landscape = sideways;
+        if (job && job.initialOptions) {
+            appOptions = Object.assign({}, job.initialOptions);
+            if (typeof job.initialOptions.printHeaderFooter === "boolean")
+                printHeaderFooter = job.initialOptions.printHeaderFooter;
+        }
         make();
     }
     // The PDF for the paper as it is now.
@@ -217,7 +237,8 @@ Window {
         if (job.make) {
             const was = file, next = Cups.scratch();
             const size = landscape ? Qt.size(sheet.height, sheet.width) : Qt.size(sheet.width, sheet.height);
-            if (!job.make(next, size)) {
+            const opts = Object.assign({}, appOptions, { printHeaderFooter: printHeaderFooter });
+            if (!job.make(next, size, opts)) {
                 trouble = "The document could not be prepared for printing.";
                 return;
             }
@@ -244,6 +265,11 @@ Window {
             if (same)
                 paper = same.key;
             landscape = job.paper.width > job.paper.height;
+        }
+        if (job && job.initialOptions) {
+            appOptions = Object.assign({}, job.initialOptions);
+            if (typeof job.initialOptions.printHeaderFooter === "boolean")
+                printHeaderFooter = job.initialOptions.printHeaderFooter;
         }
         make();
         toPage = pageCount;
@@ -968,6 +994,7 @@ Window {
             // Scrollable right form (macOS 27.3 NSPrintPanel: below pinned Printer/Presets card, down to footer).
             Flickable {
                 id: rightForm
+                objectName: "printRightForm"
                 x: 248
                 y: printerCard.y + printerCard.height + 12
                 width: 532
@@ -1338,6 +1365,70 @@ Window {
                                     Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
+                            }
+                        }
+                    }
+
+                    // Optional App-specific Print Accessory section (e.g. Notes PrintAccessoryView)
+                    Item {
+                        objectName: "printAppOptionsSection"
+                        visible: panel.job !== null && panel.job.accessory !== undefined && panel.job.accessory !== null
+                        width: parent.width
+                        height: visible ? (panel.appOptionsOpen ? (44 + Math.max(49, appAccessoryLoader.implicitHeight + 16)) : 44) : 0
+
+                        Item {
+                            width: parent.width
+                            height: 40
+                            Shape {
+                                x: 4
+                                y: 11
+                                width: 8
+                                height: 10
+                                rotation: panel.appOptionsOpen ? 90 : 0
+                                transformOrigin: Item.Center
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: panel.quiet
+                                    strokeWidth: 1.5
+                                    fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap
+                                    joinStyle: ShapePath.RoundJoin
+                                    PathSvg { path: "M2 1.5L6.2 5 2 8.5" }
+                                }
+                            }
+                            Words {
+                                x: 18
+                                y: 8
+                                text: (panel.job && panel.job.accessoryTitle) ? String(panel.job.accessoryTitle) : "Options"
+                                font.weight: Font.Medium
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: panel.appOptionsOpen = !panel.appOptionsOpen
+                            }
+                        }
+
+                        Rectangle {
+                            visible: panel.appOptionsOpen
+                            y: 44
+                            width: parent.width
+                            height: Math.max(49, appAccessoryLoader.implicitHeight + 16)
+                            radius: 12
+                            color: panel.box
+                            border.width: 1
+                            border.color: panel.boxRim
+
+                            Loader {
+                                id: appAccessoryLoader
+                                objectName: "printAppAccessoryLoader"
+                                x: 12
+                                y: 8
+                                width: parent.width - 24
+                                sourceComponent: (panel.job && panel.job.accessory) ? panel.job.accessory : null
+                                onLoaded: {
+                                    if (item && item.hasOwnProperty("printPanel"))
+                                        item.printPanel = panel;
+                                }
                             }
                         }
                     }

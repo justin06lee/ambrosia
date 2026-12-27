@@ -7,10 +7,14 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool hosted: false
     property bool fitToMusic: true
     property real customDuration: 0.5
     property bool activeControls: true
     property bool matchNib: false
+
+    signal fitToMusicRequested(bool fit)
+    signal customDurationRequested(real value)
 
     implicitWidth: 195
     implicitHeight: 159
@@ -53,7 +57,16 @@ Item {
                 }
             }
             Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: "Fit to Music"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-            MouseArea { anchors.fill: parent; onClicked: root.fitToMusic = true }
+            MouseArea {
+                objectName: "slideshowFitToMusicRadio"
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (!root.hosted)
+                        root.fitToMusic = true;
+                    root.fitToMusicRequested(true);
+                }
+            }
         }
 
         Text {
@@ -83,7 +96,16 @@ Item {
                 }
             }
             Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: "Custom"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-            MouseArea { anchors.fill: parent; onClicked: root.fitToMusic = false }
+            MouseArea {
+                objectName: "slideshowCustomDurationRadio"
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    if (!root.hosted)
+                        root.fitToMusic = false;
+                    root.fitToMusicRequested(false);
+                }
+            }
         }
 
         // Custom slider (macOS 27.3 settled layout: x=80.5..187.5, w=107, left fill + pill thumb)
@@ -100,6 +122,22 @@ Item {
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
             border.color: "#f0f0f0"
+        }
+        MouseArea {
+            objectName: "slideshowDurationSlider"
+            x: 78; y: 120; width: 112; height: 24
+            cursorShape: Qt.PointingHandCursor
+            function updateFromX(mx) {
+                const v = Math.max(0, Math.min(1, (mx - 11.5) / 89));
+                if (!root.hosted) {
+                    root.fitToMusic = false;
+                    root.customDuration = v;
+                }
+                root.fitToMusicRequested(false);
+                root.customDurationRequested(v);
+            }
+            onPressed: (mouse) => updateFromX(mouse.x)
+            onPositionChanged: (mouse) => { if (pressed) updateFromX(mouse.x); }
         }
 
         Text {

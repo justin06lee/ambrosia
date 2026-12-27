@@ -241,7 +241,8 @@ public:
     // The note on paper, as a PDF.
     // `size`: the paper's in points (wider than tall: on its side); none
     // is the region's, upright.
-    Q_INVOKABLE bool exportPdf(const QUrl &file, const QString &title, const QSizeF &size = QSizeF()) const;
+    // `options`: optional print accessory map ({ printHeaderFooter: bool, rewrapToFit: bool }).
+    Q_INVOKABLE bool exportPdf(const QUrl &file, const QString &title, const QSizeF &size = QSizeF(), const QVariantMap &options = QVariantMap()) const;
 
 Q_SIGNALS:
     void documentChanged();

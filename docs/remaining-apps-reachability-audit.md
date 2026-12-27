@@ -50,10 +50,11 @@ Completes full-repository reachability triage across every remaining app/area af
 ## 2. Preview (`39/93` reachable, `54` unreachable)
 *Wired in Round UA*: `preview-app/qml/MarkupTextAttributesPopover.qml` (mounted inside `MarkupBar.qml` `sizesMenu`, driving real `view.setStyle()` for font family, size input/stepper with `6..200` validation, independent B/I/U toggles, 4-way alignment including `justify` in `MarkupLayer.qml` + `preview-app/src/app.cpp`, and color well popover, tested inside real `PreviewWindow.qml`).
 
-### (a) Real Preview surfaces worth wiring (1)
-- `preview-app/qml/AssignColorProfileSheet.qml` — `Tools ▸ Assign Profile…` if ICC profile tagging is added to `edits.h`.
+### (a) Real Preview surfaces worth wiring (0)
+*(Audited in Round UF: `preview-app/qml/AssignColorProfileSheet.qml` is a Group (c) duplicate of already-wired `preview-app/qml/ProfileCard.qml`, which already backs `Tools ▸ Assign Profile…` via `App::assignProfile()` + `QColorSpace`.)*
 
-### (c) Duplicates of already-working Preview surfaces (26 — working version kept)
+### (c) Duplicates of already-working Preview surfaces (27 — working version kept)
+- `preview-app/qml/AssignColorProfileSheet.qml` — **duplicate of `preview-app/qml/ProfileCard.qml`** (`ProfileCard.qml` is already wired to `Tools ▸ Assign Profile…` and real `App::assignProfile()` ICC `QColorSpace` tagging).
 - `preview-app/qml/AdjustColorPane.qml`, `preview-app/qml/AdjustColorPanel.qml`, `preview-app/qml/ImageAdjustSlidersPane.qml`, `preview-app/qml/ImageCorrectionPane.qml`, `preview-app/qml/ToneMappingPane.qml` — **duplicates of `preview-app/qml/AdjustColorCard.qml`** (live draggable histogram/Levels + Exposure/Contrast/Highlights/Shadows/Saturation/Temperature/Tint/Sepia/Sharpness card).
 - `preview-app/qml/DocumentSizingSheet.qml` — **duplicate of `preview-app/qml/SizeCard.qml`** (live Adjust Size sheet).
 - `preview-app/qml/GeneralPrefsPane.qml`, `preview-app/qml/ImagesPrefsPane.qml`, `preview-app/qml/PdfPrefsPane.qml`, `preview-app/qml/RenderingPrefsPane.qml` — **duplicates of tabs inside `preview-app/qml/SettingsWindow.qml`**.
