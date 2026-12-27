@@ -271,10 +271,17 @@ QtObject {
     property var renamedTo: []
     property var savedPaths: []
     property var savedData: []
+    property var trashedPaths: []
     property string currentStamp: "stamp-1"
     property bool failWrite: false
     property bool failRead: false
+    property bool failTrash: false
     signal recentsCorrupt(string path)
+    function moveToTrash(p) {
+        if (failTrash) return false;
+        trashedPaths = trashedPaths.concat([String(p)]);
+        return true;
+    }
     function fileStamp(p) { return currentStamp; }
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
@@ -1092,6 +1099,98 @@ Item {
                 tryCompare(teAlert, "visible", false, 500);
                 compare(App.savedPaths.length, writesBeforeZf + 2);
                 compare(zfSaveThen, 2);
+
+                // Round ZH: Ctrl+Backspace & Meta+Backspace MUST NEVER trash the document in editor,
+                // find field, or title popover; and trashDocument() MUST ask before discarding unsaved edits!
+                App.trashedPaths = [];
+                App.failTrash = false;
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.rich = false;
+                edWin.edit.text = "Keep this line";
+                edWin.editor.modified = true;
+
+                // (1) Caret in main document text
+                edWin.edit.forceActiveFocus();
+                edWin.edit.cursorPosition = edWin.edit.text.length;
+                wait(20);
+                keyClick(Qt.Key_Backspace, Qt.ControlModifier);
+                keyClick(Qt.Key_Backspace, Qt.MetaModifier);
+                wait(20);
+                compare(App.trashedPaths.length, 0);
+                compare(edWin.visible, true);
+                compare(teAlert.visible, false);
+
+                // (2) Focus in Find bar field
+                edWin.find(false);
+                wait(20);
+                const findBarNode = findByName(edWin, "editorFindBar");
+                verify(findBarNode !== null);
+                findBarNode.text = "search term";
+                wait(20);
+                keyClick(Qt.Key_Backspace, Qt.ControlModifier);
+                keyClick(Qt.Key_Backspace, Qt.MetaModifier);
+                wait(20);
+                compare(App.trashedPaths.length, 0);
+                compare(edWin.visible, true);
+                compare(teAlert.visible, false);
+                edWin.finding = false;
+                wait(15);
+
+                // (3) Focus in Title popover name field
+                edWin.openTitlePopover();
+                wait(25);
+                verify(edWin.titlePopoverOpen);
+                keyClick(Qt.Key_Backspace, Qt.ControlModifier);
+                keyClick(Qt.Key_Backspace, Qt.MetaModifier);
+                wait(20);
+                compare(App.trashedPaths.length, 0);
+                compare(edWin.visible, true);
+                compare(teAlert.visible, false);
+                edWin.titlePopoverOpen = false;
+                wait(15);
+
+                // (4) trashDocument() with unsaved edits asks first; Cancel preserves file & unsaved text!
+                edWin.edit.text = "Unsaved precious text";
+                edWin.editor.modified = true;
+                edWin.trashDocument();
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("to the Trash?") >= 0);
+                compare(App.trashedPaths.length, 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(App.trashedPaths.length, 0);
+                compare(edWin.visible, true);
+                compare(edWin.edit.text, "Unsaved precious text");
+
+                // (5) trashDocument() -> Move to Trash with failed trash keeps window & unsaved text!
+                App.failTrash = true;
+                edWin.trashDocument();
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("trash");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Could not move document to Trash") >= 0);
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.visible, true);
+                compare(edWin.edit.text, "Unsaved precious text");
+                App.failTrash = false;
+
+                // (6) trashDocument() -> Move to Trash succeeds -> trashes & closes!
+                edWin.trashDocument();
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("trash");
+                tryCompare(edWin, "visible", false, 500);
+                compare(App.trashedPaths.length, 1);
+
+                // (7) trashDocument() when CLEAN (no unsaved edits) trashes directly without asking!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.editor.modified = false;
+                edWin.trashDocument();
+                tryCompare(edWin, "visible", false, 500);
+                compare(teAlert.visible, false);
+                compare(App.trashedPaths.length, 2);
             }
         }
     }
