@@ -52,6 +52,8 @@ public:
     // Whether PROGRAM is installed, and starting it (System Report…).
     Q_INVOKABLE bool has(const QString &program) const;
     Q_INVOKABLE void run(const QString &program, const QStringList &arguments = {});
+    // Speaks a preview sample using the shared kit/speech.h rate & volume formula.
+    Q_INVOKABLE void previewSpeech(double rate, double volume, const QString &sample);
     // Gives the frameless window KWin's shadow, for its corner radius.
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     // The first pane is on screen: grab it if asked to.

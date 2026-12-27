@@ -13,6 +13,7 @@ Item {
     property bool dark: Theme.dark
     property bool embedded: false
     property string statusHeading: "Printer Sharing is On"
+    property string errorText: ""
     // Each printer entry may be a string or { name, title, shared }.
     property var printers: []
     property var users: []
@@ -178,6 +179,8 @@ Item {
                 height: 22
                 Text {
                     x: 8
+                    width: parent.width - 16
+                    elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData
                     font.family: Theme.uiFont
@@ -186,5 +189,19 @@ Item {
                 }
             }
         }
+    }
+
+    Text {
+        objectName: "printerSharingErrorLabel"
+        visible: root.errorText !== ""
+        x: 6
+        y: 263
+        width: root.width - 12
+        elide: Text.ElideRight
+        text: root.errorText
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: Theme.color.palette.red
+        renderType: Text.NativeRendering
     }
 }

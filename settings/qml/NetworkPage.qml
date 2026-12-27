@@ -108,6 +108,21 @@ Page {
             }
         }
     }
+    property string serviceOrderNotice: ""
+    Item {
+        visible: page.serviceOrderNotice !== ""
+        width: Look.boxWidth
+        height: visible ? 22 : 0
+        Label {
+            objectName: "networkServiceOrderNotice"
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            elide: Text.ElideRight
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: page.serviceOrderNotice
+        }
+    }
     Item {
         width: Look.boxWidth
         height: Look.popupHeight + 10
@@ -133,6 +148,7 @@ Page {
         ]
         onChosen: (value) => {
             if (value === "order") {
+                page.serviceOrderNotice = "";
                 const list = Network.orderedServices();
                 serviceOrderDialog.services = list;
                 serviceOrderDialog.selectedIndex = list.length > 0 ? 0 : -1;
@@ -158,6 +174,7 @@ Page {
                 if (!serviceOrderSheet.open)
                     return;
                 if (ok) {
+                    page.serviceOrderNotice = message || "";
                     serviceOrderSheet.close();
                 } else {
                     serviceOrderDialog.errorText = message || qsTr("Couldn't save service order.");

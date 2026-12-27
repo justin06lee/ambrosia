@@ -2889,14 +2889,19 @@ int main() {
         }
     });
 
-    test("Round TQ + TT: network_order.h sorts by saved metric (not connected-first) & builds ascending route metrics; printers_args.h builds lpadmin modify args", () => {
+    test("Round TQ + TT + TV: network_order.h uses real NM default metrics, incremental nmcli args & rollback/reapply outcomes; printers_args.h formats command errors", () => {
         const netCpp = readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8");
         expect(netCpp).toContain("QDBusPendingCallWatcher");
         expect(netCpp).toContain("reapplyConnection");
         expect(netCpp).toContain("serviceOrderDone");
+        expect(netCpp).toContain("buildNmcliMetricArgs");
+        expect(netCpp).toContain("startRollbacks");
         const accCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
         expect(accCpp).toContain("void Accounts::callPicture(");
         expect(accCpp).toContain("Q_EMIT pictureDone(false, err)");
+        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
+        expect(printersCpp).toContain("formatPrinterCommandError");
+        expect(printersCpp).toContain("Q_EMIT actionError(msg)");
 
         const qtPrefix = "/opt/homebrew/opt/qtbase";
         const qtInclude = `${qtPrefix}/include`;
@@ -2922,7 +2927,22 @@ int main() {
     assert(plan[1].first == "eth-2" && plan[1].second == 200);
     assert(plan[2].first == "usb-3" && plan[2].second == 300);
 
-    // Saved metric order wins over connected-first fallbackRank
+    // Real NetworkManager defaults: Ethernet 100 < Bridge 425 < Wi-Fi 600 < Modem 700 < Bluetooth 750
+    assert(ambrosia::network::defaultMetricForKind("ethernet") == 100);
+    assert(ambrosia::network::defaultMetricForKind("bridge") == 425);
+    assert(ambrosia::network::defaultMetricForKind("wifi") == 600);
+    assert(ambrosia::network::defaultMetricForKind("modem") == 700);
+    assert(ambrosia::network::defaultMetricForKind("bluetooth") == 750);
+
+    // Before first save (all -1): Ethernet sorts ahead of Wi-Fi even if Wi-Fi was connected-first (rank 0)
+    QVector<ambrosia::network::ServiceOrderEntry> unsaved{
+        {"wlan0", "Wi-Fi", "wifi", -1, 0},
+        {"eth0", "Ethernet", "ethernet", -1, 1},
+    };
+    auto unsavedSorted = ambrosia::network::sortServicesByMetric(unsaved);
+    assert(unsavedSorted[0].id == "eth0" && unsavedSorted[1].id == "wlan0");
+
+    // Saved metric order wins over both connected-first fallbackRank AND default kind metrics
     QVector<ambrosia::network::ServiceOrderEntry> raw{
         {"eth0", "Ethernet", "ethernet", 300, 0},
         {"wlan0", "Wi-Fi", "wifi", -1, 1},
@@ -2934,10 +2954,31 @@ int main() {
     assert(sorted[1].id == "eth0");
     assert(sorted[2].id == "wlan0");
 
+    // Incremental nmcli modify args (preserves Wi-Fi secrets; -1 restores NM default on rollback)
+    auto nmArgs = ambrosia::network::buildNmcliMetricArgs("uuid-1", 200, 200);
+    assert(nmArgs == QStringList({"connection", "modify", "--", "uuid-1", "ipv4.route-metric", "200", "ipv6.route-metric", "200"}));
+    auto nmRollback = ambrosia::network::buildNmcliMetricArgs("uuid-1", -1, -1);
+    assert(nmRollback == QStringList({"connection", "modify", "--", "uuid-1", "ipv4.route-metric", "-1", "ipv6.route-metric", "-1"}));
+    assert(ambrosia::network::buildNmcliMetricArgs("-bad", 100, 100).isEmpty());
+
+    // Rollback & reapply outcome messages
+    auto r1 = ambrosia::network::formatServiceOrderOutcome("Permission denied.", 2, 0, 0);
+    assert(!r1.ok && r1.message.contains("Previous order was restored."));
+    auto r2 = ambrosia::network::formatServiceOrderOutcome("Permission denied.", 2, 1, 0);
+    assert(!r2.ok && r2.message.contains("1 of 2 updated profiles could not be restored."));
+    auto r3 = ambrosia::network::formatServiceOrderOutcome("", 2, 0, 1);
+    assert(r3.ok && r3.message.contains("take effect on reconnect"));
+    auto r4 = ambrosia::network::formatServiceOrderOutcome("", 2, 0, 0);
+    assert(r4.ok && r4.message.isEmpty());
+
+    // Printers modify args + error formatter
     auto mod = ambrosia::printers::buildLpadminModifyArgs("Desk_Laser", "Desk Laser Pro", "Studio B");
     assert(mod == QStringList({"-p", "Desk_Laser", "-D", "Desk Laser Pro", "-L", "Studio B"}));
     assert(ambrosia::printers::buildLpadminModifyArgs("-bad", "x", "y").isEmpty());
     assert(ambrosia::printers::buildLpadminModifyArgs("bad/name", "x", "y").isEmpty());
+    assert(ambrosia::printers::formatPrinterCommandError("lpadmin", "toggle printer sharing", 0, true, "").isEmpty());
+    assert(ambrosia::printers::formatPrinterCommandError("lpadmin", "toggle printer sharing", 1, true, "lpadmin: Unauthorized\\n") == "Unauthorized");
+    assert(ambrosia::printers::formatPrinterCommandError("lp", "print a test page", 1, true, "") == "Couldn't print a test page.");
 
     std::cout << "ROUND_TQ_CPP_OK\\n";
     return 0;
@@ -3000,21 +3041,34 @@ int main() {
     assert(parseListUnsubscribe("<javascript:alert(1)>, <file:///etc/passwd>, <data:text/html,hi>").isEmpty());
     assert(parseListUnsubscribe("   ").isEmpty());
 
-    // Focus mode reader
+    // Focus mode reader using REAL shell/Settings.qml schema (doNotDisturb, focusMode, focusCustomList)
     QJsonObject off;
-    off["focusEnabled"] = false;
+    off["doNotDisturb"] = false;
     off["focusMode"] = "work";
     assert(kitFocusMode(off).isEmpty());
 
     QJsonObject work;
-    work["focusEnabled"] = true;
+    work["doNotDisturb"] = true;
     work["focusMode"] = "work";
     assert(kitFocusMode(work) == "Work");
 
     QJsonObject dnd;
-    dnd["focusEnabled"] = true;
+    dnd["doNotDisturb"] = true;
     dnd["focusMode"] = "dnd";
     assert(kitFocusMode(dnd) == "Do Not Disturb");
+
+    QJsonObject customFocus;
+    customFocus["doNotDisturb"] = true;
+    customFocus["focusMode"] = "custom:reading";
+    customFocus["focusCustomList"] = R"([{"id":"reading","name":"Reading","glyph":"focus","tint":"indigo"}])";
+    assert(kitFocusMode(customFocus) == "Reading");
+    assert(kitCustomFocusModes(customFocus) == QStringList({"Reading"}));
+
+    // Legacy non-existent key focusEnabled alone must NOT activate Focus
+    QJsonObject bogus;
+    bogus["focusEnabled"] = true;
+    bogus["focusMode"] = "work";
+    assert(kitFocusMode(bogus).isEmpty());
 
     std::cout << "ROUND_TR_CPP_OK\\n";
     return 0;
@@ -3093,6 +3147,25 @@ int main() {
     kitReadSpeechPrefsFrom("${join(tmp, "clamp.json")}", r, v);
     assert(std::abs(r - 0.0) < 1e-6 && std::abs(v - 1.0) < 1e-6);
 
+    // Default speechVolume = 1.0 must preserve normal loudness:
+    //   spd-say omits -i (normal 0); espeak-ng passes -a 100 (NOT 200)
+    auto spdDef = kitBuildSpeechCommand(0.5, 1.0, "Hello", "/usr/bin/spd-say", "", "", "", true);
+    assert(spdDef.program == "/usr/bin/spd-say");
+    assert(!spdDef.args.contains("-i"));
+    assert(spdDef.args.contains("-r") && spdDef.args[spdDef.args.indexOf("-r") + 1] == "0");
+
+    auto spdHalf = kitBuildSpeechCommand(0.5, 0.5, "Hello", "/usr/bin/spd-say", "", "", "", false);
+    assert(!spdHalf.args.contains("--wait"));
+    assert(spdHalf.args.contains("-i") && spdHalf.args[spdHalf.args.indexOf("-i") + 1] == "-50");
+
+    auto espDef = kitBuildSpeechCommand(0.5, 1.0, "Hello", "", "/usr/bin/espeak-ng", "", "", true);
+    assert(espDef.program == "/usr/bin/espeak-ng");
+    assert(espDef.args.contains("-a") && espDef.args[espDef.args.indexOf("-a") + 1] == "100");
+    assert(espDef.args.contains("-s") && espDef.args[espDef.args.indexOf("-s") + 1] == "190");
+
+    auto espHalf = kitBuildSpeechCommand(0.5, 0.5, "Hello", "", "/usr/bin/espeak-ng", "", "", true);
+    assert(espHalf.args.contains("-a") && espHalf.args[espHalf.args.indexOf("-a") + 1] == "50");
+
     std::cout << "ROUND_TU_CPP_OK\\n";
     return 0;
 }
@@ -3123,5 +3196,44 @@ int main() {
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
+    });
+
+    test("Round TV: every settings.json key read by kit/*.h has a real writer in shell/Settings.qml or settings/qml/ & Mail focusModeChanged fires only on Focus change", () => {
+        const shellSettings = readFileSync(join(ROOT, "shell/Settings.qml"), "utf8");
+        const settingsQmlDir = join(ROOT, "settings/qml");
+        let settingsQmlCombined = "";
+        for (const f of readdirSync(settingsQmlDir)) {
+            if (f.endsWith(".qml"))
+                settingsQmlCombined += readFileSync(join(settingsQmlDir, f), "utf8") + "\n";
+        }
+        // Scan kit/highlight.h, kit/speech.h, kit/clock.h, kit/livetext.h, kit/recents.h, kit/wallpaper.h
+        const kitFiles = ["kit/highlight.h", "kit/speech.h", "kit/clock.h", "kit/livetext.h", "kit/recents.h", "kit/wallpaper.h"];
+        const nonSettingsJsonKeys = new Set(["HighlightColor", "DifferentiateWithoutColor", "files"]);
+        const keyRe = /\b(?:obj|doc\.object\(\))\.(?:value|contains)\(\s*(?:QStringLiteral|QLatin1String)\(\s*"([A-Za-z0-9_]+)"\s*\)\s*\)/g;
+        const checkedKeys: string[] = [];
+        for (const rel of kitFiles) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            for (const m of src.matchAll(keyRe)) {
+                const key = m[1] ?? "";
+                if (!key || nonSettingsJsonKeys.has(key))
+                    continue;
+                checkedKeys.push(`${rel}:${key}`);
+                const inShell = shellSettings.includes(`"${key}"`);
+                const inSettings = settingsQmlCombined.includes(`Preferences.set("${key}"`) || settingsQmlCombined.includes(`Preferences.set('${key}'`);
+                expect(inShell || inSettings, `kit key "${key}" read in ${rel} has no real writer in shell/Settings.qml or settings/qml/`).toBe(true);
+            }
+        }
+        expect(checkedKeys.length).toBeGreaterThanOrEqual(15);
+
+        // Verify mail/src/app.cpp only emits focusModeChanged when m_focusMode actually changed
+        const mailAppCpp = readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8");
+        expect(mailAppCpp).toContain("const bool focusChanged = (nextFocus != m_focusMode);");
+        expect(mailAppCpp).toContain("if (focusChanged)\n            emit focusModeChanged();");
+
+        // Verify kit/highlight.h kitWatchHighlight tracks both kitFocusMode and kitCustomFocusModes
+        const highlightH = readFileSync(join(ROOT, "kit/highlight.h"), "utf8");
+        expect(highlightH).toContain("nowFocusMode != *lastFocusMode");
+        expect(highlightH).toContain("nowCustomFocuses != *lastCustomFocuses");
+        expect(highlightH).not.toContain("focusEnabled");
     });
 });

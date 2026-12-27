@@ -13,6 +13,7 @@
 #include <QHash>
 #include <QImage>
 #include <QImageReader>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMutex>
@@ -21,6 +22,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
+#include <QStringList>
 #include <QUrl>
 
 #include <algorithm>
@@ -96,9 +98,47 @@ inline bool kitReduceMotion()
     return kitReduceMotion(kitAmbrosiaSettings());
 }
 
+inline QJsonArray kitParseCustomFocusArray(const QJsonObject &obj)
+{
+    const QJsonValue raw = obj.value(QStringLiteral("focusCustomList"));
+    if (raw.isArray())
+        return raw.toArray();
+    if (raw.isString()) {
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(raw.toString().toUtf8(), &err);
+        if (err.error == QJsonParseError::NoError && doc.isArray())
+            return doc.array();
+    }
+    return {};
+}
+
+// Returns the user's custom Focus display names from shell/Settings.qml's focusCustomList.
+inline QStringList kitCustomFocusModes(const QJsonObject &obj)
+{
+    QStringList out;
+    const QJsonArray arr = kitParseCustomFocusArray(obj);
+    for (const QJsonValue &v : arr) {
+        if (!v.isObject())
+            continue;
+        const QJsonObject item = v.toObject();
+        const QString id = item.value(QStringLiteral("id")).toString().trimmed();
+        const QString name = item.value(QStringLiteral("name")).toString().trimmed();
+        if (!id.isEmpty() && !name.isEmpty() && !out.contains(name))
+            out.append(name);
+    }
+    return out;
+}
+
+inline QStringList kitCustomFocusModes()
+{
+    return kitCustomFocusModes(kitAmbrosiaSettings());
+}
+
+// Reads the active Focus label from shell/Settings.qml's actual keys
+// (doNotDisturb, focusMode, focusCustomList), matching shell/focus_schedule.mjs.
 inline QString kitFocusMode(const QJsonObject &obj)
 {
-    if (!obj.value(QStringLiteral("focusEnabled")).toBool(false))
+    if (!obj.value(QStringLiteral("doNotDisturb")).toBool(false))
         return {};
     const QString mode = obj.value(QStringLiteral("focusMode")).toString().trimmed();
     if (mode.isEmpty() || mode == QLatin1String("dnd"))
@@ -111,6 +151,17 @@ inline QString kitFocusMode(const QJsonObject &obj)
         return QStringLiteral("Sleep");
     if (mode == QLatin1String("reduce"))
         return QStringLiteral("Reduce Interruptions");
+    const QJsonArray customs = kitParseCustomFocusArray(obj);
+    for (const QJsonValue &v : customs) {
+        if (!v.isObject())
+            continue;
+        const QJsonObject item = v.toObject();
+        const QString id = item.value(QStringLiteral("id")).toString().trimmed();
+        const QString name = item.value(QStringLiteral("name")).toString().trimmed();
+        if (!id.isEmpty() && !name.isEmpty()
+            && (mode == QStringLiteral("custom:") + id || mode == id))
+            return name;
+    }
     return mode;
 }
 
@@ -379,13 +430,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastReduceTrans = std::make_shared<bool>(kitReduceTransparency(initial));
     auto lastWallpaperTint = std::make_shared<bool>(kitWallpaperTint(initial));
     auto lastWallpaperSpec = std::make_shared<QString>(kitWallpaperSpec(initial));
+    auto lastFocusMode = std::make_shared<QString>(kitFocusMode(initial));
+    auto lastCustomFocuses = std::make_shared<QStringList>(kitCustomFocusModes(initial));
     auto statSig = [](const QString &p) -> QPair<qint64, qint64> {
         const QFileInfo fi(p);
         return fi.exists() ? QPair<qint64, qint64>{fi.lastModified().toMSecsSinceEpoch(), fi.size()} : QPair<qint64, qint64>{-1, -1};
     };
     auto lastKdeSig = std::make_shared<QPair<qint64, qint64>>(statSig(file));
     auto lastAmbSig = std::make_shared<QPair<qint64, qint64>>(statSig(ambFile));
-    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, cb = std::move(onChanged)]() {
+    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
@@ -410,11 +463,14 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
         const bool nowReduceTrans = kitReduceTransparency(cur);
         const bool nowWallpaperTint = kitWallpaperTint(cur);
         const QString nowWallpaperSpec = kitWallpaperSpec(cur);
+        const QString nowFocusMode = kitFocusMode(cur);
+        const QStringList nowCustomFocuses = kitCustomFocusModes(cur);
         if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
             || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons
             || nowReduceMotion != *lastReduceMotion || nowContrast != *lastContrast
             || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans
-            || nowWallpaperTint != *lastWallpaperTint || nowWallpaperSpec != *lastWallpaperSpec) {
+            || nowWallpaperTint != *lastWallpaperTint || nowWallpaperSpec != *lastWallpaperSpec
+            || nowFocusMode != *lastFocusMode || nowCustomFocuses != *lastCustomFocuses) {
             *last = now;
             *lastDiff = nowDiff;
             *lastSpring = nowSpring;
@@ -426,6 +482,8 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
             *lastReduceTrans = nowReduceTrans;
             *lastWallpaperTint = nowWallpaperTint;
             *lastWallpaperSpec = nowWallpaperSpec;
+            *lastFocusMode = nowFocusMode;
+            *lastCustomFocuses = nowCustomFocuses;
             cb();
         }
     };

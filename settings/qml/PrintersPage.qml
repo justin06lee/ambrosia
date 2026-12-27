@@ -11,7 +11,10 @@ import Settings
 Page {
     id: page
 
-    Component.onCompleted: Printers.read()
+    Component.onCompleted: {
+        Printers.clearError();
+        Printers.read();
+    }
     Timer {
         interval: 5000
         running: page.visible
@@ -29,6 +32,32 @@ Page {
         return printer.isDefault ? qsTr("%1, Default").arg(state) : state;
     }
 
+    Box {
+        objectName: "printersErrorBanner"
+        visible: (Printers.lastError || "") !== ""
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                objectName: "printersErrorLabel"
+                x: Look.boxPadding
+                width: dismissErrBtn.x - x - 8
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                style: Theme.text.caption
+                color: Theme.color.palette.red
+                text: Printers.lastError || ""
+            }
+            PushButton {
+                id: dismissErrBtn
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Dismiss")
+                onClicked: Printers.clearError()
+            }
+        }
+    }
     Box {
         FormRow {
             contentOffset: -0.5

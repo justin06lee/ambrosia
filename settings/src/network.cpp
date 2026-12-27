@@ -372,9 +372,11 @@ void Network::setServiceOrder(const QStringList &orderedIds)
     }
 
     struct PendingUpdate {
-        Connection::Ptr conn;
+        QString uuid;
+        int prevV4 = -1;
+        int prevV6 = -1;
+        int targetMetric = 100;
         Device::Ptr activeDev;
-        NMVariantMapMap map;
     };
     QVector<PendingUpdate> updates;
     QSet<QString> seenConns;
@@ -403,19 +405,15 @@ void Network::setServiceOrder(const QStringList &orderedIds)
             if (!conn || !conn->settings() || seenConns.contains(conn->uuid()))
                 continue;
             seenConns.insert(conn->uuid());
-            auto settings = conn->settings();
-            if (auto ipv4 = settings->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>()) {
-                ipv4->setInitialized(true);
-                ipv4->setRouteMetric(metric);
-            }
-            if (auto ipv6 = settings->setting(Setting::Ipv6).dynamicCast<Ipv6Setting>()) {
-                ipv6->setInitialized(true);
-                ipv6->setRouteMetric(metric);
-            }
+            const auto settings = conn->settings();
+            const auto ipv4 = settings->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>();
+            const auto ipv6 = settings->setting(Setting::Ipv6).dynamicCast<Ipv6Setting>();
+            const int prevV4 = (ipv4 && ipv4->routeMetric() >= 0) ? ipv4->routeMetric() : -1;
+            const int prevV6 = (ipv6 && ipv6->routeMetric() >= 0) ? ipv6->routeMetric() : -1;
             Device::Ptr liveDev;
             if (dev && dev->activeConnection() && dev->activeConnection()->uuid() == conn->uuid())
                 liveDev = dev;
-            updates.append({conn, liveDev, settings->toMap()});
+            updates.append({conn->uuid(), prevV4, prevV6, metric, liveDev});
         }
     }
 
@@ -424,42 +422,124 @@ void Network::setServiceOrder(const QStringList &orderedIds)
         return;
     }
 
+    const QString nmcli = QStandardPaths::findExecutable(QStringLiteral("nmcli"));
+    if (nmcli.isEmpty()) {
+        Q_EMIT serviceOrderDone(false, tr("nmcli is not available to update network service order."));
+        return;
+    }
+
     struct BatchState {
-        int remaining = 0;
+        QString nmcliPath;
+        QVector<PendingUpdate> updates;
+        QVector<PendingUpdate> succeeded;
+        int remainingUpdates = 0;
+        int remainingRollbacks = 0;
+        int failedRollbacks = 0;
+        int remainingReapplies = 0;
+        int failedReapplies = 0;
         QString firstError;
-        QVector<QPair<Device::Ptr, NMVariantMapMap>> liveReapplies;
     };
     auto state = std::make_shared<BatchState>();
-    state->remaining = updates.size();
+    state->nmcliPath = nmcli;
+    state->updates = updates;
+    state->remainingUpdates = updates.size();
 
+    auto finishBatch = [this, state]() {
+        const auto outcome = ambrosia::network::formatServiceOrderOutcome(
+            state->firstError,
+            state->succeeded.size(),
+            state->failedRollbacks,
+            state->failedReapplies);
+        m_refresh.start();
+        Q_EMIT serviceOrderDone(outcome.ok, outcome.message);
+    };
+
+    auto startRollbacks = [this, state, finishBatch]() {
+        if (state->succeeded.isEmpty()) {
+            finishBatch();
+            return;
+        }
+        state->remainingRollbacks = state->succeeded.size();
+        for (const PendingUpdate &s : state->succeeded) {
+            const QStringList args = ambrosia::network::buildNmcliMetricArgs(s.uuid, s.prevV4, s.prevV6);
+            auto *proc = new QProcess(this);
+            auto doneOne = [state, finishBatch](bool ok) {
+                if (!ok)
+                    state->failedRollbacks++;
+                if (--state->remainingRollbacks == 0)
+                    finishBatch();
+            };
+            connect(proc, &QProcess::errorOccurred, this, [proc, doneOne](QProcess::ProcessError err) {
+                if (err == QProcess::FailedToStart) {
+                    proc->deleteLater();
+                    doneOne(false);
+                }
+            });
+            connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [proc, doneOne](int code, QProcess::ExitStatus st) {
+                proc->deleteLater();
+                doneOne(st == QProcess::NormalExit && code == 0);
+            });
+            proc->start(state->nmcliPath, args);
+        }
+    };
+
+    auto startReapplies = [this, state, finishBatch]() {
+        QVector<Device::Ptr> liveDevs;
+        for (const PendingUpdate &s : state->succeeded) {
+            if (s.activeDev && !liveDevs.contains(s.activeDev))
+                liveDevs.append(s.activeDev);
+        }
+        if (liveDevs.isEmpty()) {
+            finishBatch();
+            return;
+        }
+        state->remainingReapplies = liveDevs.size();
+        for (const Device::Ptr &dev : liveDevs) {
+            // Empty map tells NetworkManager to reapply the saved connection
+            // already on disk without touching or stripping secrets.
+            QDBusPendingReply<> reply = dev->reapplyConnection(NMVariantMapMap(), 0, 0);
+            auto *watcher = new QDBusPendingCallWatcher(reply, this);
+            connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, state, finishBatch] {
+                watcher->deleteLater();
+                if (watcher->isError())
+                    state->failedReapplies++;
+                if (--state->remainingReapplies == 0)
+                    finishBatch();
+            });
+        }
+    };
+
+    // Update each profile incrementally via `nmcli connection modify` so
+    // saved Wi-Fi/VPN passwords & secrets are preserved untouched.
     for (const PendingUpdate &u : updates) {
-        QDBusPendingReply<> reply = u.conn->update(u.map);
-        auto *watcher = new QDBusPendingCallWatcher(reply, this);
-        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, state, liveDev = u.activeDev, map = u.map] {
-            watcher->deleteLater();
-            if (watcher->isError()) {
-                if (state->firstError.isEmpty())
-                    state->firstError = watcher->error().message().isEmpty()
-                        ? tr("Couldn't update network service order.")
-                        : watcher->error().message();
-            } else if (liveDev) {
-                state->liveReapplies.append({liveDev, map});
+        const QStringList args = ambrosia::network::buildNmcliMetricArgs(u.uuid, u.targetMetric, u.targetMetric);
+        auto *proc = new QProcess(this);
+        auto onUpdateDone = [state, u, startRollbacks, startReapplies](bool ok, const QString &errMsg) {
+            if (ok) {
+                state->succeeded.append(u);
+            } else if (state->firstError.isEmpty()) {
+                state->firstError = errMsg.isEmpty() ? tr("Couldn't update network service order.") : errMsg;
             }
-            if (--state->remaining == 0) {
-                if (!state->firstError.isEmpty()) {
-                    Q_EMIT serviceOrderDone(false, state->firstError);
-                    return;
-                }
-                // Reapply updated metrics immediately onto active devices so the
-                // live routing table reflects the new order without reconnecting.
-                for (const auto &[d, m] : state->liveReapplies) {
-                    if (d)
-                        d->reapplyConnection(m, 0, 0);
-                }
-                m_refresh.start();
-                Q_EMIT serviceOrderDone(true, {});
+            if (--state->remainingUpdates == 0) {
+                if (!state->firstError.isEmpty())
+                    startRollbacks();
+                else
+                    startReapplies();
+            }
+        };
+        connect(proc, &QProcess::errorOccurred, this, [proc, onUpdateDone](QProcess::ProcessError err) {
+            if (err == QProcess::FailedToStart) {
+                proc->deleteLater();
+                onUpdateDone(false, tr("Couldn't start nmcli."));
             }
         });
+        connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [proc, onUpdateDone](int code, QProcess::ExitStatus st) {
+            proc->setReadChannel(QProcess::StandardError);
+            const QString msg = QString::fromLocal8Bit(proc->read(4096)).trimmed();
+            proc->deleteLater();
+            onUpdateDone(st == QProcess::NormalExit && code == 0, msg);
+        });
+        proc->start(state->nmcliPath, args);
     }
 }
 
