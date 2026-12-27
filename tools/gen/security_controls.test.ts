@@ -2829,4 +2829,66 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TQ: network_order.h builds ascending deduplicated route metrics & printers_args.h builds lpadmin modify args", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tq-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tq.cpp");
+            const binPath = join(tmp, "test_tq");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QCoreApplication>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "settings/src/network_order.h")}"
+#include "${join(ROOT, "settings/src/printers_args.h")}"
+
+int main() {
+    auto plan = ambrosia::network::buildServiceOrderMetrics({"wifi-1", "", "eth-2", "wifi-1", "usb-3"});
+    assert(plan.size() == 3);
+    assert(plan[0].first == "wifi-1" && plan[0].second == 100);
+    assert(plan[1].first == "eth-2" && plan[1].second == 200);
+    assert(plan[2].first == "usb-3" && plan[2].second == 300);
+
+    auto mod = ambrosia::printers::buildLpadminModifyArgs("Desk_Laser", "Desk Laser Pro", "Studio B");
+    assert(mod == QStringList({"-p", "Desk_Laser", "-D", "Desk Laser Pro", "-L", "Studio B"}));
+    assert(ambrosia::printers::buildLpadminModifyArgs("-bad", "x", "y").isEmpty());
+    assert(ambrosia::printers::buildLpadminModifyArgs("bad/name", "x", "y").isEmpty());
+
+    std::cout << "ROUND_TQ_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tq failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TQ_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

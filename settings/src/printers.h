@@ -52,6 +52,7 @@ public:
     Q_INVOKABLE void printTestPage(const QString &name);
     Q_INVOKABLE void setPaused(const QString &name, bool paused);
     Q_INVOKABLE void setShared(const QString &name, bool shared);
+    Q_INVOKABLE void updatePrinterInfo(const QString &name, const QString &description, const QString &location);
     Q_INVOKABLE void cancelJob(const QString &name, int jobId);
     Q_INVOKABLE void cancelAllJobs(const QString &name);
     // The queue name a printer's title makes (CUPS allows no spaces, / or #).

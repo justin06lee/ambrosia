@@ -12,13 +12,58 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool hostedInSheet: false
 
     property string locationName: matchNib ? "Item1" : "Automatic"
+    // Each entry may be a string or { uuid, name } so callers get ordered UUIDs back.
     property var services: matchNib ? [] : ["Wi-Fi", "Ethernet", "Thunderbolt Bridge", "USB 10/100/1000 LAN"]
     property int selectedIndex: -1
 
+    function labelOf(item) {
+        if (item === null || item === undefined) return "";
+        if (typeof item === "string") return item;
+        return String(item.name || item.uuid || "");
+    }
+    function orderedUuids() {
+        const out = [];
+        for (let i = 0; i < (services ? services.length : 0); ++i) {
+            const it = services[i];
+            if (it && typeof it === "object" && it.uuid)
+                out.push(String(it.uuid));
+        }
+        return out;
+    }
+    function moveSelected(delta) {
+        if (!services || selectedIndex < 0 || selectedIndex >= services.length)
+            return;
+        const target = selectedIndex + delta;
+        if (target < 0 || target >= services.length)
+            return;
+        const copy = services.slice();
+        const item = copy.splice(selectedIndex, 1)[0];
+        copy.splice(target, 0, item);
+        services = copy;
+        selectedIndex = target;
+    }
+
     signal cancelled()
     signal accepted()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet && !root.matchNib
+        onActivated: root.cancelled()
+    }
+    Shortcut {
+        sequence: "Alt+Up"
+        enabled: root.visible && !root.matchNib && root.selectedIndex > 0
+        onActivated: root.moveSelected(-1)
+    }
+    Shortcut {
+        sequence: "Alt+Down"
+        enabled: root.visible && !root.matchNib && root.selectedIndex >= 0 && root.selectedIndex < (root.services ? root.services.length - 1 : 0)
+        onActivated: root.moveSelected(1)
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
@@ -106,24 +151,43 @@ Rectangle {
         clip: true
 
         ListView {
+            id: serviceList
             anchors.fill: parent
             anchors.margins: 1
             model: root.services
             delegate: Rectangle {
+                required property int index
+                required property var modelData
+                objectName: "netOrderRow_" + index
                 width: ListView.view.width
                 height: 24
                 color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData
+                    text: root.labelOf(parent.modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: index === root.selectedIndex ? "#ffffff" : root.labelColor
+                    renderType: Text.NativeRendering
+                    color: parent.index === root.selectedIndex ? "#ffffff" : root.labelColor
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.selectedIndex = index
+                    property real startY: 0
+                    onPressed: (e) => {
+                        root.selectedIndex = parent.index;
+                        startY = e.y;
+                    }
+                    onPositionChanged: (e) => {
+                        if (!pressed) return;
+                        if (e.y - startY > 18 && root.selectedIndex < root.services.length - 1) {
+                            root.moveSelected(1);
+                            startY = e.y;
+                        } else if (startY - e.y > 18 && root.selectedIndex > 0) {
+                            root.moveSelected(-1);
+                            startY = e.y;
+                        }
+                    }
                 }
             }
         }
@@ -139,6 +203,26 @@ Rectangle {
         color: root.labelColor
     }
 
+    // Up / Down reorder buttons (hidden in nib screenshot mode; real keyboard/click reorder)
+    Rectangle {
+        visible: !root.matchNib
+        x: 20; y: 256; width: 28; height: 24; radius: 6
+        color: upMa.pressed ? root.btnPressed : root.btnFill
+        enabled: root.selectedIndex > 0
+        opacity: enabled ? 1.0 : 0.45
+        Text { anchors.centerIn: parent; text: "↑"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.controlTextColor; renderType: Text.NativeRendering }
+        MouseArea { id: upMa; objectName: "netOrderMoveUpBtn"; anchors.fill: parent; enabled: parent.enabled; onClicked: root.moveSelected(-1) }
+    }
+    Rectangle {
+        visible: !root.matchNib
+        x: 54; y: 256; width: 28; height: 24; radius: 6
+        color: downMa.pressed ? root.btnPressed : root.btnFill
+        enabled: root.selectedIndex >= 0 && root.selectedIndex < (root.services ? root.services.length - 1 : 0)
+        opacity: enabled ? 1.0 : 0.45
+        Text { anchors.centerIn: parent; text: "↓"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.controlTextColor; renderType: Text.NativeRendering }
+        MouseArea { id: downMa; objectName: "netOrderMoveDownBtn"; anchors.fill: parent; enabled: parent.enabled; onClicked: root.moveSelected(1) }
+    }
+
     // Cancel & OK buttons
     Rectangle {
         x: 187; y: 256; width: 70; height: 24; radius: 6
@@ -152,6 +236,7 @@ Rectangle {
         }
         MouseArea {
             id: cancelMa
+            objectName: "netOrderCancelBtn"
             anchors.fill: parent
             onClicked: root.cancelled()
         }
@@ -169,6 +254,7 @@ Rectangle {
         }
         MouseArea {
             id: okMa
+            objectName: "netOrderOkBtn"
             anchors.fill: parent
             onClicked: root.accepted()
         }

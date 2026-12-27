@@ -55,6 +55,8 @@ public:
     // A service's settings (connectiondetails.h).
     Q_INVOKABLE QVariantMap details(const QString &uuid) const;
     Q_INVOKABLE void applyDetails(const QString &uuid, const QVariantMap &changes);
+    // Reorders NetworkManager service priorities via ascending ipv4/ipv6 route-metric.
+    Q_INVOKABLE void setServiceOrder(const QStringList &orderedUuids);
 
 Q_SIGNALS:
     void servicesChanged();

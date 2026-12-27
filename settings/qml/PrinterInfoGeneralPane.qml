@@ -5,21 +5,24 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 500
-    implicitHeight: 332
+    implicitHeight: embedded ? 182 : 332
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool embedded: false
+    property bool canEdit: true
     property string printerName: ""
     property string printerLocation: ""
     property string printerModel: ""
     property string deviceName: ""
     property string driverVersion: ""
+    property string fifthLabel: "Driver Version"
 
     signal fieldEdited(string fieldName, string value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#1e1e1e" : "#ffffff"
+        color: root.embedded ? "transparent" : (root.dark ? "#1e1e1e" : "#ffffff")
     }
 
     component InfoRow: Item {
@@ -29,10 +32,11 @@ Item {
         property bool editable: false
         property bool showDivider: true
         property bool insetDivider: true
+        property string inputObjectName: ""
         signal valueEdited(string next)
 
-        x: 20
-        width: 460
+        x: root.embedded ? 12 : 20
+        width: root.embedded ? Math.max(200, root.width - 24) : 460
         height: 33
 
         Text {
@@ -47,10 +51,11 @@ Item {
         }
 
         TextInput {
+            objectName: rowItem.inputObjectName
             visible: rowItem.editable
             x: 130
             y: 9.5
-            width: 326
+            width: Math.max(120, rowItem.width - 134)
             height: 18
             horizontalAlignment: TextInput.AlignRight
             text: rowItem.value
@@ -68,7 +73,7 @@ Item {
             visible: !rowItem.editable
             x: 130
             y: 9.5
-            width: 326
+            width: Math.max(120, rowItem.width - 134)
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideRight
             text: rowItem.value
@@ -83,7 +88,7 @@ Item {
             visible: rowItem.showDivider
             x: rowItem.insetDivider ? 0 : -8
             y: 32.5
-            width: rowItem.insetDivider ? 460 : 476
+            width: rowItem.insetDivider ? rowItem.width : rowItem.width + 16
             height: 1
             color: root.dark ? "#3f3d3d" : "#eaeaea"
         }
@@ -93,7 +98,8 @@ Item {
         y: 11
         label: "Name"
         value: root.printerName
-        editable: true
+        editable: root.canEdit
+        inputObjectName: "printerInfoNameInput"
         onValueEdited: function(next) {
             root.printerName = next
             root.fieldEdited("name", next)
@@ -104,7 +110,8 @@ Item {
         y: 44
         label: "Location"
         value: root.printerLocation
-        editable: true
+        editable: root.canEdit
+        inputObjectName: "printerInfoLocationInput"
         onValueEdited: function(next) {
             root.printerLocation = next
             root.fieldEdited("location", next)
@@ -128,7 +135,7 @@ Item {
 
     InfoRow {
         y: 143
-        label: "Driver Version"
+        label: root.fifthLabel
         value: root.driverVersion
         editable: false
         showDivider: false

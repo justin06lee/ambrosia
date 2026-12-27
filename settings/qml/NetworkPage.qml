@@ -117,6 +117,7 @@ Page {
             spacing: 10
             MoreButton {
                 id: moreButton
+                objectName: "networkMoreBtn"
                 onClicked: moreMenu.openUnder(moreButton)
             }
             HelpButton {}
@@ -124,11 +125,48 @@ Page {
     }
     PopupMenu {
         id: moreMenu
+        objectName: "networkMoreMenu"
         items: [
+            { text: qsTr("Set Service Order…"), value: "order" },
             { text: qsTr("Add Service…"), value: "add" },
             { text: qsTr("Add VPN Configuration…"), value: "vpn" },
         ]
-        onChosen: App.openModule("kcm_networkmanagement")
+        onChosen: (value) => {
+            if (value === "order") {
+                const list = [];
+                for (const s of (Network.connected ?? []))
+                    if (s.uuid) list.push({ uuid: s.uuid, name: s.name });
+                for (const s of (Network.others ?? []))
+                    if (s.uuid) list.push({ uuid: s.uuid, name: s.name });
+                serviceOrderDialog.services = list;
+                serviceOrderDialog.selectedIndex = list.length > 0 ? 0 : -1;
+                serviceOrderSheet.open = true;
+            } else {
+                App.openModule("kcm_networkmanagement");
+            }
+        }
+    }
+
+    Sheet {
+        id: serviceOrderSheet
+        objectName: "networkServiceOrderSheetHost"
+        settings: page.settings
+        sheetWidth: 359
+        chromeless: true
+        onAccepted: serviceOrderDialog.accepted()
+        NetworkServiceOrderSheet {
+            id: serviceOrderDialog
+            objectName: "networkServiceOrderDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            onCancelled: serviceOrderSheet.close()
+            onAccepted: {
+                const uuids = orderedUuids();
+                if (uuids.length > 0)
+                    Network.setServiceOrder(uuids);
+                serviceOrderSheet.close();
+            }
+        }
     }
 
     Sheet {
