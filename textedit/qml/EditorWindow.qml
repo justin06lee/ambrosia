@@ -820,7 +820,7 @@ Window {
         const tagList = rawTags === "" ? [] : rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
         Places.applyTags(finalPath, tagList);
     }
-    function trashDocument() {
+    function performTrash() {
         if (win.file === "")
             return;
         if (!App.moveToTrash(win.file)) {
@@ -829,6 +829,24 @@ Window {
             return;
         }
         win.finish(null);
+    }
+    function trashDocument() {
+        if (win.file === "")
+            return;
+        if (win.edited) {
+            alert.ask("Move “" + name + "” to the Trash?",
+                      "This document has unsaved changes. Moving it to the Trash will discard your unsaved changes.",
+                      [{ text: "Move to Trash", role: "trash", primary: true },
+                       { text: "Cancel", role: "cancel", cancel: true }],
+                      (role) => {
+                          if (role === "trash")
+                              win.performTrash();
+                      },
+                      "trash",
+                      () => win.file !== "" && !win.closingForSure);
+            return;
+        }
+        performTrash();
     }
 
     // Saves, asking where first when it has no file (the Save panel over
@@ -1634,7 +1652,6 @@ Window {
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.act("save", () => win.save(null)); onActivatedAmbiguously: win.act("save", () => win.save(null)) }
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("duplicate", () => win.app.duplicate(win)); onActivatedAmbiguously: win.act("duplicate", () => win.app.duplicate(win)) }
-    Shortcut { sequences: ["Ctrl+Backspace", "Meta+Backspace"]; enabled: win.file !== ""; onActivated: win.act("trash", win.trashDocument); onActivatedAmbiguously: win.act("trash", win.trashDocument) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
     Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; onActivated: win.act("pageSetup", win.pageSetup); onActivatedAmbiguously: win.act("pageSetup", win.pageSetup) }
     Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
