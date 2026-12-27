@@ -1081,15 +1081,22 @@ Item {
             compare(App.reminderCalls.length, 2);
             verify(mailWin.remindToastText.indexOf("Couldn’t save reminder") >= 0);
 
-            // 3. Open Mailbox Quickly (Mailbox ▸ Go to Mailbox… / ⌥⌘J): auto-focus, Escape cancels, typing "Work" + Return switches to custom:work
+            // 3. Open Mailbox Quickly (Mailbox ▸ Go to Mailbox… / ⌥⌘J): auto-focus, Escape cancels, arrow keys scroll 9+ rows, typing resets selection to 0, Return switches
             Prefs.customMailboxesJson = JSON.stringify([{ id: "work", name: "Work Projects" }]);
             mailWin.openMailboxQuickly();
             wait(25);
             const qOverlay = findByName(mailWin, "openMailboxOverlay");
             const qInput = findByName(mailWin, "openMailboxQuicklyInput");
-            verify(qOverlay && qInput);
+            const qList = findByName(mailWin, "quickMailboxList");
+            verify(qOverlay && qInput && qList);
             compare(qOverlay.visible, true);
             tryCompare(qInput, "activeFocus", true);
+            // Arrow down 8 times across 10+ mailboxes -> list must scroll so item 8 is visible!
+            for (let k = 0; k < 8; ++k)
+                keyClick(Qt.Key_Down);
+            wait(20);
+            compare(qOverlay.selectedIndex, 8);
+            verify(qList.contentY > 0);
             keyClick(Qt.Key_Escape);
             tryCompare(qOverlay, "visible", false);
             compare(mailWin.mailbox, "inbox");
@@ -1097,8 +1104,13 @@ Item {
             mailWin.openMailboxQuickly();
             tryCompare(qOverlay, "visible", true);
             tryCompare(qInput, "activeFocus", true);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Down);
+            compare(qOverlay.selectedIndex, 2);
+            // Typing resets selection back to 0 (first match)
             typeText(this, "Work");
             wait(15);
+            compare(qOverlay.selectedIndex, 0);
             keyClick(Qt.Key_Return);
             tryCompare(qOverlay, "visible", false);
             compare(mailWin.mailbox, "custom:work");
@@ -1218,6 +1230,7 @@ QtObject {
     property string name: "Ambrosia"
     property var devices: [{ address: "AA:BB:CC:DD:EE:FF", name: "Headphones", kind: "headphones", connected: false, busy: false, battery: 80 }]
     property var nearby: []
+    property var blockedDevices: []
     property bool discovering: false
     property bool watching: false
     property var pairingRequest: ({})
@@ -1227,6 +1240,7 @@ QtObject {
     function disconnectDevice(a) {}
     function rename(a, n) {}
     function forget(a) {}
+    function unblockDevice(a) {}
     function details(a) { return devices[0]; }
     function submitPairingPasskey(p) { pairingRequest = ({}); }
     function confirmPairing(a, i) { pairingRequest = ({}); }
@@ -1339,7 +1353,7 @@ QtObject {
 QtObject {
     property bool running: true
     property var printers: [
-        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
+        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", webUrl: "http://10.0.0.5/", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
     ]
     property string defaultPrinter: "LaserJet"
     property string paper: "iso_a4_210x297mm"
@@ -1353,6 +1367,7 @@ QtObject {
     function setPaused(n, p) {}
     function remove(n) {}
     function add(a, t, l) {}
+    function cancelAdd() {}
     function cancelJob(n, id) {}
     function cancelAllJobs(n) {}
 }`,
@@ -1595,7 +1610,7 @@ QtObject {
 QtObject {
     property bool running: true
     property var printers: [
-        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
+        { name: "LaserJet", title: "Office LaserJet", model: "HP LaserJet", location: "Studio", address: "ipp://10.0.0.5", webUrl: "http://10.0.0.5/", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, markers: [{ name: "Black Toner", level: 12, color: "#1c1c1e" }], activeJobs: [] }
     ]
     property string defaultPrinter: "LaserJet"
     property string paper: "iso_a4_210x297mm"
@@ -1609,6 +1624,7 @@ QtObject {
     function setPaused(n, p) {}
     function remove(n) {}
     function add(a, t, l) {}
+    function cancelAdd() {}
     function cancelJob(n, id) {}
     function cancelAllJobs(n) {}
 }`,
@@ -2167,11 +2183,30 @@ Item {
                 verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Trip") < 0);
                 verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Alps") >= 0);
 
-                // 4. Remove "Alps" -> removes from BOTH selected beach.jpg & unselected mountain.jpg in ONE call
+                // 4. Remove "Alps" -> asks confirmation first! Escape cancels leaving both photos untouched; confirm removes from both photos in ONE call
                 const mergedAlpsIdx = sheet.keywords.findIndex(k => k.name === "Alps");
                 sheet.selectedIndex = mergedAlpsIdx;
+                const delOverlay = findByName(sheet, "kwDeleteConfirmOverlay");
+                verify(delOverlay);
                 mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(delOverlay.visible, true);
+                compare(Library.removeEverywhereCalls, 0);
+                // Escape cancels delete confirmation without closing Keyword Manager
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                compare(delOverlay.visible, false);
+                compare(overlay.visible, true);
+                compare(Library.removeEverywhereCalls, 0);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") >= 0);
+
+                // Click Remove again and confirm with Return -> removes from BOTH photos
+                mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(delOverlay.visible, true);
+                keyClick(Qt.Key_Return);
                 wait(25);
+                compare(delOverlay.visible, false);
                 compare(Library.removeEverywhereCalls, 1);
                 verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Alps") < 0);
                 verify(Library.keywords("/tmp/Pictures/mountain.jpg").indexOf("Alps") < 0);
@@ -2807,6 +2842,9 @@ QtObject {
         { address: "BB:11:22:33:44:55", name: "Desk Keys", kind: "keyboard", connected: false, busy: false, battery: 75 }
     ]
     property var nearby: []
+    property var blockedDevices: [
+        { address: "DD:11:22:33:44:55", name: "Noisy Speaker", kind: "speaker" }
+    ]
     property bool discovering: false
     property bool watching: false
     property var pairingRequest: ({})
@@ -2814,11 +2852,16 @@ QtObject {
     property var confirmCalls: []
     property int cancelCalls: 0
     property var renameCalls: []
+    property var unblockCalls: []
     function setEnabled(on) { enabled = on; }
     function connectDevice(a) {}
     function disconnectDevice(a) {}
     function rename(a, n) { renameCalls = renameCalls.concat([{ address: a, name: n }]); }
     function forget(a) {}
+    function unblockDevice(a) {
+        unblockCalls = unblockCalls.concat([a]);
+        blockedDevices = blockedDevices.filter(d => d.address !== a);
+    }
     function details(a) { return devices.find(d => d.address === a) || devices[0]; }
     function submitPairingPasskey(p) { passkeySubmits = passkeySubmits.concat([p]); pairingRequest = ({}); }
     function confirmPairing(accept, ignore) { confirmCalls = confirmCalls.concat([{ accept: accept, ignore: !!ignore }]); pairingRequest = ({}); }
@@ -2832,22 +2875,31 @@ QtObject {
 QtObject {
     property bool running: true
     property var printers: [
-        { name: "DeskLaser", title: "Desk Laser", model: "IPP Everywhere", location: "Study", address: "192.168.1.50", state: "idle", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: true, added: true },
-        { name: "HallColor", title: "Hall Color", model: "AirPrint", location: "Hallway", address: "ipp://192.168.1.60/ipp/print", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false },
-        { name: "LabInkjet", title: "Lab Inkjet", model: "AirPrint", location: "Lab", address: "ipp://192.168.1.61/ipp/print", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false }
+        { name: "DeskLaser", title: "Desk Laser", model: "IPP Everywhere", location: "Study", address: "192.168.1.50", webUrl: "http://192.168.1.50/", state: "idle", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: true, added: true },
+        { name: "UsbLabel", title: "USB Label", model: "USB Thermal", location: "Desk", address: "", webUrl: "", state: "idle", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: true },
+        { name: "HallColor", title: "Hall Color", model: "AirPrint", location: "Hallway", address: "ipp://192.168.1.60/ipp/print", webUrl: "http://192.168.1.60/", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false },
+        { name: "LabInkjet", title: "Lab Inkjet", model: "AirPrint", location: "Lab", address: "ipp://192.168.1.61/ipp/print", webUrl: "http://192.168.1.61/", state: "nearby", jobs: 0, activeJobs: [], markers: [], shared: false, isDefault: false, added: false }
     ]
     property string defaultPrinter: "DeskLaser"
     property string paper: "na_letter_8.5x11in"
     property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
     property bool adding: false
+    property bool stayAdding: false
     property var addCalls: []
+    property int cancelAddCalls: 0
     signal addDone(bool ok, string msg)
     function read() {}
     function add(addr, title, loc) {
         addCalls = addCalls.concat([{ address: addr, title: title, location: loc }]);
         adding = true;
+        if (!stayAdding) {
+            adding = false;
+            addDone(true, "");
+        }
+    }
+    function cancelAdd() {
+        cancelAddCalls += 1;
         adding = false;
-        addDone(true, "");
     }
     function remove(n) {}
     function printTestPage(n) {}
@@ -2875,6 +2927,7 @@ QtObject {
     property bool changingPassword: false
     property var resetCalls: []
     property var pictureCalls: []
+    property var croppedPictureCalls: []
     signal createDone(bool ok, string msg)
     signal passwordDone(bool ok, string msg)
     signal resetPasswordDone(bool ok, string msg)
@@ -2887,6 +2940,7 @@ QtObject {
     function setAdmin(p, a) {}
     function setFullName(p, n) {}
     function setPicture(p, f) { pictureCalls = pictureCalls.concat([{ path: p, file: f }]); }
+    function setCroppedPicture(p, f, z) { croppedPictureCalls = croppedPictureCalls.concat([{ path: p, file: f, zoom: z }]); }
     function setAutoLogin(u) {}
     function createGroup(n) {}
     function deleteGroup(n) {}
@@ -3018,7 +3072,27 @@ Item {
                 compare(Bluetooth.confirmCalls[1].accept, false);
                 compare(Bluetooth.confirmCalls[1].ignore, true);
 
-                // 1d. BluetoothDeviceNameRow inside deviceSheet commits rename to Bluetooth.rename
+                // 1d. Bluetooth keyboard DisplayPasskey ("type this code on the keyboard") + Escape cancels pairing
+                Bluetooth.pairingRequest = { kind: "displayPasskey", address: "BB:11:22:33:44:55", name: "Desk Keys", passkey: "739204", entered: 2 };
+                const dpHost = findByName(setWin, "btDisplayPasskeySheetHost");
+                const dpDialog = findByName(setWin, "btDisplayPasskeyDialog");
+                verify(dpHost && dpDialog);
+                tryCompare(dpHost, "opacity", 1.0);
+                compare(dpDialog.passkeyText, "739204");
+                compare(dpDialog.enteredDigits, 2);
+                keyClick(Qt.Key_Escape);
+                tryCompare(dpHost, "open", false);
+                compare(Bluetooth.cancelCalls, 2);
+
+                // 1e. Blocked Devices Unblock button calls Bluetooth.unblockDevice
+                const unblockBtn = findByName(setWin, "btUnblockBtn_DD:11:22:33:44:55");
+                verify(unblockBtn);
+                mouseClick(unblockBtn, unblockBtn.width / 2, unblockBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Bluetooth.unblockCalls.length, 1);
+                compare(Bluetooth.unblockCalls[0], "DD:11:22:33:44:55");
+
+                // 1f. BluetoothDeviceNameRow inside deviceSheet commits rename to Bluetooth.rename
                 const devSheet = findByName(setWin, "btDeviceInfoSheet");
                 const devNameInput = findByName(setWin, "btDeviceNameInput");
                 verify(devSheet && devNameInput);
@@ -3037,7 +3111,7 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(devSheet, "open", false);
 
-                // 2. Printers: PrinterWebPageActionRow + Add Printer Default (2 nearby filtered) & IP (LPD URI)
+                // 2. Printers: PrinterWebPageActionRow opens printer's own EWS (NOT localhost:631) and is disabled for USB printers
                 setWin.choose("printers");
                 wait(50);
                 const pInfoBtn = findByName(setWin, "printerInfoBtn_DeskLaser");
@@ -3045,11 +3119,23 @@ Item {
                 verify(pInfoBtn && pSheet);
                 mouseClick(pInfoBtn, pInfoBtn.width / 2, pInfoBtn.height / 2, Qt.LeftButton);
                 tryCompare(pSheet, "opacity", 1.0);
+                const webRow = findByName(setWin, "printerWebPageRow");
                 const webBtn = findByName(setWin, "printerWebPageBtn");
-                verify(webBtn);
+                verify(webRow && webBtn);
+                compare(webRow.enabled, true);
                 mouseClick(webBtn, webBtn.width / 2, webBtn.height / 2, Qt.LeftButton);
                 wait(20);
-                verify(App.runCalls.some(c => c.program === "xdg-open" && c.args[0].indexOf("DeskLaser") >= 0));
+                verify(App.runCalls.some(c => c.program === "xdg-open" && c.args[0] === "http://192.168.1.50/"));
+                verify(!App.runCalls.some(c => c.args[0] && c.args[0].indexOf("localhost:631") >= 0));
+                keyClick(Qt.Key_Escape);
+                tryCompare(pSheet, "open", false);
+
+                // USB printer has no webUrl -> Show Printer Web Page button is disabled
+                const usbInfoBtn = findByName(setWin, "printerInfoBtn_UsbLabel");
+                verify(usbInfoBtn);
+                mouseClick(usbInfoBtn, usbInfoBtn.width / 2, usbInfoBtn.height / 2, Qt.LeftButton);
+                tryCompare(pSheet, "opacity", 1.0);
+                compare(webRow.enabled, false);
                 keyClick(Qt.Key_Escape);
                 tryCompare(pSheet, "open", false);
 
@@ -3074,27 +3160,33 @@ Item {
                 compare(Printers.addCalls[0].address, "ipp://192.168.1.61/ipp/print");
                 compare(Printers.addCalls[0].title, "Lab Inkjet");
 
-                // Add Printer IP tab: switch to IP, type host, switch protocol twice to LPD, Escape cancels -> reopen & Return adds lpd://
+                // Add Printer IP tab: only IPP/AirPrint offered (2 protocols), builds ipp:// URI, and cancelling while adding calls Printers.cancelAdd()!
                 mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
                 tryCompare(addHost, "opacity", 1.0);
                 const ipTab = findByName(setWin, "addPrinterTab_ip");
                 mouseClick(ipTab, ipTab.width / 2, ipTab.height / 2, Qt.LeftButton);
                 wait(20);
+                const ipPane = findByName(setWin, "addPrinterIpPane");
                 const ipAddr = findByName(setWin, "addPrinterIpAddress");
-                const ipProto = findByName(setWin, "addPrinterIpProtocol");
-                verify(ipAddr && ipProto);
+                verify(ipPane && ipAddr);
+                compare(ipPane.protocols.length, 2);
                 tryCompare(ipAddr, "activeFocus", true);
                 typeText(this, "10.0.0.42");
-                mouseClick(ipProto, ipProto.width / 2, ipProto.height / 2, Qt.LeftButton);
-                mouseClick(ipProto, ipProto.width / 2, ipProto.height / 2, Qt.LeftButton);
                 wait(20);
+                Printers.stayAdding = true;
                 keyClick(Qt.Key_Return);
-                tryCompare(addHost, "open", false);
+                wait(25);
                 compare(Printers.addCalls.length, 2);
-                compare(Printers.addCalls[1].address, "lpd://10.0.0.42");
-                compare(Printers.addCalls[1].title, "10.0.0.42");
+                compare(Printers.addCalls[1].address, "ipp://10.0.0.42/ipp/print");
+                compare(Printers.adding, true);
+                // Pressing Escape / Cancel while lpadmin is running calls Printers.cancelAdd()
+                keyClick(Qt.Key_Escape);
+                tryCompare(addHost, "open", false);
+                compare(Printers.cancelAddCalls, 1);
+                compare(Printers.adding, false);
+                Printers.stayAdding = false;
 
-                // 3. Users (2 accounts: alice me + bob standard): ResetAccountPasswordSheet + AvatarCropEditorSheet
+                // 3. Users (2 accounts: alice me + bob standard): ResetAccountPasswordSheet + AvatarCropEditorSheet (passes real zoom!)
                 setWin.choose("users");
                 wait(50);
                 const bobInfo = findByName(setWin, "userInfoBtn_bob");
@@ -3110,13 +3202,11 @@ Item {
                 const verPw = findByName(setWin, "resetPwVerifyInput");
                 verify(newPw && verPw);
                 tryCompare(newPw, "activeFocus", true);
-                // Escape closes & wipes fields
                 typeText(this, "temp1");
                 keyClick(Qt.Key_Escape);
                 tryCompare(resetHost, "open", false);
                 compare(newPw.text, "");
                 compare(Accounts.resetCalls.length, 0);
-                // Reopen, type matching passwords + Return -> Accounts.resetPassword("/u/2", "secret99", "")
                 mouseClick(resetBtn, resetBtn.width / 2, resetBtn.height / 2, Qt.LeftButton);
                 tryCompare(resetHost, "opacity", 1.0);
                 tryCompare(newPw, "activeFocus", true);
@@ -3130,25 +3220,28 @@ Item {
                 compare(Accounts.resetCalls[0].path, "/u/2");
                 compare(Accounts.resetCalls[0].password, "secret99");
 
-                // AvatarCropEditorSheet from user's avatar -> pick 2nd picture -> Return applies Accounts.setPicture
+                // AvatarCropEditorSheet -> zoom to 0.8 -> Return passes real zoom to Accounts.setCroppedPicture
                 const avatarBtn = findByName(setWin, "userAvatarEditBtn");
                 verify(avatarBtn);
                 mouseClick(avatarBtn, avatarBtn.width / 2, avatarBtn.height / 2, Qt.LeftButton);
                 wait(35);
                 const pic1 = findByName(setWin, "userPictureTile_1");
                 const cropHost = findByName(setWin, "avatarCropSheetHost");
-                verify(pic1 && cropHost);
+                const cropDialog = findByName(setWin, "avatarCropDialog");
+                verify(pic1 && cropHost && cropDialog);
                 mouseClick(pic1, pic1.width / 2, pic1.height / 2, Qt.LeftButton);
                 tryCompare(cropHost, "opacity", 1.0);
+                cropDialog.zoom = 0.8;
                 keyClick(Qt.Key_Return);
                 tryCompare(cropHost, "open", false);
-                compare(Accounts.pictureCalls.length, 1);
-                compare(Accounts.pictureCalls[0].path, "/u/2");
-                compare(Accounts.pictureCalls[0].file, "file:///usr/share/pixmaps/b.png");
+                compare(Accounts.croppedPictureCalls.length, 1);
+                compare(Accounts.croppedPictureCalls[0].path, "/u/2");
+                compare(Accounts.croppedPictureCalls[0].file, "file:///usr/share/pixmaps/b.png");
+                compare(Accounts.croppedPictureCalls[0].zoom, 0.8);
                 keyClick(Qt.Key_Escape); // close userSheet
                 wait(25);
 
-                // 4. Date & Time by hand: DateTimeManualPrefsPane -> pick day 15 + step time + Return calls DateTime.setTime
+                // 4. Date & Time by hand: automatic toggle does NOT apply immediately; Revert undoes it; Save with automatic=true calls setAutomatic(true) and NEVER setTime
                 setWin.choose("datetime");
                 wait(50);
                 const setManualBtn = findByName(setWin, "dateTimeSetManualBtn");
@@ -3157,15 +3250,24 @@ Item {
                 mouseClick(setManualBtn, setManualBtn.width / 2, setManualBtn.height / 2, Qt.LeftButton);
                 tryCompare(dtHost, "opacity", 1.0);
                 const dtPane = findByName(setWin, "dateTimeManualPane");
-                verify(dtPane);
-                // Escape cancels without calling DateTime.setTime
-                keyClick(Qt.Key_Escape);
-                tryCompare(dtHost, "open", false);
+                const dtAuto = findByName(setWin, "dtManualAutoCheck");
+                const dtRevert = findByName(setWin, "dtManualRevertBtn");
+                verify(dtPane && dtAuto && dtRevert);
+                // Toggle automatic ON -> NO timedated call yet, manual controls disabled!
+                mouseClick(dtAuto, dtAuto.width / 2, dtAuto.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(dtPane.automatic, true);
+                compare(dtPane.manualEnabled, false);
+                compare(DateTime.setAutoCalls.length, 0);
+                // Click Revert -> restores automatic=false with ZERO D-Bus calls
+                mouseClick(dtRevert, dtRevert.width / 2, dtRevert.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(dtPane.automatic, false);
+                compare(dtPane.manualEnabled, true);
+                compare(DateTime.setAutoCalls.length, 0);
                 compare(DateTime.setTimeCalls.length, 0);
 
-                // Reopen, click day 15 + time up stepper + Return -> calls DateTime.setTime
-                mouseClick(setManualBtn, setManualBtn.width / 2, setManualBtn.height / 2, Qt.LeftButton);
-                tryCompare(dtHost, "opacity", 1.0);
+                // Pick day 15 + step time + Return -> calls DateTime.setTime
                 const day15 = findByName(setWin, "dtManualDay_15");
                 const timeUp = findByName(setWin, "dtManualTimeUp");
                 verify(day15 && timeUp);
@@ -3178,6 +3280,17 @@ Item {
                 compare(DateTime.setTimeCalls.length, 1);
                 compare(DateTime.setTimeCalls[0], expectedIso);
                 verify(expectedIso.indexOf("-15 ") >= 0);
+
+                // Reopen, toggle automatic ON, Save -> calls setAutomatic(true) and does NOT call setTime again!
+                mouseClick(setManualBtn, setManualBtn.width / 2, setManualBtn.height / 2, Qt.LeftButton);
+                tryCompare(dtHost, "opacity", 1.0);
+                mouseClick(dtAuto, dtAuto.width / 2, dtAuto.height / 2, Qt.LeftButton);
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(dtHost, "open", false);
+                compare(DateTime.setAutoCalls.length, 1);
+                compare(DateTime.setAutoCalls[0], true);
+                compare(DateTime.setTimeCalls.length, 1); // unchanged!
 
                 setWin.close();
             }

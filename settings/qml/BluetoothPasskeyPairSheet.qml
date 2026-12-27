@@ -6,11 +6,19 @@ Item {
     id: root
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool hostedInSheet: false
     property string headingText: "Pairing Request Text"
     property string explanationText: "Pairing Request Explanation"
     property string passkeyText: "000000"
+    property int enteredDigits: -1
 
     signal cancelClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelClicked()
+    }
 
     implicitWidth: 515
     implicitHeight: 232
@@ -81,10 +89,19 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
+    Text {
+        visible: root.enteredDigits >= 0
+        x: 92; y: 154; width: 403; height: 18
+        text: qsTr("Entered %1 of %2 digits").arg(Math.max(0, root.enteredDigits)).arg(root.passkeyText.length)
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.pinInk
+        horizontalAlignment: Text.AlignHCenter
+    }
+
     Rectangle {
         x: 424; y: 188; width: 71; height: 24; radius: 6
         color: canMa.pressed ? root.ctrlPress : root.ctrlFill
         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
-        MouseArea { id: canMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
+        MouseArea { id: canMa; objectName: "btDisplayPasskeyCancelBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 }

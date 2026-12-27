@@ -3410,8 +3410,9 @@ describe("QML runtime hygiene", () => {
         const filesMain = readFileSync(join(ROOT, "files/src/main.cpp"), "utf8");
         if (!filesMain.includes("if (bus.isConnected() && bus.interface())") || !filesMain.includes("if (!file.open(QIODevice::ReadOnly))"))
             missing.push("files/src/main.cpp missing bus.interface() null guard or folder.svg open check");
-        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
-        if (!printersCpp.includes("allowedSchemes") || !printersCpp.includes("clean.startsWith(u'-')"))
+        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8")
+            + "\n" + readFileSync(join(ROOT, "settings/src/printers_args.h"), "utf8");
+        if ((!printersCpp.includes("allowedSchemes") && !printersCpp.includes("ippSchemes")) || !printersCpp.includes("clean.startsWith(u'-')"))
             missing.push("settings/src/printers.cpp missing URI scheme allowlist or leading-dash queue guard");
         const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
         if (!disksCpp.includes("totalBytes + totalBytes / 3") || !disksCpp.includes(".ambrosia-tmp"))

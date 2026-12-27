@@ -1,0 +1,111 @@
+#pragma once
+
+#include <QString>
+#include <QStringList>
+#include <QUrl>
+
+namespace ambrosia::printers
+{
+inline bool isLoopbackHost(const QString &host)
+{
+    const QString h = host.trimmed().toLower();
+    return h.isEmpty() || h == QLatin1String("localhost") || h == QLatin1String("127.0.0.1")
+        || h == QLatin1String("::1") || h.endsWith(QLatin1String(".localhost"));
+}
+
+// Returns the printer's own Embedded Web Server URL (matching macOS "Show Printer Web Page…"):
+// prefers CUPS IPP printer-more-info when it's an http(s) URL on a non-loopback host,
+// otherwise derives http://<host>/ from deviceUri when it points to a network host.
+// Returns "" for USB / local-only queues that have no web page.
+inline QString printerWebUrl(const QString &moreInfo, const QString &deviceUri)
+{
+    const QUrl infoUrl(moreInfo.trimmed());
+    if (infoUrl.isValid()) {
+        const QString scheme = infoUrl.scheme().toLower();
+        if ((scheme == QLatin1String("http") || scheme == QLatin1String("https")) && !isLoopbackHost(infoUrl.host()))
+            return infoUrl.toString();
+    }
+    const QUrl devUrl(deviceUri.trimmed());
+    if (!devUrl.isValid())
+        return {};
+    const QString scheme = devUrl.scheme().toLower();
+    static const QStringList netSchemes = {
+        QStringLiteral("ipp"), QStringLiteral("ipps"), QStringLiteral("http"),
+        QStringLiteral("https"), QStringLiteral("lpd"), QStringLiteral("socket"),
+    };
+    if (!netSchemes.contains(scheme))
+        return {};
+    const QString host = devUrl.host().trimmed();
+    if (isLoopbackHost(host))
+        return {};
+    QUrl web;
+    web.setScheme(scheme == QLatin1String("ipps") || scheme == QLatin1String("https") ? QStringLiteral("https") : QStringLiteral("http"));
+    web.setHost(host);
+    web.setPath(QStringLiteral("/"));
+    return web.toString();
+}
+
+struct LpadminPlan {
+    bool ok = false;
+    QString error;
+    QString queueName;
+    QString uri;
+    QStringList args;
+};
+
+inline QString sanitizeQueueName(const QString &title)
+{
+    QString name;
+    for (const QChar c : title.trimmed()) {
+        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('.'))
+            name += c;
+        else if (!name.endsWith(QLatin1Char('_')))
+            name += QLatin1Char('_');
+    }
+    while (name.endsWith(QLatin1Char('_')))
+        name.chop(1);
+    while (name.startsWith(QLatin1Char('-')) || name.startsWith(QLatin1Char('.')) || name.startsWith(QLatin1Char('_')))
+        name.remove(0, 1);
+    return name.left(100);
+}
+
+// Builds lpadmin arguments for adding a driverless IPP Everywhere queue.
+// Rejects non-IPP protocols (such as lpd:// or socket://) up front instead of
+// invoking lpadmin -m everywhere against a protocol that cannot speak IPP.
+inline LpadminPlan buildLpadminAddArgs(const QString &address, const QString &title, const QString &location)
+{
+    LpadminPlan plan;
+    QString uri = address.trimmed();
+    if (uri.isEmpty()) {
+        plan.error = QStringLiteral("Enter a printer address.");
+        return plan;
+    }
+    if (!uri.contains(QLatin1String("://")))
+        uri = QStringLiteral("ipp://") + uri + QStringLiteral("/ipp/print");
+    const QUrl parsedUri(uri);
+    static const QStringList ippSchemes = {
+        QStringLiteral("ipp"), QStringLiteral("ipps"), QStringLiteral("http"),
+        QStringLiteral("https"), QStringLiteral("dnssd"),
+    };
+    if (!parsedUri.isValid() || !ippSchemes.contains(parsedUri.scheme().toLower())) {
+        plan.error = QStringLiteral("Only AirPrint and IPP Everywhere (ipp://, ipps://, dnssd://) printers are supported without a PPD driver.");
+        return plan;
+    }
+    QString name = sanitizeQueueName(title);
+    if (name.isEmpty())
+        name = sanitizeQueueName(parsedUri.host());
+    if (name.isEmpty()) {
+        plan.error = QStringLiteral("That isn't a printer's address.");
+        return plan;
+    }
+    plan.ok = true;
+    plan.queueName = name;
+    plan.uri = uri;
+    plan.args = {QStringLiteral("-p"), name, QStringLiteral("-E"), QStringLiteral("-v"), uri, QStringLiteral("-m"), QStringLiteral("everywhere")};
+    if (!title.trimmed().isEmpty())
+        plan.args << QStringLiteral("-D") << title.trimmed();
+    if (!location.trimmed().isEmpty())
+        plan.args << QStringLiteral("-L") << location.trimmed();
+    return plan;
+}
+}

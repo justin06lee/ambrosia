@@ -1,5 +1,6 @@
 #include "accounts.h"
 
+#include "avatar_crop.h"
 #include "dryrun.h"
 
 #include <QDBusConnection>
@@ -16,6 +17,7 @@
 #include <QSet>
 #include <QSettings>
 #include <QSocketNotifier>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
 
@@ -202,6 +204,26 @@ void Accounts::setPicture(const QString &path, const QString &file)
 {
     const QString local = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
     call(path, u"SetIconFile"_s, {local}, "set a user's picture");
+}
+
+void Accounts::setCroppedPicture(const QString &path, const QString &file, qreal zoom)
+{
+    const QString local = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
+    if (zoom <= 0.001) {
+        setPicture(path, local);
+        return;
+    }
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dataDir.isEmpty()) {
+        setPicture(path, local);
+        return;
+    }
+    const QString base = dataDir + u"/avatars"_s;
+    const QString dest = base + u"/cropped-"_s + QString::number(qHash(path + u":"_s + local + u":"_s + QString::number(zoom, 'f', 3))) + u".png"_s;
+    if (ambrosia::avatar::cropAvatarImage(local, zoom, dest, 256))
+        call(path, u"SetIconFile"_s, {dest}, "set a user's cropped picture");
+    else
+        call(path, u"SetIconFile"_s, {local}, "set a user's picture");
 }
 
 void Accounts::deleteUser(qlonglong uid, bool removeHome)

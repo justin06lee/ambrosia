@@ -13,6 +13,8 @@ Item {
     // Inline prompt state when Add / Rename / Shortcut is active ("" in idle/nib mode)
     property string editingMode: ""
     property string editingText: ""
+    // Confirmation prompt before removing a keyword from all photos
+    property string pendingDeleteName: ""
 
     signal addRequested()
     signal removeRequested()
@@ -33,11 +35,21 @@ Item {
         }
     }
     onVisibleChanged: {
-        if (visible && editingMode === "")
+        if (!visible)
+            pendingDeleteName = "";
+        else if (editingMode === "")
             Qt.callLater(() => root.forceActiveFocus());
     }
 
     Keys.onPressed: (event) => {
+        if (root.pendingDeleteName !== "") {
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                root.pendingDeleteName = "";
+                root.removeRequested();
+                event.accepted = true;
+            }
+            return;
+        }
         if (root.editingMode !== "")
             return;
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -64,7 +76,9 @@ Item {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: root.visible
         onActivated: {
-            if (root.editingMode !== "") {
+            if (root.pendingDeleteName !== "") {
+                root.pendingDeleteName = "";
+            } else if (root.editingMode !== "") {
                 root.editingMode = "";
                 root.editingText = "";
             } else {
@@ -172,7 +186,14 @@ Item {
             Rectangle { x: 32; y: 5; width: 1; height: 14; color: root.segDiv }
             Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
             MouseArea { objectName: "kwAddBtn"; x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
-            MouseArea { objectName: "kwRemoveBtn"; x: 32; y: 0; width: 32; height: 24; onClicked: root.removeRequested() }
+            MouseArea {
+                objectName: "kwRemoveBtn"
+                x: 32; y: 0; width: 32; height: 24
+                onClicked: {
+                    if (root.selectedIndex >= 0 && root.selectedIndex < root.keywords.length)
+                        root.pendingDeleteName = String(root.keywords[root.selectedIndex].name || "");
+                }
+            }
         }
 
         Rectangle {
@@ -243,6 +264,63 @@ Item {
                             root.editCommitted(m, v);
                     } else {
                         root.accepted();
+                    }
+                }
+            }
+        }
+
+        // Confirmation overlay before deleting a keyword from all photos (hidden unless pendingDeleteName != "")
+        Rectangle {
+            id: confirmDeleteOverlay
+            objectName: "kwDeleteConfirmOverlay"
+            visible: root.pendingDeleteName !== ""
+            anchors.fill: parent
+            radius: 12
+            color: Qt.rgba(0, 0, 0, root.dark ? 0.55 : 0.25)
+            z: 20
+            MouseArea { anchors.fill: parent }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 340; height: 132; radius: 11
+                color: root.dark ? "#2c2b2b" : "#f7f7f7"
+                border.width: 1
+                border.color: root.dark ? "#474646" : "#d0d0d0"
+                Text {
+                    x: 18; y: 16; width: 304
+                    text: qsTr("Are you sure you want to delete the keyword “%1”?").arg(root.pendingDeleteName)
+                    color: root.ink
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 18; y: 56; width: 304
+                    text: qsTr("This keyword will be removed from all photos in your library.")
+                    color: root.dark ? "#b0b0b0" : "#555555"
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                    renderType: Text.NativeRendering
+                }
+                Rectangle {
+                    x: 174; y: 94; width: 70; height: 24; radius: 6
+                    color: delCancelMa.pressed ? root.btnPressed : root.btnBg
+                    Text { anchors.centerIn: parent; text: qsTr("Cancel"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+                    MouseArea { id: delCancelMa; objectName: "kwDeleteCancelBtn"; anchors.fill: parent; onClicked: root.pendingDeleteName = "" }
+                }
+                Rectangle {
+                    x: 252; y: 94; width: 70; height: 24; radius: 6
+                    color: delOkMa.pressed ? "#b82a24" : "#d93830"
+                    Text { anchors.centerIn: parent; text: qsTr("Delete"); color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
+                    MouseArea {
+                        id: delOkMa
+                        objectName: "kwDeleteConfirmBtn"
+                        anchors.fill: parent
+                        onClicked: {
+                            root.pendingDeleteName = "";
+                            root.removeRequested();
+                        }
                     }
                 }
             }

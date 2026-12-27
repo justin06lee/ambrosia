@@ -463,7 +463,7 @@ Page {
             onCancelled: avatarCropSheet.close()
             onAccepted: {
                 if (page.current && avatarCropSheet.pendingFile !== "")
-                    Accounts.setPicture(page.current.path, avatarCropSheet.pendingFile);
+                    Accounts.setCroppedPicture(page.current.path, avatarCropSheet.pendingFile, avatarCropDialog.zoom);
                 avatarCropSheet.close();
             }
         }

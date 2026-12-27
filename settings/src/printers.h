@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -46,6 +47,7 @@ public:
     // A driverless (IPP Everywhere) printer at a host name or address, or a
     // whole ipp:// address: addDone(true, "") or addDone(false, why).
     Q_INVOKABLE void add(const QString &address, const QString &title, const QString &location);
+    Q_INVOKABLE void cancelAdd();
     Q_INVOKABLE void remove(const QString &name);
     Q_INVOKABLE void printTestPage(const QString &name);
     Q_INVOKABLE void setPaused(const QString &name, bool paused);
@@ -70,6 +72,7 @@ private:
     bool m_reading = false;
     bool m_again = false;
     bool m_adding = false;
+    QPointer<QProcess> m_addProc;
     QVariantList m_printers;
     QString m_default;
     QString m_paper;

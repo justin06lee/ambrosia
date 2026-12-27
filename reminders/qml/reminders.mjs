@@ -316,25 +316,41 @@ export function weeklyDaysOf(reminder) {
 }
 
 // Updates a weekly reminder's selected weekdays (7-element [Sun..Sat] array),
-// mapping cleanly to standard presets or an RFC 5545 FREQ=WEEKLY;BYDAY=... rule.
+// preserving any extra RRULE parameters (INTERVAL, COUNT, UNTIL, WKST, etc.)
+// and mapping cleanly to standard presets only when no extra parameters exist.
 export function setWeeklyDays(reminder, days) {
     if (!reminder || !Array.isArray(days) || days.length !== 7) return;
     const active = [];
     for (let i = 0; i < 7; ++i)
         if (days[i]) active.push(i);
     if (active.length === 0) return;
-    if (active.length === 5 && [1, 2, 3, 4, 5].every(d => days[d])) {
-        reminder.repeat = "weekdays";
-        reminder.rule = "";
-        return;
+    const rawRule = String(reminder.rule || "").trim();
+    const extraParts = [];
+    if (rawRule !== "") {
+        for (const piece of rawRule.split(";")) {
+            const p = piece.trim();
+            if (!p) continue;
+            const eq = p.indexOf("=");
+            const key = (eq >= 0 ? p.slice(0, eq) : p).trim().toUpperCase();
+            if (key === "FREQ" || key === "BYDAY")
+                continue;
+            extraParts.push(p);
+        }
     }
-    if (active.length === 2 && days[0] && days[6]) {
-        reminder.repeat = "weekends";
-        reminder.rule = "";
-        return;
+    if (extraParts.length === 0) {
+        if (active.length === 5 && [1, 2, 3, 4, 5].every(d => days[d])) {
+            reminder.repeat = "weekdays";
+            reminder.rule = "";
+            return;
+        }
+        if (active.length === 2 && days[0] && days[6]) {
+            reminder.repeat = "weekends";
+            reminder.rule = "";
+            return;
+        }
     }
     const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => days[d]);
-    if (ordered.length === 1 && reminder.due && reminder.due.date) {
+    if (extraParts.length === 0 && ordered.length === 1 && reminder.due && reminder.due.date) {
         const [y, mo, d] = parts(reminder.due.date);
         if (new Date(y, mo - 1, d).getDay() === ordered[0]) {
             reminder.repeat = "weekly";
@@ -343,7 +359,8 @@ export function setWeeklyDays(reminder, days) {
         }
     }
     reminder.repeat = "custom";
-    reminder.rule = "FREQ=WEEKLY;BYDAY=" + ordered.map(d => dayCodes[d]).join(",");
+    const ruleParts = ["FREQ=WEEKLY"].concat(extraParts, ["BYDAY=" + ordered.map(d => dayCodes[d]).join(",")]);
+    reminder.rule = ruleParts.join(";");
 }
 
 function addMonths(day, by) {

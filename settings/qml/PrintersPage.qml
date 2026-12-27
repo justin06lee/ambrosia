@@ -190,9 +190,11 @@ Page {
                 width: parent.width
                 embedded: true
                 dark: Look.dark
+                enabled: (page.shown?.webUrl ?? "") !== ""
                 onOpenPrinterWebPageRequested: {
-                    if (page.shownName !== "")
-                        App.run("xdg-open", ["http://localhost:631/printers/" + encodeURIComponent(page.shownName)]);
+                    const url = page.shown?.webUrl ?? "";
+                    if (url !== "")
+                        App.run("xdg-open", [url]);
                 }
             }
         }
@@ -291,9 +293,11 @@ Page {
         PrinterUtilityActionsPane {
             objectName: "printerUtilityPane"
             cleanPrintHeadsEnabled: false
+            openUtilityEnabled: (page.shown?.webUrl ?? "") !== ""
             onOpenUtilityClicked: {
-                if (page.shownName !== "")
-                    App.run("xdg-open", ["http://localhost:631/printers/" + encodeURIComponent(page.shownName)]);
+                const url = page.shown?.webUrl ?? "";
+                if (url !== "")
+                    App.run("xdg-open", [url]);
                 utilitySheet.close();
             }
             onPrintTestPageClicked: {
@@ -387,6 +391,10 @@ Page {
             else
                 defaultPane.focusSearch();
         }
+        onOpenChanged: {
+            if (!open && Printers.adding)
+                Printers.cancelAdd();
+        }
         onAccepted: {
             if (!ready)
                 return;
@@ -469,7 +477,10 @@ Page {
                     ? (defaultPane.printerName || qsTr("Printer"))
                     : (ipPane.printerName || ipPane.address || qsTr("Printer"))
             )
-            onCancelClicked: addSheet.close()
+            onCancelClicked: {
+                Printers.cancelAdd();
+                addSheet.close();
+            }
         }
 
         Label {
@@ -484,8 +495,11 @@ Page {
             PushButton {
                 objectName: "addPrinterCancelBtn"
                 text: qsTr("Cancel")
-                enabled: !Printers.adding
-                onClicked: addSheet.close()
+                onClicked: {
+                    if (Printers.adding)
+                        Printers.cancelAdd();
+                    addSheet.close();
+                }
             },
             PushButton {
                 objectName: "addPrinterSubmitBtn"

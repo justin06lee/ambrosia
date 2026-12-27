@@ -1,6 +1,7 @@
 #include "printers.h"
 
 #include "dryrun.h"
+#include "printers_args.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -152,6 +153,7 @@ Snapshot snapshot()
             {u"model"_s, option(dest, "printer-make-and-model")},
             {u"location"_s, option(dest, "printer-location")},
             {u"address"_s, hostOf(option(dest, "device-uri"))},
+            {u"webUrl"_s, ambrosia::printers::printerWebUrl(option(dest, "printer-more-info"), option(dest, "device-uri"))},
             {u"state"_s, !added ? u"nearby"_s : state == IPP_PSTATE_STOPPED ? u"stopped"_s : state == IPP_PSTATE_PROCESSING || jobs > 0 ? u"printing"_s : u"idle"_s},
             {u"jobs"_s, jobs},
             {u"activeJobs"_s, activeJobs},
@@ -363,40 +365,27 @@ QString Printers::queueName(const QString &title) const
 
 void Printers::add(const QString &address, const QString &title, const QString &location)
 {
-    QString uri = address.trimmed();
-    if (uri.isEmpty() || m_adding)
+    if (m_adding)
         return;
-    if (!uri.contains(u"://"))
-        uri = u"ipp://"_s + uri + u"/ipp/print"_s;
-    const QUrl parsedUri(uri);
-    static const QStringList allowedSchemes = {
-        u"ipp"_s, u"ipps"_s, u"http"_s, u"https"_s, u"lpd"_s, u"socket"_s, u"smb"_s, u"usb"_s, u"dnssd"_s,
-    };
-    if (!parsedUri.isValid() || !allowedSchemes.contains(parsedUri.scheme().toLower())) {
-        Q_EMIT addDone(false, tr("That isn't a supported printer address."));
+    const auto plan = ambrosia::printers::buildLpadminAddArgs(address, title, location);
+    if (!plan.ok) {
+        Q_EMIT addDone(false, plan.error);
         return;
     }
-    QString name = queueName(title);
-    if (name.isEmpty())
-        name = queueName(parsedUri.host());
-    if (name.isEmpty()) {
-        Q_EMIT addDone(false, tr("That isn't a printer's address."));
-        return;
-    }
-    if (dryRun(qPrintable(u"add the printer %1 at %2 (lpadmin)"_s.arg(name, uri)))) {
+    if (dryRun(qPrintable(u"add the printer %1 at %2 (lpadmin)"_s.arg(plan.queueName, plan.uri)))) {
         Q_EMIT addDone(true, QString());
         return;
     }
-    QStringList arguments{u"-p"_s, name, u"-E"_s, u"-v"_s, uri, u"-m"_s, u"everywhere"_s};
-    if (!title.trimmed().isEmpty())
-        arguments << u"-D"_s << title.trimmed();
-    if (!location.trimmed().isEmpty())
-        arguments << u"-L"_s << location.trimmed();
     auto *process = new QProcess(this);
+    m_addProc = process;
     m_adding = true;
     Q_EMIT addingChanged();
     auto done = [this, process](bool ok, const QString &message) {
+        if (m_addProc == process)
+            m_addProc.clear();
         process->deleteLater();
+        if (!m_adding)
+            return;
         m_adding = false;
         Q_EMIT addingChanged();
         Q_EMIT addDone(ok, message);
@@ -414,7 +403,26 @@ void Printers::add(const QString &address, const QString &title, const QString &
         if (error == QProcess::FailedToStart)
             done(false, tr("The printer couldn't be added."));
     });
-    process->start(u"lpadmin"_s, arguments);
+    process->start(u"lpadmin"_s, plan.args);
+}
+
+void Printers::cancelAdd()
+{
+    if (m_addProc) {
+        QProcess *proc = m_addProc.data();
+        m_addProc.clear();
+        proc->disconnect(this);
+        if (proc->state() != QProcess::NotRunning) {
+            proc->terminate();
+            if (!proc->waitForFinished(1500))
+                proc->kill();
+        }
+        proc->deleteLater();
+    }
+    if (m_adding) {
+        m_adding = false;
+        Q_EMIT addingChanged();
+    }
 }
 
 void Printers::remove(const QString &name)
