@@ -13605,11 +13605,11 @@ exit 1`,
                 writeFileSync(join(shellBin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
             mkShellBin("qdbus6", `echo "false"; exit 0`);
             mkShellBin("pgrep", `exit 1`);
-            mkShellBin("spectacle", `out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && { shift; out="$1"; }; shift; done; printf 'PNG' > "$out"; exit 0`);
-            // Fake ambrosia-files mimics the live shell rewriting settings.json with 4-space indent + shellMigrated extra key mid-run!
+            // Fake spectacle mimics the live shell rewriting settings.json with 4-space indent + shellMigrated extra key mid-run (synchronous, zero race under SLEEP_SCALE=0)!
             mkShellBin(
-                "ambrosia-files",
-                `python3 - "${join(cfgDirShell, "settings.json")}" <<'PY'
+                "spectacle",
+                `out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && { shift; out="$1"; }; shift; done
+python3 - "${join(cfgDirShell, "settings.json")}" <<'PY'
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1])
 d = json.loads(p.read_text("utf-8"))
@@ -13617,8 +13617,9 @@ d["shellMigrated"] = True
 d["menuBarExtras"] = ["tray1"]
 p.write_text(json.dumps(d, indent=4) + "\\n", "utf-8")
 PY
-sleep 10`,
+printf 'PNG' > "$out"; exit 0`,
             );
+            mkShellBin("ambrosia-files", `sleep 10`);
             const rShellMid = spawnSync("bash", [scriptCopy, "--only", "T2", "--out", join(tmp, "outShell")], {
                 encoding: "utf8",
                 timeout: 15000,
@@ -13636,6 +13637,85 @@ sleep 10`,
             const afterShell = JSON.parse(readFileSync(join(cfgDirShell, "settings.json"), "utf8"));
             expect(afterShell).toEqual({ appearance: "dark", dockSize: 48, shellMigrated: true, menuBarExtras: ["tray1"] });
             expect(existsSync(join(homeShell, ".local/state/ambrosia/tenet-check-backup/settings-keys.json"))).toBe(false);
+
+            // 2F) Round YM: patching the same key twice (auto -> light -> dark) and stopping RIGHT between
+            //     writing settings-keys.json and writing settings.json leaves settings.json="light" while
+            //     journal has old="auto", pendingPrev="light", last="dark":
+            //     (a) real tenet-check.sh hitting stop_mode="pending" on the 2nd patch MUST still restore "auto" cleanly!
+            //     (b) leftover reboot state with pendingPrev="light", last="dark" & settings="light" MUST auto-restore "auto" on next start!
+            //     (c) external change to "custom" in that same window MUST still be refused and leave "custom" untouched!
+            const homeYm = join(tmp, "homeYm");
+            const cfgDirYm = join(homeYm, ".config/ambrosia");
+            const bakDirYm = join(homeYm, ".local/state/ambrosia/tenet-check-backup");
+            mkdirSync(cfgDirYm, { recursive: true });
+            writeFileSync(join(cfgDirYm, "settings.json"), JSON.stringify({ appearance: "auto", dockSize: 48 }, null, 2) + "\n");
+            const ymBin = join(tmp, "ym-bin");
+            mkdirSync(ymBin, { recursive: true });
+            const mkYmBin = (name: string, body: string) =>
+                writeFileSync(join(ymBin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+            mkYmBin("qdbus6", `echo "false"; exit 0`);
+            mkYmBin("pgrep", `exit 1`);
+            mkYmBin("spectacle", `out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && { shift; out="$1"; }; shift; done; printf 'PNG' > "$out"; exit 0`);
+            mkYmBin("ambrosia-files", `sleep 10`);
+            const envYm = {
+                ...env1,
+                PATH: `${ymBin}:/usr/bin:/bin`,
+                HOME: homeYm,
+                XDG_CONFIG_HOME: join(homeYm, ".config"),
+                XDG_STATE_HOME: join(homeYm, ".local/state"),
+            };
+            // (a) Real T2 run: patch 1 writes "light", patch 2 stops between journal write (pendingPrev="light", last="dark")
+            //     and settings.json write -> cleanup restore_backups MUST recognize "light" via pendingPrev and restore "auto"!
+            const rYmLive = spawnSync("bash", [scriptCopy, "--only", "T2", "--out", join(tmp, "outYm1")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...envYm, AMBROSIA_TENET_TEST_STOP_BEFORE_WRITE: "pending" },
+            });
+            expect(rYmLive.stdout).toContain("PASS   T2-files-light");
+            expect(rYmLive.stdout).toContain("FAIL   T2-files-dark");
+            expect(JSON.parse(readFileSync(join(cfgDirYm, "settings.json"), "utf8"))).toEqual({ appearance: "auto", dockSize: 48 });
+            expect(existsSync(join(bakDirYm, "settings-keys.json"))).toBe(false);
+
+            // (b) Simulated SIGKILL/reboot between the two writes -> next start auto-restores "auto" cleanly!
+            mkdirSync(bakDirYm, { recursive: true });
+            writeFileSync(join(cfgDirYm, "settings.json"), JSON.stringify({ appearance: "light", dockSize: 48 }, null, 2) + "\n");
+            writeFileSync(join(bakDirYm, "settings.json.bak"), JSON.stringify({ appearance: "auto", dockSize: 48 }, null, 2) + "\n");
+            writeFileSync(
+                join(bakDirYm, "settings-keys.json"),
+                JSON.stringify({
+                    existed: true,
+                    keys: { appearance: { hadOld: true, old: "auto", pendingPrev: "light", last: "dark" } },
+                }) + "\n",
+            );
+            const rYmReboot = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "outYm2")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: envYm,
+            });
+            expect(rYmReboot.stdout).toContain("Restored leftover backup cleanly");
+            expect(JSON.parse(readFileSync(join(cfgDirYm, "settings.json"), "utf8"))).toEqual({ appearance: "auto", dockSize: 48 });
+            expect(existsSync(join(bakDirYm, "settings-keys.json"))).toBe(false);
+
+            // (c) External edit to "custom" in that same crash window MUST still be refused!
+            mkdirSync(bakDirYm, { recursive: true });
+            writeFileSync(join(cfgDirYm, "settings.json"), JSON.stringify({ appearance: "custom", dockSize: 48 }, null, 2) + "\n");
+            writeFileSync(join(bakDirYm, "settings.json.bak"), JSON.stringify({ appearance: "auto", dockSize: 48 }, null, 2) + "\n");
+            writeFileSync(
+                join(bakDirYm, "settings-keys.json"),
+                JSON.stringify({
+                    existed: true,
+                    keys: { appearance: { hadOld: true, old: "auto", pendingPrev: "light", last: "dark" } },
+                }) + "\n",
+            );
+            const rYmConflict = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "outYm3")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: envYm,
+            });
+            expect(rYmConflict.status).toBe(1);
+            expect(rYmConflict.stderr).toContain("REFUSED to overwrite externally changed key(s)");
+            expect(rYmConflict.stderr).toContain("appearance");
+            expect(JSON.parse(readFileSync(join(cfgDirYm, "settings.json"), "utf8"))).toEqual({ appearance: "custom", dockSize: 48 });
 
             // 2E) Round XX: kwinrc [Effect-zoom] modified externally (current=Meta != script-last=Control) -> MUST NOT overwrite!
             const kwinState = join(tmp, "kwin-zoom.state");
