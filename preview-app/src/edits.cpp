@@ -45,7 +45,7 @@ Store &store()
     return kept;
 }
 
-void sanitizeExifForReencode(QByteArray &payload)
+void sanitizeExif(QByteArray &payload, bool resetOrientation)
 {
     if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
         return;
@@ -82,13 +82,16 @@ void sanitizeExifForReencode(QByteArray &payload)
     if (qint64(ifd0) + 2 + qint64(count0) * 12 > payload.size())
         return;
 
-    // 1. Reset EXIF Orientation (tag 0x0112) to 1 (pixels are already upright).
-    for (int i = 0; i < count0; ++i) {
-        const int entry = ifd0 + 2 + i * 12;
-        if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
-            payload[entry + 8] = le ? char(1) : char(0);
-            payload[entry + 9] = le ? char(0) : char(1);
-            break;
+    // 1. Reset EXIF Orientation (tag 0x0112) to 1 on re-encode (pixels are
+    //    already upright); lossless jpegtran turns keep the original tag.
+    if (resetOrientation) {
+        for (int i = 0; i < count0; ++i) {
+            const int entry = ifd0 + 2 + i * 12;
+            if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
+                payload[entry + 8] = le ? char(1) : char(0);
+                payload[entry + 9] = le ? char(0) : char(1);
+                break;
+            }
         }
     }
 
@@ -346,6 +349,92 @@ bool targetIsLocked(const QString &path)
         : path;
     return DocMeta::isLocked(target);
 }
+bool sanitizeStagedLosslessJpeg(const QString &madePath)
+{
+    constexpr qint64 maxJpegBytes = 128ll << 20;
+    QFile rf(madePath);
+    if (!rf.open(QIODevice::ReadOnly))
+        return false;
+    if (rf.size() <= 4 || rf.size() > maxJpegBytes)
+        return true;
+    const QByteArray src = rf.read(maxJpegBytes + 1);
+    rf.close();
+    if (src.size() > maxJpegBytes || src.size() < 4
+        || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
+        return true;
+
+    QByteArray out;
+    out.reserve(src.size());
+    out.append(src.left(2));
+    bool modified = false;
+    int pos = 2;
+    while (pos < src.size()) {
+        const int segStart = pos;
+        if (static_cast<quint8>(src[pos]) != 0xFF) {
+            out.append(src.mid(segStart));
+            break;
+        }
+        while (pos < src.size() && static_cast<quint8>(src[pos]) == 0xFF)
+            ++pos;
+        if (pos >= src.size()) {
+            out.append(src.mid(segStart));
+            break;
+        }
+        const quint8 marker = static_cast<quint8>(src[pos++]);
+        if (marker == 0xDA || marker == 0xD9) {
+            out.append(src.mid(segStart));
+            break;
+        }
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+            out.append(src.mid(segStart, pos - segStart));
+            continue;
+        }
+        if (pos + 2 > src.size()) {
+            out.append(src.mid(segStart));
+            break;
+        }
+        const int segLen = (static_cast<quint8>(src[pos]) << 8) | static_cast<quint8>(src[pos + 1]);
+        if (segLen < 2 || pos + segLen > src.size()) {
+            out.append(src.mid(segStart));
+            break;
+        }
+        const int segEnd = pos + segLen;
+        if (marker == 0xE2) {
+            const QByteArray payload = src.mid(pos + 2, segLen - 2);
+            if (!payload.startsWith(QByteArray("ICC_PROFILE\0", 12))) {
+                modified = true;
+                pos = segEnd;
+                continue;
+            }
+            out.append(src.mid(segStart, segEnd - segStart));
+        } else if (marker == 0xE1) {
+            QByteArray payload = src.mid(pos + 2, segLen - 2);
+            const QByteArray orig = payload;
+            sanitizeExif(payload, false);
+            if (payload != orig && payload.size() + 2 <= 0xFFFF) {
+                modified = true;
+                const int outLen = payload.size() + 2;
+                out.append(char(0xFF));
+                out.append(static_cast<char>(marker));
+                out.append(static_cast<char>((outLen >> 8) & 0xFF));
+                out.append(static_cast<char>(outLen & 0xFF));
+                out.append(payload);
+            } else {
+                out.append(src.mid(segStart, segEnd - segStart));
+            }
+        } else {
+            out.append(src.mid(segStart, segEnd - segStart));
+        }
+        pos = segEnd;
+    }
+
+    if (!modified)
+        return true;
+    QFile wf(madePath);
+    if (!wf.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return wf.write(out) == out.size() && wf.flush();
+}
 }
 
 bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
@@ -402,7 +491,7 @@ QByteArray Edits::extractJpegMetadata(const QString &srcPath, bool includeIcc)
                 continue;
             }
             if (marker == 0xE1)
-                sanitizeExifForReencode(payload);
+                sanitizeExif(payload, true);
             const int outLen = payload.size() + 2;
             if (outLen >= 2 && outLen <= 0xFFFF) {
                 preserved.append(char(0xFF));
@@ -539,7 +628,7 @@ bool Edits::losslessTurnJpeg(const QString &path, int quarterTurns)
             turned = jp.exitStatus() == QProcess::NormalExit && jp.exitCode() == 0 && QFileInfo(made).size() > 0;
         }
     }
-    if (!turned) {
+    if (!turned || !sanitizeStagedLosslessJpeg(made)) {
         QFile::remove(made);
         return false;
     }
