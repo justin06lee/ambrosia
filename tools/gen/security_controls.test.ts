@@ -17116,12 +17116,16 @@ int main(int argc, char **argv) {
 });
 
 describe("Round AAF: Preview encryptPdfInPlace uses short unique hidden staging name", () => {
-    test("neighbor <name>.enc.tmp survives untouched on success and failure, and long Korean PDF names succeed", () => {
+    test("neighbor <name>.enc.tmp survives untouched on success and failure, long Korean PDF names succeed, and Round AAG encrypts staged PDF before replacing target", () => {
         const appCpp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
-        const fnMatch = appCpp.match(/bool encryptPdfInPlace\(const QString &pdfPath, const QString &password, QString \*why\)\n\{[\s\S]*?\n\}/);
-        expect(fnMatch).not.toBeNull();
-        expect(fnMatch![0]).not.toContain('QStringLiteral(".enc.tmp")');
-        expect(fnMatch![0]).toContain("/.amb-enc-");
+        const blockMatch = appCpp.match(/bool commitStagedPdf\(const QString &tmpPath, const QString &dstPdfPath\)\n\{[\s\S]*?\nbool encryptPdfInPlace\(const QString &pdfPath, const QString &password, QString \*why\)\n\{[\s\S]*?\n\}/);
+        expect(blockMatch).not.toBeNull();
+        expect(blockMatch![0]).not.toContain('QStringLiteral(".enc.tmp")');
+        expect(blockMatch![0]).toContain("/.amb-enc-");
+        // Verify exportAs routes all three PDF paths through encryptPdfToTarget / finalizeStagedPdf (never maybeEncrypt after rename!)
+        expect(appCpp).not.toContain("maybeEncrypt");
+        expect(appCpp).toContain("encryptPdfToTarget(from, to, password, &encWhy)");
+        expect(appCpp.match(/finalizeStagedPdf\(tmpPdf, to, wantEncrypt, password, &stageWhy\)/g)?.length).toBe(2);
 
         const qtLib = "/opt/homebrew/lib";
         const qtInclude = "/opt/homebrew/include";
@@ -17129,7 +17133,9 @@ describe("Round AAF: Preview encryptPdfInPlace uses short unique hidden staging 
         try {
             // Fake qpdf on PATH that writes an encrypted copy to its last argument
             const fakeBin = join(tmp, "bin");
+            const emptyBin = join(tmp, "empty-bin");
             mkdirSync(fakeBin, { recursive: true });
+            mkdirSync(emptyBin, { recursive: true });
             const fakeQpdf = join(fakeBin, "qpdf");
             writeFileSync(
                 fakeQpdf,
@@ -17162,11 +17168,20 @@ exit 0
 #include <cassert>
 #include <cstdio>
 
-${fnMatch![0]}
+${blockMatch![0]}
 
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     const QString dir = QString::fromLocal8Bit(argv[1]);
+    const QByteArray goodPath = qgetenv("PATH");
+    const QByteArray emptyPath = QByteArray(argv[2]);
+
+    auto noStagedLeft = [&]() {
+        const auto left = QDir(dir).entryList(
+            QStringList{QStringLiteral(".amb-enc-*"), QStringLiteral(".amb-pdf-*")},
+            QDir::Files | QDir::Hidden);
+        return left.isEmpty();
+    };
 
     // 1) Normal PDF with an existing "<name>.enc.tmp" neighbor file -> neighbor MUST survive untouched!
     const QString pdfPath = dir + "/report.pdf";
@@ -17184,17 +17199,21 @@ int main(int argc, char **argv) {
         QFile f(neighborPath); assert(f.open(QIODevice::ReadOnly));
         assert(f.readAll() == "KEEP_MY_NEIGHBOR");
     }
-    assert(QDir(dir).entryList(QStringList{QStringLiteral(".amb-enc-*")}, QDir::Files | QDir::Hidden).isEmpty());
+    assert(noStagedLeft());
 
-    // 2) Failed encryption -> neighbor STILL survives and zero .amb-enc-* left behind!
+    // 2) Failed encryption (in-place / from == to) -> original bytes AND neighbor survive, zero staged files left!
     qputenv("FAKE_QPDF_FAIL", "1");
     assert(!encryptPdfInPlace(pdfPath, "secret123", &why));
     qunsetenv("FAKE_QPDF_FAIL");
     {
+        QFile f(pdfPath); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ENCRYPTED:%PDF-1.7 body");
+    }
+    {
         QFile f(neighborPath); assert(f.open(QIODevice::ReadOnly));
         assert(f.readAll() == "KEEP_MY_NEIGHBOR");
     }
-    assert(QDir(dir).entryList(QStringList{QStringLiteral(".amb-enc-*")}, QDir::Files | QDir::Hidden).isEmpty());
+    assert(noStagedLeft());
 
     // 3) Long Korean PDF filename (75 Korean chars + ".pdf" = 229 UTF-8 bytes) succeeds!
     const QString longPdf = dir + QStringLiteral("/") + QString(75, QChar(0xAC00)) + QStringLiteral(".pdf");
@@ -17204,6 +17223,69 @@ int main(int argc, char **argv) {
         QFile f(longPdf); assert(f.open(QIODevice::ReadOnly));
         assert(f.readAll() == "ENCRYPTED:%PDF-1.7 korean");
     }
+    assert(noStagedLeft());
+
+    // 4) Round AAG: Export with password when BOTH qpdf and gs are missing (empty PATH) OR failing:
+    //    (a) PDF copy to brand-new target -> NO unprotected file created at target, zero staged files!
+    const QString srcPdf = dir + "/source.pdf";
+    { QFile f(srcPdf); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 secret-plain"); }
+    const QString newTarget = dir + "/brand_new_out.pdf";
+    qputenv("PATH", emptyPath);
+    assert(!encryptPdfToTarget(srcPdf, newTarget, "pw", &why));
+    assert(!QFileInfo::exists(newTarget));
+    assert(noStagedLeft());
+
+    //    (b) PDF copy onto EXISTING target -> existing target keeps its EXACT original bytes!
+    const QString existingTarget = dir + "/existing_out.pdf";
+    { QFile f(existingTarget); assert(f.open(QIODevice::WriteOnly)); f.write("ORIGINAL_EXISTING_BYTES"); }
+    assert(!encryptPdfToTarget(srcPdf, existingTarget, "pw", &why));
+    {
+        QFile f(existingTarget); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ORIGINAL_EXISTING_BYTES");
+    }
+    assert(noStagedLeft());
+
+    //    (c) Quartz-filter / picture-to-PDF staged path (finalizeStagedPdf) when qpdf+gs missing:
+    //        neither creates newTarget nor overwrites existingTarget, AND cleans up stagedPlainPdf!
+    const QString staged1 = dir + "/.amb-pdf-stage1";
+    { QFile f(staged1); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 filtered-plain"); }
+    assert(!finalizeStagedPdf(staged1, newTarget, true, "pw", &why));
+    assert(!QFileInfo::exists(newTarget));
+    assert(!QFileInfo::exists(staged1));
+    assert(noStagedLeft());
+
+    const QString staged2 = dir + "/.amb-pdf-stage2";
+    { QFile f(staged2); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 pic-plain"); }
+    assert(!finalizeStagedPdf(staged2, existingTarget, true, "pw", &why));
+    {
+        QFile f(existingTarget); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ORIGINAL_EXISTING_BYTES");
+    }
+    assert(!QFileInfo::exists(staged2));
+    assert(noStagedLeft());
+
+    //    (d) Same when qpdf is present on PATH but fails (exit 2) — and when qpdf succeeds, target gets encrypted PDF!
+    qputenv("PATH", goodPath);
+    qputenv("FAKE_QPDF_FAIL", "1");
+    const QString staged3 = dir + "/.amb-pdf-stage3";
+    { QFile f(staged3); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 filtered-plain"); }
+    assert(!finalizeStagedPdf(staged3, existingTarget, true, "pw", &why));
+    {
+        QFile f(existingTarget); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ORIGINAL_EXISTING_BYTES");
+    }
+    assert(noStagedLeft());
+
+    qunsetenv("FAKE_QPDF_FAIL");
+    const QString staged4 = dir + "/.amb-pdf-stage4";
+    { QFile f(staged4); assert(f.open(QIODevice::WriteOnly)); f.write("%PDF-1.7 filtered-plain"); }
+    assert(finalizeStagedPdf(staged4, newTarget, true, "pw", &why));
+    {
+        QFile f(newTarget); assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == "ENCRYPTED:%PDF-1.7 filtered-plain");
+    }
+    assert(!QFileInfo::exists(staged4));
+    assert(noStagedLeft());
 
     std::puts("AAF_PDF_ENC_OK");
     return 0;
@@ -17234,7 +17316,7 @@ int main(int argc, char **argv) {
             if (c.status !== 0) throw new Error(`compile test_aaf failed: ${c.stderr}`);
             const workDir = join(tmp, "work");
             mkdirSync(workDir, { recursive: true });
-            const r = spawnSync(bin, [workDir], {
+            const r = spawnSync(bin, [workDir, emptyBin], {
                 encoding: "utf8",
                 timeout: 15000,
                 env: {

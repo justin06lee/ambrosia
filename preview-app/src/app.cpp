@@ -1403,37 +1403,44 @@ int exportDpi(const QVariantMap &options)
     return qBound(18, qRound(val), 1200);
 }
 
-bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString *why)
+bool commitStagedPdf(const QString &tmpPath, const QString &dstPdfPath)
 {
-    const QString targetPath = PictureTurn::resolveTargetPath(pdfPath);
+    if (QFileInfo(tmpPath).size() <= 0)
+        return false;
+    const QString targetPath = PictureTurn::resolveTargetPath(dstPdfPath);
     const QFileInfo origInfo(targetPath);
-    // Use a short unique hidden staging name so an existing "<name>.enc.tmp"
-    // neighbor file is never deleted and long UTF-8 filenames stay under NAME_MAX.
-    const QString tmp = origInfo.absolutePath() + QStringLiteral("/.amb-enc-")
+    const QByteArray tmpEnc = QFile::encodeName(tmpPath);
+    const QByteArray dstEnc = QFile::encodeName(targetPath);
+    if (origInfo.exists()) {
+        QFile::setPermissions(tmpPath, origInfo.permissions());
+        DocMeta::copyXattrs(targetPath, tmpPath);
+    }
+    int fd = ::open(tmpEnc.constData(), O_RDWR);
+    if (fd < 0)
+        fd = ::open(tmpEnc.constData(), O_RDONLY);
+    if (fd < 0)
+        return false;
+    const int syncRc = ::fsync(fd);
+    const int syncErr = errno;
+    ::close(fd);
+    if (syncRc != 0 && syncErr != EINVAL && syncErr != EROFS)
+        return false;
+    if (std::rename(tmpEnc.constData(), dstEnc.constData()) != 0)
+        return false;
+    PictureTurn::fsyncParentDir(targetPath);
+    return true;
+}
+
+bool encryptPdfToTarget(const QString &srcPdfPath, const QString &dstPdfPath, const QString &password, QString *why)
+{
+    const QString targetPath = PictureTurn::resolveTargetPath(dstPdfPath);
+    const QFileInfo dstInfo(targetPath);
+    // Use a short unique hidden staging name in dst's directory so an existing
+    // neighbor file is never deleted, long UTF-8 filenames stay under NAME_MAX,
+    // and the target is only replaced after encryption succeeds.
+    const QString tmp = dstInfo.absolutePath() + QStringLiteral("/.amb-enc-")
         + QUuid::createUuid().toString(QUuid::Id128);
-    auto commitAtomic = [&]() -> bool {
-        if (QFileInfo(tmp).size() <= 0)
-            return false;
-        const QByteArray tmpEnc = QFile::encodeName(tmp);
-        const QByteArray dstEnc = QFile::encodeName(targetPath);
-        QFile::setPermissions(tmp, origInfo.permissions());
-        DocMeta::copyXattrs(targetPath, tmp);
-        int fd = ::open(tmpEnc.constData(), O_RDWR);
-        if (fd < 0)
-            fd = ::open(tmpEnc.constData(), O_RDONLY);
-        if (fd < 0)
-            return false;
-        const int syncRc = ::fsync(fd);
-        const int syncErr = errno;
-        ::close(fd);
-        if (syncRc != 0 && syncErr != EINVAL && syncErr != EROFS)
-            return false;
-        if (std::rename(tmpEnc.constData(), dstEnc.constData()) != 0)
-            return false;
-        PictureTurn::fsyncParentDir(targetPath);
-        return true;
-    };
-    const QString absPdfPath = origInfo.absoluteFilePath();
+    const QString absSrcPath = QFileInfo(srcPdfPath).absoluteFilePath();
     auto privateArgBase = []() -> QString {
         QString base = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
         if (base.isEmpty()) {
@@ -1463,7 +1470,7 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
             argFile.close();
             if (wrote) {
                 QProcess proc;
-                proc.start(qpdf, {QStringLiteral("@") + argPath, absPdfPath, tmp});
+                proc.start(qpdf, {QStringLiteral("@") + argPath, absSrcPath, tmp});
                 const bool done = proc.waitForFinished(30000);
                 if (!done) {
                     proc.kill();
@@ -1473,7 +1480,7 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                 const bool qpdfOk = done && proc.exitStatus() == QProcess::NormalExit
                     && (proc.exitCode() == 0 || proc.exitCode() == 3)
                     && QFileInfo(tmp).size() > 0;
-                if (qpdfOk && commitAtomic())
+                if (qpdfOk && commitStagedPdf(tmp, targetPath))
                     return true;
                 QFile::remove(tmp);
             }
@@ -1496,14 +1503,14 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                                 QStringLiteral("-dBATCH"), QStringLiteral("-sDEVICE=pdfwrite"),
                                 QStringLiteral("@") + argPath,
                                 QStringLiteral("-sOutputFile=") + tmp,
-                                QStringLiteral("-f"), absPdfPath});
+                                QStringLiteral("-f"), absSrcPath});
                 const bool done = proc.waitForFinished(30000);
                 if (!done) {
                     proc.kill();
                     proc.waitForFinished(1000);
                 }
                 if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0
-                    && QFileInfo(tmp).size() > 0 && commitAtomic())
+                    && QFileInfo(tmp).size() > 0 && commitStagedPdf(tmp, targetPath))
                     return true;
                 QFile::remove(tmp);
             }
@@ -1512,6 +1519,28 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
     if (why)
         *why = QStringLiteral("PDF encryption requires qpdf or Ghostscript (gs).");
     return false;
+}
+
+bool finalizeStagedPdf(const QString &stagedPlainPdf, const QString &dstPdfPath,
+                       bool wantEncrypt, const QString &password, QString *why)
+{
+    if (wantEncrypt) {
+        const bool ok = encryptPdfToTarget(stagedPlainPdf, dstPdfPath, password, why);
+        QFile::remove(stagedPlainPdf);
+        return ok;
+    }
+    if (!commitStagedPdf(stagedPlainPdf, dstPdfPath)) {
+        QFile::remove(stagedPlainPdf);
+        if (why)
+            *why = QStringLiteral("The file couldn’t be written there.");
+        return false;
+    }
+    return true;
+}
+
+bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString *why)
+{
+    return encryptPdfToTarget(pdfPath, pdfPath, password, why);
 }
 }
 
@@ -1535,34 +1564,34 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         if (password != verify)
             return fail(QStringLiteral("The passwords do not match."));
     }
-    auto maybeEncrypt = [&]() -> bool {
-        if (!wantEncrypt)
-            return true;
-        QString encWhy;
-        if (!encryptPdfInPlace(to, password, &encWhy))
-            return fail(encWhy);
-        return true;
+    const QString targetDir = QFileInfo(PictureTurn::resolveTargetPath(to)).absolutePath();
+    auto stagePdfPath = [&]() {
+        return targetDir + QStringLiteral("/.amb-pdf-") + QUuid::createUuid().toString(QUuid::Id128);
     };
     if (fromPdf && format == QLatin1String("pdf")) {
         if (filter.isEmpty() || filter == QLatin1String("none")) {
+            if (wantEncrypt) {
+                QString encWhy;
+                if (!encryptPdfToTarget(from, to, password, &encWhy))
+                    return fail(encWhy);
+                return true;
+            }
             if (QFileInfo(from) != QFileInfo(to)) {
-                const QString tmp = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
-                QFile::remove(tmp);
-                const bool copied = QFile::copy(from, tmp) && QFileInfo(tmp).size() > 0
-                    && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(to).constData()) == 0;
-                if (!copied) {
+                const QString tmp = stagePdfPath();
+                QString stageWhy;
+                if (!(QFile::copy(from, tmp) && finalizeStagedPdf(tmp, to, false, {}, &stageWhy))) {
                     QFile::remove(tmp);
-                    return fail(QStringLiteral("The file couldn’t be written there."));
+                    return fail(stageWhy.isEmpty() ? QStringLiteral("The file couldn’t be written there.") : stageWhy);
                 }
             }
-            return maybeEncrypt();
+            return true;
         }
         // Apply Quartz Filter across every page of the exported PDF.
         QPdfDocument doc;
         if (doc.load(from) != QPdfDocument::Error::None || doc.pageCount() < 1)
             return fail(QStringLiteral("The PDF couldn’t be read."));
         const int renderDpi = filter == QLatin1String("reduce") ? 110 : 180;
-        const QString tmpPdf = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        const QString tmpPdf = stagePdfPath();
         {
         QPdfWriter writer(tmpPdf);
         writer.setCreator(QStringLiteral("Preview"));
@@ -1598,11 +1627,10 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
             painter.end();
         }
         doc.close();
-        if (std::rename(QFile::encodeName(tmpPdf).constData(), QFile::encodeName(to).constData()) != 0) {
-            QFile::remove(tmpPdf);
-            return fail(QStringLiteral("The file couldn’t be written there."));
-        }
-        return maybeEncrypt();
+        QString stageWhy;
+        if (!finalizeStagedPdf(tmpPdf, to, wantEncrypt, password, &stageWhy))
+            return fail(stageWhy);
+        return true;
     }
     QString why;
     const QImage picture = exportPicture(from, fromPdf, page, quarterTurns, exportDpi(options), &why);
@@ -1616,7 +1644,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         const qreal dpi = filtered.dotsPerMeterX() > 0 ? filtered.dotsPerMeterX() * 0.0254 : 72.0;
         const qreal scale = dpi > 20 && dpi < 2400 ? 72.0 / dpi : 1.0;
         const QSizeF points = QSizeF(filtered.size()) * scale;
-        const QString tmpPdf = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        const QString tmpPdf = stagePdfPath();
         {
         QPdfWriter writer(tmpPdf);
         writer.setCreator(QStringLiteral("Preview"));
@@ -1632,11 +1660,10 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), filtered);
         painter.end();
         }
-        if (std::rename(QFile::encodeName(tmpPdf).constData(), QFile::encodeName(to).constData()) != 0) {
-            QFile::remove(tmpPdf);
-            return fail(QStringLiteral("The file couldn’t be written there."));
-        }
-        return maybeEncrypt();
+        QString stageWhy;
+        if (!finalizeStagedPdf(tmpPdf, to, wantEncrypt, password, &stageWhy))
+            return fail(stageWhy);
+        return true;
     }
     const QByteArray preservedMeta = (!fromPdf && format == QLatin1String("jpeg"))
         ? Edits::extractJpegMetadata(from, !picture.colorSpace().isValid())
