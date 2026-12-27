@@ -12,6 +12,21 @@ export function durationToMaxAgeMs(code) {
     return DEFAULT_MAX_AGE_MS;
 }
 
+// Checks MIME type list & optional hint payload for KDE/Wayland password-manager
+// secret marker (`x-kde-passwordManagerHint` = "secret" or empty).
+export function hasPasswordManagerHint(mimeTypesText, hintValue = "secret") {
+    const lines = String(mimeTypesText ?? "").split(/\r?\n/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    const hasType = lines.includes("x-kde-passwordmanagerhint") || lines.includes("application/x-kde-passwordmanagerhint");
+    if (!hasType)
+        return false;
+    const val = String(hintValue ?? "").trim().toLowerCase();
+    return val === "" || val === "secret";
+}
+
+export function isSecretProbeOutput(probeOutput) {
+    return String(probeOutput ?? "").trim().toUpperCase() === "SECRET";
+}
+
 export function makePreview(text) {
     const clean = String(text ?? "").replace(/\s+/g, " ").trim();
     return clean.length > 96 ? clean.slice(0, 95) + "…" : clean;
