@@ -11,6 +11,7 @@ import "history.mjs" as History
 import "units.mjs" as Units
 import "rpn.mjs" as Rpn
 import "mathnotes.mjs" as MathNotes
+import "undo.mjs" as Undo
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
@@ -293,31 +294,30 @@ Window {
         deleting = true;
     }
     // Undo/Redo stack for deleting History entries (restores kept.history too).
-    property var historyUndoStack: []
-    property var historyRedoStack: []
-    readonly property bool canUndoHistory: historyUndoStack.length > 0
-    readonly property bool canRedoHistory: historyRedoStack.length > 0
+    property var historyUndoState: Undo.createState(30)
+    readonly property bool canUndoHistory: Undo.canUndo(historyUndoState)
+    readonly property bool canRedoHistory: Undo.canRedo(historyUndoState)
     readonly property bool hasExpression: !mathNotes && ((sidebar && chosen.length > 0) || rpn || programmer || Boolean(shown.top && String(shown.top).trim() !== ""))
 
-    function undoHistory() {
-        if (historyUndoStack.length === 0) return false;
-        const entry = historyUndoStack[historyUndoStack.length - 1];
-        historyUndoStack = historyUndoStack.slice(0, -1);
-        historyRedoStack = historyRedoStack.concat([entry]).slice(-30);
-        history = History.restoreRemoved(history, entry.removed);
+    function applyHistoryUndoEntry(entry, direction) {
+        if (!entry || !Array.isArray(entry.removed) || entry.removed.length === 0)
+            return "gone";
+        history = direction === "undo"
+            ? History.restoreRemoved(history, entry.removed)
+            : History.dropEntries(history, entry.removed);
         chooseOnly(-1);
         kept.history = History.written(history);
-        return true;
+        return "ok";
+    }
+    function undoHistory() {
+        const res = Undo.undo(historyUndoState, applyHistoryUndoEntry);
+        historyUndoState = res.state;
+        return res.applied;
     }
     function redoHistory() {
-        if (historyRedoStack.length === 0) return false;
-        const entry = historyRedoStack[historyRedoStack.length - 1];
-        historyRedoStack = historyRedoStack.slice(0, -1);
-        historyUndoStack = historyUndoStack.concat([entry]).slice(-30);
-        history = History.dropEntries(history, entry.removed);
-        chooseOnly(-1);
-        kept.history = History.written(history);
-        return true;
+        const res = Undo.redo(historyUndoState, applyHistoryUndoEntry);
+        historyUndoState = res.state;
+        return res.applied;
     }
 
     function deleteEntry() {
@@ -325,10 +325,8 @@ Window {
         if (chosenEntry < 0)
             return;
         const removed = History.captureRemoved(history, chosen);
-        if (removed.length > 0) {
-            historyUndoStack = historyUndoStack.concat([{ removed: removed }]).slice(-30);
-            historyRedoStack = [];
-        }
+        if (removed.length > 0)
+            historyUndoState = Undo.push(historyUndoState, { label: "Delete History", removed: removed });
         history = History.without(history, chosen);
         chooseOnly(-1);
         kept.history = History.written(history);

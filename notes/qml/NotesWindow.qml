@@ -5,6 +5,7 @@ import QtQuick.Window
 import Ambrosia
 import Notes
 import "notes.mjs" as Logic
+import "undo.mjs" as Undo
 
 // Notes' window, measured from macOS 27's (Look.qml): the folders down its
 // left side, the list of the chosen folder's notes, and the chosen note,
@@ -837,108 +838,110 @@ Window {
     }
     // Note-level Undo/Redo stack (Delete to Recently Deleted, Move to folder, Pin/Unpin).
     // Permanent deletes from Recently Deleted are not undoable and never pushed.
-    property var noteUndoStack: []
-    property var noteRedoStack: []
-    readonly property bool canUndoNoteAction: noteUndoStack.length > 0
-    readonly property bool canRedoNoteAction: noteRedoStack.length > 0
-    readonly property string undoNoteActionLabel: noteUndoStack.length > 0 ? String(noteUndoStack[noteUndoStack.length - 1].label || "") : ""
-    readonly property string redoNoteActionLabel: noteRedoStack.length > 0 ? String(noteRedoStack[noteRedoStack.length - 1].label || "") : ""
+    property var noteUndoState: Undo.createState(50)
+    readonly property bool canUndoNoteAction: Undo.canUndo(noteUndoState)
+    readonly property bool canRedoNoteAction: Undo.canRedo(noteUndoState)
+    readonly property string undoNoteActionLabel: Undo.undoLabel(noteUndoState)
+    readonly property string redoNoteActionLabel: Undo.redoLabel(noteUndoState)
 
     function pushNoteUndo(entry) {
-        noteUndoStack = noteUndoStack.concat([entry]).slice(-50);
-        noteRedoStack = [];
+        noteUndoState = Undo.push(noteUndoState, entry);
     }
-    function undoNoteAction() {
-        if (noteUndoStack.length === 0) return false;
-        const entry = Object.assign({}, noteUndoStack[noteUndoStack.length - 1]);
-        if (entry.kind === "delete") {
-            const row = rowOf(entry.trashKey);
-            if (!row || row.folder !== Logic.deleted) return false;
-            const note = row.key === chosen ? open : read(row);
-            if (!note) return false;
-            const target = entry.fromFolder && folderNames.includes(entry.fromFolder) && entry.fromFolder !== Logic.deleted
-                ? entry.fromFolder : Logic.home;
-            const restored = Object.assign({}, note, { deleted: 0, from: "", pinned: Boolean(entry.wasPinned) });
-            const back = { folder: target, id: freeId(target, row.id) };
-            if (!keep(back, restored, false)) {
-                reportSaveError("Couldn’t undo delete into “" + target + "”. The note remains in Recently Deleted.");
-                return false;
+    function applyNoteUndoEntry(rawEntry, direction) {
+        if (!rawEntry) return "gone";
+        const entry = Object.assign({}, rawEntry);
+        if (direction === "undo") {
+            if (entry.kind === "delete") {
+                const row = rowOf(entry.trashKey);
+                if (!row || row.folder !== Logic.deleted) return "gone";
+                const note = row.key === chosen ? open : read(row);
+                if (!note) return "gone";
+                const target = entry.fromFolder && folderNames.includes(entry.fromFolder) && entry.fromFolder !== Logic.deleted
+                    ? entry.fromFolder : Logic.home;
+                const restored = Object.assign({}, note, { deleted: 0, from: "", pinned: Boolean(entry.wasPinned) });
+                const back = { folder: target, id: freeId(target, row.id) };
+                if (!keep(back, restored, false)) {
+                    reportSaveError("Couldn’t undo delete into “" + target + "”. The note remains in Recently Deleted.");
+                    return "refused";
+                }
+                if (!Store.remove(row.folder, row.id))
+                    return "refused";
+                const backKey = keyOf(back.folder, back.id);
+                rows = rows.filter(r => r.key !== row.key);
+                rekey(row.key, backKey);
+                entry.restoredKey = backKey;
+                if (chosen === row.key) { chosen = ""; open = null; }
+                if (folder !== target) chooseFolder(target);
+                choose(backKey);
+                return { status: "ok", entry: entry };
             }
-            if (!Store.remove(row.folder, row.id))
-                return false;
-            const backKey = keyOf(back.folder, back.id);
-            rows = rows.filter(r => r.key !== row.key);
-            rekey(row.key, backKey);
-            entry.restoredKey = backKey;
-            noteUndoStack = noteUndoStack.slice(0, -1);
-            noteRedoStack = noteRedoStack.concat([entry]).slice(-50);
-            if (chosen === row.key) { chosen = ""; open = null; }
-            if (folder !== target) chooseFolder(target);
-            choose(backKey);
-            return true;
+            if (entry.kind === "move") {
+                const row = rowOf(entry.currentKey);
+                if (!row) return "gone";
+                if (!folderNames.includes(entry.fromFolder) && entry.fromFolder !== Logic.deleted) return "gone";
+                const movedKey = moveNote(entry.currentKey, entry.fromFolder, false, entry.wasDeleted, entry.wasFrom);
+                if (!movedKey) return "refused";
+                entry.currentKey = movedKey;
+                if (folder !== entry.fromFolder) chooseFolder(entry.fromFolder);
+                choose(movedKey);
+                return { status: "ok", entry: entry };
+            }
+            if (entry.kind === "pin") {
+                const row = rowOf(entry.key);
+                if (!row || row.folder === Logic.deleted) return "gone";
+                const mine = entry.key === chosen;
+                const note = mine ? open : read(row);
+                if (!note) return "gone";
+                const prev = Boolean(note.pinned);
+                note.pinned = Boolean(entry.from);
+                if (!keep(row, note, false)) { note.pinned = prev; return "refused"; }
+                if (mine) openChanged();
+                echo(entry.key);
+                return "ok";
+            }
+            return "gone";
         }
-        if (entry.kind === "move") {
-            const movedKey = moveNote(entry.currentKey, entry.fromFolder, false, entry.wasDeleted, entry.wasFrom);
-            if (!movedKey) return false;
-            entry.currentKey = movedKey;
-            noteUndoStack = noteUndoStack.slice(0, -1);
-            noteRedoStack = noteRedoStack.concat([entry]).slice(-50);
-            if (folder !== entry.fromFolder) chooseFolder(entry.fromFolder);
-            choose(movedKey);
-            return true;
-        }
-        if (entry.kind === "pin") {
-            const row = rowOf(entry.key);
-            if (!row || row.folder === Logic.deleted) return false;
-            const mine = entry.key === chosen;
-            const note = mine ? open : read(row);
-            if (!note) return false;
-            const prev = Boolean(note.pinned);
-            note.pinned = Boolean(entry.from);
-            if (!keep(row, note, false)) { note.pinned = prev; return false; }
-            if (mine) openChanged();
-            echo(entry.key);
-            noteUndoStack = noteUndoStack.slice(0, -1);
-            noteRedoStack = noteRedoStack.concat([entry]).slice(-50);
-            return true;
-        }
-        return false;
-    }
-    function redoNoteAction() {
-        if (noteRedoStack.length === 0) return false;
-        const entry = Object.assign({}, noteRedoStack[noteRedoStack.length - 1]);
         if (entry.kind === "delete") {
+            const row = rowOf(entry.restoredKey);
+            if (!row || row.folder === Logic.deleted) return "gone";
             const trashKey = drop(entry.restoredKey, false, false);
-            if (!trashKey) return false;
+            if (!trashKey) return "refused";
             entry.trashKey = trashKey;
-            noteRedoStack = noteRedoStack.slice(0, -1);
-            noteUndoStack = noteUndoStack.concat([entry]).slice(-50);
-            return true;
+            return { status: "ok", entry: entry };
         }
         if (entry.kind === "move") {
+            const row = rowOf(entry.currentKey);
+            if (!row) return "gone";
+            if (!folderNames.includes(entry.toFolder) && entry.toFolder !== Logic.deleted) return "gone";
             const movedKey = moveNote(entry.currentKey, entry.toFolder, false);
-            if (!movedKey) return false;
+            if (!movedKey) return "refused";
             entry.currentKey = movedKey;
-            noteRedoStack = noteRedoStack.slice(0, -1);
-            noteUndoStack = noteUndoStack.concat([entry]).slice(-50);
-            return true;
+            return { status: "ok", entry: entry };
         }
         if (entry.kind === "pin") {
             const row = rowOf(entry.key);
-            if (!row || row.folder === Logic.deleted) return false;
+            if (!row || row.folder === Logic.deleted) return "gone";
             const mine = entry.key === chosen;
             const note = mine ? open : read(row);
-            if (!note) return false;
+            if (!note) return "gone";
             const prev = Boolean(note.pinned);
             note.pinned = Boolean(entry.to);
-            if (!keep(row, note, false)) { note.pinned = prev; return false; }
+            if (!keep(row, note, false)) { note.pinned = prev; return "refused"; }
             if (mine) openChanged();
             echo(entry.key);
-            noteRedoStack = noteRedoStack.slice(0, -1);
-            noteUndoStack = noteUndoStack.concat([entry]).slice(-50);
-            return true;
+            return "ok";
         }
-        return false;
+        return "gone";
+    }
+    function undoNoteAction() {
+        const res = Undo.undo(noteUndoState, applyNoteUndoEntry);
+        noteUndoState = res.state;
+        return res.applied;
+    }
+    function redoNoteAction() {
+        const res = Undo.redo(noteUndoState, applyNoteUndoEntry);
+        noteUndoState = res.state;
+        return res.applied;
     }
 
     function drop(key, forGood, recordUndo) {

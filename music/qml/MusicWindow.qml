@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Qt.labs.platform as Platform
 import Ambrosia
 import Music
+import "undo.mjs" as Undo
 
 // Native Ambrosia Music window pixel-matched to macOS 26.6.2 Music (/tmp/air-music.png).
 Window {
@@ -535,16 +536,17 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+E", "Meta+Alt+E"]; onActivated: win.openEQPresets(); onActivatedAmbiguously: win.openEQPresets() }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.openSongInfo(null); onActivatedAmbiguously: win.openSongInfo(null) }
     // Undo/Redo stack for playlist track removal, playlist deletion, add-to-playlist & favorite.
-    property var musicUndoStack: []
-    property var musicRedoStack: []
-    readonly property bool canUndoMusicAction: musicUndoStack.length > 0
-    readonly property bool canRedoMusicAction: musicRedoStack.length > 0
-    readonly property string undoMusicActionLabel: musicUndoStack.length > 0 ? String(musicUndoStack[musicUndoStack.length - 1].label || "") : ""
-    readonly property string redoMusicActionLabel: musicRedoStack.length > 0 ? String(musicRedoStack[musicRedoStack.length - 1].label || "") : ""
+    property var musicUndoState: Undo.createState(50)
+    readonly property bool canUndoMusicAction: Undo.canUndo(musicUndoState)
+    readonly property bool canRedoMusicAction: Undo.canRedo(musicUndoState)
+    readonly property string undoMusicActionLabel: Undo.undoLabel(musicUndoState)
+    readonly property string redoMusicActionLabel: Undo.redoLabel(musicUndoState)
 
     function pushMusicUndo(entry) {
-        musicUndoStack = musicUndoStack.concat([entry]).slice(-50);
-        musicRedoStack = [];
+        musicUndoState = Undo.push(musicUndoState, entry);
+    }
+    function playlistExists(plId) {
+        return (Library.playlists || []).some(p => String(p?.id || "") === String(plId || ""));
     }
     function playlistHasTrack(plId, path) {
         const list = Array.from(Library.playlistTrackPaths(plId) || []);
@@ -592,50 +594,52 @@ Window {
         pushMusicUndo({ kind: "deletePlaylist", label: "Delete Playlist", id: plId, name: plName, paths: plPaths, index: plIdx });
         return true;
     }
-    function applyMusicUndoEntry(entry, reverse) {
-        if (!entry) return false;
+    function applyMusicUndoEntry(entry, direction) {
+        const reverse = direction === "undo";
+        if (!entry) return "gone";
         if (entry.kind === "favorite") {
             const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
             if (Boolean(Library.isFavorite(entry.path)) !== want)
-                return Library.toggleFavorite(entry.path);
-            return true;
+                return Library.toggleFavorite(entry.path) ? "ok" : "refused";
+            return "ok";
         }
         if (entry.kind === "removeFromPlaylist") {
-            if (reverse)
-                return Library.insertIntoPlaylistAt(entry.playlistId, entry.path, entry.index);
-            return Library.removeFromPlaylist(entry.playlistId, entry.path);
+            if (!playlistExists(entry.playlistId)) return "gone";
+            const ok = reverse
+                ? Library.insertIntoPlaylistAt(entry.playlistId, entry.path, entry.index)
+                : Library.removeFromPlaylist(entry.playlistId, entry.path);
+            return ok ? "ok" : "refused";
         }
         if (entry.kind === "addToPlaylist") {
-            if (reverse)
-                return Library.removeFromPlaylist(entry.playlistId, entry.path);
-            return Library.addToPlaylist(entry.playlistId, entry.path);
+            if (!playlistExists(entry.playlistId)) return "gone";
+            const ok = reverse
+                ? Library.removeFromPlaylist(entry.playlistId, entry.path)
+                : Library.addToPlaylist(entry.playlistId, entry.path);
+            return ok ? "ok" : "refused";
         }
         if (entry.kind === "deletePlaylist") {
-            if (reverse)
-                return Library.restorePlaylist(entry.id, entry.name, entry.paths, entry.index);
+            if (reverse) {
+                if (playlistExists(entry.id)) return "gone";
+                return Library.restorePlaylist(entry.id, entry.name, entry.paths, entry.index) ? "ok" : "refused";
+            }
+            if (!playlistExists(entry.id)) return "gone";
             if (!Library.deletePlaylist(entry.id))
-                return false;
+                return "refused";
             if (section === "playlist" && selectedPlaylist === entry.id)
                 go("playlists", "");
-            return true;
+            return "ok";
         }
-        return false;
+        return "gone";
     }
     function undoMusicAction() {
-        if (musicUndoStack.length === 0) return false;
-        const entry = Object.assign({}, musicUndoStack[musicUndoStack.length - 1]);
-        if (!applyMusicUndoEntry(entry, true)) return false;
-        musicUndoStack = musicUndoStack.slice(0, -1);
-        musicRedoStack = musicRedoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.undo(musicUndoState, applyMusicUndoEntry);
+        musicUndoState = res.state;
+        return res.applied;
     }
     function redoMusicAction() {
-        if (musicRedoStack.length === 0) return false;
-        const entry = Object.assign({}, musicRedoStack[musicRedoStack.length - 1]);
-        if (!applyMusicUndoEntry(entry, false)) return false;
-        musicRedoStack = musicRedoStack.slice(0, -1);
-        musicUndoStack = musicUndoStack.concat([entry]).slice(-50);
-        return true;
+        const res = Undo.redo(musicUndoState, applyMusicUndoEntry);
+        musicUndoState = res.state;
+        return res.applied;
     }
 
     Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canUndoMusicAction; onActivated: win.undoMusicAction(); onActivatedAmbiguously: win.undoMusicAction() }
