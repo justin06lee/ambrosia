@@ -11,8 +11,11 @@
 #include <QSettings>
 #include <QString>
 #include <QUrl>
+#include <QUuid>
 #include <QVariantList>
 #include <QVariantMap>
+
+#include <cstdio>
 
 namespace FolderViewPrefs {
 
@@ -51,24 +54,96 @@ inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKe
     return doc.object();
 }
 
-inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
+// Commit a single key to `settings.fileName()` via an isolated staging INI file
+// + atomic rename, so a failed write (read-only dir/file, full disk) NEVER
+// touches the live file, NEVER poisons the caller's QSettings instance with a
+// sticky AccessError status, and NEVER leaves failed dirty values in Qt's
+// process-wide QConfFile cache to leak to disk later.
+inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value, bool removeKey = false)
 {
-    const bool hadPrev = settings.contains(settingsKey);
-    const QVariant prev = hadPrev ? settings.value(settingsKey) : QVariant();
-    if (map.isEmpty())
-        settings.remove(settingsKey);
-    else
-        settings.setValue(settingsKey,
-                          QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)));
-    settings.sync();
-    if (settings.status() != QSettings::NoError) {
-        if (hadPrev)
-            settings.setValue(settingsKey, prev);
-        else
-            settings.remove(settingsKey);
+    const QString confPath = settings.fileName();
+    if (confPath.isEmpty() || settingsKey.isEmpty())
+        return false;
+    const QFileInfo confInfo(confPath);
+    if (confInfo.exists() && !confInfo.isWritable())
+        return false;
+    const QString dir = confInfo.absolutePath();
+    if (!QDir().mkpath(dir))
+        return false;
+    const QString stagePath = dir + QLatin1Char('/') + QLatin1Char('.') + confInfo.fileName()
+        + QStringLiteral(".stage-") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".ini");
+    if (confInfo.exists()) {
+        QFile src(confPath);
+        if (!src.open(QIODevice::ReadOnly))
+            return false;
+        const QByteArray curBytes = src.read(16 << 20);
+        src.close();
+        QFile dst(stagePath);
+        if (!dst.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return false;
+        dst.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        if (dst.write(curBytes) != curBytes.size() || !dst.flush()) {
+            dst.close();
+            QFile::remove(stagePath);
+            return false;
+        }
+        dst.close();
+    }
+    bool stageOk = false;
+    {
+        QSettings stage(stagePath, settings.format());
+        if (stage.status() == QSettings::NoError) {
+            if (removeKey)
+                stage.remove(settingsKey);
+            else
+                stage.setValue(settingsKey, value);
+            stage.sync();
+            stageOk = (stage.status() == QSettings::NoError);
+        }
+    }
+    if (!stageOk) {
+        QFile::remove(stagePath);
         return false;
     }
+    {
+        QSettings verify(stagePath, settings.format());
+        if (verify.status() != QSettings::NoError) {
+            QFile::remove(stagePath);
+            return false;
+        }
+        const bool matched = removeKey
+            ? !verify.contains(settingsKey)
+            : (value.metaType().id() == QMetaType::QStringList
+                   ? (verify.value(settingsKey).toStringList() == value.toStringList())
+                   : (verify.value(settingsKey) == value));
+        if (!matched) {
+            QFile::remove(stagePath);
+            return false;
+        }
+    }
+    if (confInfo.exists())
+        QFile::setPermissions(stagePath, confInfo.permissions());
+    if (std::rename(QFile::encodeName(stagePath).constData(),
+                    QFile::encodeName(confPath).constData()) != 0) {
+        QFile::remove(stagePath);
+        return false;
+    }
+    // Disk commit succeeded: mirror into `settings` so in-memory reads within the
+    // same second see the new value immediately, without ever having risked an error.
+    if (removeKey)
+        settings.remove(settingsKey);
+    else
+        settings.setValue(settingsKey, value);
+    settings.sync();
     return true;
+}
+
+inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
+{
+    if (map.isEmpty())
+        return commitKey(settings, settingsKey, QVariant(), true);
+    return commitKey(settings, settingsKey,
+                     QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)), false);
 }
 
 // Back up a single corrupt key's raw value beside `settings.fileName()` before
@@ -111,9 +186,7 @@ inline bool backupAndResetKey(QSettings &settings, const QString &settingsKey, Q
     QFile verify(bakPath);
     if (!verify.open(QIODevice::ReadOnly) || verify.read(raw.size() + 1) != raw)
         return false;
-    settings.remove(settingsKey);
-    settings.sync();
-    if (settings.status() != QSettings::NoError)
+    if (!commitKey(settings, settingsKey, QVariant(), true))
         return false;
     if (backupPathOut)
         *backupPathOut = bakPath;
@@ -310,18 +383,7 @@ inline QVariantList loadSmartFolders(QSettings &settings, bool *okOut = nullptr)
 inline bool writeSmartFoldersArray(QSettings &settings, const QJsonArray &arr)
 {
     const QString key = QStringLiteral("sidebar/smartFolders");
-    const bool hadPrev = settings.contains(key);
-    const QVariant prev = hadPrev ? settings.value(key) : QVariant();
-    settings.setValue(key, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
-    settings.sync();
-    if (settings.status() != QSettings::NoError) {
-        if (hadPrev)
-            settings.setValue(key, prev);
-        else
-            settings.remove(key);
-        return false;
-    }
-    return true;
+    return commitKey(settings, key, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)), false);
 }
 
 inline bool saveSmartFolder(QSettings &settings, const QString &name, const QUrl &url,

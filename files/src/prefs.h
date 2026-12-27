@@ -81,8 +81,8 @@ public:
     Q_INVOKABLE void setSidebarShows(const QString &id, bool shows);
     QStringList customFavorites() const;
     Q_INVOKABLE bool hasCustomFavorite(const QUrl &url) const;
-    Q_INVOKABLE void addCustomFavorite(const QUrl &url);
-    Q_INVOKABLE void removeCustomFavorite(const QUrl &url);
+    Q_INVOKABLE bool addCustomFavorite(const QUrl &url);
+    Q_INVOKABLE bool removeCustomFavorite(const QUrl &url);
     QVariantList smartFolders() const;
     Q_INVOKABLE bool addSmartFolder(const QString &name, const QUrl &url);
     Q_INVOKABLE bool renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUrl &newUrl);

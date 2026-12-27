@@ -485,6 +485,7 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
         }
         return;
     }
+    m_folderViewsCorruptWarned = false;
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -507,6 +508,7 @@ void Prefs::clearFolderView(const QUrl &url)
         }
         return;
     }
+    m_folderViewsCorruptWarned = false;
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -534,6 +536,7 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
         }
         return;
     }
+    m_folderOptionsCorruptWarned = false;
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -556,6 +559,7 @@ void Prefs::clearFolderOptions(const QUrl &url)
         }
         return;
     }
+    m_folderOptionsCorruptWarned = false;
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -575,26 +579,32 @@ bool Prefs::hasCustomFavorite(const QUrl &url) const
     return customFavorites().contains(path);
 }
 
-void Prefs::addCustomFavorite(const QUrl &url)
+bool Prefs::addCustomFavorite(const QUrl &url)
 {
     if (!url.isLocalFile())
-        return;
+        return false;
     const QFileInfo fi(url.toLocalFile());
     if (!fi.exists() || !fi.isDir())
-        return;
+        return false;
     const QString path = fi.canonicalFilePath();
     if (path.isEmpty() || path == "/"_L1)
-        return;
+        return false;
     QStringList list = customFavorites();
     if (list.contains(path))
-        return;
+        return true;
     list << path;
-    m_settings.setValue(u"sidebar/customFavorites"_s, list);
-    m_settings.sync();
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, false)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return false;
+    }
     Q_EMIT sidebarChanged();
+    return true;
 }
 
-void Prefs::removeCustomFavorite(const QUrl &url)
+bool Prefs::removeCustomFavorite(const QUrl &url)
 {
     const QString raw = url.isLocalFile() ? url.toLocalFile() : url.toString();
     const QString canonical = QFileInfo(raw).canonicalFilePath();
@@ -604,10 +614,16 @@ void Prefs::removeCustomFavorite(const QUrl &url)
     if (!canonical.isEmpty())
         list.removeAll(canonical);
     if (list.size() == before)
-        return;
-    m_settings.setValue(u"sidebar/customFavorites"_s, list);
-    m_settings.sync();
+        return true;
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, list.isEmpty())) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return false;
+    }
     Q_EMIT sidebarChanged();
+    return true;
 }
 
 QVariantList Prefs::smartFolders() const
