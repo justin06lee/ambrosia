@@ -102,12 +102,22 @@ export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn)
                 // Keep empty draftId if draft creation threw; sendFn will report error.
             }
         }
-        // Persist attempted=true BEFORE invoking SMTP/sendFn so a crash or quit mid-send
-        // never causes the next launch to automatically re-send the same email.
-        it = Object.assign({}, it, { attempted: true, attemptedAt: now, failed: false });
-        current = current.map(x => (x.id === it.id ? it : x));
-        if (persistFn)
-            persistFn(current);
+        // Persist attempted=true to disk BEFORE invoking SMTP/sendFn so a crash or quit
+        // mid-send never causes the next launch to automatically re-send the same email.
+        // If persisting fails (read-only / full disk / corrupt store), abort without sending!
+        const markedAttempt = Object.assign({}, it, { attempted: true, attemptedAt: now, failed: false });
+        const withAttempt = current.map(x => (x.id === it.id ? markedAttempt : x));
+        if (persistFn && persistFn(withAttempt) === false) {
+            const diskErr = "Couldn’t save scheduled send state to disk — message was not sent.";
+            failed++;
+            if (firstFail === null) {
+                firstFail = Object.assign({}, it, { failed: true, lastError: diskErr, failedAt: now });
+                firstErr = diskErr;
+            }
+            continue;
+        }
+        it = markedAttempt;
+        current = withAttempt;
 
         let err = "";
         try {
@@ -166,10 +176,20 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn
         }
     }
 
-    item = Object.assign({}, item, { attempted: true, attemptedAt: now, failed: false });
-    current = current.map(x => (x.id === id ? item : x));
-    if (persistFn)
-        persistFn(current);
+    const markedAttempt = Object.assign({}, item, { attempted: true, attemptedAt: now, failed: false });
+    const withAttempt = current.map(x => (x.id === id ? markedAttempt : x));
+    if (persistFn && persistFn(withAttempt) === false) {
+        const diskErr = "Couldn’t save scheduled send state to disk — message was not sent.";
+        return {
+            list: current,
+            found: true,
+            ok: false,
+            err: diskErr,
+            item: Object.assign({}, item, { failed: true, lastError: diskErr, failedAt: now }),
+        };
+    }
+    item = markedAttempt;
+    current = withAttempt;
 
     let err = "";
     try {

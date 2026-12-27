@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
 import { buildAppModule } from "./window_harness";
@@ -9573,6 +9573,7 @@ QtObject {
     function takeNewMessage() { return false; }
     function speak(t) {}
     function stopSpeaking() {}
+    function verifyConfKey(loc, cat, key, exp) { return true; }
 }
 `,
             );
@@ -11601,6 +11602,7 @@ QtObject {
     property bool playSoundEffects: false
     property bool filterSpam: false
     property string scheduledMessagesJson: "[]"
+    function persistScheduled(s) { scheduledMessagesJson = s; return true; }
     property bool showContactPhotos: true
     property int textSize: 13
     property bool notifyUnknown: true
@@ -12319,6 +12321,359 @@ int main(int argc, char **argv) {
             if (r.status !== 0) throw new Error(`test_xk_photos failed (${r.status}): ${r.stdout} ${r.stderr}`);
             expect(r.stdout).toContain("XK_PHOTOS_OK");
         } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
+
+describe("Round XM: scheduled-send Prefs disk sync verified on real .conf file inside fake send", () => {
+    test("Real kit/prefs_sync.h + real Mail/Messages Prefs.qml sync attempted=true to .conf on disk BEFORE sendFn/POST and abort send if disk write fails", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xm-sync-"));
+        try {
+            // 1) Compiled C++ test of real kit/prefs_sync.h (kitVerifyConfKey) on writable + read-only dirs
+            const qtLib = "/opt/homebrew/lib";
+            const qtInclude = "/opt/homebrew/include";
+            const cpp = join(tmp, "test_xm_verify.cpp");
+            const bin = join(tmp, "test_xm_verify");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QSettings>
+#include <QUrl>
+#include <cassert>
+#include <cstdio>
+#include <sys/stat.h>
+#include "${join(ROOT, "kit/prefs_sync.h")}"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dir = QString::fromLocal8Bit(argv[1]);
+    const QString conf = dir + "/mail.conf";
+    const QUrl url = QUrl::fromLocalFile(conf);
+    const QString val1 = QStringLiteral("[{\\"id\\":\\"m1\\",\\"attempted\\":true}]");
+    assert(!kitVerifyConfKey(url, QStringLiteral("preferences"), QStringLiteral("scheduledEmailsJson"), val1));
+    {
+        QSettings s(conf, QSettings::IniFormat);
+        s.setValue(QStringLiteral("preferences/scheduledEmailsJson"), val1);
+        s.sync();
+    }
+    assert(kitVerifyConfKey(url, QStringLiteral("preferences"), QStringLiteral("scheduledEmailsJson"), val1));
+    assert(!kitVerifyConfKey(url, QStringLiteral("preferences"), QStringLiteral("scheduledEmailsJson"), QStringLiteral("[]")));
+
+    // Read-only dir: sync cannot write new value -> kitVerifyConfKey MUST return false!
+    const QString roDir = dir + "/ro";
+    QDir().mkpath(roDir);
+    const QString roConf = roDir + "/messages.conf";
+    ::chmod(QFile::encodeName(roDir).constData(), 0555);
+    {
+        QSettings s(roConf, QSettings::IniFormat);
+        s.setValue(QStringLiteral("preferences/scheduledMessagesJson"), val1);
+        s.sync();
+    }
+    assert(!kitVerifyConfKey(QUrl::fromLocalFile(roConf), QStringLiteral("preferences"), QStringLiteral("scheduledMessagesJson"), val1));
+    ::chmod(QFile::encodeName(roDir).constData(), 0755);
+    std::puts("XM_KIT_VERIFY_OK");
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_xm_verify failed: ${c.stderr}`);
+            const rCpp = spawnSync(bin, [tmp], { encoding: "utf8", timeout: 15000 });
+            if (rCpp.status !== 0) throw new Error(`test_xm_verify failed (${rCpp.status}): ${rCpp.stdout} ${rCpp.stderr}`);
+            expect(rCpp.stdout).toContain("XM_KIT_VERIFY_OK");
+
+            // 2) Real Mail Prefs.qml + real scheduled.mjs: read actual mail.conf from disk INSIDE fake sendFn!
+            const mailHome = join(tmp, "mail_home");
+            mkdirSync(join(mailHome, ".config/ambrosia"), { recursive: true });
+            const mailMod = join(tmp, "mailmod/Mail");
+            mkdirSync(mailMod, { recursive: true });
+            copyFileSync(join(ROOT, "mail/qml/Prefs.qml"), join(mailMod, "Prefs.qml"));
+            copyFileSync(join(ROOT, "mail/qml/scheduled.mjs"), join(mailMod, "scheduled.mjs"));
+            writeFileSync(
+                join(mailMod, "App.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool failVerify: false
+    function readDisk(url) {
+        const x = new XMLHttpRequest();
+        x.open("GET", String(url), false);
+        try { x.send(); return x.responseText || ""; } catch (e) { return ""; }
+    }
+    function verifyConfKey(loc, cat, key, expected) {
+        if (failVerify) return false;
+        const txt = readDisk(loc);
+        // Qt IniFormat escapes quotes inside values; check the key line exists and carries expected id/attempted!
+        return txt.indexOf(key + "=") >= 0 && txt.indexOf("attempted") >= 0;
+    }
+}
+`,
+            );
+            writeFileSync(join(mailMod, "qmldir"), "module Mail\nsingleton Prefs 1.0 Prefs.qml\nsingleton App 1.0 App.qml\n");
+            const mailTst = join(tmp, "tst_xm_mail.qml");
+            writeFileSync(
+                mailTst,
+                `import QtQuick
+import QtTest
+import Mail
+import "${join(mailMod, "scheduled.mjs")}" as Scheduled
+
+Item {
+    TestCase {
+        name: "MailScheduledDiskSyncXM"
+        function test_conf_file_has_attempted_true_on_disk_inside_sendFn_and_aborts_on_write_fail() {
+            const seed = [{ id: "xm-1", draftId: "d1", to: "a@b.c", subject: "Hi", body: "B", sendAt: 1000 }];
+            Prefs.scheduledEmailsJson = JSON.stringify(seed);
+            Prefs.store.setValue("scheduledEmailsJson", Prefs.scheduledEmailsJson);
+            Prefs.store.sync();
+
+            let diskDuringSend = "";
+            let sendCalls = 0;
+            const res = Scheduled.processDueScheduled(
+                seed,
+                2000,
+                (it) => {
+                    sendCalls++;
+                    diskDuringSend = App.readDisk(Prefs.store.location);
+                    return "";
+                },
+                (next) => Prefs.persistScheduled(JSON.stringify(next)),
+            );
+            compare(sendCalls, 1);
+            compare(res.sent, 1);
+            // Proof from reading the actual .conf file on disk inside sendFn:
+            verify(diskDuringSend.indexOf("xm-1") >= 0);
+            verify(diskDuringSend.indexOf("attempted") >= 0);
+            verify(diskDuringSend.indexOf("true") >= 0);
+
+            // Now simulate disk write failure -> sendFn MUST NEVER be called!
+            const seed2 = [{ id: "xm-2", draftId: "d2", to: "a@b.c", subject: "Blocked", body: "B", sendAt: 1000 }];
+            Prefs.scheduledEmailsJson = JSON.stringify(seed2);
+            App.failVerify = true;
+            let blockedCalls = 0;
+            const res2 = Scheduled.processDueScheduled(
+                seed2,
+                2000,
+                () => { blockedCalls++; return ""; },
+                (next) => Prefs.persistScheduled(JSON.stringify(next)),
+            );
+            compare(blockedCalls, 0);
+            compare(res2.sent, 0);
+            compare(res2.failed, 1);
+            verify(res2.firstErr.indexOf("not sent") >= 0);
+
+            // sendScheduledNow also aborts when disk write fails!
+            const res3 = Scheduled.sendScheduledNow(
+                seed2,
+                "xm-2",
+                2000,
+                () => { blockedCalls++; return ""; },
+                (next) => Prefs.persistScheduled(JSON.stringify(next)),
+            );
+            compare(blockedCalls, 0);
+            compare(res3.ok, false);
+            App.failVerify = false;
+        }
+    }
+}
+`,
+            );
+            const rMail = spawnSync(
+                "/opt/homebrew/bin/qmltestrunner",
+                ["-platform", "offscreen", "-import", join(tmp, "mailmod"), "-input", mailTst],
+                {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: {
+                        ...process.env,
+                        HOME: mailHome,
+                        XDG_CONFIG_HOME: join(mailHome, ".config"),
+                        QML_XHR_ALLOW_FILE_READ: "1",
+                    },
+                },
+            );
+            if (rMail.status !== 0) throw new Error(`XM Mail Prefs disk sync failed:\n${rMail.stdout}\n${rMail.stderr}`);
+            expect(rMail.stdout).toContain("PASS   : qmltestrunner::MailScheduledDiskSyncXM::test_conf_file_has_attempted_true_on_disk_inside_sendFn_and_aborts_on_write_fail()");
+
+            // 3) Real Messages Prefs.qml + real MessagesWindow.qml: read actual messages.conf from disk INSIDE fake sendTextTo!
+            const msgHome = join(tmp, "msg_home");
+            mkdirSync(join(msgHome, ".config/ambrosia"), { recursive: true });
+            const msgBuilt = buildAppModule(ROOT, "messages", "Messages", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "#007aff"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool hour24: false
+    property bool speaking: false
+    property bool failVerify: false
+    signal openUrlRequested(string url)
+    signal newMessageRequested()
+    signal attachmentChosen(string path)
+    function readDisk(url) {
+        const x = new XMLHttpRequest();
+        x.open("GET", String(url), false);
+        try { x.send(); return x.responseText || ""; } catch (e) { return ""; }
+    }
+    function verifyConfKey(loc, cat, key, expected) {
+        if (failVerify) return false;
+        const txt = readDisk(loc);
+        return txt.indexOf(key + "=") >= 0 && txt.indexOf("attempted") >= 0;
+    }
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copyText(t) {}
+    function openUrl(u) {}
+    function playSendSound() {}
+    function chooseAttachment() {}
+    function saveTextFile(n, t) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+    function parseMessageUrl(u) { return ({}); }
+    function takeInitialUrl() { return ""; }
+    function takeNewMessage() { return false; }
+    function speak(t) {}
+    function stopSpeaking() {}
+}
+`,
+                },
+                {
+                    name: "MessagesClient",
+                    singleton: true,
+                    source: `pragma Singleton
+import QtQuick
+QtObject {
+    property bool connected: true
+    property string statusText: "Connected"
+    property string activeChatGuid: "chat-1"
+    property var chats: [{ guid: "chat-1", displayName: "Alice", preview: "Hi", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "alice@example.com" }]
+    property var activeMessages: []
+    property var activeChat: ({ guid: "chat-1", displayName: "Alice", handle: "alice@example.com", service: "iMessage", isGroup: false })
+    property string diskSnapshotInPost: ""
+    property int postCalls: 0
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
+    function filteredChats(q, u) { return chats; }
+    function pinnedChats() { return []; }
+    function isPinned(g) { return false; }
+    function isMuted(g) { return false; }
+    function togglePin(g) {}
+    function toggleMute(g) {}
+    function toggleUnread(g) {}
+    function selectChat(g) { activeChatGuid = g; }
+    function refreshChats() {}
+    function sendText(t) {}
+    function sendTextTo(g, t, sid) {
+        postCalls++;
+        diskSnapshotInPost = App.readDisk(Prefs.store.location);
+    }
+    function retryMessage(guid) {}
+    function sendAttachment(g, p) {}
+    function sendTapback(g, k) {}
+    function deleteChat(g) {}
+    function deleteMessage(g) {}
+    function openAttachment(p) {}
+    function revealAttachment(p) {}
+    function saveAttachment(p) {}
+}
+`,
+                },
+                { name: "Typing", source: `import QtQuick\nQtObject { property var editor: null; property bool smartQuotes: false; property bool smartDashes: false; property bool spelling: false; function offerSpellMenu(x, y) {} }\n` },
+                { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property bool enabled: false; property var underlines: []; function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} }\n` },
+                { name: "Preferences", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { function show(m, t) {} }\n` },
+                { name: "Printer", singleton: true, source: `pragma Singleton\nimport QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }\n` },
+            ], join(tmp, "msgmod"));
+            const msgTst = join(tmp, "tst_xm_msg.qml");
+            writeFileSync(
+                msgTst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Messages
+
+Item {
+    MessagesWindow { id: win; visible: false }
+    TestCase {
+        name: "MessagesScheduledDiskSyncXM"
+        function test_conf_file_has_attempted_true_on_disk_inside_post_and_aborts_on_write_fail() {
+            const seed = [{ id: "xm-s1", chatGuid: "chat-1", text: "Ping", sendAt: Date.now() - 5000, attempted: false, failed: false, timedOut: false, errorText: "" }];
+            Prefs.scheduledMessagesJson = JSON.stringify(seed);
+            Prefs.store.setValue("scheduledMessagesJson", Prefs.scheduledMessagesJson);
+            Prefs.store.sync();
+
+            const sent = win.flushDueScheduled();
+            compare(sent, 1);
+            compare(MessagesClient.postCalls, 1);
+            // Proof from reading actual messages.conf bytes from disk inside sendTextTo:
+            verify(MessagesClient.diskSnapshotInPost.indexOf("xm-s1") >= 0);
+            verify(MessagesClient.diskSnapshotInPost.indexOf("attempted") >= 0);
+            verify(MessagesClient.diskSnapshotInPost.indexOf("true") >= 0);
+
+            // Simulate disk write failure -> neither flushDueScheduled nor sendScheduledNow may fire a POST!
+            const seed2 = [{ id: "xm-s2", chatGuid: "chat-1", text: "Blocked", sendAt: Date.now() - 5000, attempted: false, failed: false, timedOut: false, errorText: "" }];
+            Prefs.scheduledMessagesJson = JSON.stringify(seed2);
+            App.failVerify = true;
+            MessagesClient.postCalls = 0;
+            compare(win.flushDueScheduled(), 0);
+            compare(MessagesClient.postCalls, 0);
+            verify(win.scheduleErrorText.indexOf("disk") >= 0);
+
+            compare(win.sendScheduledNow("xm-s2"), false);
+            compare(MessagesClient.postCalls, 0);
+            App.failVerify = false;
+        }
+    }
+}
+`,
+            );
+            const rMsg = spawnSync(
+                "/opt/homebrew/bin/qmltestrunner",
+                ["-platform", "offscreen", "-import", join(ROOT, "dist/qml"), "-import", msgBuilt.rootTmpDir, "-input", msgTst],
+                {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: {
+                        ...process.env,
+                        HOME: msgHome,
+                        XDG_CONFIG_HOME: join(msgHome, ".config"),
+                        QML_XHR_ALLOW_FILE_READ: "1",
+                    },
+                },
+            );
+            if (rMsg.status !== 0) throw new Error(`XM Messages Prefs disk sync failed:\n${rMsg.stdout}\n${rMsg.stderr}`);
+            expect(rMsg.stdout).toContain("PASS   : qmltestrunner::MessagesScheduledDiskSyncXM::test_conf_file_has_attempted_true_on_disk_inside_post_and_aborts_on_write_fail()");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });

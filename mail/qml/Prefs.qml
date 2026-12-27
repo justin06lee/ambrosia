@@ -58,6 +58,17 @@ QtObject {
     property string quoteScope: "selected" // "all" | "selected"
     property int undoSendDelay: 10 // 0 (Off) | 10 | 20 | 30 seconds (macOS Mail default: 10)
     property string scheduledEmailsJson: "[]"
+    function persistScheduled(jsonText) {
+        const prev = scheduledEmailsJson;
+        scheduledEmailsJson = jsonText;
+        store.setValue("scheduledEmailsJson", jsonText);
+        store.sync();
+        if (!App.verifyConfKey(store.location, store.category, "scheduledEmailsJson", jsonText)) {
+            scheduledEmailsJson = prev;
+            return false;
+        }
+        return true;
+    }
     property string smartMailboxesJson: "[]"
     property string customMailboxesJson: "[]"
     property string extraFavoritesJson: "[]"

@@ -53,6 +53,17 @@ QtObject {
     property bool shareTv: true
     property bool shareNews: true
     property string scheduledMessagesJson: "[]"
+    function persistScheduled(jsonText) {
+        const prev = scheduledMessagesJson;
+        scheduledMessagesJson = jsonText;
+        store.setValue("scheduledMessagesJson", jsonText);
+        store.sync();
+        if (!App.verifyConfKey(store.location, store.category, "scheduledMessagesJson", jsonText)) {
+            scheduledMessagesJson = prev;
+            return false;
+        }
+        return true;
+    }
     property bool smartQuotes: true
     property bool smartDashes: true
     property bool textReplacement: true

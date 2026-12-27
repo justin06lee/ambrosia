@@ -532,7 +532,11 @@ Window {
                 return false;
             }
         }
-        Prefs.scheduledEmailsJson = JSON.stringify(list);
+        const serialized = JSON.stringify(list);
+        if (!Prefs.persistScheduled(serialized)) {
+            reportSaveError(qsTr("Couldn’t save scheduled emails to disk. Check permissions and disk space."));
+            return false;
+        }
         return true;
     }
     function reconcileSendFromAccount() {

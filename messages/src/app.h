@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../kit/clock.h"
+#include "../../kit/prefs_sync.h"
 #include "../../kit/speech.h"
 
 #include <QColor>
@@ -76,6 +77,9 @@ public:
     bool hour24() const { return kitClock24(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
+    Q_INVOKABLE bool verifyConfKey(const QUrl &location, const QString &category, const QString &key, const QString &expected) const {
+        return kitVerifyConfKey(location, category, key, expected);
+    }
     Q_INVOKABLE void playSendSound() const;
     Q_INVOKABLE void playReceivedSound(const QString &soundName) const;
     Q_INVOKABLE bool takeNewMessage();

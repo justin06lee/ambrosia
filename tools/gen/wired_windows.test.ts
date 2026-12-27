@@ -1489,6 +1489,7 @@ QtObject {
     function saveAttachment(src, name) { return ""; }
     function revealFile(p) {}
     function printHtml(h, title) {}
+    function verifyConfKey(loc, cat, key, exp) { return true; }
 }`,
             },
             {
@@ -8438,6 +8439,7 @@ QtObject {
     function saveAttachment(s, n) { return ""; }
     function revealFile(p) {}
     function printHtml(h, t) {}
+    function verifyConfKey(loc, cat, key, exp) { return true; }
 }`,
             },
             {
