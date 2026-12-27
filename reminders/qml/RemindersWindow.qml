@@ -858,6 +858,7 @@ Window {
     function setEarly(key, value) {
         alter(key, (reminder) => reminder.early = value);
     }
+    readonly property bool hasOverdue: (revision, lists.some(list => list.reminders.some(each => Logic.late(each, now) && each.due.date < Logic.dayOf(now))))
     function overdueToToday() {
         const late = lists.filter(list => list.reminders.some(each => Logic.late(each, now) && each.due.date < Logic.dayOf(now)));
         if (late.length > 0)

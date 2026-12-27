@@ -92,6 +92,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calendar.act("close", bar.calendar.close) }
     }
     Menu {
+        id: editMenu
         title: "Edit"
         // In a field the words typed are undone; elsewhere the last change.
         Platform.MenuItem {
@@ -113,14 +114,14 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Cut"
             shortcut: "Ctrl+X"
-            enabled: bar.field !== null ? (!secretField && !bar.field.readOnly && bar.field.selectedText !== "") : bar.one
-            onTriggered: bar.field !== null ? (!secretField && !bar.field.readOnly ? bar.field.cut() : undefined) : bar.calendar.act("cut", bar.calendar.cutEvent)
+            enabled: bar.field !== null ? (!editMenu.secretField && !bar.field.readOnly && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!editMenu.secretField && !bar.field.readOnly ? bar.field.cut() : undefined) : bar.calendar.act("cut", bar.calendar.cutEvent)
         }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: bar.field !== null ? (!secretField && bar.field.selectedText !== "") : bar.one
-            onTriggered: bar.field !== null ? (!secretField ? bar.field.copy() : undefined) : bar.calendar.act("copy", bar.calendar.copyEvent)
+            enabled: bar.field !== null ? (!editMenu.secretField && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!editMenu.secretField ? bar.field.copy() : undefined) : bar.calendar.act("copy", bar.calendar.copyEvent)
         }
         Platform.MenuItem {
             text: "Paste"

@@ -50,7 +50,7 @@ Item {
     Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; name: "due-tomorrow"; run: () => keys.window.postpone("tomorrow") }
     Key { sequences: ["Ctrl+K", "Meta+K"]; name: "due-weekend"; run: () => keys.window.postpone("weekend") }
     Key { sequences: ["Ctrl+Alt+K", "Meta+Alt+K"]; name: "due-nextWeek"; run: () => keys.window.postpone("nextWeek") }
-    Key { sequences: ["Meta+Ctrl+T"]; name: "overdue"; run: () => keys.window.overdueToToday() }
+    Key { sequences: ["Meta+Ctrl+T"]; enabled: keys.window.hasOverdue; name: "overdue"; run: () => keys.window.overdueToToday() }
     Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.flagPicked() }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "completed"; run: () => Prefs.showCompleted = !Prefs.showCompleted }
