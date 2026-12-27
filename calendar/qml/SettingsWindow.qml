@@ -361,7 +361,7 @@ PreferencesWindow {
     Component {
         id: alerts
         Item {
-            implicitHeight: 390.5
+            implicitHeight: 398
             Name { text: "Account:"; mid: 31.5; rightEdge: 201 }
             PrefPopup {
                 id: alertsAccountPop
@@ -397,13 +397,13 @@ PreferencesWindow {
                     onChosen: (value) => Prefs.dayAlert = value === "none" ? "" : String(value)
                 }
                 PrefCheck {
+                    objectName: "calLocalOnlyAlertsCheck"
                     x: 98; y: 97.5
-                    enabled: alertsAccountPop.current !== "local"
+                    enabled: false // Unavailable: local-only Calendar accounts have no cloud alert sync
                     dark: settings.dark
                     front: settings.looksActive
                     accent: settings.checkAccent
-                    checked: Prefs.localOnlyAlerts
-                    onToggled: Prefs.localOnlyAlerts = !Prefs.localOnlyAlerts
+                    checked: false
                     text: "Use these default alerts on only this computer"
                 }
             }
@@ -419,20 +419,22 @@ PreferencesWindow {
             }
 
             PrefCheck {
+                objectName: "calTimeToLeaveCheck"
                 x: 36; y: 253.5
+                enabled: false // Unavailable: no location or live traffic-routing backend
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Time to Leave"
-                checked: Prefs.timeToLeave
-                onToggled: Prefs.timeToLeave = !Prefs.timeToLeave
+                checked: false
             }
             Text {
                 x: 36; y: 275
                 width: 465
                 wrapMode: Text.WordWrap
-                text: "Calendar uses your location, locations of upcoming events, and traffic conditions to tell you when you need to leave to arrive on time at your destination. You will not receive alerts for events with destinations that take more than three hours to reach."
-                color: settings.colors.label.primary
+                text: "Not available. Time to Leave requires location services and live traffic routing."
+                color: settings.colors.label.secondary
+                opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.letterSpacing: Theme.trackingFor(11)
@@ -443,28 +445,43 @@ PreferencesWindow {
             }
 
             PrefCheck {
+                objectName: "calShowSharedMessagesCheck"
                 x: 36; y: 332.5
+                enabled: false // Unavailable: no CalDAV shared-calendar server notification backend
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Show shared calendar messages in Notification Center"
-                checked: Prefs.showSharedMessages
-                onToggled: Prefs.showSharedMessages = !Prefs.showSharedMessages
+                checked: false
             }
             PrefCheck {
+                objectName: "calShowInvitationMessagesCheck"
                 x: 36; y: 354.5
+                enabled: false // Unavailable: no CalDAV/iTIP invitation server notification backend
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Show invitation messages in Notification Center"
-                checked: Prefs.showInvitationMessages
-                onToggled: Prefs.showInvitationMessages = !Prefs.showInvitationMessages
+                checked: false
+            }
+            Text {
+                x: 36; y: 374
+                width: 445
+                wrapMode: Text.WordWrap
+                text: "Not available — shared calendar and invitation server notifications are not supported."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                font.family: Theme.uiFont
+                font.pixelSize: 10
+                font.letterSpacing: Theme.trackingFor(10)
+                font.variableAxes: Theme.axesFor(10, settings.dark)
+                renderType: Text.NativeRendering
             }
             HelpCircle {
                 x: 493; y: 346.5
                 helpTitle: "Calendar Alerts"
-                helpBody: "Set default reminder times for timed events, all-day events, and birthdays, and control whether invitation or shared calendar updates appear in Notification Center."
+                helpBody: "Set default reminder times for timed events, all-day events, and birthdays."
             }
         }
     }
@@ -472,7 +489,7 @@ PreferencesWindow {
     Component {
         id: advanced
         Item {
-            implicitHeight: 337.5
+            implicitHeight: 346
             PrefCheck {
                 x: 36; y: 19.5
                 dark: settings.dark
@@ -536,6 +553,7 @@ PreferencesWindow {
                 onToggled: Prefs.yearEvents = !Prefs.yearEvents
             }
             PrefCheck {
+                objectName: "calWeekNumbersCheck"
                 x: 36; y: 147.5
                 dark: settings.dark
                 offFill: settings.checkOff
@@ -559,30 +577,45 @@ PreferencesWindow {
             Rectangle { x: 36; y: 201; width: parent.width - 56; height: 1; color: settings.ruleColor }
 
             PrefCheck {
+                objectName: "calSeparateWindowsCheck"
                 x: 36; y: 218.5
+                enabled: false // Unavailable: Calendar edits events in the inline inspector popover
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Open events in separate windows"
-                checked: Prefs.openInSeparateWindows
-                onToggled: Prefs.openInSeparateWindows = !Prefs.openInSeparateWindows
+                checked: false
             }
             PrefCheck {
+                objectName: "calAskBeforeSendingCheck"
                 x: 36; y: 240.5
+                enabled: false // Unavailable: Calendar does not send iTIP email updates to invitees
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Ask before sending changes to events"
-                checked: Prefs.askBeforeSending
-                onToggled: Prefs.askBeforeSending = !Prefs.askBeforeSending
+                checked: false
+            }
+            Text {
+                x: 36; y: 260
+                width: 445
+                text: "Not available — events edit inline and iTIP email updates are not sent."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                font.family: Theme.uiFont
+                font.pixelSize: 10
+                font.letterSpacing: Theme.trackingFor(10)
+                font.variableAxes: Theme.axesFor(10, settings.dark)
+                renderType: Text.NativeRendering
             }
 
-            Rectangle { x: 36; y: 272; width: parent.width - 56; height: 1; color: settings.ruleColor }
+            Rectangle { x: 36; y: 280; width: parent.width - 56; height: 1; color: settings.ruleColor }
 
             Rectangle {
                 id: removeRecentsBtn
-                x: 36; y: 293.5
+                objectName: "calRemoveRecentsBtn"
+                x: 36; y: 301.5
                 width: 280.5; height: 24
                 radius: 6
                 readonly property bool canClear: Prefs.hasRecents
@@ -622,7 +655,7 @@ PreferencesWindow {
                 }
             }
             HelpCircle {
-                x: 493; y: 293.5
+                x: 493; y: 301.5
                 helpTitle: "Advanced Calendar Settings"
                 helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
             }

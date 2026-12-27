@@ -128,16 +128,16 @@ QtObject {
         property bool showHolidays: true
         property bool alternateCalendar: false
         property string alternateCalendarKind: "korean"
-        property bool timeToLeave: true
+        property bool timeToLeave: false
         property bool showSharedMessages: false
-        property bool showInvitationMessages: true
+        property bool showInvitationMessages: false
         property bool timeZoneSupport: false
         property string timeZone: "Korea Standard Time (UTC+9)"
         property string timeZoneCity: "Seoul, South Korea"
         property bool showInviteeDeclines: true
         property bool openInSeparateWindows: false
-        property bool askBeforeSending: true
-        property bool localOnlyAlerts: true
+        property bool askBeforeSending: false
+        property bool localOnlyAlerts: false
         property bool recognizeEventDetails: true
         property string refreshInterval: "auto"
         property string recentLocations: "[]"
