@@ -547,15 +547,13 @@ Window {
         musicRedoStack = [];
     }
     function playlistHasTrack(plId, path) {
-        const list = Library.tracksForPlaylist(plId) || [];
-        for (let i = 0; i < list.length; ++i)
-            if (String(list[i]?.path || "") === path) return true;
-        return false;
+        const list = Array.from(Library.playlistTrackPaths(plId) || []);
+        return list.includes(path);
     }
     function toggleFavoriteWithUndo(path) {
         if (!path) return false;
         const prev = Boolean(Library.isFavorite(path));
-        Library.toggleFavorite(path);
+        if (!Library.toggleFavorite(path)) return false;
         const now = Boolean(Library.isFavorite(path));
         if (now === prev) return false;
         pushMusicUndo({ kind: "favorite", label: now ? "Favorite" : "Undo Favorite", path: path, from: prev, to: now });
@@ -563,35 +561,35 @@ Window {
     }
     function addToPlaylistWithUndo(plId, path) {
         if (!plId || !path) return false;
-        const had = playlistHasTrack(plId, path);
-        Library.addToPlaylist(plId, path);
-        if (had || !playlistHasTrack(plId, path)) return false;
+        if (!Library.addToPlaylist(plId, path)) return false;
         pushMusicUndo({ kind: "addToPlaylist", label: "Add to Playlist", playlistId: plId, path: path });
         return true;
     }
     function removeFromPlaylistWithUndo(plId, path) {
         if (!plId || !path) return false;
-        if (!playlistHasTrack(plId, path)) return false;
-        Library.removeFromPlaylist(plId, path);
-        if (playlistHasTrack(plId, path)) return false;
-        pushMusicUndo({ kind: "removeFromPlaylist", label: "Remove from Playlist", playlistId: plId, path: path });
+        const raw = Array.from(Library.playlistTrackPaths(plId) || []);
+        const idx = raw.indexOf(path);
+        if (idx < 0) return false;
+        if (!Library.removeFromPlaylist(plId, path)) return false;
+        pushMusicUndo({ kind: "removeFromPlaylist", label: "Remove from Playlist", playlistId: plId, path: path, index: idx });
         return true;
     }
     function deletePlaylistWithUndo(plId) {
         if (!plId) return false;
         const pls = Library.playlists || [];
         let found = null;
-        for (let i = 0; i < pls.length; ++i)
-            if (String(pls[i]?.id || "") === plId) { found = pls[i]; break; }
+        let plIdx = -1;
+        for (let i = 0; i < pls.length; ++i) {
+            if (String(pls[i]?.id || "") === plId) { found = pls[i]; plIdx = i; break; }
+        }
         if (!found) return false;
         const plName = String(found.name || "Playlist");
-        const plPaths = (Library.tracksForPlaylist(plId) || []).map(t => String(t?.path || "")).filter(p => p !== "");
-        Library.deletePlaylist(plId);
-        const stillThere = (Library.playlists || []).some(p => String(p?.id || "") === plId);
-        if (stillThere) return false;
+        // Snapshot the RAW saved track paths (preserving tracks on unplugged/offline drives!).
+        const plPaths = Array.from(Library.playlistTrackPaths(plId) || []);
+        if (!Library.deletePlaylist(plId)) return false;
         if (section === "playlist" && selectedPlaylist === plId)
             go("playlists", "");
-        pushMusicUndo({ kind: "deletePlaylist", label: "Delete Playlist", id: plId, name: plName, paths: plPaths });
+        pushMusicUndo({ kind: "deletePlaylist", label: "Delete Playlist", id: plId, name: plName, paths: plPaths, index: plIdx });
         return true;
     }
     function applyMusicUndoEntry(entry, reverse) {
@@ -599,39 +597,27 @@ Window {
         if (entry.kind === "favorite") {
             const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
             if (Boolean(Library.isFavorite(entry.path)) !== want)
-                Library.toggleFavorite(entry.path);
-            return Boolean(Library.isFavorite(entry.path)) === want;
+                return Library.toggleFavorite(entry.path);
+            return true;
         }
         if (entry.kind === "removeFromPlaylist") {
-            if (reverse) {
-                Library.addToPlaylist(entry.playlistId, entry.path);
-                return playlistHasTrack(entry.playlistId, entry.path);
-            }
-            Library.removeFromPlaylist(entry.playlistId, entry.path);
-            return !playlistHasTrack(entry.playlistId, entry.path);
+            if (reverse)
+                return Library.insertIntoPlaylistAt(entry.playlistId, entry.path, entry.index);
+            return Library.removeFromPlaylist(entry.playlistId, entry.path);
         }
         if (entry.kind === "addToPlaylist") {
-            if (reverse) {
-                Library.removeFromPlaylist(entry.playlistId, entry.path);
-                return !playlistHasTrack(entry.playlistId, entry.path);
-            }
-            Library.addToPlaylist(entry.playlistId, entry.path);
-            return playlistHasTrack(entry.playlistId, entry.path);
+            if (reverse)
+                return Library.removeFromPlaylist(entry.playlistId, entry.path);
+            return Library.addToPlaylist(entry.playlistId, entry.path);
         }
         if (entry.kind === "deletePlaylist") {
-            if (reverse) {
-                const newId = Library.createPlaylist(entry.name);
-                if (!newId) return false;
-                for (let i = 0; i < entry.paths.length; ++i)
-                    Library.addToPlaylist(newId, entry.paths[i]);
-                entry.id = newId;
-                return true;
-            }
-            Library.deletePlaylist(entry.id);
-            const stillThere = (Library.playlists || []).some(p => String(p?.id || "") === entry.id);
-            if (!stillThere && section === "playlist" && selectedPlaylist === entry.id)
+            if (reverse)
+                return Library.restorePlaylist(entry.id, entry.name, entry.paths, entry.index);
+            if (!Library.deletePlaylist(entry.id))
+                return false;
+            if (section === "playlist" && selectedPlaylist === entry.id)
                 go("playlists", "");
-            return !stillThere;
+            return true;
         }
         return false;
     }

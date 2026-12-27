@@ -931,7 +931,7 @@ void Library::renamePlaylist(const QString &id, const QString &name)
     }
 }
 
-void Library::deletePlaylist(const QString &id)
+bool Library::deletePlaylist(const QString &id)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
         if (m_playlists.at(i).toMap().value(QStringLiteral("id")).toString() == id) {
@@ -939,54 +939,115 @@ void Library::deletePlaylist(const QString &id)
             m_playlists.removeAt(i);
             if (!savePlaylists()) {
                 m_playlists.insert(i, prev);
-                return;
+                return false;
             }
             Q_EMIT playlistsChanged();
-            return;
+            return true;
         }
     }
+    return false;
 }
 
-void Library::addToPlaylist(const QString &id, const QString &trackPath)
+bool Library::restorePlaylist(const QString &id, const QString &name, const QStringList &trackPaths, int index)
+{
+    if (id.isEmpty())
+        return false;
+    for (const QVariant &v : std::as_const(m_playlists)) {
+        if (v.toMap().value(QStringLiteral("id")).toString() == id)
+            return false;
+    }
+    const QString clean = name.trimmed().isEmpty() ? QStringLiteral("Untitled Playlist") : name.trimmed();
+    QVariantMap pm;
+    pm[QStringLiteral("id")] = id;
+    pm[QStringLiteral("name")] = clean;
+    pm[QStringLiteral("tracks")] = trackPaths;
+    const int at = std::clamp(index, 0, int(m_playlists.size()));
+    m_playlists.insert(at, pm);
+    if (!savePlaylists()) {
+        m_playlists.removeAt(at);
+        return false;
+    }
+    Q_EMIT playlistsChanged();
+    return true;
+}
+
+QStringList Library::playlistTrackPaths(const QString &id) const
+{
+    for (const QVariant &v : m_playlists) {
+        const QVariantMap pm = v.toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id)
+            return pm.value(QStringLiteral("tracks")).toStringList();
+    }
+    return {};
+}
+
+bool Library::addToPlaylist(const QString &id, const QString &trackPath)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
         const QVariant prev = m_playlists.at(i);
         QVariantMap pm = prev.toMap();
         if (pm.value(QStringLiteral("id")).toString() == id) {
             QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
-            if (!list.contains(trackPath)) {
-                list.append(trackPath);
-                pm[QStringLiteral("tracks")] = list;
-                m_playlists[i] = pm;
-                if (!savePlaylists()) {
-                    m_playlists[i] = prev;
-                    return;
-                }
-                Q_EMIT playlistsChanged();
-            }
-            return;
-        }
-    }
-}
-
-void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
-{
-    for (int i = 0; i < m_playlists.size(); ++i) {
-        const QVariant prev = m_playlists.at(i);
-        QVariantMap pm = prev.toMap();
-        if (pm.value(QStringLiteral("id")).toString() == id) {
-            QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
-            list.removeAll(trackPath);
+            if (list.contains(trackPath))
+                return false;
+            list.append(trackPath);
             pm[QStringLiteral("tracks")] = list;
             m_playlists[i] = pm;
             if (!savePlaylists()) {
                 m_playlists[i] = prev;
-                return;
+                return false;
             }
             Q_EMIT playlistsChanged();
-            return;
+            return true;
         }
     }
+    return false;
+}
+
+bool Library::insertIntoPlaylistAt(const QString &id, const QString &trackPath, int index)
+{
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        const QVariant prev = m_playlists.at(i);
+        QVariantMap pm = prev.toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id) {
+            QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
+            if (list.contains(trackPath))
+                return false;
+            const int at = std::clamp(index, 0, int(list.size()));
+            list.insert(at, trackPath);
+            pm[QStringLiteral("tracks")] = list;
+            m_playlists[i] = pm;
+            if (!savePlaylists()) {
+                m_playlists[i] = prev;
+                return false;
+            }
+            Q_EMIT playlistsChanged();
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Library::removeFromPlaylist(const QString &id, const QString &trackPath)
+{
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        const QVariant prev = m_playlists.at(i);
+        QVariantMap pm = prev.toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id) {
+            QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
+            if (list.removeAll(trackPath) == 0)
+                return false;
+            pm[QStringLiteral("tracks")] = list;
+            m_playlists[i] = pm;
+            if (!savePlaylists()) {
+                m_playlists[i] = prev;
+                return false;
+            }
+            Q_EMIT playlistsChanged();
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) const
@@ -1199,10 +1260,10 @@ bool Library::isFavorite(const QString &trackPath) const
     return !trackPath.isEmpty() && m_favorites.contains(trackPath);
 }
 
-void Library::toggleFavorite(const QString &trackPath)
+bool Library::toggleFavorite(const QString &trackPath)
 {
     if (trackPath.isEmpty())
-        return;
+        return false;
     const QStringList prev = m_favorites;
     if (m_favorites.contains(trackPath))
         m_favorites.removeAll(trackPath);
@@ -1210,9 +1271,10 @@ void Library::toggleFavorite(const QString &trackPath)
         m_favorites.append(trackPath);
     if (!saveFavorites()) {
         m_favorites = prev;
-        return;
+        return false;
     }
     Q_EMIT favoritesChanged();
+    return true;
 }
 
 QVariantList Library::favoriteTracks() const

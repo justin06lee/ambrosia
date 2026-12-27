@@ -2616,21 +2616,52 @@ QtObject {
     }
     function renameAlbum(id, n) {}
     function deleteAlbum(id) {}
+    property var albumPhotoMap: ({ "a2": ["/tmp/Pictures/first.jpg", "/tmp/Pictures/beach.jpg", "/tmp/Pictures/last.jpg"] })
+    property bool failNextRemoveFromAlbum: false
+    property string unrotatablePath: ""
     function addToAlbum(id, ps) {
         addToAlbumCalls = addToAlbumCalls.concat([{ id: id, paths: ps }]);
         if (failNextAddToAlbum) {
             failNextAddToAlbum = false;
             return false;
         }
+        const cur = (albumPhotoMap[id] || []).slice();
+        for (let i = 0; i < ps.length; ++i)
+            if (cur.indexOf(ps[i]) < 0) cur.push(ps[i]);
+        const copy = Object.assign({}, albumPhotoMap);
+        copy[id] = cur;
+        albumPhotoMap = copy;
         return true;
     }
     function removeFromAlbum(id, ps) {
         removeFromAlbumCalls = removeFromAlbumCalls.concat([{ id: id, paths: ps }]);
+        if (failNextRemoveFromAlbum) {
+            failNextRemoveFromAlbum = false;
+            return false;
+        }
+        const cur = (albumPhotoMap[id] || []).filter(p => ps.indexOf(p) < 0);
+        const copy = Object.assign({}, albumPhotoMap);
+        copy[id] = cur;
+        albumPhotoMap = copy;
+        return true;
+    }
+    function insertIntoAlbumAt(id, entries) {
+        const cur = (albumPhotoMap[id] || []).slice();
+        const ordered = entries.slice().sort((a, b) => a.index - b.index);
+        for (let i = 0; i < ordered.length; ++i) {
+            if (cur.indexOf(ordered[i].path) >= 0) continue;
+            const at = Math.max(0, Math.min(cur.length, ordered[i].index));
+            cur.splice(at, 0, ordered[i].path);
+        }
+        const copy = Object.assign({}, albumPhotoMap);
+        copy[id] = cur;
+        albumPhotoMap = copy;
+        return true;
     }
     function reorderAlbum(id, ps, idx) {}
     function moveAlbumToFolder(a, f) {}
     function albumName(id) { return ""; }
-    function albumPhotos(id) { return []; }
+    function albumPhotos(id) { return (albumPhotoMap[id] || []).slice(); }
     function newAlbumFolder(n) { return "f1"; }
     function renameAlbumFolder(id, n) {}
     function deleteAlbumFolder(id) {}
@@ -2644,9 +2675,13 @@ QtObject {
     function mergeAllDuplicates() { return 0; }
     function trash(ps) { return 0; }
     function rotate(ps, l) {
-        if (failNextRotate) { failNextRotate = false; return 0; }
-        rotateCalls = rotateCalls.concat([{ paths: ps, left: !!l }]);
-        return ps.length;
+        return rotatePaths(ps, l).length;
+    }
+    function rotatePaths(ps, l) {
+        if (failNextRotate) { failNextRotate = false; return []; }
+        const turned = ps.filter(p => p !== unrotatablePath);
+        rotateCalls = rotateCalls.concat([{ paths: turned, left: !!l }]);
+        return turned;
     }
     function trimVideo(p, s, e, r) { return ""; }
     function hasEdits(p) { return false; }
@@ -3060,34 +3095,57 @@ Item {
                 compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), true);
                 verify(photosWin.undoPhotoAction());
                 compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
-                // 3) Rotate Left -> Undo calls Rotate Right -> Redo calls Rotate Left; refused rotate (0 turned) does NOT push!
+                // 3) Round WG: Rotate with 2 selected where only 1 turns -> Undo rotates ONLY the 1 that turned!
                 Library.failNextRotate = true;
                 photosWin.rotate(true);
                 compare(photosWin.canUndoPhotoAction, false);
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true, "/tmp/Pictures/mountain.jpg": true });
+                Library.unrotatablePath = "/tmp/Pictures/mountain.jpg";
                 photosWin.rotate(true);
                 compare(Library.rotateCalls.length, 1);
+                compare(Library.rotateCalls[0].paths.length, 1);
+                compare(Library.rotateCalls[0].paths[0], "/tmp/Pictures/beach.jpg");
                 compare(Library.rotateCalls[0].left, true);
                 verify(photosWin.undoPhotoAction());
                 compare(Library.rotateCalls.length, 2);
+                compare(Library.rotateCalls[1].paths.length, 1);
+                compare(Library.rotateCalls[1].paths[0], "/tmp/Pictures/beach.jpg");
                 compare(Library.rotateCalls[1].left, false);
                 verify(photosWin.redoPhotoAction());
                 compare(Library.rotateCalls.length, 3);
                 compare(Library.rotateCalls[2].left, true);
+                Library.unrotatablePath = "";
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
                 // 4) Hide -> Undo unhides!
                 photosWin.setHidden(true);
                 compare(Library.isHidden("/tmp/Pictures/beach.jpg"), true);
                 verify(photosWin.undoPhotoAction());
                 compare(Library.isHidden("/tmp/Pictures/beach.jpg"), false);
-                // 5) Remove from album -> Undo re-adds to album!
+                // 5) Round WG: Add to album where beach.jpg is ALREADY in a2 and mountain.jpg is new ->
+                //    Undo removes ONLY mountain.jpg (keeps beach.jpg)!
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true, "/tmp/Pictures/mountain.jpg": true });
+                photosWin.addTo("a2");
+                verify(Library.albumPhotos("a2").indexOf("/tmp/Pictures/mountain.jpg") >= 0);
+                verify(photosWin.undoPhotoAction());
+                compare(Library.albumPhotos("a2").indexOf("/tmp/Pictures/mountain.jpg"), -1);
+                verify(Library.albumPhotos("a2").indexOf("/tmp/Pictures/beach.jpg") >= 0);
+                // 6) Round WG: Remove from album -> refused save does NOT push undo; accepted remove of middle photo restores at EXACT prior index (1, not end)!
                 photosWin.go("album:a2");
                 photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
-                const prevAdds = Library.addToAlbumCalls.length;
+                const undoCountBeforeRefusedRem = photosWin.photoUndoStack.length;
+                Library.failNextRemoveFromAlbum = true;
                 photosWin.deletePicked(false);
-                compare(Library.removeFromAlbumCalls.length, 1);
-                compare(Library.removeFromAlbumCalls[0].id, "a2");
+                compare(photosWin.photoUndoStack.length, undoCountBeforeRefusedRem);
+                compare(Library.albumPhotos("a2")[1], "/tmp/Pictures/beach.jpg");
+                photosWin.deletePicked(false);
+                compare(Library.albumPhotos("a2").length, 2);
+                compare(Library.albumPhotos("a2")[0], "/tmp/Pictures/first.jpg");
+                compare(Library.albumPhotos("a2")[1], "/tmp/Pictures/last.jpg");
                 verify(photosWin.undoPhotoAction());
-                compare(Library.addToAlbumCalls.length, prevAdds + 1);
-                compare(Library.addToAlbumCalls[Library.addToAlbumCalls.length - 1].id, "a2");
+                compare(Library.albumPhotos("a2").length, 3);
+                compare(Library.albumPhotos("a2")[0], "/tmp/Pictures/first.jpg");
+                compare(Library.albumPhotos("a2")[1], "/tmp/Pictures/beach.jpg");
+                compare(Library.albumPhotos("a2")[2], "/tmp/Pictures/last.jpg");
 
                 photosWin.close();
             }

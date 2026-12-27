@@ -8646,7 +8646,7 @@ QtObject {
     ]
     property var albums: []
     property var artists: []
-    property var playlists: [{ id: "pl-1", name: "Road Trip", tracks: ["/tmp/m/song1.mp3", "/tmp/m/song2.mp3"] }]
+    property var playlists: [{ id: "pl-1", name: "Road Trip", tracks: ["/tmp/m/song1.mp3", "/mnt/usb/offline.mp3", "/tmp/m/song2.mp3"] }]
     property var favorites: ({})
     property var currentTrack: tracks[0]
     property var queue: [tracks[0]]
@@ -8672,15 +8672,20 @@ QtObject {
         if (!pl) return [];
         return pl.tracks.map(p => tracks.find(t => t.path === p)).filter(Boolean);
     }
+    function playlistTrackPaths(id) {
+        const pl = playlists.find(p => p.id === id);
+        return pl ? pl.tracks.slice() : [];
+    }
     function search(q) { return tracks; }
     function recentTracks() { return tracks; }
     function isFavorite(p) { return Boolean(favorites[p]); }
     function toggleFavorite(p) {
-        if (failNextMutation) { failNextMutation = false; return; }
+        if (failNextMutation) { failNextMutation = false; return false; }
         const c = Object.assign({}, favorites);
         c[p] = !c[p];
         favorites = c;
         favoritesChanged();
+        return true;
     }
     function createPlaylist(name) {
         if (failNextMutation) { failNextMutation = false; return ""; }
@@ -8691,19 +8696,67 @@ QtObject {
     }
     function renamePlaylist(id, name) {}
     function deletePlaylist(id) {
-        if (failNextMutation) { failNextMutation = false; return; }
+        if (failNextMutation) { failNextMutation = false; return false; }
+        const before = playlists.length;
         playlists = playlists.filter(p => p.id !== id);
+        if (playlists.length === before) return false;
         playlistsChanged();
+        return true;
+    }
+    function restorePlaylist(id, name, trackPaths, index) {
+        if (failNextMutation) { failNextMutation = false; return false; }
+        if (playlists.some(p => p.id === id)) return false;
+        const next = playlists.slice();
+        const at = Math.max(0, Math.min(next.length, index));
+        next.splice(at, 0, { id: id, name: name, tracks: trackPaths.slice() });
+        playlists = next;
+        playlistsChanged();
+        return true;
     }
     function addToPlaylist(id, path) {
-        if (failNextMutation) { failNextMutation = false; return; }
-        playlists = playlists.map(p => p.id === id && p.tracks.indexOf(path) < 0 ? Object.assign({}, p, { tracks: p.tracks.concat([path]) }) : p);
+        if (failNextMutation) { failNextMutation = false; return false; }
+        let changedAny = false;
+        playlists = playlists.map(p => {
+            if (p.id === id && p.tracks.indexOf(path) < 0) {
+                changedAny = true;
+                return Object.assign({}, p, { tracks: p.tracks.concat([path]) });
+            }
+            return p;
+        });
+        if (!changedAny) return false;
         playlistsChanged();
+        return true;
+    }
+    function insertIntoPlaylistAt(id, path, index) {
+        if (failNextMutation) { failNextMutation = false; return false; }
+        let changedAny = false;
+        playlists = playlists.map(p => {
+            if (p.id === id && p.tracks.indexOf(path) < 0) {
+                changedAny = true;
+                const ts = p.tracks.slice();
+                const at = Math.max(0, Math.min(ts.length, index));
+                ts.splice(at, 0, path);
+                return Object.assign({}, p, { tracks: ts });
+            }
+            return p;
+        });
+        if (!changedAny) return false;
+        playlistsChanged();
+        return true;
     }
     function removeFromPlaylist(id, path) {
-        if (failNextMutation) { failNextMutation = false; return; }
-        playlists = playlists.map(p => p.id === id ? Object.assign({}, p, { tracks: p.tracks.filter(x => x !== path) }) : p);
+        if (failNextMutation) { failNextMutation = false; return false; }
+        let changedAny = false;
+        playlists = playlists.map(p => {
+            if (p.id === id && p.tracks.indexOf(path) >= 0) {
+                changedAny = true;
+                return Object.assign({}, p, { tracks: p.tracks.filter(x => x !== path) });
+            }
+            return p;
+        });
+        if (!changedAny) return false;
         playlistsChanged();
+        return true;
     }
     function playFromList(l, i) {}
     function playTrackPath(p) {}
@@ -8775,27 +8828,35 @@ Item {
             verify(win.undoMusicAction());
             compare(Library.isFavorite("/tmp/m/song1.mp3"), false);
 
-            // 3) Remove track from playlist -> Undo restores track -> Redo removes again -> Undo restores!
+            // 3) Round WG: Remove FIRST track (idx 0) from playlist -> Undo restores at EXACT index 0 (not end!)
             compare(win.removeFromPlaylistWithUndo("pl-1", "/tmp/m/song1.mp3"), true);
-            compare(Library.tracksForPlaylist("pl-1").length, 1);
+            compare(Library.playlistTrackPaths("pl-1").length, 2);
+            compare(Library.playlistTrackPaths("pl-1")[0], "/mnt/usb/offline.mp3");
             compare(win.undoMusicActionLabel, "Remove from Playlist");
             verify(win.undoMusicAction());
-            compare(Library.tracksForPlaylist("pl-1").length, 2);
-            verify(win.redoMusicAction());
-            compare(Library.tracksForPlaylist("pl-1").length, 1);
-            verify(win.undoMusicAction());
-            compare(Library.tracksForPlaylist("pl-1").length, 2);
-
-            // 4) Delete playlist -> Undo recreates playlist with both tracks -> Redo deletes again!
+            compare(Library.playlistTrackPaths("pl-1").length, 3);
+            compare(Library.playlistTrackPaths("pl-1")[0], "/tmp/m/song1.mp3");
+            compare(Library.playlistTrackPaths("pl-1")[1], "/mnt/usb/offline.mp3");
+            compare(Library.playlistTrackPaths("pl-1")[2], "/tmp/m/song2.mp3");
+            // Remove song1 again (leaving undo entry for pl-1 on stack!), then Delete Playlist ->
+            // Undo Delete Playlist restores EXACT SAME id ("pl-1") AND preserves offline USB track,
+            // AND a SECOND Undo still restores song1 at index 0 of pl-1!
+            compare(win.removeFromPlaylistWithUndo("pl-1", "/tmp/m/song1.mp3"), true);
             compare(win.deletePlaylistWithUndo("pl-1"), true);
             compare(Library.playlists.length, 0);
             compare(win.undoMusicActionLabel, "Delete Playlist");
             verify(win.undoMusicAction());
             compare(Library.playlists.length, 1);
+            compare(Library.playlists[0].id, "pl-1");
             compare(Library.playlists[0].name, "Road Trip");
-            compare(Library.tracksForPlaylist(Library.playlists[0].id).length, 2);
-            verify(win.redoMusicAction());
-            compare(Library.playlists.length, 0);
+            compare(Library.playlistTrackPaths("pl-1")[0], "/mnt/usb/offline.mp3");
+            compare(Library.playlistTrackPaths("pl-1")[1], "/tmp/m/song2.mp3");
+            // Second Undo applies the earlier removeFromPlaylist entry to restored pl-1!
+            verify(win.undoMusicAction());
+            compare(Library.playlistTrackPaths("pl-1").length, 3);
+            compare(Library.playlistTrackPaths("pl-1")[0], "/tmp/m/song1.mp3");
+            compare(Library.playlistTrackPaths("pl-1")[1], "/mnt/usb/offline.mp3");
+            compare(Library.playlistTrackPaths("pl-1")[2], "/tmp/m/song2.mp3");
 
             // 5) Empty library keeps printableTracks() empty (MenuBar Print/Play/Next/Previous disabled)
             Library.tracks = [];

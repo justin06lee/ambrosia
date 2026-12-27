@@ -115,7 +115,8 @@ public:
     Q_INVOKABLE void renameAlbum(const QString &id, const QString &name);
     Q_INVOKABLE void deleteAlbum(const QString &id);
     Q_INVOKABLE bool addToAlbum(const QString &id, const QStringList &paths);
-    Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE bool removeFromAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE bool insertIntoAlbumAt(const QString &id, const QVariantList &entries);
     Q_INVOKABLE void reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex);
     Q_INVOKABLE void moveAlbumToFolder(const QString &albumId, const QString &folderId);
     Q_INVOKABLE QString albumName(const QString &id) const;
@@ -140,8 +141,9 @@ public:
 
     // To the Trash: how many went.
     Q_INVOKABLE int trash(const QStringList &paths);
-    // A quarter turn each, where they lie: how many turned (photos and videos).
+    // A quarter turn each, where they lie: how many turned (or the exact turned paths).
     Q_INVOKABLE int rotate(const QStringList &paths, bool left);
+    Q_INVOKABLE QStringList rotatePaths(const QStringList &paths, bool left);
     // Losslessly trim a video to [startMs, endMs]; saves a trimmed copy beside
     // the original (or replaces it) and rescans the library.
     Q_INVOKABLE QString trimVideo(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);

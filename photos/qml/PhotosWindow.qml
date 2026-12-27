@@ -441,7 +441,7 @@ Window {
         if (!entry) return false;
         if (entry.kind === "rotate") {
             const left = reverse ? !entry.left : entry.left;
-            return Library.rotate(entry.paths, left) > 0;
+            return Library.rotatePaths(entry.paths, left).length > 0;
         }
         if (entry.kind === "favorite") {
             if (reverse) {
@@ -467,15 +467,12 @@ Window {
         }
         if (entry.kind === "removeFromAlbum") {
             if (reverse)
-                return Library.addToAlbum(entry.albumId, entry.paths);
-            Library.removeFromAlbum(entry.albumId, entry.paths);
-            return true;
+                return Library.insertIntoAlbumAt(entry.albumId, entry.entries);
+            return Library.removeFromAlbum(entry.albumId, entry.entries.map(e => e.path));
         }
         if (entry.kind === "addToAlbum") {
-            if (reverse) {
-                Library.removeFromAlbum(entry.albumId, entry.paths);
-                return true;
-            }
+            if (reverse)
+                return Library.removeFromAlbum(entry.albumId, entry.paths);
             return Library.addToAlbum(entry.albumId, entry.paths);
         }
         return false;
@@ -528,11 +525,11 @@ Window {
         const all = targets();
         if (all.length === 0)
             return;
-        const turned = Library.rotate(all, left);
-        if (turned > 0)
-            pushPhotoUndo({ kind: "rotate", label: left ? "Rotate Left" : "Rotate Right", paths: all, left: left });
-        if (turned < all.length) {
-            say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turned) + " photos couldn’t be rotated."),
+        const turnedPaths = Array.from(Library.rotatePaths(all, left) || []);
+        if (turnedPaths.length > 0)
+            pushPhotoUndo({ kind: "rotate", label: left ? "Rotate Left" : "Rotate Right", paths: turnedPaths, left: left });
+        if (turnedPaths.length < all.length) {
+            say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turnedPaths.length) + " photos couldn’t be rotated."),
                 "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
         }
     }
@@ -589,8 +586,14 @@ Window {
             return;
         if (!always && !searching && source.startsWith("album:")) {
             const albumId = source.slice(6);
-            Library.removeFromAlbum(albumId, all);
-            pushPhotoUndo({ kind: "removeFromAlbum", label: "Remove from Album", albumId: albumId, paths: all });
+            const cur = Array.from(Library.albumPhotos(albumId) || []);
+            const removedEntries = [];
+            for (let i = 0; i < cur.length; ++i) {
+                if (all.includes(cur[i]))
+                    removedEntries.push({ path: cur[i], index: i });
+            }
+            if (removedEntries.length > 0 && Library.removeFromAlbum(albumId, removedEntries.map(e => e.path)))
+                pushPhotoUndo({ kind: "removeFromAlbum", label: "Remove from Album", albumId: albumId, entries: removedEntries });
             return;
         }
         alert.ask(named(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?"),
@@ -640,8 +643,12 @@ Window {
     }
     function addTo(id) {
         const all = targets();
-        if (all.length > 0 && Library.addToAlbum(id, all))
-            pushPhotoUndo({ kind: "addToAlbum", label: "Add to Album", albumId: id, paths: all });
+        if (all.length === 0)
+            return;
+        const existing = Array.from(Library.albumPhotos(id) || []);
+        const reallyNew = all.filter(p => !existing.includes(p));
+        if (reallyNew.length > 0 && Library.addToAlbum(id, reallyNew))
+            pushPhotoUndo({ kind: "addToAlbum", label: "Add to Album", albumId: id, paths: reallyNew });
     }
     function openAddToAlbumPicker() {
         const all = targets();
