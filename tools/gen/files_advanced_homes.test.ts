@@ -84,8 +84,8 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ip).toContain("finder.iconLabelRight");
         expect(ip).toContain('iconBackgroundMode === "picture"');
         expect(ip).toContain("iconBackgroundPicture");
-        expect(ip).toContain('hasPictureBg ? "#000000"');
-        expect(ip).toContain('hasPictureBg ? "#0068da"');
+        expect(ip).toContain('hasCustomBg ? "#000000"');
+        expect(ip).toContain('hasCustomBg ? "#0068da"');
 
         const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
         expect(fw).toContain("property bool iconLabelRight: false");
