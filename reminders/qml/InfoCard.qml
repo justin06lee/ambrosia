@@ -34,6 +34,16 @@ Item {
         window.revision;
         return reminder?.repeat ?? "none";
     }
+    readonly property string rule: {
+        window.revision;
+        return reminder?.rule ?? "";
+    }
+    readonly property bool weeklyRepeat: due !== null && (repeat === "weekly" || repeat === "weekdays" || repeat === "weekends"
+        || (repeat === "custom" && rule.indexOf("FREQ=WEEKLY") >= 0))
+    readonly property var weeklyDays: {
+        window.revision;
+        return Logic.weeklyDaysOf(reminder);
+    }
     readonly property string early: {
         window.revision;
         return reminder?.early ?? "";
@@ -459,6 +469,24 @@ Item {
                         if (value !== "custom" && value !== card.repeat)
                             card.window.setRepeat(card.key, value);
                     }
+                }
+            }
+            Item {
+                visible: card.weeklyRepeat
+                width: parent.width
+                height: 26
+                Name { text: "on"; anchors.verticalCenter: parent.verticalCenter }
+                RepeatWeekdaysPickerBar {
+                    objectName: "repeatWeekdaysPicker"
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 169
+                    height: 23
+                    embedded: true
+                    matchNib: false
+                    dark: Look.dark
+                    selectedDays: card.weeklyDays
+                    onDayToggled: (dayIndex) => card.window.toggleRepeatWeekday(card.key, dayIndex)
                 }
             }
             Item {

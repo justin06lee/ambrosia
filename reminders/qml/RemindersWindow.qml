@@ -714,6 +714,17 @@ Window {
     function setRepeat(key, value) {
         alter(key, (reminder) => Logic.setRepeat(reminder, value));
     }
+    function toggleRepeatWeekday(key, dayIndex) {
+        alter(key, (reminder) => {
+            const cur = Logic.weeklyDaysOf(reminder).slice();
+            if (dayIndex < 0 || dayIndex >= 7) return;
+            const next = !cur[dayIndex];
+            // Keep at least one weekday selected so the weekly rule stays valid.
+            if (!next && cur.filter(Boolean).length <= 1) return;
+            cur[dayIndex] = next;
+            Logic.setWeeklyDays(reminder, cur);
+        });
+    }
     function setEarly(key, value) {
         alter(key, (reminder) => reminder.early = value);
     }

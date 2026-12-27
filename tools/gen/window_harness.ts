@@ -119,6 +119,11 @@ export function buildAppModule(
     }
 
     // 3. Symlink all real .qml / .js / .mjs files in appDir/qml/
+    // If a .mjs/.js file imports "../../kit/...", rewrite to "../kit/..." and
+    // symlink repoRoot/kit at rootTmpDir/kit so relative ES module imports work
+    // identically to the real source tree.
+    const kitLinkPath = join(rootTmpDir, "kit");
+    const repoKitDir = join(repoRoot, "kit");
     const qmlDir = join(appDir, "qml");
     if (existsSync(qmlDir)) {
         for (const entry of readdirSync(qmlDir).sort()) {
@@ -129,7 +134,20 @@ export function buildAppModule(
             const typeName = entry.replace(/\.qml$/, "");
             if (entry.endsWith(".qml") && fakeNames.has(typeName))
                 continue;
-            symlinkSync(join(qmlDir, entry), join(moduleDir, entry));
+            const srcPath = join(qmlDir, entry);
+            const dstPath = join(moduleDir, entry);
+            if (/\.(m?js)$/.test(entry)) {
+                const text = readFileSync(srcPath, "utf8");
+                if (text.includes("../../kit/") && existsSync(repoKitDir)) {
+                    if (!existsSync(kitLinkPath))
+                        symlinkSync(repoKitDir, kitLinkPath);
+                    writeFileSync(dstPath, text.replaceAll("../../kit/", "../kit/"));
+                } else {
+                    symlinkSync(srcPath, dstPath);
+                }
+            } else {
+                symlinkSync(srcPath, dstPath);
+            }
             linkedFiles.add(entry);
             if (entry.endsWith(".qml") && !registeredTypes.has(typeName)) {
                 registeredTypes.add(typeName);

@@ -710,6 +710,36 @@ Window {
         if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
         return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
     }
+    function openMailboxQuickly() {
+        openMailboxOverlay.selectedIndex = 0;
+        openMailboxBar.queryText = "";
+        openMailboxOverlay.visible = true;
+        Qt.callLater(() => openMailboxBar.focusInput());
+    }
+    function quickMailboxMatches(query) {
+        const all = [
+            { id: "inbox", name: "Inbox" },
+            { id: "vip", name: "VIP" },
+            { id: "flagged", name: "Flagged" },
+            { id: "sent", name: "Sent" },
+            { id: "drafts", name: "Drafts" },
+            { id: "archive", name: "Archive" },
+            { id: "junk", name: "Junk" },
+            { id: "trash", name: "Trash" },
+            { id: "all", name: "All Mail" },
+        ];
+        for (let i = 0; i < customMailboxes.length; ++i)
+            all.push({ id: "custom:" + customMailboxes[i].id, name: String(customMailboxes[i].name || "") });
+        for (let j = 0; j < smartMailboxes.length; ++j)
+            all.push({ id: "smart:" + smartMailboxes[j].id, name: String(smartMailboxes[j].name || "") });
+        const q = String(query || "").trim().toLowerCase();
+        if (q === "") return all;
+        return all.filter(item => item.name.toLowerCase().indexOf(q) >= 0);
+    }
+    Shortcut {
+        sequences: ["Alt+Ctrl+J", "Meta+Alt+J"]
+        onActivated: win.openMailboxQuickly()
+    }
     function openQuotaLimits() {
         const msgs = MailStore.messages || [];
         const stdOrder = [
@@ -2311,6 +2341,96 @@ Window {
         }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
         PrintingProgressSheet { id: printingProgressSheet; anchors.fill: parent; window: win }
+
+        // Mailbox ▸ Go to Mailbox… (⌥⌘J) Spotlight-style quick switcher
+        Item {
+            id: openMailboxOverlay
+            objectName: "openMailboxOverlay"
+            anchors.fill: parent
+            visible: false
+            z: 90
+            property int selectedIndex: 0
+            readonly property var matches: win.quickMailboxMatches(openMailboxBar.queryText)
+            onMatchesChanged: {
+                if (selectedIndex >= matches.length)
+                    selectedIndex = Math.max(0, matches.length - 1);
+            }
+            function commitCurrent() {
+                if (matches.length === 0) return;
+                const idx = Math.max(0, Math.min(selectedIndex, matches.length - 1));
+                win.selectMailbox(matches[idx].id);
+                openMailboxOverlay.visible = false;
+            }
+            Shortcut {
+                sequences: ["Escape", "Ctrl+.", "Meta+."]
+                enabled: openMailboxOverlay.visible
+                onActivated: openMailboxOverlay.visible = false
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, Look.dark ? 0.25 : 0.12)
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: openMailboxOverlay.visible = false
+                }
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 84
+                width: openMailboxBar.implicitWidth
+                height: openMailboxBar.implicitHeight + (openMailboxOverlay.matches.length > 0 ? Math.min(6, openMailboxOverlay.matches.length) * 28 + 8 : 0)
+                radius: 12
+                clip: true
+                color: Look.dark ? "#282828" : "#f0f0f0"
+                border.width: 0.5
+                border.color: Look.dark ? "#4a4a4a" : "#c8c8c8"
+
+                OpenMailboxQuicklyBar {
+                    id: openMailboxBar
+                    objectName: "openMailboxQuicklyBar"
+                    width: parent.width
+                    dark: Look.dark
+                    onCancelled: openMailboxOverlay.visible = false
+                    onMoveDelta: (d) => {
+                        if (openMailboxOverlay.matches.length === 0) return;
+                        openMailboxOverlay.selectedIndex = (openMailboxOverlay.selectedIndex + d + openMailboxOverlay.matches.length) % openMailboxOverlay.matches.length;
+                    }
+                    onAccepted: openMailboxOverlay.commitCurrent()
+                }
+                ListView {
+                    y: openMailboxBar.implicitHeight + 2
+                    width: parent.width
+                    height: Math.min(6, openMailboxOverlay.matches.length) * 28
+                    clip: true
+                    model: openMailboxOverlay.matches
+                    delegate: Rectangle {
+                        objectName: "quickMailboxRow_" + modelData.id
+                        required property var modelData
+                        required property int index
+                        width: ListView.view.width
+                        height: 28
+                        color: index === openMailboxOverlay.selectedIndex ? Theme.accent.bg : "transparent"
+                        Text {
+                            x: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.name
+                            textFormat: Text.PlainText
+                            color: index === openMailboxOverlay.selectedIndex ? "#ffffff" : (Look.dark ? "#fbfbfb" : "#050505")
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                openMailboxOverlay.selectedIndex = index;
+                                openMailboxOverlay.commitCurrent();
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         DropArea {
             anchors.fill: parent
