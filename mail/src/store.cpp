@@ -978,6 +978,7 @@ void MailStore::syncAll()
     const QString email = acc.value(QStringLiteral("email")).toString();
     const QString pass = acc.value(QStringLiteral("password")).toString();
     const QString accName = acc.value(QStringLiteral("name")).toString();
+    const QString accId = acc.value(QStringLiteral("id")).toString();
     if (imap.isEmpty() || email.isEmpty()) {
         m_syncing = false;
         m_statusText.clear();
@@ -1022,7 +1023,7 @@ void MailStore::syncAll()
         Q_EMIT syncingChanged();
     });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-            [this, proc, baseUrl, email, authCfg, accName](int code, QProcess::ExitStatus status) mutable {
+            [this, proc, baseUrl, email, authCfg, accName, accId](int code, QProcess::ExitStatus status) mutable {
         const QString out = QString::fromUtf8(proc->read(4 << 20)).trimmed();
         proc->deleteLater();
         if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
@@ -1053,7 +1054,6 @@ void MailStore::syncAll()
                     fp.waitForFinished(2000);
                 } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
                     const QString raw = QString::fromUtf8(fp.read(32 << 20));
-                    const QString accId = acc.value(QStringLiteral("id")).toString();
                     QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
                     m[QStringLiteral("id")] = msgId;
                     if (m.value(QStringLiteral("to")).toString().isEmpty())

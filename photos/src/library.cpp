@@ -450,6 +450,14 @@ bool Library::save() const
     return file.commit();
 }
 
+bool Library::commitSave(const QString &what)
+{
+    if (save())
+        return true;
+    Q_EMIT saveError(QStringLiteral("Couldn\u2019t save %1. Check disk space and permissions.").arg(what));
+    return false;
+}
+
 void Library::loadIndex()
 {
     const QString indexPath = m_cache + QStringLiteral("/index.json");
@@ -951,6 +959,7 @@ QVariantList Library::folders() const
 
 void Library::setFavorite(const QStringList &paths, bool on)
 {
+    const QSet<QString> prev = m_favorites;
     QStringList changed;
     for (const QString &path : paths) {
         if (on == m_favorites.contains(path))
@@ -960,12 +969,16 @@ void Library::setFavorite(const QStringList &paths, bool on)
     }
     if (changed.isEmpty())
         return;
-    save();
+    if (!commitSave(QStringLiteral("favorites"))) {
+        m_favorites = prev;
+        return;
+    }
     tell(false, changed);
 }
 
 void Library::setHidden(const QStringList &paths, bool on)
 {
+    const QSet<QString> prev = m_hidden;
     bool any = false;
     for (const QString &path : paths) {
         if (on == m_hidden.contains(path))
@@ -975,7 +988,10 @@ void Library::setHidden(const QStringList &paths, bool on)
     }
     if (!any)
         return;
-    save();
+    if (!commitSave(QStringLiteral("hidden photos"))) {
+        m_hidden = prev;
+        return;
+    }
     recomputeDuplicates();
     tell(true);
 }
@@ -983,20 +999,30 @@ void Library::setHidden(const QStringList &paths, bool on)
 void Library::setTitle(const QString &path, const QString &title)
 {
     const QString said = title.trimmed();
-    if (said == m_titles.value(path))
+    const bool had = m_titles.contains(path);
+    const QString prev = m_titles.value(path);
+    if (said == prev)
         return;
     said.isEmpty() ? void(m_titles.remove(path)) : void(m_titles.insert(path, said));
-    save();
+    if (!commitSave(QStringLiteral("title"))) {
+        had ? void(m_titles.insert(path, prev)) : void(m_titles.remove(path));
+        return;
+    }
     tell(true);
 }
 
 void Library::setCaption(const QString &path, const QString &caption)
 {
     const QString said = caption.trimmed();
-    if (said == m_captions.value(path))
+    const bool had = m_captions.contains(path);
+    const QString prev = m_captions.value(path);
+    if (said == prev)
         return;
     said.isEmpty() ? void(m_captions.remove(path)) : void(m_captions.insert(path, said));
-    save();
+    if (!commitSave(QStringLiteral("caption"))) {
+        had ? void(m_captions.insert(path, prev)) : void(m_captions.remove(path));
+        return;
+    }
     tell(true);
 }
 
@@ -1008,10 +1034,15 @@ void Library::setKeywords(const QString &path, const QStringList &keywords)
         if (!s.isEmpty() && !clean.contains(s, Qt::CaseInsensitive))
             clean.append(s);
     }
-    if (clean == m_keywords.value(path))
+    const bool had = m_keywords.contains(path);
+    const QStringList prev = m_keywords.value(path);
+    if (clean == prev)
         return;
     clean.isEmpty() ? void(m_keywords.remove(path)) : void(m_keywords.insert(path, clean));
-    save();
+    if (!commitSave(QStringLiteral("keywords"))) {
+        had ? void(m_keywords.insert(path, prev)) : void(m_keywords.remove(path));
+        return;
+    }
     tell(true);
 }
 
@@ -1035,6 +1066,7 @@ int Library::renameKeywordEverywhere(const QString &oldName, const QString &newN
     const QString to = newName.trimmed();
     if (from.isEmpty() || to.isEmpty())
         return 0;
+    const QHash<QString, QStringList> prev = m_keywords;
     int updated = 0;
     for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it) {
         const QStringList &orig = it.value();
@@ -1057,7 +1089,10 @@ int Library::renameKeywordEverywhere(const QString &oldName, const QString &newN
         }
     }
     if (updated > 0) {
-        save();
+        if (!commitSave(QStringLiteral("renamed keyword"))) {
+            m_keywords = prev;
+            return 0;
+        }
         tell(true);
     }
     return updated;
@@ -1068,6 +1103,7 @@ int Library::removeKeywordEverywhere(const QString &name)
     const QString target = name.trimmed();
     if (target.isEmpty())
         return 0;
+    const QHash<QString, QStringList> prev = m_keywords;
     int updated = 0;
     QStringList toErase;
     for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it) {
@@ -1091,7 +1127,10 @@ int Library::removeKeywordEverywhere(const QString &name)
     for (const QString &k : toErase)
         m_keywords.remove(k);
     if (updated > 0) {
-        save();
+        if (!commitSave(QStringLiteral("removed keyword"))) {
+            m_keywords = prev;
+            return 0;
+        }
         tell(true);
     }
     return updated;
@@ -1103,6 +1142,9 @@ int Library::adjustDateTime(const QStringList &paths, qint64 deltaMs)
         return 0;
     constexpr qint64 kMinEpochMs = -62135596800000LL; // 0001-01-01T00:00:00Z
     constexpr qint64 kMaxEpochMs = 253402300799000LL; // 9999-12-31T23:59:59Z
+    const QList<Photo> prevPhotos = m_photos;
+    const QHash<QString, int> prevRows = m_rows;
+    const QHash<QString, qint64> prevDates = m_adjustedDates;
     int updated = 0;
     for (const QString &path : paths) {
         const int at = m_rows.value(path, -1);
@@ -1121,13 +1163,18 @@ int Library::adjustDateTime(const QStringList &paths, qint64 deltaMs)
         ++updated;
     }
     if (updated > 0) {
+        if (!commitSave(QStringLiteral("date and time changes"))) {
+            m_photos = prevPhotos;
+            m_rows = prevRows;
+            m_adjustedDates = prevDates;
+            return 0;
+        }
         std::sort(m_photos.begin(), m_photos.end(), earlier);
         m_rows.clear();
         m_rows.reserve(m_photos.size());
         for (int i = 0; i < m_photos.size(); ++i)
             m_rows.insert(m_photos.at(i).path, i);
         m_indexStale = true;
-        save();
         recomputeDuplicates();
         tell(true);
     }
@@ -1167,7 +1214,10 @@ QString Library::newSmartAlbum(const QString &name, const QString &matchMode, co
     if (made.rules.isEmpty())
         made.rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
     m_smartAlbums.append(made);
-    save();
+    if (!commitSave(QStringLiteral("new smart album"))) {
+        m_smartAlbums.removeLast();
+        return {};
+    }
     tell(true);
     return made.id;
 }
@@ -1177,6 +1227,7 @@ void Library::updateSmartAlbum(const QString &id, const QString &name, const QSt
     SmartAlbum *target = smartAlbum(id);
     if (!target)
         return;
+    const SmartAlbum prev = *target;
     const QString trimmed = name.trimmed();
     if (!trimmed.isEmpty())
         target->name = trimmed;
@@ -1194,7 +1245,10 @@ void Library::updateSmartAlbum(const QString &id, const QString &name, const QSt
     }
     if (target->rules.isEmpty())
         target->rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
-    save();
+    if (!commitSave(QStringLiteral("smart album"))) {
+        *target = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1204,8 +1258,12 @@ void Library::renameSmartAlbum(const QString &id, const QString &name)
     const QString trimmed = name.trimmed();
     if (!which || trimmed.isEmpty() || which->name == trimmed)
         return;
+    const QString prev = which->name;
     which->name = trimmed;
-    save();
+    if (!commitSave(QStringLiteral("renamed smart album"))) {
+        which->name = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1213,8 +1271,11 @@ void Library::deleteSmartAlbum(const QString &id)
 {
     for (qsizetype i = 0; i < m_smartAlbums.size(); ++i) {
         if (m_smartAlbums.at(i).id == id) {
-            m_smartAlbums.removeAt(i);
-            save();
+            const SmartAlbum removed = m_smartAlbums.takeAt(i);
+            if (!commitSave(QStringLiteral("deleted smart album"))) {
+                m_smartAlbums.insert(i, removed);
+                return;
+            }
             tell(true);
             return;
         }
@@ -1252,7 +1313,7 @@ QString Library::newAlbum(const QString &name, const QStringList &paths)
             made.photos.append(path);
     }
     m_albums.append(made);
-    if (!save()) {
+    if (!commitSave(QStringLiteral("new album"))) {
         m_albums.removeLast();
         return {};
     }
@@ -1265,18 +1326,25 @@ void Library::renameAlbum(const QString &id, const QString &name)
     Album *which = album(id);
     if (!which || name.trimmed().isEmpty() || which->name == name.trimmed())
         return;
+    const QString prev = which->name;
     which->name = name.trimmed();
-    save();
+    if (!commitSave(QStringLiteral("renamed album"))) {
+        which->name = prev;
+        return;
+    }
     tell(true);
 }
 
 void Library::deleteAlbum(const QString &id)
 {
-    const qsizetype before = m_albums.size();
+    const QList<Album> prev = m_albums;
     m_albums.removeIf([&](const Album &album) { return album.id == id; });
-    if (m_albums.size() == before)
+    if (m_albums.size() == prev.size())
         return;
-    save();
+    if (!commitSave(QStringLiteral("deleted album"))) {
+        m_albums = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1295,7 +1363,7 @@ bool Library::addToAlbum(const QString &id, const QStringList &paths)
     }
     if (!any)
         return true;
-    if (!save()) {
+    if (!commitSave(QStringLiteral("album"))) {
         which->photos = prev;
         return false;
     }
@@ -1308,11 +1376,14 @@ void Library::removeFromAlbum(const QString &id, const QStringList &paths)
     Album *which = album(id);
     if (!which)
         return;
-    const qsizetype before = which->photos.size();
+    const QStringList prev = which->photos;
     which->photos.removeIf([&](const QString &path) { return paths.contains(path); });
-    if (which->photos.size() == before)
+    if (which->photos.size() == prev.size())
         return;
-    save();
+    if (!commitSave(QStringLiteral("album"))) {
+        which->photos = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1359,8 +1430,12 @@ void Library::reorderAlbum(const QString &id, const QStringList &movedPaths, int
         reordered.append(kept.at(i));
     if (reordered == which->photos)
         return;
+    const QStringList prev = which->photos;
     which->photos = reordered;
-    save();
+    if (!commitSave(QStringLiteral("album order"))) {
+        which->photos = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1383,7 +1458,10 @@ QString Library::newAlbumFolder(const QString &name)
     const QString clean = name.trimmed();
     AlbumFolder af{QUuid::createUuid().toString(QUuid::WithoutBraces), clean.isEmpty() ? QStringLiteral("Untitled Folder") : clean};
     m_albumFolders.append(af);
-    save();
+    if (!commitSave(QStringLiteral("new folder"))) {
+        m_albumFolders.removeLast();
+        return {};
+    }
     tell(false);
     return af.id;
 }
@@ -1394,13 +1472,19 @@ void Library::renameAlbumFolder(const QString &id, const QString &name)
     const QString clean = name.trimmed();
     if (!af || clean.isEmpty() || af->name == clean)
         return;
+    const QString prev = af->name;
     af->name = clean;
-    save();
+    if (!commitSave(QStringLiteral("renamed folder"))) {
+        af->name = prev;
+        return;
+    }
     tell(false);
 }
 
 void Library::deleteAlbumFolder(const QString &id)
 {
+    const QList<AlbumFolder> prevFolders = m_albumFolders;
+    const QList<Album> prevAlbums = m_albums;
     bool removed = false;
     for (qsizetype i = 0; i < m_albumFolders.size(); ++i) {
         if (m_albumFolders.at(i).id == id) {
@@ -1416,7 +1500,11 @@ void Library::deleteAlbumFolder(const QString &id)
         if (a.folderId == id)
             a.folderId.clear();
     }
-    save();
+    if (!commitSave(QStringLiteral("deleted folder"))) {
+        m_albumFolders = prevFolders;
+        m_albums = prevAlbums;
+        return;
+    }
     tell(true);
 }
 
@@ -1435,8 +1523,12 @@ void Library::moveAlbumToFolder(const QString &albumId, const QString &folderId)
         return;
     if (which->folderId == folderId)
         return;
+    const QString prev = which->folderId;
     which->folderId = folderId;
-    save();
+    if (!commitSave(QStringLiteral("album folder"))) {
+        which->folderId = prev;
+        return;
+    }
     tell(true);
 }
 
@@ -1456,7 +1548,7 @@ int Library::trash(const QStringList &paths)
             album.photos.removeAll(path);
     }
     if (gone > 0) {
-        save();
+        commitSave(QStringLiteral("library metadata after deleting photos"));
         // At once, not when the walk has seen it: the grid closes up.
         QList<Photo> left;
         left.reserve(m_photos.size());
@@ -1960,7 +2052,7 @@ int Library::mergeDuplicateGroup(const QString &key)
         if (extras.isEmpty())
             return 0;
         mergeMetadataIntoBest(cluster.bestPath, extras);
-        save();
+        commitSave(QStringLiteral("merged duplicate metadata"));
         return trash(extras);
     }
     return 0;
@@ -1983,7 +2075,7 @@ int Library::mergeAllDuplicates()
     }
     if (allExtras.isEmpty())
         return 0;
-    save();
+    commitSave(QStringLiteral("merged duplicate metadata"));
     return trash(allExtras);
 }
 
@@ -2048,9 +2140,17 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
     }
     if (!out.commit())
         return false;
+    const bool hadEdits = m_edits.contains(path);
+    const QVariantMap prevEdits = m_edits.value(path);
+    const bool hadFile = m_editFiles.contains(path);
+    const QString prevFile = m_editFiles.value(path);
     m_edits.insert(path, params);
     m_editFiles.insert(path, outPath);
-    save();
+    if (!commitSave(QStringLiteral("photo edits"))) {
+        hadEdits ? void(m_edits.insert(path, prevEdits)) : void(m_edits.remove(path));
+        hadFile ? void(m_editFiles.insert(path, prevFile)) : void(m_editFiles.remove(path));
+        return false;
+    }
     tell(false, {path});
     return true;
 }
@@ -2078,13 +2178,23 @@ QVariantMap Library::autoEnhance(const QString &path)
 
 void Library::revertEdits(const QString &path)
 {
-    const bool had = m_edits.remove(path) > 0;
-    const QString file = m_editFiles.take(path);
-    if (!file.isEmpty())
-        QFile::remove(file);
+    const bool had = m_edits.contains(path);
+    const QVariantMap prevEdits = m_edits.value(path);
+    const QString prevFile = m_editFiles.value(path);
+    m_edits.remove(path);
+    m_editFiles.remove(path);
     if (had) {
-        save();
+        if (!commitSave(QStringLiteral("reverted edits"))) {
+            m_edits.insert(path, prevEdits);
+            if (!prevFile.isEmpty())
+                m_editFiles.insert(path, prevFile);
+            return;
+        }
+        if (!prevFile.isEmpty())
+            QFile::remove(prevFile);
         tell(false, {path});
+    } else if (!prevFile.isEmpty()) {
+        QFile::remove(prevFile);
     }
 }
 
@@ -2119,7 +2229,7 @@ int Library::duplicate(const QStringList &paths)
         }
     }
     if (made > 0) {
-        save();
+        commitSave(QStringLiteral("duplicated photo metadata"));
         for (const QString &dest : editCopies)
             applyEdits(dest, m_edits.value(dest));
         rescan();

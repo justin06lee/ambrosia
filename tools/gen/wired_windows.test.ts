@@ -422,6 +422,25 @@ QtObject {
         tabs = t.slice();
         setTabsCalls = setTabsCalls.concat([t.slice()]);
     }
+    function parseRulerMarker(raw, isMetric, maxPoints) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (!s) return ({ ok: false, points: 0, error: "Enter a position (for example 1.5 in, 3 cm, or 72 pt)." });
+        const m = s.match(/^([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))\\s*(pt|pts|point|points|in|inch|inches|"|cm|mm)?$/);
+        if (!m) return ({ ok: false, points: 0, error: "Enter a number with an optional unit (in, cm, mm, or pt)." });
+        const n = Number(m[1]);
+        if (!isFinite(n)) return ({ ok: false, points: 0, error: "Enter a valid number." });
+        if (n < 0) return ({ ok: false, points: 0, error: "Position cannot be negative." });
+        const u = m[2] || "";
+        let pts = n;
+        if (u === "pt" || u === "pts" || u === "point" || u === "points") pts = n;
+        else if (u === "in" || u === "inch" || u === "inches" || u === '"') pts = n * 72;
+        else if (u === "cm") pts = n * (72 / 2.54);
+        else if (u === "mm") pts = n * (72 / 25.4);
+        else pts = isMetric ? n * (72 / 2.54) : n * 72;
+        if (maxPoints > 0 && pts > maxPoints + 0.5)
+            return ({ ok: false, points: 0, error: "Position exceeds the page width." });
+        return ({ ok: true, points: pts, error: "" });
+    }
     function styles() {
         return [
             { family: "Helvetica", size: 14, bold: true, italic: false, underline: false, strike: false, color: "#000000" },
@@ -649,19 +668,25 @@ Item {
                 compare(edWin.editor.styleMatchCalls[1].opts.scopeStart, 0);
                 compare(edWin.editor.styleMatchCalls[1].opts.scopeEnd, 18);
 
-                // Round UA: RulerMarkerInputSheet (Escape, invalid negative/overflow refusal, 72pt tab & 36pt Left Indent)
+                // Round UA + UE: RulerMarkerInputSheet (double-click never leaves a stray tab on Cancel,
+                // no bogus Right Tab Stop option, C++ parseRulerMarker validation, 72pt tab & 36pt Left Indent)
                 const rmHost = findByName(edWin, "rulerMarkerHost");
                 const rmSheet = findByName(edWin, "rulerMarkerInputSheet");
                 const rmInput = findByName(edWin, "rulerMarkerValueInput");
                 const rmPopup = findByName(edWin, "rulerMarkerTypePopup");
                 const rmOk = findByName(edWin, "rulerMarkerOkBtn");
                 const rmErr = findByName(edWin, "rulerMarkerErrorLabel");
-                verify(rmHost && rmSheet && rmInput && rmPopup && rmOk && rmErr);
+                const rulerArea = findByName(edWin, "textEditRulerArea");
+                verify(rmHost && rmSheet && rmInput && rmPopup && rmOk && rmErr && rulerArea);
+                // Right Tab Stop is not offered because setTabs() stores left tab positions only
+                verify(rmSheet.markerTypes.indexOf("Right Tab Stop") < 0);
 
-                edWin.openRulerMarkerSheet("Left Tab Stop", 0);
+                // Double-clicking the live ruler opens the sheet; Cancel + waiting past singleClickTabTimer adds 0 stray tabs
+                mouseDoubleClickSequence(rulerArea, 140, rulerArea.height / 2, Qt.LeftButton);
                 tryCompare(rmHost, "visible", true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(rmHost, "visible", false);
+                wait(260);
                 compare(edWin.editor.setTabsCalls.length, 0);
 
                 edWin.openRulerMarkerSheet("Left Tab Stop", 0);
@@ -679,12 +704,12 @@ Item {
                 compare(edWin.editor.setTabsCalls.length, 1);
                 compare(edWin.editor.setTabsCalls[0][0], 72);
 
-                // Second marker: open type menu -> choose "Left Indent" -> enter "36pt" -> calls setIndents
+                // Second marker: open type menu -> choose "Left Indent" (index 2 now that Right Tab Stop is removed) -> enter "36pt" -> calls setIndents
                 edWin.openRulerMarkerSheet("Left Tab Stop", 0);
                 tryCompare(rmHost, "visible", true);
                 mouseClick(rmPopup, rmPopup.width / 2, rmPopup.height / 2, Qt.LeftButton);
                 wait(15);
-                const optLeftIndent = findByName(edWin, "rulerMarkerOpt_3");
+                const optLeftIndent = findByName(edWin, "rulerMarkerOpt_2");
                 verify(optLeftIndent);
                 mouseClick(optLeftIndent, optLeftIndent.width / 2, optLeftIndent.height / 2, Qt.LeftButton);
                 wait(15);
@@ -2337,6 +2362,7 @@ QtObject {
     signal brought(int count)
     signal slideshowExported(bool ok, string outputPath)
     signal rescanFinished(bool ok, int count, string error)
+    signal saveError(string message)
     function countOf(s) { return s === "library" ? 2 : 0; }
     function setRoot(p) {}
     function rescan() {}
@@ -2685,6 +2711,18 @@ Item {
                 compare(Library.addToAlbumCalls.length, 2);
                 compare(Library.addToAlbumCalls[1].id, "a2");
 
+                // 7. Round UE: Library.saveError surfaces a visible, dismissible error banner in PhotosWindow
+                const saveErrBanner = findByName(photosWin, "photosSaveErrorBanner");
+                const saveErrText = findByName(photosWin, "photosSaveErrorText");
+                const saveErrDismiss = findByName(photosWin, "photosSaveErrorDismiss");
+                verify(saveErrBanner && saveErrText && saveErrDismiss);
+                compare(saveErrBanner.visible, false);
+                Library.saveError("Couldn’t save favorites. Check that the Photos library folder is writable.");
+                tryCompare(saveErrBanner, "visible", true);
+                verify(saveErrText.text.indexOf("favorites") >= 0);
+                mouseClick(saveErrDismiss, saveErrDismiss.width / 2, saveErrDismiss.height / 2, Qt.LeftButton);
+                tryCompare(saveErrBanner, "visible", false);
+
                 photosWin.close();
             }
         }
@@ -2969,54 +3007,68 @@ Item {
                 const impErr = findByName(notesWin, "notesImportErrorSheet");
                 verify(impConfirm && impAcc && impCheck && impOk && impProg && impErr);
 
-                // 1. Trigger import of 3 files (2 readable under Projects/, 1 unreadable) -> Escape cancels with 0 writes
+                // 1. Trigger import of 3 loose files (2 readable under Projects/, 1 unreadable) -> defaults to preserveFolders=false; Escape cancels with 0 writes
                 App.importFilesChosen(["/tmp/docs/Projects/alpha.md", "/tmp/docs/Projects/beta.md", "/tmp/docs/Broken/missing.md"]);
                 tryCompare(impConfirm, "visible", true);
-                compare(impAcc.preserveFolders, true);
+                compare(impAcc.preserveFolders, false);
                 keyClick(Qt.Key_Escape);
                 tryCompare(impConfirm, "visible", false);
                 compare(Store.createdFolders.length, 0);
                 compare(Store.writtenNotes.length, 0);
 
-                // 2. Re-trigger -> Return starts NoteProgressSheet -> creates "Projects" folder, writes 2 notes, reports 1 failure via ImportErrorSheet
+                // 2. Re-trigger with default preserveFolders=false -> imports flat into "Notes" (0 folders created), writes 2 notes, reports 1 failure
                 App.importFilesChosen(["/tmp/docs/Projects/alpha.md", "/tmp/docs/Projects/beta.md", "/tmp/docs/Broken/missing.md"]);
                 tryCompare(impConfirm, "visible", true);
+                compare(impAcc.preserveFolders, false);
                 keyClick(Qt.Key_Return);
+                tryCompare(impProg, "visible", false, 2000);
+                compare(Store.createdFolders.length, 0);
+                compare(Store.writtenNotes.length, 2);
+                compare(Store.writtenNotes[0].folder, "Notes");
+                compare(Store.writtenNotes[1].folder, "Notes");
+                tryCompare(impErr, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(impErr, "visible", false);
+
+                // 3. Re-trigger and opt IN to preserveFolders -> creates "Projects" folder and imports into it
+                Store.createdFolders = [];
+                Store.writtenNotes = [];
+                App.importFilesChosen(["/tmp/docs/Projects/gamma.md", "/tmp/docs/Projects/delta.md"]);
+                tryCompare(impConfirm, "visible", true);
+                mouseClick(impCheck, impCheck.width / 2, impCheck.height / 2, Qt.LeftButton);
+                wait(10);
+                compare(impAcc.preserveFolders, true);
+                mouseClick(impOk, impOk.width / 2, impOk.height / 2, Qt.LeftButton);
                 tryCompare(impProg, "visible", false, 2000);
                 compare(Store.createdFolders.length, 1);
                 compare(Store.createdFolders[0], "Projects");
                 compare(Store.writtenNotes.length, 2);
                 compare(Store.writtenNotes[0].folder, "Projects");
                 compare(Store.writtenNotes[1].folder, "Projects");
-                tryCompare(impErr, "visible", true);
-                keyClick(Qt.Key_Escape);
-                tryCompare(impErr, "visible", false);
 
-                // 3. Re-trigger with preserveFolders unchecked -> writes flat into "Notes" with no new folder created
-                Store.createdFolders = [];
-                Store.writtenNotes = [];
-                App.importFilesChosen(["/tmp/docs/Archive/gamma.md", "/tmp/docs/Archive/delta.md"]);
-                tryCompare(impConfirm, "visible", true);
-                mouseClick(impCheck, impCheck.width / 2, impCheck.height / 2, Qt.LeftButton);
-                wait(10);
-                compare(impAcc.preserveFolders, false);
-                mouseClick(impOk, impOk.width / 2, impOk.height / 2, Qt.LeftButton);
-                tryCompare(impProg, "visible", false, 2000);
-                compare(Store.createdFolders.length, 0);
-                compare(Store.writtenNotes.length, 2);
-                compare(Store.writtenNotes[0].folder, "Notes");
-                compare(Store.writtenNotes[1].folder, "Notes");
-
-                // 4. Stop button on NoteProgressSheet halts remaining queued files cleanly
+                // 4. Stop button on NoteProgressSheet after a failure + 1 imported note reports both imported count AND failures
                 Store.writtenNotes = [];
                 const stopBtn = findByName(notesWin, "noteProgressStopBtn");
                 verify(stopBtn);
-                notesWin.startImportBatch(["/tmp/docs/One/a.md", "/tmp/docs/One/b.md", "/tmp/docs/One/c.md", "/tmp/docs/One/d.md"], false);
+                notesWin.startImportBatch([
+                    "/tmp/docs/One/a.md",
+                    "/tmp/docs/Broken/missing.md",
+                    "/tmp/docs/One/b.md",
+                    "/tmp/docs/One/c.md",
+                    "/tmp/docs/One/d.md",
+                    "/tmp/docs/One/e.md"
+                ], false);
                 tryCompare(impProg, "visible", true);
+                // Let the first 2 items (1 ok + 1 failure) process, then stop mid-batch
+                tryCompare(notesWin, "importDone", 2, 1000);
                 mouseClick(stopBtn, stopBtn.width / 2, stopBtn.height / 2, Qt.LeftButton);
                 tryCompare(impProg, "visible", false);
-                wait(40);
-                verify(Store.writtenNotes.length < 4);
+                tryCompare(impErr, "visible", true);
+                verify(impErr.bodyText.indexOf("Stopped after importing 1 note") >= 0);
+                verify(impErr.bodyText.indexOf("1 file could not be imported") >= 0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(impErr, "visible", false);
+                verify(Store.writtenNotes.length < 5);
 
                 notesWin.close();
             }
@@ -4879,21 +4931,27 @@ Item {
                 compare(finderWin.searchScope, "folder");
                 verify(String(finderWin.url).indexOf("in=") >= 0);
 
-                // Click "+" -> SearchForSlice expands ScopeBar, typing + Return refines search, Escape collapses it
+                // Click "+" -> SearchForSlice adds a real second condition ("Tag:") alongside query "budget"; Escape clears & collapses it
                 mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
                 tryCompare(forSlice, "visible", true);
+                compare(forSlice.label, "Tag:");
                 verify(scopeBar.height > baseH);
                 const forIn = findByName(finderWin, "searchForSliceInput");
                 verify(forIn);
                 forIn.selectAll();
-                typeText(this, "quarterly");
+                typeText(this, "Work");
                 keyClick(Qt.Key_Return);
                 wait(20);
-                compare(finderWin.searchText, "quarterly");
-                verify(String(finderWin.url).indexOf("q=quarterly") >= 0);
+                compare(finderWin.searchText, "budget");
+                compare(finderWin.searchTag, "Work");
+                verify(String(finderWin.url).indexOf("q=budget") >= 0);
+                verify(String(finderWin.url).indexOf("tag=Work") >= 0);
+                compare(scopeBar.visible, true);
 
                 keyClick(Qt.Key_Escape);
                 tryCompare(forSlice, "visible", false);
+                compare(finderWin.searchTag, "");
+                verify(String(finderWin.url).indexOf("tag=") < 0);
                 compare(scopeBar.height, baseH);
 
                 finderWin.close();

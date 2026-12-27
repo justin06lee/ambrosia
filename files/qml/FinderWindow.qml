@@ -495,9 +495,10 @@ Window {
     property var searchToken: null // {mode: "name" or "content", text}
     property string searchScope: "computer"
     property string searchKind: "any"
+    property string searchTag: ""
     property url searchFolder: startUrl
     readonly property bool searching: url.toString().startsWith("search:")
-    readonly property bool tagShown: url.toString().startsWith("search:?tag=")
+    readonly property bool tagShown: url.toString().startsWith("search:?tag=") && url.toString().indexOf("&") < 0
     readonly property bool scopeBarShown: searching && !tagShown
     property bool keepSearch: false
     function openSearch() {
@@ -513,7 +514,8 @@ Window {
     }
     function searchTarget() {
         const words = ((searchToken ? searchToken.text + " " : "") + searchText).trim();
-        if (words === "" && searchKind === "any")
+        const tag = searchTag.trim();
+        if (words === "" && searchKind === "any" && tag === "")
             return "";
         const params = [];
         if (words !== "")
@@ -524,6 +526,8 @@ Window {
             params.push("mode=" + searchToken.mode);
         if (searchKind !== "any")
             params.push("kind=" + searchKind);
+        if (tag !== "")
+            params.push("tag=" + encodeURIComponent(tag));
         return "search:?" + params.join("&");
     }
     function newSmartFolder() {
@@ -534,6 +538,7 @@ Window {
         searchToken = null;
         searchText = "";
         searchKind = "document";
+        searchTag = "";
         searchOpen = true;
         keepSearch = true;
         go(Qt.url("search:?kind=document&title=" + encodeURIComponent("New Smart Folder")));
@@ -655,6 +660,10 @@ Window {
         searchKind = kind;
         updateSearch();
     }
+    function setSearchTag(tag) {
+        searchTag = String(tag || "").trim();
+        updateSearch();
+    }
     function closeSearch() {
         const shown = scopeBarShown;
         searchOpen = false;
@@ -662,6 +671,7 @@ Window {
         searchText = "";
         searchToken = null;
         searchKind = "any";
+        searchTag = "";
         if (shown)
             backToFolder();
         focusResults();
@@ -675,7 +685,7 @@ Window {
         if (keepSearch)
             return;
         const s = target.toString();
-        if (s.startsWith("search:") && !s.startsWith("search:?tag=")) {
+        if (s.startsWith("search:") && !(s.startsWith("search:?tag=") && s.indexOf("&") < 0)) {
             const params = {};
             for (const part of s.slice(s.indexOf("?") + 1).split("&")) {
                 const eq = part.indexOf("=");
@@ -689,11 +699,15 @@ Window {
             if (params["in"])
                 searchFolder = Qt.url(params["in"]);
             searchKind = params.kind ?? "any";
+            searchTag = params.tag ?? "";
+            if (searchTag !== "")
+                scopeBar.extraSliceOpen = true;
         } else {
             searchOpen = false;
             searchText = "";
             searchToken = null;
             searchKind = "any";
+            searchTag = "";
         }
     }
 

@@ -1178,7 +1178,9 @@ Window {
             return;
         }
         importPendingFiles = toImport;
-        importAccessory.preserveFolders = true;
+        // Loose files default to importing into the currently open folder
+        // (preserveFolders is opt-in so a file from ~/Documents doesn't create a "Documents" folder).
+        importAccessory.preserveFolders = false;
         importConfirmOpen = true;
     }
     function cancelImportConfirm() {
@@ -1207,11 +1209,19 @@ Window {
         importStepTimer.stop();
         importQueue = [];
         importProgressOpen = false;
+        const failed = importFailures.slice();
+        const importedCount = Math.max(0, importDone - failed.length);
         if (importLastKey !== "" && importLastNote !== null) {
             setViewMode("list");
             show(importLastKey, importLastNote);
         }
-        focusNote();
+        if (failed.length > 0) {
+            const impLabel = importedCount === 1 ? "1 note" : (importedCount + " notes");
+            const failLabel = failed.length === 1 ? "1 file could not be imported." : (failed.length + " files could not be imported.");
+            win.showImportErrors("Stopped after importing " + impLabel + ". " + failLabel, failed.join("\n"));
+        } else {
+            focusNote();
+        }
     }
     function processNextImport() {
         if (!importProgressOpen || importQueue.length === 0) {

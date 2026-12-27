@@ -90,17 +90,33 @@ Item {
         }
     }
 
-    // A click where no marker is: a tab stop there; double-click opens numeric entry.
+    // A click where no marker is adds a tab stop after the double-click window;
+    // double-click cancels that timer so opening numeric entry never leaves a stray tab.
+    Timer {
+        id: singleClickTabTimer
+        interval: 220
+        repeat: false
+        property real pendingX: -1
+        onTriggered: {
+            if (pendingX < 0 || ruler.list || !ruler.enabled)
+                return;
+            const at = ruler.place(pendingX);
+            pendingX = -1;
+            if (at > 0 && !ruler.tabs.some(tab => Math.abs(tab - at) < 1))
+                ruler.editor.setTabs(ruler.tabs.concat([at]));
+        }
+    }
     MouseArea {
         objectName: "textEditRulerArea"
         anchors.fill: parent
         enabled: !ruler.list
         onClicked: (mouse) => {
-            const at = ruler.place(mouse.x);
-            if (at > 0 && !ruler.tabs.some(tab => Math.abs(tab - at) < 1))
-                ruler.editor.setTabs(ruler.tabs.concat([at]));
+            singleClickTabTimer.pendingX = mouse.x;
+            singleClickTabTimer.restart();
         }
         onDoubleClicked: (mouse) => {
+            singleClickTabTimer.stop();
+            singleClickTabTimer.pendingX = -1;
             ruler.markerInputRequested("Left Tab Stop", ruler.place(mouse.x));
         }
     }

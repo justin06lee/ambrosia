@@ -1725,6 +1725,16 @@ QVariantMap Editor::nextInStyleMatching(const QVariantMap &style, int from, cons
     return {{QStringLiteral("start"), hit.first}, {QStringLiteral("end"), hit.second}};
 }
 
+QVariantMap Editor::parseRulerMarker(const QString &raw, bool isMetric, qreal maxPoints) const
+{
+    const auto res = ambrosia::textedit::parseRulerMarkerPosition(raw, isMetric, double(maxPoints));
+    return {
+        {QStringLiteral("ok"), res.ok},
+        {QStringLiteral("points"), res.points},
+        {QStringLiteral("error"), res.error},
+    };
+}
+
 QString Editor::shownName(const QString &stored)
 {
     const QColor color(stored);

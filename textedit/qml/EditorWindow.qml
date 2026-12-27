@@ -481,33 +481,6 @@ Window {
         selectByStyleSheet.errorText = "";
         selectByStyleHost.show();
     }
-    function parseRulerMarkerValue(raw, isMetric, maxPoints) {
-        let s = String(raw || "").trim().toLowerCase();
-        if (s.length === 0)
-            return { ok: false, points: 0, error: "Enter a marker position." };
-        let unitScale = isMetric ? (72.0 / 2.54) : 72.0;
-        if (s.endsWith("cm")) {
-            unitScale = 72.0 / 2.54;
-            s = s.slice(0, -2).trim();
-        } else if (s.endsWith("in")) {
-            unitScale = 72.0;
-            s = s.slice(0, -2).trim();
-        } else if (s.endsWith("pt")) {
-            unitScale = 1.0;
-            s = s.slice(0, -2).trim();
-        }
-        if (s.length === 0 || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s))
-            return { ok: false, points: 0, error: "Enter a valid number." };
-        const val = Number(s);
-        if (!Number.isFinite(val))
-            return { ok: false, points: 0, error: "Enter a valid number." };
-        if (val < 0)
-            return { ok: false, points: 0, error: "Position cannot be negative." };
-        const pts = val * unitScale;
-        if (maxPoints > 0 && pts > maxPoints + 0.01)
-            return { ok: false, points: 0, error: "Position exceeds the text margin." };
-        return { ok: true, points: pts, error: "" };
-    }
     function openRulerMarkerSheet(kind, positionPoints) {
         if (!styled || !lined || !hands || hands.listMarker !== "" || asking)
             return;
@@ -522,7 +495,7 @@ Window {
         if (!styled || !hands)
             return;
         const maxW = Math.max(72, ruler.textWidth > 0 ? ruler.textWidth : 468);
-        if (kind === "Left Tab Stop" || kind === "Right Tab Stop") {
+        if (kind === "Left Tab Stop") {
             const existing = (hands.tabs || []).slice();
             if (!existing.some(t => Math.abs(Number(t) - pts) < 0.5)) {
                 existing.push(pts);
@@ -2602,12 +2575,13 @@ Window {
                 onOkClicked: {
                     typeMenuOpen = false;
                     const maxW = Math.max(72, ruler.textWidth > 0 ? ruler.textWidth : 468);
-                    const parsed = win.parseRulerMarkerValue(markerValue, ruler.metric, maxW);
-                    if (!parsed.ok) {
-                        errorText = parsed.error;
+                    // Single source of truth: C++ Editor::parseRulerMarker (textedit/src/ruler_marker.h)
+                    const parsed = hands.parseRulerMarker(markerValue, ruler.metric, maxW);
+                    if (!parsed || !parsed.ok) {
+                        errorText = (parsed && parsed.error) ? String(parsed.error) : "Enter a valid number.";
                         return;
                     }
-                    win.applyRulerMarker(markerType, parsed.points);
+                    win.applyRulerMarker(markerType, Number(parsed.points));
                     rulerMarkerHost.hide();
                 }
             }
