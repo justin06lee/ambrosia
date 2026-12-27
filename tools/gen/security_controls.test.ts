@@ -13145,15 +13145,17 @@ exit 1`,
             expect(rOpen.stdout).toContain("=== Summary");
             expect(existsSync(launchLog)).toBe(false);
 
-            // 2) Persistent backup auto-restore after simulated crash/reboot:
+            // 2) Persistent backup auto-restore after simulated crash/reboot WHEN settings.json matches settings.last:
             const home2 = join(tmp, "home2");
             const cfgDir2 = join(home2, ".config/ambrosia");
             const bakDir2 = join(home2, ".local/state/ambrosia/tenet-check-backup");
             mkdirSync(cfgDir2, { recursive: true });
             mkdirSync(bakDir2, { recursive: true });
             const originalJson = '{"appearance":"dark","custom":42}\n';
-            writeFileSync(join(cfgDir2, "settings.json"), '{"appearance":"light"}\n');
+            const scriptWroteJson = '{"appearance":"light"}\n';
+            writeFileSync(join(cfgDir2, "settings.json"), scriptWroteJson);
             writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
+            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
             writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
             mkBin("nmcli", `exit 1`);
             mkBin("lpadmin", `exit 1`);
@@ -13175,11 +13177,69 @@ exit 1`,
             expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(originalJson);
             expect(existsSync(join(bakDir2, "settings.json.bak"))).toBe(false);
             expect(existsSync(join(bakDir2, "settings.meta"))).toBe(false);
+            expect(existsSync(join(bakDir2, "settings.last"))).toBe(false);
 
-            // 3) Failed restore (read-only config dir while settings.json differs) MUST keep backup on disk & abort before overwriting it!
-            writeFileSync(join(cfgDir2, "settings.json"), '{"appearance":"light"}\n');
+            // 2B) Round XX: EXISTED=0 with a newer user settings.json (does NOT match settings.last) -> MUST NOT delete it!
+            mkdirSync(bakDir2, { recursive: true });
+            const userNewJson = '{"appearance":"dark","madeAfterReboot":true}\n';
+            writeFileSync(join(cfgDir2, "settings.json"), userNewJson);
+            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=0\n");
+            const rRefuse0 = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2b")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env2,
+            });
+            expect(rRefuse0.status).toBe(1);
+            expect(rRefuse0.stderr).toContain("REFUSED to delete");
+            expect(rRefuse0.stderr).toContain("settings.json");
+            expect(rRefuse0.stderr).toContain("settings.meta");
+            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(userNewJson);
+            expect(existsSync(join(bakDir2, "settings.meta"))).toBe(true);
+            rmSync(bakDir2, { recursive: true, force: true });
+
+            // 2C) Round XX: EXISTED=1 with settings.json modified externally since settings.last -> MUST NOT overwrite!
+            mkdirSync(bakDir2, { recursive: true });
+            writeFileSync(join(cfgDir2, "settings.json"), userNewJson);
+            writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
+            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
+            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
+            const rRefuse1 = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2c")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env2,
+            });
+            expect(rRefuse1.status).toBe(1);
+            expect(rRefuse1.stderr).toContain("REFUSED to overwrite");
+            expect(rRefuse1.stderr).toContain("settings.json.bak");
+            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(userNewJson);
+            expect(readFileSync(join(bakDir2, "settings.json.bak"), "utf8")).toBe(originalJson);
+            rmSync(bakDir2, { recursive: true, force: true });
+
+            // 2D) Round XX: kwinrc [Effect-zoom] modified externally (current=Meta != script-last=Control) -> MUST NOT overwrite!
+            const kwinState = join(tmp, "kwin-zoom.state");
+            writeFileSync(kwinState, "Meta");
+            mkBin("kreadconfig6", `if [ "$6" = "PointerAxisGestureModifiers" ]; then cat "${kwinState}"; fi; exit 0`);
+            mkBin("kwriteconfig6", `echo "WRITE:$*" > "${kwinState}"; exit 0`);
+            mkdirSync(bakDir2, { recursive: true });
+            writeFileSync(join(bakDir2, "kwin-zoom.bak"), "PointerAxisGestureModifiers=Alt\n");
+            writeFileSync(join(bakDir2, "kwin-zoom.last"), "PointerAxisGestureModifiers=Control\n");
+            const rKwinRefuse = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2d")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env2,
+            });
+            expect(rKwinRefuse.status).toBe(1);
+            expect(rKwinRefuse.stderr).toContain("REFUSED to overwrite kwinrc");
+            expect(rKwinRefuse.stderr).toContain("kwin-zoom.bak");
+            expect(readFileSync(kwinState, "utf8")).toBe("Meta");
+            expect(existsSync(join(bakDir2, "kwin-zoom.bak"))).toBe(true);
+            rmSync(bakDir2, { recursive: true, force: true });
+
+            // 3) Failed restore (read-only config dir while settings.json matches settings.last & differs from backup) MUST keep backup on disk & abort!
+            writeFileSync(join(cfgDir2, "settings.json"), scriptWroteJson);
             mkdirSync(bakDir2, { recursive: true });
             writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
+            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
             writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
             spawnSync("chmod", ["555", cfgDir2]);
             const rFailRestore = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out3")], {
