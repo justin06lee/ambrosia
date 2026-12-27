@@ -1,11 +1,15 @@
 #include "edits.h"
 
+#include <QBuffer>
 #include <QFileInfo>
 #include <QHash>
-#include <QList>
 #include <QImageReader>
+#include <QImageWriter>
+#include <QList>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QSaveFile>
+#include <QTransform>
 #include <QUrl>
 
 namespace
@@ -13,6 +17,9 @@ namespace
 struct Store {
     QMutex lock;
     QHash<QString, QImage> pictures;
+    // Original image format remembered when opened/read so Save Again can
+    // recreate a deleted file in its original format.
+    QHash<QString, QByteArray> formats;
     // What each was before/after its last changes, newest last; a null one is
     // the file itself.
     QHash<QString, QList<QImage>> before;
@@ -25,6 +32,27 @@ Store &store()
 {
     static Store kept;
     return kept;
+}
+
+QByteArray injectJpegMetaBytes(const QByteArray &dst, const QByteArray &preserved)
+{
+    if (preserved.isEmpty() || dst.size() < 4
+        || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
+        return dst;
+    QByteArray out;
+    out.reserve(dst.size() + preserved.size());
+    out.append(dst.left(2));
+    int dpos = 2;
+    if (dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE0) {
+        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
+        if (len >= 2 && dpos + 2 + len <= dst.size()) {
+            out.append(dst.mid(dpos, 2 + len));
+            dpos += 2 + len;
+        }
+    }
+    out.append(preserved);
+    out.append(dst.mid(dpos));
+    return out;
 }
 }
 
@@ -43,6 +71,9 @@ QImage Edits::read(const QString &path, QString *why)
     }
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QByteArray detectedFormat = reader.format();
+    if (!detectedFormat.isEmpty())
+        rememberFormat(path, detectedFormat);
     const QSize dims = reader.size();
     if (dims.isValid() && (dims.width() > 32768 || dims.height() > 32768
                            || qint64(dims.width()) * dims.height() > 200000000LL)) {
@@ -54,6 +85,113 @@ QImage Edits::read(const QString &path, QString *why)
     if (picture.isNull() && why)
         *why = reader.errorString();
     return picture;
+}
+
+void Edits::rememberFormat(const QString &path, const QByteArray &format)
+{
+    if (path.isEmpty() || format.isEmpty())
+        return;
+    QMutexLocker locker(&store().lock);
+    store().formats.insert(path, format.toLower());
+}
+
+QByteArray Edits::rememberedFormat(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    return store().formats.value(path);
+}
+
+QByteArray Edits::formatForSave(const QString &path)
+{
+    if (QFileInfo(path).isFile()) {
+        const QByteArray live = QImageReader(path).format().toLower();
+        if (!live.isEmpty()) {
+            rememberFormat(path, live);
+            return live;
+        }
+    }
+    const QByteArray remembered = rememberedFormat(path);
+    if (!remembered.isEmpty())
+        return remembered;
+    QByteArray ext = QFileInfo(path).suffix().toLower().toLatin1();
+    if (ext == "jpg" || ext == "jpe")
+        ext = "jpeg";
+    else if (ext == "tif")
+        ext = "tiff";
+    if (!ext.isEmpty() && QImageWriter::supportedImageFormats().contains(ext))
+        return ext;
+    return {};
+}
+
+bool Edits::writePicture(const QString &path, int quarterTurns, const QByteArray &preservedJpegMeta, QString *why)
+{
+    const int turns = ((quarterTurns % 4) + 4) % 4;
+    const bool changed = has(path);
+    if (!changed && turns == 0)
+        return true;
+    const QFileInfo info(path);
+    if (!changed && !info.isFile()) {
+        if (why)
+            *why = QStringLiteral("The original file was moved or deleted, and Preview has no edited pixel copy in memory to recreate it.");
+        return false;
+    }
+    const QByteArray format = formatForSave(path);
+    if (format.isEmpty() || !QImageWriter::supportedImageFormats().contains(format)) {
+        if (why)
+            *why = QStringLiteral("Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind.");
+        return false;
+    }
+    QString readErr;
+    QImage picture = read(path, &readErr);
+    if (picture.isNull()) {
+        if (why)
+            *why = readErr.isEmpty() ? QStringLiteral("The image could not be read.") : readErr;
+        return false;
+    }
+    if (turns != 0)
+        picture = picture.transformed(QTransform().rotate(90 * turns));
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly)) {
+        if (why)
+            *why = out.errorString();
+        return false;
+    }
+    if (format == "jpeg" && !preservedJpegMeta.isEmpty()) {
+        QByteArray encoded;
+        QBuffer buf(&encoded);
+        buf.open(QIODevice::WriteOnly);
+        QImageWriter writer(&buf, format);
+        writer.setQuality(92);
+        if (!writer.write(picture)) {
+            if (why)
+                *why = writer.errorString();
+            out.cancelWriting();
+            return false;
+        }
+        const QByteArray finalBytes = injectJpegMetaBytes(encoded, preservedJpegMeta);
+        if (out.write(finalBytes) != finalBytes.size()) {
+            if (why)
+                *why = out.errorString();
+            out.cancelWriting();
+            return false;
+        }
+    } else {
+        QImageWriter writer(&out, format);
+        if (format == "jpeg")
+            writer.setQuality(92);
+        if (!writer.write(picture)) {
+            if (why)
+                *why = writer.errorString();
+            out.cancelWriting();
+            return false;
+        }
+    }
+    if (!out.commit()) {
+        if (why)
+            *why = out.errorString();
+        return false;
+    }
+    return true;
 }
 
 bool Edits::has(const QString &path)

@@ -485,6 +485,9 @@ QString App::fileStamp(const QUrl &file) const
         return QStringLiteral("missing");
     QCryptographicHash hash(QCryptographicHash::Sha256);
     if (fi.isFile() && fi.size() <= (32 << 20)) {
+        const QByteArray fmt = QImageReader(path).format();
+        if (!fmt.isEmpty())
+            Edits::rememberFormat(path, fmt);
         QFile f(path);
         if (f.open(QIODevice::ReadOnly))
             hash.addData(f.read(32 << 20));
@@ -1270,27 +1273,6 @@ QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc)
     return preserved;
 }
 
-QByteArray injectJpegMetadata(const QByteArray &dst, const QByteArray &preserved)
-{
-    if (preserved.isEmpty() || dst.size() < 4
-        || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
-        return dst;
-    QByteArray out;
-    out.reserve(dst.size() + preserved.size());
-    out.append(dst.left(2));
-    int dpos = 2;
-    if (dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE0) {
-        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
-        if (len >= 2 && dpos + 2 + len <= dst.size()) {
-            out.append(dst.mid(dpos, 2 + len));
-            dpos += 2 + len;
-        }
-    }
-    out.append(preserved);
-    out.append(dst.mid(dpos));
-    return out;
-}
-
 } // namespace
 
 bool App::save(const QUrl &file, int quarterTurns)
@@ -1313,79 +1295,45 @@ bool App::save(const QUrl &file, int quarterTurns)
         Q_EMIT pictureChanged();
         return true;
     };
-    QImageReader kind(path);
-    const QByteArray format = kind.format();
     const QFileInfo info(path);
+    const QByteArray format = Edits::formatForSave(path);
     // A JPEG that was only turned: its compressed blocks turned as they
     // are, nothing unpacked and the camera's notes kept. Not one a camera
     // marked mirrored (the turn would go the other way), nor one whose
     // sides aren't whole blocks (jpegtran says no: -perfect).
-    if (!changed && format == "jpeg" && !(kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))) {
-        const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
-            + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
-        QFile::remove(made);
-        QProcess jp;
-        jp.start(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns), QStringLiteral("-copy"), QStringLiteral("all"),
-                                              QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path});
-        bool turned = false;
-        if (jp.waitForStarted(5000)) {
-            if (!jp.waitForFinished(30000)) {
-                jp.kill();
-                jp.waitForFinished(2000);
-            } else {
-                turned = jp.exitStatus() == QProcess::NormalExit && jp.exitCode() == 0 && QFileInfo(made).size() > 0;
+    if (!changed && info.isFile() && format == "jpeg") {
+        QImageReader kind(path);
+        if (!(kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))) {
+            const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
+                + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
+            QFile::remove(made);
+            QProcess jp;
+            jp.start(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns), QStringLiteral("-copy"), QStringLiteral("all"),
+                                                  QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path});
+            bool turned = false;
+            if (jp.waitForStarted(5000)) {
+                if (!jp.waitForFinished(30000)) {
+                    jp.kill();
+                    jp.waitForFinished(2000);
+                } else {
+                    turned = jp.exitStatus() == QProcess::NormalExit && jp.exitCode() == 0 && QFileInfo(made).size() > 0;
+                }
             }
+            if (turned) {
+                QFile::setPermissions(made, QFile::permissions(path));
+                if (::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) == 0)
+                    return done();
+            }
+            QFile::remove(made);
         }
-        if (turned) {
-            QFile::setPermissions(made, QFile::permissions(path));
-            if (::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) == 0)
-                return done();
-        }
-        QFile::remove(made);
     }
-    if (!QImageWriter::supportedImageFormats().contains(format))
-        return fail(QStringLiteral("Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind."));
-    QString why;
-    QImage picture = Edits::read(path, &why);
-    if (picture.isNull())
-        return fail(why);
-    if (turns != 0)
-        picture = picture.transformed(QTransform().rotate(90 * turns));
-    const QByteArray preservedMeta = (format == "jpeg")
-        ? extractJpegMetadata(path, !picture.colorSpace().isValid())
+    const QImage curImg = changed ? Edits::read(path) : QImage();
+    const QByteArray preservedMeta = (format == "jpeg" && info.isFile())
+        ? extractJpegMetadata(path, !curImg.colorSpace().isValid())
         : QByteArray();
-    QSaveFile out(path);
-    if (!out.open(QIODevice::WriteOnly))
-        return fail(out.errorString());
-    if (format == "jpeg" && !preservedMeta.isEmpty()) {
-        QByteArray encoded;
-        QBuffer buf(&encoded);
-        buf.open(QIODevice::WriteOnly);
-        QImageWriter writer(&buf, format);
-        writer.setQuality(92);
-        if (!writer.write(picture)) {
-            const QString said = writer.errorString();
-            out.cancelWriting();
-            return fail(said);
-        }
-        const QByteArray finalBytes = injectJpegMetadata(encoded, preservedMeta);
-        if (out.write(finalBytes) != finalBytes.size()) {
-            const QString said = out.errorString();
-            out.cancelWriting();
-            return fail(said);
-        }
-    } else {
-        QImageWriter writer(&out, format);
-        if (format == "jpeg")
-            writer.setQuality(92);
-        if (!writer.write(picture)) {
-            const QString said = writer.errorString();
-            out.cancelWriting();
-            return fail(said);
-        }
-    }
-    if (!out.commit())
-        return fail(out.errorString());
+    QString why;
+    if (!Edits::writePicture(path, turns, preservedMeta, &why))
+        return fail(why);
     return done();
 }
 
