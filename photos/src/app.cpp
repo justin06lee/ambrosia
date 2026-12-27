@@ -471,7 +471,7 @@ void App::authenticateHidden()
     const QString pkexec = QStandardPaths::findExecutable(QStringLiteral("pkexec"));
     const QString trueBin = QStandardPaths::findExecutable(QStringLiteral("true"));
     if (pkexec.isEmpty() || trueBin.isEmpty()) {
-        Q_EMIT hiddenAuthResult(true);
+        Q_EMIT hiddenAuthResult(false);
         return;
     }
     m_authenticating = true;

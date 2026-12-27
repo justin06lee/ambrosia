@@ -1790,11 +1790,11 @@ Window {
                         }
                     }
 
-                    // "Delivered" / "Read" receipt under last sent bubble (respects Prefs.sendReadReceipts)
+                    // "Delivered" / "Read" receipt under last sent bubble (reflects recipient status)
                     Text {
                         visible: msgRow.isLast && msgRow.fromMe && modelData.delivered === true
                         anchors { right: bubble.right; rightMargin: 6; top: bubble.bottom; topMargin: 3 }
-                        text: (Prefs.sendReadReceipts && modelData.read === true) ? "Read" : "Delivered"
+                        text: modelData.read === true ? "Read" : "Delivered"
                         font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
                         color: Look.tertiary
                         renderType: Text.NativeRendering

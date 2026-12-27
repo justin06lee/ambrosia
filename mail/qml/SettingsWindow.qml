@@ -232,12 +232,12 @@ PreferencesWindow {
                 }
             }
 
-            RightLabel { rightEdge: 205; topY: 168; text: "Follow Up:" }
+            RightLabel { rightEdge: 205; topY: 168; text: "Follow Up:"; opacity: 0.45 }
             Check {
                 x: 213; y: 168
                 text: "Enable message follow up suggestions"
-                checked: Prefs.followUpSuggestions
-                onToggled: Prefs.followUpSuggestions = !Prefs.followUpSuggestions
+                checked: false
+                enabled: false // Unavailable: message follow-up suggestions are not implemented
             }
 
             HelpCircle {
@@ -573,7 +573,7 @@ PreferencesWindow {
                 current: Prefs.messageFormat
                 onChosen: (v) => Prefs.messageFormat = v
             }
-            Label13 { x: 72; y: 80; text: "Check spelling:" }
+            Label13 { x: 72; y: 80; text: "Check spelling:"; opacity: 0.45 }
             Popup {
                 x: 187; y: 76; width: 163
                 items: [
@@ -581,8 +581,8 @@ PreferencesWindow {
                     { text: "When I Click Send", value: "send" },
                     { text: "Never", value: "never" },
                 ]
-                current: Prefs.checkSpelling
-                onChosen: (v) => Prefs.checkSpelling = v
+                current: "never"
+                enabled: false // Unavailable: compose spell-checking is not implemented
             }
             Check {
                 x: 75; y: 114
@@ -605,8 +605,8 @@ PreferencesWindow {
             Check {
                 x: 75; y: 194
                 text: "When sending to a group, show all member addresses"
-                checked: Prefs.showGroupMembers
-                onToggled: Prefs.showGroupMembers = !Prefs.showGroupMembers
+                checked: false
+                enabled: false // Unavailable: contact-group address expansion is not implemented
             }
             Check {
                 x: 75; y: 224
@@ -665,8 +665,8 @@ PreferencesWindow {
             Check {
                 x: 75; y: 334
                 text: "Personalize Smart Replies"
-                checked: Prefs.personalizeSmartReplies
-                onToggled: Prefs.personalizeSmartReplies = !Prefs.personalizeSmartReplies
+                checked: false
+                enabled: false // Unavailable: Smart Replies are not implemented
             }
             Check {
                 x: 75; y: 364

@@ -5655,8 +5655,8 @@ describe("QML runtime hygiene", () => {
         if (!docSheet.includes("function refreshEntries(") || !docSheet.includes("textFormat: Text.PlainText"))
             missing.push("mail/qml/ConnectionDoctorSheet.qml missing live refreshEntries or Text.PlainText");
         const repSheet = readFileSync(join(ROOT, "photos/qml/LibraryRepairSheet.qml"), "utf8");
-        if (!repSheet.includes("Library.rescan()") || !repSheet.includes("id: repairTimer") || !repSheet.includes("textFormat: Text.PlainText"))
-            missing.push("photos/qml/LibraryRepairSheet.qml missing live Library.rescan() repair loop");
+        if (!repSheet.includes("Library.rescan()") || !repSheet.includes("onRescanFinished(") || !repSheet.includes("textFormat: Text.PlainText"))
+            missing.push("photos/qml/LibraryRepairSheet.qml missing live Library.rescan() + onRescanFinished wiring");
         if (!readFileSync(join(ROOT, "files/qml/ApplyPrivilegesSheet.qml"), "utf8").includes("textFormat: Text.PlainText"))
             missing.push("files/qml/ApplyPrivilegesSheet.qml missing Text.PlainText");
 

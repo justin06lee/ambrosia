@@ -424,4 +424,53 @@ int main(int argc, char **argv) {
         expect(apfsSheet).not.toContain("completed successfully");
         expect(apfsSheet).not.toContain("stepTimer");
     });
+
+    test("Round SK: Disk Utility resize pre-checks attached images & passes real fileSize; Photos/Mail/Messages have no fake-success flows", () => {
+        const duAppH = readFileSync(join(ROOT, "disk-utility/src/app.h"), "utf8");
+        const duAppCpp = readFileSync(join(ROOT, "disk-utility/src/app.cpp"), "utf8");
+        expect(duAppH).toContain("fileSize(");
+        expect(duAppCpp).toContain("qint64 App::fileSize(");
+
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(duWin).toContain("function warnAttachedResize(");
+        expect(duWin).toContain("function isAttachedImage(");
+        expect(duWin).toContain("win.runResizeImageSheet(p, App.fileSize(p), name)");
+        expect(duWin).not.toContain("win.runResizeImageSheet(p, 0,");
+        const askResizeIdx = duWin.indexOf("function askResizeImage()");
+        const runResizeIdx = duWin.indexOf("function runResizeImageSheet(");
+        const askResizeBody = duWin.slice(askResizeIdx, runResizeIdx);
+        expect(askResizeBody).toContain("warnAttachedResize(");
+        expect(askResizeBody).not.toContain("runResizeImageSheet(");
+
+        const photosAppCpp = readFileSync(join(ROOT, "photos/src/app.cpp"), "utf8");
+        const authIdx = photosAppCpp.indexOf("void App::authenticateHidden()");
+        const authBody = photosAppCpp.slice(authIdx, authIdx + 400);
+        expect(authBody).toContain("Q_EMIT hiddenAuthResult(false)");
+        expect(authBody).not.toContain("Q_EMIT hiddenAuthResult(true)");
+
+        const repairSheet = readFileSync(join(ROOT, "photos/qml/LibraryRepairSheet.qml"), "utf8");
+        expect(repairSheet).not.toContain("repairTimer");
+        expect(repairSheet).not.toContain("Verifying library albums and thumbnails");
+        expect(repairSheet).not.toContain("Library repair complete.");
+        expect(repairSheet).toContain("function onRescanFinished(ok, count, error)");
+
+        const photosLibCpp = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
+        expect(photosLibCpp).toContain("rescanFinished(false, 0,");
+        expect(photosLibCpp).toContain("rescanFinished(true, int(m_photos.size()),");
+
+        const photosSet = readFileSync(join(ROOT, "photos/qml/SettingsWindow.qml"), "utf8");
+        expect(photosSet).not.toContain("resetMemTimer");
+        expect(photosSet).not.toContain("resetPplTimer");
+        expect(photosSet).not.toContain("Suggested Memories Reset");
+        expect(photosSet).not.toContain("People & Pets Reset");
+
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain("Scheduled message failed:");
+        const mailMenu = readFileSync(join(ROOT, "mail/qml/MenuBar.qml"), "utf8");
+        expect(mailMenu).toContain('text: "Out of Office…"; enabled: false');
+
+        const msgSet = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
+        expect(msgSet).not.toContain("Smart message summaries and contact suggestions enabled.");
+        expect(msgSet).toContain("Automatic Sharing: Not available");
+    });
 });

@@ -332,22 +332,48 @@ Window {
             Disks.changePassphrase(encPath, oldPw, newPw);
         });
     }
+    function isAttachedImage(path) {
+        const clean = String(path || "").replace(/\/+$/, "");
+        if (clean === "")
+            return false;
+        const blocks = Disks.blocks || [];
+        for (let i = 0; i < blocks.length; i++) {
+            const b = blocks[i];
+            if (b && b.loop && b.backingFile && String(b.backingFile).replace(/\/+$/, "") === clean)
+                return true;
+        }
+        return false;
+    }
+    function warnAttachedResize(name) {
+        sheets.ask(iconOf, "Eject “" + name + "” before resizing.",
+            "An attached disk image can’t be resized while it is open. Eject it from the sidebar and try again.",
+            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+    }
     function askResizeImage() {
         const backing = item ? Logic.backingPathOf(all, item) : "";
         if (backing !== "") {
-            runResizeImageSheet(backing, item ? item.size : 0, item ? item.name : App.folderName(backing));
+            warnAttachedResize(item ? item.name : (App.folderName(backing) || backing));
             return;
         }
         pendingImageOp = "resizeImage";
         App.chooseImage();
     }
     function runResizeImageSheet(imagePath, knownBytes, labelName) {
-        const curGB = knownBytes > 0 ? (knownBytes / 1e9).toFixed(2).replace(/\.?0+$/, "") : "";
-        resizeImageSheet.open(curGB, "GB", (sizeVal, unit) => {
-            const bytes = Logic.resizeBytes(sizeVal, unit);
+        const bytes = knownBytes > 0 ? knownBytes : App.fileSize(imagePath);
+        let unit = "GB";
+        let div = 1e9;
+        if (bytes > 0) {
+            if (bytes >= 1e12) { unit = "TB"; div = 1e12; }
+            else if (bytes >= 1e9) { unit = "GB"; div = 1e9; }
+            else if (bytes >= 1e6) { unit = "MB"; div = 1e6; }
+            else { unit = "KB"; div = 1e3; }
+        }
+        const curText = bytes > 0 ? (bytes / div).toFixed(2).replace(/\.?0+$/, "") : "";
+        resizeImageSheet.open(curText, unit, (sizeVal, chosenUnit) => {
+            const targetBytes = Logic.resizeBytes(sizeVal, chosenUnit);
             sheets.progress(iconOf, "Resizing “" + (labelName || App.folderName(imagePath)) + "”", "", "");
-            Disks.resizeImage(imagePath, bytes);
-        }, knownBytes);
+            Disks.resizeImage(imagePath, targetBytes);
+        }, bytes);
     }
     function askPartition() {
         if (!item || !may.erase)
@@ -622,8 +648,13 @@ Window {
             if (win.pendingImageOp === "resizeImage") {
                 win.pendingImageOp = "";
                 const p = String(file).replace(/^file:\/\//, "");
-                if (p !== "")
-                    win.runResizeImageSheet(p, 0, App.folderName(p) || p);
+                if (p !== "") {
+                    const name = App.folderName(p) || p;
+                    if (win.isAttachedImage(p))
+                        win.warnAttachedResize(name);
+                    else
+                        win.runResizeImageSheet(p, App.fileSize(p), name);
+                }
                 return;
             }
             if (win.pendingImageOp === "convert") {
