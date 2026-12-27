@@ -12678,3 +12678,161 @@ Item {
         }
     });
 });
+
+describe("Round XN: tools/tenet-check.sh tested end-to-end with fake commands on PATH (pass + fail cases)", () => {
+    test("T1 out/pkg + pull-reexec + shell restart, T2-T4 fail on bad screenshot & clean missing settings.json, T8 requires real write+refusal, T9 cleans first nmcli on second add failure", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xn-tenet-"));
+        try {
+            // Prepare isolated fake repo containing a copy of tools/tenet-check.sh
+            const fakeRepo = join(tmp, "repo");
+            mkdirSync(join(fakeRepo, "tools"), { recursive: true });
+            const scriptCopy = join(fakeRepo, "tools/tenet-check.sh");
+            copyFileSync(join(ROOT, "tools/tenet-check.sh"), scriptCopy);
+            spawnSync("chmod", ["+x", scriptCopy]);
+
+            const fakeBin = join(tmp, "bin");
+            mkdirSync(fakeBin, { recursive: true });
+            const logFile = join(tmp, "calls.log");
+
+            const mkBin = (name: string, body: string) => {
+                const p = join(fakeBin, name);
+                writeFileSync(p, `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+            };
+
+            // 1) T1 PASS case: git pull -> re-exec -> make package -> out/pkg/*.pkg.tar.zst -> pacman -U -> systemctl restart -> is-active -> journalctl
+            mkBin("git", `echo "GIT $*" >> "${logFile}"; exit 0`);
+            mkBin("make", `echo "MAKE $*" >> "${logFile}"; mkdir -p out/pkg; touch out/pkg/ambrosia-shell-1.pkg.tar.zst; exit 0`);
+            mkBin("sudo", `echo "SUDO $*" >> "${logFile}"; "$@"` );
+            mkBin("pacman", `echo "PACMAN $*" >> "${logFile}"; exit 0`);
+            mkBin("systemctl", `echo "SYSTEMCTL $*" >> "${logFile}"; exit 0`);
+            mkBin("journalctl", `echo "JOURNALCTL $*" >> "${logFile}"; exit 0`);
+
+            const home1 = join(tmp, "home1");
+            mkdirSync(home1, { recursive: true });
+            const baseEnv = {
+                ...process.env,
+                PATH: `${fakeBin}:/usr/bin:/bin`,
+                HOME: home1,
+                XDG_CONFIG_HOME: join(home1, ".config"),
+                AMBROSIA_TENET_SLEEP_SCALE: "0",
+            };
+
+            const rT1 = spawnSync("bash", [scriptCopy, "--only", "T1", "--out", join(tmp, "out1")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: baseEnv,
+            });
+            if (rT1.status !== 0) throw new Error(`T1 failed (${rT1.status}): ${rT1.stdout}\n${rT1.stderr}`);
+            const calls1 = readFileSync(logFile, "utf8");
+            expect(calls1).toContain("GIT -C");
+            expect(calls1).toContain("pull --ff-only");
+            expect(calls1).toContain("MAKE package");
+            expect(calls1).toContain("out/pkg/ambrosia-shell-1.pkg.tar.zst");
+            expect(calls1).not.toContain("packaging/*.pkg.tar.zst");
+            // systemctl restart MUST occur BEFORE systemctl is-active!
+            const idxRestart = calls1.indexOf("SYSTEMCTL --user restart ambrosia-shell.service");
+            const idxActive = calls1.indexOf("SYSTEMCTL --user is-active --quiet ambrosia-shell.service");
+            expect(idxRestart).toBeGreaterThan(-1);
+            expect(idxActive).toBeGreaterThan(idxRestart);
+
+            // 2) T2/T3/T4 FAIL when spectacle fails, AND missing settings.json is removed on exit!
+            mkBin("ambrosia-files", `sleep 10`);
+            mkBin("ambrosia-settings", `sleep 10`);
+            mkBin("konsole", `sleep 10`);
+            mkBin("spectacle", `exit 1`);
+            const home2 = join(tmp, "home2");
+            mkdirSync(home2, { recursive: true });
+            const rT234 = spawnSync("bash", [scriptCopy, "--only", "T2,T3,T4", "--out", join(tmp, "out2")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...baseEnv, HOME: home2, XDG_CONFIG_HOME: join(home2, ".config") },
+            });
+            expect(rT234.status).toBe(1);
+            expect(rT234.stdout).toContain("FAIL   T2-files-light");
+            expect(rT234.stdout).toContain("FAIL   T3-settings-light");
+            expect(rT234.stdout).toContain("FAIL   T4-konsole");
+            // settings.json did NOT exist beforehand -> MUST be deleted on exit!
+            expect(existsSync(join(home2, ".config/ambrosia/settings.json"))).toBe(false);
+
+            // 3A) T8 FAIL when ambrosia-settings is a silent no-op (never writes!)
+            mkBin("ambrosia-settings", `exit 0`);
+            const rT8Fail = spawnSync("bash", [scriptCopy, "--only", "T8", "--out", join(tmp, "out3a")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: baseEnv,
+            });
+            expect(rT8Fail.status).toBe(1);
+            expect(rT8Fail.stdout).toContain("FAIL   T8-settings-write-ok");
+
+            // 3B) T8 PASS when ambrosia-settings genuinely attempts writes & refuses on chmod 555 / RLIMIT_FSIZE=64
+            writeFileSync(
+                join(fakeBin, "ambrosia-settings"),
+                `#!/usr/bin/env python3
+import json, os, pathlib, signal, sys
+signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+cfg = pathlib.Path(os.environ["XDG_CONFIG_HOME"]) / "ambrosia" / "settings.json"
+data = json.loads(cfg.read_text("utf-8"))
+data["dockSize"] = 56 if data.get("dockSize") != 56 else 48
+payload = json.dumps(data, indent=2) + "\\n"
+tmp_path = cfg.with_suffix(".json.tmp")
+try:
+    with open(tmp_path, "w", encoding="utf-8") as fh:
+        fh.write(payload)
+        fh.flush()
+    os.replace(tmp_path, cfg)
+    print("WRITE_OK: " + str(data["dockSize"]))
+    sys.exit(0)
+except OSError as e:
+    try:
+        tmp_path.unlink(missing_ok=True)
+    except OSError:
+        pass
+    print("WRITE_REFUSED: " + str(e))
+    sys.exit(2)
+`,
+                { mode: 0o755 },
+            );
+            const rT8Pass = spawnSync("bash", [scriptCopy, "--only", "T8", "--out", join(tmp, "out3b")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: baseEnv,
+            });
+            if (rT8Pass.status !== 0) throw new Error(`T8 pass case failed (${rT8Pass.status}): ${rT8Pass.stdout}\n${rT8Pass.stderr}`);
+            expect(rT8Pass.stdout).toContain("PASS   T8-settings-write-ok");
+            expect(rT8Pass.stdout).toContain("PASS   T8-settings-ro");
+            expect(rT8Pass.stdout).toContain("PASS   T8-settings-fsize");
+
+            // 4) T9: when 2nd nmcli add fails, 1st profile MUST still be deleted by cleanup()!
+            const nmLog = join(tmp, "nm.log");
+            const nmCount = join(tmp, "nm.count");
+            writeFileSync(nmCount, "0");
+            mkBin(
+                "nmcli",
+                `echo "NMCLI $*" >> "${nmLog}"
+if [ "$1" = "connection" ] && [ "$2" = "add" ]; then
+  n=$(cat "${nmCount}")
+  n=$((n + 1))
+  echo "$n" > "${nmCount}"
+  if [ "$n" -eq 1 ]; then exit 0; else exit 1; fi
+fi
+exit 0`,
+            );
+            mkBin("lpadmin", `exit 0`);
+            mkBin("lpstat", `exit 1`);
+            mkBin("espeak-ng", `exit 0`);
+            mkBin("bluetoothctl", `exit 0`);
+            const rT9 = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out4")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: baseEnv,
+            });
+            expect(rT9.status).toBe(1);
+            expect(rT9.stdout).toContain("FAIL   T9-nmcli");
+            const nmCalls = readFileSync(nmLog, "utf8");
+            expect(nmCalls).toMatch(/NMCLI connection delete amb-t9-a-\d+/);
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
