@@ -839,15 +839,8 @@ inline MotionTrailerResult inspectMotionVideoTrailer(const QString &srcPath)
     const qint64 trailerLen = totalSize - eoiEnd;
     if (trailerLen < 16)
         return {MotionTrailerResult::None, {}};
-    if (trailerLen > maxTrailerBytes) {
-        // Refuse rather than drop if a >256 MiB trailer starts with a video.
-        if (f.seek(eoiEnd)) {
-            const QByteArray head = f.read(48);
-            if (detail::isIsoBmffFtyp(head, 0, trailerLen) || head.startsWith("MotionPhoto_Data"))
-                return {MotionTrailerResult::UnsafeVideo, {}};
-        }
-        return {MotionTrailerResult::None, {}};
-    }
+    if (trailerLen > maxTrailerBytes)
+        return {MotionTrailerResult::UnsafeVideo, {}};
 
     auto matchAt = [&](qint64 start) -> MotionTrailerResult {
         const qint64 avail = totalSize - start;
