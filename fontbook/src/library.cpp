@@ -633,8 +633,12 @@ void Library::loadDisabled()
     m_disabledPaths.clear();
     m_disabledCorrupt = false;
     const QString dp = disabledStorePath();
-    if (!QFileInfo::exists(dp))
+    if (!QFileInfo::exists(dp)) {
+        const QString confPath = disabledConfigPath();
+        if (QFileInfo(confPath).isFile())
+            QFile::remove(confPath);
         return;
+    }
     if (!QFileInfo(dp).isFile()) {
         m_disabledCorrupt = true;
         return;
@@ -674,6 +678,32 @@ void Library::loadDisabled()
             }
         } else if (!it.key().isEmpty()) {
             m_disabledFiles.insert(it.key(), files);
+        }
+    }
+
+    // Self-heal crash between fontconfig XML commit and JSON commit: reconcile
+    // the derived fontconfig XML against authoritative fontbook-disabled.json.
+    const QString confPath = disabledConfigPath();
+    if (m_disabledFiles.isEmpty() && m_disabledPaths.isEmpty()) {
+        if (QFileInfo(confPath).isFile())
+            QFile::remove(confPath);
+    } else {
+        const QByteArray expected = buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8();
+        QByteArray current;
+        if (QFileInfo(confPath).isFile()) {
+            QFile cf(confPath);
+            if (cf.open(QIODevice::ReadOnly))
+                current = cf.read(4 << 20);
+        }
+        if (current != expected) {
+            QDir().mkpath(QFileInfo(confPath).absolutePath());
+            QSaveFile cf(confPath);
+            if (cf.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                if (cf.write(expected) == expected.size())
+                    cf.commit();
+                else
+                    cf.cancelWriting();
+            }
         }
     }
 }

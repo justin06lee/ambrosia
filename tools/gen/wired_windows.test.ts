@@ -4914,6 +4914,22 @@ Item {
                 verify(Store.diskMap["work"].indexOf("Alpha Local Stale") < 0);
                 remWin.editing = "";
 
+                // Round XK: cross-list move MUST write destination BEFORE source, and Undo MUST
+                // write receiving list BEFORE losing list so a crash between writes never loses items!
+                remWin.sync();
+                const xkCountBeforeMove = Store.writeCalls.length;
+                remWin.moveTo("work/xf-rem-b", "reminders");
+                const xkMoveWrites = Store.writeCalls.slice(xkCountBeforeMove).map(w => w.id);
+                compare(xkMoveWrites.length, 2);
+                compare(xkMoveWrites[0], "reminders"); // destination first!
+                compare(xkMoveWrites[1], "work");      // source second!
+                const xkCountBeforeUndo = Store.writeCalls.length;
+                remWin.undo();
+                const xkUndoWrites = Store.writeCalls.slice(xkCountBeforeUndo).map(w => w.id);
+                compare(xkUndoWrites.length, 2);
+                compare(xkUndoWrites[0], "work");      // receiving list first!
+                compare(xkUndoWrites[1], "reminders"); // losing list second!
+
                 remWin.close();
             }
         }
@@ -6767,6 +6783,25 @@ Item {
                 verify(Store.diskMap["work-1"].indexOf("Alpha External Edit") >= 0);
                 verify(Store.diskMap["work-1"].indexOf("Alpha Local Stale") < 0);
                 calWin.card = "";
+
+                // Round XK: cross-calendar move MUST write destination BEFORE source, and Undo MUST
+                // write receiving calendar BEFORE losing calendar so a crash between writes never loses events!
+                calWin.sync();
+                const xkEv = calWin.calendarOf("work-1").events.find(x => x.uid === "xf-ev-b");
+                verify(xkEv !== undefined);
+                const xkEvKey = "work-1/" + xkEv.uid + "//" + xkEv.start.date;
+                const xkCalCountBeforeMove = Store.writeCalls.length;
+                compare(calWin.setCalendar(xkEvKey, "work-2"), true);
+                const xkCalMoveWrites = Store.writeCalls.slice(xkCalCountBeforeMove).map(w => w.id);
+                compare(xkCalMoveWrites.length, 2);
+                compare(xkCalMoveWrites[0], "work-2"); // destination first!
+                compare(xkCalMoveWrites[1], "work-1"); // source second!
+                const xkCalCountBeforeUndo = Store.writeCalls.length;
+                calWin.undo();
+                const xkCalUndoWrites = Store.writeCalls.slice(xkCalCountBeforeUndo).map(w => w.id);
+                compare(xkCalUndoWrites.length, 2);
+                compare(xkCalUndoWrites[0], "work-1"); // receiving calendar first!
+                compare(xkCalUndoWrites[1], "work-2"); // losing calendar second!
 
                 calWin.close();
             }

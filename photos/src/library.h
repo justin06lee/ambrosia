@@ -230,6 +230,7 @@ private:
     };
 
     void load();
+    void reconcileEditFiles();
     bool save() const;
     bool commitSave(const QString &what);
     void loadIndex();

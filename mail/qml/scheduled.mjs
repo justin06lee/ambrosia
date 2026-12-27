@@ -57,9 +57,27 @@ export function updateScheduledContent(list, id, patch, persistFn) {
     return { list: next, updated, item: updatedItem };
 }
 
+export function recoverInterruptedScheduled(list, persistFn) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    let recovered = 0;
+    const next = items.map(x => {
+        if (!x || !x.attempted)
+            return x;
+        recovered++;
+        return Object.assign({}, x, {
+            attempted: false,
+            failed: true,
+            lastError: "Previous send was interrupted — check Sent before retrying.",
+        });
+    });
+    if (recovered > 0 && persistFn)
+        persistFn(next);
+    return { list: next, recovered };
+}
+
 export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn) {
     const items = Array.isArray(list) ? list.slice() : [];
-    const due = items.filter(x => x && !x.failed && Number(x.sendAt) <= now);
+    const due = items.filter(x => x && !x.failed && !x.attempted && Number(x.sendAt) <= now);
     if (due.length === 0)
         return { list: items, sent: 0, failed: 0, firstFail: null, firstErr: "", toast: "" };
 
@@ -84,6 +102,13 @@ export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn)
                 // Keep empty draftId if draft creation threw; sendFn will report error.
             }
         }
+        // Persist attempted=true BEFORE invoking SMTP/sendFn so a crash or quit mid-send
+        // never causes the next launch to automatically re-send the same email.
+        it = Object.assign({}, it, { attempted: true, attemptedAt: now, failed: false });
+        current = current.map(x => (x.id === it.id ? it : x));
+        if (persistFn)
+            persistFn(current);
+
         let err = "";
         try {
             err = String(sendFn(it) || "");
@@ -94,7 +119,7 @@ export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn)
             current = current.filter(x => x.id !== it.id);
             sent++;
         } else {
-            const marked = Object.assign({}, it, { failed: true, lastError: err, failedAt: now });
+            const marked = Object.assign({}, it, { attempted: false, failed: true, lastError: err, failedAt: now });
             current = current.map(x => (x.id === it.id ? marked : x));
             failed++;
             if (firstFail === null) {
@@ -141,6 +166,11 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn
         }
     }
 
+    item = Object.assign({}, item, { attempted: true, attemptedAt: now, failed: false });
+    current = current.map(x => (x.id === id ? item : x));
+    if (persistFn)
+        persistFn(current);
+
     let err = "";
     try {
         err = String(sendFn(item) || "");
@@ -153,7 +183,7 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn
             persistFn(next);
         return { list: next, found: true, ok: true, err: "", item };
     }
-    const marked = Object.assign({}, item, { failed: true, lastError: err, failedAt: now });
+    const marked = Object.assign({}, item, { attempted: false, failed: true, lastError: err, failedAt: now });
     const next = current.map(x => (x.id === id ? marked : x));
     if (persistFn)
         persistFn(next);

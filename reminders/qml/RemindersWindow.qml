@@ -363,6 +363,27 @@ Window {
     function unique(ids) {
         return ids.filter((id, index) => ids.indexOf(id) === index);
     }
+    // Write lists that gain reminders (or are newly created) BEFORE lists
+    // that lose reminders (or are removed) so a crash between two Store.write
+    // calls never loses a reminder during a cross-list move or undo.
+    function crashSafeWriteOrder(ids, beforeTexts, afterCountFn) {
+        const countTodos = (ics) => {
+            if (typeof ics !== "string" || ics === "") return 0;
+            const m = ics.match(/BEGIN:VTODO/g);
+            return m ? m.length : 0;
+        };
+        return ids.slice().sort((a, b) => {
+            const afterA = afterCountFn(a);
+            const afterB = afterCountFn(b);
+            const isRemA = afterA < 0 ? 1 : 0;
+            const isRemB = afterB < 0 ? 1 : 0;
+            if (isRemA !== isRemB) return isRemA - isRemB;
+            const deltaA = afterA - countTodos(beforeTexts[a]);
+            const deltaB = afterB - countTodos(beforeTexts[b]);
+            return deltaB - deltaA;
+        });
+    }
+
     // The same with nothing kept: a part of the change before it.
     function amend(ids, deed, beforeSnapshot) {
         const before = beforeSnapshot || {};
@@ -371,8 +392,12 @@ Window {
                 before[id] = known[id] === undefined ? null : known[id];
         }
         deed();
+        const ordered = crashSafeWriteOrder(ids, before, (id) => {
+            const l = listOf(id);
+            return l === null ? -1 : (l.reminders ? l.reminders.length : 0);
+        });
         let ok = true;
-        for (const id of ids) {
+        for (const id of ordered) {
             const list = listOf(id);
             if (list !== null) {
                 if (!save(list, before)) {
@@ -432,8 +457,14 @@ Window {
                 targets[id] = entry.before[id];
             }
         }
+        const ordered = crashSafeWriteOrder(ids, inverse, (id) => {
+            const t = targets[id];
+            if (t === null || t === undefined) return -1;
+            const m = String(t).match(/BEGIN:VTODO/g);
+            return m ? m.length : 0;
+        });
         let ok = true;
-        for (const id of ids) {
+        for (const id of ordered) {
             const text = targets[id];
             if (text === null) {
                 if (!Store.remove(id)) {
@@ -940,7 +971,7 @@ Window {
             return;
         const from = found.map(at => Logic.keyOf(at.list, at.reminder));
         const lead = find(chosen), card = find(info);
-        change(unique(found.map(at => at.list.id).concat([id])), () => Logic.place(lists, from, { list: id, parent: "", before: "" }, Date.now()));
+        change(unique([id].concat(found.map(at => at.list.id))), () => Logic.place(lists, from, { list: id, parent: "", before: "" }, Date.now()));
         rechoose(found.map(at => Logic.keyOf(target, at.reminder)), lead !== null && found.some(at => at.reminder === lead.reminder) ? Logic.keyOf(target, lead.reminder) : "");
         if (card !== null && rowKeys.includes(Logic.keyOf(target, card.reminder)))
             info = Logic.keyOf(target, card.reminder);
