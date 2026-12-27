@@ -3,8 +3,10 @@
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
 #include "app.h"
+#include "preferences.h"
 
 #include <QApplication>
+#include <cstdio>
 #include <QCommandLineParser>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -65,9 +67,29 @@ int main(int argc, char *argv[])
     const QCommandLineOption appearance(QStringLiteral("appearance"), QStringLiteral("Force light or dark."), QStringLiteral("mode"));
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once its pane is shown, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw the window as the active one (for grabs, where no window has the keyboard)."));
-    parser.addOptions({pane, appearance, grab, active});
+    const QCommandLineOption probeWrite(QStringLiteral("probe-write"), QStringLiteral("Attempt one Preferences write and report WRITE_OK or WRITE_REFUSED (for live verification)."));
+    parser.addOptions({pane, appearance, grab, active, probeWrite});
     parser.addPositionalArgument(QStringLiteral("pane"), QStringLiteral("Optional pane ID to open when --pane is omitted."));
     parser.process(app);
+
+    if (parser.isSet(probeWrite)) {
+        Preferences prefs;
+        QString errMsg;
+        QObject::connect(&prefs, &Preferences::saveError, [&](const QString &msg) { errMsg = msg; });
+        const int before = prefs.dockSize();
+        const int target = (before == 56) ? 48 : 56;
+        prefs.setDockSize(target);
+        if (!errMsg.isEmpty() && prefs.dockSize() == before) {
+            std::printf("WRITE_REFUSED: %s\n", errMsg.toUtf8().constData());
+            return 2;
+        }
+        if (errMsg.isEmpty() && prefs.dockSize() == target) {
+            std::printf("WRITE_OK: %d\n", target);
+            return 0;
+        }
+        std::printf("WRITE_UNEXPECTED: before=%d after=%d err=%s\n", before, prefs.dockSize(), errMsg.toUtf8().constData());
+        return 3;
+    }
 
     App::Options options;
     options.pane = parser.value(pane);

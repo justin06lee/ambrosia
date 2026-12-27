@@ -7,19 +7,23 @@
 #   ./tools/tenet-check.sh --list              # list steps without running anything
 #
 # Non-destructive & self-restoring: backs up and restores ~/.config/ambrosia/settings.json
-# and kwinrc [Effect-zoom], uses isolated scratch directories, and deletes all disposable
-# nmcli/CUPS test objects on exit. Never touches real disks or personal accounts.
+# (or removes it if it did not exist before), restores kwinrc [Effect-zoom], uses isolated
+# scratch directories, and deletes all disposable nmcli/CUPS test objects on exit.
+# Never touches real disks or personal accounts.
 # Visual / eye checks are paired with docs/TENET-CHECKLIST.md (nothing is auto-marked passed).
 
 set -euo pipefail
 
+ORIG_ARGS=("$@")
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SCRIPT_PATH="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 OUT_DIR="$REPO_ROOT/out/tenet-live"
 SKIP_DEPLOY=0
 ONLY_STEPS=""
 LIST_ONLY=0
 START_EPOCH=$(date +%s)
+SLEEP_SCALE="${AMBROSIA_TENET_SLEEP_SCALE:-1}"
 
 usage() {
     cat <<'EOF'
@@ -39,14 +43,14 @@ EOF
 list_steps() {
     cat <<'EOF'
 Ambrosia tenet live verification steps (T1–T9):
-  T1  Deploy & verify packages (incl. wl-clipboard, noto-fonts-emoji) + ambrosia-shell.service journal
+  T1  Deploy & verify packages (out/pkg/*.pkg.tar.zst, wl-clipboard, noto-fonts-emoji) + restart & check ambrosia-shell.service
   T2  A3 — Files (Finder) window chrome screenshots (Light & Dark) + runtime error check
   T3  A8 — System Settings window screenshots beside Files (Light & Dark) + runtime error check
   T4  A9 — KDecoration3 (Konsole), KWin scripts/effects check & desktop capture
   T5  A10 — 13 native apps 3s launch sweep + live glass tinting across 2 wallpapers + Emoji Picker
   T6  Clipboard History positive controls + multi-MIME x-kde-passwordManagerHint fail-closed check
   T7  Accessibility Zoom (PointerAxisGestureModifiers, UsePatternUpscaler, PixelGridEnabled cleanup)
-  T8  KF6 Files & Settings isolated read-only / RLIMIT_FSIZE=64 full-disk byte-identity / reopen checks
+  T8  KF6 Files & Settings isolated positive write, read-only (chmod 555) & RLIMIT_FSIZE=64 refusal checks
   T9  Linux external CLI checks (nmcli uuid modify, lpadmin/lpstat, espeak-ng/spd-say, bluetoothctl)
 EOF
 }
@@ -85,6 +89,25 @@ if [ "$LIST_ONLY" -eq 1 ]; then
     exit 0
 fi
 
+should_run() {
+    local step="$1"
+    if [ -z "$ONLY_STEPS" ]; then
+        return 0
+    fi
+    case ",${ONLY_STEPS}," in
+        *",${step},"*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Pull BEFORE running any steps and re-exec self so bash never reads mid-flight
+# from a script file modified by git pull.
+if should_run T1 && [ "$SKIP_DEPLOY" -eq 0 ] && [ "${AMBROSIA_TENET_REEXEC:-0}" != "1" ]; then
+    printf '[0s] Pre-step: git pull --ff-only then re-exec %s\n' "$SCRIPT_PATH"
+    git -C "$REPO_ROOT" pull --ff-only
+    exec env AMBROSIA_TENET_REEXEC=1 bash "$SCRIPT_PATH" "${ORIG_ARGS[@]}"
+fi
+
 # Ensure graphical session env vars have sensible defaults when invoked over SSH on tenet.
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=${XDG_RUNTIME_DIR}/bus}"
@@ -94,6 +117,8 @@ export LC_ALL="${LC_ALL:-C.UTF-8}"
 
 SETTINGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/settings.json"
 SCRATCH_DIR=$(mktemp -d /tmp/ambrosia-tenet-check.XXXXXX)
+SETTINGS_TOUCHED=0
+SETTINGS_EXISTED=0
 SETTINGS_BACKUP=""
 KWIN_ZOOM_BACKUP=""
 CREATED_NM_CONNS=()
@@ -103,6 +128,14 @@ PASS_COUNT=0
 FAIL_COUNT=0
 MANUAL_COUNT=0
 RESULTS=()
+
+pause() {
+    local secs="$1"
+    if [ "$SLEEP_SCALE" = "0" ]; then
+        return 0
+    fi
+    sleep "$secs"
+}
 
 elapsed() {
     local now
@@ -132,23 +165,12 @@ record_manual() {
     log "  EYE-CHECK: $1 — $2"
 }
 
-should_run() {
-    local step="$1"
-    if [ -z "$ONLY_STEPS" ]; then
-        return 0
-    fi
-    case ",${ONLY_STEPS}," in
-        *",${step},"*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
 stop_tracked_pids() {
     local pid
     for pid in "${PIDS_TO_STOP[@]:-}"; do
         if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
             kill "$pid" 2>/dev/null || true
-            sleep 0.2
+            pause 0.2
             kill -9 "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
         fi
@@ -159,8 +181,12 @@ stop_tracked_pids() {
 # shellcheck disable=SC2329 # invoked via trap cleanup EXIT
 cleanup() {
     stop_tracked_pids
-    if [ -n "$SETTINGS_BACKUP" ] && [ -f "$SETTINGS_BACKUP" ]; then
-        cp -f "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null || true
+    if [ "$SETTINGS_TOUCHED" -eq 1 ]; then
+        if [ "$SETTINGS_EXISTED" -eq 1 ] && [ -n "$SETTINGS_BACKUP" ] && [ -f "$SETTINGS_BACKUP" ]; then
+            cp -f "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null || true
+        elif [ "$SETTINGS_EXISTED" -eq 0 ]; then
+            rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
+        fi
     fi
     if [ -n "$KWIN_ZOOM_BACKUP" ] && [ -f "$KWIN_ZOOM_BACKUP" ]; then
         while IFS='=' read -r k v; do
@@ -189,9 +215,15 @@ cleanup() {
 trap cleanup EXIT
 
 backup_settings() {
-    if [ -z "$SETTINGS_BACKUP" ] && [ -f "$SETTINGS_FILE" ]; then
-        SETTINGS_BACKUP="$SCRATCH_DIR/settings.json.bak"
-        cp -f "$SETTINGS_FILE" "$SETTINGS_BACKUP"
+    if [ "$SETTINGS_TOUCHED" -eq 0 ]; then
+        SETTINGS_TOUCHED=1
+        if [ -f "$SETTINGS_FILE" ]; then
+            SETTINGS_EXISTED=1
+            SETTINGS_BACKUP="$SCRATCH_DIR/settings.json.bak"
+            cp -f "$SETTINGS_FILE" "$SETTINGS_BACKUP"
+        else
+            SETTINGS_EXISTED=0
+        fi
     fi
 }
 
@@ -214,7 +246,7 @@ tmp = path.with_suffix(".json.tenet-tmp")
 tmp.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
 tmp.replace(path)
 PY
-    sleep 0.6
+    pause 0.6
 }
 
 capture_screen() {
@@ -229,7 +261,7 @@ capture_screen() {
             return 0
         fi
     fi
-    log "  warning: spectacle could not save $dest"
+    log "  error: spectacle could not save $dest"
     return 1
 }
 
@@ -239,14 +271,35 @@ check_qml_log_clean() {
 }
 
 run_step_t1() {
-    log "[1/9] T1 — Deploy & verify packages + ambrosia-shell.service"
+    log "[1/9] T1 — Deploy & verify packages + restart & verify ambrosia-shell.service"
+    local journal_since="2 min ago"
     if [ "$SKIP_DEPLOY" -eq 0 ]; then
-        log "  pulling latest master and building packages..."
-        (cd "$REPO_ROOT" && git pull --ff-only && make package)
-        log "  installing built packages via pacman -U..."
-        sudo pacman -U --noconfirm "$REPO_ROOT"/packaging/*.pkg.tar.zst
+        log "  building packages via make package (output -> out/pkg/)..."
+        if ! (cd "$REPO_ROOT" && make package); then
+            record_fail "T1-build" "make package failed"
+            return
+        fi
+        shopt -s nullglob
+        local pkgs=( "$REPO_ROOT"/out/pkg/*.pkg.tar.zst )
+        shopt -u nullglob
+        if [ "${#pkgs[@]}" -eq 0 ]; then
+            record_fail "T1-pkgs-glob" "no package archives found under $REPO_ROOT/out/pkg/*.pkg.tar.zst"
+            return
+        fi
+        log "  installing ${#pkgs[@]} built package(s) from out/pkg/ via pacman -U..."
+        if ! sudo pacman -U --noconfirm "${pkgs[@]}"; then
+            record_fail "T1-install" "sudo pacman -U failed"
+            return
+        fi
+        journal_since=$(date '+%F %T')
+        log "  restarting ambrosia-shell.service to load newly installed shell..."
+        if ! systemctl --user restart ambrosia-shell.service; then
+            record_fail "T1-restart" "systemctl --user restart ambrosia-shell.service failed"
+            return
+        fi
+        pause 2.0
     else
-        log "  --skip-deploy set; skipping git pull / make package / pacman -U"
+        log "  --skip-deploy set; skipping make package / pacman -U / service restart"
     fi
 
     local req_pkgs=(ambrosia-shell ambrosia-files ambrosia-settings ambrosia-mail wl-clipboard noto-fonts-emoji)
@@ -268,9 +321,9 @@ run_step_t1() {
     fi
 
     local jlog="$SCRATCH_DIR/t1-journal.log"
-    journalctl --user -u ambrosia-shell.service --since "2 min ago" --no-pager >"$jlog" 2>&1 || true
+    journalctl --user -u ambrosia-shell.service --since "$journal_since" --no-pager >"$jlog" 2>&1 || true
     if check_qml_log_clean "$jlog"; then
-        record_pass "T1-journal" "0 QML runtime errors in ambrosia-shell.service journal (last 2 min)"
+        record_pass "T1-journal" "0 QML runtime errors in ambrosia-shell.service journal (since $journal_since)"
     else
         record_fail "T1-journal" "QML runtime errors found in ambrosia-shell.service journal (see $OUT_DIR/t1-journal.log)"
         mkdir -p "$OUT_DIR"
@@ -284,16 +337,21 @@ run_step_t2() {
     for mode in light dark; do
         patch_settings "appearance=$mode"
         local flog="$SCRATCH_DIR/t2-files-$mode.log"
+        if ! command -v ambrosia-files >/dev/null 2>&1; then
+            record_fail "T2-files-$mode" "ambrosia-files not found on PATH"
+            continue
+        fi
         ambrosia-files >"$flog" 2>&1 &
         local pid=$!
         PIDS_TO_STOP+=("$pid")
-        sleep 2.5
-        if kill -0 "$pid" 2>/dev/null && check_qml_log_clean "$flog"; then
-            capture_screen "t2-a3-files-$mode" || true
-            record_pass "T2-files-$mode" "ambrosia-files running cleanly in $mode mode"
-        else
+        pause 2.5
+        if ! kill -0 "$pid" 2>/dev/null || ! check_qml_log_clean "$flog"; then
             record_fail "T2-files-$mode" "ambrosia-files crashed or logged QML errors in $mode mode"
             mkdir -p "$OUT_DIR" && cp -f "$flog" "$OUT_DIR/t2-files-$mode.log"
+        elif ! capture_screen "t2-a3-files-$mode"; then
+            record_fail "T2-files-$mode" "screenshot capture failed for t2-a3-files-$mode"
+        else
+            record_pass "T2-files-$mode" "ambrosia-files clean and screenshot saved in $mode mode"
         fi
         stop_tracked_pids
     done
@@ -306,18 +364,23 @@ run_step_t3() {
     for mode in light dark; do
         patch_settings "appearance=$mode"
         local slog="$SCRATCH_DIR/t3-settings-$mode.log"
+        if ! command -v ambrosia-settings >/dev/null 2>&1 || ! command -v ambrosia-files >/dev/null 2>&1; then
+            record_fail "T3-settings-$mode" "ambrosia-settings or ambrosia-files not found on PATH"
+            continue
+        fi
         ambrosia-files >/dev/null 2>&1 &
         local fpid=$!
         ambrosia-settings >"$slog" 2>&1 &
         local spid=$!
         PIDS_TO_STOP+=("$fpid" "$spid")
-        sleep 2.8
-        if kill -0 "$spid" 2>/dev/null && check_qml_log_clean "$slog"; then
-            capture_screen "t3-a8-settings-$mode" || true
-            record_pass "T3-settings-$mode" "ambrosia-settings running cleanly beside Files in $mode mode"
-        else
+        pause 2.8
+        if ! kill -0 "$spid" 2>/dev/null || ! check_qml_log_clean "$slog"; then
             record_fail "T3-settings-$mode" "ambrosia-settings crashed or logged QML errors in $mode mode"
             mkdir -p "$OUT_DIR" && cp -f "$slog" "$OUT_DIR/t3-settings-$mode.log"
+        elif ! capture_screen "t3-a8-settings-$mode"; then
+            record_fail "T3-settings-$mode" "screenshot capture failed for t3-a8-settings-$mode"
+        else
+            record_pass "T3-settings-$mode" "ambrosia-settings clean beside Files and screenshot saved in $mode mode"
         fi
         stop_tracked_pids
     done
@@ -327,16 +390,22 @@ run_step_t3() {
 run_step_t4() {
     log "[4/9] T4 (A9) — KDecoration3 (Konsole), KWin switcher & Mission Control"
     patch_settings "appearance=light"
-    if command -v konsole >/dev/null 2>&1; then
-        konsole >/dev/null 2>&1 &
-        PIDS_TO_STOP+=("$!")
-        sleep 2.0
-        capture_screen "t4-a9-konsole-light" || true
-        record_pass "T4-konsole" "Konsole launched and captured with KDecoration3"
-        stop_tracked_pids
-    else
+    if ! command -v konsole >/dev/null 2>&1; then
         record_fail "T4-konsole" "konsole binary not found on PATH"
+        return
     fi
+    konsole >/dev/null 2>&1 &
+    local kpid=$!
+    PIDS_TO_STOP+=("$kpid")
+    pause 2.0
+    if ! kill -0 "$kpid" 2>/dev/null; then
+        record_fail "T4-konsole" "konsole exited unexpectedly before screenshot"
+    elif ! capture_screen "t4-a9-konsole-light"; then
+        record_fail "T4-konsole" "screenshot capture failed for t4-a9-konsole-light"
+    else
+        record_pass "T4-konsole" "Konsole running and screenshot captured with KDecoration3"
+    fi
+    stop_tracked_pids
     record_manual "T4-A9-eye" "Verify Konsole rounded top corners & traffic lights, hold Meta+Tab switcher across 3 apps, and trigger Ctrl+Up Mission Control + Escape (docs/TENET-CHECKLIST.md)"
 }
 
@@ -372,7 +441,7 @@ run_step_t5() {
         "$app" >"$alog" 2>&1 &
         local apid=$!
         PIDS_TO_STOP+=("$apid")
-        sleep 3
+        pause 3
         if ! kill -0 "$apid" 2>/dev/null; then
             failed_apps+=("$app(exited)")
             mkdir -p "$OUT_DIR" && cp -f "$alog" "$OUT_DIR/t5-$app.log"
@@ -390,6 +459,7 @@ run_step_t5() {
 
     # Capture live glass across 2 wallpapers (warm nectar vs cool #2a5b8c) in Light & Dark
     local wp label mode
+    local shot_failures=0
     for wp_pair in "nectar:nectar" "#2a5b8c:cool"; do
         wp="${wp_pair%%:*}"
         label="${wp_pair##*:}"
@@ -397,24 +467,29 @@ run_step_t5() {
             patch_settings "appearance=$mode" "wallpaper=$wp"
             if command -v ambrosia >/dev/null 2>&1; then
                 ambrosia search >/dev/null 2>&1 || true
-                sleep 0.7
-                capture_screen "t5-a10-glass-${label}-search-${mode}" || true
+                pause 0.7
+                capture_screen "t5-a10-glass-${label}-search-${mode}" || shot_failures=$((shot_failures + 1))
                 ambrosia search >/dev/null 2>&1 || true
-                sleep 0.3
+                pause 0.3
                 ambrosia control-center >/dev/null 2>&1 || true
-                sleep 0.7
-                capture_screen "t5-a10-glass-${label}-cc-${mode}" || true
+                pause 0.7
+                capture_screen "t5-a10-glass-${label}-cc-${mode}" || shot_failures=$((shot_failures + 1))
                 ambrosia control-center >/dev/null 2>&1 || true
-                sleep 0.3
+                pause 0.3
             fi
         done
     done
     if command -v ambrosia >/dev/null 2>&1; then
         patch_settings "appearance=light" "wallpaper=nectar"
         ambrosia emoji >/dev/null 2>&1 || true
-        sleep 0.8
-        capture_screen "t5-a10-emoji-light" || true
+        pause 0.8
+        capture_screen "t5-a10-emoji-light" || shot_failures=$((shot_failures + 1))
         ambrosia emoji >/dev/null 2>&1 || true
+    fi
+    if [ "$shot_failures" -gt 0 ]; then
+        record_fail "T5-shots" "$shot_failures glass/emoji screenshot(s) failed"
+    else
+        record_pass "T5-shots" "captured glass tinting (nectar + #2a5b8c, Light + Dark) and Emoji Picker screenshots"
     fi
     record_manual "T5-A10-eye" "Inspect glass RGB on nectar vs #2a5b8c (t5-a10-glass-*) and color Noto emoji glyphs in t5-a10-emoji-light.png (docs/TENET-CHECKLIST.md)"
 }
@@ -427,9 +502,9 @@ run_step_t6() {
     fi
     patch_settings "searchClipboard=true"
     printf 'hello-ambrosia' | wl-copy
-    sleep 0.5
+    pause 0.5
     printf 'line-with-nl\n\n' | wl-copy
-    sleep 0.7
+    pause 0.7
 
     # Real multi-MIME secret selection (text/plain + x-kde-passwordManagerHint on same selection)
     local mime_ok=0
@@ -448,7 +523,7 @@ app.exec()
 PY
         local qpid=$!
         PIDS_TO_STOP+=("$qpid")
-        sleep 0.4
+        pause 0.4
         local types text
         types=$(wl-paste --list-types 2>/dev/null || true)
         text=$(wl-paste --no-newline 2>/dev/null || true)
@@ -465,11 +540,11 @@ PY
     fi
 
     if [ "$mime_ok" -eq 1 ]; then
-        sleep 0.8
+        pause 0.8
         if command -v ambrosia >/dev/null 2>&1; then
             ambrosia search >/dev/null 2>&1 || true
-            sleep 0.7
-            capture_screen "t6-clipboard-history" || true
+            pause 0.7
+            capture_screen "t6-clipboard-history" || record_fail "T6-shot" "screenshot capture failed for t6-clipboard-history"
             ambrosia search >/dev/null 2>&1 || true
         fi
     fi
@@ -494,7 +569,6 @@ run_step_t7() {
         fi
     done
 
-    # Verify kwriteconfig6 / kreadconfig6 round-trip on live kwinrc
     kwriteconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers Control
     local got
     got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers 2>/dev/null || true)
@@ -507,21 +581,15 @@ run_step_t7() {
 }
 
 run_step_t8() {
-    log "[8/9] T8 — KF6 Files & Settings isolated read-only & RLIMIT_FSIZE=64 full-disk byte-identity checks"
+    log "[8/9] T8 — KF6 Settings isolated positive write, read-only (chmod 555) & RLIMIT_FSIZE=64 refusal checks"
+    if ! command -v ambrosia-settings >/dev/null 2>&1; then
+        record_fail "T8-settings-bin" "ambrosia-settings not found on PATH"
+        return
+    fi
     local cfg_root="$SCRATCH_DIR/t8-cfg"
     mkdir -p "$cfg_root/ambrosia"
     local sfile="$cfg_root/ambrosia/settings.json"
-
-    # 1. Seed isolated settings.json (>200 bytes) via real ambrosia-settings launch
-    XDG_CONFIG_HOME="$cfg_root" ambrosia-settings >/dev/null 2>&1 &
-    local spid=$!
-    PIDS_TO_STOP+=("$spid")
-    sleep 2.5
-    stop_tracked_pids
-
-    if [ ! -s "$sfile" ]; then
-        # Fallback: create a valid >200B settings.json if fresh launch didn't write yet
-        python3 - "$sfile" <<'PY'
+    python3 - "$sfile" <<'PY'
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1])
 p.write_text(json.dumps({
@@ -537,41 +605,72 @@ p.write_text(json.dumps({
     "reduceTransparency": False,
 }, indent=2) + "\n", "utf-8")
 PY
+
+    local seed_copy="$SCRATCH_DIR/t8-seed.json"
+    cp -f "$sfile" "$seed_copy"
+
+    # 1. Positive control: real ambrosia-settings --probe-write MUST succeed and mutate settings.json!
+    local pos_out=""
+    local pos_rc=0
+    pos_out=$(XDG_CONFIG_HOME="$cfg_root" ambrosia-settings --probe-write 2>&1) || pos_rc=$?
+    if [ "$pos_rc" -eq 0 ] && grep -q 'WRITE_OK' <<<"$pos_out" && ! cmp -s "$sfile" "$seed_copy"; then
+        record_pass "T8-settings-write-ok" "ambrosia-settings --probe-write mutated isolated settings.json (positive control)"
+    else
+        record_fail "T8-settings-write-ok" "positive control failed (rc=$pos_rc, out=$pos_out); settings.json was not written"
+        return
     fi
 
     local before="$SCRATCH_DIR/t8-before.json"
     cp -f "$sfile" "$before"
 
-    # 2. Verify RLIMIT_FSIZE=64 launch does not corrupt or truncate settings.json
-    python3 - "$cfg_root" <<'PY' &
+    # 2. Read-only directory: real ambrosia-settings --probe-write MUST attempt write, exit 2 with WRITE_REFUSED, and leave settings.json byte-identical!
+    chmod 555 "$cfg_root/ambrosia"
+    local ro_out=""
+    local ro_rc=0
+    ro_out=$(XDG_CONFIG_HOME="$cfg_root" ambrosia-settings --probe-write 2>&1) || ro_rc=$?
+    chmod 755 "$cfg_root/ambrosia"
+    if [ "$ro_rc" -eq 2 ] && grep -q 'WRITE_REFUSED' <<<"$ro_out" && cmp -s "$sfile" "$before"; then
+        record_pass "T8-settings-ro" "read-only dir write attempted, refused with WRITE_REFUSED, and settings.json stayed byte-identical"
+    else
+        record_fail "T8-settings-ro" "read-only dir check failed (rc=$ro_rc, out=$ro_out)"
+    fi
+
+    # 3. Full-disk RLIMIT_FSIZE=64 (< settings.json size): MUST attempt write, hit EFBIG, exit 2 with WRITE_REFUSED, and leave settings.json byte-identical valid JSON!
+    local fs_out=""
+    local fs_rc=0
+    fs_out=$(python3 - "$cfg_root" 2>&1 <<'PY'
 import os, resource, sys
 os.environ["XDG_CONFIG_HOME"] = sys.argv[1]
 resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))
-os.execvp("ambrosia-settings", ["ambrosia-settings"])
+os.execvp("ambrosia-settings", ["ambrosia-settings", "--probe-write"])
 PY
-    local rpid=$!
-    PIDS_TO_STOP+=("$rpid")
-    sleep 2.2
-    stop_tracked_pids
-
-    if cmp -s "$sfile" "$before" && python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$sfile" 2>/dev/null; then
-        record_pass "T8-settings-fsize" "RLIMIT_FSIZE=64 kept isolated settings.json byte-identical valid JSON"
+    ) || fs_rc=$?
+    if [ "$fs_rc" -eq 2 ] && grep -q 'WRITE_REFUSED' <<<"$fs_out" && cmp -s "$sfile" "$before" && python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$sfile" 2>/dev/null; then
+        record_pass "T8-settings-fsize" "RLIMIT_FSIZE=64 write attempted, refused with WRITE_REFUSED, and settings.json stayed byte-identical valid JSON"
     else
-        record_fail "T8-settings-fsize" "RLIMIT_FSIZE=64 mutated or corrupted isolated settings.json"
+        record_fail "T8-settings-fsize" "RLIMIT_FSIZE=64 check failed (rc=$fs_rc, out=$fs_out)"
     fi
 
-    record_manual "T8-eye" "Run interactive Files KIO Undo/Redo (Cmd+Z/Shift+Cmd+Z) + chmod 555 read-only AlertWindow, and interactive Settings chmod 555 + RLIMIT_FSIZE=64 toggle revert banner (docs/TENET-CHECKLIST.md)"
+    record_manual "T8-eye" "Run interactive Files KIO Undo/Redo (Cmd+Z/Shift+Cmd+Z) + chmod 555 read-only AlertWindow, and verify Settings UI toggle revert banner in a live window (docs/TENET-CHECKLIST.md)"
 }
 
 run_step_t9() {
     log "[9/9] T9 — Linux external CLI checks (nmcli uuid modify, lpadmin/lpstat, espeak-ng/spd-say, bluetoothctl)"
-    # 1. nmcli exact `connection modify uuid <uuid> connection.autoconnect-priority <N>` form
+    # 1. nmcli exact `connection modify uuid <uuid> connection.autoconnect-priority <N>` form.
+    # Track EACH disposable profile immediately after its own `nmcli connection add` so cleanup
+    # always removes profile A even if adding profile B fails.
     if command -v nmcli >/dev/null 2>&1; then
         local c_a="amb-t9-a-$$"
         local c_b="amb-t9-b-$$"
-        if nmcli connection add type dummy con-name "$c_a" ifname "dum9a$$" >/dev/null 2>&1 \
-           && nmcli connection add type dummy con-name "$c_b" ifname "dum9b$$" >/dev/null 2>&1; then
-            CREATED_NM_CONNS+=("$c_a" "$c_b")
+        local nm_added_both=0
+        if nmcli connection add type dummy con-name "$c_a" ifname "dum9a$$" >/dev/null 2>&1; then
+            CREATED_NM_CONNS+=("$c_a")
+            if nmcli connection add type dummy con-name "$c_b" ifname "dum9b$$" >/dev/null 2>&1; then
+                CREATED_NM_CONNS+=("$c_b")
+                nm_added_both=1
+            fi
+        fi
+        if [ "$nm_added_both" -eq 1 ]; then
             local uuid_a uuid_b
             uuid_a=$(nmcli -g connection.uuid connection show "$c_a" 2>/dev/null || true)
             uuid_b=$(nmcli -g connection.uuid connection show "$c_b" 2>/dev/null || true)
