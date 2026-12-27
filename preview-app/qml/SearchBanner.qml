@@ -39,13 +39,15 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        font.variableAxes: ({ opsz: 13 })
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, banner.dark)
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     // "Search Rank" recessed scope button (65.5, 5, 98×20, r=5)
     Rectangle {
+        objectName: "rankBtn"
         x: 65.5
         y: 5
         width: 98
@@ -63,7 +65,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.variableAxes: ({ opsz: 12 })
+            font.letterSpacing: Theme.trackingFor(12)
+            font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }
 
@@ -77,6 +80,7 @@ Rectangle {
 
     // "Page Order" recessed scope button (171.5, 5, 98×20, r=5)
     Rectangle {
+        objectName: "orderBtn"
         x: 171.5
         y: 5
         width: 98
@@ -93,7 +97,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.variableAxes: ({ opsz: 12 })
+            font.letterSpacing: Theme.trackingFor(12)
+            font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }
 
@@ -116,7 +121,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        font.variableAxes: ({ opsz: 11 })
+        font.letterSpacing: Theme.trackingFor(11)
+        font.variableAxes: Theme.axesFor(11, banner.dark)
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -143,6 +149,7 @@ Rectangle {
 
         // Left chevron (<)
         Item {
+            objectName: "prevMatchBtn"
             x: 0
             y: 0
             width: 19
@@ -178,6 +185,7 @@ Rectangle {
 
         // Right chevron (>)
         Item {
+            objectName: "nextMatchBtn"
             x: 19
             y: 0
             width: 19
@@ -214,6 +222,7 @@ Rectangle {
 
     // Done button (width - 63.5, y=1, 55.5×24, r=7)
     Rectangle {
+        objectName: "doneBtn"
         x: banner.width - 63.5
         y: 1
         width: 55.5
@@ -229,7 +238,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.variableAxes: ({ opsz: 12 })
+            font.letterSpacing: Theme.trackingFor(12)
+            font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }
 

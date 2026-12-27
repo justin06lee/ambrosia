@@ -18,12 +18,23 @@ Item {
     readonly property url file: window.files[pdf ? 0 : window.index] ?? ""
     readonly property int page: window.view?.currentPage ?? 0
     property string tab: "general"
-    readonly property var tabs: [
-        { key: "general", glyph: "pageBlank", name: "General Info" },
-        { key: "more", glyph: "infoSerif", name: "More Info" },
-        { key: "keywords", glyph: "search", name: "Keywords" },
-        { key: "annotations", glyph: "highlighter", name: "Annotations" },
-    ]
+    readonly property var tabs: pdf
+        ? [
+            { key: "general", glyph: "pageBlank", name: "General Info" },
+            { key: "more", glyph: "infoSerif", name: "More Info" },
+            { key: "keywords", glyph: "search", name: "Keywords" },
+            { key: "annotations", glyph: "highlighter", name: "Annotations" },
+            { key: "security", glyph: "lock", name: "Encryption" },
+        ]
+        : [
+            { key: "general", glyph: "pageBlank", name: "General Info" },
+            { key: "more", glyph: "infoSerif", name: "More Info" },
+            { key: "keywords", glyph: "search", name: "Keywords" },
+            { key: "annotations", glyph: "highlighter", name: "Annotations" },
+        ]
+    readonly property var pdfPerms: (pdf && window.doc && window.doc.permissions)
+        ? window.doc.permissions
+        : ({})
     readonly property var keywords: pdf
         ? (window.doc.pageCount >= 0 ? window.doc.keywords() : [])
         : []
@@ -150,6 +161,7 @@ Item {
                     id: segItem
                     required property var modelData
                     required property int index
+                    objectName: "inspectorTab_" + modelData.key
                     readonly property bool chosen: panel.tab === modelData.key
                     width: segments.width / Math.max(1, panel.tabs.length)
                     height: segments.height
@@ -757,6 +769,38 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Encryption & Permissions tab (PDF only): driven by real ISO 32000-1 /Encrypt /P bits from Document.permissions
+    Flickable {
+        id: securityTab
+        visible: panel.tab === "security" && panel.pdf
+        x: 0
+        y: 80
+        width: panel.width
+        height: panel.height - 80
+        contentWidth: width
+        contentHeight: encViewer.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+
+        PdfEncryptionViewerPane {
+            id: encViewer
+            objectName: "pdfEncryptionViewer"
+            width: securityTab.width
+            dark: Theme.dark
+            color: "transparent"
+            canEdit: false
+            encryptedSummary: panel.pdfPerms.summary !== undefined ? String(panel.pdfPerms.summary) : "No."
+            permissionsKnown: panel.pdfPerms.known !== undefined ? Boolean(panel.pdfPerms.known) : true
+            allowPrinting: panel.pdfPerms.allowPrinting !== undefined ? Boolean(panel.pdfPerms.allowPrinting) : false
+            allowCopying: panel.pdfPerms.allowCopying !== undefined ? Boolean(panel.pdfPerms.allowCopying) : false
+            allowChangeAttributes: panel.pdfPerms.allowChangeAttributes !== undefined ? Boolean(panel.pdfPerms.allowChangeAttributes) : false
+            allowModifyPages: panel.pdfPerms.allowModifyPages !== undefined ? Boolean(panel.pdfPerms.allowModifyPages) : false
+            allowAnnotating: panel.pdfPerms.allowAnnotating !== undefined ? Boolean(panel.pdfPerms.allowAnnotating) : false
+            allowAccessibility: panel.pdfPerms.allowAccessibility !== undefined ? Boolean(panel.pdfPerms.allowAccessibility) : false
+            allowForms: panel.pdfPerms.allowForms !== undefined ? Boolean(panel.pdfPerms.allowForms) : false
         }
     }
 }

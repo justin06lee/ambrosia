@@ -15,6 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string encryptedSummary: "Yes. Unlocked with the user password."
     property bool canEdit: true
+    property bool permissionsKnown: true
     property bool allowPrinting: true
     property bool allowCopying: true
     property bool allowChangeAttributes: true
@@ -32,6 +33,7 @@ Rectangle {
     readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color checkBlue: dark ? "#0091ff" : "#0088ff"
     readonly property color deniedRed: dark ? "#ff453a" : "#d93025"
+    readonly property color unknownGray: dark ? "#8e8c8a" : "#86868b"
 
     // Encrypted status header
     Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
@@ -77,17 +79,21 @@ Rectangle {
             Canvas {
                 objectName: "permBadge_" + modelData.key
                 x: Math.max(modelData.ix + 0.5, Math.round(permLbl.x + permLbl.implicitWidth + 8.0)); y: 0; width: 15; height: 15
+                property bool isKnown: root.permissionsKnown
                 property bool isAllowed: parent.allowed
-                property color ink: isAllowed ? root.checkBlue : root.deniedRed
+                property color ink: !isKnown ? root.unknownGray : (isAllowed ? root.checkBlue : root.deniedRed)
                 Accessible.role: Accessible.StaticText
-                Accessible.name: modelData.label + (isAllowed ? " Allowed" : " Not allowed")
+                Accessible.name: modelData.label + (!isKnown ? " Unknown" : (isAllowed ? " Allowed" : " Not allowed"))
+                onIsKnownChanged: requestPaint()
                 onIsAllowedChanged: requestPaint()
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.05; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.arc(7.5, 7.5, 5.8, 0, Math.PI * 2); ctx.stroke()
-                    if (isAllowed) {
+                    if (!isKnown) {
+                        ctx.beginPath(); ctx.moveTo(5.0, 7.5); ctx.lineTo(10.0, 7.5); ctx.stroke()
+                    } else if (isAllowed) {
                         ctx.beginPath(); ctx.moveTo(4.8, 7.7); ctx.lineTo(6.6, 9.6); ctx.lineTo(10.2, 5.4); ctx.stroke()
                     } else {
                         ctx.beginPath(); ctx.moveTo(5.2, 5.2); ctx.lineTo(9.8, 9.8); ctx.moveTo(9.8, 5.2); ctx.lineTo(5.2, 9.8); ctx.stroke()

@@ -1317,6 +1317,28 @@ Window {
             window: win
         }
 
+        // PDF search results banner (⌘F) directly below the toolbar.
+        SearchBanner {
+            id: searchBanner
+            objectName: "searchBanner"
+            visible: win.showingSearch
+            x: win.side
+            y: Look.toolbar
+            width: parent.width - win.side
+            z: 10
+            matchSummary: document.searching
+                ? "Searching…"
+                : (document.matchCount === 0
+                    ? "No matches"
+                    : (document.matchCount === 1 ? "1 match" : (document.matchCount + " matches")))
+            onPrevMatch: win.findNext(-1)
+            onNextMatch: win.findNext(1)
+            onDoneClicked: {
+                toolbar.search.text = "";
+                win.takeKeys();
+            }
+        }
+
         // What asks over the window: before changes are lost, and for a
         // picture's new size.
         Alert {
