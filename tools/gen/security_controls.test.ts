@@ -12500,6 +12500,7 @@ int main(int argc, char **argv) {
 
         // 4) Clear edits/ cache and make editsDir read-only -> background editedUrl() render fails
         // visibly via editRenderError(photoPath) + saveError signal!
+        // Then restore permissions (disk freed!) and call retryFailedEdit() -> recovers cleanly!
         assert(QFile::remove(editFile));
         assert(QFile::setPermissions(editsDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
         {
@@ -12515,9 +12516,98 @@ int main(int argc, char **argv) {
             errLoop.exec();
             assert(!errs.isEmpty());
             assert(!lib7.editRenderError(photoPath).isEmpty());
+
+            // Round YA: free disk / restore write permission and reopen -> retryFailedEdit() recovers!
+            assert(QFile::setPermissions(editsDir,
+                QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+            QEventLoop retryLoop;
+            QObject::connect(&lib7, &Library::changed, &retryLoop, [&]() {
+                if (lib7.editedUrl(photoPath).isValid())
+                    retryLoop.quit();
+            });
+            QTimer::singleShot(5000, &retryLoop, &QEventLoop::quit);
+            lib7.retryFailedEdit(photoPath);
+            if (!lib7.editedUrl(photoPath).isValid())
+                retryLoop.exec();
+            assert(lib7.editedUrl(photoPath).isValid());
+            assert(lib7.editRenderError(photoPath).isEmpty());
         }
-        assert(QFile::setPermissions(editsDir,
-            QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+
+        // 5) Round YA: off-thread prepareEditedFiles() renders missing edits on m_editPool with progress,
+        //    supports cancelPrepareEdits(), and sendOut/makePrintPdf/copy report exact failed count & filenames!
+        assert(QFile::remove(editFile));
+        assert(QFile::remove(edit2File));
+        {
+            Library lib8(root, true);
+            int maxDone = 0;
+            bool sawPreparing = false;
+            QStringList gotReady, gotFailed;
+            bool gotCanceled = true;
+            int gotJob = -1;
+            QEventLoop prepLoop;
+            QObject::connect(&lib8, &Library::prepareEditsChanged, &prepLoop, [&]() {
+                if (lib8.preparingEdits())
+                    sawPreparing = true;
+                if (lib8.prepareDone() > maxDone)
+                    maxDone = lib8.prepareDone();
+            });
+            QObject::connect(&lib8, &Library::editsPrepared, &prepLoop,
+                             [&](int jid, const QStringList &ready, const QStringList &failed, bool canceled) {
+                gotJob = jid;
+                gotReady = ready;
+                gotFailed = failed;
+                gotCanceled = canceled;
+                prepLoop.quit();
+            });
+            QTimer::singleShot(5000, &prepLoop, &QEventLoop::quit);
+            const int jid = lib8.prepareEditedFiles({photoPath, photo2}, QStringLiteral("export"));
+            assert(lib8.preparingEdits());
+            assert(lib8.prepareTotal() == 2);
+            prepLoop.exec();
+            assert(gotJob == jid);
+            assert(sawPreparing);
+            assert(maxDone == 2);
+            assert(!gotCanceled);
+            assert(gotReady.size() == 2);
+            assert(gotFailed.isEmpty());
+            assert(!lib8.preparingEdits());
+
+            // Cancel test: remove cached edits, start prepareEditedFiles, immediately cancel!
+            assert(QFile::remove(editFile));
+            assert(QFile::remove(edit2File));
+            bool cancelFired = false;
+            QEventLoop cancelLoop;
+            QObject::connect(&lib8, &Library::editsPrepared, &cancelLoop,
+                             [&](int, const QStringList &, const QStringList &, bool canceled) {
+                cancelFired = canceled;
+                cancelLoop.quit();
+            });
+            QTimer::singleShot(5000, &cancelLoop, &QEventLoop::quit);
+            lib8.prepareEditedFiles({photoPath, photo2}, QStringLiteral("sharing"));
+            lib8.cancelPrepareEdits();
+            cancelLoop.exec();
+            assert(cancelFired);
+
+            // Partial failure summary: valid photoPath + missing ghost.png -> reports exact filename in lastActionFailures & saveError!
+            const QString ghost = root + "/ghost.png";
+            const QString expDir2 = root + "/exported-partial";
+            assert(QDir().mkpath(expDir2));
+            const int exportedCount = lib8.sendOut({photoPath, ghost}, QUrl::fromLocalFile(expDir2),
+                                                   QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+            assert(exportedCount == 1);
+            assert(lib8.lastActionFailures().size() == 1);
+            assert(lib8.lastActionFailures()[0] == QStringLiteral("ghost.png"));
+
+            QStringList printErrs;
+            QObject::connect(&lib8, &Library::saveError, &lib8, [&](const QString &msg) {
+                printErrs.append(msg);
+            });
+            const bool pdfOk = lib8.makePrintPdf({photoPath, ghost}, QUrl::fromLocalFile(root + "/partial.pdf"), QSizeF(612, 792));
+            assert(pdfOk);
+            assert(lib8.lastActionFailures().size() == 1);
+            assert(lib8.lastActionFailures()[0] == QStringLiteral("ghost.png"));
+            assert(!printErrs.isEmpty() && printErrs.last().contains(QStringLiteral("ghost.png")));
+        }
     }
 
     std::cout << "XK_PHOTOS_OK\\n";

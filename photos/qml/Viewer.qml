@@ -43,7 +43,22 @@ Item {
     readonly property bool animated: !film && (photo.path ?? "").toLowerCase().endsWith(".gif")
     property bool editing: false
     property bool comparing: false
-    onPhotoChanged: comparing = false
+    property string retryOpenedKey: ""
+    function maybeRetryFailedEdit() {
+        const p = String(photo.path ?? "");
+        if (row >= 0 && p !== "" && !film && !animated) {
+            const key = row + ":" + p;
+            if (retryOpenedKey !== key) {
+                retryOpenedKey = key;
+                if (typeof Library.retryFailedEdit === "function")
+                    Library.retryFailedEdit(p);
+            }
+        }
+    }
+    onPhotoChanged: {
+        comparing = false;
+        maybeRetryFailedEdit();
+    }
     onEditingChanged: if (!editing) comparing = false
     readonly property url editedSource: {
         Library.revision;
@@ -120,12 +135,16 @@ Item {
             photo = shelf.get(row);
     }
     onRowChanged: {
+        if (row < 0)
+            retryOpenedKey = "";
         refresh();
+        if (row >= 0)
+            maybeRetryFailedEdit();
         zoom = 1;
         playbackRate = 1.0;
         trimming = false;
     }
-    onVisibleChanged: if (!visible) { photo = ({}); editing = false; trimming = false; playbackRate = 1.0; }
+    onVisibleChanged: if (!visible) { photo = ({}); retryOpenedKey = ""; editing = false; trimming = false; playbackRate = 1.0; }
     Connections {
         target: viewer.shelf
         function onRefilled() { viewer.refresh(); }

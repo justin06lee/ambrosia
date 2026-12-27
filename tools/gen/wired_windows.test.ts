@@ -2897,6 +2897,18 @@ QtObject {
     function editParams(p) { return ({}); }
     function editedUrl(p) { return ""; }
     function editRenderError(p) { return ""; }
+    function retryFailedEdit(p) {}
+    property bool preparingEdits: false
+    property int prepareDone: 0
+    property int prepareTotal: 0
+    property string prepareLabel: ""
+    signal editsPrepared(int jobId, var readyPaths, var failedPaths, bool canceled)
+    function prepareEditedFiles(ps, label) {
+        editsPrepared(1, ps, [], false);
+        return 1;
+    }
+    function cancelPrepareEdits() {}
+    function lastActionFailures() { return []; }
     function applyEdits(p, pr) { return false; }
     function autoEnhance(p) { return ({}); }
     function revertEdits(p) {}

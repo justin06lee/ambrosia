@@ -2419,6 +2419,20 @@ bool renderEditIntoCache(const QString &cacheDir, const QString &path, const QVa
     *outPath = finalPath;
     return true;
 }
+
+QString formatFailedPhotoList(const QString &verb, const QStringList &failedNames)
+{
+    if (failedNames.isEmpty())
+        return {};
+    constexpr int kMaxShown = 5;
+    QStringList shown = failedNames.mid(0, kMaxShown);
+    QString list = shown.join(QStringLiteral(", "));
+    if (failedNames.size() > kMaxShown)
+        list += QStringLiteral("… and %1 more").arg(failedNames.size() - kMaxShown);
+    if (failedNames.size() == 1)
+        return QStringLiteral("Couldn’t %1 1 photo: %2.").arg(verb, list);
+    return QStringLiteral("Couldn’t %1 %2 photos: %3.").arg(verb).arg(failedNames.size()).arg(list);
+}
 } // namespace
 
 QString Library::resolvedFileFor(const QString &path, bool *failedOut) const
@@ -2442,6 +2456,154 @@ QString Library::resolvedFileFor(const QString &path, bool *failedOut) const
     m_editRenderErrors.insert(path, msg);
     Q_EMIT const_cast<Library *>(this)->saveError(msg);
     return {};
+}
+
+void Library::retryFailedEdit(const QString &path)
+{
+    if (path.isEmpty() || !m_edits.contains(path) || !m_editRenderErrors.contains(path) || m_renderingEdits.contains(path))
+        return;
+    m_editRenderErrors.remove(path);
+    ensureEditRenderedAsync(path);
+}
+
+void Library::cancelPrepareEdits()
+{
+    if (m_prepareCancel)
+        m_prepareCancel->store(true);
+}
+
+int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
+{
+    if (m_prepareCancel)
+        m_prepareCancel->store(true);
+    const int jobId = ++m_prepareJobId;
+    struct PrepItem {
+        QString origPath;
+        bool needsRender = false;
+        QVariantMap params;
+    };
+    QList<PrepItem> items;
+    items.reserve(paths.size());
+    int missingCount = 0;
+    for (const QString &p : paths) {
+        PrepItem item;
+        item.origPath = p;
+        if (m_edits.contains(p)) {
+            const QString cached = m_editFiles.value(p);
+            if (cached.isEmpty() || !QFileInfo(cached).isFile()) {
+                item.needsRender = true;
+                item.params = m_edits.value(p);
+                ++missingCount;
+            }
+        }
+        items.append(item);
+    }
+
+    if (missingCount == 0) {
+        if (m_preparingEdits) {
+            m_preparingEdits = false;
+            m_prepareDone = 0;
+            m_prepareTotal = 0;
+            m_prepareLabel.clear();
+            Q_EMIT prepareEditsChanged();
+        }
+        QPointer<Library> self(this);
+        QMetaObject::invokeMethod(this, [self, jobId, paths]() {
+            if (self)
+                Q_EMIT self->editsPrepared(jobId, paths, {}, false);
+        }, Qt::QueuedConnection);
+        return jobId;
+    }
+
+    auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
+    m_prepareCancel = cancelFlag;
+    m_preparingEdits = true;
+    m_prepareDone = 0;
+    m_prepareTotal = missingCount;
+    m_prepareLabel = label;
+    Q_EMIT prepareEditsChanged();
+
+    const QString cacheDir = m_cache;
+    QPointer<Library> self(this);
+    m_editPool.start([self, jobId, items, cacheDir, cancelFlag]() {
+        QStringList readyPaths;
+        QStringList failedPaths;
+        QList<QPair<QString, QString>> newlyRendered;
+        readyPaths.reserve(items.size());
+        int done = 0;
+        for (const PrepItem &it : items) {
+            if (cancelFlag->load()) {
+                if (QCoreApplication *app = QCoreApplication::instance()) {
+                    QMetaObject::invokeMethod(app, [self, jobId, newlyRendered]() {
+                        if (!self)
+                            return;
+                        for (const auto &pair : newlyRendered) {
+                            if (self->m_edits.contains(pair.first)) {
+                                self->m_editFiles.insert(pair.first, pair.second);
+                                self->m_editRenderErrors.remove(pair.first);
+                            }
+                        }
+                        if (self->m_prepareJobId == jobId) {
+                            self->m_preparingEdits = false;
+                            self->m_prepareDone = 0;
+                            self->m_prepareTotal = 0;
+                            self->m_prepareLabel.clear();
+                            Q_EMIT self->prepareEditsChanged();
+                        }
+                        Q_EMIT self->editsPrepared(jobId, {}, {}, true);
+                    }, Qt::QueuedConnection);
+                }
+                return;
+            }
+            if (!it.needsRender) {
+                readyPaths.append(it.origPath);
+                continue;
+            }
+            QString renderedPath;
+            if (renderEditIntoCache(cacheDir, it.origPath, it.params, &renderedPath)) {
+                newlyRendered.append({it.origPath, renderedPath});
+                readyPaths.append(it.origPath);
+            } else {
+                failedPaths.append(it.origPath);
+            }
+            ++done;
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(app, [self, jobId, done]() {
+                    if (self && self->m_prepareJobId == jobId && self->m_preparingEdits) {
+                        self->m_prepareDone = done;
+                        Q_EMIT self->prepareEditsChanged();
+                    }
+                }, Qt::QueuedConnection);
+            }
+        }
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, jobId, readyPaths, failedPaths, newlyRendered]() {
+                if (!self)
+                    return;
+                for (const auto &pair : newlyRendered) {
+                    if (self->m_edits.contains(pair.first)) {
+                        self->m_editFiles.insert(pair.first, pair.second);
+                        self->m_editRenderErrors.remove(pair.first);
+                    }
+                }
+                for (const QString &fp : failedPaths) {
+                    if (self->m_edits.contains(fp))
+                        self->m_editRenderErrors.insert(fp, QStringLiteral("Showing original — saved edits couldn’t be rendered."));
+                }
+                if (!newlyRendered.isEmpty() || !failedPaths.isEmpty())
+                    self->tell(false, {});
+                if (self->m_prepareJobId == jobId) {
+                    self->m_preparingEdits = false;
+                    self->m_prepareDone = 0;
+                    self->m_prepareTotal = 0;
+                    self->m_prepareLabel.clear();
+                    Q_EMIT self->prepareEditsChanged();
+                }
+                Q_EMIT self->editsPrepared(jobId, readyPaths, failedPaths, false);
+            }, Qt::QueuedConnection);
+        }
+    });
+    return jobId;
 }
 
 void Library::ensureEditRenderedAsync(const QString &path) const
@@ -2630,6 +2792,7 @@ int Library::duplicate(const QStringList &paths)
 
 void Library::copy(const QStringList &paths)
 {
+    m_lastActionFailures.clear();
     if (paths.isEmpty())
         return;
     QStringList resolved;
@@ -2637,30 +2800,36 @@ void Library::copy(const QStringList &paths)
     for (const QString &path : paths) {
         bool failed = false;
         const QString eff = resolvedFileFor(path, &failed);
-        if (failed || eff.isEmpty())
-            return;
+        if (failed || eff.isEmpty()) {
+            m_lastActionFailures.append(QFileInfo(path).fileName());
+            continue;
+        }
         resolved.append(eff);
     }
-    auto *mime = new QMimeData;
-    QList<QUrl> urls;
-    for (const QString &path : std::as_const(resolved))
-        urls.append(QUrl::fromLocalFile(path));
-    mime->setUrls(urls);
-    if (resolved.size() == 1 && QFileInfo(resolved.first()).isFile()) {
-        QImageReader reader(resolved.first());
-        reader.setAutoTransform(true);
-        const QSize imgSize = reader.size();
-        const bool safeSize = !imgSize.isValid()
-            || (imgSize.width() <= 32768 && imgSize.height() <= 32768
-                && qint64(imgSize.width()) * imgSize.height() <= 200'000'000LL);
-        const QImage picture = safeSize ? reader.read() : QImage();
-        if (!picture.isNull())
-            mime->setImageData(picture);
+    if (!resolved.isEmpty()) {
+        auto *mime = new QMimeData;
+        QList<QUrl> urls;
+        for (const QString &path : std::as_const(resolved))
+            urls.append(QUrl::fromLocalFile(path));
+        mime->setUrls(urls);
+        if (resolved.size() == 1 && QFileInfo(resolved.first()).isFile()) {
+            QImageReader reader(resolved.first());
+            reader.setAutoTransform(true);
+            const QSize imgSize = reader.size();
+            const bool safeSize = !imgSize.isValid()
+                || (imgSize.width() <= 32768 && imgSize.height() <= 32768
+                    && qint64(imgSize.width()) * imgSize.height() <= 200'000'000LL);
+            const QImage picture = safeSize ? reader.read() : QImage();
+            if (!picture.isNull())
+                mime->setImageData(picture);
+        }
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setMimeData(mime);
+        else
+            delete mime;
     }
-    if (QClipboard *cb = QGuiApplication::clipboard())
-        cb->setMimeData(mime);
-    else
-        delete mime;
+    if (!m_lastActionFailures.isEmpty())
+        Q_EMIT saveError(formatFailedPhotoList(QStringLiteral("copy"), m_lastActionFailures));
 }
 
 QStringList Library::addresses(const QStringList &paths) const
@@ -2858,9 +3027,13 @@ QString sanitizeFileStem(QString s)
 
 int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVariantMap &options)
 {
+    m_lastActionFailures.clear();
     const QString to = folder.isLocalFile() ? folder.toLocalFile() : folder.toString();
-    if (!QFileInfo(to).isDir())
+    if (!QFileInfo(to).isDir()) {
+        for (const QString &path : paths)
+            m_lastActionFailures.append(QFileInfo(path).fileName());
         return 0;
+    }
 
     const bool unmodified = options.isEmpty() || options.value(QStringLiteral("unmodified")).toBool();
     const QString photoKind = options.value(QStringLiteral("photoKind"), QStringLiteral("JPEG")).toString();
@@ -2943,23 +3116,33 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
             const QString fileName = stem + (fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix()));
             if (copyKeeping(path, unique(destDir, fileName)))
                 ++count;
+            else
+                m_lastActionFailures.append(fi.fileName());
             continue;
         }
 
         bool editFailed = false;
         const QString sourcePath = resolvedFileFor(path, &editFailed);
-        if (editFailed || sourcePath.isEmpty() || !QFileInfo(sourcePath).isFile())
+        if (editFailed || sourcePath.isEmpty() || !QFileInfo(sourcePath).isFile()) {
+            m_lastActionFailures.append(fi.fileName());
             continue;
+        }
         QImageReader reader(sourcePath);
         reader.setAutoTransform(true);
         const QSize imgSize = reader.size();
         if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
-                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+            m_lastActionFailures.append(fi.fileName());
             continue;
+        }
         QImage image = reader.read();
-        if (image.isNull())
+        if (image.isNull()) {
+            m_lastActionFailures.append(fi.fileName());
             continue;
-        if (m_edits.contains(path)) {
+        }
+        // Only apply edits when reading the unedited original directly (never double-apply
+        // on top of an already-rendered cache file from resolvedFileFor!).
+        if (sourcePath == path && m_edits.contains(path)) {
             const QImage rendered = renderPhotoEdits(image, m_edits.value(path));
             if (!rendered.isNull())
                 image = rendered;
@@ -3055,10 +3238,12 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
                 spliceExportJpegMetadata(path, making);
         }
 
-        if (wrote && std::rename(QFile::encodeName(making).constData(), QFile::encodeName(target).constData()) == 0)
+        if (wrote && std::rename(QFile::encodeName(making).constData(), QFile::encodeName(target).constData()) == 0) {
             ++count;
-        else
+        } else {
             QFile::remove(making);
+            m_lastActionFailures.append(fi.fileName());
+        }
     }
     return count;
 }
@@ -3348,6 +3533,7 @@ int Shelf::videosAmong(const QStringList &paths) const
 
 bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const QSizeF &paper) const
 {
+    m_lastActionFailures.clear();
     if (paths.isEmpty() || paper.isEmpty()
         || !std::isfinite(paper.width()) || !std::isfinite(paper.height())
         || paper.width() > 14400 || paper.height() > 14400)
@@ -3373,17 +3559,23 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
             continue;
         bool editFailed = false;
         const QString sourcePath = resolvedFileFor(path, &editFailed);
-        if (editFailed || sourcePath.isEmpty() || !QFileInfo(sourcePath).isFile())
+        if (editFailed || sourcePath.isEmpty() || !QFileInfo(sourcePath).isFile()) {
+            m_lastActionFailures.append(QFileInfo(path).fileName());
             continue;
+        }
         QImageReader reader(sourcePath);
         reader.setAutoTransform(true);
         const QSize imgSize = reader.size();
         if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
-                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+            m_lastActionFailures.append(QFileInfo(path).fileName());
             continue;
+        }
         const QImage picture = reader.read();
-        if (picture.isNull())
+        if (picture.isNull()) {
+            m_lastActionFailures.append(QFileInfo(path).fileName());
             continue;
+        }
         if (first) {
             if (!painter.begin(&writer)) {
                 QFile::remove(tmpOut);
@@ -3400,6 +3592,8 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
     }
     if (first) {
         QFile::remove(tmpOut);
+        if (!m_lastActionFailures.isEmpty())
+            Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPhotoList(QStringLiteral("print"), m_lastActionFailures));
         return false;
     }
     painter.end();
@@ -3408,6 +3602,8 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
         QFile::remove(tmpOut);
         return false;
     }
+    if (!m_lastActionFailures.isEmpty())
+        Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPhotoList(QStringLiteral("print"), m_lastActionFailures));
     return true;
 }
 
