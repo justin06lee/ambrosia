@@ -184,15 +184,19 @@ private:
     bool set(const QString &key, const QVariant &value);
     void refreshConfHash();
     void flushRecentFolders(bool onQuit = false);
-    void applyExternalReload(bool alreadyChanged, bool alreadyFolderViews, bool alreadyRecents = false);
+    void applyExternalReload(bool alreadyChanged, bool alreadyFolderViews, bool alreadyRecents = false, bool alreadySidebar = false);
     template <typename Fn>
-    bool runCommit(Fn &&fn, bool emitsChanged = false, bool emitsFolderViews = false, bool emitsRecents = false)
+    bool runCommit(Fn &&fn, bool emitsChanged = false, bool emitsFolderViews = false, bool emitsRecents = false, bool emitsSidebar = false, bool *externalOut = nullptr)
     {
+        if (externalOut)
+            *externalOut = false;
         FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
         if (!fn(&hs))
             return false;
+        if (externalOut)
+            *externalOut = hs.externalChanged;
         if (hs.externalChanged)
-            applyExternalReload(emitsChanged, emitsFolderViews, emitsRecents);
+            applyExternalReload(emitsChanged, emitsFolderViews, emitsRecents, emitsSidebar);
         return true;
     }
     void warnCorruptKey(const QString &settingsKey, const QString &heading, const QString &what);
