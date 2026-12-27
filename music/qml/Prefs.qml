@@ -18,14 +18,14 @@ QtObject {
     // Playback
     property bool crossfadeSongs: true
     property int crossfadeSeconds: 4
-    property bool soundEnhancer: true
+    property bool soundEnhancer: false
     property real soundEnhancerLevel: 0.5
     property bool soundCheck: false
     property string streamingQuality: "aac256"
     property bool losslessAudio: true
     property string losslessStreaming: "lossless"
     property string losslessDownload: "lossless"
-    property string dolbyAtmos: "auto"
+    property string dolbyAtmos: "off"
     property string hdmiPassthrough: "off"
     property string eqPreset: "Flat"
 
@@ -38,9 +38,9 @@ QtObject {
     property bool importErrorCorrection: false
 
     // Advanced
-    property bool addDeletePlaylistSongs: true
-    property bool addDeleteFavoriteSongs: true
-    property bool autoUpdateArtwork: true
+    property bool addDeletePlaylistSongs: false
+    property bool addDeleteFavoriteSongs: false
+    property bool autoUpdateArtwork: false
     property bool keepMiniPlayerOnTop: false
     property bool keepVideoOnTop: false
     property bool animatedArt: false

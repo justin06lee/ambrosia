@@ -154,15 +154,17 @@ PreferencesWindow {
                 text: "Cloud Music Library syncing is not available yet."
             }
             Check {
+                objectName: "musicAutoDownloadsCheck"
                 x: 180; y: 78
                 text: "Automatic Downloads"
-                checked: Prefs.automaticDownloads
-                onToggled: Prefs.automaticDownloads = !Prefs.automaticDownloads
+                checked: false
+                enabled: false // Unavailable: no cloud or store music download backend
             }
             Caption11 {
                 x: 198; y: 100; width: 444
                 color: settings.colors.label.secondary
-                text: "Automatically download music when added to your Library so you can play it offline."
+                opacity: 0.65
+                text: "Not available. Music plays local files and has no cloud download backend."
             }
 
             RightLabel { rightEdge: 174; topY: 132; text: "Show:" }
@@ -173,6 +175,7 @@ PreferencesWindow {
                 onToggled: Prefs.showAppleMusic = !Prefs.showAppleMusic
             }
             Check {
+                objectName: "musicStarRatingsCheck"
                 x: 180; y: 158
                 text: "Star ratings"
                 checked: Prefs.showStarRatings
@@ -223,6 +226,7 @@ PreferencesWindow {
             implicitHeight: 452
 
             Check {
+                objectName: "musicCrossfadeCheck"
                 x: 125; y: 20
                 text: "Crossfade Songs"
                 checked: Prefs.crossfadeSongs
@@ -273,10 +277,17 @@ PreferencesWindow {
             Caption11 { x: 515; y: 68; text: "12"; color: settings.colors.label.secondary }
 
             Check {
+                objectName: "musicSoundEnhancerCheck"
                 x: 125; y: 98
                 text: "Sound Enhancer"
-                checked: Prefs.soundEnhancer
-                onToggled: Prefs.soundEnhancer = !Prefs.soundEnhancer
+                checked: false
+                enabled: false // Unavailable: no audio DSP sound-enhancer backend
+            }
+            Caption11 {
+                x: 258; y: 100
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available"
             }
             Check {
                 x: 125; y: 126
@@ -310,29 +321,35 @@ PreferencesWindow {
                 current: Prefs.losslessStreaming
                 onChosen: (v) => Prefs.losslessStreaming = v
             }
-            RightLabel { rightEdge: 139; topY: 282; text: "Download:" }
+            RightLabel { rightEdge: 139; topY: 282; text: "Download:"; opacity: 0.45 }
             Popup {
+                objectName: "musicLosslessDownloadPop"
                 x: 145; y: 278; width: 320
+                enabled: false // Unavailable: no cloud/store music download backend
+                opacity: 0.45
                 items: [
-                    { text: "High Quality (AAC 256 kbps)", value: "aac256" },
-                    { text: "Lossless (ALAC up to 24-bit/48 kHz)", value: "lossless" },
-                    { text: "Hi-Res Lossless (ALAC up to 24-bit/192 kHz)", value: "hires" },
+                    { text: "Not available", value: "none" },
                 ]
-                current: Prefs.losslessDownload
-                onChosen: (v) => Prefs.losslessDownload = v
+                current: "none"
             }
 
-            Label13 { x: 143; y: 318; text: "Spatial Audio"; font.weight: 600 }
-            RightLabel { rightEdge: 139; topY: 348; text: "Dolby Atmos:" }
+            Label13 { x: 143; y: 318; text: "Spatial Audio"; font.weight: 600; opacity: 0.45 }
+            RightLabel { rightEdge: 139; topY: 348; text: "Dolby Atmos:"; opacity: 0.45 }
             Popup {
+                objectName: "musicDolbyAtmosPop"
                 x: 145; y: 344; width: 140
+                enabled: false // Unavailable: no spatial audio / Dolby Atmos decoder
+                opacity: 0.45
                 items: [
-                    { text: "Automatic", value: "auto" },
-                    { text: "Always On", value: "on" },
                     { text: "Off", value: "off" },
                 ]
-                current: Prefs.dolbyAtmos
-                onChosen: (v) => Prefs.dolbyAtmos = v
+                current: "off"
+            }
+            Caption11 {
+                x: 295; y: 349
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available"
             }
 
             Rectangle { x: 0; y: 391.5; width: parent.width; height: 1; color: settings.sepColor }
@@ -381,26 +398,38 @@ PreferencesWindow {
             }
 
             Check {
+                objectName: "musicKeepOrganizedCheck"
                 x: 154; y: 176
                 text: "Keep Media folder organized"
-                checked: Prefs.keepMediaOrganized
-                onToggled: Prefs.keepMediaOrganized = !Prefs.keepMediaOrganized
+                checked: false
+                enabled: false // Unavailable: Music scans existing folders in place without reorganizing files
             }
             Caption11 {
                 x: 172; y: 200; width: 584
                 wrapMode: Text.WordWrap
-                text: "Places files into album and artist folders, and names the files based on the disc number, track number, and the song title."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available. Music scans your Media folder in place without moving or renaming files."
             }
             Check {
+                objectName: "musicCopyToMediaCheck"
                 x: 154; y: 236
                 text: "Copy files to Media folder when adding to library"
-                checked: Prefs.copyToMediaFolder
-                onToggled: Prefs.copyToMediaFolder = !Prefs.copyToMediaFolder
+                checked: false
+                enabled: false // Unavailable: Music indexes tracks in place without copying files
             }
             FlatButton {
+                objectName: "musicImportSettingsBtn"
                 x: 154; y: 260; width: 128
                 text: "Import Settings…"
+                enabled: false // Unavailable: no CD ripping or audio transcoding backend
                 onClicked: importSheet.open(Prefs.importEncoder, Prefs.importQuality, Prefs.importErrorCorrection)
+            }
+            Caption11 {
+                x: 292; y: 265
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available"
             }
 
             Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
@@ -422,36 +451,45 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 154; topY: 20; text: "Library:" }
             Check {
+                objectName: "musicAddDeletePlaylistCheck"
                 x: 160; y: 20
                 text: "Add & Delete Playlist Songs"
-                checked: Prefs.addDeletePlaylistSongs
-                onToggled: Prefs.addDeletePlaylistSongs = !Prefs.addDeletePlaylistSongs
+                checked: false
+                enabled: false // Unavailable: local playlists always reference tracks already in the library
             }
             Caption11 {
                 x: 180; y: 43; width: 664
                 wrapMode: Text.WordWrap
-                text: "Songs added to playlists you create will also be added to your library. Deleting songs from your library will also remove them from those playlists."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available. Local playlists reference tracks already in your library."
             }
             Check {
+                objectName: "musicAddDeleteFavoriteCheck"
                 x: 160; y: 66
                 text: "Add & Delete Favorite Songs"
-                checked: Prefs.addDeleteFavoriteSongs
-                onToggled: Prefs.addDeleteFavoriteSongs = !Prefs.addDeleteFavoriteSongs
+                checked: false
+                enabled: false // Unavailable: local favorites always reference tracks already in the library
             }
             Caption11 {
                 x: 180; y: 89; width: 664
                 wrapMode: Text.WordWrap
-                text: "Songs you favorite will also be added to your library. Deleting songs from your library will also remove them from your favorites."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available. Local favorites reference tracks already in your library."
             }
             Check {
+                objectName: "musicAutoArtworkCheck"
                 x: 160; y: 124
                 text: "Automatically update artwork for imported songs"
-                checked: Prefs.autoUpdateArtwork
-                onToggled: Prefs.autoUpdateArtwork = !Prefs.autoUpdateArtwork
+                checked: false
+                enabled: false // Unavailable: no online artwork lookup backend
             }
             Caption11 {
                 x: 180; y: 147; width: 484
-                text: "This allows Music to update artwork and metadata for songs you imported into your Library."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available. Music reads embedded and local folder artwork."
             }
 
             Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
@@ -488,6 +526,7 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 154; topY: 275; text: "Window:" }
             Check {
+                objectName: "musicMiniPlayerTopCheck"
                 x: 160; y: 275
                 text: "Keep MiniPlayer on top of all other windows"
                 checked: Prefs.keepMiniPlayerOnTop
@@ -503,10 +542,17 @@ PreferencesWindow {
             Rectangle { x: 20; y: 320.5; width: 842; height: 1; color: settings.sepColor }
 
             Check {
+                objectName: "musicAnimatedArtCheck"
                 x: 160; y: 323
                 text: "Animated Art"
-                checked: Prefs.animatedArt
-                onToggled: Prefs.animatedArt = !Prefs.animatedArt
+                checked: false
+                enabled: false // Unavailable: no animated album-artwork playback backend
+            }
+            Caption11 {
+                x: 278; y: 325
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                text: "Not available"
             }
 
             Rectangle { x: 0; y: 342.5; width: parent.width; height: 1; color: settings.sepColor }
