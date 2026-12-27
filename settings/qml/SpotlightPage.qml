@@ -11,7 +11,7 @@ Page {
 
     readonly property var off: Preferences.all.searchOff ?? []
     readonly property bool relatedContent: Preferences.all.searchRelatedContent ?? true
-    readonly property bool improveSearch: Preferences.all.searchImprove ?? true
+    readonly property bool saveSearchHistory: Preferences.all.searchSaveHistory ?? true
     readonly property bool clipboardSearch: Preferences.all.searchClipboard ?? false
     readonly property string clipboardDuration: Preferences.all.searchClipboardDuration ?? "8h"
 
@@ -118,6 +118,22 @@ Page {
         }
         Item {
             width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Save Recent Searches")
+            }
+            Switch {
+                objectName: "spotlightSaveHistorySwitch"
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: page.saveSearchHistory
+                onToggled: Preferences.set("searchSaveHistory", !page.saveSearchHistory)
+            }
+        }
+        Item {
+            width: parent.width
             height: 44
             Label {
                 x: Look.boxPadding
@@ -135,18 +151,21 @@ Page {
 
     Box {
         Item {
+            objectName: "spotlightImproveSearchRow"
             width: parent.width
             height: 32.5
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Help Improve Search")
             }
-            Switch {
+            Label {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: page.improveSearch
-                onToggled: Preferences.set("searchImprove", !page.improveSearch)
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
