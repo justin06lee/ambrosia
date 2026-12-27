@@ -8,6 +8,7 @@ import Settings
 // plus Add Focus…, Share across devices, Focus status, and Help.
 Page {
     id: page
+    objectName: "focusPage"
 
     readonly property bool dndOn: Preferences.all.doNotDisturb ?? false
     readonly property string activeMode: dndOn ? String(Preferences.all.focusMode || "dnd") : ""
@@ -55,8 +56,13 @@ Page {
     function addCustomFocus(name, tint) {
         const clean = String(name || "").trim();
         if (clean === "") return;
-        const id = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("focus-" + Date.now());
-        const uniqueId = customFocuses.some(f => f.id === id) ? (id + "-" + (Date.now() % 1000)) : id;
+        const base = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "focus";
+        let uniqueId = base;
+        let suffix = 2;
+        while (customFocuses.some(f => f.id === uniqueId)) {
+            uniqueId = base + "-" + suffix;
+            suffix += 1;
+        }
         const next = customFocuses.concat([{ id: uniqueId, name: clean, glyph: "focus", tint: tint || "indigo" }]);
         Preferences.set("focusCustomList", JSON.stringify(next));
     }

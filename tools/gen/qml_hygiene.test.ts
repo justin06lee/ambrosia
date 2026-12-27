@@ -4919,8 +4919,8 @@ describe("QML runtime hygiene", () => {
             missing.push("settings/src/keyboard.cpp missing setBrightness finiteness guard");
         if (!readFileSync(join(ROOT, "settings/src/nightshift.cpp"), "utf8").includes('Mode DarkLight --notify'))
             missing.push("settings/src/nightshift.cpp missing KWin DarkLight timer restore fix");
-        if (!readFileSync(join(ROOT, "settings/src/preferences.cpp"), "utf8").includes("mtime == m_lastMtime && sz == m_lastSize"))
-            missing.push("settings/src/preferences.cpp missing stat-cached settings.json watcher");
+        if (!readFileSync(join(ROOT, "settings/src/preferences.cpp"), "utf8").includes("raw == m_lastBytes"))
+            missing.push("settings/src/preferences.cpp missing byte-cached settings.json watcher");
         if (!readFileSync(join(ROOT, "settings/src/updates.cpp"), "utf8").includes("if (m_path.isEmpty())"))
             missing.push("settings/src/updates.cpp missing empty PackageKit transaction path guard");
 
