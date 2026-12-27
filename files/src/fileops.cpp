@@ -192,6 +192,73 @@ QString finderWords(QString kioText)
 
 }
 
+namespace {
+
+QString iconKindForName(const QString &name)
+{
+    const QString lower = name.toLower();
+    static const QStringList archiveExts = {
+        QStringLiteral(".zip"), QStringLiteral(".bin"), QStringLiteral(".tar"), QStringLiteral(".gz"),
+        QStringLiteral(".tgz"), QStringLiteral(".bz2"), QStringLiteral(".xz"), QStringLiteral(".zst"),
+        QStringLiteral(".7z"), QStringLiteral(".rar"), QStringLiteral(".cpio"), QStringLiteral(".cpgz"),
+        QStringLiteral(".dmg"), QStringLiteral(".iso"), QStringLiteral(".pkg"), QStringLiteral(".cab"),
+        QStringLiteral(".lha"), QStringLiteral(".xar")
+    };
+    for (const QString &ext : archiveExts)
+        if (lower.endsWith(ext))
+            return QStringLiteral("archive");
+    static const QStringList imageExts = {
+        QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".jpeg"), QStringLiteral(".webp"),
+        QStringLiteral(".heic"), QStringLiteral(".heif"), QStringLiteral(".gif"), QStringLiteral(".bmp"),
+        QStringLiteral(".tif"), QStringLiteral(".tiff"), QStringLiteral(".svg"), QStringLiteral(".ico")
+    };
+    for (const QString &ext : imageExts)
+        if (lower.endsWith(ext))
+            return QStringLiteral("image");
+    if (lower.endsWith(QStringLiteral(".pdf")))
+        return QStringLiteral("pdf");
+    static const QStringList audioExts = {
+        QStringLiteral(".mp3"), QStringLiteral(".m4a"), QStringLiteral(".flac"), QStringLiteral(".wav"),
+        QStringLiteral(".ogg"), QStringLiteral(".aac"), QStringLiteral(".aiff"), QStringLiteral(".opus")
+    };
+    for (const QString &ext : audioExts)
+        if (lower.endsWith(ext))
+            return QStringLiteral("audio");
+    static const QStringList videoExts = {
+        QStringLiteral(".mp4"), QStringLiteral(".mov"), QStringLiteral(".mkv"), QStringLiteral(".webm"),
+        QStringLiteral(".avi"), QStringLiteral(".m4v")
+    };
+    for (const QString &ext : videoExts)
+        if (lower.endsWith(ext))
+            return QStringLiteral("video");
+    static const QStringList textExts = {
+        QStringLiteral(".txt"), QStringLiteral(".md"), QStringLiteral(".rtf"), QStringLiteral(".csv"),
+        QStringLiteral(".json"), QStringLiteral(".xml"), QStringLiteral(".html"), QStringLiteral(".htm"),
+        QStringLiteral(".qml"), QStringLiteral(".cpp"), QStringLiteral(".cc"), QStringLiteral(".c"),
+        QStringLiteral(".h"), QStringLiteral(".hpp"), QStringLiteral(".ts"), QStringLiteral(".js"),
+        QStringLiteral(".mjs"), QStringLiteral(".py"), QStringLiteral(".sh"), QStringLiteral(".rs"),
+        QStringLiteral(".go"), QStringLiteral(".yaml"), QStringLiteral(".yml"), QStringLiteral(".toml")
+    };
+    for (const QString &ext : textExts)
+        if (lower.endsWith(ext))
+            return QStringLiteral("text");
+    return QStringLiteral("document");
+}
+
+QString iconKindForUrls(const QList<QUrl> &urls)
+{
+    if (urls.isEmpty())
+        return QStringLiteral("document");
+    if (urls.size() > 1)
+        return QStringLiteral("folder");
+    const QUrl &u = urls.first();
+    if (u.isLocalFile() && QFileInfo(u.adjusted(QUrl::StripTrailingSlash).toLocalFile()).isDir())
+        return QStringLiteral("folder");
+    return iconKindForName(u.adjusted(QUrl::StripTrailingSlash).fileName());
+}
+
+} // namespace
+
 FileJobs::FileJobs(QObject *parent)
     : QAbstractListModel(parent)
 {
@@ -206,7 +273,7 @@ int FileJobs::rowCount(const QModelIndex &parent) const
 
 QHash<int, QByteArray> FileJobs::roleNames() const
 {
-    return {{TitleRole, "title"}, {DetailRole, "detail"}, {FractionRole, "fraction"}};
+    return {{TitleRole, "title"}, {DetailRole, "detail"}, {FractionRole, "fraction"}, {IconKindRole, "iconKind"}};
 }
 
 QVariant FileJobs::data(const QModelIndex &index, int role) const
@@ -223,6 +290,8 @@ QVariant FileJobs::data(const QModelIndex &index, int role) const
         const double total = run.job ? double(run.job->totalAmount(KJob::Bytes)) : 0;
         return total > 0 ? std::min(1.0, double(run.job->processedAmount(KJob::Bytes)) / total) : -1.0;
     }
+    case IconKindRole:
+        return run.iconKind;
     }
     return {};
 }
@@ -242,12 +311,14 @@ QString FileJobs::detail(const Run &run) const
     return amount + (run.rate > 0 ? about(double(total - done) / run.rate) : QStringLiteral("Estimating time remaining…"));
 }
 
-void FileJobs::add(KJob *job, const QString &kind, const QString &title)
+void FileJobs::add(KJob *job, const QString &kind, const QString &title, const QString &iconKind)
 {
     if (!m_clock.isValid())
         m_clock.start();
     const qint64 now = m_clock.elapsed();
-    m_waiting.append(Run{job, kind, title, now, 0, now, 0});
+    const QString resolvedIcon = !iconKind.isEmpty() ? iconKind
+        : (kind == QLatin1String("Archive Utility") ? QStringLiteral("archive") : QStringLiteral("document"));
+    m_waiting.append(Run{job, kind, title, resolvedIcon, now, 0, now, 0});
     connect(job, &KJob::finished, this, [this, job] { remove(job); });
     if (!m_tick.isActive())
         m_tick.start();
@@ -611,7 +682,7 @@ int FileOps::duplicate(const QList<QUrl> &urls)
         made << to;
         KIO::CopyJob *job = KIO::copyAs(urls[i], to, KIO::HideProgressInfo);
         FileUndoManager::self()->recordCopyJob(job);
-        m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords({urls[i]}), folderWords(parentUrl(urls[i]))));
+        m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords({urls[i]}), folderWords(parentUrl(urls[i]))), iconKindForUrls({urls[i]}));
         if (i + 1 < urls.size()) {
             job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
             job->start();
@@ -700,7 +771,8 @@ int FileOps::compressWithOptions(const QList<QUrl> &urls, const QString &format,
     const int id = ++m_next;
     auto *job = new CompressJob(paths, to, this, kind, kind == QLatin1String("zip") ? password : QString());
     m_jobs->add(job, QStringLiteral("Archive Utility"),
-                paths.size() == 1 ? QStringLiteral("Compressing “%1”").arg(stem) : QStringLiteral("Compressing %1 items").arg(paths.size()));
+                paths.size() == 1 ? QStringLiteral("Compressing “%1”").arg(stem) : QStringLiteral("Compressing %1 items").arg(paths.size()),
+                QStringLiteral("archive"));
     connect(job, &KJob::result, this, [this, id, to, urls](KJob *done) {
         const bool ok = !done->error();
         if (!ok && done->error() != KJob::KilledJobError)
@@ -1476,7 +1548,7 @@ void FileOps::expandOne(int id, const QUrl &url, const QString &password)
 {
     const QString destDir = Prefs::instance()->archiveDestinationDir(url.toLocalFile());
     auto *job = new ExpandJob(url.toLocalFile(), password, destDir, this);
-    m_jobs->add(job, QStringLiteral("Archive Utility"), QStringLiteral("Expanding “%1”").arg(url.fileName()));
+    m_jobs->add(job, QStringLiteral("Archive Utility"), QStringLiteral("Expanding “%1”").arg(url.fileName()), QStringLiteral("archive"));
     connect(job, &KJob::result, this, [this, id, url, password](KJob *done) {
         const bool ok = !done->error();
         auto *expanded = static_cast<ExpandJob *>(done);
@@ -1530,7 +1602,7 @@ int FileOps::copy(const QList<QUrl> &urls, const QUrl &dir)
         if (!done->error())
             QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     });
-    m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords(urls), folderWords(dir)));
+    m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords(urls), folderWords(dir)), iconKindForUrls(urls));
     return start(job, made, QStringLiteral("Copy of ") + itemsText(urls));
 }
 
@@ -1548,7 +1620,7 @@ int FileOps::move(const QList<QUrl> &urls, const QUrl &dir)
         made << childUrl(dir, url.fileName());
     KIO::CopyJob *job = KIO::move(moving, dir, KIO::HideProgressInfo);
     FileUndoManager::self()->recordCopyJob(job);
-    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to %2").arg(itemsWords(moving), folderWords(dir)));
+    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to %2").arg(itemsWords(moving), folderWords(dir)), iconKindForUrls(moving));
     return start(job, made, QStringLiteral("Move of ") + itemsText(moving));
 }
 
@@ -1626,7 +1698,7 @@ int FileOps::trash(const QList<QUrl> &urls)
         return -1;
     KIO::CopyJob *job = KIO::trash(urls, KIO::HideProgressInfo);
     FileUndoManager::self()->recordJob(FileUndoManager::Trash, urls, QUrl(QStringLiteral("trash:/")), job);
-    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to the Trash").arg(itemsWords(urls)));
+    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to the Trash").arg(itemsWords(urls)), iconKindForUrls(urls));
     // The thump of something landing in the Trash, once it has (the sound
     // theme's trash-fill, played by the theme package's helper).
     connect(job, &KJob::result, this, [](KJob *job) {
@@ -1658,7 +1730,7 @@ void FileOps::deleteImmediately(const QList<QUrl> &urls)
                   if (role != QLatin1String("delete"))
                       return;
                   KIO::DeleteJob *job = KIO::del(urls, KIO::HideProgressInfo);
-                  m_jobs->add(job, QStringLiteral("Delete"), QStringLiteral("Deleting %1").arg(itemsWords(urls)));
+                  m_jobs->add(job, QStringLiteral("Delete"), QStringLiteral("Deleting %1").arg(itemsWords(urls)), iconKindForUrls(urls));
                   connect(job, &KJob::result, this, [](KJob *done) {
                       if (!done->error())
                           QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-empty")});

@@ -644,6 +644,8 @@ Item {
                     style: Theme.text.caption
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
+                    font.features: ({ "tnum": 1 })
+                    font.letterSpacing: 0.35
                     weight: sheet.labelWeight
                     color: sheet.ink
                 }
@@ -715,9 +717,9 @@ Item {
                     }
                 }
 
-                // Large document icon right of Icon size slider (x=188.5, y=141.5, 23×30 pt)
+                // Large document icon right of Icon size slider (x=188.5, y=141.5, 23×29 pt)
                 Canvas {
-                    x: 188.5; y: 141.5; width: 23; height: 30
+                    x: 188.5; y: 141.5; width: 23; height: 29
                     property bool isDark: Theme.dark
                     onIsDarkChanged: requestPaint()
                     onPaint: {

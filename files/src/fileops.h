@@ -24,7 +24,7 @@ class FileJobs : public QAbstractListModel
 
 public:
     // fraction is under 0 until the job knows how much there is.
-    enum Role { TitleRole = Qt::UserRole + 1, DetailRole, FractionRole };
+    enum Role { TitleRole = Qt::UserRole + 1, DetailRole, FractionRole, IconKindRole };
 
     explicit FileJobs(QObject *parent = nullptr);
     int rowCount(const QModelIndex &parent = {}) const override;
@@ -34,7 +34,7 @@ public:
     QString title() const;
 
     // Follows a job until it ends. kind is "Copy" or "Move".
-    void add(KJob *job, const QString &kind, const QString &title);
+    void add(KJob *job, const QString &kind, const QString &title, const QString &iconKind = {});
     // The row's stop button: what was copied so far stays.
     Q_INVOKABLE void stop(int row);
 
@@ -46,7 +46,7 @@ Q_SIGNALS:
 private:
     struct Run {
         QPointer<KJob> job;
-        QString kind, title;
+        QString kind, title, iconKind;
         qint64 started = 0;         // on m_clock, in ms
         qint64 bytesAt = 0, at = 0; // the last reading, for the rate
         double rate = 0;            // bytes a second, smoothed
