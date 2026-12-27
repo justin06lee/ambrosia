@@ -476,6 +476,23 @@ Window {
         remindToastText = "Scheduled send canceled";
         remindToastTimer.restart();
     }
+    function updateScheduledEmail(scheduledId, draftId, to, cc, subject, body, bcc, attachments) {
+        if (!scheduledId) return;
+        Scheduled.updateScheduledContent(
+            scheduledEmails,
+            scheduledId,
+            {
+                draftId: draftId,
+                to: to,
+                cc: cc,
+                bcc: bcc || "",
+                subject: subject,
+                body: body,
+                attachments: Array.isArray(attachments) ? attachments.slice() : []
+            },
+            (next) => saveScheduledEmails(next)
+        );
+    }
     Timer {
         interval: 1000
         repeat: true
@@ -1989,6 +2006,7 @@ Window {
             onSendRequested: (draftId, to, cc, subject, body, bcc, atts, schedId) => win.queueSend(draftId, to, cc, subject, body, bcc, atts, schedId)
             onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId)
             onSentDirect: (schedId) => win.clearScheduledById(schedId)
+            onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts) => win.updateScheduledEmail(schedId, draftId, to, cc, subject, body, bcc, atts)
             onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId) => win.openDeliveryFallbackFor(
                 { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "" }, reason)
         }

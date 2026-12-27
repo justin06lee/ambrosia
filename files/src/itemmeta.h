@@ -17,15 +17,22 @@
 #include <functional>
 #include <memory>
 #include <sys/stat.h>
+#ifdef __linux__
+#include <sys/vfs.h>
+#elif defined(__APPLE__)
+#include <sys/mount.h>
+#include <sys/param.h>
+#endif
 
 // Off-GUI-thread probe for Finder Icon View "Show item info" and empty-folder
 // artwork. Every file open (images, audio, video) checks S_ISREG first so a
 // FIFO or device node named x.png can never stall Files; unreadable folders
 // (opendir == nullptr) leave itemInfo blank and emptyDir false.
-// Probes run on a dedicated small QThreadPool (2 threads) so a hung network
-// mount can never starve QThreadPool::globalInstance(), and results hop back
-// to the GUI thread via QCoreApplication::instance() guarded by a shared
-// atomic alive flag (never dereferencing a QObject/QPointer from a worker).
+// Local files and network/FUSE mounts use separate 2-thread pools so two hung
+// probes on a dead network mount can never stall local folders or starve
+// QThreadPool::globalInstance(). Results hop back to the GUI thread via
+// QCoreApplication::instance() guarded by a shared atomic alive flag (never
+// dereferencing a QObject/QPointer from a worker).
 namespace FolderItemMeta {
 
 struct Result {
@@ -34,7 +41,7 @@ struct Result {
     QString itemInfo;
 };
 
-inline QThreadPool *pool()
+inline QThreadPool *localPool()
 {
     static QThreadPool *p = [] {
         auto *tp = new QThreadPool();
@@ -43,6 +50,77 @@ inline QThreadPool *pool()
         return tp;
     }();
     return p;
+}
+
+inline QThreadPool *networkPool()
+{
+    static QThreadPool *p = [] {
+        auto *tp = new QThreadPool();
+        tp->setMaxThreadCount(2);
+        tp->setExpiryTimeout(15000);
+        return tp;
+    }();
+    return p;
+}
+
+inline QThreadPool *pool()
+{
+    return localPool();
+}
+
+inline bool isNetworkFsMagic(quint64 magic)
+{
+    switch (magic) {
+    case 0x6969ULL:     // NFS_SUPER_MAGIC
+    case 0x517BULL:     // SMB_SUPER_MAGIC
+    case 0xFE534D42ULL: // SMB2_SUPER_MAGIC
+    case 0xFF534D42ULL: // CIFS_SUPER_MAGIC
+    case 0x65735546ULL: // FUSE_SUPER_MAGIC (sshfs, gvfs, rclone, etc.)
+    case 0x65735543ULL: // FUSE_CTL_SUPER_MAGIC
+    case 0x01021997ULL: // V9FS_MAGIC
+    case 0x6B414653ULL: // AFS_FS_MAGIC
+    case 0x564CULL:     // NCP_SUPER_MAGIC
+    case 0x00C36400ULL: // CEPH_SUPER_MAGIC
+    case 0x2011BAB0ULL: // OCFS2_SUPER_MAGIC
+        return true;
+    default:
+        return false;
+    }
+}
+
+inline bool isNetworkFsName(const QString &fsName)
+{
+    const QString lower = fsName.toLower();
+    return lower == QLatin1String("smbfs") || lower == QLatin1String("cifs")
+        || lower == QLatin1String("nfs") || lower == QLatin1String("nfs4")
+        || lower == QLatin1String("afpfs") || lower == QLatin1String("webdav")
+        || lower == QLatin1String("ftp") || lower == QLatin1String("autofs")
+        || lower.contains(QLatin1String("fuse")) || lower.contains(QLatin1String("sshfs"));
+}
+
+inline bool isNetworkPath(const QString &path)
+{
+    if (path.contains(QLatin1String("/gvfs/")) || path.startsWith(QLatin1String("/net/")))
+        return true;
+    const QByteArray native = QFile::encodeName(path);
+#ifdef __linux__
+    struct statfs st{};
+    if (::statfs(native.constData(), &st) == 0)
+        return isNetworkFsMagic(static_cast<quint64>(st.f_type));
+#elif defined(__APPLE__)
+    struct statfs st{};
+    if (::statfs(native.constData(), &st) == 0) {
+        if (!(st.f_flags & MNT_LOCAL))
+            return true;
+        return isNetworkFsName(QString::fromLocal8Bit(st.f_fstypename));
+    }
+#endif
+    return false;
+}
+
+inline QThreadPool *poolForPath(const QString &path, bool forceNetwork = false)
+{
+    return (forceNetwork || isNetworkPath(path)) ? networkPool() : localPool();
 }
 
 inline Result probe(const QString &path, bool dir, bool showHidden)
@@ -122,12 +200,13 @@ inline Result probe(const QString &path, bool dir, bool showHidden)
     return out;
 }
 
-// Runs probe() on the dedicated metadata pool and delivers the result on the
-// GUI thread via QCoreApplication::instance() iff `alive` is still true.
-// Never touches any caller QObject/QPointer from the worker thread.
-inline void dispatch(std::shared_ptr<std::atomic<bool>> alive, const QString &path, bool dir, bool showHidden, std::function<void(const Result &)> deliverOnGui)
+// Runs probe() on the dedicated local or network metadata pool (so two hung
+// probes on a dead network mount never block local folders) and delivers the
+// result on the GUI thread via QCoreApplication::instance() iff `alive` is
+// still true. Never touches any caller QObject/QPointer from the worker thread.
+inline void dispatch(std::shared_ptr<std::atomic<bool>> alive, const QString &path, bool dir, bool showHidden, std::function<void(const Result &)> deliverOnGui, bool forceNetwork = false)
 {
-    pool()->start([alive = std::move(alive), path, dir, showHidden, deliver = std::move(deliverOnGui)]() mutable {
+    poolForPath(path, forceNetwork)->start([alive = std::move(alive), path, dir, showHidden, deliver = std::move(deliverOnGui)]() mutable {
         if (!alive || !alive->load(std::memory_order_acquire))
             return;
         const Result res = probe(path, dir, showHidden);

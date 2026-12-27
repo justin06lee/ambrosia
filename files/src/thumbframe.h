@@ -11,6 +11,7 @@
 #include <QRectF>
 #include <QSize>
 #include <QString>
+#include <QTextOption>
 
 #include <algorithm>
 #include <vector>
@@ -49,9 +50,11 @@ inline QImage textPage(QFile &file, int box)
     const QRectF area(margin, top, width - 2 * margin, height - 2 * top);
     painter.setClipRect(area);
     const QString text = QString::fromUtf8(head).replace(QLatin1Char('\t'), QLatin1String("    "));
-    // Wrap long paragraphs across lines just like macOS 27.3 Finder's text
-    // page preview (measured live on LongPara.txt).
-    painter.drawText(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, text);
+    // Wrap long paragraphs (including spaceless lines, verified live on
+    // macOS 27.3 Finder with NoSpaces.txt) across lines.
+    QTextOption opt(Qt::AlignLeft | Qt::AlignTop);
+    opt.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    painter.drawText(area, text, opt);
     painter.end();
     return fit(page, box);
 }

@@ -1358,10 +1358,12 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
         const QVariantMap b = blockMapOf(path);
         if (b.isEmpty())
             return info;
+        info.device = b.value(QStringLiteral("device")).toString();
         info.drive = b.value(QStringLiteral("drive")).toString();
         info.partTable = b.value(QStringLiteral("partTable")).toString();
         info.backing = b.value(QStringLiteral("backing")).toString();
         info.backingFile = b.value(QStringLiteral("backingFile")).toString();
+        info.mounts = b.value(QStringLiteral("mounts")).toStringList();
         info.partition = b.value(QStringLiteral("partition")).toBool();
         const double off = b.value(QStringLiteral("offset")).toDouble();
         if (std::isfinite(off) && off >= 0.0)
@@ -1380,6 +1382,16 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
         if (info.backingFile.isEmpty() && RestorePlan::isRealPath(info.partTable)) {
             const QVariantMap parentMap = blockMapOf(info.partTable);
             info.backingFile = parentMap.value(QStringLiteral("backingFile")).toString();
+        }
+        // If this is a whole disk or encrypted container, include mount points
+        // of its child partitions / cleartext devices so an image living on a
+        // child mount is refused BEFORE unmounting.
+        for (const QVariant &entry : std::as_const(m_blocks)) {
+            const QVariantMap child = entry.toMap();
+            const QString cpt = child.value(QStringLiteral("partTable")).toString();
+            const QString cbk = child.value(QStringLiteral("backing")).toString();
+            if (cpt == path || cbk == path || (!cbk.isEmpty() && blockMapOf(cbk).value(QStringLiteral("partTable")).toString() == path))
+                info.mounts.append(child.value(QStringLiteral("mounts")).toStringList());
         }
         return info;
     };

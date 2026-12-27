@@ -450,6 +450,7 @@ Item {
 
             // Histogram & 3 house-shaped Levels handles (x=30, y=9.5, 268×102)
             Item {
+                id: histBox
                 visible: sheet.showHistogram
                 x: 30; y: 9.5; width: 268; height: 120
 
@@ -517,17 +518,20 @@ Item {
                     }
                 }
 
-                // 3 macOS 27.3 draggable house-shaped Levels handles directly below histogram
+                // 3 macOS 27.3 draggable house-shaped Levels handles directly below histogram.
+                // Fixed static model so dragging never recreates delegates or destroys MouseArea.
                 Repeater {
-                    model: [
-                        { id: "low", ratio: sheet.levelLow, fill: "#706f6e" },
-                        { id: "mid", ratio: sheet.levelMid, fill: "#a4a3a2" },
-                        { id: "high", ratio: sheet.levelHigh, fill: "#e8e7e6" }
-                    ]
+                    id: levelsRepeater
+                    model: ["low", "mid", "high"]
                     delegate: Canvas {
                         id: handleCanvas
-                        required property var modelData
-                        x: Math.round(modelData.ratio * 268) - 6
+                        required property string modelData
+                        objectName: "levelHandle_" + modelData
+                        readonly property real ratio: modelData === "low" ? sheet.levelLow
+                            : (modelData === "mid" ? sheet.levelMid : sheet.levelHigh)
+                        readonly property color fillTone: modelData === "low" ? "#706f6e"
+                            : (modelData === "mid" ? "#a4a3a2" : "#e8e7e6")
+                        x: Math.round(ratio * 268) - 6
                         y: 103
                         width: 12; height: 13
                         onPaint: {
@@ -543,7 +547,7 @@ Item {
                             ctx.closePath();
                             ctx.fill();
                             // Slotted base matching macOS 27.3 HUD levels handles
-                            ctx.fillStyle = modelData.fill;
+                            ctx.fillStyle = handleCanvas.fillTone;
                             ctx.strokeStyle = "#ffffff";
                             ctx.lineWidth = 1.0;
                             ctx.beginPath();
@@ -557,15 +561,23 @@ Item {
                             anchors.fill: parent
                             anchors.margins: -3
                             cursorShape: Qt.SizeHorCursor
-                            function dragTo(mx) {
-                                const px = handleCanvas.x + mx;
-                                const next = Adjust.clampLevels(handleCanvas.modelData.id, px / 268.0, sheet.levelLow, sheet.levelMid, sheet.levelHigh);
+                            property real startMouseX: 0
+                            property real startRatio: 0
+                            onPressed: (mouse) => {
+                                // Track delta in fixed histBox coordinates so pressing off-centre
+                                // never jumps the handle and anchors.margins never biases x.
+                                startMouseX = mapToItem(histBox, mouse.x, 0).x;
+                                startRatio = handleCanvas.ratio;
+                            }
+                            onPositionChanged: (mouse) => {
+                                if (!pressed) return;
+                                const curX = mapToItem(histBox, mouse.x, 0).x;
+                                const rawRatio = startRatio + (curX - startMouseX) / 268.0;
+                                const next = Adjust.clampLevels(handleCanvas.modelData, rawRatio, sheet.levelLow, sheet.levelMid, sheet.levelHigh);
                                 sheet.levelLow = next.levelLow;
                                 sheet.levelMid = next.levelMid;
                                 sheet.levelHigh = next.levelHigh;
                             }
-                            onPressed: (mouse) => dragTo(mouse.x)
-                            onPositionChanged: (mouse) => { if (pressed) dragTo(mouse.x); }
                         }
                     }
                 }
