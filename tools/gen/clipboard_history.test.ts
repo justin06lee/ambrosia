@@ -309,6 +309,14 @@ Item {
             compare(ClipboardHistory.count, 3);
             compare(ClipboardHistory.entries[0].text, "normal public text");
 
+            // Round WI: Clipboard text ending in 1 or 2 newlines MUST preserve exact trailing newlines and be recorded!
+            Quickshell.clipboardText = "line\\n";
+            compare(ClipboardHistory.count, 4);
+            compare(ClipboardHistory.entries[0].text, "line\\n");
+            Quickshell.clipboardText = "line\\n\\n";
+            compare(ClipboardHistory.count, 5);
+            compare(ClipboardHistory.entries[0].text, "line\\n\\n");
+
             // Bumping searchClipboardClearedAt (from System Settings -> Clear Clipboard History) clears live history!
             Settings.searchClipboardClearedAt = Date.now();
             compare(ClipboardHistory.count, 0);
@@ -414,6 +422,13 @@ exit 1
             const okOut = runProbe(6, { FAKE_MODE: "ok", FAKE_BODY: "hello world" });
             const okParsed = (ClipHist as any).parseSafeProbeOutput(okOut, 6);
             expect(okParsed).toEqual({ ok: true, seq: 6, text: "hello world" });
+            // Round WI: trailing newlines (1 and 2) and trailing sentinel char 'X' MUST be preserved byte-for-byte!
+            const nl1Out = runProbe(8, { FAKE_MODE: "ok", FAKE_BODY: "line\n" });
+            expect((ClipHist as any).parseSafeProbeOutput(nl1Out, 8)).toEqual({ ok: true, seq: 8, text: "line\n" });
+            const nl2Out = runProbe(9, { FAKE_MODE: "ok", FAKE_BODY: "line\n\n" });
+            expect((ClipHist as any).parseSafeProbeOutput(nl2Out, 9)).toEqual({ ok: true, seq: 9, text: "line\n\n" });
+            const endsXOut = runProbe(10, { FAKE_MODE: "ok", FAKE_BODY: "FOOX" });
+            expect((ClipHist as any).parseSafeProbeOutput(endsXOut, 10)).toEqual({ ok: true, seq: 10, text: "FOOX" });
             // wrong sequence -> rejected
             expect((ClipHist as any).parseSafeProbeOutput(okOut, 7).ok).toBe(false);
 
