@@ -152,7 +152,7 @@ public:
     // jpegtran, nothing lost). Says so itself when it can't. Revert: the
     // changes let go.
     Q_INVOKABLE bool save(const QUrl &file, int quarterTurns);
-    Q_INVOKABLE void revert(const QUrl &file);
+    Q_INVOKABLE bool revert(const QUrl &file, bool forceDrop = false);
     // Undo: the picture as it was before its last change.
     Q_INVOKABLE bool undo(const QUrl &file);
     Q_INVOKABLE bool redo(const QUrl &file);

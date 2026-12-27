@@ -1168,11 +1168,22 @@ bool App::redo(const QUrl &file)
     return true;
 }
 
-void App::revert(const QUrl &file)
+bool App::revert(const QUrl &file, bool forceDrop)
 {
-    Edits::drop(file.toLocalFile());
+    const QString path = file.toLocalFile();
+    if (!forceDrop) {
+        const QFileInfo fi(path);
+        if (path.isEmpty() || !fi.exists() || !fi.isFile() || !fi.isReadable())
+            return false;
+        QImageReader reader(path);
+        reader.setAutoTransform(true);
+        if (!reader.canRead())
+            return false;
+    }
+    Edits::drop(path);
     ++m_revision;
     Q_EMIT pictureChanged();
+    return true;
 }
 
 namespace {

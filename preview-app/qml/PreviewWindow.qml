@@ -546,27 +546,61 @@ Window {
             then();
         return all;
     }
-    // File ▸ Revert to Saved: the changes let go. Refresh diskStamps ONLY for
-    // the reverted files (so already-loaded external changes aren't re-prompted
-    // on the next save, while un-reverted files still keep their original stamps).
+    // File ▸ Revert to Saved: reload changed pictures from disk. Only refresh
+    // diskStamps and drop in-memory edits for files whose reload actually
+    // succeeded; if a file was deleted or is unreadable, keep its old stamp
+    // and edits and tell the user it couldn't be reverted.
     function revert() {
-        const reverted = changedOnes();
+        const dirty = changedOnes();
         const nextStamps = Object.assign({}, diskStamps);
-        for (const i of reverted) {
-            App.revert(files[i]);
-            if (typeof App.fileStamp === "function") {
-                const u = String(files[i] || "");
-                if (u !== "")
-                    nextStamps[u] = String(App.fileStamp(files[i]) || "");
+        const turns = Object.assign({}, view?.turns ?? {});
+        const failedNames = [];
+        let revertedAny = false;
+        for (const i of dirty) {
+            const u = String(files[i] || "");
+            const liveStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(files[i]) || "") : "";
+            const ok = (liveStamp !== "missing") && (App.revert(files[i]) !== false);
+            if (!ok) {
+                failedNames.push("“" + App.name(u) + "”");
+                continue;
+            }
+            revertedAny = true;
+            turns[i] = 0;
+            if (u !== "" && liveStamp !== "")
+                nextStamps[u] = liveStamp;
+            if (view) {
+                if (view.dropMarksAt)
+                    view.dropMarksAt(i);
+                if (view.forgetAt)
+                    view.forgetAt(i);
             }
         }
         diskStamps = nextStamps;
+        if (view && revertedAny) {
+            view.turns = turns;
+            view.clearSelection();
+            Qt.callLater(view.refit);
+        }
+        if (failedNames.length > 0) {
+            const heading = failedNames.length === 1
+                ? "The document " + failedNames[0] + " could not be reverted."
+                : failedNames.length + " documents could not be reverted.";
+            const detail = failedNames.length === 1
+                ? "The file could not be read from disk. It may have been moved, deleted, or made unreadable."
+                : "Could not read from disk: " + failedNames.join(", ") + ".";
+            alert.ask(heading, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        }
+    }
+    // Discard edits when closing a window ("Revert Changes"): drop in-memory
+    // edits unconditionally even if the file on disk was moved or deleted.
+    function discardAll() {
+        for (const i of changedOnes())
+            App.revert(files[i], true);
         if (view) {
             view.dropMarks();
             view.turns = {};
             view.forget();
             view.clearSelection();
-            Qt.callLater(view.refit);
         }
     }
     // Closing with changes asks first, as TextEdit's windows do.
@@ -633,7 +667,7 @@ Window {
                           win.save(false, () => win.finish(run));
                       } else if (role === "discard") {
                           const run = takeCloseContinuations();
-                          win.revert();
+                          win.discardAll();
                           win.finish(run);
                       } else {
                           clearCloseContinuations();
