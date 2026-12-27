@@ -203,10 +203,20 @@ Item {
                 border.color: (nameInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
 
                 Rectangle {
+                    visible: nameInput.activeFocus || sheet.showFocusRing
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: 6
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: sheet.dark ? "#1e6796" : sheet.focusRing
+                }
+
+                Rectangle {
                     visible: sheet.nameSelected && nameInput.text.length > 0
-                    x: 6; y: 4
-                    width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
-                    height: parent.height - 8
+                    x: 7; y: 5
+                    width: Math.min(parent.width - 14, nameMetrics.advanceWidth + 1)
+                    height: parent.height - 10
                     color: sheet.selectionFill
                 }
                 TextMetrics {
@@ -288,7 +298,7 @@ Item {
 
         Rectangle {
             x: 145
-            y: 138.5
+            y: 138
             width: 256
             height: 24
             radius: 6
