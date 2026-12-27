@@ -195,13 +195,16 @@ void App::reveal(const QString &path)
 bool App::setDesktopPicture(const QString &path) const
 {
     QString eff = path;
+    bool fromEditsCache = false;
     if (Library *lib = Library::instance()) {
         bool failed = false;
         eff = lib->resolvedFileFor(path, &failed);
         if (failed || eff.isEmpty())
             return false;
+        const QString editsPrefix = lib->cache() + QStringLiteral("/edits/");
+        fromEditsCache = (eff != path) || eff.startsWith(editsPrefix);
     }
-    return kitSetDesktopPicture(eff);
+    return kitSetDesktopPicture(eff, fromEditsCache);
 }
 
 void App::stayAwake(bool on)

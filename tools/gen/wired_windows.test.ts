@@ -2659,7 +2659,11 @@ QtObject {
     function takeFiles() { return []; }
     function reveal(p) {}
     function copyText(t) {}
-    function setDesktopPicture(p) { return true; }
+    property bool failNextDesktopPicture: false
+    function setDesktopPicture(p) {
+        if (failNextDesktopPicture) { failNextDesktopPicture = false; return false; }
+        return true;
+    }
     property int chooseMusicCalls: 0
     property int scanMusicCalls: 0
     function share(t, p) {}
@@ -3491,6 +3495,15 @@ Item {
                 Library.cancelNextPrepare = true;
                 photosWin.sharePicked("Mail");
                 tryCompare(photosAlert, "title", "Sharing canceled.", 500);
+                compare(photosAlert.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+
+                // Round YN: setDesktopPicture failure shows visible alert instead of failing silently
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                App.failNextDesktopPicture = true;
+                photosWin.setDesktopPicture();
+                tryCompare(photosAlert, "title", "Desktop picture couldn’t be set.", 500);
                 compare(photosAlert.visible, true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(photosAlert, "visible", false, 500);

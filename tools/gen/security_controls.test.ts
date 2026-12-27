@@ -12342,6 +12342,7 @@ describe("Round XK: quit/crash-in-the-middle audit (Mail scheduled, Photos edit 
 #include <QUrl>
 #include <cassert>
 #include <iostream>
+#include "${join(ROOT, "kit/wallpaper.h")}"
 #include "${join(ROOT, "photos/src/library.h")}"
 #include "${join(ROOT, "photos/src/shot.h")}"
 #include "${join(ROOT, "photos/src/thumbs.h")}"
@@ -12883,6 +12884,67 @@ int main(int argc, char **argv) {
                 cb->setText(QStringLiteral("something else"));
                 QCoreApplication::processEvents();
                 assert(!QFileInfo::exists(v1File));
+            }
+
+            // Round YN: Desktop picture made from an edited photo copies outside edits cache,
+            // survives subsequent re-edit & revert, prunes copies past wallpaperRecent (12),
+            // and returns false cleanly on read-only settings dir (temp XDG dirs only!).
+            {
+                const QString ynCfg = root + "/yn-xdg-config";
+                const QString ynData = root + "/yn-xdg-data";
+                assert(QDir().mkpath(ynCfg));
+                assert(QDir().mkpath(ynData));
+                qputenv("XDG_CONFIG_HOME", ynCfg.toLocal8Bit());
+                qputenv("XDG_DATA_HOME", ynData.toLocal8Bit());
+
+                assert(lib8.applyEdits(photoPath, QVariantMap{{"exposure", 0.3}, {"saturation", 1.2}}));
+                const QString editV1 = lib8.resolvedFileFor(photoPath);
+                assert(editV1.contains(QStringLiteral("/edits/")) && QFileInfo::exists(editV1));
+                assert(kitSetDesktopPicture(editV1, true));
+
+                const QString sJsonPath = ynCfg + "/ambrosia/settings.json";
+                QString savedWp;
+                {
+                    QFile sf(sJsonPath);
+                    assert(sf.open(QIODevice::ReadOnly));
+                    const QJsonObject obj = QJsonDocument::fromJson(sf.readAll()).object();
+                    savedWp = obj.value(QStringLiteral("wallpaper")).toString();
+                    assert(!savedWp.isEmpty());
+                    assert(!savedWp.contains(QStringLiteral("/edits/")));
+                    assert(savedWp.startsWith(QFileInfo(ynData).canonicalFilePath()));
+                }
+                // Re-edit photo AND revert it -> cached editV1 is deleted, but savedWp STILL opens!
+                assert(lib8.applyEdits(photoPath, QVariantMap{{"exposure", -0.4}, {"saturation", 0.3}}));
+                lib8.revertEdits(photoPath);
+                assert(!QFileInfo::exists(editV1));
+                assert(QFileInfo::exists(savedWp));
+                assert(!QImage(savedWp).isNull());
+
+                // Pruning: set 14 distinct edited wallpapers -> wallpapers dir holds <= 12 files,
+                // all matching wallpaperRecent (copies never pile up!).
+                for (int i = 0; i < 14; ++i) {
+                    const double exp = -0.5 + i * 0.08;
+                    assert(lib8.applyEdits(photoPath, QVariantMap{{"exposure", exp}, {"saturation", 1.0}}));
+                    const QString ePath = lib8.resolvedFileFor(photoPath);
+                    assert(kitSetDesktopPicture(ePath, true));
+                }
+                const QStringList keptFiles = QDir(kitManagedWallpapersDir()).entryList(QStringList{QStringLiteral("edited-*")}, QDir::Files);
+                assert(keptFiles.size() <= 12 && keptFiles.size() >= 1);
+                {
+                    QFile sf(sJsonPath);
+                    assert(sf.open(QIODevice::ReadOnly));
+                    const QJsonArray rec = QJsonDocument::fromJson(sf.readAll()).object().value(QStringLiteral("wallpaperRecent")).toArray();
+                    assert(rec.size() == 12);
+                    for (const QJsonValue &v : rec)
+                        assert(QFileInfo::exists(v.toString()));
+                }
+
+                // Read-only settings dir -> returns false cleanly
+                const QString ambCfgDir = ynCfg + "/ambrosia";
+                assert(QFile::setPermissions(ambCfgDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+                assert(!kitSetDesktopPicture(lib8.resolvedFileFor(photoPath), true));
+                assert(QFile::setPermissions(ambCfgDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+                lib8.revertEdits(photoPath);
             }
         }
     }
