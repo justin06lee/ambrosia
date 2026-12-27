@@ -4935,9 +4935,12 @@ QtObject {
                 singleton: true,
                 source: `import QtQuick
 QtObject {
-    property var all: []
+    property var all: [
+        { name: "Work", color: "blue", hidden: false },
+        { name: "Urgent", color: "red", hidden: false }
+    ]
     signal changed()
-    function colorOf(n) { return ""; }
+    function colorOf(n) { return n === "Work" ? "blue" : (n === "Urgent" ? "red" : ""); }
     function add(u, n) {}
     function remove(u, n) {}
     function rename(o, n) {}
@@ -5151,11 +5154,44 @@ Item {
                 verify(String(finderWin.url).indexOf("tag=Work") >= 0);
                 compare(scopeBar.visible, true);
 
+                // Round UH (Item 3): With NO search words & "This Mac" (computer), typing in Tag: must NOT vanish as a sidebar tag,
+                // AND partial typing ("Urg") offers existing tag "Urgent" to pick!
+                finderWin.setSearchScope("computer");
+                finderWin.typeSearch("");
+                wait(20);
+                compare(finderWin.tagShown, false);
+                compare(finderWin.scopeBarShown, true);
+                compare(scopeBar.visible, true);
+                const sugPop = findByName(forSlice, "searchForSuggestionsPopup");
+                verify(sugPop);
+                forIn.forceActiveFocus();
+                forIn.selectAll();
+                typeText(this, "Urg");
+                wait(20);
+                compare(sugPop.visible, true);
+                const sug0 = findByName(forSlice, "searchForSuggestion_0");
+                verify(sug0);
+                mouseClick(sug0, sug0.width / 2, sug0.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(finderWin.searchTag, "Urgent");
+                compare(finderWin.scopeBarShown, true);
+                compare(finderWin.tagShown, false);
+                compare(scopeBar.visible, true);
+
+                // First Escape closes suggestion popup if open; Escape on slice clears & collapses it
+                forIn.forceActiveFocus();
                 keyClick(Qt.Key_Escape);
+                if (forSlice.visible)
+                    keyClick(Qt.Key_Escape);
                 tryCompare(forSlice, "visible", false);
                 compare(finderWin.searchTag, "");
                 verify(String(finderWin.url).indexOf("tag=") < 0);
-                compare(scopeBar.height, baseH);
+
+                // Explicit sidebar tag navigation sets tagShown=true & hides scopeBar
+                finderWin.goSidebarTag(Qt.url("search:?tag=Work"));
+                wait(20);
+                compare(finderWin.tagShown, true);
+                compare(finderWin.scopeBarShown, false);
 
                 finderWin.close();
             }
@@ -6364,8 +6400,18 @@ Item {
             const missingNotice = findByName(mailWin, "mailCustomHeadersMissingNotice");
             verify(missingNotice && missingNotice.visible);
 
-            // Round UD: Mail account routing — Reply All to m2 (acc2) strips me@home.example & uses acc2;
-            // selfAccountEmail() resolves account ids; deleted scheduled account refuses send & keeps Draft!
+            // Round UD + UH: Mail account routing, whole-address matching, removed-account Prefs reset, and Compose From popup
+            // 1. accountIdForMessage compares whole addresses (ann@x.com must NOT match joann@x.com)
+            const origAccounts = MailStore.accounts;
+            MailStore.accounts = [
+                { id: "acc-ann", name: "Ann", email: "ann@x.com", smtpHost: "smtp.x.com", smtpPort: 587, smtpUseTls: true },
+                { id: "acc-bob", name: "Bob", email: "bob@x.com", smtpHost: "smtp.x.com", smtpPort: 587, smtpUseTls: true }
+            ];
+            compare(mailWin.accountIdForMessage({ to: "joann@x.com" }), "");
+            compare(mailWin.accountIdForMessage({ to: "Jo Ann <joann@x.com>" }), "");
+            compare(mailWin.accountIdForMessage({ to: "Ann Lee <ann@x.com>, other@x.com" }), "acc-ann");
+            MailStore.accounts = origAccounts;
+
             Prefs.sendFromAccount = "acc2";
             compare(mailWin.selfAccountEmail(), "me@home.example");
             Prefs.sendFromAccount = "auto";
@@ -6373,16 +6419,41 @@ Item {
             wait(25);
             compare(mailWin.composing, true);
             const comp = findByName(mailWin, "composeSheet");
+            const fromRow = findByName(mailWin, "composeFromRow");
+            const fromPop = findByName(mailWin, "composeFromPopup");
+            verify(comp && fromRow && fromPop);
+            // Multi-account shows From: row in ComposeSheet
+            compare(fromRow.visible, true);
             // Even when Prefs.sendFromAccount is "auto", replying to m2 uses acc2 (NOT acc1)
             verify(mailWin.selfAccountEmail("acc2") === "me@home.example");
-            // Schedule on acc2, then delete acc2 from MailStore.accounts -> sendScheduledEmailNow refuses send!
+            // Schedule on acc2, set Prefs.sendFromAccount = "acc2", then delete acc2 from MailStore.accounts:
+            // - Prefs.sendFromAccount MUST reset to "auto" automatically on accountsChanged!
+            // - sendScheduledEmailNow refuses send!
+            // - Compose From popup stays visible for the removed account so user can pick acc1 and send!
             const futureMs = Date.now() + 3600000;
             verify(mailWin.scheduleEmail("d-sched", "bob@example.com", "", "Later", "Body", futureMs, "", [], "sched-acc2", "acc2"));
+            Prefs.sendFromAccount = "acc2";
             MailStore.accounts = [MailStore.accounts[0]]; // remove acc2
+            MailStore.accountsChanged();
+            wait(20);
+            compare(Prefs.sendFromAccount, "auto");
             MailStore.sentCalls = [];
             mailWin.sendScheduledEmailNow("sched-acc2");
             wait(20);
             compare(MailStore.sentCalls.length, 0);
+
+            // Compose still open on deleted acc2 -> From row shows Account Removed -> pick acc1 -> can now send!
+            compare(comp.accountMissing, true);
+            compare(fromRow.visible, true);
+            verify(comp.activeFromLabel.indexOf("Removed") >= 0);
+            mouseClick(fromPop, fromPop.width / 2, fromPop.height / 2, Qt.LeftButton);
+            wait(15);
+            const optAcc1 = findByName(mailWin, "composeFromOpt_0");
+            verify(optAcc1);
+            mouseClick(optAcc1, optAcc1.width / 2, optAcc1.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(comp.accountId, "acc1");
+            compare(comp.accountMissing, false);
 
             setWin.close();
             mailWin.close();

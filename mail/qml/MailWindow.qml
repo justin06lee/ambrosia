@@ -493,7 +493,20 @@ Window {
     function saveScheduledEmails(list) {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
+    function reconcileSendFromAccount() {
+        const pref = String(Prefs.sendFromAccount || "auto").trim();
+        if (pref === "" || pref === "auto")
+            return;
+        const list = MailStore.accounts || [];
+        if (!list.some(a => a && String(a.id || "").trim() === pref))
+            Prefs.sendFromAccount = "auto";
+    }
+    Connections {
+        target: MailStore
+        function onAccountsChanged() { win.reconcileSendFromAccount(); }
+    }
     function resolveSendAccountId(explicitAccountId) {
+        reconcileSendFromAccount();
         const list = MailStore.accounts || [];
         const raw = String(explicitAccountId || "").trim();
         if (raw !== "" && raw !== "auto")
@@ -693,6 +706,24 @@ Window {
             remindToastTimer.restart();
         }
     }
+    function extractEmailAddresses(raw) {
+        const s = String(raw || "");
+        if (!s.trim()) return [];
+        const out = [];
+        const parts = s.split(/[,;]+/);
+        for (let i = 0; i < parts.length; ++i) {
+            const p = parts[i].trim();
+            if (!p) continue;
+            const angle = p.match(/<\s*([^<>\s,;]+@[^<>\s,;]+)\s*>/);
+            if (angle) {
+                out.push(angle[1].toLowerCase());
+            } else {
+                const bare = p.match(/^([^\s<>,;]+@[^\s<>,;]+)$/);
+                if (bare) out.push(bare[1].toLowerCase());
+            }
+        }
+        return out;
+    }
     function accountIdForMessage(m) {
         if (!m) return "";
         const list = MailStore.accounts || [];
@@ -704,9 +735,12 @@ Window {
             const byName = list.find(a => a && String(a.name || "").trim().toLowerCase() === rawName);
             if (byName && byName.id) return String(byName.id);
         }
-        const toLower = String(m.to || "").toLowerCase();
-        if (toLower !== "") {
-            const byTo = list.find(a => a && a.email && toLower.indexOf(String(a.email).trim().toLowerCase()) >= 0);
+        const toAddrs = extractEmailAddresses(m.to);
+        if (toAddrs.length > 0) {
+            const byTo = list.find(a => {
+                const em = a && a.email ? String(a.email).trim().toLowerCase() : "";
+                return em !== "" && toAddrs.indexOf(em) >= 0;
+            });
             if (byTo && byTo.id) return String(byTo.id);
         }
         return "";
@@ -2304,6 +2338,7 @@ Window {
 
         ComposeSheet {
             id: composeSheet
+            objectName: "composeSheet"
             visible: false
             hostWindow: win
             onSendRequested: (draftId, to, cc, subject, body, bcc, atts, schedId, accId) => win.queueSend(draftId, to, cc, subject, body, bcc, atts, schedId, accId)

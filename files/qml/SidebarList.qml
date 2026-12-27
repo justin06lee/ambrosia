@@ -219,7 +219,10 @@ Flickable {
                                 } else if (row.place !== "" && !list.finder.isPanel && (press.point.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
                                     list.finder.openFolderBeside(row.modelData.url); // with Command held, new tab or window per Prefs.openFoldersInTabs
                                 } else if (row.place !== "") {
-                                    list.finder.go(row.modelData.url);
+                                    if (row.modelData.color !== undefined)
+                                        list.finder.goSidebarTag(row.modelData.url);
+                                    else
+                                        list.finder.go(row.modelData.url);
                                 } else if (row.modelData.volume !== undefined) {
                                     list.opening = row.modelData.volume;
                                     Places.open(row.modelData.volume);

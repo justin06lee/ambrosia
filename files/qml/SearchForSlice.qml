@@ -15,12 +15,34 @@ Rectangle {
     property bool dark: Theme.dark
     property bool embedded: false
     property string label: "Search for:"
+    property var suggestions: []
+    property bool showSuggestions: false
     property alias text: input.text
     property alias fieldInput: input
 
     signal accepted(string query)
     signal edited(string query)
     signal cancelled()
+
+    readonly property var filteredSuggestions: {
+        const src = Array.isArray(suggestions) ? suggestions : [];
+        const q = String(input.text || "").trim().toLowerCase();
+        const out = [];
+        for (let i = 0; i < src.length; ++i) {
+            const item = src[i];
+            const name = typeof item === "string" ? item : String((item && item.name) || "");
+            if (!name) continue;
+            if (q === "" || name.toLowerCase().indexOf(q) >= 0)
+                out.push({ name: name, color: (item && item.color) ? String(item.color) : "" });
+        }
+        return out;
+    }
+
+    function pickSuggestion(name) {
+        input.text = name;
+        showSuggestions = false;
+        accepted(name);
+    }
 
     readonly property color headingInk: dark ? "#dadada" : "#515151"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
@@ -40,6 +62,7 @@ Rectangle {
     }
 
     Rectangle {
+        id: fieldBox
         x: 84; y: 4
         width: Math.max(14, root.width - 93)
         height: 24; radius: 7
@@ -61,11 +84,102 @@ Rectangle {
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
-            onTextEdited: root.edited(text)
-            onAccepted: root.accepted(text)
+            onActiveFocusChanged: if (activeFocus && root.filteredSuggestions.length > 0) root.showSuggestions = true
+            onTextEdited: {
+                root.showSuggestions = root.filteredSuggestions.length > 0;
+                root.edited(text);
+            }
+            onAccepted: {
+                const trimmed = text.trim();
+                const list = root.filteredSuggestions;
+                if (list.length > 0) {
+                    const exact = list.find(s => s.name.toLowerCase() === trimmed.toLowerCase());
+                    if (exact) {
+                        root.pickSuggestion(exact.name);
+                        return;
+                    }
+                    if (trimmed !== "") {
+                        root.pickSuggestion(list[0].name);
+                        return;
+                    }
+                }
+                root.showSuggestions = false;
+                root.accepted(text);
+            }
             Keys.onEscapePressed: (event) => {
-                root.cancelled();
+                if (root.showSuggestions)
+                    root.showSuggestions = false;
+                else
+                    root.cancelled();
                 event.accepted = true;
+            }
+        }
+    }
+
+    // Existing tag suggestions dropdown (exact tag names so partial typing never yields empty results)
+    Rectangle {
+        id: suggestionPopup
+        objectName: "searchForSuggestionsPopup"
+        visible: root.visible && root.showSuggestions && root.filteredSuggestions.length > 0
+        x: fieldBox.x
+        y: fieldBox.y + fieldBox.height + 2
+        width: Math.min(260, fieldBox.width)
+        height: Math.min(168, sugCol.implicitHeight + 8)
+        radius: 8
+        z: 30
+        color: root.dark ? "#2c2b2a" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#4a4948" : "#d6d6d6"
+
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 4
+            contentHeight: sugCol.implicitHeight
+            clip: true
+            Column {
+                id: sugCol
+                width: parent.width
+                Repeater {
+                    model: root.filteredSuggestions
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        objectName: "searchForSuggestion_" + index
+                        width: parent.width
+                        height: 24
+                        radius: 5
+                        color: sugMa.containsMouse ? Theme.accent.bg : "transparent"
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 7
+                            Rectangle {
+                                visible: modelData.color !== ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 9; height: 9; radius: 4.5
+                                color: Theme.color.palette[modelData.color] ?? modelData.color
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.name
+                                textFormat: Text.PlainText
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                font.variableAxes: ({ "opsz": 12 })
+                                renderType: Text.NativeRendering
+                                color: sugMa.containsMouse ? "#ffffff" : root.inputInk
+                            }
+                        }
+                        MouseArea {
+                            id: sugMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.pickSuggestion(modelData.name)
+                        }
+                    }
+                }
             }
         }
     }

@@ -5499,8 +5499,9 @@ describe("QML runtime hygiene", () => {
         }
         if (!readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8").includes('u"--proto-redir"_s, u"=https"_s'))
             missing.push("settings/src/datetime.cpp missing curl --proto-redir =https");
-        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("out.cancelWriting();"))
-            missing.push("photos/src/library.cpp missing out.cancelWriting() on edit save failure");
+        const photosLib = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
+        if (!photosLib.includes("out.cancelWriting();") && !(photosLib.includes("QFile::remove(tmpPath);") && photosLib.includes("renderEditStaged(")))
+            missing.push("photos/src/library.cpp missing staged edit cleanup on write failure");
         if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("--proto =https --proto-redir =https --max-redirs 3"))
             missing.push("shell/Search.qml missing curl --proto =https --proto-redir =https --max-redirs 3");
         if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes("--proto =https --max-redirs 0"))

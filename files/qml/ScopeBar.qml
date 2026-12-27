@@ -101,6 +101,7 @@ Item {
         embedded: true
         dark: Finder.dark
         label: "Tag:"
+        suggestions: Tags.all || []
         y: 2 * Finder.scopeRow
         width: bar.width
         height: Finder.scopeRow

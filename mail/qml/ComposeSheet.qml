@@ -17,7 +17,31 @@ Rectangle {
     property string initialBody: ""
     property var initialAttachments: []
     property string errorText: ""
+    property bool fromMenuOpen: false
     property bool sendLaterMenuOpen: false
+    readonly property var configuredAccounts: MailStore.accounts || []
+    readonly property bool accountMissing: {
+        const id = String(accountId || "").trim();
+        if (id === "" || id === "auto") return false;
+        return !configuredAccounts.some(a => a && String(a.id || "") === id);
+    }
+    readonly property bool showFromRow: configuredAccounts.length > 1 || accountMissing
+    readonly property string activeFromLabel: {
+        const id = String(accountId || "").trim();
+        const list = configuredAccounts;
+        if (accountMissing)
+            return "Account Removed — Choose Account…";
+        let hit = null;
+        if (id !== "" && id !== "auto")
+            hit = list.find(a => a && String(a.id || "") === id);
+        if (!hit && list.length > 0)
+            hit = list[0];
+        if (!hit)
+            return "No Account Configured";
+        const nm = String(hit.name || "").trim();
+        const em = String(hit.email || "").trim();
+        return (nm && em && nm.toLowerCase() !== em.toLowerCase()) ? (nm + " <" + em + ">") : (em || nm || String(hit.id));
+    }
     property bool closeConfirmOpen: false
     property bool customScheduleOpen: false
     property bool plainFormat: Prefs.messageFormat === "plain"
@@ -159,6 +183,7 @@ Rectangle {
         initialBody = bodyEdit.text;
         initialAttachments = attachments.slice();
         errorText = "";
+        fromMenuOpen = false;
         sendLaterMenuOpen = false;
         closeConfirmOpen = false;
         customScheduleOpen = false;
@@ -301,6 +326,7 @@ Rectangle {
         onActivated: {
             if (sheet.customScheduleOpen) sheet.customScheduleOpen = false;
             else if (sheet.closeConfirmOpen) sheet.closeConfirmOpen = false;
+            else if (sheet.fromMenuOpen) sheet.fromMenuOpen = false;
             else if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
             else sheet.closeWithoutSending();
         }
@@ -501,6 +527,105 @@ Rectangle {
             FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
             FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
             FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text; onAccepted: bodyEdit.forceActiveFocus() }
+            Item {
+                id: fromRow
+                objectName: "composeFromRow"
+                visible: sheet.showFromRow
+                width: parent.width
+                height: visible ? 30 : 0
+                z: 12
+                Text {
+                    id: fromLbl
+                    width: 62
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "From:"
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary
+                    renderType: Text.NativeRendering
+                }
+                Rectangle {
+                    id: fromBtn
+                    objectName: "composeFromPopup"
+                    anchors { left: fromLbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
+                    height: 24; radius: 6
+                    color: fromMa.containsMouse ? Look.formPush : "transparent"
+                    Text {
+                        anchors { left: parent.left; leftMargin: 4; right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
+                        text: sheet.activeFromLabel
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.family: Theme.uiFont; font.pixelSize: 13
+                        color: sheet.accountMissing ? (Look.dark ? "#ff453a" : "#ff3b30") : Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                        text: "▾"
+                        font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: fromMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: sheet.fromMenuOpen = !sheet.fromMenuOpen
+                    }
+                }
+                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Look.hairline }
+
+                Rectangle {
+                    id: fromMenu
+                    objectName: "composeFromMenu"
+                    visible: sheet.fromMenuOpen && sheet.configuredAccounts.length > 0
+                    x: fromBtn.x
+                    y: fromBtn.y + fromBtn.height + 2
+                    width: fromBtn.width
+                    height: fromMenuCol.implicitHeight + 8
+                    radius: 8
+                    z: 30
+                    color: Look.sheetFill
+                    border.width: 1
+                    border.color: Look.sheetRim
+                    Column {
+                        id: fromMenuCol
+                        x: 4; y: 4; width: parent.width - 8
+                        Repeater {
+                            model: sheet.configuredAccounts
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                objectName: "composeFromOpt_" + index
+                                width: parent.width; height: 26; radius: 5
+                                color: optMa.containsMouse ? Look.accent : "transparent"
+                                Text {
+                                    anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                    text: {
+                                        const nm = String((modelData && modelData.name) || "").trim();
+                                        const em = String((modelData && modelData.email) || "").trim();
+                                        return (nm && em && nm.toLowerCase() !== em.toLowerCase()) ? (nm + " <" + em + ">") : (em || nm);
+                                    }
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    font.family: Theme.uiFont; font.pixelSize: 12
+                                    color: optMa.containsMouse ? "#ffffff" : Look.ink
+                                    renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    id: optMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        sheet.accountId = String((modelData && modelData.id) || "");
+                                        sheet.errorText = "";
+                                        sheet.fromMenuOpen = false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             property alias toField: toRow.input
             property alias ccField: ccRow.input
