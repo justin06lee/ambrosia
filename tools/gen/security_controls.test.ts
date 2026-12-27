@@ -13021,6 +13021,152 @@ exit 0`,
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round XV: tenet-check.sh detects already-open single-instance apps, persists/auto-restores backups across reboots, keeps backups on failed restore, and never aborts silently on patch_settings failure", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xv-tenet-"));
+        try {
+            const fakeRepo = join(tmp, "repo");
+            mkdirSync(join(fakeRepo, "tools"), { recursive: true });
+            const scriptCopy = join(fakeRepo, "tools/tenet-check.sh");
+            copyFileSync(join(ROOT, "tools/tenet-check.sh"), scriptCopy);
+            spawnSync("chmod", ["+x", scriptCopy]);
+
+            const fakeBin = join(tmp, "bin");
+            mkdirSync(fakeBin, { recursive: true });
+            const mkBin = (name: string, body: string) => {
+                writeFileSync(join(fakeBin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+            };
+
+            const launchLog = join(tmp, "launched.log");
+            mkBin("ambrosia-files", `echo "FILES_LAUNCHED" >> "${launchLog}"; exit 0`);
+            mkBin("ambrosia-settings", `sleep 10`);
+            mkBin("ambrosia-notes", `echo "NOTES_LAUNCHED" >> "${launchLog}"; exit 0`);
+            mkBin("konsole", `sleep 10`);
+            mkBin("spectacle", `exit 1`);
+            // D-Bus NameHasOwner reports org.ambrosia.files is already owned
+            mkBin(
+                "qdbus6",
+                `if [ "$4" = "org.ambrosia.files" ]; then echo "true"; exit 0; fi
+echo "false"; exit 0`,
+            );
+            // pgrep reports ambrosia-notes is already running
+            mkBin(
+                "pgrep",
+                `for arg in "$@"; do
+  if [ "$arg" = "ambrosia-notes" ]; then echo "99999"; exit 0; fi
+done
+exit 1`,
+            );
+
+            // 1) Already-running single-instance apps (T2 via qdbus6, T5 via pgrep) report "close it first" and NEVER launch/kill!
+            const home1 = join(tmp, "home1");
+            mkdirSync(home1, { recursive: true });
+            const env1 = {
+                ...process.env,
+                PATH: `${fakeBin}:/usr/bin:/bin`,
+                HOME: home1,
+                XDG_CONFIG_HOME: join(home1, ".config"),
+                XDG_STATE_HOME: join(home1, ".local/state"),
+                AMBROSIA_TENET_SLEEP_SCALE: "0",
+            };
+            const rOpen = spawnSync("bash", [scriptCopy, "--only", "T2,T5", "--out", join(tmp, "out1")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env1,
+            });
+            expect(rOpen.status).toBe(1);
+            expect(rOpen.stdout).toContain("FAIL   T2-files-open");
+            expect(rOpen.stdout).toContain("close it first");
+            expect(rOpen.stdout).not.toContain("ambrosia-files crashed");
+            expect(rOpen.stdout).toContain("FAIL   T5-apps-open");
+            expect(rOpen.stdout).toContain("ambrosia-notes");
+            expect(rOpen.stdout).not.toContain("ambrosia-notes(exited)");
+            expect(rOpen.stdout).toContain("=== Summary");
+            expect(existsSync(launchLog)).toBe(false);
+
+            // 2) Persistent backup auto-restore after simulated crash/reboot:
+            const home2 = join(tmp, "home2");
+            const cfgDir2 = join(home2, ".config/ambrosia");
+            const bakDir2 = join(home2, ".local/state/ambrosia/tenet-check-backup");
+            mkdirSync(cfgDir2, { recursive: true });
+            mkdirSync(bakDir2, { recursive: true });
+            const originalJson = '{"appearance":"dark","custom":42}\n';
+            writeFileSync(join(cfgDir2, "settings.json"), '{"appearance":"light"}\n');
+            writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
+            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
+            mkBin("nmcli", `exit 1`);
+            mkBin("lpadmin", `exit 1`);
+            mkBin("lpstat", `exit 1`);
+            mkBin("espeak-ng", `exit 0`);
+            mkBin("bluetoothctl", `exit 0`);
+            const env2 = {
+                ...env1,
+                HOME: home2,
+                XDG_CONFIG_HOME: join(home2, ".config"),
+                XDG_STATE_HOME: join(home2, ".local/state"),
+            };
+            const rRecover = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env2,
+            });
+            expect(rRecover.stdout).toContain("Restored leftover backup cleanly");
+            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(originalJson);
+            expect(existsSync(join(bakDir2, "settings.json.bak"))).toBe(false);
+            expect(existsSync(join(bakDir2, "settings.meta"))).toBe(false);
+
+            // 3) Failed restore (read-only config dir while settings.json differs) MUST keep backup on disk & abort before overwriting it!
+            writeFileSync(join(cfgDir2, "settings.json"), '{"appearance":"light"}\n');
+            mkdirSync(bakDir2, { recursive: true });
+            writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
+            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
+            spawnSync("chmod", ["555", cfgDir2]);
+            const rFailRestore = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out3")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env2,
+            });
+            spawnSync("chmod", ["755", cfgDir2]);
+            expect(rFailRestore.status).toBe(1);
+            expect(rFailRestore.stderr).toContain("keeping backup");
+            expect(existsSync(join(bakDir2, "settings.json.bak"))).toBe(true);
+            expect(readFileSync(join(bakDir2, "settings.json.bak"), "utf8")).toBe(originalJson);
+
+            // 4) Corrupt settings.json causes patch_settings to fail -> MUST NOT abort under set -e; prints full Summary with FAIL and leaves file untouched!
+            const home4 = join(tmp, "home4");
+            const cfgDir4 = join(home4, ".config/ambrosia");
+            mkdirSync(cfgDir4, { recursive: true });
+            writeFileSync(join(cfgDir4, "settings.json"), "{corrupt-json");
+            mkBin("qdbus6", `echo "false"; exit 0`);
+            mkBin("pgrep", `exit 1`);
+            const env4 = {
+                ...env1,
+                HOME: home4,
+                XDG_CONFIG_HOME: join(home4, ".config"),
+                XDG_STATE_HOME: join(home4, ".local/state"),
+            };
+            const rCorrupt = spawnSync("bash", [scriptCopy, "--only", "T2,T4", "--out", join(tmp, "out4")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: env4,
+            });
+            expect(rCorrupt.status).toBe(1);
+            expect(rCorrupt.stdout).toContain("FAIL   T2-files-light");
+            expect(rCorrupt.stdout).toContain("FAIL   T2-files-dark");
+            expect(rCorrupt.stdout).toContain("FAIL   T4-konsole");
+            expect(rCorrupt.stdout).toContain("=== Summary");
+            expect(readFileSync(join(cfgDir4, "settings.json"), "utf8")).toBe("{corrupt-json");
+            expect(existsSync(join(home4, ".local/state/ambrosia/tenet-check-backup/settings.json.bak"))).toBe(false);
+
+            // 5) Header & T6 log document clipboard replacement and searchClipboard behavior
+            const src = readFileSync(scriptCopy, "utf8");
+            expect(src).toContain("T6 replaces the current Wayland clipboard");
+            expect(src).toContain("searchClipboard");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
 
 describe("Round XR: once-per-launch user feedback & safe recovery for every XJ corrupt-file guard", () => {
