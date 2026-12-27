@@ -2225,16 +2225,47 @@ def cmd_set_service(args: argparse.Namespace) -> int:
     return 0
 
 def cmd_logout(_args: argparse.Namespace) -> int:
-    state = load_state()
-    apple_id = state.get("appleId", "")
+    recovered = False
+    backup_path = ""
+    warnings: list[str] = []
+    apple_id = ""
+    try:
+        state = load_state()
+        apple_id = state.get("appleId", "")
+    except Exception as exc:
+        # Explicit Sign Out / Reset must still work when icloud.json is corrupt:
+        # preserve the broken file beside it so nothing is silently destroyed, then reset.
+        recovered = True
+        warnings.append(str(exc))
+        cfg = config_file()
+        if cfg.exists() or cfg.is_symlink():
+            bak = cfg.with_name(f"{cfg.name}.corrupt-{int(time.time())}")
+            try:
+                os.replace(cfg, bak)
+                backup_path = str(bak)
+            except OSError:
+                cfg.unlink(missing_ok=True)
     if apple_id:
-        secret_clear(apple_id)
-        remove_mail_account(apple_id)
+        try:
+            secret_clear(apple_id)
+        except Exception as exc:
+            warnings.append(str(exc))
+        try:
+            remove_mail_account(apple_id)
+        except Exception as exc:
+            warnings.append(str(exc))
     (icloud_state_dir() / "cookies.txt").unlink(missing_ok=True)
     _tier2_state_path().unlink(missing_ok=True)
     fresh = json.loads(json.dumps(DEFAULT_STATE))
     save_state(fresh)
-    print(json.dumps({"ok": True, "state": public_status(fresh)}))
+    out: dict[str, Any] = {"ok": True, "state": public_status(fresh)}
+    if recovered:
+        out["recoveredFromCorrupt"] = True
+        if backup_path:
+            out["backupPath"] = backup_path
+    if warnings:
+        out["warnings"] = warnings
+    print(json.dumps(out))
     return 0
 
 def cmd_status(_args: argparse.Namespace) -> int:
@@ -2280,7 +2311,11 @@ def main() -> int:
         "sync": cmd_sync,
         "logout": cmd_logout,
     }
-    return handlers[args.cmd](args)
+    try:
+        return handlers[args.cmd](args)
+    except Exception as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}))
+        return 1
 
 if __name__ == "__main__":
     sys.exit(main())
