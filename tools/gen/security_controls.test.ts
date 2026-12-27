@@ -1534,4 +1534,162 @@ int main(int argc, char **argv) {
             }
         }
     });
+
+    test("Round SX: RemindMeSheet steppers, calendar day/month nav, AM/PM toggle, clock drag & keyboard controls work with real mouse/keyboard events", async () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-remindme-"));
+        try {
+            const { mkdirSync, symlinkSync } = await import("node:fs");
+            const mailMod = join(dir, "Mail");
+            const uiMod = join(dir, "MailSX");
+            mkdirSync(mailMod, { recursive: true });
+            mkdirSync(uiMod, { recursive: true });
+            writeFileSync(join(mailMod, "qmldir"), "module Mail\nsingleton Prefs 1.0 Prefs.qml\n");
+            writeFileSync(join(mailMod, "Prefs.qml"), "pragma Singleton\nimport QtQuick\nQtObject {}\n");
+            symlinkSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), join(uiMod, "RemindMeSheet.qml"));
+            writeFileSync(join(uiMod, "qmldir"), "module MailSX\nRemindMeSheet 1.0 RemindMeSheet.qml\n");
+            writeFileSync(
+                join(dir, "tst_remindme.qml"),
+                `import QtQuick
+import QtTest
+import MailSX
+
+Item {
+    width: 400
+    height: 360
+
+    property var lastScheduled: null
+    property int removedCount: 0
+    property int cancelledCount: 0
+
+    RemindMeSheet {
+        id: sheet
+        year: 2026
+        month: 12
+        selectedDay: 3
+        todayYear: 2026
+        todayMonth: 12
+        todayDay: 20
+        hour12: 12
+        minute: 52
+        isPM: true
+        onScheduled: (y, m, d, h, min, pm) => { lastScheduled = { y: y, m: m, d: d, h: h, min: min, pm: pm }; }
+        onRemoved: removedCount += 1
+        onCancelled: cancelledCount += 1
+    }
+
+    TestCase {
+        name: "RemindMeInteractive"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_steppers_calendar_clock_drag_and_keys() {
+            const dateStep = findByName(sheet, "dateStepper");
+            const timeStep = findByName(sheet, "timeStepper");
+            const prevM = findByName(sheet, "prevMonthBtn");
+            const nextM = findByName(sheet, "nextMonthBtn");
+            const todayBtn = findByName(sheet, "todayBtn");
+            const day15 = findByName(sheet, "calDay_15");
+            const ampm = findByName(sheet, "ampmToggle");
+            const clock = findByName(sheet, "clockFace");
+            const remBtn = findByName(sheet, "removeBtn");
+            const canBtn = findByName(sheet, "cancelBtn");
+            const schBtn = findByName(sheet, "scheduleBtn");
+            verify(dateStep && timeStep && prevM && nextM && todayBtn && day15 && ampm && clock && remBtn && canBtn && schBtn);
+
+            // Stepper clicks: top half increments, bottom half decrements
+            mouseClick(dateStep, dateStep.width / 2, 4, Qt.LeftButton);
+            compare(sheet.selectedDay, 4);
+            mouseClick(dateStep, dateStep.width / 2, dateStep.height - 4, Qt.LeftButton);
+            compare(sheet.selectedDay, 3);
+
+            mouseClick(timeStep, timeStep.width / 2, 4, Qt.LeftButton);
+            compare(sheet.minute, 53);
+            mouseClick(timeStep, timeStep.width / 2, timeStep.height - 4, Qt.LeftButton);
+            compare(sheet.minute, 52);
+
+            // Calendar day click & month navigation & Today jump
+            mouseClick(day15, day15.width / 2, day15.height / 2, Qt.LeftButton);
+            compare(sheet.selectedDay, 15);
+            mouseClick(nextM, nextM.width / 2, nextM.height / 2, Qt.LeftButton);
+            compare(sheet.year, 2027);
+            compare(sheet.month, 1);
+            mouseClick(prevM, prevM.width / 2, prevM.height / 2, Qt.LeftButton);
+            compare(sheet.year, 2026);
+            compare(sheet.month, 12);
+            mouseClick(todayBtn, todayBtn.width / 2, todayBtn.height / 2, Qt.LeftButton);
+            compare(sheet.selectedDay, 20);
+
+            // AM/PM toggle click
+            compare(sheet.isPM, true);
+            mouseClick(ampm, ampm.width / 2, ampm.height / 2, Qt.LeftButton);
+            compare(sheet.isPM, false);
+
+            // Real analog clock drag: start at 12:52, drag to 12 o'clock (60, 15) then 3 o'clock (105, 60) -> wraps hour to 1:15
+            sheet.hour12 = 12;
+            sheet.minute = 52;
+            sheet.isPM = true;
+            wait(15);
+            mousePress(clock, 32, 32, Qt.LeftButton);
+            mouseMove(clock, 60, 15);
+            mouseMove(clock, 105, 60);
+            mouseRelease(clock, 105, 60, Qt.LeftButton);
+            wait(15);
+            compare(sheet.hour12, 1);
+            compare(sheet.minute, 15);
+
+            // Keyboard arrows & Return / Escape
+            sheet.forceActiveFocus();
+            wait(15);
+            keyClick(Qt.Key_Right);
+            compare(sheet.selectedDay, 21);
+            keyClick(Qt.Key_Up);
+            compare(sheet.minute, 16);
+            keyClick(Qt.Key_Return);
+            verify(lastScheduled !== null);
+            compare(lastScheduled.d, 21);
+            compare(lastScheduled.min, 16);
+
+            // Remove / Cancel / Schedule button clicks
+            mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
+            compare(removedCount, 1);
+            mouseClick(canBtn, canBtn.width / 2, canBtn.height / 2, Qt.LeftButton);
+            compare(cancelledCount, 1);
+            keyClick(Qt.Key_Escape);
+            compare(cancelledCount, 2);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner,
+                [
+                    "-platform", "offscreen",
+                    "-import", join(ROOT, "dist/qml"),
+                    "-import", join(ROOT, "tools/qmlshot/stubs"),
+                    "-import", dir,
+                    "-input", dir,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (run.status !== 0) {
+                throw new Error(`qmltestrunner RemindMeSheet failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            }
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RemindMeInteractive::test_steppers_calendar_clock_drag_and_keys()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
 });
