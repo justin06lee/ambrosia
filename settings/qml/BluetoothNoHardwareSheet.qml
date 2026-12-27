@@ -12,7 +12,15 @@ Item {
 
     signal quitRequested()
 
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.quitRequested()
+    }
+
     property bool dark: Theme.dark
+    property bool matchNib: false
+    property string dismissText: matchNib ? "Quit" : "OK"
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
@@ -92,8 +100,9 @@ Item {
         lineHeight: 1.06
     }
 
-    // Quit button (x:330 y:94 w:70 h:24)
+    // Quit/OK button (x:330 y:94 w:70 h:24)
     Rectangle {
+        objectName: "btNoHwDismissBtn"
         x: 330
         y: 94
         width: 70
@@ -102,10 +111,13 @@ Item {
         color: root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Quit"
+            text: root.dismissText
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent

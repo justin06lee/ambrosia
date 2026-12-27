@@ -19,6 +19,7 @@ class Keyboard : public QObject
     // 0..1.
     Q_PROPERTY(qreal brightness READ brightness WRITE setBrightness NOTIFY changed)
     Q_PROPERTY(QString inputSources READ inputSources NOTIFY changed)
+    Q_PROPERTY(QVariantList availableInputSources READ availableInputSources CONSTANT)
     Q_PROPERTY(QVariantList textReplacements READ textReplacements NOTIFY changed)
 
 public:
@@ -32,6 +33,8 @@ public:
     qreal brightness() const;
     void setBrightness(qreal value);
     QString inputSources() const;
+    QVariantList availableInputSources() const;
+    Q_INVOKABLE void addInputSource(const QString &code);
     QVariantList textReplacements() const;
     Q_INVOKABLE void addTextReplacement(const QString &replace, const QString &with);
     Q_INVOKABLE void removeTextReplacement(const QString &replace);

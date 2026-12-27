@@ -44,24 +44,27 @@ export function buildAppModule(
     const singletons = new Set<string>();
     const aliases = new Map<string, { target: string; typeName: string; aliasFile: string }>();
 
-    // Parse set_source_files_properties(...) from CMakeLists.txt
-    const propRe = /set_source_files_properties\(\s*([^\s)]+)\s+PROPERTIES\s+([^)]+)\)/g;
+    // Parse set_source_files_properties(file1 [file2 ...] PROPERTIES ...) from CMakeLists.txt
+    const propRe = /set_source_files_properties\(\s*([\s\S]*?)\s+PROPERTIES\s+([^)]+)\)/g;
     let m: RegExpExecArray | null;
     while ((m = propRe.exec(cmake)) !== null) {
-        const srcRel = m[1];
+        const srcListRaw = m[1];
         const props = m[2];
-        if (!srcRel || !props)
+        if (!srcListRaw || !props)
             continue;
+        const srcList = srcListRaw.trim().split(/\s+/).filter(Boolean);
         const isSingleton = /QT_QML_SINGLETON_TYPE\s+TRUE/.test(props);
         const aliasMatch = props.match(/QT_RESOURCE_ALIAS\s+([^\s)]+)/);
         const typeMatch = props.match(/QT_QML_SOURCE_TYPENAME\s+([^\s)]+)/);
-        const aliasFile = aliasMatch?.[1] ? basename(aliasMatch[1]) : basename(srcRel);
-        const typeName = typeMatch?.[1] ?? aliasFile.replace(/\.qml$/, "");
-        const absTarget = resolve(appDir, srcRel);
-        if (existsSync(absTarget)) {
-            aliases.set(aliasFile, { target: absTarget, typeName, aliasFile });
-            if (isSingleton)
-                singletons.add(typeName);
+        for (const srcRel of srcList) {
+            const aliasFile = (srcList.length === 1 && aliasMatch?.[1]) ? basename(aliasMatch[1]) : basename(srcRel);
+            const typeName = (srcList.length === 1 && typeMatch?.[1]) ? typeMatch[1] : aliasFile.replace(/\.qml$/, "");
+            const absTarget = resolve(appDir, srcRel);
+            if (existsSync(absTarget)) {
+                aliases.set(aliasFile, { target: absTarget, typeName, aliasFile });
+                if (isSingleton)
+                    singletons.add(typeName);
+            }
         }
     }
 

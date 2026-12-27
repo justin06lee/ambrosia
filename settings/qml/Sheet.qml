@@ -19,12 +19,13 @@ Item {
     // The window it covers (a page's settings).
     required property var settings
     property bool open: false
+    property bool chromeless: false
     property real sheetWidth: 490
-    property real margin: Look.margin
+    property real margin: chromeless ? 0 : Look.margin
     property real pageX: 0
     property real bodyHeight: 0
     // Room under the last box (24 under Wi-Fi's Other… form).
-    property real below: Look.margin
+    property real below: chromeless ? 0 : Look.margin
     property alias side: sideArea.data
     default property alias content: column.data
     // Buttons on the left of the foot, and on the right (the default last).
@@ -100,7 +101,8 @@ Item {
     Rectangle {
         id: panel
         enabled: sheet.onTop
-        readonly property real foot: 1 + 2 * Look.margin + Look.popupHeight
+        clip: sheet.chromeless
+        readonly property real foot: sheet.chromeless ? 0 : (1 + 2 * Look.margin + Look.popupHeight)
         x: Math.round((parent.width - width) / 2)
         // Centred, a half point up as the Mac rounds (Other…: 209 of 209.5).
         y: Math.max(Look.toolbar, Math.floor((parent.height - height) / 2))
@@ -182,6 +184,7 @@ Item {
         }
         Rectangle {
             id: rule
+            visible: !sheet.chromeless
             x: sheet.pageX
             y: body.height
             width: parent.width - x
@@ -190,12 +193,14 @@ Item {
         }
         Row {
             id: leadingRow
+            visible: !sheet.chromeless
             x: sheet.pageX + Look.margin
             y: rule.y + 1 + Look.margin
             spacing: 8
         }
         Row {
             id: trailingRow
+            visible: !sheet.chromeless
             x: parent.width - Look.margin - width
             y: leadingRow.y
             spacing: 8

@@ -16,6 +16,14 @@ Page {
     Component.onDestruction: Bluetooth.watching = false
 
     function toggle(device) {
+        if (!Bluetooth.available && Bluetooth.ready) {
+            noHwSheet.open = true;
+            return;
+        }
+        if (!Bluetooth.enabled) {
+            hwOffSheet.open = true;
+            return;
+        }
         if (device.connected)
             Bluetooth.disconnectDevice(device.address);
         else
@@ -243,5 +251,35 @@ Page {
                 onClicked: forgetSheet.accepted()
             }
         ]
+    }
+
+    Sheet {
+        id: hwOffSheet
+        objectName: "btHwOffSheetHost"
+        settings: page.settings
+        sheetWidth: 481
+        chromeless: true
+        BluetoothHardwareOffSheet {
+            objectName: "btHwOffDialog"
+            dark: Look.dark
+            onLeaveOffRequested: hwOffSheet.close()
+            onTurnOnRequested: {
+                hwOffSheet.close();
+                Bluetooth.setEnabled(true);
+            }
+        }
+    }
+
+    Sheet {
+        id: noHwSheet
+        objectName: "btNoHwSheetHost"
+        settings: page.settings
+        sheetWidth: 420
+        chromeless: true
+        BluetoothNoHardwareSheet {
+            objectName: "btNoHwDialog"
+            dark: Look.dark
+            onQuitRequested: noHwSheet.close()
+        }
     }
 }

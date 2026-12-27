@@ -161,6 +161,15 @@ Page {
                     text: Keyboard.inputSources
                 }
                 PushButton {
+                    objectName: "addInputSourceBtn"
+                    text: qsTr("Add…")
+                    onClicked: {
+                        addInputSourceDialog.searchQuery = "";
+                        addInputSourceDialog.selectedValue = "";
+                        inputSourceSheet.open = true;
+                    }
+                }
+                PushButton {
                     visible: App.hasModule("kcm_keyboard")
                     text: qsTr("Edit…")
                     onClicked: App.openModule("kcm_keyboard")
@@ -618,5 +627,24 @@ Page {
     KeyboardShortcutsSheet {
         id: shortcutsSheet
         settings: page.settings
+    }
+
+    Sheet {
+        id: inputSourceSheet
+        objectName: "inputSourceSheetHost"
+        settings: page.settings
+        sheetWidth: 523
+        chromeless: true
+        AddInputSourceSheet {
+            id: addInputSourceDialog
+            objectName: "addInputSourceSheet"
+            dark: Look.dark
+            items: Keyboard.availableInputSources
+            onSourceAdded: (code) => {
+                Keyboard.addInputSource(code);
+                inputSourceSheet.close();
+            }
+            onCancelled: inputSourceSheet.close()
+        }
     }
 }

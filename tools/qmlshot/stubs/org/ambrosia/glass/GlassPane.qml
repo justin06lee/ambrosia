@@ -16,7 +16,7 @@ Item {
 
     property string material: "regular"
     property real radius: 0
-    readonly property Item backdrop: QsWindow.window?.screen?.shotBackdrop ?? null
+    readonly property Item backdrop: typeof QsWindow !== "undefined" ? (QsWindow.window?.screen?.shotBackdrop ?? null) : null
     readonly property bool isRegular: material === "regular" || material === "regular_dark"
     readonly property bool isDark: material === "regular_dark" || (material === "regular" && Theme.dark)
     readonly property bool available: backdrop !== null && isRegular
