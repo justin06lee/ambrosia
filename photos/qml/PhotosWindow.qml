@@ -424,13 +424,93 @@ Window {
 
     // ---- deeds ----
 
+    // Photo action Undo/Redo stack (Rotate, Favorite, Hide, Add/Remove from Album).
+    // Moving to OS Trash is irreversible here and is never pushed onto photoUndoStack.
+    property var photoUndoStack: []
+    property var photoRedoStack: []
+    readonly property bool canUndoPhotoAction: photoUndoStack.length > 0
+    readonly property bool canRedoPhotoAction: photoRedoStack.length > 0
+    readonly property string undoPhotoActionLabel: photoUndoStack.length > 0 ? String(photoUndoStack[photoUndoStack.length - 1].label || "") : ""
+    readonly property string redoPhotoActionLabel: photoRedoStack.length > 0 ? String(photoRedoStack[photoRedoStack.length - 1].label || "") : ""
+
+    function pushPhotoUndo(entry) {
+        photoUndoStack = photoUndoStack.concat([entry]).slice(-50);
+        photoRedoStack = [];
+    }
+    function applyPhotoUndoEntry(entry, reverse) {
+        if (!entry) return false;
+        if (entry.kind === "rotate") {
+            const left = reverse ? !entry.left : entry.left;
+            return Library.rotate(entry.paths, left) > 0;
+        }
+        if (entry.kind === "favorite") {
+            if (reverse) {
+                const toOn = entry.prevStates.filter(s => s.on).map(s => s.path);
+                const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
+                if (toOn.length > 0) Library.setFavorite(toOn, true);
+                if (toOff.length > 0) Library.setFavorite(toOff, false);
+                return entry.prevStates.every(s => Boolean(Library.isFavorite(s.path)) === s.on);
+            }
+            Library.setFavorite(entry.paths, entry.nextOn);
+            return entry.paths.every(p => Boolean(Library.isFavorite(p)) === entry.nextOn);
+        }
+        if (entry.kind === "hidden") {
+            if (reverse) {
+                const toOn = entry.prevStates.filter(s => s.on).map(s => s.path);
+                const toOff = entry.prevStates.filter(s => !s.on).map(s => s.path);
+                if (toOn.length > 0) Library.setHidden(toOn, true);
+                if (toOff.length > 0) Library.setHidden(toOff, false);
+                return entry.prevStates.every(s => Boolean(Library.isHidden(s.path)) === s.on);
+            }
+            Library.setHidden(entry.paths, entry.nextOn);
+            return entry.paths.every(p => Boolean(Library.isHidden(p)) === entry.nextOn);
+        }
+        if (entry.kind === "removeFromAlbum") {
+            if (reverse)
+                return Library.addToAlbum(entry.albumId, entry.paths);
+            Library.removeFromAlbum(entry.albumId, entry.paths);
+            return true;
+        }
+        if (entry.kind === "addToAlbum") {
+            if (reverse) {
+                Library.removeFromAlbum(entry.albumId, entry.paths);
+                return true;
+            }
+            return Library.addToAlbum(entry.albumId, entry.paths);
+        }
+        return false;
+    }
+    function undoPhotoAction() {
+        if (photoUndoStack.length === 0) return false;
+        const entry = photoUndoStack[photoUndoStack.length - 1];
+        if (!applyPhotoUndoEntry(entry, true))
+            return false;
+        photoUndoStack = photoUndoStack.slice(0, -1);
+        photoRedoStack = photoRedoStack.concat([entry]).slice(-50);
+        return true;
+    }
+    function redoPhotoAction() {
+        if (photoRedoStack.length === 0) return false;
+        const entry = photoRedoStack[photoRedoStack.length - 1];
+        if (!applyPhotoUndoEntry(entry, false))
+            return false;
+        photoRedoStack = photoRedoStack.slice(0, -1);
+        photoUndoStack = photoUndoStack.concat([entry]).slice(-50);
+        return true;
+    }
+
     function say(title, detail) {
         alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
     function toggleFavorite() {
         const all = targets();
-        if (all.length > 0)
-            Library.setFavorite(all, !all.every(path => Library.isFavorite(path)));
+        if (all.length === 0)
+            return;
+        const prevStates = all.map(p => ({ path: p, on: Boolean(Library.isFavorite(p)) }));
+        const nextOn = !prevStates.every(s => s.on);
+        Library.setFavorite(all, nextOn);
+        if (all.every(p => Boolean(Library.isFavorite(p)) === nextOn))
+            pushPhotoUndo({ kind: "favorite", label: nextOn ? "Favorite" : "Unfavorite", paths: all, prevStates: prevStates, nextOn: nextOn });
     }
     property var adjustTargets: []
     function openAdjustDateTime() {
@@ -449,6 +529,8 @@ Window {
         if (all.length === 0)
             return;
         const turned = Library.rotate(all, left);
+        if (turned > 0)
+            pushPhotoUndo({ kind: "rotate", label: left ? "Rotate Left" : "Rotate Right", paths: all, left: left });
         if (turned < all.length) {
             say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turned) + " photos couldn’t be rotated."),
                 "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
@@ -494,7 +576,10 @@ Window {
         const all = targets();
         if (all.length === 0)
             return;
+        const prevStates = all.map(p => ({ path: p, on: Boolean(Library.isHidden(p)) }));
         Library.setHidden(all, hide);
+        if (all.every(p => Boolean(Library.isHidden(p)) === hide))
+            pushPhotoUndo({ kind: "hidden", label: hide ? "Hide" : "Unhide", paths: all, prevStates: prevStates, nextOn: hide });
     }
     // Delete: out of an album, when one is shown; else to the Trash, asked
     // first. With Command, to the Trash from anywhere.
@@ -503,7 +588,9 @@ Window {
         if (all.length === 0)
             return;
         if (!always && !searching && source.startsWith("album:")) {
-            Library.removeFromAlbum(source.slice(6), all);
+            const albumId = source.slice(6);
+            Library.removeFromAlbum(albumId, all);
+            pushPhotoUndo({ kind: "removeFromAlbum", label: "Remove from Album", albumId: albumId, paths: all });
             return;
         }
         alert.ask(named(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?"),
@@ -553,8 +640,8 @@ Window {
     }
     function addTo(id) {
         const all = targets();
-        if (all.length > 0)
-            Library.addToAlbum(id, all);
+        if (all.length > 0 && Library.addToAlbum(id, all))
+            pushPhotoUndo({ kind: "addToAlbum", label: "Add to Album", albumId: id, paths: all });
     }
     function openAddToAlbumPicker() {
         const all = targets();
