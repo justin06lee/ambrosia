@@ -304,7 +304,7 @@ Window {
         const entry = historyUndoStack[historyUndoStack.length - 1];
         historyUndoStack = historyUndoStack.slice(0, -1);
         historyRedoStack = historyRedoStack.concat([entry]).slice(-30);
-        history = entry.before.slice();
+        history = History.restoreRemoved(history, entry.removed);
         chooseOnly(-1);
         kept.history = History.written(history);
         return true;
@@ -314,7 +314,7 @@ Window {
         const entry = historyRedoStack[historyRedoStack.length - 1];
         historyRedoStack = historyRedoStack.slice(0, -1);
         historyUndoStack = historyUndoStack.concat([entry]).slice(-30);
-        history = entry.after.slice();
+        history = History.dropEntries(history, entry.removed);
         chooseOnly(-1);
         kept.history = History.written(history);
         return true;
@@ -324,13 +324,12 @@ Window {
         deleting = false;
         if (chosenEntry < 0)
             return;
-        const before = history.slice();
-        const after = History.without(history, chosen);
-        if (after.length !== before.length) {
-            historyUndoStack = historyUndoStack.concat([{ before: before, after: after.slice() }]).slice(-30);
+        const removed = History.captureRemoved(history, chosen);
+        if (removed.length > 0) {
+            historyUndoStack = historyUndoStack.concat([{ removed: removed }]).slice(-30);
             historyRedoStack = [];
         }
-        history = after;
+        history = History.without(history, chosen);
         chooseOnly(-1);
         kept.history = History.written(history);
     }

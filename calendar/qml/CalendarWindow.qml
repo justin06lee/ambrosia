@@ -245,8 +245,10 @@ Window {
         const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
         if (file === undefined)
             return;
+        const now = Date.now();
         const prevText = file.text;
-        const text = Logic.reminderMoved(prevText, at.list, at.uid, days, minutes, Date.now());
+        const beforeSnap = Logic.reminderSnapshot(prevText, at.list, at.uid, now);
+        const text = Logic.reminderMoved(prevText, at.list, at.uid, days, minutes, now);
         if (text === "")
             return;
         if (!App.writeReminders(at.list, text)) {
@@ -255,7 +257,8 @@ Window {
             loadReminders();
             return;
         }
-        undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: key }]).slice(-60);
+        const afterSnap = Logic.reminderSnapshot(text, at.list, at.uid, now);
+        undone = undone.concat([{ kind: "reminder", listId: at.list, uid: at.uid, beforeSnap: beforeSnap, afterSnap: afterSnap, selectKey: key }]).slice(-60);
         redone = [];
         loadReminders();
     }
@@ -264,8 +267,10 @@ Window {
         const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
         if (file === undefined)
             return;
+        const now = Date.now();
         const prevText = file.text;
-        const text = Logic.reminderDeleted(prevText, at.list, at.uid, Date.now());
+        const beforeSnap = Logic.reminderSnapshot(prevText, at.list, at.uid, now);
+        const text = Logic.reminderDeleted(prevText, at.list, at.uid, now);
         if (text === "")
             return;
         if (!App.writeReminders(at.list, text)) {
@@ -274,7 +279,7 @@ Window {
             loadReminders();
             return;
         }
-        undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: key }]).slice(-60);
+        undone = undone.concat([{ kind: "reminder", listId: at.list, uid: at.uid, beforeSnap: beforeSnap, afterSnap: null, selectKey: key }]).slice(-60);
         redone = [];
         chosen = "";
         loadReminders();
@@ -284,15 +289,17 @@ Window {
         const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim()) ? dateStr.trim() : today;
         const cleanTime = /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : "";
         const files = Array.from(App.reminderFiles());
+        const now = Date.now();
         if (editKey !== "") {
             const at = Logic.reminderAt(editKey);
             const file = at === null ? undefined : files.find(each => each.id === at.list);
             if (file === undefined)
                 return;
             const prevText = file.text;
+            const beforeSnap = Logic.reminderSnapshot(prevText, at.list, at.uid, now);
             const text = Logic.reminderUpdated(prevText, at.list, at.uid, {
                 title: title, date: cleanDate, time: cleanTime, notes: notes,
-            }, Date.now());
+            }, now);
             if (text !== "") {
                 if (!App.writeReminders(at.list, text)) {
                     console.warn("Calendar: couldn’t update reminder in", at.list);
@@ -300,7 +307,8 @@ Window {
                     loadReminders();
                     return;
                 }
-                undone = undone.concat([{ kind: "reminder", listId: at.list, before: prevText, selectKey: editKey }]).slice(-60);
+                const afterSnap = Logic.reminderSnapshot(text, at.list, at.uid, now);
+                undone = undone.concat([{ kind: "reminder", listId: at.list, uid: at.uid, beforeSnap: beforeSnap, afterSnap: afterSnap, selectKey: editKey }]).slice(-60);
                 redone = [];
             }
             loadReminders();
@@ -309,7 +317,7 @@ Window {
             const target = files[0];
             const id = target ? target.id : "reminders";
             const prevText = target ? target.text : "";
-            const created = Logic.reminderCreated(prevText, id, title, cleanDate, cleanTime, Date.now());
+            const created = Logic.reminderCreated(prevText, id, title, cleanDate, cleanTime, now);
             if (created.text !== "") {
                 if (!App.writeReminders(id, created.text)) {
                     console.warn("Calendar: couldn’t create reminder in", id);
@@ -317,7 +325,8 @@ Window {
                     loadReminders();
                     return;
                 }
-                undone = undone.concat([{ kind: "reminder", listId: id, before: prevText, selectKey: created.key }]).slice(-60);
+                const afterSnap = Logic.reminderSnapshot(created.text, id, created.uid, now);
+                undone = undone.concat([{ kind: "reminder", listId: id, uid: created.uid, beforeSnap: null, afterSnap: afterSnap, selectKey: created.key }]).slice(-60);
                 redone = [];
             }
             loadReminders();
@@ -408,16 +417,30 @@ Window {
         if (entry && entry.kind === "reminder") {
             const curFile = Array.from(App.reminderFiles()).find(each => each.id === entry.listId);
             const curText = curFile ? curFile.text : "";
-            if (!App.writeReminders(entry.listId, entry.before)) {
+            const applied = Logic.reminderApplySnapshot(curText, entry.listId, entry.uid, entry.afterSnap, entry.beforeSnap, Date.now());
+            if (applied.status === "conflict") {
+                reportSaveError(qsTr("Couldn’t undo: this reminder was changed elsewhere."));
+                return { kind: "drop" };
+            }
+            if (!App.writeReminders(entry.listId, applied.text)) {
                 reportSaveError(qsTr("Couldn’t restore reminder. Check disk space and permissions."));
                 return null;
             }
             loadReminders();
-            if (entry.selectKey && Logic.reminderAt(entry.selectKey) !== null)
+            if (entry.beforeSnap === null && chosen === entry.selectKey)
+                chosen = "";
+            else if (entry.beforeSnap !== null && entry.selectKey && Logic.reminderAt(entry.selectKey) !== null)
                 chosen = entry.selectKey;
             ++revision;
             settle();
-            return { kind: "reminder", listId: entry.listId, before: curText, selectKey: entry.selectKey };
+            return {
+                kind: "reminder",
+                listId: entry.listId,
+                uid: entry.uid,
+                beforeSnap: entry.afterSnap,
+                afterSnap: entry.beforeSnap,
+                selectKey: entry.selectKey,
+            };
         }
         const ids = Object.keys(entry.before);
         const inverse = {};
@@ -475,23 +498,29 @@ Window {
         return { before: inverse };
     }
     function undo() {
-        if (undone.length === 0)
-            return;
-        const last = undone[undone.length - 1];
-        const inv = restore(last);
-        if (inv !== null) {
+        while (undone.length > 0) {
+            const last = undone[undone.length - 1];
+            const inv = restore(last);
+            if (inv === null)
+                return;
             undone = undone.slice(0, -1);
+            if (inv.kind === "drop")
+                continue;
             redone = redone.concat([inv]);
+            return;
         }
     }
     function redo() {
-        if (redone.length === 0)
-            return;
-        const last = redone[redone.length - 1];
-        const inv = restore(last);
-        if (inv !== null) {
+        while (redone.length > 0) {
+            const last = redone[redone.length - 1];
+            const inv = restore(last);
+            if (inv === null)
+                return;
             redone = redone.slice(0, -1);
+            if (inv.kind === "drop")
+                continue;
             undone = undone.concat([inv]);
+            return;
         }
     }
 

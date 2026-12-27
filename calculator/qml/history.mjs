@@ -21,6 +21,41 @@ export function without(list, places) {
     return list.filter((entry, at) => !places.includes(at));
 }
 
+// Capture only the deleted entries with their distance from the oldest end of
+// `list` so Undo can splice ONLY those entries back into their exact original
+// positions without wiping any new calculations added at the front in between.
+export function captureRemoved(list, places) {
+    const uniq = Array.from(new Set(places)).filter(at => at >= 0 && at < list.length).sort((a, b) => a - b);
+    const total = list.length;
+    return uniq.map(at => ({ fromEnd: total - 1 - at, entry: list[at] }));
+}
+
+export function restoreRemoved(list, removedItems, most = 300) {
+    const next = list.slice();
+    // Restore oldest-first (smallest fromEnd first) so every entry lands at its exact prior place.
+    const ordered = removedItems.slice().sort((a, b) => a.fromEnd - b.fromEnd);
+    for (const item of ordered) {
+        const insertAt = Math.max(0, Math.min(next.length, next.length - item.fromEnd));
+        next.splice(insertAt, 0, item.entry);
+    }
+    return next.slice(0, most);
+}
+
+export function dropEntries(list, removedItems) {
+    const targets = removedItems.map(item => item.entry);
+    const used = new Set();
+    const out = [];
+    for (const row of list) {
+        const matchIdx = targets.findIndex((t, i) => !used.has(i) && (t === row || (t.at === row.at && t.asked === row.asked && t.shown === row.shown)));
+        if (matchIdx >= 0) {
+            used.add(matchIdx);
+            continue;
+        }
+        out.push(row);
+    }
+    return out;
+}
+
 // The sums chosen in the sidebar: { chosen, anchor, lead }, the places
 // chosen in order, where a run of them began and where it was last taken
 // to. `picked` is a click on one: alone; "toggle" (with Command) in or out

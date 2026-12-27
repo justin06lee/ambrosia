@@ -299,44 +299,72 @@ Window {
         fontRedoStack = [];
     }
     function undoFontAction() {
-        if (fontUndoStack.length === 0) return false;
-        const entry = fontUndoStack[fontUndoStack.length - 1];
-        if (entry.kind === "active") {
-            if (!Library.setFamilyEnabled(entry.family, Boolean(entry.from))) {
-                say("Couldn’t " + (entry.from ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
-                return false;
+        while (fontUndoStack.length > 0) {
+            const entry = fontUndoStack[fontUndoStack.length - 1];
+            if (entry.kind === "active") {
+                if (!Library.setFamilyEnabled(entry.family, Boolean(entry.from))) {
+                    say("Couldn’t " + (entry.from ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                    return false;
+                }
+            } else if (entry.kind === "collection") {
+                if (Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
+                    say("Couldn’t undo deleting “" + entry.name + "”.", "A collection with that name already exists.");
+                    fontUndoStack = fontUndoStack.slice(0, -1);
+                    continue;
+                }
+                const next = Object.assign({}, collections || {});
+                next[entry.name] = entry.members.slice();
+                collections = next;
+            } else if (entry.kind === "smartCollection") {
+                if ((smartCollections || []).some(sc => sc.id === entry.id)) {
+                    fontUndoStack = fontUndoStack.slice(0, -1);
+                    continue;
+                }
+                const next = (smartCollections || []).slice();
+                const at = Math.max(0, Math.min(next.length, entry.index));
+                next.splice(at, 0, Object.assign({}, entry.item));
+                smartCollections = next;
+            } else {
+                fontUndoStack = fontUndoStack.slice(0, -1);
+                continue;
             }
-        } else if (entry.kind === "collections") {
-            collections = entry.before;
-        } else if (entry.kind === "smartCollections") {
-            smartCollections = entry.before;
-        } else {
-            return false;
+            fontUndoStack = fontUndoStack.slice(0, -1);
+            fontRedoStack = fontRedoStack.concat([entry]).slice(-50);
+            return true;
         }
-        fontUndoStack = fontUndoStack.slice(0, -1);
-        fontRedoStack = fontRedoStack.concat([entry]).slice(-50);
-        return true;
+        return false;
     }
     function redoFontAction() {
-        if (fontRedoStack.length === 0) return false;
-        const entry = fontRedoStack[fontRedoStack.length - 1];
-        if (entry.kind === "active") {
-            if (!Library.setFamilyEnabled(entry.family, Boolean(entry.to))) {
-                say("Couldn’t " + (entry.to ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
-                return false;
+        while (fontRedoStack.length > 0) {
+            const entry = fontRedoStack[fontRedoStack.length - 1];
+            if (entry.kind === "active") {
+                if (!Library.setFamilyEnabled(entry.family, Boolean(entry.to))) {
+                    say("Couldn’t " + (entry.to ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                    return false;
+                }
+            } else if (entry.kind === "collection") {
+                if (!Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
+                    fontRedoStack = fontRedoStack.slice(0, -1);
+                    continue;
+                }
+                collections = Book.withoutCollection(collections, entry.name);
+                if (section === "collection:" + entry.name) section = "all";
+            } else if (entry.kind === "smartCollection") {
+                if (!(smartCollections || []).some(sc => sc.id === entry.id)) {
+                    fontRedoStack = fontRedoStack.slice(0, -1);
+                    continue;
+                }
+                smartCollections = Book.withoutSmartCollection(smartCollections, entry.id);
+                if (section === "smart:" + entry.id) section = "all";
+            } else {
+                fontRedoStack = fontRedoStack.slice(0, -1);
+                continue;
             }
-        } else if (entry.kind === "collections") {
-            collections = entry.after;
-            if (entry.removedSection && section === entry.removedSection) section = "all";
-        } else if (entry.kind === "smartCollections") {
-            smartCollections = entry.after;
-            if (entry.removedSection && section === entry.removedSection) section = "all";
-        } else {
-            return false;
+            fontRedoStack = fontRedoStack.slice(0, -1);
+            fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
+            return true;
         }
-        fontRedoStack = fontRedoStack.slice(0, -1);
-        fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
-        return true;
+        return false;
     }
 
     function setFamilyActive(family, active) {
@@ -388,13 +416,13 @@ Window {
         takeKeys();
     }
     function deleteCollection(name) {
-        const before = collections;
-        const after = Book.withoutCollection(collections, name);
-        if (after === before) return;
-        collections = after;
+        if (!Object.prototype.hasOwnProperty.call(collections || {}, name))
+            return;
+        const members = Array.isArray(collections[name]) ? collections[name].slice() : [];
+        collections = Book.withoutCollection(collections, name);
         if (section === "collection:" + name)
             section = "all";
-        pushFontUndo({ kind: "collections", label: "Delete Collection", before: before, after: after, removedSection: "collection:" + name });
+        pushFontUndo({ kind: "collection", label: "Delete Collection", name: name, members: members });
     }
     function newSmartCollection() {
         smartSheet.openNew();
@@ -413,13 +441,14 @@ Window {
         selected = "";
     }
     function deleteSmartCollection(id) {
-        const before = smartCollections;
-        const after = Book.withoutSmartCollection(smartCollections, id);
-        if (after === before) return;
-        smartCollections = after;
+        const list = smartCollections || [];
+        const idx = list.findIndex(sc => sc.id === id);
+        if (idx < 0) return;
+        const item = Object.assign({}, list[idx]);
+        smartCollections = Book.withoutSmartCollection(list, id);
         if (section === "smart:" + id)
             section = "all";
-        pushFontUndo({ kind: "smartCollections", label: "Delete Smart Collection", before: before, after: after, removedSection: "smart:" + id });
+        pushFontUndo({ kind: "smartCollection", label: "Delete Smart Collection", id: id, item: item, index: idx });
     }
     function familiesInSection(sectionKey) {
         return Book.listed(families, {
