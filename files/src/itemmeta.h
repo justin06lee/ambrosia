@@ -3,25 +3,29 @@
 #include "metadata.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
+#include <QList>
 #include <QMetaObject>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QSet>
 #include <QSize>
 #include <QString>
 #include <QThreadPool>
 
+#include <algorithm>
 #include <atomic>
 #include <dirent.h>
 #include <functional>
 #include <memory>
 #include <sys/stat.h>
-#ifdef __linux__
-#include <sys/vfs.h>
-#elif defined(__APPLE__)
+#ifdef __APPLE__
 #include <sys/mount.h>
 #include <sys/param.h>
+#include <sys/ucred.h>
 #endif
 
 // Off-GUI-thread probe for Finder Icon View "Show item info" and empty-folder
@@ -30,15 +34,21 @@
 // (opendir == nullptr) leave itemInfo blank and emptyDir false.
 // Local files and network/FUSE mounts use separate 2-thread pools so two hung
 // probes on a dead network mount can never stall local folders or starve
-// QThreadPool::globalInstance(). Results hop back to the GUI thread via
-// QCoreApplication::instance() guarded by a shared atomic alive flag (never
-// dereferencing a QObject/QPointer from a worker).
+// QThreadPool::globalInstance(). Local vs network classification reads ONLY a
+// cached mount table (/proc/self/mountinfo on Linux, getmntinfo(MNT_NOWAIT) on
+// macOS) and matches mount-point prefixes purely in memory — the GUI thread
+// NEVER calls statfs()/stat()/opendir() on the target path.
 namespace FolderItemMeta {
 
 struct Result {
     bool emptyDir = false;
     bool readable = true;
     QString itemInfo;
+};
+
+struct MountEntry {
+    QString mountPoint;
+    bool network = false;
 };
 
 inline QThreadPool *localPool()
@@ -68,54 +78,119 @@ inline QThreadPool *pool()
     return localPool();
 }
 
-inline bool isNetworkFsMagic(quint64 magic)
-{
-    switch (magic) {
-    case 0x6969ULL:     // NFS_SUPER_MAGIC
-    case 0x517BULL:     // SMB_SUPER_MAGIC
-    case 0xFE534D42ULL: // SMB2_SUPER_MAGIC
-    case 0xFF534D42ULL: // CIFS_SUPER_MAGIC
-    case 0x65735546ULL: // FUSE_SUPER_MAGIC (sshfs, gvfs, rclone, etc.)
-    case 0x65735543ULL: // FUSE_CTL_SUPER_MAGIC
-    case 0x01021997ULL: // V9FS_MAGIC
-    case 0x6B414653ULL: // AFS_FS_MAGIC
-    case 0x564CULL:     // NCP_SUPER_MAGIC
-    case 0x00C36400ULL: // CEPH_SUPER_MAGIC
-    case 0x2011BAB0ULL: // OCFS2_SUPER_MAGIC
-        return true;
-    default:
-        return false;
-    }
-}
-
 inline bool isNetworkFsName(const QString &fsName)
 {
     const QString lower = fsName.toLower();
     return lower == QLatin1String("smbfs") || lower == QLatin1String("cifs")
+        || lower == QLatin1String("smb") || lower == QLatin1String("smb3")
         || lower == QLatin1String("nfs") || lower == QLatin1String("nfs4")
         || lower == QLatin1String("afpfs") || lower == QLatin1String("webdav")
+        || lower == QLatin1String("davfs") || lower == QLatin1String("9p")
+        || lower == QLatin1String("ceph") || lower == QLatin1String("afs")
+        || lower == QLatin1String("ncpfs") || lower == QLatin1String("ocfs2")
         || lower == QLatin1String("ftp") || lower == QLatin1String("autofs")
+        || lower == QLatin1String("rclone")
         || lower.contains(QLatin1String("fuse")) || lower.contains(QLatin1String("sshfs"));
+}
+
+inline QString unescapeMountInfoField(const QString &raw)
+{
+    QString out = raw;
+    out.replace(QLatin1String("\\040"), QLatin1String(" "));
+    out.replace(QLatin1String("\\011"), QLatin1String("\t"));
+    out.replace(QLatin1String("\\012"), QLatin1String("\n"));
+    out.replace(QLatin1String("\\134"), QLatin1String("\\"));
+    return out;
+}
+
+// Parses Linux /proc/self/mountinfo content into mount entries sorted longest
+// mountPoint first for O(M) in-memory prefix matching.
+inline QList<MountEntry> parseMountInfo(const QString &content)
+{
+    QList<MountEntry> entries;
+    const QStringList lines = content.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    for (const QString &line : lines) {
+        const int sep = line.indexOf(QLatin1String(" - "));
+        if (sep < 0)
+            continue;
+        const QStringList pre = line.left(sep).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const QStringList post = line.mid(sep + 3).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        if (pre.size() < 5 || post.isEmpty())
+            continue;
+        QString mp = unescapeMountInfoField(pre.at(4));
+        while (mp.size() > 1 && mp.endsWith(QLatin1Char('/')))
+            mp.chop(1);
+        entries.push_back({mp, isNetworkFsName(post.at(0))});
+    }
+    std::sort(entries.begin(), entries.end(), [](const MountEntry &a, const MountEntry &b) {
+        return a.mountPoint.size() > b.mountPoint.size();
+    });
+    return entries;
+}
+
+// Pure in-memory prefix classification against a mount list sorted longest-first.
+// Never touches the filesystem or blocks on any dead mount.
+inline bool classifyPathFromMounts(const QString &path, const QList<MountEntry> &mounts)
+{
+    if (path.contains(QLatin1String("/gvfs/")) || path.startsWith(QLatin1String("/net/")))
+        return true;
+    for (const MountEntry &m : mounts) {
+        if (m.mountPoint == QLatin1String("/")) {
+            if (path.startsWith(QLatin1Char('/')))
+                return m.network;
+        } else if (path == m.mountPoint || path.startsWith(m.mountPoint + QLatin1Char('/'))) {
+            return m.network;
+        }
+    }
+    return false;
+}
+
+inline QList<MountEntry> readSystemMountTable()
+{
+#ifdef __linux__
+    QFile f(QStringLiteral("/proc/self/mountinfo"));
+    if (f.open(QIODevice::ReadOnly))
+        return parseMountInfo(QString::fromUtf8(f.readAll()));
+    return {};
+#elif defined(__APPLE__)
+    QList<MountEntry> entries;
+    struct statfs *mnts = nullptr;
+    const int n = ::getmntinfo(&mnts, MNT_NOWAIT);
+    for (int i = 0; i < n; ++i) {
+        QString mp = QString::fromLocal8Bit(mnts[i].f_mntonname);
+        while (mp.size() > 1 && mp.endsWith(QLatin1Char('/')))
+            mp.chop(1);
+        const bool net = !(mnts[i].f_flags & MNT_LOCAL)
+            || isNetworkFsName(QString::fromLocal8Bit(mnts[i].f_fstypename));
+        entries.push_back({mp, net});
+    }
+    std::sort(entries.begin(), entries.end(), [](const MountEntry &a, const MountEntry &b) {
+        return a.mountPoint.size() > b.mountPoint.size();
+    });
+    return entries;
+#else
+    return {};
+#endif
+}
+
+inline QList<MountEntry> cachedMounts(bool forceRefresh = false)
+{
+    static QMutex mu;
+    static QList<MountEntry> cache;
+    static QElapsedTimer age;
+    static bool initialized = false;
+    QMutexLocker lock(&mu);
+    if (!initialized || forceRefresh || age.elapsed() >= 30000) {
+        cache = readSystemMountTable();
+        age.start();
+        initialized = true;
+    }
+    return cache;
 }
 
 inline bool isNetworkPath(const QString &path)
 {
-    if (path.contains(QLatin1String("/gvfs/")) || path.startsWith(QLatin1String("/net/")))
-        return true;
-    const QByteArray native = QFile::encodeName(path);
-#ifdef __linux__
-    struct statfs st{};
-    if (::statfs(native.constData(), &st) == 0)
-        return isNetworkFsMagic(static_cast<quint64>(st.f_type));
-#elif defined(__APPLE__)
-    struct statfs st{};
-    if (::statfs(native.constData(), &st) == 0) {
-        if (!(st.f_flags & MNT_LOCAL))
-            return true;
-        return isNetworkFsName(QString::fromLocal8Bit(st.f_fstypename));
-    }
-#endif
-    return false;
+    return classifyPathFromMounts(path, cachedMounts());
 }
 
 inline QThreadPool *poolForPath(const QString &path, bool forceNetwork = false)

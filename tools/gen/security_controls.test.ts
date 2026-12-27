@@ -1326,24 +1326,71 @@ Item {
             wait(15);
             compare(editedCount, 0);
 
-            // Reopen, edit To + Subject, then Cancel (closeWithoutSending) -> MUST fire scheduledEdited
+            // Reopen, edit To + Subject, then Cancel (closeWithoutSending) -> opens confirmation prompt!
             compose.openWith("bad@typo", "Hi", "Old text", "draft-1", "", "", [], "", "sched-9");
             wait(20);
             compose.toField.text = "fixed@ok.test";
             compose.subjField.text = "Updated";
             compose.closeWithoutSending();
             wait(15);
+            compare(compose.closeConfirmOpen, true);
+            compare(compose.visible, true);
+            compare(editedCount, 0);
+
+            function findByName(item, name) {
+                if (!item) return null;
+                if (item.objectName === name) return item;
+                const kids = item.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findByName(kids[i], name);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+
+            // Clicking Cancel on confirmation stays in Compose without saving
+            const stayBtn = findByName(compose, "stayEditingBtn");
+            const discardBtn = findByName(compose, "discardEditsBtn");
+            const saveBtn = findByName(compose, "saveEditsBtn");
+            verify(stayBtn && discardBtn && saveBtn);
+            mouseClick(stayBtn, stayBtn.width / 2, stayBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(compose.closeConfirmOpen, false);
+            compare(compose.visible, true);
+            compare(editedCount, 0);
+
+            // Close again and click Don't Save -> discards edits, does NOT fire scheduledEdited
+            compose.closeWithoutSending();
+            wait(15);
+            compare(compose.closeConfirmOpen, true);
+            mouseClick(discardBtn, discardBtn.width / 2, discardBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(compose.visible, false);
+            compare(editedCount, 0);
+
+            // Reopen, edit To + Subject, Cancel -> Save -> fires scheduledEdited
+            compose.openWith("bad@typo", "Hi", "Old text", "draft-1", "", "", [], "", "sched-9");
+            wait(20);
+            compose.toField.text = "fixed@ok.test";
+            compose.subjField.text = "Updated";
+            compose.closeWithoutSending();
+            wait(15);
+            compare(compose.closeConfirmOpen, true);
+            mouseClick(saveBtn, saveBtn.width / 2, saveBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(compose.visible, false);
             compare(editedCount, 1);
             compare(lastEdited.schedId, "sched-9");
             compare(lastEdited.to, "fixed@ok.test");
             compare(lastEdited.subject, "Updated");
 
-            // Reopen, edit To, press Save Draft -> MUST fire scheduledEdited
+            // Reopen, edit To, press Save Draft -> fires scheduledEdited directly without prompt
             compose.openWith("fixed@ok.test", "Updated", "Old text", "draft-1", "", "", [], "", "sched-9");
             wait(20);
             compose.toField.text = "saved@ok.test";
             compose.saveDraftAndClose();
             wait(15);
+            compare(compose.closeConfirmOpen, false);
             compare(editedCount, 2);
             compare(lastEdited.to, "saved@ok.test");
         }
@@ -1415,12 +1462,21 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     const QString root = QString::fromUtf8(argv[1]);
 
-    // A. Local vs network pool separation & starvation immunity
+    // A. Local vs network pool separation, cached mountinfo classification (zero statfs on path), & starvation immunity
     check(FolderItemMeta::localPool() != FolderItemMeta::networkPool(), "localPool and networkPool are distinct");
-    check(FolderItemMeta::isNetworkFsMagic(0x6969ULL), "NFS classified as network");
-    check(FolderItemMeta::isNetworkFsMagic(0xFE534D42ULL), "SMB2 classified as network");
-    check(FolderItemMeta::isNetworkFsMagic(0x65735546ULL), "FUSE classified as network");
-    check(!FolderItemMeta::isNetworkFsMagic(0xEF53ULL), "ext4 classified as local");
+    const QString fakeMountInfo = QStringLiteral(
+        "22 1 8:1 / / rw,relatime - ext4 /dev/sda1 rw\\n"
+        "58 22 0:45 / /mnt/nas rw,relatime - nfs4 nas.local:/export rw\\n"
+        "59 22 0:46 / /mnt/team\\\\040share rw,relatime - cifs //nas/team rw\\n"
+        "60 22 0:47 / /home/u/sshfs rw,relatime - fuse.sshfs u@host:/ rw\\n"
+        "61 22 8:2 / /mnt/nas/local_bind rw,relatime - ext4 /dev/sda2 rw\\n");
+    const auto mounts = FolderItemMeta::parseMountInfo(fakeMountInfo);
+    check(!FolderItemMeta::classifyPathFromMounts("/home/u/Docs/a.txt", mounts), "ext4 classified as local");
+    check(FolderItemMeta::classifyPathFromMounts("/mnt/nas/dead/file.txt", mounts), "nfs4 classified as network without touching path");
+    check(FolderItemMeta::classifyPathFromMounts("/mnt/team share/report.pdf", mounts), "escaped space cifs mount classified as network");
+    check(FolderItemMeta::classifyPathFromMounts("/home/u/sshfs/code", mounts), "fuse.sshfs classified as network");
+    check(!FolderItemMeta::classifyPathFromMounts("/mnt/nas/local_bind/ok", mounts), "longest mount prefix overrides parent nfs");
+    check(!FolderItemMeta::classifyPathFromMounts("/mnt/nas2/ok", mounts), "sibling prefix trap stays local");
     check(FolderItemMeta::isNetworkFsName("smbfs") && FolderItemMeta::isNetworkFsName("nfs") && FolderItemMeta::isNetworkFsName("macfuse"), "macOS network/fuse fs names classified as network");
     check(!FolderItemMeta::isNetworkFsName("apfs"), "apfs classified as local");
     check(FolderItemMeta::isNetworkPath("/run/user/1000/gvfs/smb-share:server=nas/file"), "gvfs path classified as network");
@@ -1688,6 +1744,159 @@ Item {
             }
             expect(run.stdout).toContain("PASS   : qmltestrunner::RemindMeInteractive::test_steppers_calendar_clock_drag_and_keys()");
             expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test("Round SY: real PDF permission bitmask (PdfPerms), Files zero-statfs mountinfo routing, Disk Utility sibling LVM allowed & image-on-LVM/RAID refused", () => {
+        // 1. Verify itemmeta.h NEVER calls ::statfs on the target path
+        const itemMetaH = readFileSync(join(ROOT, "files/src/itemmeta.h"), "utf8");
+        expect(itemMetaH).not.toContain("::statfs(");
+        expect(itemMetaH).toContain("/proc/self/mountinfo");
+        expect(itemMetaH).toContain("MNT_NOWAIT");
+
+        // 2. Verify preview-app/src/document.cpp never hardcodes "Allowed" for any open PDF
+        const docCpp = readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8");
+        expect(docCpp).not.toContain('open ? QStringLiteral("Allowed")');
+        expect(docCpp).toContain("PdfPerms::inspectFile(");
+
+        // 3. Compiled C++ test for PdfPerms (unencrypted, fully restricted, partial print-only, unreadable -> Unknown)
+        //    and RestorePlan (sibling LVM LVs allowed, nested/ancestor refused, image on LVM/RAID built on target refused)
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0)
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-sy-"));
+        try {
+            const cpp = join(dir, "test_sy.cpp");
+            const bin = join(dir, "test_sy");
+            writeFileSync(
+                cpp,
+                `#include "pdfperms.h"
+#include "restoreplan.h"
+#include <QDir>
+#include <QFile>
+#include <cstdio>
+#include <cstdlib>
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    const QString root = QString::fromUtf8(argv[1]);
+
+    // A. PdfPerms: 1) Unencrypted PDF -> all Allowed
+    const QString plainPdf = root + "/plain.pdf";
+    {
+        QFile f(plainPdf); check(f.open(QIODevice::WriteOnly), "plain.pdf");
+        f.write("%PDF-1.7\\n1 0 obj<< /Type /Catalog >>endobj\\ntrailer<< /Root 1 0 R >>\\n%%EOF\\n");
+    }
+    const auto pPlain = PdfPerms::inspectFile(plainPdf, false);
+    check(!pPlain.encrypted && pPlain.known && pPlain.allowPrinting && pPlain.allowCopying && pPlain.allowModifyPages, "plain PDF allows all");
+    check(pPlain.toVariantMap(false, false).value("printingText").toString() == "Allowed", "plain PDF Printing=Allowed");
+
+    // 2) Restricted PDF: /P -3904 (bits 3,4,5,6,9,10,11 all 0) -> Printing & Copying Not Allowed!
+    const QString lockedPdf = root + "/restricted.pdf";
+    {
+        QFile f(lockedPdf); check(f.open(QIODevice::WriteOnly), "restricted.pdf");
+        f.write("%PDF-1.7\\n"
+                "5 0 obj\\n<< /Filter /Standard /V 2 /R 3 /Length 128 /P -3904 >>\\nendobj\\n"
+                "trailer\\n<< /Size 6 /Root 1 0 R /Encrypt 5 0 R >>\\n%%EOF\\n");
+    }
+    const auto pRest = PdfPerms::inspectFile(lockedPdf, true);
+    check(pRest.encrypted && pRest.known, "restricted PDF parsed");
+    check(!pRest.allowPrinting && !pRest.allowCopying && !pRest.allowChangeAttributes && !pRest.allowModifyPages && !pRest.allowAnnotating && !pRest.allowForms && !pRest.allowAccessibility, "all restricted flags false");
+    const QVariantMap vmRest = pRest.toVariantMap(false, true);
+    check(vmRest.value("printingText").toString() == "Not Allowed", "restricted PDF Printing=Not Allowed");
+    check(vmRest.value("copyingText").toString() == "Not Allowed", "restricted PDF Copying=Not Allowed");
+
+    // 3) Partial permissions PDF: allow Printing (bit 3 = 0x0004) + Accessibility (bit 10 = 0x0200), deny Copying (bit 5) & Pages (bit 11)
+    //    -3904 + 4 + 512 = -3388
+    const QString partialPdf = root + "/partial.pdf";
+    {
+        QFile f(partialPdf); check(f.open(QIODevice::WriteOnly), "partial.pdf");
+        f.write("%PDF-1.7\\n"
+                "7 0 obj\\n<< /Filter /Standard /V 4 /R 4 /P -3388 >>\\nendobj\\n"
+                "trailer\\n<< /Encrypt 7 0 R >>\\n%%EOF\\n");
+    }
+    const auto pPart = PdfPerms::inspectFile(partialPdf, true);
+    check(pPart.encrypted && pPart.known && pPart.allowPrinting && pPart.allowAccessibility && !pPart.allowCopying && !pPart.allowModifyPages && !pPart.allowForms, "partial PDF bitmask decoded accurately");
+    check(pPart.toVariantMap(false, true).value("printingText").toString() == "Allowed", "partial PDF Printing=Allowed");
+    check(pPart.toVariantMap(false, true).value("copyingText").toString() == "Not Allowed", "partial PDF Copying=Not Allowed");
+
+    // 4) Encrypted PDF with unreadable/missing /Encrypt object -> Unknown (never Allowed!)
+    const QString unreadablePdf = root + "/unknown.pdf";
+    {
+        QFile f(unreadablePdf); check(f.open(QIODevice::WriteOnly), "unknown.pdf");
+        f.write("%PDF-1.7\\ntrailer\\n<< /Encrypt 99 0 R >>\\n%%EOF\\n");
+    }
+    const auto pUnk = PdfPerms::inspectFile(unreadablePdf, true);
+    check(pUnk.encrypted && !pUnk.known, "missing Encrypt obj yields known=false");
+    check(pUnk.toVariantMap(false, true).value("printingText").toString() == "Unknown", "unreadable Encrypt yields Printing=Unknown");
+    check(pUnk.toVariantMap(false, true).value("copyingText").toString() == "Unknown", "unreadable Encrypt yields Copying=Unknown");
+
+    // B. RestorePlan: sibling LVM LVs allowed, ancestor/descendant refused, image on LVM/RAID built on target refused
+    const QString sysBlock = root + "/sys/class/block";
+    QDir().mkpath(sysBlock + "/dm-0/slaves/sdb1");
+    QDir().mkpath(sysBlock + "/dm-1/slaves/sdb1"); // sibling LV on the SAME PV sdb1!
+    QDir().mkpath(sysBlock + "/dm-2/slaves/dm-0"); // nested stacked DM on top of dm-0!
+    QDir().mkpath(sysBlock + "/md0/slaves/sdb2");
+    QDir().mkpath(sysBlock + "/dm-3/slaves/sdc1"); // unrelated disk sdc
+
+    using BI = RestorePlan::BlockInfo;
+    BI lv0; lv0.path = "/org/freedesktop/UDisks2/block_devices/dm_2d0"; lv0.device = "/dev/dm-0"; lv0.drive = "/org/freedesktop/UDisks2/drives/D1"; lv0.size = 131072;
+    BI lv1; lv1.path = "/org/freedesktop/UDisks2/block_devices/dm_2d1"; lv1.device = "/dev/dm-1"; lv1.drive = "/org/freedesktop/UDisks2/drives/D1"; lv1.size = 262144;
+    BI nested; nested.path = "/org/freedesktop/UDisks2/block_devices/dm_2d2"; nested.device = "/dev/dm-2"; nested.size = 131072;
+    BI diskB; diskB.path = "/org/freedesktop/UDisks2/block_devices/sdb"; diskB.device = "/dev/sdb"; diskB.size = 524288;
+    BI partB1; partB1.path = "/org/freedesktop/UDisks2/block_devices/sdb1"; partB1.device = "/dev/sdb1"; partB1.size = 262144;
+
+    // Sibling LVM volumes sharing PV sdb1: restoring dm-0 onto dm-1 MUST BE ALLOWED
+    const auto rSib = RestorePlan::validateSource(lv0.path, lv1, lv0, sysBlock);
+    check(rSib.ok, "sibling LVM dm-0 -> dm-1 sharing PV sdb1 is allowed");
+
+    // Nested dm-2 -> dm-0 -> sdb1 onto dm-0 MUST BE REFUSED
+    const auto rNest = RestorePlan::validateSource(nested.path, lv0, nested, sysBlock);
+    check(!rNest.ok && rNest.error.contains("overlap"), "nested dm-2 -> dm-0 refused");
+
+    // dm-0 onto parent partition sdb1 or whole disk sdb MUST BE REFUSED
+    check(!RestorePlan::validateSource(lv0.path, partB1, lv0, sysBlock).ok, "dm-0 -> parent sdb1 refused");
+    check(!RestorePlan::validateSource(lv0.path, diskB, lv0, sysBlock).ok, "dm-0 -> parent whole disk sdb refused");
+    check(!RestorePlan::validateSource(diskB.path, lv0, diskB, sysBlock).ok, "whole disk sdb -> child dm-0 refused");
+
+    // Image file on LVM dm-0 (built on sdb1) or MD RAID md0 (built on sdb2) targeting whole disk sdb or sdb1 MUST BE REFUSED
+    const QString imgPath = root + "/backup.img";
+    { QFile f(imgPath); check(f.open(QIODevice::WriteOnly), "backup.img"); f.write(QByteArray(4096, 'b')); }
+    const auto rImgLvm = RestorePlan::validateSource(imgPath, diskB, BI{}, sysBlock, {}, "/dev/dm-0");
+    check(!rImgLvm.ok && rImgLvm.error.contains("located on the target volume"), "image on LVM dm-0 built on target disk sdb refused");
+    const auto rImgRaid = RestorePlan::validateSource(imgPath, diskB, BI{}, sysBlock, {}, "/dev/md0");
+    check(!rImgRaid.ok && rImgRaid.error.contains("located on the target volume"), "image on MD RAID md0 built on target disk sdb refused");
+    const auto rImgPart = RestorePlan::validateSource(imgPath, partB1, BI{}, sysBlock, {}, "/dev/dm-0");
+    check(!rImgPart.ok && rImgPart.error.contains("located on the target volume"), "image on LVM dm-0 built on target partition sdb1 refused");
+    // Image on sibling LVM dm-1 targeting dm-0 is ALLOWED (sibling LVs)
+    const auto rImgSib = RestorePlan::validateSource(imgPath, lv0, BI{}, sysBlock, {}, "/dev/dm-1");
+    check(rImgSib.ok, "image on sibling LVM dm-1 targeting dm-0 allowed");
+    // Image on unrelated LVM dm-3 (sdc1) targeting sdb is ALLOWED
+    const auto rImgOther = RestorePlan::validateSource(imgPath, diskB, BI{}, sysBlock, {}, "/dev/dm-3");
+    check(rImgOther.ok, "image on unrelated LVM dm-3 targeting sdb allowed");
+
+    std::printf("ROUND_SY_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync(
+                "clang++",
+                ["-std=c++20", "-O2", "-I", join(ROOT, "preview-app/src"), "-I", join(ROOT, "disk-utility/src"), cpp, "-o", bin, ...flags],
+                { encoding: "utf8" },
+            );
+            if (compile.status !== 0)
+                throw new Error(`clang++ test_sy failed:\n${compile.stderr}`);
+            const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_sy failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_SY_OK");
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

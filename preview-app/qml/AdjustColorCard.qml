@@ -369,27 +369,19 @@ Item {
                 const grad = ctx.createLinearGradient(3, 0, 14, 0);
                 grad.addColorStop(0, "#ffffff");
                 grad.addColorStop(1, "#141414");
-                ctx.save();
-                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
-                ctx.clip();
                 ctx.fillStyle = grad;
                 ctx.fillRect(3.0, 3.0, 11.0, 10.6);
-                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.4);
                 ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
-                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
+                ctx.strokeRect(2.1, 2.1, 12.8, 12.4);
             } else if (kind === "shpHigh") {
-                ctx.save();
-                rrect(3.0, 3.0, 11.0, 10.6, 1.3);
-                ctx.clip();
                 ctx.fillStyle = "#ffffff"; ctx.fillRect(3.0, 3.0, 5.5, 10.6);
                 ctx.fillStyle = "#141414"; ctx.fillRect(8.5, 3.0, 5.5, 10.6);
-                ctx.restore();
                 ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
-                rrect(3.0, 3.0, 11.0, 10.6, 1.4); ctx.stroke();
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.4);
                 ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
-                rrect(2.1, 2.1, 12.8, 12.4, 2.0); ctx.stroke();
+                ctx.strokeRect(2.1, 2.1, 12.8, 12.4);
             }
         }
     }
@@ -569,12 +561,12 @@ Item {
                             const ctx = getContext("2d");
                             if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
-                            // Crisp white triangular roof (top edge aligned to y=272 at 2x)
+                            // Crisp white triangular roof (top edge y=272, base y=287 at 2x)
                             ctx.fillStyle = "#ffffff";
                             ctx.beginPath();
                             ctx.moveTo(6, 0.5);
-                            ctx.lineTo(11.3, 6.5);
-                            ctx.lineTo(0.7, 6.5);
+                            ctx.lineTo(11.3, 7.5);
+                            ctx.lineTo(0.7, 7.5);
                             ctx.closePath();
                             ctx.fill();
                             // Lower house outline filled with neutral HUD ground, plus bright bar for mid/high
@@ -582,15 +574,15 @@ Item {
                             ctx.strokeStyle = "#ffffff";
                             ctx.lineWidth = 1.0;
                             ctx.beginPath();
-                            ctx.rect(1.2, 6.8, 9.6, 6.4);
+                            ctx.rect(1.2, 7.0, 9.6, 5.8);
                             ctx.fill();
                             ctx.stroke();
                             if (handleCanvas.modelData === "mid") {
-                                ctx.fillStyle = "#f4f3f2";
-                                ctx.fillRect(2.2, 9.0, 7.6, 2.0);
+                                ctx.fillStyle = "#f9f8f7";
+                                ctx.fillRect(2.2, 9.5, 7.6, 2.0);
                             } else if (handleCanvas.modelData === "high") {
                                 ctx.fillStyle = "#ffffff";
-                                ctx.fillRect(2.2, 9.0, 7.6, 2.0);
+                                ctx.fillRect(2.2, 9.5, 7.6, 2.0);
                             }
                         }
                         MouseArea {

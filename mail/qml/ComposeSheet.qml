@@ -17,6 +17,7 @@ Rectangle {
     property var initialAttachments: []
     property string errorText: ""
     property bool sendLaterMenuOpen: false
+    property bool closeConfirmOpen: false
     property bool plainFormat: Prefs.messageFormat === "plain"
     property var attachments: []
     property var hostWindow: null
@@ -127,6 +128,7 @@ Rectangle {
         initialAttachments = attachments.slice();
         errorText = "";
         sendLaterMenuOpen = false;
+        closeConfirmOpen = false;
         visible = true;
         Qt.callLater(() => (toAddr ? bodyEdit : toField).forceActiveFocus());
     }
@@ -182,21 +184,27 @@ Rectangle {
         sheet.draftId = savedDraft;
         if (sheet.scheduledId !== "")
             sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        sheet.closeConfirmOpen = false;
         sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
     }
 
-    function closeWithoutSending() {
-        if (sheet.scheduledId !== "" && sheet.hasEdits()) {
-            const atts = sheet.attachments.slice();
-            const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts) || sheet.draftId;
-            sheet.draftId = savedDraft;
-            sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
-        }
+    function discardAndClose() {
+        sheet.closeConfirmOpen = false;
         sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
+    }
+
+    // Matches macOS Mail: closing an edited message asks Save / Don't Save / Cancel
+    // rather than silently overwriting the scheduled message or losing edits.
+    function closeWithoutSending() {
+        if (sheet.hasEdits()) {
+            sheet.closeConfirmOpen = true;
+            return;
+        }
+        sheet.discardAndClose();
     }
 
     function sendNow() {
@@ -256,7 +264,8 @@ Rectangle {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !linkSheet.visible
         onActivated: {
-            if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
+            if (sheet.closeConfirmOpen) sheet.closeConfirmOpen = false;
+            else if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
             else sheet.closeWithoutSending();
         }
     }
@@ -679,6 +688,73 @@ Rectangle {
         id: linkSheet
         onApplied: (url) => sheet.applyLink(url)
         onRemoved: sheet.removeLink()
+    }
+    // macOS Mail "Save changes to this message?" prompt when closing an edited compose sheet
+    Rectangle {
+        id: closeConfirmSheet
+        objectName: "closeConfirmSheet"
+        visible: sheet.closeConfirmOpen
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, 0.28)
+        z: 60
+        MouseArea { anchors.fill: parent; onClicked: {} }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 340
+            height: 136
+            radius: 14
+            color: Look.sheetFill
+            border.width: 1
+            border.color: Look.sheetRim
+            Column {
+                anchors { fill: parent; margins: 18 }
+                spacing: 10
+                Text {
+                    width: parent.width
+                    text: "Save changes to this message?"
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                    color: Look.ink; renderType: Text.NativeRendering
+                }
+                Text {
+                    width: parent.width
+                    text: sheet.scheduledId !== ""
+                        ? "You can save your changes to the scheduled message or discard them."
+                        : "You can save this message as a draft or discard your changes."
+                    wrapMode: Text.WordWrap
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: Look.secondary; renderType: Text.NativeRendering
+                }
+                Item {
+                    width: parent.width; height: 26
+                    Rectangle {
+                        objectName: "discardEditsBtn"
+                        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                        width: 92; height: 24; radius: 7
+                        color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Don't Save"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.discardAndClose() }
+                    }
+                    Row {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        spacing: 8
+                        Rectangle {
+                            objectName: "stayEditingBtn"
+                            width: 66; height: 24; radius: 7
+                            color: Look.formPush
+                            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.closeConfirmOpen = false }
+                        }
+                        Rectangle {
+                            objectName: "saveEditsBtn"
+                            width: 66; height: 24; radius: 7
+                            color: Look.accent
+                            Text { anchors.centerIn: parent; text: "Save"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.saveDraftAndClose() }
+                        }
+                    }
+                }
+            }
+        }
     }
     // macOS 27 Mail Send Later dropdown anchored beneath the Send split chevron
     Rectangle {
