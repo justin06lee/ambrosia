@@ -689,7 +689,7 @@ Window {
     Timer {
         interval: 1000
         repeat: true
-        running: win.scheduledEmails.some(x => x && !x.failed)
+        running: win.scheduledEmails.some(x => x && !x.failed && !x.attempted)
         onTriggered: {
             const res = Scheduled.processDueScheduled(
                 win.scheduledEmails,
@@ -1368,7 +1368,19 @@ Window {
         }
     }
     onVisibleChanged: ensureShown()
-    Component.onCompleted: ensureShown()
+    function recoverInterruptedScheduledEmails() {
+        const res = Scheduled.recoverInterruptedScheduled(scheduledEmails, (next) => saveScheduledEmails(next));
+        if (res.recovered > 0) {
+            remindToastText = res.recovered === 1
+                ? "1 scheduled email was interrupted mid-send — check Sent before retrying."
+                : (res.recovered + " scheduled emails were interrupted mid-send — check Sent before retrying.");
+            remindToastTimer.restart();
+        }
+    }
+    Component.onCompleted: {
+        recoverInterruptedScheduledEmails();
+        ensureShown();
+    }
 
     MenuBar { win: win }
 

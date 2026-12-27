@@ -391,6 +391,27 @@ Window {
 
     // ---- changes, each undone as one ----
 
+    // Write calendars that gain events (or are newly created) BEFORE calendars
+    // that lose events (or are removed) so a crash between two Store.write calls
+    // never drops an event during a cross-calendar move or undo.
+    function crashSafeWriteOrder(ids, beforeTexts, afterCountFn) {
+        const countEvents = (ics) => {
+            if (typeof ics !== "string" || ics === "") return 0;
+            const m = ics.match(/BEGIN:VEVENT/g);
+            return m ? m.length : 0;
+        };
+        return ids.slice().sort((a, b) => {
+            const afterA = afterCountFn(a);
+            const afterB = afterCountFn(b);
+            const isRemA = afterA < 0 ? 1 : 0;
+            const isRemB = afterB < 0 ? 1 : 0;
+            if (isRemA !== isRemB) return isRemA - isRemB;
+            const deltaA = afterA - countEvents(beforeTexts[a]);
+            const deltaB = afterB - countEvents(beforeTexts[b]);
+            return deltaB - deltaA;
+        });
+    }
+
     // `deed` changes the calendars named (in place, or `calendars`
     // itself); they are written, and what they said before is kept for
     // Undo.
@@ -399,8 +420,12 @@ Window {
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
         deed();
+        const ordered = crashSafeWriteOrder(ids, before, (id) => {
+            const cal = calendarOf(id);
+            return cal === null ? -1 : (cal.events ? cal.events.length : 0);
+        });
         let ok = true;
-        for (const id of ids) {
+        for (const id of ordered) {
             const calendar = calendarOf(id);
             if (calendar !== null) {
                 if (!save(calendar, before))
@@ -495,8 +520,14 @@ Window {
                 targets[id] = entry.before[id];
             }
         }
+        const ordered = crashSafeWriteOrder(ids, inverse, (id) => {
+            const t = targets[id];
+            if (t === null || t === undefined) return -1;
+            const m = String(t).match(/BEGIN:VEVENT/g);
+            return m ? m.length : 0;
+        });
         let ok = true;
-        for (const id of ids) {
+        for (const id of ordered) {
             const text = targets[id];
             if (text === null) {
                 if (!Store.remove(id)) {
@@ -960,7 +991,7 @@ Window {
         const at = find(key), to = calendarOf(id);
         if (at === null || to === null || at.calendar === to)
             return false;
-        const ok = change([at.calendar.id, to.id], () => {
+        const ok = change([to.id, at.calendar.id], () => {
             const moving = at.calendar.events.filter(each => each.uid === at.event.uid);
             at.calendar.events = at.calendar.events.filter(each => each.uid !== at.event.uid);
             to.events = to.events.concat(moving);

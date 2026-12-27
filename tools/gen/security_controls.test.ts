@@ -12106,3 +12106,220 @@ int main(int argc, char **argv) {
         }
     });
 });
+
+describe("Round XK: quit/crash-in-the-middle audit (Mail scheduled, Photos edit recovery, Font Book XML self-heal)", () => {
+    test("Mail scheduled.mjs persists attempted=true before sendFn and recovers interrupted sends without auto-resending", async () => {
+        const mod = await import(join(ROOT, "mail/qml/scheduled.mjs"));
+        const initial = [
+            { id: "m1", draftId: "d1", to: "a@b.c", subject: "Hello", body: "Body", sendAt: 1000 },
+        ];
+        let persisted: any[] = initial;
+        let sawAttemptedBeforeSend = false;
+        let sendCalls = 0;
+
+        // Simulate crash mid-SMTP: sendFn observes attempted=true already persisted, then throws a fatal abort
+        // that simulates process death before post-send persist runs.
+        try {
+            mod.processDueScheduled(
+                persisted,
+                2000,
+                (it: any) => {
+                    sendCalls++;
+                    const onDisk = persisted.find((x: any) => x.id === it.id);
+                    sawAttemptedBeforeSend = Boolean(onDisk && onDisk.attempted === true);
+                    throw new Error("SIMULATED_CRASH");
+                },
+                (next: any[]) => {
+                    // Stop accepting writes after simulated crash to emulate process kill mid-send
+                    if (sendCalls > 0) throw new Error("PROCESS_DEAD");
+                    persisted = next;
+                },
+            );
+        } catch (_) {
+            // Expected simulated crash
+        }
+        expect(sawAttemptedBeforeSend).toBe(true);
+        expect(persisted[0].attempted).toBe(true);
+
+        // Simulated restart: recoverInterruptedScheduled converts attempted=true -> failed=true, attempted=false
+        const rec = mod.recoverInterruptedScheduled(persisted, (next: any[]) => { persisted = next; });
+        expect(rec.recovered).toBe(1);
+        expect(persisted[0].attempted).toBe(false);
+        expect(persisted[0].failed).toBe(true);
+        expect(String(persisted[0].lastError)).toContain("interrupted");
+
+        // Next 1s timer tick MUST NOT auto-resend the interrupted email!
+        let timerSendCalls = 0;
+        const tick = mod.processDueScheduled(
+            persisted,
+            3000,
+            () => { timerSendCalls++; return ""; },
+            (next: any[]) => { persisted = next; },
+        );
+        expect(timerSendCalls).toBe(0);
+        expect(tick.sent).toBe(0);
+        expect(persisted.length).toBe(1);
+
+        // Manual Retry (sendScheduledNow) still works and removes the entry on success
+        let retrySawAttempted = false;
+        const retry = mod.sendScheduledNow(
+            persisted,
+            "m1",
+            4000,
+            (it: any) => {
+                const onDisk = persisted.find((x: any) => x.id === it.id);
+                retrySawAttempted = Boolean(onDisk && onDisk.attempted === true);
+                return "";
+            },
+            (next: any[]) => { persisted = next; },
+        );
+        expect(retrySawAttempted).toBe(true);
+        expect(retry.ok).toBe(true);
+        expect(persisted.length).toBe(0);
+    });
+
+    test("Real compiled Photos Library::load() recovers missing rendered edits after mid-rename crash and cleans stale temps & orphans", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xk-photos-"));
+        try {
+            const qtLib = "/opt/homebrew/lib";
+            const qtInclude = "/opt/homebrew/include";
+            const moc = "/opt/homebrew/share/qt/libexec/moc";
+            const mocOut = join(tmp, "moc_library.cpp");
+            const rMoc = spawnSync(
+                moc,
+                [join(ROOT, "photos/src/library.h"), "-o", mocOut, `-I${qtInclude}`, `-I${ROOT}`],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (rMoc.status !== 0) throw new Error(`moc failed: ${rMoc.stderr}`);
+
+            const cpp = join(tmp, "test_xk_photos.cpp");
+            const bin = join(tmp, "test_xk_photos");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
+#include <QTimer>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "photos/src/library.h")}"
+#include "${join(ROOT, "photos/src/shot.h")}"
+#include "${join(ROOT, "photos/src/thumbs.h")}"
+#include "${join(ROOT, "photos/src/video.h")}"
+
+namespace Shot {
+qint64 taken(const QString &) { return 0; }
+bool turn(const QString &, bool) { return false; }
+QVariantMap values(const QString &) { return {}; }
+}
+namespace Video {
+bool available() { return false; }
+const QStringList &kinds() { static const QStringList k; return k; }
+bool is(const QString &) { return false; }
+bool probe(const QString &, Facts &) { return false; }
+bool rotate(const QString &, bool) { return false; }
+QString trim(const QString &, qint64, qint64, bool) { return {}; }
+bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
+}
+QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+
+    QImage img(24, 24, QImage::Format_RGB32);
+    img.fill(QColor(200, 60, 40));
+    const QString photoPath = root + "/shot.png";
+    assert(img.save(photoPath, "PNG"));
+
+    QString editFile;
+    QString editsDir;
+    {
+        Library lib(root, true);
+        QVariantMap params{{"bw", true}, {"exposure", 0.1}, {"saturation", 1.0}};
+        assert(lib.applyEdits(photoPath, params));
+        const QUrl u = lib.editedUrl(photoPath);
+        assert(u.isValid());
+        editFile = u.toLocalFile();
+        assert(QFileInfo(editFile).isFile());
+        editsDir = QFileInfo(editFile).absolutePath();
+    }
+
+    // Simulate crash between commitSave() and std::rename():
+    // - library.json has edits for photoPath
+    // - final rendered editFile is missing
+    // - stale .ambrosia-tmp- file and an orphan rendered file exist in editsDir
+    assert(QFile::remove(editFile));
+    const QString staleTmp = editsDir + "/stale.jpg.ambrosia-tmp-deadbeef";
+    const QString orphanRendered = editsDir + "/0000000000000000000000000000000000000000.jpg";
+    { QFile f(staleTmp); assert(f.open(QIODevice::WriteOnly)); f.write("partial"); }
+    { QFile f(orphanRendered); assert(f.open(QIODevice::WriteOnly)); f.write("orphan"); }
+
+    // Restart Photos: Library::load() MUST re-render missing editFile AND clean both stale temp & orphan!
+    {
+        Library lib2(root, true);
+        const QUrl u2 = lib2.editedUrl(photoPath);
+        assert(u2.isValid());
+        assert(QFileInfo(u2.toLocalFile()).isFile());
+        assert(!QFileInfo::exists(staleTmp));
+        assert(!QFileInfo::exists(orphanRendered));
+    }
+
+    std::cout << "XK_PHOTOS_OK\\n";
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    join(ROOT, "photos/src/library.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_xk_photos failed: ${c.stderr}`);
+            const libDir = join(tmp, "lib");
+            mkdirSync(libDir, { recursive: true });
+            const r = spawnSync(bin, [libDir], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    HOME: tmp,
+                    XDG_CACHE_HOME: join(tmp, "cache"),
+                    XDG_DATA_HOME: join(tmp, "data"),
+                },
+            });
+            if (r.status !== 0) throw new Error(`test_xk_photos failed (${r.status}): ${r.stdout} ${r.stderr}`);
+            expect(r.stdout).toContain("XK_PHOTOS_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

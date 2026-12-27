@@ -309,6 +309,7 @@ void Library::load()
     const QFileInfo fi(m_kept);
     if (!fi.exists()) {
         m_corrupt = false;
+        reconcileEditFiles();
         return;
     }
     constexpr qint64 kMaxBytes = 32ll << 20;
@@ -395,6 +396,54 @@ void Library::load()
     for (auto it = edits.begin(); it != edits.end(); ++it) {
         if (it.value().isObject())
             m_edits.insert(it.key(), it.value().toObject().toVariantMap());
+    }
+    reconcileEditFiles();
+}
+
+void Library::reconcileEditFiles()
+{
+    m_editFiles.clear();
+    const QString dir = m_cache + QStringLiteral("/edits");
+    const QDir editDir(dir);
+    QSet<QString> expectedFiles;
+
+    // 1. Bind existing rendered edit files for every saved edit, or re-render if
+    // a previous session crashed between commitSave() and std::rename().
+    for (auto it = m_edits.constBegin(); it != m_edits.constEnd(); ++it) {
+        const QString &photoPath = it.key();
+        const QString hash = QString::fromLatin1(
+            QCryptographicHash::hash(photoPath.toUtf8(), QCryptographicHash::Sha1).toHex());
+        const QString pngPath = dir + QLatin1Char('/') + hash + QStringLiteral(".png");
+        const QString jpgPath = dir + QLatin1Char('/') + hash + QStringLiteral(".jpg");
+        if (QFileInfo(pngPath).isFile()) {
+            m_editFiles.insert(photoPath, pngPath);
+            expectedFiles.insert(QFileInfo(pngPath).fileName());
+        } else if (QFileInfo(jpgPath).isFile()) {
+            m_editFiles.insert(photoPath, jpgPath);
+            expectedFiles.insert(QFileInfo(jpgPath).fileName());
+        } else if (QFileInfo(photoPath).isFile()) {
+            QString outPath, stagedPath;
+            if (renderEditStaged(photoPath, it.value(), &outPath, &stagedPath)) {
+                if (std::rename(QFile::encodeName(stagedPath).constData(),
+                                QFile::encodeName(outPath).constData()) == 0) {
+                    m_editFiles.insert(photoPath, outPath);
+                    expectedFiles.insert(QFileInfo(outPath).fileName());
+                } else {
+                    QFile::remove(stagedPath);
+                }
+            }
+        }
+    }
+
+    // 2. Clean up stale *.ambrosia-tmp-* files and orphan rendered files (e.g.
+    // from a crash during applyEdits, mergeDuplicateGroup, or revertEdits).
+    if (editDir.exists()) {
+        const QFileInfoList entries = editDir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
+        for (const QFileInfo &entry : entries) {
+            const QString name = entry.fileName();
+            if (name.contains(QStringLiteral(".ambrosia-tmp-")) || !expectedFiles.contains(name))
+                QFile::remove(entry.absoluteFilePath());
+        }
     }
 }
 
