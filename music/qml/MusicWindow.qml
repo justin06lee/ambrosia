@@ -140,6 +140,14 @@ Window {
         if (sec === "search")
             Qt.callLater(() => searchInput.forceActiveFocus());
     }
+    function isNavValid(nav) {
+        if (!nav) return false;
+        if (nav.section === "playlist" && nav.selectedPlaylist && !playlistExists(nav.selectedPlaylist))
+            return false;
+        if (nav.section === "smart" && nav.selectedPlaylist && !smartPlaylists.some(s => s.id === nav.selectedPlaylist))
+            return false;
+        return true;
+    }
     function goBack() {
         if (selectedAlbum !== "") {
             navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
@@ -151,21 +159,35 @@ Window {
             selectedArtist = "";
             return;
         }
-        if (navBackStack.length === 0) return;
-        navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
-        const prev = navBackStack[navBackStack.length - 1];
-        navBackStack = navBackStack.slice(0, navBackStack.length - 1);
-        applyNav(prev);
+        let stack = navBackStack.slice();
+        while (stack.length > 0) {
+            const prev = stack.pop();
+            if (!isNavValid(prev))
+                continue;
+            navBackStack = stack;
+            navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
+            applyNav(prev);
+            return;
+        }
+        navBackStack = [];
     }
     function goForward() {
-        if (navForwardStack.length === 0) return;
-        navBackStack = navBackStack.concat([snapshotNav()]).slice(-30);
-        const next = navForwardStack[navForwardStack.length - 1];
-        navForwardStack = navForwardStack.slice(0, navForwardStack.length - 1);
-        applyNav(next);
+        let stack = navForwardStack.slice();
+        while (stack.length > 0) {
+            const next = stack.pop();
+            if (!isNavValid(next))
+                continue;
+            navForwardStack = stack;
+            navBackStack = navBackStack.concat([snapshotNav()]).slice(-30);
+            applyNav(next);
+            return;
+        }
+        navForwardStack = [];
     }
     function createNewPlaylist() {
         const id = Library.createPlaylist("Playlist " + (Library.playlists.length + 1));
+        if (!id)
+            return;
         go("playlist", id);
     }
     function exportSelectedPlaylist() {
