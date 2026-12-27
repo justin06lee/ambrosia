@@ -7793,4 +7793,125 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round VR: old searchImprove: false carries over once to searchSaveHistory: false without overriding later re-enable", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vr-search-"));
+        try {
+            const qsDir = join(tmp, "Quickshell");
+            const qsIoDir = join(tmp, "Quickshell", "Io");
+            const shDir = join(tmp, "ShellTest");
+            mkdirSync(qsDir, { recursive: true });
+            mkdirSync(qsIoDir, { recursive: true });
+            mkdirSync(shDir, { recursive: true });
+            writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\nSingleton 1.0 Singleton.qml\n");
+            writeFileSync(join(qsDir, "Singleton.qml"), "import QtQuick\nItem {}\n");
+            writeFileSync(
+                join(qsDir, "Quickshell.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property string fakeJson: '{"migrated": 6, "searchImprove": false}'
+    function env(k) { return "${tmp.replace(/\\/g, "\\\\")}"; }
+    function statePath(p) { return ""; }
+}
+`,
+            );
+            writeFileSync(
+                join(qsIoDir, "qmldir"),
+                "module Quickshell.Io\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\nsingleton FileViewError 1.0 FileViewError.qml\n",
+            );
+            writeFileSync(join(qsIoDir, "FileViewError.qml"), "pragma Singleton\nimport QtQuick\nQtObject { enum Code { FileNotFound = 2 } }\n");
+            writeFileSync(
+                join(qsIoDir, "JsonAdapter.qml"),
+                `import QtQuick
+QtObject {}
+`,
+            );
+            writeFileSync(
+                join(qsIoDir, "FileView.qml"),
+                `import QtQuick
+import Quickshell
+Item {
+    id: fv
+    property string path: ""
+    property bool watchChanges: false
+    property bool blockAllReads: false
+    property bool printErrors: true
+    property string written: ""
+    signal fileChanged()
+    signal loaded()
+    signal adapterUpdated()
+    signal loadFailed(int error)
+    function text() { return Quickshell.fakeJson; }
+    function setText(t) { written = t; Quickshell.fakeJson = t; }
+    function reload() {
+        const obj = JSON.parse(Quickshell.fakeJson || "{}");
+        for (let i = 0; i < data.length; i++) {
+            const c = data[i];
+            if (!c) continue;
+            for (const k of Object.keys(obj)) {
+                if (c[k] !== undefined) c[k] = obj[k];
+            }
+        }
+        loaded();
+    }
+    Component.onCompleted: {
+        if (path.indexOf("settings.json") >= 0)
+            Qt.callLater(() => reload());
+    }
+}
+`,
+            );
+            writeFileSync(join(shDir, "Settings.qml"), readFileSync(join(ROOT, "shell/Settings.qml")));
+            writeFileSync(join(shDir, "focus_schedule.mjs"), readFileSync(join(ROOT, "shell/focus_schedule.mjs")));
+            writeFileSync(join(shDir, "qmldir"), "module ShellTest\nsingleton Settings 1.0 Settings.qml\n");
+
+            const tst = join(tmp, "tst_vr_migration.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Quickshell
+import ShellTest
+
+Item {
+    width: 100; height: 100
+    TestCase {
+        name: "SearchHistoryMigrationVR"
+        when: windowShown
+        function test_carries_searchImprove_false_once() {
+            tryCompare(Settings, "loaded", true);
+            // Old settings.json had migrated=6, searchImprove=false, no searchSaveHistory -> carried over as false!
+            compare(Settings.searchSaveHistory, false);
+            const savedAfterMigrate = JSON.parse(Settings.buildJson());
+            compare(savedAfterMigrate.migrated, 7);
+            compare(savedAfterMigrate.searchSaveHistory, false);
+
+            // User explicitly turns Save Recent Searches back ON -> stays ON even if migrate() runs again
+            Settings.searchSaveHistory = true;
+            Settings.migrate();
+            compare(Settings.searchSaveHistory, true);
+            compare(JSON.parse(Settings.buildJson()).searchSaveHistory, true);
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(runner, ["-platform", "offscreen", "-import", tmp, "-input", tst], {
+                encoding: "utf8",
+                timeout: 20000,
+            });
+            if (r.status !== 0)
+                throw new Error(`Round VR migration test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::SearchHistoryMigrationVR::test_carries_searchImprove_false_once()");
+            expect(r.stderr).not.toContain("ReferenceError");
+            // Also verify SpotlightPage fallback for un-migrated settings.json
+            const spotSrc = readFileSync(join(ROOT, "settings/qml/SpotlightPage.qml"), "utf8");
+            expect(spotSrc).toContain("Preferences.all.searchImprove !== false");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

@@ -11,7 +11,9 @@ Page {
 
     readonly property var off: Preferences.all.searchOff ?? []
     readonly property bool relatedContent: Preferences.all.searchRelatedContent ?? true
-    readonly property bool saveSearchHistory: Preferences.all.searchSaveHistory ?? true
+    readonly property bool saveSearchHistory: Preferences.all.searchSaveHistory !== undefined
+        ? Preferences.all.searchSaveHistory
+        : (Preferences.all.searchImprove !== false)
     readonly property bool clipboardSearch: Preferences.all.searchClipboard ?? false
     readonly property string clipboardDuration: Preferences.all.searchClipboardDuration ?? "8h"
 

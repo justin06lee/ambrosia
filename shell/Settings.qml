@@ -172,6 +172,7 @@ Singleton {
     property bool reloading: true
     // Extra keys written by Settings (Preferences.set) that aren't shell-owned.
     property var extraKeys: Object.create(null)
+    property bool hasExplicitSaveHistory: false
     property string lastWritten: ""
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
@@ -204,6 +205,7 @@ Singleton {
         try {
             const parsed = JSON.parse(rawText);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+            hasExplicitSaveHistory = Object.prototype.hasOwnProperty.call(parsed, "searchSaveHistory");
             const kept = Object.create(null);
             const known = new Set(managedKeys);
             for (const key of Object.keys(parsed)) {
@@ -501,6 +503,12 @@ Singleton {
             }
             adapter.menuBarHidden = hidden;
             adapter.migrated = 6;
+        }
+        if (adapter.migrated < 7) {
+            // Carry an old searchImprove: false preference over once into searchSaveHistory.
+            if (extraKeys && extraKeys.searchImprove === false && !hasExplicitSaveHistory)
+                adapter.searchSaveHistory = false;
+            adapter.migrated = 7;
         }
     }
 }
