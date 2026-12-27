@@ -11,6 +11,7 @@ Item {
     property alias dark: root.isDark
     property bool embedded: false
     property string deviceName: ""
+    onDeviceNameChanged: if (nameInput.text !== deviceName) nameInput.text = deviceName
     signal nameEdited(string value)
     signal committed(string value)
 
@@ -48,7 +49,11 @@ Item {
             font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.NativeRendering
-            onTextEdited: { root.deviceName = text; root.nameEdited(text) }
+            onTextEdited: {
+                if (!root.embedded)
+                    root.deviceName = text;
+                root.nameEdited(text);
+            }
             onEditingFinished: root.committed(text)
             Keys.onReturnPressed: (event) => { root.committed(text); event.accepted = true; }
             Keys.onEnterPressed: (event) => { root.committed(text); event.accepted = true; }

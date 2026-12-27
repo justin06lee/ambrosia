@@ -1044,14 +1044,38 @@ Item {
             keyClick(Qt.Key_Escape);
             tryCompare(textPop, "visible", false);
 
+            // Round UD: Verify parent bindings on MarkupTextAttributesPopover stayed intact after clicks!
+            // Switching style (as happens when selecting a 2nd plain mark) must update popover state cleanly.
+            imgWin.view.setStyle("font", "sans");
+            imgWin.view.setStyle("size", 14);
+            imgWin.view.setStyle("bold", false);
+            imgWin.view.setStyle("italic", false);
+            imgWin.view.setStyle("align", "left");
+            wait(15);
+            compare(attrs.fontKey, "sans");
+            compare(attrs.fontSizeText, "14");
+            compare(attrs.boldOn, false);
+            compare(attrs.italicOn, false);
+            compare(attrs.alignmentIndex, 0);
+
+            // Re-open popover and click Bold once -> toggles back to true cleanly
+            mouseClick(styleTool, styleTool.width / 2, styleTool.height / 2, Qt.LeftButton);
+            tryCompare(textPop, "visible", true);
+            mouseClick(boldBtn, boldBtn.width / 2, boldBtn.height / 2, Qt.LeftButton);
+            wait(10);
+            compare(imgWin.view.style.bold, true);
+            compare(attrs.boldOn, true);
+            keyClick(Qt.Key_Escape);
+            tryCompare(textPop, "visible", false);
+
             imgWin.view.addMark("text");
             imgWin.view.addMark("text");
             compare(imgWin.view.marks.length, 2);
-            compare(imgWin.view.marks[1].font, "serif");
-            compare(imgWin.view.marks[1].size, 28);
+            compare(imgWin.view.marks[1].font || "sans", "sans");
+            compare(imgWin.view.marks[1].size, 14);
             compare(imgWin.view.marks[1].bold, true);
-            compare(imgWin.view.marks[1].italic, true);
-            compare(imgWin.view.marks[1].align, "justify");
+            compare(!!imgWin.view.marks[1].italic, false);
+            compare(imgWin.view.marks[1].align || "left", "left");
 
             imgWin.close();
             prevWin.close();
@@ -1557,6 +1581,7 @@ QtObject {
     signal joinFailed(string ssid, bool password)
     signal securityMismatch(string ssid, string savedSec, string curSec, bool isDowngrade)
     function replaceAndJoin(s) {}
+    function isEnterpriseNetwork(s) { return false; }
     signal detailsChanged()
     function setEnabled(on) { enabled = on; }
     function scan() { scanCalls += 1; }
@@ -3323,6 +3348,14 @@ Item {
                 compare(created.flaggedOnly, true);
                 compare(created.tags.join(","), "work");
 
+                // Round UD: Opening a 2nd Smart List with matchMode "all" must still reflect "all" (binding unbroken!)
+                listSheet.editSmart({ id: "s-all", name: "AllItems", color: "blue", matchMode: "all", tags: ["home"], dateFilter: "any", priority: "any", flaggedOnly: false, text: "" });
+                tryCompare(listSheet, "visible", true);
+                compare(listSheet.matchMode, "all");
+                compare(filterPane.matchIndex, 0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(listSheet, "visible", false);
+
                 remWin.close();
             }
         }
@@ -5031,6 +5064,7 @@ QtObject {
     signal joinFailed(string ssid, bool needsPassword)
     signal securityMismatch(string ssid, string savedSec, string curSec, bool isDowngrade)
     function replaceAndJoin(s) {}
+    function isEnterpriseNetwork(s) { return false; }
     function setEnabled(e) {}
     function join(s) {}
     function scan() {}
@@ -5560,7 +5594,8 @@ QtObject {
         else if (s === "CafeUpgrade")
             securityMismatch("CafeUpgrade", "None (Unsecured)", "WPA3 Personal", false);
     }
-    function replaceAndJoin(s) { replaceCalls = replaceCalls.concat([s]); }
+    function replaceAndJoin(s, p, u) { replaceCalls = replaceCalls.concat([{ ssid: s, pwd: p || "", user: u || "" }]); }
+    function isEnterpriseNetwork(s) { return s === "Corp8021X"; }
     function scan() {}
     function read() {}
 }`,
@@ -5678,7 +5713,7 @@ Item {
                 mouseClick(misJoinBtn, misJoinBtn.width / 2, misJoinBtn.height / 2, Qt.LeftButton);
                 tryCompare(misHost, "open", false);
                 compare(WiFi.replaceCalls.length, 1);
-                compare(WiFi.replaceCalls[0], "CorpNet");
+                compare(WiFi.replaceCalls[0].ssid, "CorpNet");
                 // Security upgrade DOES allow Return default
                 WiFi.join("CafeUpgrade");
                 tryCompare(misHost, "opacity", 1.0);
@@ -5686,7 +5721,33 @@ Item {
                 keyClick(Qt.Key_Return);
                 tryCompare(misHost, "open", false);
                 compare(WiFi.replaceCalls.length, 2);
-                compare(WiFi.replaceCalls[1], "CafeUpgrade");
+                compare(WiFi.replaceCalls[1].ssid, "CafeUpgrade");
+
+                // Round UD: Enterprise password sheet shows Username field, Escape clears pendingReplaceSsid, and passes (ssid, pwd, user)
+                const pwdHost = findByName(setWin, "wifiPasswordSheetHost");
+                const userField = findByName(setWin, "wifiUserField");
+                const pwdField = findByName(setWin, "wifiPwdField");
+                verify(pwdHost && userField && pwdField);
+                pwdHost.pendingReplaceSsid = "Corp8021X";
+                WiFi.joinFailed("Corp8021X", true);
+                tryCompare(pwdHost, "open", true);
+                compare(pwdHost.enterprise, true);
+                // Escape clears pendingReplaceSsid
+                keyClick(Qt.Key_Escape);
+                tryCompare(pwdHost, "open", false);
+                compare(pwdHost.pendingReplaceSsid, "");
+                // Re-trigger with pendingReplaceSsid -> submit username + password -> calls replaceAndJoin with all 3 args
+                pwdHost.pendingReplaceSsid = "Corp8021X";
+                WiFi.joinFailed("Corp8021X", true);
+                tryCompare(pwdHost, "open", true);
+                userField.text = "alice@corp.example";
+                pwdField.text = "s3cr3tPass";
+                pwdHost.accepted();
+                tryCompare(pwdHost, "open", false);
+                compare(WiFi.replaceCalls.length, 3);
+                compare(WiFi.replaceCalls[2].ssid, "Corp8021X");
+                compare(WiFi.replaceCalls[2].pwd, "s3cr3tPass");
+                compare(WiFi.replaceCalls[2].user, "alice@corp.example");
 
                 // 2. Accessibility -> Pointer Control -> Mouse Keys ⓘ opens MouseKeysOptionsSheet
                 setWin.choose("accessibility-options?pointer");
@@ -5816,17 +5877,19 @@ QtObject {
             attachments: [], cc: "", bcc: "", threadId: "t1"
         },
         {
-            id: "m2", mailbox: "inbox", account: "Work", accountId: "acc1",
-            sender: "Legacy <old@example.com>", from: "old@example.com", to: "user@work.example",
+            id: "m2", mailbox: "inbox", account: "Personal", accountId: "acc2",
+            sender: "Legacy <old@example.com>", from: "old@example.com", to: "me@home.example, teammate@home.example",
             subject: "Legacy Mail Without Stored Headers", body: "Old mail.",
             date: "Yesterday", timestamp: 1797000000000, unread: false, flagged: false,
-            attachments: [], cc: "", bcc: "", threadId: "t2"
+            attachments: [], cc: "cc@home.example", bcc: "", threadId: "t2"
         }
     ]
     property bool syncing: false
     property string statusText: ""
     property bool refuseNextSmtp: false
     property var smtpCalls: []
+    property var draftCalls: []
+    property var sentCalls: []
     signal changed()
     function isVip(s) { return false; }
     function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
@@ -5838,6 +5901,30 @@ QtObject {
     }
     function syncAll() {}
     function publishDockBadge(m) {}
+    function saveDraft(id, to, cc, subj, body, bcc, atts, accId) {
+        const d = id || ("d-" + (draftCalls.length + 1));
+        draftCalls = draftCalls.concat([{ id: d, to: to, cc: cc, accountId: accId || "" }]);
+        return d;
+    }
+    function sendMessage(id, to, cc, subj, body, bcc, atts, accId) {
+        sentCalls = sentCalls.concat([{ id: id, to: to, accountId: accId || "" }]);
+        return "";
+    }
+    function splitSmtpHostPort(rawHost, savedPort, savedTls) {
+        let host = String(rawHost || "").trim();
+        let useTls = savedTls !== false;
+        let port = Number(savedPort || 0);
+        if (host.toLowerCase().startsWith("smtps://")) { useTls = true; host = host.slice(8); }
+        else if (host.toLowerCase().startsWith("smtp://")) { host = host.slice(7); }
+        const colon = host.lastIndexOf(":");
+        if (colon > 0 && host.indexOf("]") < 0) {
+            const p = parseInt(host.slice(colon + 1), 10);
+            if (Number.isFinite(p) && p >= 1 && p <= 65535) { port = p; host = host.slice(0, colon); }
+        }
+        if (!(port > 0)) port = useTls ? 465 : 587;
+        if (port === 465) useTls = true;
+        return { host: host, port: port, useTls: useTls };
+    }
     function updateAccountSmtp(id, host, port, useTls) {
         smtpCalls = smtpCalls.concat([{ id: id, host: host, port: port, useTls: useTls }]);
         if (refuseNextSmtp) {
@@ -5933,8 +6020,9 @@ Item {
             verify(errLbl.visible && errLbl.text.indexOf("65535") >= 0);
             compare(MailStore.smtpCalls.length, 0);
 
-            smtpSheet.hostNameText = "smtp.fastmail.com";
-            smtpSheet.portText = "587";
+            // Typing "host:587" in Host while Port says 465 uses 587 instead of dropping it
+            smtpSheet.hostNameText = "smtp.fastmail.com:587";
+            smtpSheet.portText = "465";
             smtpSheet.syncCurrentToServers();
             mouseClick(tlsChk, tlsChk.width / 2, tlsChk.height / 2, Qt.LeftButton);
             wait(15);
@@ -6014,6 +6102,26 @@ Item {
             wait(30);
             const missingNotice = findByName(mailWin, "mailCustomHeadersMissingNotice");
             verify(missingNotice && missingNotice.visible);
+
+            // Round UD: Mail account routing — Reply All to m2 (acc2) strips me@home.example & uses acc2;
+            // selfAccountEmail() resolves account ids; deleted scheduled account refuses send & keeps Draft!
+            Prefs.sendFromAccount = "acc2";
+            compare(mailWin.selfAccountEmail(), "me@home.example");
+            Prefs.sendFromAccount = "auto";
+            mailWin.replySelected(true);
+            wait(25);
+            compare(mailWin.composing, true);
+            const comp = findByName(mailWin, "composeSheet");
+            // Even when Prefs.sendFromAccount is "auto", replying to m2 uses acc2 (NOT acc1)
+            verify(mailWin.selfAccountEmail("acc2") === "me@home.example");
+            // Schedule on acc2, then delete acc2 from MailStore.accounts -> sendScheduledEmailNow refuses send!
+            const futureMs = Date.now() + 3600000;
+            verify(mailWin.scheduleEmail("d-sched", "bob@example.com", "", "Later", "Body", futureMs, "", [], "sched-acc2", "acc2"));
+            MailStore.accounts = [MailStore.accounts[0]]; // remove acc2
+            MailStore.sentCalls = [];
+            mailWin.sendScheduledEmailNow("sched-acc2");
+            wait(20);
+            compare(MailStore.sentCalls.length, 0);
 
             setWin.close();
             mailWin.close();

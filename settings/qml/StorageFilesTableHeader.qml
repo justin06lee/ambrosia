@@ -64,8 +64,10 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (root.sortColumn === "name") root.ascending = !root.ascending;
-                else { root.sortColumn = "name"; root.ascending = true; }
+                if (!root.embedded) {
+                    if (root.sortColumn === "name") root.ascending = !root.ascending;
+                    else { root.sortColumn = "name"; root.ascending = true; }
+                }
                 root.columnClicked("name");
             }
         }
@@ -82,7 +84,10 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sortColumn = "kind"; root.columnClicked("kind") }
+            onClicked: {
+                if (!root.embedded) root.sortColumn = "kind";
+                root.columnClicked("kind");
+            }
         }
     }
 
@@ -97,7 +102,10 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sortColumn = "accessed"; root.columnClicked("accessed") }
+            onClicked: {
+                if (!root.embedded) root.sortColumn = "accessed";
+                root.columnClicked("accessed");
+            }
         }
     }
 
@@ -113,8 +121,10 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (root.sortColumn === "size") root.ascending = !root.ascending;
-                else { root.sortColumn = "size"; root.ascending = false; }
+                if (!root.embedded) {
+                    if (root.sortColumn === "size") root.ascending = !root.ascending;
+                    else { root.sortColumn = "size"; root.ascending = false; }
+                }
                 root.columnClicked("size");
             }
         }

@@ -101,8 +101,9 @@ Item {
         editable: root.canEdit
         inputObjectName: "printerInfoNameInput"
         onValueEdited: function(next) {
-            root.printerName = next
-            root.fieldEdited("name", next)
+            if (!root.embedded)
+                root.printerName = next;
+            root.fieldEdited("name", next);
         }
     }
 
@@ -113,8 +114,9 @@ Item {
         editable: root.canEdit
         inputObjectName: "printerInfoLocationInput"
         onValueEdited: function(next) {
-            root.printerLocation = next
-            root.fieldEdited("location", next)
+            if (!root.embedded)
+                root.printerLocation = next;
+            root.fieldEdited("location", next);
         }
     }
 

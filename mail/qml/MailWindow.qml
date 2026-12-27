@@ -430,7 +430,7 @@ Window {
                 win.flushPendingSend();
         }
     }
-    function queueSend(draftId, to, cc, subject, body, bcc, attachments, scheduledId) {
+    function queueSend(draftId, to, cc, subject, body, bcc, attachments, scheduledId, accountId) {
         if (pendingSend !== null)
             flushPendingSend();
         pendingSend = {
@@ -441,7 +441,8 @@ Window {
             subject: subject,
             body: body,
             attachments: Array.isArray(attachments) ? attachments.slice() : [],
-            scheduledId: scheduledId || ""
+            scheduledId: scheduledId || "",
+            accountId: resolveSendAccountId(accountId)
         };
         pendingSendRemaining = Math.max(1, Prefs.undoSendDelay);
         undoSendTimer.restart();
@@ -452,7 +453,7 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (p)
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "", p.attachments || [], "", p.scheduledId || "");
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "", p.attachments || [], "", p.scheduledId || "", p.accountId || "");
     }
     property var failedSend: null
     function openDeliveryFallbackFor(payload, reason) {
@@ -469,9 +470,10 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (!p) return;
-        const dId = p.draftId || MailStore.saveDraft("", p.to || "", p.cc || "", p.subject || "", p.body || "", p.bcc || "", p.attachments || []);
+        const acc = p.accountId || Prefs.sendFromAccount;
+        const dId = p.draftId || MailStore.saveDraft("", p.to || "", p.cc || "", p.subject || "", p.body || "", p.bcc || "", p.attachments || [], acc);
         p.draftId = dId;
-        const err = MailStore.sendMessage(dId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || [], Prefs.sendFromAccount);
+        const err = MailStore.sendMessage(dId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || [], acc);
         if (err !== "") {
             openDeliveryFallbackFor(p, err);
         } else {
@@ -491,19 +493,42 @@ Window {
     function saveScheduledEmails(list) {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
-    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments, scheduledId) {
+    function resolveSendAccountId(explicitAccountId) {
+        const list = MailStore.accounts || [];
+        const raw = String(explicitAccountId || "").trim();
+        if (raw !== "" && raw !== "auto")
+            return raw;
+        const pref = String(Prefs.sendFromAccount || "auto").trim();
+        if (pref !== "" && pref !== "auto")
+            return pref;
+        return (list.length > 0 && list[0] && list[0].id) ? String(list[0].id) : "";
+    }
+    function sendItemWithStoredAccount(it) {
+        const acc = String((it && it.accountId) || "").trim();
+        if (acc !== "" && acc !== "auto") {
+            const list = MailStore.accounts || [];
+            if (!list.some(a => a && String(a.id || "") === acc)) {
+                MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], acc);
+                return "The account used to schedule this message is no longer configured. Message kept in Drafts.";
+            }
+        }
+        return MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], acc || Prefs.sendFromAccount);
+    }
+    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments, scheduledId, accountId) {
         if (!Number.isFinite(sendAtMs) || sendAtMs <= Date.now()) {
             remindToastText = "Choose a future date and time.";
             remindToastTimer.restart();
             return false;
         }
         const atts = Array.isArray(attachments) ? attachments.slice() : [];
-        const ensuredDraft = draftId || MailStore.saveDraft("", to || "", cc || "", subject || "", body || "", bcc || "", atts);
+        const lockedAcc = resolveSendAccountId(accountId);
+        const ensuredDraft = draftId || MailStore.saveDraft("", to || "", cc || "", subject || "", body || "", bcc || "", atts, lockedAcc);
         const entry = {
             id: (scheduledId && String(scheduledId).trim() !== "")
                 ? String(scheduledId)
                 : ("mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000)),
             draftId: ensuredDraft,
+            accountId: lockedAcc,
             to: to || "",
             cc: cc || "",
             bcc: bcc || "",
@@ -523,14 +548,14 @@ Window {
             scheduledEmails,
             id,
             Date.now(),
-            (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], Prefs.sendFromAccount),
+            (it) => win.sendItemWithStoredAccount(it),
             (next) => saveScheduledEmails(next),
-            (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
+            (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], it.accountId || "")
         );
         if (!res.found) return;
         if (!res.ok) {
             const it = res.item;
-            composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || [], "", it.id);
+            composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || [], "", it.id, it.accountId || "");
             composeSheet.errorText = res.err;
         } else {
             remindToastText = "Scheduled message sent";
@@ -542,13 +567,14 @@ Window {
         remindToastText = "Scheduled send canceled";
         remindToastTimer.restart();
     }
-    function updateScheduledEmail(scheduledId, draftId, to, cc, subject, body, bcc, attachments) {
+    function updateScheduledEmail(scheduledId, draftId, to, cc, subject, body, bcc, attachments, accountId) {
         if (!scheduledId) return;
         Scheduled.updateScheduledContent(
             scheduledEmails,
             scheduledId,
             {
                 draftId: draftId,
+                accountId: accountId || "",
                 to: to,
                 cc: cc,
                 bcc: bcc || "",
@@ -567,9 +593,9 @@ Window {
             const res = Scheduled.processDueScheduled(
                 win.scheduledEmails,
                 Date.now(),
-                (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], Prefs.sendFromAccount),
+                (it) => win.sendItemWithStoredAccount(it),
                 (next) => win.saveScheduledEmails(next),
-                (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
+                (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], it.accountId || "")
             );
             if (res.failed > 0) {
                 const payload = Object.assign({}, res.firstFail, { scheduledId: res.firstFail.id });
@@ -667,22 +693,45 @@ Window {
             remindToastTimer.restart();
         }
     }
-    function selfAccountEmail() {
+    function accountIdForMessage(m) {
+        if (!m) return "";
+        const list = MailStore.accounts || [];
+        const rawId = String(m.accountId || "").trim();
+        if (rawId !== "" && list.some(a => a && String(a.id || "") === rawId))
+            return rawId;
+        const rawName = String(m.account || "").trim().toLowerCase();
+        if (rawName !== "") {
+            const byName = list.find(a => a && String(a.name || "").trim().toLowerCase() === rawName);
+            if (byName && byName.id) return String(byName.id);
+        }
+        const toLower = String(m.to || "").toLowerCase();
+        if (toLower !== "") {
+            const byTo = list.find(a => a && a.email && toLower.indexOf(String(a.email).trim().toLowerCase()) >= 0);
+            if (byTo && byTo.id) return String(byTo.id);
+        }
+        return "";
+    }
+    function selfAccountEmail(explicitAccountId) {
         const list = MailStore.accounts || [];
         if (list.length === 0) return "";
-        const want = String(Prefs.sendFromAccount || "auto").trim().toLowerCase();
-        if (want !== "" && want !== "auto") {
-            const hit = list.find(a => String(a.email || "").trim().toLowerCase() === want
-                || String(a.name || "").trim().toLowerCase() === want);
+        const rawWant = String(explicitAccountId || Prefs.sendFromAccount || "auto").trim();
+        const wantLower = rawWant.toLowerCase();
+        if (wantLower !== "" && wantLower !== "auto") {
+            const hit = list.find(a => a && (String(a.id || "").trim() === rawWant
+                || String(a.email || "").trim().toLowerCase() === wantLower
+                || String(a.name || "").trim().toLowerCase() === wantLower));
             if (hit && hit.email) return String(hit.email).trim();
         }
         return String(list[0].email || "").trim();
     }
-    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat) {
+    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat, explicitAccId) {
+        const effectiveAccId = (explicitAccId && String(explicitAccId).trim() !== "")
+            ? String(explicitAccId).trim()
+            : resolveSendAccountId("");
         let cc = ccAddr || "";
         let bcc = bccAddr || "";
         if (Prefs.autoCopySelf) {
-            const me = selfAccountEmail();
+            const me = selfAccountEmail(effectiveAccId);
             if (me !== "") {
                 if (Prefs.autoCopyKind === "bcc") {
                     const existingBcc = bcc.split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -695,7 +744,7 @@ Window {
                 }
             }
         }
-        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc, attPaths || [], forceFormat || "");
+        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc, attPaths || [], forceFormat || "", "", effectiveAccId);
     }
     function openMailto(uri, attPaths) {
         const parsed = App.parseMailto(uri || "");
@@ -968,11 +1017,12 @@ Window {
     }
     function replySelected(all) {
         if (!currentMsg.id) return;
+        const replyAccId = accountIdForMessage(currentMsg);
         const subj = currentMsg.subject.startsWith("Re:") ? currentMsg.subject : ("Re: " + currentMsg.subject);
         const primaryTo = currentMsg.from || currentMsg.sender;
         let cc = "";
         if (all) {
-            const selfEmail = selfAccountEmail().toLowerCase() || "me@ambrosia.local";
+            const selfEmail = selfAccountEmail(replyAccId).toLowerCase() || "me@ambrosia.local";
             const extras = [currentMsg.to || "", currentMsg.cc || ""].join(",")
                 .split(/[,;]+/)
                 .map(s => s.trim())
@@ -993,24 +1043,25 @@ Window {
         const origFmt = Prefs.sameFormatAsOriginal
             ? ((currentMsg.htmlBody && String(currentMsg.htmlBody).trim() !== "") ? "rich" : "plain")
             : "";
-        openCompose(primaryTo, subj, replyBody, "", cc, "", [], origFmt);
+        openCompose(primaryTo, subj, replyBody, "", cc, "", [], origFmt, replyAccId);
     }
     function forwardSelected() {
         if (!currentMsg.id) return;
+        const fwdAccId = accountIdForMessage(currentMsg);
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
         const origFmt = Prefs.sameFormatAsOriginal
             ? ((currentMsg.htmlBody && String(currentMsg.htmlBody).trim() !== "") ? "rich" : "plain")
             : "";
-        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "", "", currentMsg.attachments || [], origFmt);
+        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "", "", currentMsg.attachments || [], origFmt, fwdAccId);
     }
     function redirectSelected() {
         if (!currentMsg.id) return;
-        openCompose("", currentMsg.subject || "", currentMsg.body || "", "", "", "", currentMsg.attachments || []);
+        openCompose("", currentMsg.subject || "", currentMsg.body || "", "", "", "", currentMsg.attachments || [], "", accountIdForMessage(currentMsg));
     }
     function sendAgainSelected() {
         if (!currentMsg.id) return;
         const primaryTo = currentMsg.to || currentMsg.recipient || "";
-        openCompose(primaryTo, currentMsg.subject || "", currentMsg.body || "", "", currentMsg.cc || "", currentMsg.bcc || "", currentMsg.attachments || []);
+        openCompose(primaryTo, currentMsg.subject || "", currentMsg.body || "", "", currentMsg.cc || "", currentMsg.bcc || "", currentMsg.attachments || [], "", accountIdForMessage(currentMsg));
     }
     function formatAttachmentSize(bytes) {
         const n = Number(bytes);
@@ -1561,7 +1612,7 @@ Window {
                         }
                         onDoubleClicked: mouse => {
                             if (mouse.button === Qt.LeftButton && win.mailbox === "drafts")
-                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id, mRow.modelData.cc || "", mRow.modelData.bcc || "", mRow.modelData.attachments || []);
+                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id, mRow.modelData.cc || "", mRow.modelData.bcc || "", mRow.modelData.attachments || [], "", mRow.modelData.accountId || "");
                         }
                     }
                 }
@@ -2255,12 +2306,12 @@ Window {
             id: composeSheet
             visible: false
             hostWindow: win
-            onSendRequested: (draftId, to, cc, subject, body, bcc, atts, schedId) => win.queueSend(draftId, to, cc, subject, body, bcc, atts, schedId)
-            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId)
+            onSendRequested: (draftId, to, cc, subject, body, bcc, atts, schedId, accId) => win.queueSend(draftId, to, cc, subject, body, bcc, atts, schedId, accId)
+            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId, accId) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId, accId)
             onSentDirect: (schedId) => win.clearScheduledById(schedId)
-            onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts) => win.updateScheduledEmail(schedId, draftId, to, cc, subject, body, bcc, atts)
-            onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId) => win.openDeliveryFallbackFor(
-                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "" }, reason)
+            onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts, accId) => win.updateScheduledEmail(schedId, draftId, to, cc, subject, body, bcc, atts, accId)
+            onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId, accId) => win.openDeliveryFallbackFor(
+                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "", accountId: accId || "" }, reason)
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {
@@ -2452,7 +2503,7 @@ Window {
                 const f = win.failedSend;
                 win.failedSend = null;
                 if (f)
-                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "", f.attachments || [], "", f.scheduledId || "");
+                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "", f.attachments || [], "", f.scheduledId || "", f.accountId || "");
                 else
                     win.openCompose("", "", "", "");
             }
@@ -2460,7 +2511,7 @@ Window {
                 const f = win.failedSend;
                 win.failedSend = null;
                 if (f) {
-                    MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
+                    MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || [], f.accountId || "");
                     win.remindToastText = "Message saved to Drafts for later delivery";
                     remindToastTimer.restart();
                 }
@@ -2468,9 +2519,10 @@ Window {
             onRetryWithServer: (serverName) => {
                 const f = win.failedSend;
                 if (!f) return;
-                const dId = f.draftId || MailStore.saveDraft("", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
+                const acc = f.accountId || Prefs.sendFromAccount;
+                const dId = f.draftId || MailStore.saveDraft("", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || [], acc);
                 f.draftId = dId;
-                const err = MailStore.sendMessage(dId, f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
+                const err = MailStore.sendMessage(dId, f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || [], acc);
                 if (err !== "") {
                     deliveryFallbackSheet.open(err);
                 } else {

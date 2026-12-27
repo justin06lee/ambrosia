@@ -53,11 +53,14 @@ Item {
             sizeInput.text = fontSizeText;
             return false;
         }
-        fontSizeText = String(parsed);
-        sizeInput.text = fontSizeText;
+        if (matchNib)
+            fontSizeText = String(parsed);
+        sizeInput.text = String(parsed);
         sizeCommitted(parsed);
         return true;
     }
+
+    onFontSizeTextChanged: if (sizeInput.text !== fontSizeText) sizeInput.text = fontSizeText
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textPrimary: dark ? "#fafafa" : "#060606"
@@ -317,14 +320,11 @@ Item {
                         if (root.matchNib) {
                             root.styleIndex = index;
                         } else if (index === 0) {
-                            root.boldOn = !root.boldOn;
-                            root.boldToggled(root.boldOn);
+                            root.boldToggled(!root.boldOn);
                         } else if (index === 1) {
-                            root.italicOn = !root.italicOn;
-                            root.italicToggled(root.italicOn);
+                            root.italicToggled(!root.italicOn);
                         } else {
-                            root.underlineOn = !root.underlineOn;
-                            root.underlineToggled(root.underlineOn);
+                            root.underlineToggled(!root.underlineOn);
                         }
                     }
                 }
@@ -404,7 +404,8 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     root.fontMenuOpen = false;
-                    root.alignmentIndex = index;
+                    if (root.matchNib)
+                        root.alignmentIndex = index;
                     root.alignmentSelected(modelData);
                 }
             }
@@ -465,8 +466,9 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            root.fontKey = parent.modelData.key;
                             root.fontMenuOpen = false;
+                            if (root.matchNib)
+                                root.fontKey = parent.modelData.key;
                             root.fontSelected(parent.modelData.key);
                         }
                     }

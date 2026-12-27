@@ -465,8 +465,12 @@ Page {
                 sortColumn: categorySheet.sortColumn
                 ascending: categorySheet.sortAsc
                 onColumnClicked: (col) => {
-                    categorySheet.sortColumn = col;
-                    categorySheet.sortAsc = detailsHeader.ascending;
+                    if (categorySheet.sortColumn === col) {
+                        categorySheet.sortAsc = !categorySheet.sortAsc;
+                    } else {
+                        categorySheet.sortColumn = col;
+                        categorySheet.sortAsc = (col === "name");
+                    }
                 }
             }
             Item {

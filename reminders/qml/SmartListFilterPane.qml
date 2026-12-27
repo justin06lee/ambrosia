@@ -162,8 +162,9 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            root.matchIndex = parent.index;
                             root.menuOpen = false;
+                            if (!root.embedded)
+                                root.matchIndex = parent.index;
                             root.matchModeChanged(parent.modelData);
                         }
                     }

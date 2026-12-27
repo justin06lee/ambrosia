@@ -16,9 +16,10 @@ struct SmtpHostParts {
     bool useTls = true;
 };
 
-// Splits a saved smtpHost (which may carry an embedded scheme or :port like
-// "smtp.example.com:587" or "smtps://mail.example.com:465") into clean host,
-// port, and useTls fields so opening the SMTP editor never drops a saved port.
+// Splits a saved or typed smtpHost (which may carry an embedded scheme or :port
+// like "smtp.example.com:587" or "smtps://mail.example.com:465") into clean
+// host, port, and useTls fields. An explicit embedded :port always wins over an
+// older savedPort so typing "host:587" while Port says 465 never drops 587.
 inline SmtpHostParts splitSmtpHostPort(const QString &rawHost, int savedPort, bool savedUseTls)
 {
     SmtpHostParts out;
@@ -36,13 +37,14 @@ inline SmtpHostParts splitSmtpHostPort(const QString &rawHost, int savedPort, bo
         bool parsedOk = false;
         const int embedded = host.mid(colon + 1).toInt(&parsedOk);
         if (parsedOk && embedded >= 1 && embedded <= 65535) {
-            if (port <= 0)
-                port = embedded;
+            port = embedded;
             host = host.left(colon);
         }
     }
     if (port <= 0)
         port = useTls ? 465 : 587;
+    if (port == 465)
+        useTls = true;
     out.host = host;
     out.port = port;
     out.useTls = useTls;
@@ -51,9 +53,9 @@ inline SmtpHostParts splitSmtpHostPort(const QString &rawHost, int savedPort, bo
 
 // Validates an SMTP host + port + TLS flag and builds a safe curl URL paired
 // with `--ssl-reqd`:
-//   - Port 465 (or explicit smtps://) -> smtps://host:465 (Implicit TLS)
-//   - Port 587 / other STARTTLS ports (even when useTls=true) -> smtp://host:587
-//     so curl upgrades via STARTTLS (--ssl-reqd) instead of failing on smtps://:587.
+//   - Port 465 (or explicit smtps://) -> ALWAYS smtps://host:465 (Implicit TLS)
+//   - Port 587 / other STARTTLS ports -> smtp://host:587 (STARTTLS + --ssl-reqd)
+//   - An embedded :port in rawHost (e.g. "host:587") overrides the port argument.
 inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
 {
     SmtpUrlResult out;
@@ -77,13 +79,12 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         }
     }
 
-    // Strip optional trailing :port if embedded in rawHost and port <= 0
+    // Strip optional trailing :port if embedded in rawHost (explicit :port wins over older port arg)
     if (const qsizetype colon = host.lastIndexOf(QLatin1Char(':')); colon > 0 && !host.contains(QLatin1Char(']'))) {
         bool parsedOk = false;
         const int embedded = host.mid(colon + 1).toInt(&parsedOk);
         if (parsedOk) {
-            if (port <= 0)
-                port = embedded;
+            port = embedded;
             host = host.left(colon);
         }
     }
@@ -109,12 +110,12 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         return out;
     }
 
-    // Implicit TLS (smtps://) is used for port 465 or explicit smtps:// URLs;
-    // port 587 (and non-465 submission ports) use smtp:// + curl --ssl-reqd (STARTTLS).
+    // Port 465 ALWAYS uses Implicit TLS (smtps://), even if useTls was unticked,
+    // because port 465 expects TLS from byte 0 rather than STARTTLS.
     QString scheme;
     if (!explicitScheme.isEmpty())
         scheme = explicitScheme;
-    else if (effPort == 465 && useTls)
+    else if (effPort == 465)
         scheme = QStringLiteral("smtps");
     else
         scheme = QStringLiteral("smtp");

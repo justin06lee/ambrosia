@@ -3336,17 +3336,22 @@ int main() {
 
 int main() {
     using namespace ambrosia::mail;
-    // Port 465 + TLS -> Implicit TLS (smtps://); Port 587 even with TLS ticked -> STARTTLS (smtp:// + --ssl-reqd)
+    // Port 465 ALWAYS uses Implicit TLS (smtps://), even if useTls is unticked;
+    // Port 587 uses STARTTLS (smtp:// + --ssl-reqd) even when useTls is ticked.
     auto tls465 = buildSmtpUrl("smtp.fastmail.com", 465, true);
     assert(tls465.ok && tls465.url == "smtps://smtp.fastmail.com:465");
+    auto tls465Off = buildSmtpUrl("smtp.fastmail.com", 465, false);
+    assert(tls465Off.ok && tls465Off.url == "smtps://smtp.fastmail.com:465");
     auto starttls587TlsOn = buildSmtpUrl("smtp.fastmail.com", 587, true);
     assert(starttls587TlsOn.ok && starttls587TlsOn.url == "smtp://smtp.fastmail.com:587");
     auto starttls587TlsOff = buildSmtpUrl("smtp.fastmail.com", 587, false);
     assert(starttls587TlsOff.ok && starttls587TlsOff.url == "smtp://smtp.fastmail.com:587");
     auto defPort = buildSmtpUrl("mail.example.org", 0, true);
     assert(defPort.ok && defPort.url == "smtps://mail.example.org:465");
-    // Embedded :587 split preserves port when opening editor
-    auto split587 = splitSmtpHostPort("smtp.example.com:587", 0, true);
+    // Embedded :587 overrides older port 465 instead of dropping 587 silently
+    auto override587 = buildSmtpUrl("smtp.example.com:587", 465, true);
+    assert(override587.ok && override587.url == "smtp://smtp.example.com:587");
+    auto split587 = splitSmtpHostPort("smtp.example.com:587", 465, true);
     assert(split587.host == "smtp.example.com" && split587.port == 587);
     auto split465 = splitSmtpHostPort("smtps://mail.example.com", 0, false);
     assert(split465.host == "mail.example.com" && split465.port == 465 && split465.useTls);

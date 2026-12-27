@@ -652,19 +652,39 @@ void MailStore::emptyTrash()
     }
 }
 
-QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments)
+QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments, const QString &accountId)
 {
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     const QString id = draftId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : draftId;
     const QString displayRecipient = !to.trimmed().isEmpty() ? to
         : (!cc.trimmed().isEmpty() ? cc
             : (!bcc.trimmed().isEmpty() ? bcc : QStringLiteral("(No Recipient)")));
+
+    QString effAccId = accountId.trimmed();
+    if (effAccId.isEmpty() || effAccId == QLatin1String("auto")) {
+        const QString prevAccId = messageById(id).value(QStringLiteral("accountId")).toString().trimmed();
+        if (!prevAccId.isEmpty())
+            effAccId = prevAccId;
+    }
+    QVariantMap acc;
+    if (!effAccId.isEmpty() && effAccId != QLatin1String("auto")) {
+        for (const QVariant &av : std::as_const(m_accounts)) {
+            const QVariantMap cand = av.toMap();
+            if (cand.value(QStringLiteral("id")).toString() == effAccId) {
+                acc = cand;
+                break;
+            }
+        }
+    }
+    if (acc.isEmpty() && !m_accounts.isEmpty() && (effAccId.isEmpty() || effAccId == QLatin1String("auto")))
+        acc = m_accounts.first().toMap();
+
     QVariantMap m;
     m[QStringLiteral("id")] = id;
     m[QStringLiteral("mailbox")] = QStringLiteral("drafts");
     m[QStringLiteral("category")] = QStringLiteral("primary");
     m[QStringLiteral("sender")] = displayRecipient;
-    m[QStringLiteral("from")] = m_accounts.isEmpty() ? QStringLiteral("me@ambrosia.local") : m_accounts.first().toMap().value(QStringLiteral("email")).toString();
+    m[QStringLiteral("from")] = acc.isEmpty() ? QStringLiteral("me@ambrosia.local") : acc.value(QStringLiteral("email")).toString();
     m[QStringLiteral("to")] = to;
     m[QStringLiteral("cc")] = cc;
     m[QStringLiteral("bcc")] = bcc;
@@ -675,8 +695,10 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(now).toString(QStringLiteral("M/d/yy"));
     m[QStringLiteral("read")] = true;
     m[QStringLiteral("flagged")] = false;
-    m[QStringLiteral("account")] = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
-    m[QStringLiteral("accountId")] = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
+    m[QStringLiteral("account")] = acc.isEmpty() ? QStringLiteral("On My Mac") : acc.value(QStringLiteral("name")).toString();
+    m[QStringLiteral("accountId")] = !acc.isEmpty()
+        ? acc.value(QStringLiteral("id")).toString()
+        : (effAccId == QLatin1String("auto") ? QString() : effAccId);
     QVariantList attList;
     for (const QString &rawPath : attachments) {
         const QUrl u(rawPath);
@@ -713,24 +735,37 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
 {
     if (to.trimmed().isEmpty() && cc.trimmed().isEmpty() && bcc.trimmed().isEmpty())
         return QStringLiteral("Please enter a recipient address.");
-    const QString id = saveDraft(draftId, to, cc, subject, body, bcc, attachments);
 
-    // Pick the account requested by accountId (or the draft's accountId),
-    // falling back to the first configured account.
-    if (!m_accounts.isEmpty()) {
-        QString wantAccId = accountId.trimmed();
-        if (wantAccId.isEmpty() || wantAccId == QLatin1String("auto"))
-            wantAccId = messageById(id).value(QStringLiteral("accountId")).toString();
-        QVariantMap acc = m_accounts.first().toMap();
-        if (!wantAccId.isEmpty()) {
-            for (const QVariant &av : std::as_const(m_accounts)) {
-                const QVariantMap cand = av.toMap();
-                if (cand.value(QStringLiteral("id")).toString() == wantAccId) {
-                    acc = cand;
-                    break;
-                }
+    // Determine the intended sending account: explicit accountId first, then
+    // the existing draft's accountId. If a specific account was requested (e.g.
+    // a scheduled message or reply) and that account has been removed, keep the
+    // message as a draft and report an error rather than sending from another account.
+    QString wantAccId = accountId.trimmed();
+    if ((wantAccId.isEmpty() || wantAccId == QLatin1String("auto")) && !draftId.trimmed().isEmpty())
+        wantAccId = messageById(draftId).value(QStringLiteral("accountId")).toString().trimmed();
+
+    QVariantMap acc;
+    if (!wantAccId.isEmpty() && wantAccId != QLatin1String("auto")) {
+        for (const QVariant &av : std::as_const(m_accounts)) {
+            const QVariantMap cand = av.toMap();
+            if (cand.value(QStringLiteral("id")).toString() == wantAccId) {
+                acc = cand;
+                break;
             }
         }
+        if (acc.isEmpty()) {
+            saveDraft(draftId, to, cc, subject, body, bcc, attachments, wantAccId);
+            return QStringLiteral("The account selected for this message is no longer configured. Message kept in Drafts.");
+        }
+    } else if (!m_accounts.isEmpty()) {
+        acc = m_accounts.first().toMap();
+        wantAccId = acc.value(QStringLiteral("id")).toString();
+    }
+
+    // Stamp the draft (and thus the Sent copy) with the actual sending account.
+    const QString id = saveDraft(draftId, to, cc, subject, body, bcc, attachments, wantAccId);
+
+    if (!acc.isEmpty()) {
         const QString smtp = acc.value(QStringLiteral("smtpHost")).toString();
         const QString email = acc.value(QStringLiteral("email")).toString();
         const QString pass = acc.value(QStringLiteral("password")).toString();
@@ -892,6 +927,16 @@ void MailStore::removeAccount(const QString &id)
             return;
         }
     }
+}
+
+QVariantMap MailStore::splitSmtpHostPort(const QString &rawHost, int savedPort, bool savedUseTls) const
+{
+    const auto parts = ambrosia::mail::splitSmtpHostPort(rawHost, savedPort, savedUseTls);
+    return {
+        {QStringLiteral("host"), parts.host},
+        {QStringLiteral("port"), parts.port},
+        {QStringLiteral("useTls"), parts.useTls},
+    };
 }
 
 QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpHost, int smtpPort, bool useTls)
