@@ -177,7 +177,10 @@ QString Access::zoomOutKeys() const
 }
 QString Access::scrollZoomKeys() const
 {
-    return glyphs(file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Meta+Control"_s));
+    const QString raw = file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Meta+Control"_s);
+    if (!zoom() || !ambrosia::access::hasScrollZoomModifier(raw.toStdString()))
+        return {};
+    return glyphs(raw);
 }
 
 bool Access::colorFilters() const
@@ -364,26 +367,58 @@ void Access::setInvertColors(bool on)
     }
 }
 
+bool Access::scrollZoom() const
+{
+    if (!zoom())
+        return false;
+    const QString raw = file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Meta+Control"_s);
+    return ambrosia::access::hasScrollZoomModifier(raw.toStdString());
+}
+void Access::setScrollZoom(bool on)
+{
+    const QString currentChoice = scrollZoomModifier();
+    const QString kwinMod = on
+        ? QString::fromStdString(ambrosia::access::choiceToKwinModifier(currentChoice.toStdString()))
+        : QString();
+    if (!dryRun(qPrintable(on ? u"enable KWin's scroll zoom (%1)"_s.arg(kwinMod) : u"disable KWin's scroll zoom"_s))) {
+        KConfigGroup ours = file(u"ambrosiarc"_s)->group(u"Accessibility"_s);
+        ours.writeEntry("ScrollZoomModifier", currentChoice);
+        ours.sync();
+        KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+        group.writeEntry("PointerAxisGestureModifiers", kwinMod, KConfig::Notify);
+        group.sync();
+        if (on && !plugin("zoomEnabled", true))
+            setPlugin("zoomEnabled", "zoom", true);
+        if (plugin("zoomEnabled", true))
+            effect("reconfigureEffect", "zoom");
+    }
+    Q_EMIT changed();
+}
+
 QString Access::scrollZoomModifier() const
 {
-    const QString raw = file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Control"_s);
-    if (raw.contains(u"Alt"_s, Qt::CaseInsensitive))
-        return u"option"_s;
-    if (raw.contains(u"Meta"_s, Qt::CaseInsensitive))
-        return u"command"_s;
+    const QString raw = file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Meta+Control"_s);
+    if (ambrosia::access::hasScrollZoomModifier(raw.toStdString()))
+        return QString::fromStdString(ambrosia::access::kwinModifierToChoice(raw.toStdString()));
+    const QString saved = file(u"ambrosiarc"_s)->group(u"Accessibility"_s).readEntry("ScrollZoomModifier", u"control"_s);
+    if (saved == u"option"_s || saved == u"command"_s)
+        return saved;
     return u"control"_s;
 }
 void Access::setScrollZoomModifier(const QString &modifier)
 {
-    const QString kwinMod = modifier == u"option"_s ? u"Alt"_s
-        : modifier == u"command"_s ? u"Meta"_s
-        : u"Control"_s;
+    const QString norm = (modifier == u"option"_s || modifier == u"command"_s) ? modifier : u"control"_s;
+    const QString kwinMod = QString::fromStdString(ambrosia::access::choiceToKwinModifier(norm.toStdString()));
     if (!dryRun(qPrintable(u"set KWin's scroll zoom modifier to %1"_s.arg(kwinMod)))) {
-        KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
-        group.writeEntry("PointerAxisGestureModifiers", kwinMod, KConfig::Notify);
-        group.sync();
-        if (zoom())
+        KConfigGroup ours = file(u"ambrosiarc"_s)->group(u"Accessibility"_s);
+        ours.writeEntry("ScrollZoomModifier", norm);
+        ours.sync();
+        if (scrollZoom()) {
+            KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+            group.writeEntry("PointerAxisGestureModifiers", kwinMod, KConfig::Notify);
+            group.sync();
             effect("reconfigureEffect", "zoom");
+        }
     }
     Q_EMIT changed();
 }
@@ -434,13 +469,16 @@ void Access::setMonoAudio(bool on)
 
 bool Access::zoomSmoothImages() const
 {
-    return !file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PixelGridEnabled", false);
+    const KConfigGroup g = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+    if (g.hasKey("UsePatternUpscaler"))
+        return g.readEntry("UsePatternUpscaler", true);
+    return !g.readEntry("PixelGridEnabled", false);
 }
 void Access::setZoomSmoothImages(bool on)
 {
     if (!dryRun(qPrintable(u"set KWin zoom image smoothing to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
         KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
-        group.writeEntry("PixelGridEnabled", !on, KConfig::Notify);
+        group.writeEntry("UsePatternUpscaler", on, KConfig::Notify);
         group.sync();
         if (zoom())
             effect("reconfigureEffect", "zoom");
@@ -450,12 +488,16 @@ void Access::setZoomSmoothImages(bool on)
 
 bool Access::zoomFollowFocus() const
 {
-    return file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("EnableFocusTracking", false);
+    const KConfigGroup g = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+    if (g.hasKey("EnableTextCaretTracking"))
+        return g.readEntry("EnableTextCaretTracking", false);
+    return g.readEntry("EnableFocusTracking", false);
 }
 void Access::setZoomFollowFocus(bool on)
 {
     if (!dryRun(qPrintable(u"set KWin zoom focus tracking to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
         KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+        group.writeEntry("EnableTextCaretTracking", on, KConfig::Notify);
         group.writeEntry("EnableFocusTracking", on, KConfig::Notify);
         group.sync();
         if (zoom())

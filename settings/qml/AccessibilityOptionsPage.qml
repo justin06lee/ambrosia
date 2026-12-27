@@ -82,23 +82,25 @@ Page {
             objectName: "a11yZoomScrollRow"
             width: parent.width
             height: 37
-            enabled: false
-            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use scroll gesture with modifier keys to zoom")
             }
-            Label {
+            Switch {
+                objectName: "a11yZoomScrollSwitch"
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                color: Theme.color.label.secondary
-                text: qsTr("Not available")
+                checked: Access.scrollZoom
+                onToggled: Access.scrollZoom = !checked
             }
         }
         Item {
+            objectName: "a11yZoomScrollModRow"
             width: parent.width
             height: 43
+            enabled: Access.scrollZoom
+            opacity: Access.scrollZoom ? 1 : 0.55
             Label {
                 x: Look.boxPadding
                 y: 11.5

@@ -8529,4 +8529,55 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     }, 45000);
+
+    test("Round VU: Accessibility Zoom scroll gesture aligns with KWin PointerAxisGestureModifiers + UsePatternUpscaler/EnableTextCaretTracking", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vu-access-"));
+        try {
+            const cpp = join(tmp, "test_access_math.cpp");
+            const bin = join(tmp, "test_access_math");
+            writeFileSync(
+                cpp,
+                `#include <cassert>
+#include <iostream>
+#include "settings/src/access_math.h"
+using namespace ambrosia::access;
+int main() {
+    assert(!hasScrollZoomModifier(""));
+    assert(!hasScrollZoomModifier("   "));
+    assert(!hasScrollZoomModifier("InvalidKey"));
+    assert(hasScrollZoomModifier("Meta+Control"));
+    assert(hasScrollZoomModifier("Control"));
+    assert(hasScrollZoomModifier("Ctrl"));
+    assert(hasScrollZoomModifier("Alt"));
+    assert(hasScrollZoomModifier("Meta"));
+    assert(kwinModifierToChoice("Meta+Control") == "control");
+    assert(kwinModifierToChoice("Control") == "control");
+    assert(kwinModifierToChoice("Ctrl") == "control");
+    assert(kwinModifierToChoice("Alt") == "option");
+    assert(kwinModifierToChoice("Meta") == "command");
+    assert(choiceToKwinModifier("control") == "Control");
+    assert(choiceToKwinModifier("option") == "Alt");
+    assert(choiceToKwinModifier("command") == "Meta");
+    assert(choiceToKwinModifier("bogus") == "Control");
+    std::cout << "VU_ACCESS_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync("clang++", ["-std=c++20", "-I", ROOT, cpp, "-o", bin], { encoding: "utf8", timeout: 15000 });
+            if (comp.status !== 0) throw new Error(`clang++ failed: ${comp.stderr}`);
+            const run = spawnSync(bin, [], { encoding: "utf8", timeout: 5000 });
+            expect(run.status).toBe(0);
+            expect(run.stdout).toContain("VU_ACCESS_OK");
+
+            const accessCpp = readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8");
+            expect(accessCpp).toContain("PointerAxisGestureModifiers");
+            expect(accessCpp).toContain("UsePatternUpscaler");
+            expect(accessCpp).toContain("EnableTextCaretTracking");
+            expect(accessCpp).toContain("bool Access::scrollZoom()");
+            expect(accessCpp).toContain("void Access::setScrollZoom(bool on)");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
