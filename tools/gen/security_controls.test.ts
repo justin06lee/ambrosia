@@ -2891,4 +2891,84 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TR: mail/src/unsubscribe.h parses RFC 2369 List-Unsubscribe safely & kitFocusMode reads Focus state", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tr-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tr.cpp");
+            const binPath = join(tmp, "test_tr");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QCoreApplication>
+#include <QtCore/QJsonObject>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "mail/src/unsubscribe.h")}"
+#include "${join(ROOT, "kit/highlight.h")}"
+
+int main() {
+    using ambrosia::mail::parseListUnsubscribe;
+    // Prefers https:// over mailto: and http://
+    assert(parseListUnsubscribe("<mailto:unsub@list.example>, <https://list.example/unsub?id=9>") == "https://list.example/unsub?id=9");
+    assert(parseListUnsubscribe("<mailto:leave@list.example?subject=unsubscribe>") == "mailto:leave@list.example?subject=unsubscribe");
+    assert(parseListUnsubscribe("<http://list.example/out>") == "http://list.example/out");
+    // Rejects unsafe schemes
+    assert(parseListUnsubscribe("<javascript:alert(1)>, <file:///etc/passwd>, <data:text/html,hi>").isEmpty());
+    assert(parseListUnsubscribe("   ").isEmpty());
+
+    // Focus mode reader
+    QJsonObject off;
+    off["focusEnabled"] = false;
+    off["focusMode"] = "work";
+    assert(kitFocusMode(off).isEmpty());
+
+    QJsonObject work;
+    work["focusEnabled"] = true;
+    work["focusMode"] = "work";
+    assert(kitFocusMode(work) == "Work");
+
+    QJsonObject dnd;
+    dnd["focusEnabled"] = true;
+    dnd["focusMode"] = "dnd";
+    assert(kitFocusMode(dnd) == "Do Not Disturb");
+
+    std::cout << "ROUND_TR_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-I${qtInclude}/QtGui`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tr failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TR_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

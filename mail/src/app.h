@@ -27,6 +27,7 @@ class App : public QObject {
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY accentChanged)
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
+    Q_PROPERTY(QString focusMode READ focusMode NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
@@ -60,6 +61,8 @@ public:
     bool increaseContrast() const;
     bool showBorders() const;
     bool reduceTransparency() const;
+    QString focusMode() const;
+    Q_INVOKABLE bool openExternalUrl(const QString &url) const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }

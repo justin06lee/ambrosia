@@ -1,4 +1,5 @@
 #include "store.h"
+#include "unsubscribe.h"
 #include "../../kit/clock.h"
 
 #include <QDateTime>
@@ -1388,6 +1389,9 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     msg[QStringLiteral("read")] = false;
     msg[QStringLiteral("flagged")] = false;
     msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Mac") : accountName;
+    const QString unsub = ambrosia::mail::parseListUnsubscribe(headers.value(QStringLiteral("list-unsubscribe")));
+    if (!unsub.isEmpty())
+        msg[QStringLiteral("listUnsubscribe")] = unsub;
     if (!attachments.isEmpty())
         msg[QStringLiteral("attachments")] = attachments;
     return msg;

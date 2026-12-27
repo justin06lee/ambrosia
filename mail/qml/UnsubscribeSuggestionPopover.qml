@@ -52,6 +52,7 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "unsubscribeIgnoreBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.ignored()
@@ -75,6 +76,7 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "unsubscribeActionBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.unsubscribed()

@@ -101,6 +101,22 @@ bool App::reduceTransparency() const
     return kitReduceTransparency();
 }
 
+QString App::focusMode() const
+{
+    if (!m_options.appearance.isEmpty())
+        return {};
+    return kitFocusMode();
+}
+
+bool App::openExternalUrl(const QString &url) const
+{
+    const QUrl u(url.trimmed());
+    const QString scheme = u.scheme().toLower();
+    if (!u.isValid() || (scheme != QLatin1String("https") && scheme != QLatin1String("http")) || u.host().isEmpty())
+        return false;
+    return QDesktopServices::openUrl(u);
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window);

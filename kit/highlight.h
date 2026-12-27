@@ -96,6 +96,29 @@ inline bool kitReduceMotion()
     return kitReduceMotion(kitAmbrosiaSettings());
 }
 
+inline QString kitFocusMode(const QJsonObject &obj)
+{
+    if (!obj.value(QStringLiteral("focusEnabled")).toBool(false))
+        return {};
+    const QString mode = obj.value(QStringLiteral("focusMode")).toString().trimmed();
+    if (mode.isEmpty() || mode == QLatin1String("dnd"))
+        return QStringLiteral("Do Not Disturb");
+    if (mode == QLatin1String("work"))
+        return QStringLiteral("Work");
+    if (mode == QLatin1String("personal"))
+        return QStringLiteral("Personal");
+    if (mode == QLatin1String("sleep"))
+        return QStringLiteral("Sleep");
+    if (mode == QLatin1String("reduce"))
+        return QStringLiteral("Reduce Interruptions");
+    return mode;
+}
+
+inline QString kitFocusMode()
+{
+    return kitFocusMode(kitAmbrosiaSettings());
+}
+
 inline bool kitIncreaseContrast(const QJsonObject &obj)
 {
     const auto v = obj.value(QStringLiteral("increaseContrast"));

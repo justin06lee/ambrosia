@@ -860,8 +860,10 @@ QtObject {
     property bool showWindowTitleIcons: true
     property bool hour24: false
     property bool speaking: false
+    property string focusMode: ""
     property bool nextReminderOk: true
     property var reminderCalls: []
+    property var openedUrls: []
     signal composeRequested(string to, string subject, string body)
     signal composeWithAttachments(var paths)
     signal importFileRequested(string path)
@@ -876,6 +878,16 @@ QtObject {
     function scheduleReminder(subj, sender, dueIso) {
         reminderCalls = reminderCalls.concat([{ subject: subj, sender: sender, dueIso: dueIso }]);
         return nextReminderOk;
+    }
+    function openExternalUrl(u) {
+        openedUrls = openedUrls.concat([String(u)]);
+        return true;
+    }
+    function parseMailto(raw) {
+        const s = String(raw || "");
+        const stripped = s.indexOf("mailto:") === 0 ? s.slice(7) : s;
+        const q = stripped.indexOf("?");
+        return { to: q >= 0 ? stripped.slice(0, q) : stripped, subject: "unsubscribe", body: "", cc: "", bcc: "" };
     }
     function copyText(t) {}
     function mailFilePath(u) { return ""; }
@@ -894,13 +906,31 @@ QtObject {
 QtObject {
     property var accounts: [{ id: "acc1", name: "Work", email: "user@example.com" }]
     property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 1 }]
-    property var messages: [{
-        id: "m1", mailbox: "inbox", accountId: "acc1",
-        sender: "Alex <alex@example.com>", to: "user@example.com",
-        subject: "Q4 Budget Review", body: "Please review.",
-        date: "Today", timestamp: 1798000000000, unread: true, flagged: false,
-        attachments: [], cc: "", bcc: "", threadId: "t1"
-    }]
+    property var messages: [
+        {
+            id: "m1", mailbox: "inbox", accountId: "acc1",
+            sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@example.com",
+            subject: "Q4 Budget Review", body: "Please review.",
+            date: "Today", timestamp: 1798000000000, unread: true, flagged: false,
+            attachments: [], cc: "", bcc: "", threadId: "t1"
+        },
+        {
+            id: "m2", mailbox: "inbox", accountId: "acc1",
+            sender: "Weekly Digest <news@list.example>", from: "news@list.example", to: "user@example.com",
+            subject: "Weekly Newsletter", body: "Top stories.",
+            date: "Today", timestamp: 1797990000000, unread: true, flagged: false,
+            listUnsubscribe: "https://list.example/unsub?id=42",
+            attachments: [], cc: "", bcc: "", threadId: "t2"
+        },
+        {
+            id: "m3", mailbox: "inbox", accountId: "acc1",
+            sender: "Dev List <dev@list.example>", from: "dev@list.example", to: "user@example.com",
+            subject: "Release Notes", body: "Changelog.",
+            date: "Today", timestamp: 1797980000000, unread: true, flagged: false,
+            listUnsubscribe: "mailto:leave@list.example?subject=unsubscribe",
+            attachments: [], cc: "", bcc: "", threadId: "t3"
+        }
+    ]
     property var drafts: []
     property var rules: []
     property bool syncing: false
@@ -915,8 +945,12 @@ QtObject {
     function countFor(mb) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, q, unreadOnly, flaggedOnly) { return messages; }
     function messagesFor(mb, q) { return messages; }
-    function messageById(id) { return messages[0]; }
-    function message(id) { return messages[0]; }
+    function messageById(id) {
+        for (let i = 0; i < messages.length; ++i)
+            if (messages[i].id === id) return messages[i];
+        return messages[0];
+    }
+    function message(id) { return messageById(id); }
     function markRead(id, r) {}
     function markFlagged(id, f, c) {}
     function deleteMessage(id) {}
@@ -1114,6 +1148,50 @@ Item {
             keyClick(Qt.Key_Return);
             tryCompare(qOverlay, "visible", false);
             compare(mailWin.mailbox, "custom:work");
+
+            // 4. FocusFilterBar & UnsubscribeSuggestionPopover (Round TR)
+            mailWin.mailbox = "inbox";
+            wait(20);
+            const focusBar = findByName(mailWin, "mailFocusFilterBar");
+            const focusToggle = findByName(mailWin, "focusFilterToggleBtn");
+            verify(focusBar && focusToggle);
+            compare(focusBar.visible, false);
+            compare(mailWin.listed.length, 3);
+            // Turning on Work Focus shows FocusFilterBar & filters mailing-list messages out of Inbox
+            App.focusMode = "Work";
+            wait(20);
+            compare(focusBar.visible, true);
+            compare(mailWin.listed.length, 1);
+            // Clicking "Turn Off" shows all 3 messages
+            mouseClick(focusToggle, focusToggle.width / 2, focusToggle.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(mailWin.listed.length, 3);
+
+            // UnsubscribeSuggestionPopover: hidden on m1 (no List-Unsubscribe), visible on m2 (HTTPS) and m3 (mailto)
+            const unsubBanner = findByName(mailWin, "mailUnsubscribeBanner");
+            const unsubIgnore = findByName(mailWin, "unsubscribeIgnoreBtn");
+            const unsubBtn = findByName(mailWin, "unsubscribeActionBtn");
+            verify(unsubBanner && unsubIgnore && unsubBtn);
+            mailWin.selectedId = "m1";
+            wait(15);
+            compare(mailWin.showUnsubscribeBanner, false);
+            mailWin.selectedId = "m2";
+            wait(20);
+            compare(mailWin.showUnsubscribeBanner, true);
+            // Unsubscribe on HTTPS mailing list calls App.openExternalUrl and hides banner for m2
+            mouseClick(unsubBtn, unsubBtn.width / 2, unsubBtn.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(App.openedUrls.length, 1);
+            compare(App.openedUrls[0], "https://list.example/unsub?id=42");
+            compare(mailWin.showUnsubscribeBanner, false);
+            // Switching to m3 still shows its banner; clicking Ignore hides m3 without opening URL
+            mailWin.selectedId = "m3";
+            wait(20);
+            compare(mailWin.showUnsubscribeBanner, true);
+            mouseClick(unsubIgnore, unsubIgnore.width / 2, unsubIgnore.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(mailWin.showUnsubscribeBanner, false);
+            compare(App.openedUrls.length, 1);
 
             mailWin.close();
         }
