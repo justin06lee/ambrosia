@@ -936,20 +936,78 @@ Item {
                 teAlert.answer("cancel");
                 tryCompare(teAlert, "visible", false, 500);
 
-                // Close again -> Save -> Overwrite -> saves text cleanly and closes window!
+                // Round YZ: repeat tagged askClose (Close -> Quit while close question is up)
+                // and repeat tagged save ("diskChanged" with save(null) then save(then)):
+                // (a) Close + Quit -> Cancel cancels BOTH and leaves window open
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-1";
+                let yzQuitCount = 0;
+                const yzQuitCb = () => { yzQuitCount += 1; };
+                edWin.close();
+                tryCompare(teAlert, "visible", true, 500);
+                edWin.askClose(yzQuitCb);
+                compare(teAlert.queue.length, 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.visible, true);
+                compare(yzQuitCount, 0);
+
+                // (b) diskChanged: save(null) then save(then) -> Cancel cancels both; Overwrite runs then once
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-2";
+                let yzSaveThenCount = 0;
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                edWin.save(() => { yzSaveThenCount += 1; });
+                compare(teAlert.queue.length, 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(yzSaveThenCount, 0);
+
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                edWin.save(() => { yzSaveThenCount += 1; });
+                compare(teAlert.queue.length, 0);
+                const writesBeforeYzSave = App.savedPaths.length;
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(App.savedPaths.length, writesBeforeYzSave + 1);
+                compare(yzSaveThenCount, 1);
+
+                // (c) Close + Quit -> Discard closes window once and runs quit callback once
+                edWin.editor.modified = true;
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.close();
+                tryCompare(teAlert, "visible", true, 500);
+                edWin.askClose(yzQuitCb);
+                compare(teAlert.queue.length, 0);
+                teAlert.answer("discard");
+                tryCompare(edWin, "visible", false, 500);
+                compare(yzQuitCount, 1);
+
+                // (d) Close + Quit -> Save -> Overwrite saves text once, closes once, and runs quit callback once!
+                edWin.closingForSure = false;
+                edWin.visible = true;
                 edWin.editor.modified = true;
                 edWin.diskStamp = "stamp-1";
                 App.currentStamp = "stamp-2";
+                const writesBeforeYzFinal = App.savedPaths.length;
                 edWin.close();
                 tryCompare(teAlert, "visible", true, 500);
                 verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
+                edWin.askClose(yzQuitCb);
+                compare(teAlert.queue.length, 0);
                 teAlert.answer("save");
                 tryCompare(teAlert, "visible", true, 500);
                 verify(teAlert.title.indexOf("has been changed by another application") >= 0);
                 teAlert.answer("overwrite");
                 tryCompare(edWin, "visible", false, 500);
-                compare(App.savedPaths.length, writesBeforeYt + 2);
+                compare(App.savedPaths.length, writesBeforeYzFinal + 1);
                 compare(edWin.closingForSure, true);
+                compare(yzQuitCount, 2);
                 verify(edWin.edit.text.indexOf("Important unsaved edits") >= 0);
             }
         }
@@ -997,9 +1055,11 @@ QtObject {
     property bool clipboardHasImage: false
     property bool speaking: false
     property var savedCalls: []
+    property var revertedCalls: []
     property var stamps: ({})
     property bool failDraw: false
     property var colorAdjustCalls: []
+    function revert(p) { revertedCalls.push(String(p)); }
     function fileStamp(p) {
         const k = String(p || "");
         return (k in stamps) ? stamps[k] : ("init:" + k);
@@ -1496,15 +1556,65 @@ Item {
             compare(App.savedCalls.length, 0);
             compare(closeThenRan, 0);
 
-            // Now Save -> Overwrite All writes BOTH files and runs 'then' to complete close!
-            imgWin.askClose(() => { closeThenRan += 1; });
-            wait(15);
+            // Round YZ: Preview Close -> Quit while "close" alert is up (Cancel, Discard, Save)
+            // plus repeat diskConflict save(false, null) then save(false, then)!
+            let prevQuitCount = 0;
+            const prevQuitCb = () => { prevQuitCount += 1; };
+
+            // (a) Close + Quit -> Cancel cancels both & leaves window open
+            imgWin.closingForSure = false;
+            imgWin.visible = true;
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            imgWin.close();
+            tryCompare(pal, "visible", true, 500);
+            imgWin.askClose(prevQuitCb);
+            compare(pal.queue.length, 0);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", false, 500);
+            compare(imgWin.visible, true);
+            compare(prevQuitCount, 0);
+
+            // (b) diskConflict: save(false, null) then save(false, then) -> Cancel cancels both; Overwrite runs once
+            let prevSaveThen = 0;
+            App.savedCalls = [];
+            imgWin.save(false, null);
+            tryCompare(pal, "visible", true, 500);
+            imgWin.save(false, () => { prevSaveThen += 1; });
+            compare(pal.queue.length, 0);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", false, 500);
+            compare(prevSaveThen, 0);
+            compare(App.savedCalls.length, 0);
+
+            // (c) Close + Quit -> Discard reverts, closes once, runs quit once
+            imgWin.close();
+            tryCompare(pal, "visible", true, 500);
+            imgWin.askClose(prevQuitCb);
+            compare(pal.queue.length, 0);
+            pal.answer("discard");
+            tryCompare(imgWin, "visible", false, 500);
+            compare(prevQuitCount, 1);
+
+            // (d) Close + Quit -> Save -> Overwrite All writes BOTH files once, closes once, runs quit once!
+            imgWin.closingForSure = false;
+            imgWin.visible = true;
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            App.stamps = {};
+            App.stamps[f0] = "ext-changed-0";
+            App.stamps[f1] = "missing";
+            App.savedCalls = [];
+            imgWin.close();
+            tryCompare(pal, "visible", true, 500);
+            imgWin.askClose(prevQuitCb);
+            compare(pal.queue.length, 0);
             pal.answer("save");
-            wait(15);
+            tryCompare(pal, "visible", true, 500);
             pal.answer("overwrite");
-            wait(15);
+            tryCompare(imgWin, "visible", false, 500);
             compare(App.savedCalls.length, 2);
-            compare(closeThenRan, 1);
+            compare(prevQuitCount, 2);
 
             imgWin.close();
             prevWin.close();

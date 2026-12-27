@@ -466,11 +466,20 @@ Window {
                     detail = parts.join(" ");
                     actionLabel = changedNames.length > 0 ? "Overwrite All" : "Save All";
                 }
+                addSaveContinuation(then);
                 alert.ask(heading,
                           detail,
                           [{ text: actionLabel, role: "overwrite", primary: true },
                            { text: "Cancel", role: "cancel", cancel: true }],
-                          (role) => { if (role === "overwrite") win.save(true, then); });
+                          (role) => {
+                              if (role === "overwrite") {
+                                  const run = takeSaveContinuations();
+                                  win.save(true, run);
+                              } else {
+                                  clearSaveContinuations();
+                              }
+                          },
+                          "diskConflict");
                 return false;
             }
         }
@@ -526,6 +535,48 @@ Window {
         }
     }
     // Closing with changes asks first, as TextEdit's windows do.
+    // Pending continuations combine repeat calls (e.g. Close followed by Quit)
+    // so each runs at most once on Save/Discard and Cancel cancels all of them.
+    property var closeContinuations: []
+    property var saveContinuations: []
+    function addCloseContinuation(fn) {
+        if (typeof fn === "function" && closeContinuations.indexOf(fn) < 0)
+            closeContinuations = closeContinuations.concat([fn]);
+    }
+    function clearCloseContinuations() {
+        closeContinuations = [];
+    }
+    function takeCloseContinuations() {
+        const list = closeContinuations.slice();
+        closeContinuations = [];
+        let ran = false;
+        return () => {
+            if (ran)
+                return;
+            ran = true;
+            for (let i = 0; i < list.length; ++i)
+                list[i]();
+        };
+    }
+    function addSaveContinuation(fn) {
+        if (typeof fn === "function" && saveContinuations.indexOf(fn) < 0)
+            saveContinuations = saveContinuations.concat([fn]);
+    }
+    function clearSaveContinuations() {
+        saveContinuations = [];
+    }
+    function takeSaveContinuations() {
+        const list = saveContinuations.slice();
+        saveContinuations = [];
+        let ran = false;
+        return () => {
+            if (ran)
+                return;
+            ran = true;
+            for (let i = 0; i < list.length; ++i)
+                list[i]();
+        };
+    }
     onClosing: (close) => {
         if (!closingForSure && changedOnes().length > 0) {
             close.accepted = false;
@@ -533,6 +584,7 @@ Window {
         }
     }
     function askClose(then) {
+        addCloseContinuation(then);
         const ones = changedOnes();
         alert.ask(ones.length === 1 ? "Do you want to save the changes made to the document “" + App.name(files[ones[0]]) + "”?"
                                     : "Do you want to save the changes made to " + ones.length + " documents?",
@@ -542,20 +594,27 @@ Window {
                    { text: "Cancel", role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "save") {
-                          win.save(false, () => win.finish(then));
+                          const run = takeCloseContinuations();
+                          win.save(false, () => win.finish(run));
                       } else if (role === "discard") {
+                          const run = takeCloseContinuations();
                           win.revert();
-                          win.finish(then);
+                          win.finish(run);
+                      } else {
+                          clearCloseContinuations();
                       }
                   },
                   "close");
     }
     function finish(then) {
+        const extra = takeCloseContinuations();
+        clearSaveContinuations();
         alert.clearQueue();
         closingForSure = true;
         close();
         if (then)
             then();
+        extra();
     }
     // Tools ▸ Show Inspector (⌘I): macOS 26 270 pt right-hand inspector pane
     // embedded inside the window body.
