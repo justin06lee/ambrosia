@@ -16597,6 +16597,21 @@ int main(int argc, char **argv) {
         assert(r.transformation() == QImageIOHandler::TransformationRotate90);
     }
 
+    // 14) Round AAC: Long Korean filename (~229 UTF-8 bytes, where appending the full
+    //     name + ".turning-<uuid>" exceeds 255-byte NAME_MAX) MUST still succeed via
+    //     Edits::losslessTurnJpeg using a short staged filename!
+    {
+        const QString longKorean = QString(75, QChar(0xAC00)) + QStringLiteral(".jpg");
+        assert(longKorean.toUtf8().size() == 229);
+        const QString p = dir + QStringLiteral("/") + longKorean;
+        QImage orig(32, 16, QImage::Format_RGB32);
+        orig.fill(QColor(120, 200, 60));
+        assert(orig.save(p, "JPEG", 95));
+        assert(Edits::losslessTurnJpeg(p, 1));
+        const QImage turned = QImageReader(p).read();
+        assert(!turned.isNull() && turned.size() == QSize(16, 32));
+    }
+
     std::puts("ZP_PREVIEW_SAVE_OK");
     return 0;
 }
