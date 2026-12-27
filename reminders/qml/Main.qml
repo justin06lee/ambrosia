@@ -8,7 +8,7 @@ QtObject {
     id: main
 
     property RemindersWindow window: RemindersWindow {
-        onClosing: Qt.callLater(Qt.quit)
+        onClosing: (close) => { if (close.accepted) Qt.callLater(Qt.quit); }
     }
 
     function openFiles(urls) {

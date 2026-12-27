@@ -1297,6 +1297,21 @@ Window {
         ready = true;
         takeKeys();
     }
+    property bool closingForSure: false
+    onClosing: (close) => {
+        if (closingForSure)
+            return;
+        if (card !== "" && !eventCard.commit()) {
+            close.accepted = false;
+            askDiscardEventChanges(() => {
+                win.closingForSure = true;
+                eventCard.dirtyFailed = false;
+                win.closeCard();
+                win.close();
+            });
+        }
+    }
+
     onVisibleChanged: {
         if (visible) {
             App.decorate(win, Look.windowRadius);

@@ -239,7 +239,11 @@ Rectangle {
     function saveDraftAndClose() {
         const atts = sheet.attachments.slice();
         const acc = sheet.accountId || Prefs.sendFromAccount;
-        const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc) || sheet.draftId;
+        const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc);
+        if (!savedDraft) {
+            sheet.closeConfirmOpen = false;
+            return false;
+        }
         sheet.draftId = savedDraft;
         if (sheet.scheduledId !== "")
             sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, sheet.accountId);
@@ -247,6 +251,7 @@ Rectangle {
         sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
+        return true;
     }
 
     function discardAndClose() {

@@ -6716,7 +6716,12 @@ QtObject {
     }
     function syncAll() {}
     function publishDockBadge(m) {}
+    property bool failNextDraft: false
     function saveDraft(id, to, cc, subj, body, bcc, atts, accId) {
+        if (failNextDraft) {
+            failNextDraft = false;
+            return "";
+        }
         const d = id || ("d-" + (draftCalls.length + 1));
         draftCalls = draftCalls.concat([{ id: d, to: to, cc: cc, accountId: accId || "" }]);
         return d;
@@ -6989,6 +6994,23 @@ Item {
             compare(mailErrBanner.visible, true);
             verify(mailErrBanner.width <= mailWin.width - 32);
             mailWin.saveErrorText = "";
+
+            // Round UT cross-app quit-with-unsaved-work:
+            //   - With open edited ComposeSheet, requestQuit() opens Save/Don't Save/Cancel instead of quitting!
+            //   - Refused saveDraft("") keeps ComposeSheet open with typed draft intact!
+            comp.subjField.text = "Unsaved Important Draft";
+            mailWin.requestQuit();
+            wait(20);
+            compare(comp.closeConfirmOpen, true);
+            compare(comp.visible, true);
+            MailStore.failNextDraft = true;
+            compare(comp.saveDraftAndClose(), false);
+            compare(comp.visible, true);
+            compare(comp.subjField.text, "Unsaved Important Draft");
+            compare(mailWin.quitAfterCompose, false);
+            // Once saveDraft succeeds, saveDraftAndClose saves cleanly & closes
+            compare(comp.saveDraftAndClose(), true);
+            compare(comp.visible, false);
 
             // Empty mailbox state stays clean without crashes
             mailWin.mailbox = "trash";

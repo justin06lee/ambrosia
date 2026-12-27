@@ -4938,4 +4938,136 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round UT: cross-app clipboard picture paste (QClipboard QImage -> real Notes Editor::paste) saves PNG and supports Undo/Redo", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ut-clip-"));
+        try {
+            const mocOut = join(tmp, "moc_editor.cpp");
+            const mocRes = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    join(ROOT, "notes/src/editor.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRes.status !== 0)
+                throw new Error(`moc notes/src/editor.h failed: ${mocRes.stderr}`);
+
+            const harnessCpp = join(tmp, "test_ut_clip.cpp");
+            const binPath = join(tmp, "test_ut_clip");
+            writeFileSync(
+                harnessCpp,
+                `#include <QClipboard>
+#include <QDir>
+#include <QGuiApplication>
+#include <QImage>
+#include <QMimeData>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <cassert>
+#include <iostream>
+#include <memory>
+#include "notes/src/editor.h"
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString attDir = QString::fromLocal8Bit(argv[1]) + "/.attachments";
+    QDir().mkpath(attDir);
+
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { text: 'Pasted:' }\\n", QUrl());
+    std::unique_ptr<QObject> te(comp.create());
+    auto *qdoc = te->property("textDocument").value<QQuickTextDocument *>();
+    QTextDocument *doc = qdoc->textDocument();
+
+    Editor ed;
+    ed.setDocument(qdoc);
+    ed.setAttachments(attDir);
+    ed.setSelectionStart(doc->characterCount() - 1);
+    ed.setSelectionEnd(doc->characterCount() - 1);
+
+    // Simulate Preview's App::copyPicture putting a QImage on QGuiApplication::clipboard()
+    QImage copied(64, 48, QImage::Format_ARGB32);
+    copied.fill(QColor(20, 180, 90));
+    auto *mime = new QMimeData();
+    mime->setImageData(copied);
+    QGuiApplication::clipboard()->setMimeData(mime);
+
+    const int beforeLen = doc->characterCount();
+    ed.paste();
+    const QStringList files = QDir(attDir).entryList(QDir::Files);
+    assert(files.size() == 1 && files.first().endsWith(".png"));
+    QImage pasted(attDir + "/" + files.first());
+    assert(!pasted.isNull() && pasted.width() == 64 && pasted.height() == 48);
+    assert(pasted.pixelColor(10, 10).green() > 160);
+    assert(doc->characterCount() == beforeLen + 1);
+    doc->undo();
+    assert(doc->characterCount() == beforeLen);
+    doc->redo();
+    assert(doc->characterCount() == beforeLen + 1);
+
+    std::cout << "ROUND_UT_CLIPBOARD_PASTE_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    harnessCpp,
+                    join(ROOT, "notes/src/editor.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtQuick",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_ut_clip failed (${comp.status}): ${comp.stderr}`);
+
+            const run = spawnSync(binPath, [join(tmp, "notes")], { encoding: "utf8", timeout: 15000 });
+            if (run.status !== 0)
+                throw new Error(`test_ut_clip failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UT_CLIPBOARD_PASTE_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

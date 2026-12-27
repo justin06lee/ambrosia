@@ -480,7 +480,26 @@ Window {
             clearScheduledById(p.scheduledId);
         }
     }
-    onClosing: if (pendingSend !== null) flushPendingSend()
+    property bool quitAfterCompose: false
+    function requestQuit() {
+        if (pendingSend !== null)
+            flushPendingSend();
+        if (composing && composeSheet.hasEdits()) {
+            quitAfterCompose = true;
+            composeSheet.closeConfirmOpen = true;
+            return;
+        }
+        Qt.quit();
+    }
+    onClosing: (close) => {
+        if (pendingSend !== null)
+            flushPendingSend();
+        if (composing && composeSheet.hasEdits()) {
+            close.accepted = false;
+            quitAfterCompose = true;
+            composeSheet.closeConfirmOpen = true;
+        }
+    }
     property string remindToastText: ""
     readonly property var scheduledEmails: {
         try {
@@ -1202,7 +1221,7 @@ Window {
     MenuBar { win: win }
 
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Mail", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Mail", "SettingsWindow") }
-    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.requestQuit(); onActivatedAmbiguously: win.requestQuit() }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
     Shortcut { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; onActivated: MailStore.syncAll(); onActivatedAmbiguously: MailStore.syncAll() }
     Shortcut { sequences: ["Meta+Ctrl+A"]; enabled: win.selectedId !== ""; onActivated: win.archiveSelected(); onActivatedAmbiguously: win.archiveSelected() }
@@ -2359,6 +2378,16 @@ Window {
             onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts, accId) => win.updateScheduledEmail(schedId, draftId, to, cc, subject, body, bcc, atts, accId)
             onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId, accId) => win.openDeliveryFallbackFor(
                 { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "", accountId: accId || "" }, reason)
+            onCloseConfirmOpenChanged: {
+                if (!closeConfirmOpen && visible)
+                    win.quitAfterCompose = false;
+            }
+            onClosed: {
+                if (win.quitAfterCompose) {
+                    win.quitAfterCompose = false;
+                    Qt.callLater(Qt.quit);
+                }
+            }
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {
