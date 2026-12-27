@@ -836,6 +836,8 @@ Item {
 
             function next() {
                 const key = pane.window.commitEdit();
+                if (pane.window.editSaveFailed)
+                    return;
                 if (key !== "")
                     pane.window.newReminder(key);
                 else
@@ -843,6 +845,10 @@ Item {
             }
             function done() {
                 pane.window.commitEdit();
+                if (pane.window.editSaveFailed) {
+                    pane.window.askDiscardEditChanges(() => pane.take());
+                    return;
+                }
                 pane.take();
             }
 
@@ -854,7 +860,7 @@ Item {
             // The keys went elsewhere in the window: what was typed is
             // kept. (Not when the whole window lost them: a menu is open.)
             onActiveFocusChanged: {
-                if (!activeFocus && pane.window.active && pane.window.editing !== "")
+                if (!activeFocus && pane.window.active && pane.window.editing !== "" && !pane.window.editSaveFailed && !pane.window.alertOpen)
                     pane.window.commitEdit();
             }
 
@@ -875,7 +881,7 @@ Item {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Title"
-                onTextEdited: pane.window.draft = text
+                onTextEdited: { pane.window.draft = text; pane.window.editSaveFailed = false; }
                 Keys.onReturnPressed: editor.next()
                 Keys.onEnterPressed: editor.next()
                 Keys.onEscapePressed: editor.done()
@@ -919,7 +925,7 @@ Item {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Notes"
-                onTextEdited: pane.window.draftNotes = text
+                onTextEdited: { pane.window.draftNotes = text; pane.window.editSaveFailed = false; }
                 Keys.onReturnPressed: editor.next()
                 Keys.onEnterPressed: editor.next()
                 Keys.onEscapePressed: editor.done()

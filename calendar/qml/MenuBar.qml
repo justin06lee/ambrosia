@@ -131,7 +131,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Delete"; enabled: (bar.one || bar.calendar.chosenReminder) && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.one; onTriggered: bar.calendar.act("duplicate", bar.calendar.duplicate) }
+        Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: !bar.calendar.alertOpen && bar.one; onTriggered: bar.calendar.act("duplicate", bar.calendar.duplicate) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.calendar.chosenReminder ? "Edit Reminder" : "Edit Event"; shortcut: "Ctrl+E"; enabled: bar.one || bar.calendar.chosenReminder; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
         Platform.MenuItem {

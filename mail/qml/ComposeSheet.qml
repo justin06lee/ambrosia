@@ -61,6 +61,7 @@ Rectangle {
     signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments, string scheduledId, string accountId)
     signal sentDirect(string scheduledId)
     signal scheduledEdited(string scheduledId, string draftId, string to, string cc, string subject, string body, string bcc, var attachments, string accountId)
+    signal closeCancelled()
     signal closed()
 
     function addAttachments(paths) {
@@ -242,6 +243,7 @@ Rectangle {
         const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc);
         if (!savedDraft) {
             sheet.closeConfirmOpen = false;
+            sheet.closeCancelled();
             return false;
         }
         sheet.draftId = savedDraft;
@@ -330,7 +332,7 @@ Rectangle {
         enabled: sheet.visible && !linkSheet.visible
         onActivated: {
             if (sheet.customScheduleOpen) sheet.customScheduleOpen = false;
-            else if (sheet.closeConfirmOpen) sheet.closeConfirmOpen = false;
+            else if (sheet.closeConfirmOpen) { sheet.closeConfirmOpen = false; sheet.closeCancelled(); }
             else if (sheet.fromMenuOpen) sheet.fromMenuOpen = false;
             else if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
             else sheet.closeWithoutSending();
@@ -909,7 +911,7 @@ Rectangle {
                             width: 66; height: 24; radius: 7
                             color: Look.formPush
                             Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.closeConfirmOpen = false }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { sheet.closeConfirmOpen = false; sheet.closeCancelled(); } }
                         }
                         Rectangle {
                             objectName: "saveEditsBtn"

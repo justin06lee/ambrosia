@@ -342,6 +342,7 @@ Window {
     }
     // This window back (closed while notes had windows of their own).
     function showMain() {
+        closingForSure = false;
         visible = true;
         App.activate(win);
     }
@@ -349,6 +350,7 @@ Window {
         sidebarShown = !sidebarShown;
     }
     property bool closingForSure: false
+    readonly property bool alertOpen: alert.visible
     readonly property bool sketchOpen: pane.sketchOpen
     readonly property bool canUndoSketch: pane.canUndoSketch
     function undoSketchStroke() { pane.undoSketchStroke(); }
@@ -1610,8 +1612,10 @@ Window {
     property bool ready: false
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
     onClosing: (close) => {
-        if (closingForSure)
+        if (closingForSure) {
+            closingForSure = false;
             return;
+        }
         if (pane.sketchOpen && pane.hasSketchStrokes) {
             close.accepted = false;
             guardLeave(() => {
@@ -1652,6 +1656,7 @@ Window {
     }
     onVisibleChanged: {
         if (visible) {
+            closingForSure = false;
             App.decorate(win, Look.windowRadius);
             Qt.callLater(App.shown, win);
         }
