@@ -100,10 +100,10 @@ Window {
             App.openModule(pane.module);
             return;
         }
-        win.anchor = "";
-        win.anchor = anchor ?? "";
-        if (id === current)
+        const nextAnchor = anchor ?? "";
+        if (id === current && nextAnchor === win.anchor)
             return;
+        win.anchor = nextAnchor;
         history = history.slice(0, historyIndex + 1).concat([asked]);
         historyIndex = history.length - 1;
         current = id;

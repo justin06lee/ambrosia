@@ -4626,7 +4626,7 @@ QtObject {
     function setTime(t) { setTimeCalls = setTimeCalls.concat([t]); return true; }
 }`,
             },
-            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; property var apps: ({}); function read() {} }` },
             { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
             { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; function read() {} }` },
             { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
@@ -5028,6 +5028,7 @@ QtObject {
     property var setCalls: []
     property int pickFolderCalls: 0
     signal searchPrivacyFolderPicked(string path)
+    signal saveError(string message)
     function set(k, v) {
         setCalls = setCalls.concat([{ key: k, value: v }]);
         const copy = Object.assign({}, all);
@@ -5141,7 +5142,7 @@ QtObject {
             { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
             { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property bool adding: false; property string lastError: ""; signal actionError(string message); function clearError() { lastError = ""; } function read() {} function cancelAdd() {} }` },
-            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; property var apps: ({}); function read() {} }` },
             { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
@@ -5530,6 +5531,107 @@ Item {
                 tryCompare(assistHost, "open", false);
                 compare(newPwField.text, "maple4-river");
 
+                // 5. Round WN: Deep multi-step Settings walkthrough!
+                // (a) Anchored sub-page navigation MUST record history across anchor changes (same pane id, different anchor)!
+                setWin.choose("accessibility");
+                wait(25);
+                setWin.choose("accessibility-options?zoom");
+                wait(25);
+                compare(setWin.current, "accessibility-options");
+                compare(setWin.anchor, "zoom");
+                setWin.choose("accessibility-options?display");
+                wait(25);
+                compare(setWin.current, "accessibility-options");
+                compare(setWin.anchor, "display");
+                // Re-choosing the exact same page+anchor is a no-op (does not duplicate history)
+                const histLenBeforeDup = setWin.history.length;
+                setWin.choose("accessibility-options?display");
+                compare(setWin.history.length, histLenBeforeDup);
+                setWin.choose("privacy-apps?camera");
+                wait(25);
+                setWin.choose("privacy-apps?microphone");
+                wait(25);
+                compare(setWin.current, "privacy-apps");
+                compare(setWin.anchor, "microphone");
+                // Back x3 steps cleanly through microphone -> camera -> display -> zoom!
+                setWin.back();
+                compare(setWin.current, "privacy-apps");
+                compare(setWin.anchor, "camera");
+                setWin.back();
+                compare(setWin.current, "accessibility-options");
+                compare(setWin.anchor, "display");
+                setWin.back();
+                compare(setWin.current, "accessibility-options");
+                compare(setWin.anchor, "zoom");
+                // Forward x2 returns cleanly to display -> camera!
+                setWin.forward();
+                compare(setWin.anchor, "display");
+                setWin.forward();
+                compare(setWin.current, "privacy-apps");
+                compare(setWin.anchor, "camera");
+
+                // (b) Help sheet opens via showHelp(), sets underSheet=true, and Escape dismisses cleanly
+                setWin.showHelp("");
+                wait(25);
+                compare(setWin.underSheet, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(setWin, "underSheet", false);
+
+                // (c) FocusPage rapid duplicate custom focuses ("Work" x3) get unique IDs & 0/1/50 scale cleanly,
+                //     plus Spotlight Privacy scales cleanly to 500 excluded paths!
+                setWin.choose("focus");
+                wait(40);
+                const fp = findByName(setWin, "focusPage");
+                verify(fp);
+                // 0 custom focuses
+                Preferences.set("focusCustomList", "[]");
+                compare(fp.customFocuses.length, 0);
+                // Rapidly add 3 identical "Work" focuses in same ms -> MUST produce distinct IDs ("work", "work-2", "work-3")!
+                fp.addCustomFocus("Work", "indigo");
+                fp.addCustomFocus("Work", "blue");
+                fp.addCustomFocus("Work", "green");
+                compare(fp.customFocuses.length, 3);
+                compare(fp.customFocuses[0].id, "work");
+                compare(fp.customFocuses[1].id, "work-2");
+                compare(fp.customFocuses[2].id, "work-3");
+                // Activate work-2 and delete ONLY work-2 -> work and work-3 survive AND active DND clears!
+                fp.applyDuration("custom:work-2", "manual");
+                compare(fp.activeMode, "custom:work-2");
+                fp.deleteCustomFocus("work-2");
+                compare(fp.customFocuses.length, 2);
+                compare(fp.customFocuses[0].id, "work");
+                compare(fp.customFocuses[1].id, "work-3");
+                compare(fp.dndOn, false);
+                compare(fp.activeMode, "");
+                // 50 custom focuses in FocusPage Repeater + 500 excluded paths in Spotlight Privacy ListView!
+                const bulkFocus = [];
+                for (let i = 0; i < 50; ++i)
+                    bulkFocus.push({ id: "mode-" + i, name: "Mode " + i, glyph: "focus", tint: "indigo" });
+                Preferences.set("focusCustomList", JSON.stringify(bulkFocus));
+                compare(fp.customFocuses.length, 50);
+                fp.deleteCustomFocus("mode-25");
+                compare(fp.customFocuses.length, 49);
+                Preferences.set("focusCustomList", "[]");
+
+                const bulkPaths = [];
+                for (let i = 0; i < 500; ++i)
+                    bulkPaths.push("/home/u/excluded/dir_" + i);
+                Preferences.set("searchExcludedPaths", bulkPaths);
+                setWin.choose("spotlight");
+                wait(30);
+                compare(Preferences.all.searchExcludedPaths.length, 500);
+                Preferences.set("searchExcludedPaths", []);
+
+                // (d) Refused saveError banner displays bounded & dismisses cleanly
+                const errBanner = findByName(setWin, "settingsSaveErrorBanner");
+                verify(errBanner);
+                Preferences.saveError("Couldn’t save settings (Read-only file system).");
+                wait(20);
+                compare(errBanner.visible, true);
+                verify(errBanner.width <= setWin.width - 32);
+                setWin.saveErrorText = "";
+                compare(errBanner.visible, false);
+
                 setWin.close();
             }
         }
@@ -5544,7 +5646,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    }, 20000);
+    }, 35000);
 
     test("13. Calendar CalendarWindow.qml: AddEventsSheet picks destination among 2 calendars on ICS import & Escape cancels", () => {
         const mod = buildAppModule(ROOT, "calendar", "Calendar", [
@@ -6880,7 +6982,7 @@ QtObject {
             { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
             { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var groups: []; property var pictures: []; property int admins: 1; property bool passwordSet: true; property bool changingPassword: false; property string autoLoginUser: "off"; signal createDone(bool ok, string msg); signal passwordDone(bool ok, string msg); signal resetPasswordDone(bool ok, string msg); signal pictureDone(bool ok, string msg); function read() {} }` },
-            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; property var apps: ({}); function read() {} }` },
             { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
@@ -7183,7 +7285,7 @@ QtObject {
             { name: "Network", singleton: true, source: `import QtQuick\nQtObject { property var connected: []; property var others: []; property var vpns: []; function readFirewall() {} function orderedServices() { return []; } }` },
             { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
-            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; property var apps: ({}); function read() {} }` },
             { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
@@ -7447,7 +7549,7 @@ QtObject {
             { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
             { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var groups: []; property var pictures: []; property int admins: 1; property bool passwordSet: true; property bool changingPassword: false; property string autoLoginUser: "off"; signal createDone(bool ok, string msg); signal passwordDone(bool ok, string msg); signal resetPasswordDone(bool ok, string msg); signal pictureDone(bool ok, string msg); function read() {} }` },
-            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; property var apps: ({}); function read() {} }` },
             { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },

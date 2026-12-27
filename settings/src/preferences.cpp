@@ -83,19 +83,17 @@ void Preferences::read()
         return;
     if (!m_watcher.files().contains(m_path))
         m_watcher.addPath(m_path);
-    const qint64 mtime = fi.lastModified().toMSecsSinceEpoch();
-    const qint64 sz = fi.size();
-    if (mtime == m_lastMtime && sz == m_lastSize && !m_settings.isEmpty())
-        return;
     QFile file(m_path);
     if (!file.open(QIODevice::ReadOnly))
         return;
+    const QByteArray raw = file.read(1 << 20);
+    if (raw == m_lastBytes && !m_settings.isEmpty())
+        return;
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(file.read(1 << 20), &err);
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject())
         return;
-    m_lastMtime = mtime;
-    m_lastSize = sz;
+    m_lastBytes = raw;
     const QJsonObject settings = doc.object();
     if (settings.isEmpty() || settings == m_settings) {
         if (!settings.isEmpty())
@@ -132,6 +130,7 @@ bool Preferences::write()
     }
     if (ok) {
         m_committedSettings = m_settings;
+        m_lastBytes = payload;
     } else {
         m_settings = m_committedSettings;
         Q_EMIT saveError(QStringLiteral("Couldn’t save settings (%1). Check disk space and permissions.").arg(err));
@@ -195,7 +194,8 @@ void Preferences::setScrollBarVisibility(const QString &mode)
         : QStringLiteral("auto");
     read();
     m_settings.insert(QStringLiteral("scrollBarVisibility"), clean);
-    write();
+    if (!write())
+        return;
     const bool transient = clean == QLatin1String("whenScrolling")
         || (clean == QLatin1String("auto") && hasTouchpad());
     KConfigGroup group = desktop();
