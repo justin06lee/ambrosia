@@ -10,11 +10,12 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool hostedInSheet: false
     signal quitRequested()
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && !root.hostedInSheet
         onActivated: root.quitRequested()
     }
 

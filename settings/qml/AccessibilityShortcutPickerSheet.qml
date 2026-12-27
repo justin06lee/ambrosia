@@ -11,15 +11,20 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool hostedInSheet: false
     property var shortcuts: []
     property int selectedIndex: -1
+
+    function submit() {
+        root.accepted(root.selectedIndex);
+    }
 
     signal cancelled()
     signal accepted(int index)
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && !root.hostedInSheet
         onActivated: root.cancelled()
     }
 

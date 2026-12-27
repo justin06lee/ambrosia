@@ -10,16 +10,23 @@ Page {
     id: page
 
     property var activeToggleRow: null
+    // Only real Accessibility features backed by Ambrosia's live shell & KWin (⌥⌘F5).
     readonly property var shortcutFeatures: [
-        qsTr("VoiceOver"),
-        qsTr("Zoom"),
-        qsTr("Invert Colors"),
-        qsTr("Increase Contrast"),
-        qsTr("Reduce Transparency"),
-        qsTr("Color Filters"),
-        qsTr("Reduce Motion"),
-        qsTr("Voice Control"),
+        { key: "zoom", label: qsTr("Zoom") },
+        { key: "invertColors", label: qsTr("Invert Colors") },
+        { key: "increaseContrast", label: qsTr("Increase Contrast") },
+        { key: "reduceTransparency", label: qsTr("Reduce Transparency") },
+        { key: "colorFilters", label: qsTr("Color Filters") },
+        { key: "reduceMotion", label: qsTr("Reduce Motion") },
     ]
+    function shortcutIndexFor(prefVal) {
+        if (typeof prefVal === "string") {
+            const idx = shortcutFeatures.findIndex(f => f.key === prefVal);
+            return idx >= 0 ? idx : 1;
+        }
+        const n = Number(prefVal);
+        return (!isNaN(n) && n >= 0 && n < shortcutFeatures.length) ? n : 1;
+    }
 
     readonly property var sections: [
         { name: qsTr("Vision"), rows: [
@@ -118,7 +125,7 @@ Page {
                             if (row.modelData.subpage) {
                                 page.settings.choose("accessibility-options?" + row.modelData.id);
                             } else if (row.modelData.id === "shortcut") {
-                                shortcutPicker.selectedIndex = Number(Preferences.all.a11yShortcutFeature ?? 0);
+                                shortcutPicker.selectedIndex = page.shortcutIndexFor(Preferences.all.a11yShortcutFeature);
                                 shortcutSheet.open = true;
                             } else {
                                 page.activeToggleRow = row.modelData;
@@ -231,15 +238,16 @@ Page {
         settings: page.settings
         chromeless: true
         sheetWidth: 500
-        onAccepted: close()
+        onAccepted: shortcutPicker.submit()
         AccessibilityShortcutPickerSheet {
             id: shortcutPicker
             objectName: "a11yShortcutPicker"
-            shortcuts: page.shortcutFeatures
+            hostedInSheet: true
+            shortcuts: page.shortcutFeatures.map(f => f.label)
             onCancelled: shortcutSheet.close()
             onAccepted: (idx) => {
                 if (idx >= 0 && idx < page.shortcutFeatures.length) {
-                    Preferences.set("a11yShortcutFeature", idx);
+                    Preferences.set("a11yShortcutFeature", page.shortcutFeatures[idx].key);
                     Preferences.set("a11yShortcut", true);
                 }
                 shortcutSheet.close();

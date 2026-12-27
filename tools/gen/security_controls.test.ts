@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
 
@@ -2441,6 +2441,98 @@ Item {
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             rmSync(qmlDir, { recursive: true, force: true });
+        }
+    });
+
+    test("Round TI: Keyboard mergeAddedLayout preserves German/Korean layout & variant when kxkbrc Use=false, emits KWin reloadConfig, and Accessibility Shortcut ⌥⌘F5 is wired end-to-end", () => {
+        const kbCpp = readFileSync(join(ROOT, "settings/src/keyboard.cpp"), "utf8");
+        expect(kbCpp).toContain("ambrosia::keyboard::mergeAddedLayout");
+        expect(kbCpp).toContain('u"/Layouts"_s, u"org.kde.keyboard"_s, u"reloadConfig"_s');
+
+        const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+        expect(shellQml).toContain("function accessibilityShortcut(): void");
+        expect(shellQml).toContain("Settings.a11yShortcut");
+        expect(shellQml).toContain("Settings.a11yShortcutFeature");
+        const ambSh = readFileSync(join(ROOT, "session/ambrosia"), "utf8");
+        expect(ambSh).toContain("accessibility-shortcut) function=accessibilityShortcut ;;");
+        const a11yDesktop = readFileSync(join(ROOT, "session/org.ambrosia.accessibility-shortcut.desktop"), "utf8");
+        expect(a11yDesktop).toContain("X-KDE-Shortcuts=Meta+Alt+F5");
+        expect(a11yDesktop).toContain("Exec=/usr/bin/ambrosia accessibility-shortcut");
+
+        const qtInclude = "/opt/homebrew/opt/qtbase/include";
+        const qtLib = "/opt/homebrew/opt/qtbase/lib";
+        if (existsSync(qtInclude) && existsSync(qtLib)) {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-kb-layouts-"));
+            try {
+                const cppPath = join(tmp, "test_kb.cpp");
+                const binPath = join(tmp, "test_kb");
+                writeFileSync(
+                    cppPath,
+                    `#include <QtCore/QCoreApplication>
+#include <cassert>
+#include <iostream>
+#include "${join(ROOT, "settings/src/keyboard_layouts.h")}"
+
+int main() {
+    using ambrosia::keyboard::mergeAddedLayout;
+    // 1. kxkbrc Use=false, system layout is German with nodeadkeys variant -> adding kr preserves de + nodeadkeys!
+    auto r1 = mergeAddedLayout(false, "", "", "de", "nodeadkeys", "kr");
+    assert(r1.changed);
+    assert(r1.layouts.size() == 2 && r1.layouts[0] == "de" && r1.layouts[1] == "kr");
+    assert(r1.variants.size() == 2 && r1.variants[0] == "nodeadkeys" && r1.variants[1] == "");
+
+    // 2. kxkbrc Use=false, system layout is Korean -> adding jp preserves kr!
+    auto r2 = mergeAddedLayout(false, "", "", "kr", "", "jp");
+    assert(r2.changed);
+    assert(r2.layouts.size() == 2 && r2.layouts[0] == "kr" && r2.layouts[1] == "jp");
+    assert(r2.variants.size() == 2 && r2.variants[0] == "" && r2.variants[1] == "");
+
+    // 3. kxkbrc Use=true, existing de,us with nodeadkeys, -> adding kr keeps aligned variants
+    auto r3 = mergeAddedLayout(true, "de,us", "nodeadkeys,", "", "", "kr");
+    assert(r3.changed);
+    assert(r3.layouts == QStringList({"de", "us", "kr"}));
+    assert(r3.variants == QStringList({"nodeadkeys", "", ""}));
+
+    // 4. Adding already-present layout is a no-op
+    auto r4 = mergeAddedLayout(true, "de,kr", "nodeadkeys,", "", "", "de");
+    assert(!r4.changed);
+    assert(r4.layouts == QStringList({"de", "kr"}));
+
+    // 5. Fallback to "us" only when BOTH kxkbrc and localed are empty
+    auto r5 = mergeAddedLayout(false, "", "", "", "", "fr");
+    assert(r5.changed);
+    assert(r5.layouts == QStringList({"us", "fr"}));
+
+    std::cout << "KB_LAYOUTS_OK\\n";
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20",
+                        `-I${qtInclude}`,
+                        `-I${qtInclude}/QtCore`,
+                        `-F${qtLib}`,
+                        "-framework",
+                        "QtCore",
+                        `-Wl,-rpath,${qtLib}`,
+                        cppPath,
+                        "-o",
+                        binPath,
+                    ],
+                    { encoding: "utf8", timeout: 20000 },
+                );
+                if (comp.status !== 0)
+                    throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+                const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+                if (run.status !== 0)
+                    throw new Error(`test_kb failed (${run.status}): ${run.stderr}`);
+                expect(run.stdout).toContain("KB_LAYOUTS_OK");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
         }
     });
 });

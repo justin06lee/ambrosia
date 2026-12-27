@@ -1,0 +1,11 @@
+# Super+Alt+F5 toggles the chosen Accessibility Shortcut feature (⌥⌘F5 on the
+# Mac-first keyboard), backed by System Settings ▸ Accessibility ▸ Shortcut.
+[Desktop Entry]
+Type=Application
+Name=Accessibility Shortcut
+Comment=Toggle the configured accessibility feature
+Icon=preferences-desktop-accessibility
+Exec=/usr/bin/ambrosia accessibility-shortcut
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Meta+Alt+F5

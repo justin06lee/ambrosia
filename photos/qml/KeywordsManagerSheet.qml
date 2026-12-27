@@ -5,6 +5,7 @@ import Ambrosia
 // Photos.app IPXKeywordsManager.nib).
 Item {
     id: root
+    focus: true
 
     property bool dark: Theme.dark
     property var keywords: []
@@ -18,7 +19,46 @@ Item {
     signal renameRequested()
     signal shortcutRequested()
     signal editCommitted(string mode, string value)
+    signal keywordToggled(string name)
     signal accepted()
+
+    onEditingModeChanged: {
+        if (editingMode !== "") {
+            Qt.callLater(() => {
+                kwInlineInput.forceActiveFocus();
+                kwInlineInput.selectAll();
+            });
+        } else if (visible) {
+            Qt.callLater(() => root.forceActiveFocus());
+        }
+    }
+    onVisibleChanged: {
+        if (visible && editingMode === "")
+            Qt.callLater(() => root.forceActiveFocus());
+    }
+
+    Keys.onPressed: (event) => {
+        if (root.editingMode !== "")
+            return;
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            root.accepted();
+            event.accepted = true;
+            return;
+        }
+        if (!(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)) && event.text && event.text.length === 1) {
+            const ch = event.text.toUpperCase();
+            if (/^[A-Z0-9]$/.test(ch)) {
+                for (let i = 0; i < root.keywords.length; ++i) {
+                    if (String(root.keywords[i].shortcut || "").toUpperCase() === ch) {
+                        root.selectedIndex = i;
+                        root.keywordToggled(String(root.keywords[i].name || ""));
+                        event.accepted = true;
+                        return;
+                    }
+                }
+            }
+        }
+    }
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
@@ -99,7 +139,14 @@ Item {
                             color: index === root.selectedIndex ? "#ffffff" : root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering
                         }
-                        MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: root.selectedIndex = index
+                            onDoubleClicked: {
+                                root.selectedIndex = index;
+                                root.keywordToggled(String(modelData.name || ""));
+                            }
+                        }
                     }
                 }
             }
@@ -164,14 +211,17 @@ Item {
                 clip: true
                 text: root.editingText
                 onTextEdited: root.editingText = text
-                onAccepted: {
+                function commitInline() {
                     const m = root.editingMode;
                     const v = text.trim();
                     root.editingMode = "";
                     root.editingText = "";
+                    root.forceActiveFocus();
                     if (v !== "" || m === "shortcut")
                         root.editCommitted(m, v);
                 }
+                Keys.onReturnPressed: (event) => { commitInline(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { commitInline(); event.accepted = true; }
             }
         }
 

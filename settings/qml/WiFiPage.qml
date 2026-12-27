@@ -279,8 +279,11 @@ Page {
         settings: page.settings
         sheetWidth: 450
         chromeless: true
+        onAccepted: wifiErrorDialog.runDiagnosticsClicked()
         WifiErrorDiagnosticsSheet {
+            id: wifiErrorDialog
             objectName: "wifiErrorDialog"
+            hostedInSheet: true
             dark: Look.dark
             titleText: qsTr("Could not join “%1”.").arg(wifiErrorSheet.failedSsid)
             descriptionText: qsTr("The Wi-Fi network couldn’t be joined. Check that it is in range and try again.")

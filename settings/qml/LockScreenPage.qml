@@ -233,10 +233,13 @@ Page {
         settings: page.settings
         sheetWidth: 405
         chromeless: true
+        acceptOnReturn: false
         property string draft: ""
+        onOpenChanged: if (open) Qt.callLater(() => lockMsgDialog.focusInput())
         LockScreenMessageSheet {
             id: lockMsgDialog
             objectName: "lockScreenMessageSheet"
+            hostedInSheet: true
             dark: Look.dark
             messageText: messageSheet.draft
             onCancelled: messageSheet.close()

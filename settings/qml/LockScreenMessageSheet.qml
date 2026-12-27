@@ -11,18 +11,28 @@ Rectangle {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool hostedInSheet: false
     property bool matchNib: false
 
     property string messageText: ""
     property string placeholderText: matchNib ? "This is a placeholder to test things" : "Enter a lock screen message\u2026"
+    function focusInput() {
+        msgEdit.forceActiveFocus();
+        msgEdit.cursorPosition = msgEdit.text.length;
+    }
 
     signal cancelled()
     signal accepted(string message)
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && !root.hostedInSheet
         onActivated: root.cancelled()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Return", "Meta+Return", "Ctrl+Enter", "Meta+Enter"]
+        enabled: root.visible
+        onActivated: root.accepted(root.messageText)
     }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"

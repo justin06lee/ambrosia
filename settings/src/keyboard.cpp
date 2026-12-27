@@ -1,4 +1,5 @@
 #include "keyboard.h"
+#include "keyboard_layouts.h"
 
 #include "dryrun.h"
 
@@ -6,6 +7,7 @@
 #include <KSharedConfig>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QDBusMessage>
 #include <QDBusReply>
 #include <QDir>
 #include <QFile>
@@ -244,19 +246,26 @@ void Keyboard::addInputSource(const QString &code)
         KSharedConfigPtr kxkb = KSharedConfig::openConfig(u"kxkbrc"_s, KConfig::NoGlobals);
         kxkb->reparseConfiguration();
         KConfigGroup group = kxkb->group(u"Layout"_s);
-        QStringList layouts = group.readEntry("Use", false)
-            ? group.readEntry("LayoutList", QString()).split(u',', Qt::SkipEmptyParts)
-            : QStringList{u"us"_s};
-        QStringList variants = group.readEntry("VariantList", QString()).split(u',');
-        while (variants.size() < layouts.size())
-            variants.append(QString());
-        if (!layouts.contains(clean)) {
-            layouts.append(clean);
-            variants.append(QString());
+        const bool use = group.readEntry("Use", false);
+        const QString kxkbLayouts = group.readEntry("LayoutList", QString());
+        const QString kxkbVariants = group.readEntry("VariantList", QString());
+        QString localedLayouts;
+        QString localedVariants;
+        if (!use || kxkbLayouts.trimmed().isEmpty()) {
+            QDBusInterface localed(u"org.freedesktop.locale1"_s, u"/org/freedesktop/locale1"_s, u"org.freedesktop.locale1"_s, QDBusConnection::systemBus());
+            localedLayouts = localed.property("X11Layout").toString();
+            localedVariants = localed.property("X11Variant").toString();
+        }
+        const auto merged = ambrosia::keyboard::mergeAddedLayout(
+            use, kxkbLayouts, kxkbVariants, localedLayouts, localedVariants, clean);
+        if (merged.changed || !use) {
             group.writeEntry("Use", true, KConfig::Notify);
-            group.writeEntry("LayoutList", layouts.join(u','), KConfig::Notify);
-            group.writeEntry("VariantList", variants.join(u','), KConfig::Notify);
+            group.writeEntry("LayoutList", merged.layouts.join(u','), KConfig::Notify);
+            group.writeEntry("VariantList", merged.variants.join(u','), KConfig::Notify);
             group.sync();
+            // Notify KWin's XKB layout daemon to reload kxkbrc immediately without re-login.
+            QDBusConnection::sessionBus().send(
+                QDBusMessage::createSignal(u"/Layouts"_s, u"org.kde.keyboard"_s, u"reloadConfig"_s));
         }
     }
     Q_EMIT changed();

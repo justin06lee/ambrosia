@@ -132,6 +132,8 @@ Singleton {
     property alias bgSoundOffWhenIdle: adapter.bgSoundOffWhenIdle
     property alias speechRate: adapter.speechRate
     property alias globeKeyAction: adapter.globeKeyAction
+    property alias a11yShortcut: adapter.a11yShortcut
+    property alias a11yShortcutFeature: adapter.a11yShortcutFeature
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
     // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid", "list").
     property alias stackSort: adapter.stackSort
@@ -174,7 +176,7 @@ Singleton {
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
-        "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
+        "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
         "screenshotMode", "screenshotRemember",
@@ -366,6 +368,8 @@ Singleton {
             property bool bgSoundOffWhenIdle: false
             property real speechRate: 0.5
             property string globeKeyAction: "emoji"
+            property bool a11yShortcut: false
+            property string a11yShortcutFeature: "invertColors"
             // True from an account's first login until its welcome is done.
             property bool welcome: false
             // How many of migrate()'s steps this file has been through.
