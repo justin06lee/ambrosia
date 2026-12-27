@@ -429,7 +429,7 @@ Window {
                 return;
             }
             sheets.progress(iconOf, "Restoring “" + thing.name + "”", "Restore process is complete.", "Click Done to continue.");
-            sheets.say("Restoring from " + srcPath + " to “" + thing.name + "”" + (toNew ? " (new volume)" : "") + ".");
+            sheets.say("Restoring from " + srcPath + " to “" + thing.name + "”.");
             Disks.restore(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), srcPath);
         });
     }

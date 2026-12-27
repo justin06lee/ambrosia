@@ -11,18 +11,30 @@ Item {
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
-    property bool showNewVolumeOption: true
+    property bool showNewVolumeOption: false
     property alias cardItem: card
 
     property string diskName: "Disk"
     property string headingText: "Would you like to restore to \"" + diskName + "\"?"
     property string bodyText: "\"" + diskName + "\" will be erased and replaced with the data from the volume selected below. You can't undo this action. Choose the volume you would like to restore to \"" + diskName + "\"."
     property var sourceOptions: []
-    property string selectedSource: ""
+    property var selectedSource: ""
     property bool restoreToNewVolume: false
     property string iconKind: "image"
     property var onRestore: null
     property var onPickImage: null
+
+    function sourceLabel(opt) {
+        if (opt && typeof opt === "object")
+            return String(opt.text || opt.value || "");
+        return String(opt || "");
+    }
+
+    function sourceKey(opt) {
+        if (opt && typeof opt === "object")
+            return String(opt.value || opt.text || "");
+        return String(opt || "");
+    }
 
     readonly property color ground: dark ? "#2b2828" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3e3b3b" : "#efefef"
@@ -115,7 +127,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark, 700)
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -132,7 +145,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 11 })
+            font.letterSpacing: Theme.trackingFor(11)
+            font.variableAxes: Theme.axesFor(11, sheet.dark)
             renderType: Text.NativeRendering
             lineHeight: 14
             lineHeightMode: Text.FixedHeight
@@ -150,7 +164,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
@@ -166,10 +181,10 @@ Item {
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.a11yRim
 
-            // Small drive badge inside source popup (x=13, y=5, 13×14 pt)
+            // Small drive badge inside source popup (x=14, y=5, 12×14 pt)
             Rectangle {
                 visible: !sheet.matchNib
-                x: 13
+                x: 14
                 y: 5
                 width: 12
                 height: 14
@@ -192,22 +207,23 @@ Item {
                 y: 0.5
                 width: parent.width - 50
                 height: parent.height
-                text: sheet.selectedSource
+                text: sheet.sourceLabel(sheet.selectedSource)
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
 
             Canvas {
-                x: parent.width - 17
-                y: 7.25
-                width: 8
-                height: 10
+                x: parent.width - 18.75
+                y: 5.25
+                width: 10
+                height: 14
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -215,16 +231,16 @@ Item {
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink;
-                    c.lineWidth = 1.4;
+                    c.lineWidth = 1.38;
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.2, 3.6);
-                    c.lineTo(4.0, 1.0);
-                    c.lineTo(6.8, 3.6);
-                    c.moveTo(1.2, 6.4);
-                    c.lineTo(4.0, 9.0);
-                    c.lineTo(6.8, 6.4);
+                    c.moveTo(2.1, 5.4);
+                    c.lineTo(5.0, 2.5);
+                    c.lineTo(7.9, 5.4);
+                    c.moveTo(2.1, 8.6);
+                    c.lineTo(5.0, 11.5);
+                    c.lineTo(7.9, 8.6);
                     c.stroke();
                 }
             }
@@ -234,8 +250,15 @@ Item {
                 anchors.fill: parent
                 onClicked: {
                     if (sheet.sourceOptions.length > 0) {
-                        const i = sheet.sourceOptions.indexOf(sheet.selectedSource);
-                        sheet.selectedSource = sheet.sourceOptions[(i + 1) % sheet.sourceOptions.length];
+                        const curKey = sheet.sourceKey(sheet.selectedSource);
+                        let idx = -1;
+                        for (let i = 0; i < sheet.sourceOptions.length; ++i) {
+                            if (sheet.sourceKey(sheet.sourceOptions[i]) === curKey) {
+                                idx = i;
+                                break;
+                            }
+                        }
+                        sheet.selectedSource = sheet.sourceOptions[(idx + 1) % sheet.sourceOptions.length];
                     }
                 }
             }
@@ -260,7 +283,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -348,7 +372,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -380,7 +405,7 @@ Item {
                 font.pixelSize: 13
                 font.weight: Font.Normal
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }
 

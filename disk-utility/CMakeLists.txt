@@ -35,6 +35,7 @@ qt_add_qml_module(ambrosia-disk-utility
         src/disks.h src/disks.cpp
         src/eraseplan.h
         src/imageresize.h
+        src/restoreplan.h
         ../kit/printing.h ../kit/printing.cpp
     QML_FILES
         ../kit/AboutWindow.qml
