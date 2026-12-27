@@ -61,22 +61,24 @@ Prefs::Prefs(QObject *parent)
     , m_settings(filesConfPath(), QSettings::IniFormat)
 {
     const QString conf = filesConfPath();
-    const QString dir = QFileInfo(conf).absolutePath();
-    if (QFileInfo::exists(dir))
-        m_watcher.addPath(dir);
-    if (QFileInfo::exists(conf))
-        m_watcher.addPath(conf);
-    auto reload = [this, conf, dir] {
-        if (QFileInfo::exists(dir) && !m_watcher.directories().contains(dir))
-            m_watcher.addPath(dir);
-        if (QFileInfo::exists(conf) && !m_watcher.files().contains(conf))
-            m_watcher.addPath(conf);
-        m_settings.sync();
+    FolderViewPrefs::ensureWatched(m_watcher, conf);
+    refreshConfHash();
+    auto reload = [this] {
+        if (!FolderViewPrefs::syncIfContentsChanged(m_watcher, m_settings, m_confHash))
+            return;
         Q_EMIT changed();
         Q_EMIT folderViewsChanged();
     };
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [reload](const QString &) { reload(); });
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [reload](const QString &) { reload(); });
+}
+
+void Prefs::refreshConfHash()
+{
+    bool ok = false;
+    const QByteArray h = FolderViewPrefs::fileContentHash(m_settings.fileName(), &ok);
+    if (ok)
+        m_confHash = h;
 }
 
 bool Prefs::set(const QString &key, const QVariant &value)
@@ -100,6 +102,7 @@ bool Prefs::set(const QString &key, const QVariant &value)
         });
         return false;
     }
+    refreshConfHash();
     Q_EMIT changed();
     return true;
 }
@@ -146,6 +149,7 @@ void Prefs::setSidebarShows(const QString &id, bool shows)
         });
         return;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
 }
 
@@ -279,6 +283,7 @@ void Prefs::setFoldersFirst(bool on)
         });
         return;
     }
+    refreshConfHash();
     Q_EMIT foldersFirstChanged();
 }
 
@@ -385,8 +390,11 @@ void Prefs::recordRecentFolder(const QUrl &url)
     list.prepend(entry);
     while (list.size() > 10)
         list.removeLast();
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false))
+    // Quiet background write: short lock timeout (50 ms) so a busy lock never
+    // stalls the GUI thread during folder navigation.
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false, 50))
         return;
+    refreshConfHash();
     Q_EMIT recentFoldersChanged();
 }
 
@@ -394,8 +402,9 @@ void Prefs::clearRecentFolders()
 {
     if (recentFolders().isEmpty())
         return;
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true))
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true, 50))
         return;
+    refreshConfHash();
     Q_EMIT recentFoldersChanged();
 }
 
@@ -421,8 +430,10 @@ QString Prefs::startScope() const
 
 void Prefs::usedScope(const QString &scope)
 {
-    if (m_settings.value(u"lastSearchScope"_s).toString() != scope)
-        FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false);
+    if (m_settings.value(u"lastSearchScope"_s).toString() != scope) {
+        if (FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false, 50))
+            refreshConfHash();
+    }
 }
 
 QVariantMap Prefs::viewDefaults() const
@@ -445,6 +456,7 @@ void Prefs::saveViewDefaults(const QVariantMap &defaults)
         });
         return;
     }
+    refreshConfHash();
     Q_EMIT changed();
 }
 
@@ -468,6 +480,7 @@ bool Prefs::resetCorruptKey(const QString &settingsKey)
     QString backupPath;
     if (!FolderViewPrefs::backupAndResetKey(m_settings, settingsKey, &backupPath))
         return false;
+    refreshConfHash();
     if (settingsKey == QLatin1String("folderViewsJson")) {
         m_folderViewsCorruptWarned = false;
         Q_EMIT folderViewsChanged();
@@ -523,6 +536,7 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
         return;
     }
     m_folderViewsCorruptWarned = false;
+    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -546,6 +560,7 @@ void Prefs::clearFolderView(const QUrl &url)
         return;
     }
     m_folderViewsCorruptWarned = false;
+    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -574,6 +589,7 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
         return;
     }
     m_folderOptionsCorruptWarned = false;
+    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -597,6 +613,7 @@ void Prefs::clearFolderOptions(const QUrl &url)
         return;
     }
     m_folderOptionsCorruptWarned = false;
+    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -637,6 +654,7 @@ bool Prefs::addCustomFavorite(const QUrl &url)
         });
         return false;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
     return true;
 }
@@ -659,6 +677,7 @@ bool Prefs::removeCustomFavorite(const QUrl &url)
         });
         return false;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
     return true;
 }
@@ -684,6 +703,7 @@ bool Prefs::addSmartFolder(const QString &name, const QUrl &url)
         }
         return false;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
     return true;
 }
@@ -704,6 +724,7 @@ bool Prefs::renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUr
         }
         return false;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
     return true;
 }
@@ -724,6 +745,7 @@ bool Prefs::removeSmartFolder(const QUrl &url)
         }
         return false;
     }
+    refreshConfHash();
     Q_EMIT sidebarChanged();
     return true;
 }
