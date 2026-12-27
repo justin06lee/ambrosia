@@ -444,6 +444,7 @@ void WiFi::refresh()
 
 void WiFi::abortInFlightJoin()
 {
+    ++m_joinSeq;
     if (!m_madePath.isEmpty()) {
         if (const Connection::Ptr made = findConnection(m_madePath))
             made->remove();
@@ -514,13 +515,15 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
             }
             const QString connPath = connection->path();
             const QString devUni = m_device->uni();
+            const quint64 seq = m_joinSeq;
             auto *watcher = new QDBusPendingCallWatcher(connection->update(map), this);
-            connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid, connPath, devUni, apPath](QDBusPendingCallWatcher *call) {
+            connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seq, ssid, connPath, devUni, apPath](QDBusPendingCallWatcher *call) {
                 const bool failed = call->isError();
                 call->deleteLater();
+                if (seq != m_joinSeq)
+                    return;
                 if (failed) {
-                    if (m_joining == ssid)
-                        abortInFlightJoin();
+                    abortInFlightJoin();
                     Q_EMIT joinFailed(ssid, true);
                     return;
                 }
@@ -571,16 +574,31 @@ void WiFi::addNetwork(const QString &ssid, const QString &security, const QStrin
     if (ssid.isEmpty())
         return;
     abortInFlightJoin();
+    m_joining = ssid;
+    const quint64 seq = m_joinSeq;
     auto *watcher = new QDBusPendingCallWatcher(addConnection(connectionFor(ssid, security, password, user, true)), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid](QDBusPendingCallWatcher *call) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seq, ssid](QDBusPendingCallWatcher *call) {
         const QDBusPendingReply<QDBusObjectPath> reply = *call;
         call->deleteLater();
-        if (reply.isError()) {
-            qWarning("Settings: couldn't add %s: %s", qPrintable(ssid), qPrintable(reply.error().message()));
+        if (seq != m_joinSeq) {
+            if (!reply.isError()) {
+                const QString stalePath = reply.value().path();
+                if (!stalePath.isEmpty()) {
+                    if (const Connection::Ptr stale = findConnection(stalePath))
+                        stale->remove();
+                }
+            }
             return;
         }
+        if (reply.isError()) {
+            qWarning("Settings: couldn't add %s: %s", qPrintable(ssid), qPrintable(reply.error().message()));
+            abortInFlightJoin();
+            Q_EMIT joinFailed(ssid, false);
+            return;
+        }
+        m_madePath = reply.value().path();
         if (m_device && enabled())
-            activateConnection(reply.value().path(), m_device->uni(), QStringLiteral("/"));
+            activateConnection(m_madePath, m_device->uni(), QStringLiteral("/"));
     });
 }
 
@@ -588,27 +606,27 @@ void WiFi::activate(const NMVariantMapMap &settings, const QString &ssid, const 
 {
     if (!m_device)
         return;
+    const quint64 seq = m_joinSeq;
     auto *watcher = new QDBusPendingCallWatcher(addAndActivateConnection(settings, m_device->uni(), accessPoint), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid](QDBusPendingCallWatcher *call) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seq, ssid](QDBusPendingCallWatcher *call) {
         QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> reply = *call;
-        if (reply.isError()) {
-            if (m_joining == ssid) {
-                m_joining.clear();
-                m_replaceOldUuid.clear();
-                m_replaceForSsid.clear();
-            }
-            Q_EMIT joinFailed(ssid, false);
-        } else if (m_joining == ssid) {
-            m_madePath = reply.argumentAt<0>().path();
-        } else {
-            // Join was superseded before D-Bus replied: clean up the stale half-made profile.
-            const QString stalePath = reply.argumentAt<0>().path();
-            if (!stalePath.isEmpty()) {
-                if (const Connection::Ptr stale = findConnection(stalePath))
-                    stale->remove();
-            }
-        }
         call->deleteLater();
+        if (seq != m_joinSeq) {
+            if (!reply.isError()) {
+                const QString stalePath = reply.argumentAt<0>().path();
+                if (!stalePath.isEmpty()) {
+                    if (const Connection::Ptr stale = findConnection(stalePath))
+                        stale->remove();
+                }
+            }
+            return;
+        }
+        if (reply.isError()) {
+            abortInFlightJoin();
+            Q_EMIT joinFailed(ssid, false);
+            return;
+        }
+        m_madePath = reply.argumentAt<0>().path();
     });
 }
 

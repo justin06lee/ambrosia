@@ -173,8 +173,8 @@ public:
     // one centered aspect-fit photo per page, for kit/Printing.qml (CUPS).
     Q_INVOKABLE bool makePrintPdf(const QStringList &paths, const QUrl &target, const QSizeF &paper) const;
     // Export Slideshow: asynchronously encodes chosen photos/videos into an H.264 MP4
-    // with optional looping background music; emits slideshowExported(ok, outputPath).
-    Q_INVOKABLE bool exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide = 4.5, const QString &audioPath = {});
+    // with optional looping background music (and fit-to-music duration); emits slideshowExported(ok, outputPath).
+    Q_INVOKABLE bool exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide = 4.5, const QString &audioPath = {}, bool fitToMusic = false);
     // For the Info window: name, folder, title, taken, dated, width,
     // height, megapixels, bytes, kind, and the camera's values (shot.h).
     Q_INVOKABLE QVariantMap info(const QString &path) const;

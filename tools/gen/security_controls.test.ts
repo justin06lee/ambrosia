@@ -3551,7 +3551,7 @@ bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &, const QString &, double, const QString &, int, int) { return false; }
+bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
 }
 QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
 

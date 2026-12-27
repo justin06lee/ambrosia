@@ -30,6 +30,13 @@ QtObject {
     property alias memoriesResetAt: saved.memoriesResetAt
     property alias peopleResetAt: saved.peopleResetAt
     property alias keywordCatalog: saved.keywordCatalog
+    property alias slideshowFitToMusic: saved.slideshowFitToMusic
+    property alias slideshowCustomDuration: saved.slideshowCustomDuration
+    property alias slideshowTransitionEnabled: saved.slideshowTransitionEnabled
+    property alias slideshowTransitionName: saved.slideshowTransitionName
+    property alias slideshowSpeedValue: saved.slideshowSpeedValue
+    property alias slideshowDirectionIndex: saved.slideshowDirectionIndex
+    property alias slideshowMusicPath: saved.slideshowMusicPath
 
     property Settings saved: Settings {
         id: saved
@@ -58,5 +65,12 @@ QtObject {
         property double memoriesResetAt: 0
         property double peopleResetAt: 0
         property string keywordCatalog: "[]"
+        property bool slideshowFitToMusic: false
+        property real slideshowCustomDuration: 0.39
+        property bool slideshowTransitionEnabled: true
+        property string slideshowTransitionName: "Dissolve"
+        property real slideshowSpeedValue: 0.43
+        property int slideshowDirectionIndex: 3
+        property string slideshowMusicPath: ""
     }
 }

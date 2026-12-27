@@ -5,7 +5,11 @@
 #include <QQuickWindow>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
+
+#include <atomic>
+#include <memory>
 
 class QQmlEngine;
 class QJSEngine;
@@ -89,9 +93,9 @@ public:
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);
-    // File pickers for Slideshow background music and Export Slideshow (.mp4).
+    // File pickers and async background Music library scanner for Slideshow music & Export Slideshow (.mp4).
     Q_INVOKABLE void chooseMusicFile();
-    Q_INVOKABLE QVariantList scanMusicLibrary() const;
+    Q_INVOKABLE void startMusicLibraryScan();
     Q_INVOKABLE void chooseSlideshowTarget(const QString &suggestedName);
     // Authenticate via polkit (Ambrosia Authorization dialog) to unlock the Hidden album.
     Q_INVOKABLE void authenticateHidden();
@@ -105,6 +109,7 @@ Q_SIGNALS:
     void showRequested();
     void filesGiven(const QList<QUrl> &files);
     void musicChosen(const QString &path);
+    void musicLibraryScanned(const QVariantList &tracks, bool truncated, int totalFound);
     void slideshowTargetChosen(const QString &path);
     void hiddenAuthResult(bool ok);
 
@@ -116,4 +121,5 @@ private:
     bool m_authenticating = false;
     // What the screen saver gave to take the asking back by (0: not yet).
     uint m_awakeCookie = 0;
+    std::shared_ptr<std::atomic<int>> m_musicScanSeq = std::make_shared<std::atomic<int>>(0);
 };

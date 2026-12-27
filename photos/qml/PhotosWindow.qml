@@ -746,17 +746,25 @@ Window {
     readonly property bool canPlay: !cards && !hiddenLocked && shelf.count > 0
     property bool slideshowAuthorOpen: false
     property int slideshowAuthorTab: 0
-    property bool slideshowFitToMusic: false
-    property real slideshowCustomDuration: 0.39 // ~4.5s (1..10s)
-    property bool slideshowTransitionEnabled: true
-    property string slideshowTransitionName: "Dissolve"
-    property real slideshowSpeedValue: 0.43 // ~1.0s (0.25..2.0s)
-    property int slideshowDirectionIndex: 3 // 0=U, 1=D, 2=L, 3=R
+    property bool slideshowFitToMusic: Prefs.slideshowFitToMusic
+    property real slideshowCustomDuration: Prefs.slideshowCustomDuration // ~4.5s (1..10s)
+    property bool slideshowTransitionEnabled: Prefs.slideshowTransitionEnabled
+    property string slideshowTransitionName: Prefs.slideshowTransitionName || "Dissolve"
+    property real slideshowSpeedValue: Prefs.slideshowSpeedValue // ~1.0s (0.25..2.0s)
+    property int slideshowDirectionIndex: Prefs.slideshowDirectionIndex // 0=U, 1=D, 2=L, 3=R
     property bool slideshowLibraryExpanded: true
     property int slideshowMusicLibraryIndex: 0
     property string slideshowMusicQuery: ""
     property var slideshowLibraryTracks: []
-    property var slideshowSelectedTrack: null
+    property bool slideshowMusicScanning: false
+    property bool slideshowMusicTruncated: false
+    property int slideshowMusicTotal: 0
+    property var slideshowSelectedTrack: {
+        const p = String(Prefs.slideshowMusicPath || "").trim();
+        if (!p) return null;
+        const base = p.split("/").pop().replace(/\.[^.]+$/, "");
+        return { title: base || p, path: p };
+    }
     readonly property var slideshowDirNames: ["U", "D", "L", "R"]
 
     function syncSlideshowSettings() {
@@ -765,18 +773,30 @@ Window {
         slideshow.fade = Math.round(250 + slideshowSpeedValue * 1750);
         slideshow.transitionStyle = slideshowTransitionEnabled ? slideshowTransitionName : "None";
         slideshow.transitionDirection = slideshowDirNames[Math.max(0, Math.min(3, slideshowDirectionIndex))] || "R";
-        slideshow.musicPath = slideshowSelectedTrack && slideshowSelectedTrack.path ? String(slideshowSelectedTrack.path) : "";
+        const mp = slideshowSelectedTrack && slideshowSelectedTrack.path ? String(slideshowSelectedTrack.path) : "";
+        slideshow.musicPath = mp;
+        // Persist across launches via Prefs (photos.conf)
+        Prefs.slideshowFitToMusic = slideshowFitToMusic;
+        Prefs.slideshowCustomDuration = slideshowCustomDuration;
+        Prefs.slideshowTransitionEnabled = slideshowTransitionEnabled;
+        Prefs.slideshowTransitionName = slideshowTransitionName;
+        Prefs.slideshowSpeedValue = slideshowSpeedValue;
+        Prefs.slideshowDirectionIndex = slideshowDirectionIndex;
+        Prefs.slideshowMusicPath = mp;
     }
     function openSlideshowAuthor() {
         if (!canPlay)
             return;
-        slideshowLibraryTracks = App.scanMusicLibrary ? Array.from(App.scanMusicLibrary() || []) : [];
         if (slideshow.musicPath && (!slideshowSelectedTrack || slideshowSelectedTrack.path !== slideshow.musicPath)) {
             const base = String(slideshow.musicPath).split("/").pop().replace(/\.[^.]+$/, "");
             slideshowSelectedTrack = { title: base || slideshow.musicPath, path: slideshow.musicPath };
         }
         syncSlideshowSettings();
         slideshowAuthorOpen = true;
+        if (App.startMusicLibraryScan) {
+            slideshowMusicScanning = true;
+            App.startMusicLibraryScan();
+        }
     }
     function closeSlideshowAuthor() {
         slideshowAuthorOpen = false;
@@ -817,14 +837,24 @@ Window {
             win.slideshowSelectedTrack = { title: base || path, path: path };
             win.syncSlideshowSettings();
         }
+        function onMusicLibraryScanned(tracks, truncated, totalFound) {
+            win.slideshowMusicScanning = false;
+            win.slideshowLibraryTracks = Array.isArray(tracks) ? tracks : [];
+            win.slideshowMusicTruncated = Boolean(truncated);
+            win.slideshowMusicTotal = Number(totalFound) || win.slideshowLibraryTracks.length;
+        }
         function onSlideshowTargetChosen(outputPath) {
             if (!outputPath || win.pendingSlideshowPaths.length === 0)
                 return;
             const paths = win.pendingSlideshowPaths;
             win.pendingSlideshowPaths = [];
+            win.syncSlideshowSettings();
             const sec = slideshow.hold / 1000.0;
-            exportSlideshowSheet.start(win.pendingSlideshowThumb, "Exporting Slideshow (" + paths.length + " items)…", null, null, true);
-            if (!Library.exportSlideshow(paths, outputPath, sec, slideshow.musicPath))
+            const fit = Boolean(slideshow.fitToMusic && slideshow.musicPath !== "");
+            const hasTrans = slideshow.transitionStyle !== "None";
+            const note = (fit ? ", Fit to Music" : "") + (hasTrans ? " — cuts only; transitions apply to live playback" : "");
+            exportSlideshowSheet.start(win.pendingSlideshowThumb, "Exporting Slideshow (" + paths.length + " items" + note + ")…", null, null, true);
+            if (!Library.exportSlideshow(paths, outputPath, sec, slideshow.musicPath, fit))
                 exportSlideshowSheet.finishLive(false);
         }
     }
@@ -1879,6 +1909,9 @@ Window {
                                 query: win.slideshowMusicQuery
                                 placeholder: "Search Music"
                                 tracks: win.slideshowLibraryTracks
+                                scanning: win.slideshowMusicScanning
+                                truncated: win.slideshowMusicTruncated
+                                totalTracks: win.slideshowMusicTotal
                                 selectedTrack: {
                                     if (!win.slideshowSelectedTrack)
                                         return -1;
@@ -1892,7 +1925,10 @@ Window {
                                         App.chooseMusicFile();
                                     } else {
                                         win.slideshowMusicLibraryIndex = idx;
-                                        win.slideshowLibraryTracks = App.scanMusicLibrary ? Array.from(App.scanMusicLibrary() || []) : [];
+                                        if (App.startMusicLibraryScan) {
+                                            win.slideshowMusicScanning = true;
+                                            App.startMusicLibraryScan();
+                                        }
                                     }
                                 }
                                 onQueryEdited: (text) => { win.slideshowMusicQuery = text; }

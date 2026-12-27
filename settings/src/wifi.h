@@ -123,8 +123,10 @@ private:
     bool m_showLegacy = false;
     bool m_scanning = false;
     bool m_watching = false;
-    // A join under way: the network, and the connection made for it (to
-    // take back if it fails: nothing is saved of a network never joined).
+    // A join under way: monotonic join sequence id so replies from any earlier
+    // join (even to the same SSID) are ignored, plus the network & connection
+    // made for it (to take back if it fails).
+    quint64 m_joinSeq = 0;
     QString m_joining;
     QString m_madePath;
     // When replacing a profile after a security mismatch, keep the old profile
