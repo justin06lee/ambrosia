@@ -1960,6 +1960,36 @@ Item {
             compare(App.savedCalls.length, 2);
             compare(prevZfThen, 1);
 
+            // Round ZJ: revert() refreshes diskStamps ONLY for reverted (dirty) files!
+            // f0 is dirty + changed externally; f1 is clean + changed externally:
+            App.stamps = {};
+            App.stamps[f0] = "orig-zj0";
+            App.stamps[f1] = "orig-zj1";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1 }; // ONLY f0 is dirty
+            App.stamps[f0] = "ext-zj0";
+            App.stamps[f1] = "ext-zj1";
+            imgWin.revert();
+            compare(imgWin.diskStamps[f0], "ext-zj0"); // refreshed because f0 was reverted
+            compare(imgWin.diskStamps[f1], "orig-zj1"); // untouched because f1 was NOT reverted
+
+            // New edit to f0 + Save -> saves cleanly with NO conflict prompt!
+            App.savedCalls = [];
+            imgWin.view.turns = { 0: 2 };
+            compare(imgWin.save(false, null), true);
+            compare(pal.visible, false);
+            compare(App.savedCalls.length, 1);
+
+            // New edit to f1 (which was NOT reverted) + Save -> DOES prompt about f1's external change!
+            App.savedCalls = [];
+            imgWin.view.turns = { 1: 1 };
+            compare(imgWin.save(false, null), false);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf(App.name(f1)) >= 0, "expected f1 conflict prompt: " + pal.title);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", false, 500);
+
             imgWin.close();
             prevWin.close();
         }
