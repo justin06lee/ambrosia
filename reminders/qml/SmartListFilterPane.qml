@@ -7,16 +7,19 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
+    property bool embedded: false
+    property bool menuOpen: false
     property var matchModes: ["all", "any"]
     property int matchIndex: 0
 
     signal matchModeChanged(string mode)
 
     implicitWidth: 450
-    implicitHeight: 138
+    implicitHeight: embedded ? 36 : 138
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: embedded ? "transparent" : (dark ? "#242222" : "#ffffff")
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
@@ -34,6 +37,7 @@ Rectangle {
     }
 
     Rectangle {
+        objectName: "smartMatchPopup"
         x: 176.5
         y: 8
         width: 69
@@ -81,9 +85,14 @@ Rectangle {
 
         MouseArea {
             anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
-                root.matchIndex = (root.matchIndex + 1) % root.matchModes.length;
-                root.matchModeChanged(root.matchModes[root.matchIndex]);
+                if (root.matchNib) {
+                    root.matchIndex = (root.matchIndex + 1) % root.matchModes.length;
+                    root.matchModeChanged(root.matchModes[root.matchIndex]);
+                } else {
+                    root.menuOpen = !root.menuOpen;
+                }
             }
         }
     }
@@ -97,5 +106,69 @@ Rectangle {
         font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
+    }
+
+    Rectangle {
+        objectName: "smartMatchMenu"
+        visible: root.menuOpen && !root.matchNib
+        x: 176.5
+        y: 34
+        width: 84
+        height: matchMenuCol.implicitHeight + 8
+        radius: 7
+        z: 20
+        color: root.dark ? "#323030" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#4b4949" : "#d8d8d8"
+
+        Column {
+            id: matchMenuCol
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 4
+            spacing: 1
+            Repeater {
+                model: root.matchModes
+                Rectangle {
+                    required property string modelData
+                    required property int index
+                    objectName: "smartMatchOpt_" + modelData
+                    width: parent.width
+                    height: 22
+                    radius: 5
+                    color: mOptMa.containsMouse ? Theme.accent.bg : "transparent"
+                    Text {
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.matchIndex === parent.index ? "✓" : ""
+                        color: mOptMa.containsMouse ? "#ffffff" : root.ctrlInk
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        x: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData
+                        color: mOptMa.containsMouse ? "#ffffff" : root.ctrlInk
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: mOptMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.matchIndex = parent.index;
+                            root.menuOpen = false;
+                            root.matchModeChanged(parent.modelData);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

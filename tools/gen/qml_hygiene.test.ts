@@ -1844,9 +1844,10 @@ describe("QML runtime hygiene", () => {
         const tabOv = readFileSync(join(ROOT, "files/qml/TabOverview.qml"), "utf8");
         if (!tabOv.includes("Keys.onUpPressed") || !tabOv.includes("Keys.onDownPressed") || !tabOv.includes("Qt.Key_T"))
             missing.push("files/qml/TabOverview.qml missing Up/Down grid navigation or Cmd+T");
-        const scopeBar = readFileSync(join(ROOT, "files/qml/ScopeBar.qml"), "utf8");
+        const scopeBar = readFileSync(join(ROOT, "files/qml/ScopeBar.qml"), "utf8")
+            + "\n" + readFileSync(join(ROOT, "files/qml/SearchScopeSlice.qml"), "utf8");
         if (!scopeBar.includes("saveBtn.activeFocus") || !scopeBar.includes("Accessible.RadioButton"))
-            missing.push("files/qml/ScopeBar.qml missing FKA Save button or Accessible.RadioButton");
+            missing.push("files/qml/ScopeBar.qml + SearchScopeSlice.qml missing FKA Save button or Accessible.RadioButton");
         const pathBar = readFileSync(join(ROOT, "files/qml/PathBar.qml"), "utf8");
         if (!pathBar.includes("crumbHover") || !pathBar.includes("Accessible.Button"))
             missing.push("files/qml/PathBar.qml missing hover feedback or Accessible.Button");

@@ -11,6 +11,7 @@ import "reminders.mjs" as Logic
 // manner; a Mac's also offers a glyph for the list.)
 Rectangle {
     id: sheet
+    objectName: "remListSheet"
 
     required property var window
     // The list it is about; none: one to be made.
@@ -103,6 +104,7 @@ Rectangle {
         open();
     }
     function open() {
+        smartFilterPane.menuOpen = false;
         visible = true;
         name.forceActiveFocus();
         name.selectAll();
@@ -146,8 +148,8 @@ Rectangle {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 420
-        height: sheet.smartMode ? 364 : (sheet.about === "" ? 204 : 176)
+        width: sheet.smartMode ? 464 : 420
+        height: sheet.smartMode ? 378 : (sheet.about === "" ? 204 : 176)
         radius: 16
         color: Look.cardFill
         border.width: 1
@@ -165,7 +167,12 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onEscapePressed: sheet.finish(false)
+        Keys.onEscapePressed: {
+            if (smartFilterPane.menuOpen)
+                smartFilterPane.menuOpen = false;
+            else
+                sheet.finish(false);
+        }
         Keys.onReturnPressed: sheet.finish(true)
         Keys.onEnterPressed: sheet.finish(true)
 
@@ -313,17 +320,16 @@ Rectangle {
             width: parent.width - 44
             spacing: 10
 
-            Row {
-                spacing: 8
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "Match:" }
-                Rectangle {
-                    width: 68; height: 24; radius: 6
-                    color: Look.pill
-                    border.width: 0.5; border.color: Look.fieldRim
-                    Label { anchors.centerIn: parent; text: sheet.matchMode === "any" ? "Any" : "All"; font.weight: 500 }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.matchMode = sheet.matchMode === "any" ? "all" : "any" }
-                }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "of the following filters" }
+            SmartListFilterPane {
+                id: smartFilterPane
+                objectName: "smartListFilterPane"
+                embedded: true
+                dark: Theme.dark
+                width: parent.width
+                height: 36
+                z: 10
+                matchIndex: sheet.matchMode === "any" ? 1 : 0
+                onMatchModeChanged: (mode) => sheet.matchMode = mode
             }
             Row {
                 width: parent.width; spacing: 8
@@ -333,6 +339,7 @@ Rectangle {
                     color: Look.field; border.width: 1; border.color: tagsField.activeFocus ? Theme.accent.bg : Look.fieldRim
                     TextInput {
                         id: tagsField
+                        objectName: "remListTagsInput"
                         anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                         verticalAlignment: Text.AlignVCenter; clip: true
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
@@ -423,16 +430,23 @@ Rectangle {
                     }
                     Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Optional text"; color: Look.second; opacity: 0.6 }
                 }
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter; spacing: 5
-                    Rectangle {
-                        width: 15; height: 15; radius: 3.5; anchors.verticalCenter: parent.verticalCenter
-                        color: sheet.flaggedOnly ? "#ff9500" : Look.field
-                        border.width: sheet.flaggedOnly ? 0 : 1; border.color: Look.fieldRim
-                        Glyph { visible: sheet.flaggedOnly; anchors.centerIn: parent; name: "check"; size: 10; color: "#ffffff" }
+                Item {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: flaggedRow.implicitWidth
+                    height: 24
+                    Row {
+                        id: flaggedRow
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 5
+                        Rectangle {
+                            width: 15; height: 15; radius: 3.5; anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.flaggedOnly ? "#ff9500" : Look.field
+                            border.width: sheet.flaggedOnly ? 0 : 1; border.color: Look.fieldRim
+                            Glyph { visible: sheet.flaggedOnly; anchors.centerIn: parent; name: "check"; size: 10; color: "#ffffff" }
+                        }
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: "Flagged" }
                     }
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Flagged" }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.flaggedOnly = !sheet.flaggedOnly }
+                    MouseArea { objectName: "remListFlaggedCheck"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.flaggedOnly = !sheet.flaggedOnly }
                 }
             }
         }
@@ -440,14 +454,19 @@ Rectangle {
             x: parent.width - width - 22
             y: parent.height - 24 - 20
             spacing: 10
-            PushButton { text: "Cancel"; implicitWidth: 72; onClicked: sheet.finish(false) }
-            PushButton { text: "OK"; implicitWidth: 72; primary: true; onClicked: sheet.finish(true) }
+            PushButton { objectName: "remListCancelBtn"; text: "Cancel"; implicitWidth: 72; onClicked: sheet.finish(false) }
+            PushButton { objectName: "remListOkBtn"; text: "OK"; implicitWidth: 72; primary: true; onClicked: sheet.finish(true) }
         }
     }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible
-        onActivated: sheet.finish(false)
+        onActivated: {
+            if (smartFilterPane.menuOpen)
+                smartFilterPane.menuOpen = false;
+            else
+                sheet.finish(false);
+        }
     }
 
 }

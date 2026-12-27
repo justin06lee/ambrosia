@@ -10,13 +10,17 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: embedded ? (dark ? "#201e1d" : "#f6f6f6") : (dark ? "#242222" : "#ffffff")
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property string label: "Search for:"
     property alias text: input.text
+    property alias fieldInput: input
 
     signal accepted(string query)
+    signal edited(string query)
+    signal cancelled()
 
     readonly property color headingInk: dark ? "#dadada" : "#515151"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
@@ -40,11 +44,12 @@ Rectangle {
         width: Math.max(14, root.width - 93)
         height: 24; radius: 7
         color: root.fieldFill
-        border.width: 1
-        border.color: root.fieldBorder
+        border.width: input.activeFocus ? 2 : 1
+        border.color: input.activeFocus ? Theme.accent.bg : root.fieldBorder
 
         TextInput {
             id: input
+            objectName: "searchForSliceInput"
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
@@ -56,7 +61,12 @@ Rectangle {
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
+            onTextEdited: root.edited(text)
             onAccepted: root.accepted(text)
+            Keys.onEscapePressed: (event) => {
+                root.cancelled();
+                event.accepted = true;
+            }
         }
     }
 }
