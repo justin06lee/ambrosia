@@ -437,10 +437,41 @@ def _discover_keyring_accounts() -> list[str]:
                 found.append(acc)
     return found
 
+def _search_keyring_items(account: str = "") -> tuple[bool, list[str], str]:
+    """Run `secret-tool search --all` and return (ok, matching_kinds_or_markers, err_detail).
+    Real libsecret `secret_tool_action_search` prints attributes to stderr via g_printerr
+    and exits 0 even when 0 items match (exits 1 with stderr message on error).
+    """
+    cmd = ["secret-tool", "search", "--all", "service", "ambrosia-icloud"]
+    if account:
+        cmd += ["account", account]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+    except Exception as err:
+        return False, [], str(err)
+    combined = (res.stdout or "") + "\n" + (res.stderr or "")
+    if res.returncode != 0:
+        detail = (res.stderr or "").strip() or f"exit {res.returncode}"
+        return False, [], detail
+    kinds: list[str] = []
+    saw_item = False
+    for line in combined.splitlines():
+        s = line.strip()
+        if s.startswith("attribute.kind = "):
+            k = s.split("=", 1)[1].strip()
+            if k and k not in kinds:
+                kinds.append(k)
+            saw_item = True
+        elif s.startswith("attribute.account = ") or (s.startswith("[") and s.endswith("]")):
+            saw_item = True
+    if saw_item and not kinds:
+        kinds.append("unknown")
+    return True, kinds, ""
+
 def secret_clear(account: str) -> None:
     keyring_errors: list[str] = []
-    for kind in ("app_password", "web_session", "web_scnt", "web_session_id"):
-        if _use_secret_tool():
+    if _use_secret_tool():
+        for kind in ("app_password", "web_session", "web_scnt", "web_session_id"):
             try:
                 res = subprocess.run(
                     [
@@ -454,11 +485,23 @@ def secret_clear(account: str) -> None:
                     text=True,
                     timeout=5,
                 )
-                if res.returncode != 0:
-                    detail = (res.stderr or "").strip() or f"exit {res.returncode}"
-                    keyring_errors.append(f"keyring clear failed for {account} ({kind}): {detail}")
+                stderr_txt = (res.stderr or "").strip()
+                # libsecret's secret_tool_action_clear exits 1 with empty stderr when
+                # 0 items matched; only non-empty stderr or unexpected exit codes are errors.
+                if res.returncode == 0 or (res.returncode == 1 and stderr_txt == ""):
+                    continue
+                detail = stderr_txt or f"exit {res.returncode}"
+                keyring_errors.append(f"keyring clear failed for {account} ({kind}): {detail}")
             except Exception as err:
                 keyring_errors.append(f"keyring clear failed for {account} ({kind}): {err}")
+        # Confirm via search that nothing remains in the keyring for this account.
+        ok, remaining, err_detail = _search_keyring_items(account)
+        if not ok:
+            keyring_errors.append(f"keyring verification failed for {account}: {err_detail}")
+        elif remaining:
+            keyring_errors.append(
+                f"keyring still holds credentials for {account} ({', '.join(remaining)})"
+            )
     sf = _secrets_file()
     if sf.exists() or sf.is_symlink():
         sf_text = _read_regular_text(sf, 1 << 20)

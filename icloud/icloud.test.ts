@@ -1629,3 +1629,162 @@ test("Round XT: corrupt icloud.json logout clears Mail icloud entry & secrets wi
     rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("Round XY: realistic libsecret secret-tool clear (exit 1 + empty stderr on 0 matches) gives cleanSignOut=true for app-password-only logout and warns only when items remain or stderr errors occur", async () => {
+  const home = mkdtempSync(join(tmpdir(), "ambrosia-xy-secret-tool-"));
+  try {
+    const fakeBin = join(home, "bin");
+    const cfgDir = join(home, ".config/ambrosia");
+    mkdirSync(fakeBin, { recursive: true });
+    mkdirSync(cfgDir, { recursive: true });
+    const dbPath = join(home, "keyring.json");
+
+    // Realistic fake matching libsecret tool/secret-tool.c:
+    // - clear exits 0 if deleted, exits 1 with EMPTY stderr if 0 items matched
+    // - search --all prints item attributes to stderr (g_printerr) and exits 0 even on 0 matches
+    // - lookup prints secret to stdout and exits 0, or exits 1 with empty stderr if absent
+    const fakeTool = join(fakeBin, "secret-tool");
+    writeFileSync(
+      fakeTool,
+      `#!/usr/bin/env python3
+import json, os, pathlib, sys
+db = pathlib.Path(os.environ["FAKE_KEYRING_DB"])
+def load():
+    return json.loads(db.read_text("utf-8")) if db.exists() else []
+def save(items):
+    db.write_text(json.dumps(items, indent=2), "utf-8")
+def parse_attrs(args):
+    attrs = {}
+    i = 0
+    while i < len(args):
+        if args[i].startswith("--"):
+            i += 1
+            continue
+        if i + 1 < len(args):
+            attrs[args[i]] = args[i + 1]
+            i += 2
+        else:
+            sys.stderr.write("secret-tool: must specify attribute and value pairs\\n")
+            sys.exit(2)
+    return attrs
+def matches(item, attrs):
+    return all(item.get(k) == v for k, v in attrs.items())
+
+if len(sys.argv) < 2:
+    sys.exit(2)
+cmd = sys.argv[1]
+attrs = parse_attrs(sys.argv[2:])
+items = load()
+if cmd == "store":
+    secret = sys.stdin.read()
+    items = [it for it in items if not matches(it, attrs)]
+    entry = dict(attrs)
+    entry["_secret"] = secret
+    items.append(entry)
+    save(items)
+    sys.exit(0)
+elif cmd == "lookup":
+    for it in items:
+        if matches(it, attrs):
+            sys.stdout.write(it.get("_secret", ""))
+            sys.exit(0)
+    sys.exit(1)
+elif cmd == "clear":
+    fail_err = os.environ.get("FAKE_SECRET_TOOL_ERR", "")
+    if fail_err:
+        sys.stderr.write(f"secret-tool: {fail_err}\\n")
+        sys.exit(1)
+    stubborn = os.environ.get("FAKE_SECRET_TOOL_STUBBORN", "")
+    kept = []
+    removed = 0
+    for it in items:
+        if matches(it, attrs):
+            if stubborn and it.get("kind") == stubborn:
+                kept.append(it)
+            else:
+                removed += 1
+        else:
+            kept.append(it)
+    save(kept)
+    sys.exit(0 if removed > 0 else 1)
+elif cmd == "search":
+    for idx, it in enumerate(items):
+        if matches(it, attrs):
+            sys.stderr.write(f"[/org/freedesktop/secrets/item/{idx}]\\n")
+            for k, v in it.items():
+                if k != "_secret":
+                    sys.stderr.write(f"attribute.{k} = {v}\\n")
+    sys.exit(0)
+sys.exit(2)
+`,
+      { mode: 0o755 },
+    );
+
+    const baseEnv: Record<string, string> = {
+      ...process.env as Record<string, string>,
+      PATH: `${fakeBin}:/usr/bin:/bin`,
+      HOME: home,
+      XDG_CONFIG_HOME: join(home, ".config"),
+      XDG_DATA_HOME: join(home, ".local/share"),
+      DBUS_SESSION_BUS_ADDRESS: "unix:path=/tmp/fake-bus",
+      FAKE_KEYRING_DB: dbPath,
+    };
+    delete baseEnv.AMBROSIA_ICLOUD_NO_KEYRING;
+
+    const runCli = async (args: string[], extraEnv: Record<string, string> = {}) => {
+      const proc = Bun.spawn(["python3", SCRIPT, ...args], { env: { ...baseEnv, ...extraEnv }, stdout: "pipe", stderr: "pipe" });
+      const [code, stdout, stderr] = await Promise.all([
+        proc.exited,
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+      ]);
+      return { code, stdout: stdout.trim(), stderr: stderr.trim() };
+    };
+
+    // Case 1: Normal app-password-only account in keyring (only 1 of 4 kinds exists -> other 3 exit 1 with empty stderr!).
+    // Must produce cleanSignOut: true and NO warnings!
+    const rLogin = await runCli(["login-app", "--apple-id", "normal@icloud.example", "--password", "xxxx-yyyy-zzzz-wwww", "--skip-verify"]);
+    expect(rLogin.code).toBe(0);
+    expect(JSON.parse(readFileSync(dbPath, "utf8")).length).toBe(1);
+    const rLogout1 = await runCli(["logout"]);
+    expect(rLogout1.code).toBe(0);
+    const j1 = JSON.parse(rLogout1.stdout);
+    expect(j1.ok).toBe(true);
+    expect(j1.cleanSignOut).toBe(true);
+    expect(j1.warnings).toBeUndefined();
+    expect(j1.state.lastError).toBe("");
+    expect(JSON.parse(readFileSync(dbPath, "utf8"))).toEqual([]);
+
+    // Case 2: Corrupt icloud.json with keyring-only app_password (discovered from stderr of secret-tool search --all)
+    writeFileSync(dbPath, JSON.stringify([
+      { service: "ambrosia-icloud", account: "orphan@icloud.example", kind: "app_password", _secret: "pw" },
+    ]));
+    writeFileSync(join(cfgDir, "icloud.json"), "{broken");
+    const rLogout2 = await runCli(["logout"]);
+    expect(rLogout2.code).toBe(0);
+    const j2 = JSON.parse(rLogout2.stdout);
+    expect(j2.cleanSignOut).toBe(true);
+    expect(JSON.parse(readFileSync(dbPath, "utf8"))).toEqual([]);
+
+    // Case 3: Stubborn keyring item survives clear -> search catches it -> cleanSignOut: false naming remaining kind!
+    writeFileSync(dbPath, JSON.stringify([
+      { service: "ambrosia-icloud", account: "stuck@icloud.example", kind: "app_password", _secret: "pw" },
+    ]));
+    writeFileSync(join(cfgDir, "icloud.json"), "{broken2");
+    const rLogout3 = await runCli(["logout"], { FAKE_SECRET_TOOL_STUBBORN: "app_password" });
+    expect(rLogout3.code).toBe(0);
+    const j3 = JSON.parse(rLogout3.stdout);
+    expect(j3.cleanSignOut).toBe(false);
+    expect(String(j3.state.lastError || "")).toContain("still holds credentials");
+    expect(String(j3.state.lastError || "")).toContain("app_password");
+
+    // Case 4: Real secret-tool stderr error (keyring locked / D-Bus error) -> cleanSignOut: false with stderr error!
+    const rLogout4 = await runCli(["logout"], { FAKE_SECRET_TOOL_ERR: "Cannot autolaunch D-Bus" });
+    expect(rLogout4.code).toBe(0);
+    const j4 = JSON.parse(rLogout4.stdout);
+    expect(j4.cleanSignOut).toBe(false);
+    expect(String(j4.state.lastError || "")).toContain("Cannot autolaunch D-Bus");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
