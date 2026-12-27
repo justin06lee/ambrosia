@@ -3880,4 +3880,157 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round UL: real compiled MailStore emits saveError and rolls back on read-only disk", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ul-mail-"));
+        try {
+            const mocOut = join(tmp, "moc_store.cpp");
+            const mocRun = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    join(ROOT, "mail/src/store.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRun.status !== 0)
+                throw new Error(`moc mail/src/store.h failed: ${mocRun.stderr}`);
+
+            const harnessCpp = join(tmp, "test_ul_mail.cpp");
+            const binPath = join(tmp, "test_ul_mail");
+            writeFileSync(
+                harnessCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <cassert>
+#include <iostream>
+#include <sys/stat.h>
+#include "mail/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromLocal8Bit(argv[1]);
+    MailStore store(dataDir);
+
+    QStringList errors;
+    QObject::connect(&store, &MailStore::saveError, &store, [&](const QString &msg) {
+        errors.append(msg);
+    });
+
+    // 1. Writable addAccount + updateAccountSmtp succeed
+    store.addAccount("Work", "a@example.com", "imap.example.com", "smtp.example.com:587", "pw");
+    assert(store.accounts().size() == 1);
+    const QString accId = store.accounts().first().toMap().value("id").toString();
+    const QVariantMap okUpd = store.updateAccountSmtp(accId, "smtp2.example.com", 465, true);
+    assert(okUpd.value("ok").toBool() == true);
+    assert(errors.isEmpty());
+
+    // 2. Make config dir read-only -> updateAccountSmtp fails AND rolls back in-memory account!
+    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgBase.isEmpty()) cfgBase = QDir::homePath() + "/.config";
+    const QString cfgDir = cfgBase + "/ambrosia";
+    assert(chmod(cfgDir.toLocal8Bit().constData(), 0500) == 0);
+
+    const QVariantMap badUpd = store.updateAccountSmtp(accId, "smtp-bad.example.com", 587, false);
+    assert(badUpd.value("ok").toBool() == false);
+    assert(!badUpd.value("error").toString().isEmpty());
+    assert(!errors.isEmpty());
+    // In-memory account rolled back to smtp2.example.com!
+    assert(store.accounts().first().toMap().value("smtpHost").toString() == "smtp2.example.com");
+    assert(store.accounts().first().toMap().value("smtpPort").toInt() == 465);
+
+    // addAccount on read-only config dir also rolls back!
+    const int errCountBeforeAdd = errors.size();
+    store.addAccount("Second", "b@example.com", "imap2.example.com", "smtp2.example.com", "pw");
+    assert(store.accounts().size() == 1);
+    assert(errors.size() > errCountBeforeAdd);
+
+    // removeAccount on read-only config dir also rolls back!
+    store.removeAccount(accId);
+    assert(store.accounts().size() == 1);
+
+    // Restore config dir perms; make dataDir read-only -> saveDraft/toggleVip emit saveError!
+    assert(chmod(cfgDir.toLocal8Bit().constData(), 0700) == 0);
+    assert(chmod(dataDir.toLocal8Bit().constData(), 0500) == 0);
+    const int errCountBeforeDraft = errors.size();
+    store.saveDraft("", "bob@example.com", "", "Subj", "Body");
+    assert(errors.size() > errCountBeforeDraft);
+    const int errCountBeforeVip = errors.size();
+    store.toggleVip("bob@example.com");
+    assert(errors.size() > errCountBeforeVip);
+    assert(chmod(dataDir.toLocal8Bit().constData(), 0700) == 0);
+
+    std::cout << "ROUND_UL_MAILSTORE_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    `-I${join(ROOT, "mail/src")}`,
+                    harnessCpp,
+                    join(ROOT, "mail/src/store.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtDBus",
+                    "-framework",
+                    "QtNetwork",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_ul_mail failed (${comp.status}): ${comp.stderr}`);
+
+            const fakeHome = join(tmp, "home");
+            const dataDir = join(tmp, "maildata");
+            mkdirSync(fakeHome, { recursive: true });
+            mkdirSync(dataDir, { recursive: true });
+            const run = spawnSync(binPath, [dataDir], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...process.env, HOME: fakeHome, XDG_CONFIG_HOME: join(fakeHome, ".config") },
+            });
+            if (run.status !== 0)
+                throw new Error(`test_ul_mail failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UL_MAILSTORE_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

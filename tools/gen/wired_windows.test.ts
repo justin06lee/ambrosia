@@ -4757,6 +4757,9 @@ QtObject {
     function takeFiles() { return []; }
     function takeNewEvent() { return false; }
     function askedDay() { return "2026-12-27"; }
+    function askedView() { return ""; }
+    function reminderFiles() { return []; }
+    function writeReminders(id, t) { return true; }
     function openUrl(u) {}
     function reveal(p) {}
     function shareText(t, s, b) {}
@@ -4778,6 +4781,8 @@ QtObject {
 QtObject {
     property string root: "/tmp/calendars"
     property var writeCalls: []
+    property bool failWrites: false
+    property bool failRemoves: false
     signal changed()
     signal remindersChanged()
     function read() {
@@ -4788,9 +4793,13 @@ QtObject {
         ];
     }
     function readReminders() { return []; }
-    function write(id, text) { writeCalls = writeCalls.concat([{ id: id, text: text }]); return true; }
-    function remove(id) { return true; }
-    function saveReminder(id, text) { return true; }
+    function write(id, text) {
+        if (failWrites) return false;
+        writeCalls = writeCalls.concat([{ id: id, text: text }]);
+        return true;
+    }
+    function remove(id) { return !failRemoves; }
+    function saveReminder(id, text) { return !failWrites; }
 }`,
             },
         ]);
@@ -4874,7 +4883,8 @@ Item {
                 const uidMatches = Store.writeCalls[0].text.match(/UID:ser-1/g) || [];
                 compare(uidMatches.length, 2);
 
-                // 3. Re-importing the exact same file into "work-2" creates ZERO duplicates!
+                // 3. Re-importing the exact same file into "work-2" creates ZERO duplicates
+                //    AND skips redundant disk write because known["work-2"] already matches!
                 calWin.takeIn([{ name: "a.ics", text: icsSeries }]);
                 tryCompare(addSheet, "visible", true);
                 mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
@@ -4883,9 +4893,8 @@ Item {
                 keyClick(Qt.Key_Return);
                 keyClick(Qt.Key_Return);
                 tryCompare(addSheet, "visible", false);
-                compare(Store.writeCalls.length, 2);
-                const veventMatches = Store.writeCalls[1].text.match(/BEGIN:VEVENT/g) || [];
-                compare(veventMatches.length, 3); // ser-1 master + ser-1 override + ev-2, NO duplicates!
+                compare(Store.writeCalls.length, 1);
+                compare(calWin.calendarOf("work-2").events.length, 3); // ser-1 master + ser-1 override + ev-2, NO duplicates!
 
                 // 4. Choosing an existing calendar literally named "New Calendar" (id "cal-named-new")
                 //    imports into it by ID instead of creating a new calendar; AND a queued 2nd takeIn
@@ -4902,14 +4911,54 @@ Item {
                 keyClick(Qt.Key_Return);
                 // Queued 2nd import immediately re-opens sheet!
                 tryCompare(addSheet, "visible", true);
-                compare(Store.writeCalls.length, 3);
-                compare(Store.writeCalls[2].id, "cal-named-new");
+                compare(Store.writeCalls.length, 2);
+                compare(Store.writeCalls[1].id, "cal-named-new");
                 // Accept queued import into first calendar ("work-1")
                 keyClick(Qt.Key_Return);
                 tryCompare(addSheet, "visible", false);
-                compare(Store.writeCalls.length, 4);
-                compare(Store.writeCalls[3].id, "work-1");
-                verify(Store.writeCalls[3].text.indexOf("SUMMARY:Queued Event") >= 0);
+                compare(Store.writeCalls.length, 3);
+                compare(Store.writeCalls[2].id, "work-1");
+                verify(Store.writeCalls[2].text.indexOf("SUMMARY:Queued Event") >= 0);
+
+                // 5. Round UL E2E: Undo & Redo ICS import (now routed through change())!
+                const cal1BeforeUndo = calWin.calendarOf("work-1");
+                verify(cal1BeforeUndo && cal1BeforeUndo.events.length === 1);
+                calWin.undo();
+                wait(20);
+                compare(calWin.calendarOf("work-1").events.length, 0);
+                calWin.redo();
+                wait(20);
+                compare(calWin.calendarOf("work-1").events.length, 1);
+
+                // 6. Round UL E2E: Read-only disk (Store.write() == false) MUST NOT poison known[],
+                //    MUST roll back in-memory calendars, MUST NOT push onto undone, and MUST show calSaveErrorBanner!
+                const errBanner = findByName(calWin, "calSaveErrorBanner");
+                verify(errBanner !== null);
+                compare(errBanner.visible, false);
+                const undoneBefore = calWin.undone.length;
+                Store.failWrites = true;
+                const createdBad = calWin.addCalendar("ReadOnlyCal", "#ff0000");
+                compare(createdBad, "");
+                compare(calWin.calendarOf("readonlycal"), null);
+                compare(calWin.undone.length, undoneBefore);
+                compare(errBanner.visible, true);
+
+                // Read-only ICS import into work-1 also rolls back and does NOT leave phantom events!
+                calWin.saveErrorText = "";
+                calWin.takeIn([{ name: "ro.ics", text: icsSecond.replace("ev-2", "ev-ro").replace("Ship Review", "Phantom Event") }]);
+                tryCompare(addSheet, "visible", true);
+                keyClick(Qt.Key_Return);
+                tryCompare(addSheet, "visible", false);
+                compare(errBanner.visible, true);
+                compare(calWin.calendarOf("work-1").events.length, 1); // still only Queued Event, NO Phantom Event
+                compare(calWin.undone.length, undoneBefore);
+
+                // Once disk becomes writable again, the same edit succeeds cleanly (known[] was not poisoned)!
+                Store.failWrites = false;
+                calWin.saveErrorText = "";
+                const createdGood = calWin.addCalendar("RecoveredCal", "#34c759");
+                verify(createdGood !== "" && calWin.calendarOf(createdGood) !== null);
+                compare(errBanner.visible, false);
 
                 calWin.close();
             }
@@ -6345,6 +6394,7 @@ QtObject {
     property var draftCalls: []
     property var sentCalls: []
     signal changed()
+    signal saveError(string message)
     function isVip(s) { return false; }
     function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, cat, q, u) { return messages; }
@@ -6611,6 +6661,23 @@ Item {
             wait(15);
             compare(comp.accountId, "acc1");
             compare(comp.accountMissing, false);
+
+            // Round UL E2E: MailStore.saveError surfaces visible dismissible mailSaveErrorBanner!
+            const mailErrBanner = findByName(mailWin, "mailSaveErrorBanner");
+            const mailErrLbl = findByName(mailWin, "mailSaveErrorLabel");
+            verify(mailErrBanner && mailErrLbl);
+            compare(mailErrBanner.visible, false);
+            MailStore.saveError("Couldn’t save mail store (Permission denied).");
+            wait(20);
+            compare(mailErrBanner.visible, true);
+            verify(mailErrLbl.text.indexOf("Permission denied") >= 0);
+            mailWin.saveErrorText = "";
+            compare(mailErrBanner.visible, false);
+
+            // Empty mailbox state stays clean without crashes
+            mailWin.mailbox = "trash";
+            wait(20);
+            compare(mailWin.mailbox, "trash");
 
             setWin.close();
             mailWin.close();

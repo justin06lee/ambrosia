@@ -176,20 +176,24 @@ void MailStore::loadVips()
     }
 }
 
-void MailStore::saveVips() const
+bool MailStore::saveVips()
 {
     QJsonArray arr;
     for (const QString &k : m_vips)
         arr.append(k);
     QSaveFile f(m_vipsFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
-        if (f.write(payload) == payload.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    if (f.write(payload) != payload.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    return true;
 }
 
 bool MailStore::isVip(const QString &sender) const
@@ -231,21 +235,25 @@ void MailStore::load()
     }
 }
 
-void MailStore::save() const
+bool MailStore::save()
 {
     QJsonArray arr;
     for (const QVariant &v : m_messages)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Indented);
-    m_lastMsgBytes = raw;
     QSaveFile f(m_msgFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        if (f.write(raw) == raw.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (f.write(raw) != raw.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    m_lastMsgBytes = raw;
+    return true;
 }
 
 void MailStore::loadAccounts()
@@ -264,20 +272,24 @@ void MailStore::loadAccounts()
     }
 }
 
-void MailStore::saveAccounts() const
+bool MailStore::saveAccounts()
 {
     QJsonArray arr;
     for (const QVariant &v : m_accounts)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_accFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
-        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        if (f.write(payload) == payload.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (f.write(payload) != payload.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    return true;
 }
 
 void MailStore::loadContacts()
@@ -912,7 +924,10 @@ void MailStore::addAccount(const QString &name, const QString &email, const QStr
     acc[QStringLiteral("smtpHost")] = smtpHost.trimmed();
     acc[QStringLiteral("password")] = password;
     m_accounts.append(acc);
-    saveAccounts();
+    if (!saveAccounts()) {
+        m_accounts.removeLast();
+        return;
+    }
     Q_EMIT accountsChanged();
     syncAll();
 }
@@ -921,8 +936,12 @@ void MailStore::removeAccount(const QString &id)
 {
     for (int i = 0; i < m_accounts.size(); ++i) {
         if (m_accounts[i].toMap().value(QStringLiteral("id")).toString() == id) {
+            const QVariant prev = m_accounts[i];
             m_accounts.removeAt(i);
-            saveAccounts();
+            if (!saveAccounts()) {
+                m_accounts.insert(i, prev);
+                return;
+            }
             Q_EMIT accountsChanged();
             return;
         }
@@ -945,7 +964,8 @@ QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpH
     if (!plan.ok)
         return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), plan.error}};
     for (int i = 0; i < m_accounts.size(); ++i) {
-        QVariantMap acc = m_accounts[i].toMap();
+        const QVariant prev = m_accounts[i];
+        QVariantMap acc = prev.toMap();
         if (acc.value(QStringLiteral("id")).toString() != id)
             continue;
         const auto split = ambrosia::mail::splitSmtpHostPort(smtpHost, smtpPort, useTls);
@@ -953,7 +973,10 @@ QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpH
         acc[QStringLiteral("smtpPort")] = split.port;
         acc[QStringLiteral("smtpUseTls")] = split.useTls;
         m_accounts[i] = acc;
-        saveAccounts();
+        if (!saveAccounts()) {
+            m_accounts[i] = prev;
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("Couldn’t save mail accounts. Check disk space and permissions.")}};
+        }
         Q_EMIT accountsChanged();
         return {{QStringLiteral("ok"), true}, {QStringLiteral("error"), QString()}};
     }

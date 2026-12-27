@@ -169,13 +169,27 @@ Window {
         redone = [];
         load();
     }
+    property string saveErrorText: ""
+    function reportSaveError(msg) {
+        saveErrorText = String(msg || qsTr("Couldn’t save calendar changes."));
+        calSaveErrorTimer.restart();
+    }
+    Timer {
+        id: calSaveErrorTimer
+        interval: 8000
+        onTriggered: win.saveErrorText = ""
+    }
     function save(calendar) {
         const text = Logic.writeCalendar(calendar);
         if (known[calendar.id] === text)
-            return;
-        if (!Store.write(calendar.id, text))
+            return true;
+        if (!Store.write(calendar.id, text)) {
             console.warn("Calendar: couldn’t write the calendar", calendar.id);
+            reportSaveError(qsTr("Couldn’t save calendar “%1”. Check disk space and permissions.").arg(calendar.name || calendar.id));
+            return false;
+        }
         known[calendar.id] = text;
+        return true;
     }
     function refresh() {
         calendars = calendars.slice();
@@ -211,8 +225,10 @@ Window {
         if (file === undefined)
             return;
         const text = Logic.reminderTicked(file.text, at.list, at.uid, Date.now());
-        if (text !== "" && !App.writeReminders(at.list, text))
+        if (text !== "" && !App.writeReminders(at.list, text)) {
             console.warn("Calendar: couldn’t write the reminders’ list", at.list);
+            reportSaveError(qsTr("Couldn’t update reminder. Check disk space and permissions."));
+        }
         loadReminders();
     }
     function toggleReminder() {
@@ -230,8 +246,10 @@ Window {
         if (file === undefined)
             return;
         const text = Logic.reminderMoved(file.text, at.list, at.uid, days, minutes, Date.now());
-        if (text !== "" && !App.writeReminders(at.list, text))
+        if (text !== "" && !App.writeReminders(at.list, text)) {
             console.warn("Calendar: couldn’t move reminder in", at.list);
+            reportSaveError(qsTr("Couldn’t move reminder. Check disk space and permissions."));
+        }
         loadReminders();
     }
     function deleteReminder(key) {
@@ -240,8 +258,10 @@ Window {
         if (file === undefined)
             return;
         const text = Logic.reminderDeleted(file.text, at.list, at.uid, Date.now());
-        if (text !== "" && !App.writeReminders(at.list, text))
+        if (text !== "" && !App.writeReminders(at.list, text)) {
             console.warn("Calendar: couldn’t delete reminder in", at.list);
+            reportSaveError(qsTr("Couldn’t delete reminder. Check disk space and permissions."));
+        }
         chosen = "";
         loadReminders();
         takeKeys();
@@ -258,16 +278,20 @@ Window {
             const text = Logic.reminderUpdated(file.text, at.list, at.uid, {
                 title: title, date: cleanDate, time: cleanTime, notes: notes,
             }, Date.now());
-            if (text !== "" && !App.writeReminders(at.list, text))
+            if (text !== "" && !App.writeReminders(at.list, text)) {
                 console.warn("Calendar: couldn’t update reminder in", at.list);
+                reportSaveError(qsTr("Couldn’t update reminder. Check disk space and permissions."));
+            }
             loadReminders();
             chosen = editKey;
         } else {
             const target = files[0];
             const id = target ? target.id : "reminders";
             const created = Logic.reminderCreated(target ? target.text : "", id, title, cleanDate, cleanTime, Date.now());
-            if (created.text !== "" && !App.writeReminders(id, created.text))
+            if (created.text !== "" && !App.writeReminders(id, created.text)) {
                 console.warn("Calendar: couldn’t create reminder in", id);
+                reportSaveError(qsTr("Couldn’t create reminder. Check disk space and permissions."));
+            }
             loadReminders();
             chosen = created.key;
         }
@@ -306,55 +330,102 @@ Window {
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
         deed();
+        let ok = true;
         for (const id of ids) {
             const calendar = calendarOf(id);
             if (calendar !== null) {
-                save(calendar);
+                if (!save(calendar))
+                    ok = false;
             } else {
-                Store.remove(id);
-                delete known[id];
+                if (!Store.remove(id)) {
+                    console.warn("Calendar: couldn’t remove the calendar", id);
+                    reportSaveError(qsTr("Couldn’t remove calendar “%1”. Check permissions.").arg(id));
+                    ok = false;
+                } else {
+                    delete known[id];
+                }
             }
+        }
+        if (!ok) {
+            let next = calendars.slice();
+            for (const id of ids) {
+                const prev = before[id];
+                next = next.filter(each => each.id !== id);
+                if (prev === null) {
+                    if (known[id] !== undefined) {
+                        Store.remove(id);
+                        delete known[id];
+                    }
+                } else {
+                    if (known[id] !== prev && Store.write(id, prev))
+                        known[id] = prev;
+                    next.push(Logic.parseCalendar(prev, id, Date.now()));
+                }
+            }
+            calendars = next;
+            refresh();
+            return false;
         }
         refresh();
         undone = undone.concat([{ before: before }]).slice(-60);
         redone = [];
+        return true;
     }
     // The calendars put back as they were said; what they said until now
     // is given back, to undo that in turn.
     function restore(entry) {
         const inverse = {};
         let next = calendars.slice();
+        let ok = true;
         for (const id of Object.keys(entry.before)) {
             inverse[id] = known[id] === undefined ? null : known[id];
             const text = entry.before[id];
             next = next.filter(each => each.id !== id);
             if (text === null) {
-                Store.remove(id);
-                delete known[id];
+                if (!Store.remove(id)) {
+                    reportSaveError(qsTr("Couldn’t remove calendar “%1” while undoing. Check permissions.").arg(id));
+                    ok = false;
+                    if (inverse[id] !== null)
+                        next.push(Logic.parseCalendar(inverse[id], id, Date.now()));
+                } else {
+                    delete known[id];
+                }
             } else {
-                Store.write(id, text);
-                known[id] = text;
-                next.push(Logic.parseCalendar(text, id, Date.now()));
+                if (!Store.write(id, text)) {
+                    reportSaveError(qsTr("Couldn’t restore calendar “%1”. Check disk space and permissions.").arg(id));
+                    ok = false;
+                    if (inverse[id] !== null)
+                        next.push(Logic.parseCalendar(inverse[id], id, Date.now()));
+                } else {
+                    known[id] = text;
+                    next.push(Logic.parseCalendar(text, id, Date.now()));
+                }
             }
         }
         calendars = next;
         ++revision;
         settle();
-        return { before: inverse };
+        return ok ? { before: inverse } : null;
     }
     function undo() {
         if (undone.length === 0)
             return;
         const last = undone[undone.length - 1];
-        undone = undone.slice(0, -1);
-        redone = redone.concat([restore(last)]);
+        const inv = restore(last);
+        if (inv !== null) {
+            undone = undone.slice(0, -1);
+            redone = redone.concat([inv]);
+        }
     }
     function redo() {
         if (redone.length === 0)
             return;
         const last = redone[redone.length - 1];
-        redone = redone.slice(0, -1);
-        undone = undone.concat([restore(last)]);
+        const inv = restore(last);
+        if (inv !== null) {
+            redone = redone.slice(0, -1);
+            undone = undone.concat([inv]);
+        }
     }
 
     // ---- what is shown ----
@@ -754,6 +825,8 @@ Window {
     function newCalendar() {
         const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value)) ?? Logic.colors[calendars.length % Logic.colors.length];
         const id = addCalendar("Untitled", free.value);
+        if (id === "")
+            return;
         sidebarShown = true;
         listChosen = id;
         renaming = id;
@@ -764,7 +837,8 @@ Window {
         made.id = id;
         made.name = name;
         made.order = calendars.reduce((most, each) => Math.max(most, each.order), 0) + 1;
-        change([id], () => calendars = calendars.concat([made]));
+        if (!change([id], () => calendars = calendars.concat([made])))
+            return "";
         return id;
     }
     function updateCalendar(id, name, color, description, ignoreAlerts) {
@@ -885,23 +959,26 @@ Window {
     property var pendingImportQueue: []
 
     function importEventsIntoCalendar(targetCal, reads) {
-        if (!targetCal) return;
+        if (!targetCal) return false;
         const list = Array.isArray(reads) ? reads : [reads];
         let earliest = undefined;
-        for (const read of list) {
-            if (!read) continue;
-            Logic.mergeImportedCalendar(targetCal, read);
-            for (const ev of (read.events || [])) {
-                if (ev.start && ev.start.date && (earliest === undefined || ev.start.date < earliest))
-                    earliest = ev.start.date;
+        const ok = change([targetCal.id], () => {
+            for (const read of list) {
+                if (!read) continue;
+                Logic.mergeImportedCalendar(targetCal, read);
+                for (const ev of (read.events || [])) {
+                    if (ev.start && ev.start.date && (earliest === undefined || ev.start.date < earliest))
+                        earliest = ev.start.date;
+                }
             }
-        }
-        Store.write(targetCal.id, Logic.writeCalendar(targetCal));
-        revision += 1;
+        });
+        if (!ok) return false;
         sidebarShown = true;
         listChosen = targetCal.id;
-        if (earliest !== undefined && view !== "year" && !targetCal.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
+        const updated = calendarOf(targetCal.id);
+        if (updated && earliest !== undefined && view !== "year" && !updated.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
             goTo(earliest);
+        return true;
     }
 
     function createCalendarsFromImports(batch) {
@@ -2002,6 +2079,52 @@ Window {
                     spacing: 12
                     PushButton { text: "Cancel"; width: 72; height: 24; onClicked: dateSheet.finish(false) }
                     PushButton { text: "Show"; width: 72; height: 24; primary: true; onClicked: dateSheet.finish(true) }
+                }
+            }
+        }
+        Rectangle {
+            id: calSaveErrorBanner
+            objectName: "calSaveErrorBanner"
+            visible: win.saveErrorText !== ""
+            z: 95
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            width: Math.min(parent.width - 32, calSaveErrorRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            color: Look.dark ? "#542222" : "#fdecec"
+            border.width: 0.75
+            border.color: Look.dark ? "#a84444" : "#d98282"
+            Row {
+                id: calSaveErrorRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "calSaveErrorLabel"
+                    text: win.saveErrorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#ffdede" : "#8a1c1c"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ffb4b4" : "#a82424"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.saveErrorText = ""
+                    }
                 }
             }
         }
