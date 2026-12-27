@@ -17586,6 +17586,65 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 12) Round AAM: Trailers over 256 MiB after the primary JPEG EOI (even when the first
+    //     48 bytes are NOT ftyp / MotionPhoto_Data, e.g. a Samsung SEFT block header or
+    //     auxiliary JPEG before a long clip) MUST be refused rather than dropped!
+    //     Uses a sparse temp file and deletes it immediately afterwards.
+    {
+        const QString hugeDir = root + "/aam_huge_trailer";
+        assert(QDir().mkpath(hugeDir));
+        const QString sparseP = hugeDir + "/huge_seft_sparse.jpg";
+        QImage base(32, 16, QImage::Format_RGB32);
+        base.fill(QColor(60, 110, 170));
+        assert(base.save(sparseP, "JPEG", 95));
+
+        qint64 eoiEnd = 0;
+        {
+            QFile rf(sparseP);
+            assert(rf.open(QIODevice::ReadOnly));
+            eoiEnd = PictureTurn::jpegMainImageEndOffset(rf);
+            assert(eoiEnd > 0);
+        }
+        const qint64 hugeSize = eoiEnd + (256ll << 20) + 4096;
+        {
+            QFile wf(sparseP);
+            assert(wf.open(QIODevice::ReadWrite));
+            assert(wf.seek(eoiEnd));
+            // Write a Samsung SEF Image_UTC_Data header (NOT ftyp or MotionPhoto_Data!) right at eoiEnd
+            QByteArray sefPrefix;
+            putU16LE(sefPrefix, 0); putU16LE(sefPrefix, 0x0A01);
+            putU32LE(sefPrefix, 14);
+            sefPrefix.append("Image_UTC_Data", 14);
+            sefPrefix.append("1735300000000", 13);
+            assert(wf.write(sefPrefix) == sefPrefix.size());
+            // Extend sparsely past 256 MiB without writing 256 MiB of zero blocks
+            assert(wf.seek(hugeSize - 4));
+            assert(wf.write("SEFT", 4) == 4);
+            assert(wf.flush());
+        }
+        assert(QFileInfo(sparseP).size() == hugeSize);
+        assert(PictureTurn::inspectMotionVideoTrailer(sparseP).isUnsafe());
+
+        // Refuse across ALL THREE callers (Preview, Files, Photos) leaving the sparse file intact!
+        QString why;
+        assert(!Edits::savePicture(sparseP, 3, &why) && why.contains(QStringLiteral("embedded video")));
+        why.clear();
+        assert(!PictureTurn::turnInPlace(sparseP, 3, "jpeg", 95, &why) && why.contains(QStringLiteral("embedded video")));
+        assert(photosLib.rotatePaths({sparseP}, true).isEmpty());
+        assert(photosLib.lastRotateError().contains(QStringLiteral("embedded video")));
+
+        // Confirm file was NOT truncated or modified, then delete the sparse temp file immediately!
+        assert(QFileInfo(sparseP).size() == hugeSize);
+        {
+            QFile rf(sparseP);
+            assert(rf.open(QIODevice::ReadOnly));
+            assert(rf.seek(hugeSize - 4));
+            assert(rf.read(4) == "SEFT");
+        }
+        assert(QFile::remove(sparseP));
+        assert(!QFileInfo::exists(sparseP));
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
