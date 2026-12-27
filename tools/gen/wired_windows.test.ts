@@ -3012,7 +3012,12 @@ QtObject {
     signal changed()
     signal told(string printer, var papers, string usual, var can)
     signal sent(bool ok, string why)
-    function papers() { return [{ key: "na_letter_8.5x11in", title: "US Letter", width: 612, height: 792 }]; }
+    function papers() {
+        return [
+            { key: "na_letter_8.5x11in", title: "US Letter", width: 612, height: 792 },
+            { key: "iso_a4_210x297mm", title: "A4", width: 595, height: 842 }
+        ];
+    }
     function usual() { return "na_letter_8.5x11in"; }
     function look() {}
     function ask(n) {}
@@ -3212,7 +3217,8 @@ Item {
                 tryCompare(impErr, "visible", false);
                 verify(Store.writtenNotes.length < 5);
 
-                // 5. Round UF: Notes PrintAccessoryView mounted inside kit/PrintPanel drives real exportPdf options
+                // 5. Round UF + UG: Notes PrintAccessoryView mounted inside kit/PrintPanel drives real exportPdf options,
+                //    does NOT double-draw printHeaderFooter in job.make, and preserves unticked options across paper/orientation changes
                 notesWin.chooseFolder("Notes");
                 wait(30);
                 const ed = findByName(notesWin, "notesFakeEditor");
@@ -3227,22 +3233,37 @@ Item {
                 const rewrapCheck = findByName(printWin, "notesPrintRewrapCheck");
                 verify(rightForm && hfCheck && rewrapCheck);
                 verify(ed.exportPdfCalls.length >= 1);
-                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.printHeaderFooter, true);
+                compare(printWin.printHeaderFooter, true);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.printHeaderFooter, undefined);
                 compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, true);
 
                 // Scroll rightForm so the Notes print options card is in view before clicking
                 rightForm.contentY = Math.max(0, rightForm.contentHeight - rightForm.height);
                 wait(20);
 
-                // Toggle Header & Footer OFF -> re-generates PDF with printHeaderFooter: false
+                // Toggle Header & Footer OFF -> updates panel.printHeaderFooter cleanly (single owner: PrintPanel + Cups)
                 mouseClick(hfCheck, 8, 8, Qt.LeftButton);
                 wait(25);
                 compare(printWin.printHeaderFooter, false);
-                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.printHeaderFooter, false);
 
                 // Toggle Rewrap OFF -> re-generates PDF with rewrapToFit: false
                 mouseClick(rewrapCheck, 8, 8, Qt.LeftButton);
                 wait(25);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, false);
+
+                // Round UG: switching paper size (Letter -> A4) and orientation (Portrait -> Landscape) MUST preserve unticked options!
+                printWin.choosePaper("iso_a4_210x297mm");
+                wait(20);
+                compare(printWin.printHeaderFooter, false);
+                compare(hfCheck.checked, false);
+                compare(rewrapCheck.checked, false);
+                compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, false);
+
+                printWin.turn(true);
+                wait(20);
+                compare(printWin.printHeaderFooter, false);
+                compare(hfCheck.checked, false);
+                compare(rewrapCheck.checked, false);
                 compare(ed.exportPdfCalls[ed.exportPdfCalls.length - 1].opts.rewrapToFit, false);
 
                 // Parent state change (Layout switch sets printHeaderFooter=true) STILL updates accessory (no broken binding!)

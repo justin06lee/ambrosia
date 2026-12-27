@@ -43,6 +43,7 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <sys/stat.h>
 
 Library *Library::s_instance = nullptr;
 
@@ -2004,8 +2005,9 @@ QVariantList Library::duplicateGroups() const
     return out;
 }
 
-void Library::mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras)
+bool Library::mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras)
 {
+    bool inheritedEdits = false;
     for (const QString &extra : extras) {
         if (m_favorites.contains(extra))
             m_favorites.insert(bestPath);
@@ -2029,14 +2031,60 @@ void Library::mergeMetadataIntoBest(const QString &bestPath, const QStringList &
             }
             m_keywords.insert(bestPath, merged);
         }
-        if (!m_edits.contains(bestPath) && m_edits.contains(extra))
+        if (!m_edits.contains(bestPath) && m_edits.contains(extra)) {
             m_edits.insert(bestPath, m_edits.value(extra));
+            inheritedEdits = true;
+        }
         for (Album &album : m_albums) {
             const int idx = album.photos.indexOf(extra);
             if (idx >= 0 && !album.photos.contains(bestPath))
                 album.photos.insert(idx, bestPath);
         }
     }
+    return inheritedEdits;
+}
+
+bool Library::renderEditStaged(const QString &path, const QVariantMap &params, QString *outPath, QString *stagedPath) const
+{
+    if (path.isEmpty() || !outPath || !stagedPath)
+        return false;
+    struct stat st {};
+    if (::stat(QFile::encodeName(path).constData(), &st) != 0 || !S_ISREG(st.st_mode))
+        return false;
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return false;
+    const QImage src = reader.read();
+    if (src.isNull())
+        return false;
+    const QImage rendered = renderPhotoEdits(src, params);
+    if (rendered.isNull())
+        return false;
+    const QString dir = m_cache + QStringLiteral("/edits");
+    if (!QDir().mkpath(dir))
+        return false;
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex());
+    const bool alpha = rendered.hasAlphaChannel();
+    const QString finalPath = dir + QLatin1Char('/') + hash + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+    const QString tmpPath = finalPath + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    QFile out(tmpPath);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    QImageWriter writer(&out, alpha ? "png" : "jpeg");
+    if (!alpha)
+        writer.setQuality(95);
+    const bool wrote = writer.write(rendered) && out.flush();
+    out.close();
+    if (!wrote || QFileInfo(tmpPath).size() <= 0) {
+        QFile::remove(tmpPath);
+        return false;
+    }
+    *outPath = finalPath;
+    *stagedPath = tmpPath;
+    return true;
 }
 
 int Library::mergeDuplicateGroup(const QString &key)
@@ -2051,8 +2099,54 @@ int Library::mergeDuplicateGroup(const QString &key)
         }
         if (extras.isEmpty())
             return 0;
-        mergeMetadataIntoBest(cluster.bestPath, extras);
-        commitSave(QStringLiteral("merged duplicate metadata"));
+
+        const auto prevFavorites = m_favorites;
+        const auto prevTitles = m_titles;
+        const auto prevCaptions = m_captions;
+        const auto prevKeywords = m_keywords;
+        const auto prevEdits = m_edits;
+        const auto prevEditFiles = m_editFiles;
+        const auto prevAlbums = m_albums;
+        auto rollbackMeta = [&]() {
+            m_favorites = prevFavorites;
+            m_titles = prevTitles;
+            m_captions = prevCaptions;
+            m_keywords = prevKeywords;
+            m_edits = prevEdits;
+            m_editFiles = prevEditFiles;
+            m_albums = prevAlbums;
+        };
+
+        const bool inheritedEdits = mergeMetadataIntoBest(cluster.bestPath, extras);
+        QString outPath, stagedPath;
+        const QString prevEditFile = prevEditFiles.value(cluster.bestPath);
+        if (inheritedEdits) {
+            if (!renderEditStaged(cluster.bestPath, m_edits.value(cluster.bestPath), &outPath, &stagedPath)) {
+                rollbackMeta();
+                Q_EMIT saveError(QStringLiteral("Couldn’t render merged photo edits. No duplicate photos were removed."));
+                return 0;
+            }
+            m_editFiles.insert(cluster.bestPath, outPath);
+        }
+        if (!commitSave(QStringLiteral("merged duplicate metadata"))) {
+            if (!stagedPath.isEmpty())
+                QFile::remove(stagedPath);
+            rollbackMeta();
+            return 0;
+        }
+        if (!stagedPath.isEmpty()) {
+            if (std::rename(QFile::encodeName(stagedPath).constData(),
+                            QFile::encodeName(outPath).constData()) != 0) {
+                QFile::remove(stagedPath);
+                rollbackMeta();
+                save();
+                Q_EMIT saveError(QStringLiteral("Couldn’t write merged photo edits. No duplicate photos were removed."));
+                return 0;
+            }
+            if (!prevEditFile.isEmpty() && prevEditFile != outPath)
+                QFile::remove(prevEditFile);
+            tell(false, {cluster.bestPath});
+        }
         return trash(extras);
     }
     return 0;
@@ -2060,6 +2154,35 @@ int Library::mergeDuplicateGroup(const QString &key)
 
 int Library::mergeAllDuplicates()
 {
+    struct StagedEdit {
+        QString bestPath;
+        QString outPath;
+        QString stagedPath;
+        QString prevFile;
+    };
+
+    const auto prevFavorites = m_favorites;
+    const auto prevTitles = m_titles;
+    const auto prevCaptions = m_captions;
+    const auto prevKeywords = m_keywords;
+    const auto prevEdits = m_edits;
+    const auto prevEditFiles = m_editFiles;
+    const auto prevAlbums = m_albums;
+    QList<StagedEdit> staged;
+    auto rollbackAll = [&]() {
+        for (const StagedEdit &s : std::as_const(staged)) {
+            if (!s.stagedPath.isEmpty())
+                QFile::remove(s.stagedPath);
+        }
+        m_favorites = prevFavorites;
+        m_titles = prevTitles;
+        m_captions = prevCaptions;
+        m_keywords = prevKeywords;
+        m_edits = prevEdits;
+        m_editFiles = prevEditFiles;
+        m_albums = prevAlbums;
+    };
+
     QStringList allExtras;
     const QList<DuplicateCluster> clusters = m_duplicates;
     for (const DuplicateCluster &cluster : clusters) {
@@ -2070,12 +2193,49 @@ int Library::mergeAllDuplicates()
         }
         if (extras.isEmpty())
             continue;
-        mergeMetadataIntoBest(cluster.bestPath, extras);
+        const bool inheritedEdits = mergeMetadataIntoBest(cluster.bestPath, extras);
+        if (inheritedEdits) {
+            QString outPath, stagedPath;
+            if (!renderEditStaged(cluster.bestPath, m_edits.value(cluster.bestPath), &outPath, &stagedPath)) {
+                rollbackAll();
+                Q_EMIT saveError(QStringLiteral("Couldn’t render merged photo edits. No duplicate photos were removed."));
+                return 0;
+            }
+            staged.append({cluster.bestPath, outPath, stagedPath, prevEditFiles.value(cluster.bestPath)});
+            m_editFiles.insert(cluster.bestPath, outPath);
+        }
         allExtras.append(extras);
     }
     if (allExtras.isEmpty())
         return 0;
-    commitSave(QStringLiteral("merged duplicate metadata"));
+    if (!commitSave(QStringLiteral("merged duplicate metadata"))) {
+        rollbackAll();
+        return 0;
+    }
+    QStringList editedBest;
+    for (int i = 0; i < staged.size(); ++i) {
+        const StagedEdit &s = staged.at(i);
+        if (std::rename(QFile::encodeName(s.stagedPath).constData(),
+                        QFile::encodeName(s.outPath).constData()) != 0) {
+            for (int j = i; j < staged.size(); ++j)
+                QFile::remove(staged.at(j).stagedPath);
+            m_favorites = prevFavorites;
+            m_titles = prevTitles;
+            m_captions = prevCaptions;
+            m_keywords = prevKeywords;
+            m_edits = prevEdits;
+            m_editFiles = prevEditFiles;
+            m_albums = prevAlbums;
+            save();
+            Q_EMIT saveError(QStringLiteral("Couldn’t write merged photo edits. No duplicate photos were removed."));
+            return 0;
+        }
+        if (!s.prevFile.isEmpty() && s.prevFile != s.outPath)
+            QFile::remove(s.prevFile);
+        editedBest.append(s.bestPath);
+    }
+    if (!editedBest.isEmpty())
+        tell(false, editedBest);
     return trash(allExtras);
 }
 
@@ -2109,36 +2269,8 @@ QUrl Library::editedUrl(const QString &path) const
 
 bool Library::applyEdits(const QString &path, const QVariantMap &params)
 {
-    if (path.isEmpty() || !QFileInfo(path).isFile())
-        return false;
-    QImageReader reader(path);
-    reader.setAutoTransform(true);
-    const QSize imgSize = reader.size();
-    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
-                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
-        return false;
-    const QImage src = reader.read();
-    if (src.isNull())
-        return false;
-    const QImage rendered = renderPhotoEdits(src, params);
-    if (rendered.isNull())
-        return false;
-    const QString dir = m_cache + QStringLiteral("/edits");
-    QDir().mkpath(dir);
-    const QString hash = QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex());
-    const bool alpha = rendered.hasAlphaChannel();
-    const QString outPath = dir + QLatin1Char('/') + hash + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
-    QSaveFile out(outPath);
-    if (!out.open(QIODevice::WriteOnly))
-        return false;
-    QImageWriter writer(&out, alpha ? "png" : "jpeg");
-    if (!alpha)
-        writer.setQuality(95);
-    if (!writer.write(rendered)) {
-        out.cancelWriting();
-        return false;
-    }
-    if (!out.commit())
+    QString outPath, stagedPath;
+    if (!renderEditStaged(path, params, &outPath, &stagedPath))
         return false;
     const bool hadEdits = m_edits.contains(path);
     const QVariantMap prevEdits = m_edits.value(path);
@@ -2147,10 +2279,22 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
     m_edits.insert(path, params);
     m_editFiles.insert(path, outPath);
     if (!commitSave(QStringLiteral("photo edits"))) {
+        QFile::remove(stagedPath);
         hadEdits ? void(m_edits.insert(path, prevEdits)) : void(m_edits.remove(path));
         hadFile ? void(m_editFiles.insert(path, prevFile)) : void(m_editFiles.remove(path));
         return false;
     }
+    if (std::rename(QFile::encodeName(stagedPath).constData(),
+                    QFile::encodeName(outPath).constData()) != 0) {
+        QFile::remove(stagedPath);
+        hadEdits ? void(m_edits.insert(path, prevEdits)) : void(m_edits.remove(path));
+        hadFile ? void(m_editFiles.insert(path, prevFile)) : void(m_editFiles.remove(path));
+        save();
+        Q_EMIT saveError(QStringLiteral("Couldn’t write rendered photo edits."));
+        return false;
+    }
+    if (hadFile && !prevFile.isEmpty() && prevFile != outPath)
+        QFile::remove(prevFile);
     tell(false, {path});
     return true;
 }

@@ -232,7 +232,8 @@ private:
     void loadIndex();
     void saveIndex() const;
     void recomputeDuplicates();
-    void mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras);
+    bool mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras);
+    bool renderEditStaged(const QString &path, const QVariantMap &params, QString *outPath, QString *stagedPath) const;
     void take(const QList<Photo> &found, const QStringList &folders, bool done);
     // The thumbnails kept for pictures that are gone, or as they were
     // before they changed, are removed (on another thread).
