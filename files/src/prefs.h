@@ -180,6 +180,7 @@ private:
     explicit Prefs(QObject *parent = nullptr);
     bool set(const QString &key, const QVariant &value);
     void refreshConfHash();
+    void emitExternalIfChanged(bool externalChanged, bool alreadyChanged, bool alreadyFolderViews);
     void warnCorruptKey(const QString &settingsKey, const QString &heading, const QString &what);
 
     mutable QSettings m_settings;

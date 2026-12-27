@@ -81,6 +81,16 @@ void Prefs::refreshConfHash()
         m_confHash = h;
 }
 
+void Prefs::emitExternalIfChanged(bool externalChanged, bool alreadyChanged, bool alreadyFolderViews)
+{
+    if (!externalChanged)
+        return;
+    if (!alreadyChanged)
+        Q_EMIT changed();
+    if (!alreadyFolderViews)
+        Q_EMIT folderViewsChanged();
+}
+
 bool Prefs::set(const QString &key, const QVariant &value)
 {
     if (m_settings.contains(key)) {
@@ -95,15 +105,16 @@ bool Prefs::set(const QString &key, const QVariant &value)
         if (same)
             return true;
     }
-    if (!FolderViewPrefs::commitKey(m_settings, key, value, false)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, key, value, false, 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    refreshConfHash();
     Q_EMIT changed();
+    emitExternalIfChanged(hs.externalChanged, true, false);
     return true;
 }
 
@@ -142,15 +153,16 @@ void Prefs::setSidebarShows(const QString &id, bool shows)
         items << id;
     else
         items.removeAll(id);
-    if (!FolderViewPrefs::commitKey(m_settings, u"sidebarItems"_s, items, false)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebarItems"_s, items, false, 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar setting couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
 }
 
 bool Prefs::desktopHardDisks() const { return m_settings.value(u"desktopHardDisks"_s, false).toBool(); }
@@ -276,15 +288,16 @@ void Prefs::setFoldersFirst(bool on)
 {
     if (foldersFirst() == on)
         return;
-    if (!FolderViewPrefs::commitKey(m_settings, u"foldersFirst"_s, on, false)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"foldersFirst"_s, on, false, 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
-    refreshConfHash();
     Q_EMIT foldersFirstChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
 }
 
 bool Prefs::foldersFirstDesktop() const { return m_settings.value(u"foldersFirstDesktop"_s, false).toBool(); }
@@ -392,20 +405,22 @@ void Prefs::recordRecentFolder(const QUrl &url)
         list.removeLast();
     // Quiet background write: short lock timeout (50 ms) so a busy lock never
     // stalls the GUI thread during folder navigation.
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false, 50))
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false, 50, &hs))
         return;
-    refreshConfHash();
     Q_EMIT recentFoldersChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
 }
 
 void Prefs::clearRecentFolders()
 {
     if (recentFolders().isEmpty())
         return;
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true, 50))
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true, 50, &hs))
         return;
-    refreshConfHash();
     Q_EMIT recentFoldersChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
 }
 
 QString Prefs::recentFolderLabel(const QString &urlString) const
@@ -431,8 +446,9 @@ QString Prefs::startScope() const
 void Prefs::usedScope(const QString &scope)
 {
     if (m_settings.value(u"lastSearchScope"_s).toString() != scope) {
-        if (FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false, 50))
-            refreshConfHash();
+        FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+        if (FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false, 50, &hs))
+            emitExternalIfChanged(hs.externalChanged, false, false);
     }
 }
 
@@ -449,15 +465,16 @@ QVariantMap Prefs::viewDefaults() const
 void Prefs::saveViewDefaults(const QVariantMap &defaults)
 {
     const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(defaults)).toJson(QJsonDocument::Compact));
-    if (!FolderViewPrefs::commitKey(m_settings, u"viewDefaultsJson"_s, json, false)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"viewDefaultsJson"_s, json, false, 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Default view options couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
-    refreshConfHash();
     Q_EMIT changed();
+    emitExternalIfChanged(hs.externalChanged, true, false);
 }
 
 QVariantMap Prefs::folderView(const QUrl &url) const
@@ -478,19 +495,23 @@ QString Prefs::effectiveViewFor(const QUrl &url) const
 bool Prefs::resetCorruptKey(const QString &settingsKey)
 {
     QString backupPath;
-    if (!FolderViewPrefs::backupAndResetKey(m_settings, settingsKey, &backupPath))
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::backupAndResetKey(m_settings, settingsKey, &backupPath, &hs))
         return false;
-    refreshConfHash();
+    bool emittedFV = false;
     if (settingsKey == QLatin1String("folderViewsJson")) {
         m_folderViewsCorruptWarned = false;
         Q_EMIT folderViewsChanged();
+        emittedFV = true;
     } else if (settingsKey == QLatin1String("folderOptionsJson")) {
         m_folderOptionsCorruptWarned = false;
         Q_EMIT folderViewsChanged();
+        emittedFV = true;
     } else if (settingsKey == QLatin1String("sidebar/smartFolders")) {
         Q_EMIT sidebarChanged();
     }
     Q_EMIT changed();
+    emitExternalIfChanged(hs.externalChanged, true, emittedFV);
     return true;
 }
 
@@ -520,7 +541,8 @@ void Prefs::warnCorruptKey(const QString &settingsKey, const QString &heading, c
 void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::set(m_settings, url, view, browseIn, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::set(m_settings, url, view, browseIn, &corrupt, &hs)) {
         if (corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderViewsJson"),
@@ -536,7 +558,6 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
         return;
     }
     m_folderViewsCorruptWarned = false;
-    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -544,7 +565,8 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
 void Prefs::clearFolderView(const QUrl &url)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::clear(m_settings, url, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::clear(m_settings, url, &corrupt, &hs)) {
         if (corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderViewsJson"),
@@ -560,7 +582,6 @@ void Prefs::clearFolderView(const QUrl &url)
         return;
     }
     m_folderViewsCorruptWarned = false;
-    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -573,7 +594,8 @@ QVariantMap Prefs::folderOptions(const QUrl &url) const
 void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant &value)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::setOption(m_settings, url, key, value, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::setOption(m_settings, url, key, value, &corrupt, &hs)) {
         if (corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderOptionsJson"),
@@ -589,7 +611,6 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
         return;
     }
     m_folderOptionsCorruptWarned = false;
-    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -597,7 +618,8 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
 void Prefs::clearFolderOptions(const QUrl &url)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::clearOptions(m_settings, url, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::clearOptions(m_settings, url, &corrupt, &hs)) {
         if (corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderOptionsJson"),
@@ -613,7 +635,6 @@ void Prefs::clearFolderOptions(const QUrl &url)
         return;
     }
     m_folderOptionsCorruptWarned = false;
-    refreshConfHash();
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
@@ -647,15 +668,16 @@ bool Prefs::addCustomFavorite(const QUrl &url)
     if (list.contains(path))
         return true;
     list << path;
-    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, false)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, false, 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
     return true;
 }
 
@@ -670,15 +692,16 @@ bool Prefs::removeCustomFavorite(const QUrl &url)
         list.removeAll(canonical);
     if (list.size() == before)
         return true;
-    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, list.isEmpty())) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, list.isEmpty(), 5000, &hs)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
     return true;
 }
 
@@ -690,7 +713,8 @@ QVariantList Prefs::smartFolders() const
 bool Prefs::addSmartFolder(const QString &name, const QUrl &url)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::saveSmartFolder(m_settings, name, url, {}, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::saveSmartFolder(m_settings, name, url, {}, &corrupt, &hs)) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
                            QStringLiteral("Smart folders couldn’t be saved."),
@@ -703,15 +727,16 @@ bool Prefs::addSmartFolder(const QString &name, const QUrl &url)
         }
         return false;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
     return true;
 }
 
 bool Prefs::renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUrl &newUrl)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::saveSmartFolder(m_settings, name, newUrl, oldUrl, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::saveSmartFolder(m_settings, name, newUrl, oldUrl, &corrupt, &hs)) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
                            QStringLiteral("Smart folders couldn’t be saved."),
@@ -724,15 +749,16 @@ bool Prefs::renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUr
         }
         return false;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
     return true;
 }
 
 bool Prefs::removeSmartFolder(const QUrl &url)
 {
     bool corrupt = false;
-    if (!FolderViewPrefs::removeSmartFolder(m_settings, url, &corrupt)) {
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (!FolderViewPrefs::removeSmartFolder(m_settings, url, &corrupt, &hs)) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
                            QStringLiteral("Smart folders couldn’t be saved."),
@@ -745,7 +771,7 @@ bool Prefs::removeSmartFolder(const QUrl &url)
         }
         return false;
     }
-    refreshConfHash();
     Q_EMIT sidebarChanged();
+    emitExternalIfChanged(hs.externalChanged, false, false);
     return true;
 }

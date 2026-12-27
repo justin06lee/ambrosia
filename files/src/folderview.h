@@ -159,6 +159,18 @@ inline bool syncIfContentsChanged(QFileSystemWatcher &watcher, QSettings &settin
     return true;
 }
 
+// Optional hash tracker passed into commitKey() so the caller:
+// 1. compares the exact bytes read UNDER THE LOCK against `*lastHash` (setting
+//    `externalChanged = true` if another process already changed files.conf
+//    before our watcher fired), and
+// 2. updates `*lastHash` from the exact staged bytes WE wrote (never by
+//    re-reading targetPath after unlock, which could swallow a write by another
+//    process racing right after unlock).
+struct CommitHashSync {
+    QByteArray *lastHash = nullptr;
+    bool externalChanged = false;
+};
+
 // Commit a single key to `settings.fileName()` via an isolated staging INI file
 // + atomic rename under a cross-process lock, so:
 // - a failed write (read-only dir/file, full disk) NEVER touches the live file,
@@ -167,8 +179,11 @@ inline bool syncIfContentsChanged(QFileSystemWatcher &watcher, QSettings &settin
 // - an oversized (>16 MiB) or short/errored read is refused without truncating;
 // - a symlinked files.conf (e.g. dotfiles) stays a symlink and writes its target;
 // - two concurrent Files processes keep both keys instead of clobbering each other.
-inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value, bool removeKey = false, int lockTimeoutMs = 5000)
+inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value,
+                      bool removeKey = false, int lockTimeoutMs = 5000, CommitHashSync *hashSync = nullptr)
 {
+    if (hashSync)
+        hashSync->externalChanged = false;
     constexpr qint64 kMaxConfBytes = 16LL << 20;
     const QString confPath = settings.fileName();
     if (confPath.isEmpty() || settingsKey.isEmpty())
@@ -198,6 +213,7 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
 
     const QString stagePath = dir + QLatin1Char('/') + QLatin1Char('.') + targetInfo.fileName()
         + QStringLiteral(".stage-") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".ini");
+    QByteArray preHash = QByteArrayLiteral("<missing>");
     if (hadLive) {
         if (oldSize < 0 || oldSize > kMaxConfBytes)
             return false;
@@ -223,6 +239,7 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
         if (src.error() != QFileDevice::NoError || !src.atEnd() || curBytes.size() != expectedSize)
             return false;
         src.close();
+        preHash = QCryptographicHash::hash(curBytes, QCryptographicHash::Sha256);
         QFile dst(stagePath);
         if (!dst.open(QIODevice::WriteOnly | QIODevice::Truncate))
             return false;
@@ -278,6 +295,10 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
             return false;
         }
     }
+    QByteArray writtenHash;
+    bool writtenHashOk = false;
+    if (hashSync && hashSync->lastHash)
+        writtenHash = fileContentHash(stagePath, &writtenHashOk);
     if (hadLive)
         QFile::setPermissions(stagePath, liveInfo.permissions());
     // Flush the staged file's data and metadata to stable storage before atomic
@@ -317,22 +338,30 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
             touch.setFileTime(oldMtime.addSecs(1), QFileDevice::FileModificationTime);
     }
     settings.sync();
+    if (hashSync && hashSync->lastHash) {
+        if (!hashSync->lastHash->isEmpty() && preHash != *hashSync->lastHash)
+            hashSync->externalChanged = true;
+        if (writtenHashOk)
+            *hashSync->lastHash = writtenHash;
+    }
     return true;
 }
 
-inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
+inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map,
+                           CommitHashSync *hashSync = nullptr)
 {
     if (map.isEmpty())
-        return commitKey(settings, settingsKey, QVariant(), true);
+        return commitKey(settings, settingsKey, QVariant(), true, 5000, hashSync);
     return commitKey(settings, settingsKey,
-                     QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)), false);
+                     QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)), false, 5000, hashSync);
 }
 
 // Back up a single corrupt key's raw value beside `settings.fileName()` before
 // removing ONLY that key, leaving every other setting in the .conf file intact.
 // Returns false (and leaves `settings` completely untouched) if the backup
 // cannot be written and verified.
-inline bool backupAndResetKey(QSettings &settings, const QString &settingsKey, QString *backupPathOut = nullptr)
+inline bool backupAndResetKey(QSettings &settings, const QString &settingsKey, QString *backupPathOut = nullptr,
+                              CommitHashSync *hashSync = nullptr)
 {
     if (backupPathOut)
         backupPathOut->clear();
@@ -368,7 +397,7 @@ inline bool backupAndResetKey(QSettings &settings, const QString &settingsKey, Q
     QFile verify(bakPath);
     if (!verify.open(QIODevice::ReadOnly) || verify.read(raw.size() + 1) != raw)
         return false;
-    if (!commitKey(settings, settingsKey, QVariant(), true))
+    if (!commitKey(settings, settingsKey, QVariant(), true, 5000, hashSync))
         return false;
     if (backupPathOut)
         *backupPathOut = bakPath;
@@ -380,9 +409,9 @@ inline QJsonObject loadMap(QSettings &settings, bool *okOut = nullptr)
     return loadJsonObject(settings, QStringLiteral("folderViewsJson"), okOut);
 }
 
-inline bool saveMap(QSettings &settings, const QJsonObject &map)
+inline bool saveMap(QSettings &settings, const QJsonObject &map, CommitHashSync *hashSync = nullptr)
 {
-    return saveJsonObject(settings, QStringLiteral("folderViewsJson"), map);
+    return saveJsonObject(settings, QStringLiteral("folderViewsJson"), map, hashSync);
 }
 
 inline QVariantMap get(QSettings &settings, const QUrl &url)
@@ -397,7 +426,8 @@ inline QVariantMap get(QSettings &settings, const QUrl &url)
     return {{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), obj.value(QStringLiteral("browseIn")).toBool(false)}};
 }
 
-inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn, bool *corruptOut = nullptr)
+inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn,
+                bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -416,10 +446,11 @@ inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool 
     } else {
         map.insert(key, QJsonObject{{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), browseIn}});
     }
-    return saveMap(settings, map);
+    return saveMap(settings, map, hashSync);
 }
 
-inline bool clear(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
+inline bool clear(QSettings &settings, const QUrl &url,
+                  bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -436,7 +467,7 @@ inline bool clear(QSettings &settings, const QUrl &url, bool *corruptOut = nullp
     if (!map.contains(key))
         return true;
     map.remove(key);
-    return saveMap(settings, map);
+    return saveMap(settings, map, hashSync);
 }
 
 // Resolve effective view + browseIn flag for navigating to `url`:
@@ -494,7 +525,8 @@ inline QVariantMap getOptions(QSettings &settings, const QUrl &url)
     return obj.toVariantMap();
 }
 
-inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value, bool *corruptOut = nullptr)
+inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value,
+                      bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -511,10 +543,11 @@ inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKe
     QJsonObject entry = map.value(key).toObject();
     entry.insert(optKey, QJsonValue::fromVariant(value));
     map.insert(key, entry);
-    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map, hashSync);
 }
 
-inline bool clearOptions(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
+inline bool clearOptions(QSettings &settings, const QUrl &url,
+                         bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -531,7 +564,7 @@ inline bool clearOptions(QSettings &settings, const QUrl &url, bool *corruptOut 
     if (!map.contains(key))
         return true;
     map.remove(key);
-    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map, hashSync);
 }
 
 // Smart Folders persistence (sidebar/smartFolders): single-write add/update/rename
@@ -562,14 +595,14 @@ inline QVariantList loadSmartFolders(QSettings &settings, bool *okOut = nullptr)
     return out;
 }
 
-inline bool writeSmartFoldersArray(QSettings &settings, const QJsonArray &arr)
+inline bool writeSmartFoldersArray(QSettings &settings, const QJsonArray &arr, CommitHashSync *hashSync = nullptr)
 {
     const QString key = QStringLiteral("sidebar/smartFolders");
-    return commitKey(settings, key, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)), false);
+    return commitKey(settings, key, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)), false, 5000, hashSync);
 }
 
 inline bool saveSmartFolder(QSettings &settings, const QString &name, const QUrl &url,
-                            const QUrl &replaceUrl = {}, bool *corruptOut = nullptr)
+                            const QUrl &replaceUrl = {}, bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -605,10 +638,11 @@ inline bool saveSmartFolder(QSettings &settings, const QString &name, const QUrl
     }
     if (!inserted)
         arr.append(QJsonObject{{QStringLiteral("name"), clean}, {QStringLiteral("url"), urlStr}});
-    return writeSmartFoldersArray(settings, arr);
+    return writeSmartFoldersArray(settings, arr, hashSync);
 }
 
-inline bool removeSmartFolder(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
+inline bool removeSmartFolder(QSettings &settings, const QUrl &url,
+                              bool *corruptOut = nullptr, CommitHashSync *hashSync = nullptr)
 {
     if (corruptOut)
         *corruptOut = false;
@@ -633,7 +667,7 @@ inline bool removeSmartFolder(QSettings &settings, const QUrl &url, bool *corrup
     }
     if (!removed)
         return true;
-    return writeSmartFoldersArray(settings, arr);
+    return writeSmartFoldersArray(settings, arr, hashSync);
 }
 
 } // namespace FolderViewPrefs
