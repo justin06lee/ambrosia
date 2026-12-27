@@ -2770,3 +2770,99 @@ export function alternateDayLabel(dayIso, kind) {
     }
     return synodicLunarLabel(y, m, d, k === "korean");
 }
+
+// Surgical single-calendar undo/redo diff: applies ONLY the delta between
+// `afterText` and `beforeText` onto the live `curText` on disk so external
+// events added by sync/another window survive Undo/Redo intact. Returns
+// `{ status: "conflict" }` if the exact changed event or metadata was ALSO
+// modified externally (leaving the external edit untouched).
+export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) {
+    const hasCur = curText !== null && curText !== undefined;
+    const hasBefore = beforeText !== null && beforeText !== undefined;
+    const hasAfter = afterText !== null && afterText !== undefined;
+
+    // Undoing calendar creation (before was null, after existed): refuse if external events were added!
+    if (!hasBefore && hasAfter) {
+        if (!hasCur)
+            return { status: "ok", text: null };
+        if (curText !== afterText)
+            return { status: "conflict" };
+        return { status: "ok", text: null };
+    }
+    // Undoing calendar deletion (before existed, after was null): refuse if a calendar with same id was recreated!
+    if (hasBefore && !hasAfter) {
+        if (hasCur)
+            return { status: "conflict" };
+        return { status: "ok", text: beforeText };
+    }
+    if (!hasBefore && !hasAfter)
+        return { status: "ok", text: hasCur ? curText : null };
+    // Normal event/metadata edit: calendar must still exist on disk.
+    if (!hasCur)
+        return { status: "conflict" };
+    if (curText === afterText)
+        return { status: "ok", text: beforeText };
+
+    const ts = stamp ?? Date.now();
+    const beforeCal = parseCalendar(beforeText, calId, ts);
+    const afterCal = parseCalendar(afterText, calId, ts);
+    const curCal = parseCalendar(curText, calId, ts);
+
+    const groupMap = (cal) => {
+        const byUid = new Map();
+        for (const ev of (cal.events || [])) {
+            const u = String(ev.uid || "");
+            if (!byUid.has(u)) byUid.set(u, []);
+            byUid.get(u).push(ev);
+        }
+        const sig = new Map();
+        for (const [u, list] of byUid.entries())
+            sig.set(u, list.map(e => Cal.write([written(e)])).sort().join("\n"));
+        return { byUid, sig };
+    };
+
+    const bG = groupMap(beforeCal);
+    const aG = groupMap(afterCal);
+    const cG = groupMap(curCal);
+
+    const allDeltaUids = new Set();
+    for (const u of bG.sig.keys()) allDeltaUids.add(u);
+    for (const u of aG.sig.keys()) allDeltaUids.add(u);
+
+    const changedUids = [];
+    for (const u of allDeltaUids) {
+        if ((bG.sig.get(u) ?? null) !== (aG.sig.get(u) ?? null))
+            changedUids.push(u);
+    }
+
+    for (const u of changedUids) {
+        const curSig = cG.sig.get(u) ?? null;
+        const afterSig = aG.sig.get(u) ?? null;
+        if (curSig !== afterSig)
+            return { status: "conflict" };
+    }
+
+    const metaFields = ["name", "color", "order", "description", "ignoreAlerts", "subscriptionUrl"];
+    for (const f of metaFields) {
+        if (beforeCal[f] !== afterCal[f]) {
+            if (curCal[f] !== afterCal[f])
+                return { status: "conflict" };
+            curCal[f] = beforeCal[f];
+        }
+    }
+
+    if (changedUids.length > 0) {
+        const changedSet = new Set(changedUids);
+        const kept = (curCal.events || []).filter(e => !changedSet.has(String(e.uid || "")));
+        for (const u of changedUids) {
+            const prevList = bG.byUid.get(u);
+            if (prevList && prevList.length > 0) {
+                for (const ev of prevList)
+                    kept.push(ev);
+            }
+        }
+        curCal.events = kept;
+    }
+
+    return { status: "ok", text: writeCalendar(curCal) };
+}

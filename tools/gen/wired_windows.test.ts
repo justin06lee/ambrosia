@@ -5822,11 +5822,12 @@ QtObject {
     signal changed()
     signal remindersChanged()
     function read() {
-        return [
+        const base = [
             { id: "work-1", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nX-AMBROSIA-ORDER:0\\r\\nEND:VCALENDAR\\r\\n" },
             { id: "work-2", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#34C759\\r\\nX-AMBROSIA-ORDER:1\\r\\nEND:VCALENDAR\\r\\n" },
             { id: "cal-named-new", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:New Calendar\\r\\nX-APPLE-CALENDAR-COLOR:#FF9500\\r\\nX-AMBROSIA-ORDER:2\\r\\nEND:VCALENDAR\\r\\n" }
         ];
+        return base.map(c => diskMap[c.id] !== undefined ? ({ id: c.id, stamp: Date.now(), text: diskMap[c.id] }) : c);
     }
     function readReminders() { return []; }
     function write(id, text) {
@@ -6219,6 +6220,84 @@ Item {
                 calWin.undo();
                 verify(App.reminderStore["reminders"].indexOf("BEGIN:VCALENDAR") >= 0);
                 verify(App.reminderStore["reminders"].indexOf("First Ever Reminder") < 0);
+
+                // Round WQ: Deep multi-step Calendar walkthrough!
+                // (a) Surgical event Undo/Redo: add Event A in work-1, external sync adds Event B into SAME work-1.ics ->
+                //     Undo removes ONLY Event A and PRESERVES external Event B! Redo restores Event A and STILL keeps Event B!
+                calWin.visible = true;
+                Store.failWrites = false;
+                Store.failWriteId = "";
+                Store.failRemoves = false;
+                const evA = {
+                    uid: "wq-ev-a", title: "Local Standup", location: "", notes: "", url: "",
+                    availability: "busy", availabilityKept: "", organizer: null, attendees: [],
+                    travelMinutes: 0, allDay: false,
+                    start: { date: "2026-12-28", time: "09:00" },
+                    end: { date: "2026-12-28", time: "10:00" },
+                    repeat: null, rule: "", excluded: [], rdates: [], added: [], recurrence: null,
+                    kept: null, zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [],
+                    created: 1700000000000, modified: 1700000000000, modifiedExplicit: false, extra: [], parts: []
+                };
+                const beforeWork1Count = calWin.calendarOf("work-1").events.length;
+                verify(calWin.change(["work-1"], () => calWin.calendarOf("work-1").events.push(evA)));
+                verify(Store.diskMap["work-1"].indexOf("Local Standup") >= 0);
+                // External sync adds Event B directly to work-1 on disk and Calendar reloads!
+                const withExtB = Store.diskMap["work-1"].replace(
+                    "END:VCALENDAR",
+                    "BEGIN:VEVENT\\r\\nUID:wq-ext-b\\r\\nSUMMARY:External Sync Meeting\\r\\nDTSTART:20261228T140000\\r\\nDTEND:20261228T150000\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR"
+                );
+                Store.write("work-1", withExtB);
+                calWin.load();
+                wait(20);
+                compare(calWin.calendarOf("work-1").events.length, beforeWork1Count + 2);
+                // Undo MUST remove ONLY wq-ev-a and PRESERVE wq-ext-b!
+                calWin.undo();
+                verify(Store.diskMap["work-1"].indexOf("Local Standup") < 0);
+                verify(Store.diskMap["work-1"].indexOf("External Sync Meeting") >= 0);
+                // Redo MUST restore wq-ev-a and STILL preserve wq-ext-b!
+                calWin.redo();
+                verify(Store.diskMap["work-1"].indexOf("Local Standup") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("External Sync Meeting") >= 0);
+
+                // (b) External edit to the SAME event wq-ev-a -> Undo refuses conflict, drops stale entry, keeps external edit!
+                const extEditedA = Store.diskMap["work-1"].replace("Local Standup", "Local Standup (Moved by Phone)");
+                Store.write("work-1", extEditedA);
+                calWin.load();
+                wait(20);
+                const undoneBeforeEvConflict = calWin.undone.length;
+                calWin.undo();
+                verify(Store.diskMap["work-1"].indexOf("Local Standup (Moved by Phone)") >= 0);
+                verify(calWin.undone.length < undoneBeforeEvConflict);
+
+                // (c) Refused deleteCalendar MUST NOT clear Prefs.defaultCalendar or remove the calendar!
+                Prefs.defaultCalendar = "work-1";
+                Store.failRemoves = true;
+                // Clear work-1 events so deleteCalendar runs immediately without asking
+                verify(calWin.change(["work-1"], () => calWin.calendarOf("work-1").events = []));
+                calWin.deleteCalendar("work-1");
+                verify(calWin.calendarOf("work-1") !== null);
+                compare(Prefs.defaultCalendar, "work-1");
+                Store.failRemoves = false;
+
+                // (d) 0, 1, and 500 events scale test: 500 VEVENTs in work-1 parse, load, and search cleanly!
+                let bigIcs = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nX-AMBROSIA-ORDER:0\\r\\n";
+                for (let i = 0; i < 500; ++i) {
+                    const day = 1 + (i % 28);
+                    const dd = (day < 10 ? "0" : "") + day;
+                    const summary = i === 420 ? "Needle Board Summit" : ("Standup #" + i);
+                    bigIcs += "BEGIN:VEVENT\\r\\nUID:bulk-ev-" + i + "\\r\\nSUMMARY:" + summary
+                        + "\\r\\nDTSTART:202612" + dd + "T090000\\r\\nDTEND:202612" + dd + "T093000\\r\\nEND:VEVENT\\r\\n";
+                }
+                bigIcs += "END:VCALENDAR\\r\\n";
+                Store.write("work-1", bigIcs);
+                calWin.load();
+                wait(30);
+                compare(calWin.calendarOf("work-1").events.length, 500);
+                calWin.query = "Needle Board Summit";
+                wait(20);
+                compare(calWin.results.length, 1);
+                compare(calWin.results[0].title, "Needle Board Summit");
+                calWin.query = "";
 
                 calWin.close();
             }
