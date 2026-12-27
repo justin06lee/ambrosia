@@ -278,6 +278,12 @@ Page {
                 wifiErrorSheet.open = true;
             }
         }
+        function onSecurityMismatch(ssid, savedSec, curSec) {
+            wifiMismatchSheet.mismatchSsid = ssid;
+            wifiMismatchSheet.savedSecurity = savedSec;
+            wifiMismatchSheet.currentSecurity = curSec;
+            wifiMismatchSheet.open = true;
+        }
     }
 
     Sheet {
@@ -322,6 +328,35 @@ Page {
             titleText: qsTr("Weak Security on “%1”").arg(WiFi.current.ssid ?? "")
             descriptionText: qsTr("This Wi-Fi network does not use encryption. Information sent over this network may be visible to others.")
             onOkClicked: wifiNoticeSheet.close()
+        }
+    }
+
+    Sheet {
+        id: wifiMismatchSheet
+        objectName: "wifiMismatchSheetHost"
+        property string mismatchSsid: ""
+        property string savedSecurity: ""
+        property string currentSecurity: ""
+        settings: page.settings
+        sheetWidth: 450
+        chromeless: true
+        onAccepted: wifiMismatchDialog.joinClicked()
+        WifiSecurityMismatchSheet {
+            id: wifiMismatchDialog
+            objectName: "wifiMismatchDialog"
+            matchNib: false
+            hostedInSheet: true
+            dark: Look.dark
+            networkName: wifiMismatchSheet.mismatchSsid
+            titleText: qsTr("The security settings for “%1” have changed.").arg(wifiMismatchSheet.mismatchSsid)
+            descriptionText: qsTr("This network previously used %1 and now uses %2. Join anyway?").arg(wifiMismatchSheet.savedSecurity, wifiMismatchSheet.currentSecurity)
+            onCancelClicked: wifiMismatchSheet.close()
+            onJoinClicked: {
+                const target = wifiMismatchSheet.mismatchSsid;
+                wifiMismatchSheet.close();
+                if (target !== "")
+                    WiFi.replaceAndJoin(target);
+            }
         }
     }
 }

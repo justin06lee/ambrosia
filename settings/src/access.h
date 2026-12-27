@@ -33,6 +33,9 @@ class Access : public QObject
     Q_PROPERTY(bool stickyKeys READ stickyKeys WRITE setStickyKeys NOTIFY changed)
     Q_PROPERTY(bool slowKeys READ slowKeys WRITE setSlowKeys NOTIFY changed)
     Q_PROPERTY(bool mouseKeys READ mouseKeys WRITE setMouseKeys NOTIFY changed)
+    // kaccessrc [Mouse] MKDelay (100..1000 ms) and MKMaxSpeed (5..100).
+    Q_PROPERTY(qreal mouseKeysInitialDelay READ mouseKeysInitialDelay WRITE setMouseKeysInitialDelay NOTIFY changed)
+    Q_PROPERTY(qreal mouseKeysMaxSpeed READ mouseKeysMaxSpeed WRITE setMouseKeysMaxSpeed NOTIFY changed)
     Q_PROPERTY(bool invertColors READ invertColors WRITE setInvertColors NOTIFY changed)
     Q_PROPERTY(QString scrollZoomModifier READ scrollZoomModifier WRITE setScrollZoomModifier NOTIFY changed)
     // 0 (slow, 800 ms) .. 1 (fast, 200 ms); default 400 ms (~0.67).
@@ -72,6 +75,10 @@ public:
     void setSlowKeys(bool on);
     bool mouseKeys() const;
     void setMouseKeys(bool on);
+    qreal mouseKeysInitialDelay() const;
+    void setMouseKeysInitialDelay(qreal value);
+    qreal mouseKeysMaxSpeed() const;
+    void setMouseKeysMaxSpeed(qreal value);
     bool invertColors() const;
     void setInvertColors(bool on);
     QString scrollZoomModifier() const;

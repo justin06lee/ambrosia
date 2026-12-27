@@ -1231,14 +1231,21 @@ Page {
                     onToggled: Access.mouseKeys = !checked
                 }
                 InfoButton {
+                    objectName: "mouseKeysInfoBtn"
                     anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { pointerOptionsSheet.heading = qsTr("Mouse Keys"); pointerOptionsSheet.open = true }
+                    onClicked: {
+                        mouseKeysDialog.initialDelay = Access.mouseKeysInitialDelay;
+                        mouseKeysDialog.maximumSpeed = Access.mouseKeysMaxSpeed;
+                        mouseKeysSheet.open = true;
+                    }
                 }
             }
         }
         Item {
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
@@ -1255,26 +1262,20 @@ Page {
                     text: qsTr("Allows a switch or facial expression to be used in place of mouse buttons or pointer actions like left-click and right-click.")
                 }
             }
-            Row {
+            Label {
                 id: altPtrRight
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 11
-                spacing: 10
-                Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: Preferences.all.alternatePointerActions ?? false
-                    onToggled: Preferences.set("alternatePointerActions", !checked)
-                }
-                InfoButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { pointerOptionsSheet.heading = qsTr("Alternate Pointer Actions"); pointerOptionsSheet.open = true }
-                }
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
@@ -1291,21 +1292,13 @@ Page {
                     text: qsTr("Allows the pointer to be controlled using the movement of your head captured by a camera; requires an available camera.")
                 }
             }
-            Row {
+            Label {
                 id: headPtrRight
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 11
-                spacing: 10
-                Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: Preferences.all.headPointer ?? false
-                    onToggled: Preferences.set("headPointer", !checked)
-                }
-                InfoButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { pointerOptionsSheet.heading = qsTr("Head Pointer"); pointerOptionsSheet.open = true }
-                }
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -1537,41 +1530,30 @@ Page {
     }
 
     Sheet {
-        id: pointerOptionsSheet
-        property string heading: qsTr("Pointer Options")
+        id: mouseKeysSheet
+        objectName: "mouseKeysSheetHost"
         settings: page.settings
-        sheetWidth: 380
-        below: 20
-        onAccepted: close()
-        Label {
-            font.weight: 600
-            text: pointerOptionsSheet.heading
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Press Option key five times to toggle Mouse Keys")
-                Switch {
-                    checked: Preferences.all.mouseKeysOptionToggle ?? false
-                    onToggled: Preferences.set("mouseKeysOptionToggle", !checked)
-                }
-            }
-            FormRow {
-                label: qsTr("Ignore built-in trackpad when Mouse Keys is on")
-                Switch {
-                    checked: Preferences.all.mouseKeysIgnoreTrackpad ?? false
-                    onToggled: Preferences.set("mouseKeysIgnoreTrackpad", !checked)
-                }
+        chromeless: true
+        sheetWidth: 416
+        onAccepted: mouseKeysDialog.accepted()
+        MouseKeysOptionsSheet {
+            id: mouseKeysDialog
+            objectName: "mouseKeysDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            // kaccessrc backs Initial Delay (MKDelay) and Maximum Speed (MKMaxSpeed),
+            // but has no Option×5 shortcut or built-in trackpad inhibit toggle.
+            optionFiveTimesEnabled: false
+            ignoreTrackpadEnabled: false
+            optionFiveTimes: false
+            ignoreBuiltInTrackpad: false
+            onCancelled: mouseKeysSheet.close()
+            onAccepted: {
+                Access.mouseKeysInitialDelay = initialDelay;
+                Access.mouseKeysMaxSpeed = maximumSpeed;
+                mouseKeysSheet.close();
             }
         }
-        trailing: [
-            PushButton {
-                primary: true
-                minimumWidth: 70
-                text: qsTr("Done")
-                onClicked: pointerOptionsSheet.accepted()
-            }
-        ]
     }
 
     Sheet {

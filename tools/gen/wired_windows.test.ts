@@ -1325,6 +1325,8 @@ QtObject {
     property int scanCalls: 0
     property var joinCalls: []
     signal joinFailed(string ssid, bool password)
+    signal securityMismatch(string ssid, string savedSec, string curSec)
+    function replaceAndJoin(s) {}
     signal detailsChanged()
     function setEnabled(on) { enabled = on; }
     function scan() { scanCalls += 1; }
@@ -4552,6 +4554,8 @@ QtObject {
     property var known: []
     property var others: []
     signal joinFailed(string ssid, bool needsPassword)
+    signal securityMismatch(string ssid, string savedSec, string curSec)
+    function replaceAndJoin(s) {}
     function setEnabled(e) {}
     function join(s) {}
     function scan() {}
@@ -5009,6 +5013,236 @@ Item {
             if (run.status !== 0)
                 throw new Error(`RealSettingsWindow Wave 6 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave6::test_sharing_printers_pane_and_a11y_voice_settings_sheet()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("17. Settings SettingsWindow.qml (Wave 7): Wi-Fi SecurityMismatchSheet & Accessibility MouseKeysOptionsSheet wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property string pane: "wifi"
+    property string startPane: "wifi"
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showPane(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return true; }
+    function run(p, args) {}
+    function previewSpeech(r, v, s) {}
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({})
+    function set(k, v) {}
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "WiFi",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool enabled: true
+    property bool blocked: false
+    property bool watching: false
+    property var current: ({})
+    property var known: [{ ssid: "CorpNet", bars: 3, secure: false, security: "none", uuid: "u-corp", current: false }]
+    property var others: []
+    property var replaceCalls: []
+    signal joinFailed(string ssid, bool needsPassword)
+    signal securityMismatch(string ssid, string savedSec, string curSec)
+    function setEnabled(e) {}
+    function join(s) {
+        if (s === "CorpNet")
+            securityMismatch("CorpNet", "WPA2/WPA3 Personal", "None (Unsecured)");
+    }
+    function replaceAndJoin(s) { replaceCalls = replaceCalls.concat([s]); }
+    function scan() {}
+    function read() {}
+}`,
+            },
+            {
+                name: "Access",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool zoom: false
+    property string zoomStyle: "full"
+    property string zoomInKeys: ""
+    property string zoomOutKeys: ""
+    property string scrollZoomKeys: ""
+    property bool colorFilters: false
+    property int colorFilter: 0
+    property real pointerSize: 0
+    property bool shakeToLocate: false
+    property bool reduceMotion: false
+    property bool steadyCursor: false
+    property bool flashScreen: false
+    property bool stickyKeys: false
+    property bool slowKeys: false
+    property bool mouseKeys: true
+    property real mouseKeysInitialDelay: 0.1
+    property real mouseKeysMaxSpeed: 0.25
+    property bool invertColors: false
+    property string scrollZoomModifier: "control"
+    property real doubleClickSpeed: 0.67
+    property bool monoAudio: false
+    property bool zoomSmoothImages: false
+    property bool zoomFollowFocus: false
+    property bool stickyKeysBeep: false
+    property int delayWrites: 0
+    property int speedWrites: 0
+    onMouseKeysInitialDelayChanged: delayWrites += 1
+    onMouseKeysMaxSpeedChanged: speedWrites += 1
+    function read() {}
+}`,
+            },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string systemName: "Ambrosia"; property string systemVersion: "1.0"; function read() {} function readVersion() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Bluetooth", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property var blockedDevices: []; property var pairingRequest: ({}); function read() {} function submitPairingPasskey(p) {} function confirmPairing(a, i) {} function cancelPairing() {} function unblockDevice(a) {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { property var connected: []; property var others: []; property var vpns: []; function readFirewall() {} function orderedServices() { return []; } }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var groups: []; property var pictures: []; property int admins: 1; property bool passwordSet: true; property bool changingPassword: false; property string autoLoginUser: "off"; signal createDone(bool ok, string msg); signal passwordDone(bool ok, string msg); signal resetPasswordDone(bool ok, string msg); signal pictureDone(bool ok, string msg); function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property bool canTap: false; property string dragging: "off"; function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property bool adding: false; property string lastError: ""; signal actionError(string message); function clearError() { lastError = ""; } function read() {} function cancelAdd() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property var categories: []; property var details: []; function start() {} function stop() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property string state: "upToDate"; property var packages: []; function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave7.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 700
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave7"
+            when: windowShown
+
+            function test_wifi_security_mismatch_and_mouse_keys_options() {
+                Theme.reduceMotion = true;
+                setWin.requestActivate();
+                wait(60);
+
+                // 1. Wi-Fi: securityMismatch opens WifiSecurityMismatchSheet -> Escape cancels (0 replaceAndJoin) -> Return calls WiFi.replaceAndJoin
+                setWin.choose("wifi");
+                wait(50);
+                WiFi.join("CorpNet");
+                const misHost = findByName(setWin, "wifiMismatchSheetHost");
+                const misDlg = findByName(setWin, "wifiMismatchDialog");
+                verify(misHost && misDlg);
+                tryCompare(misHost, "opacity", 1.0);
+                verify(misDlg.titleText.indexOf("CorpNet") >= 0);
+                verify(misDlg.descriptionText.indexOf("WPA2/WPA3 Personal") >= 0);
+                verify(misDlg.descriptionText.indexOf("None (Unsecured)") >= 0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(misHost, "open", false);
+                compare(WiFi.replaceCalls.length, 0);
+
+                WiFi.join("CorpNet");
+                tryCompare(misHost, "opacity", 1.0);
+                keyClick(Qt.Key_Return);
+                tryCompare(misHost, "open", false);
+                compare(WiFi.replaceCalls.length, 1);
+                compare(WiFi.replaceCalls[0], "CorpNet");
+
+                // 2. Accessibility -> Pointer Control -> Mouse Keys ⓘ opens MouseKeysOptionsSheet
+                setWin.choose("accessibility-options?pointer");
+                wait(50);
+                const mkBtn = findByName(setWin, "mouseKeysInfoBtn");
+                const mkHost = findByName(setWin, "mouseKeysSheetHost");
+                const mkDlg = findByName(setWin, "mouseKeysDialog");
+                verify(mkBtn && mkHost && mkDlg);
+                const initDelayWrites = Access.delayWrites;
+                const initSpeedWrites = Access.speedWrites;
+                mouseClick(mkBtn, mkBtn.width / 2, mkBtn.height / 2, Qt.LeftButton);
+                tryCompare(mkHost, "opacity", 1.0);
+                wait(30);
+                // Unbacked macOS checkboxes stay honestly disabled
+                compare(mkDlg.optionFiveTimesEnabled, false);
+                compare(mkDlg.ignoreTrackpadEnabled, false);
+                // Escape cancels with 0 Access writes
+                keyClick(Qt.Key_Escape);
+                tryCompare(mkHost, "open", false);
+                compare(Access.delayWrites, initDelayWrites);
+                compare(Access.speedWrites, initSpeedWrites);
+
+                // Reopen -> adjust both sliders -> Return persists to Access (kaccessrc MKDelay/MKMaxSpeed)
+                mouseClick(mkBtn, mkBtn.width / 2, mkBtn.height / 2, Qt.LeftButton);
+                tryCompare(mkHost, "opacity", 1.0);
+                wait(30);
+                const delaySlider = findByName(setWin, "mouseKeysDelaySlider");
+                const speedSlider = findByName(setWin, "mouseKeysSpeedSlider");
+                verify(delaySlider && speedSlider);
+                mouseClick(delaySlider, Math.round(delaySlider.width * 0.7), delaySlider.height / 2, Qt.LeftButton);
+                mouseClick(speedSlider, Math.round(speedSlider.width * 0.8), speedSlider.height / 2, Qt.LeftButton);
+                wait(15);
+                keyClick(Qt.Key_Return);
+                tryCompare(mkHost, "open", false);
+                verify(Access.mouseKeysInitialDelay > 0.6 && Access.mouseKeysInitialDelay < 0.8);
+                verify(Access.mouseKeysMaxSpeed > 0.7 && Access.mouseKeysMaxSpeed < 0.9);
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 7 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave7::test_wifi_security_mismatch_and_mouse_keys_options()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();
