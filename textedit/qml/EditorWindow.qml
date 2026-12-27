@@ -1053,9 +1053,11 @@ Window {
                           win.save(() => win.finish(then));
                       else if (role === "discard")
                           win.finish(then);
-                  });
+                  },
+                  "close");
     }
     function finish(then) {
+        alert.clearQueue();
         closingForSure = true;
         close();
         if (then)
@@ -1168,10 +1170,9 @@ Window {
                 win.attachFiles(files);
         }
         function onRecentsCorrupt(path) {
-            if (!alert.open)
-                alert.ask("Recent documents couldn’t be updated.",
-                          "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
-                          [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            alert.ask("Recent documents couldn’t be updated.",
+                      "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
+                      [{ text: "OK", role: "ok", primary: true, cancel: true }], null, "recentsCorrupt");
         }
     }
 
@@ -2691,6 +2692,7 @@ Window {
         }
         Alert {
             id: alert
+            objectName: "textEditAlert"
             anchors.fill: parent
             window: win
         }

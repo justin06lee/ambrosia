@@ -270,8 +270,12 @@ QtObject {
     property bool clipboardHasText: false
     property var renamedTo: []
     property var savedPaths: []
+    property var savedData: []
+    property string currentStamp: "stamp-1"
     property bool failWrite: false
     property bool failRead: false
+    signal recentsCorrupt(string path)
+    function fileStamp(p) { return currentStamp; }
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -288,6 +292,7 @@ QtObject {
     function write(p, data, rich) {
         if (failWrite) return "Permission denied";
         savedPaths = savedPaths.concat([p]);
+        savedData = savedData.concat([String(data || "")]);
         return "";
     }
     function writeFile(p, data, rich) { savedPaths = savedPaths.concat([p]); return true; }
@@ -581,7 +586,7 @@ Item {
     width: 900; height: 800
     ${QML_FIND_HELPER}
 
-    QtObject { id: fakeMainApp }
+    QtObject { id: fakeMainApp; function closed(w) {} }
 
     EditorWindow {
         id: edWin
@@ -858,7 +863,62 @@ Item {
                 wait(25);
                 verify(edWin.edit.length > 5000);
 
+                // Round YT: TextEdit Alert queue — close question open while file changes on disk &
+                // another alert arrives: neither question is lost and document text is never dropped!
+                const teAlert = findByName(edWin, "textEditAlert");
+                verify(teAlert !== null);
+                teAlert.clearQueue();
+                if (teAlert.visible) {
+                    teAlert.answer("ok");
+                    tryCompare(teAlert, "visible", false, 500);
+                }
+                edWin.rich = false;
+                edWin.format = "";
+                edWin.lossy = false;
+                edWin.edit.text = "Important unsaved edits";
+                edWin.editor.modified = true;
+                edWin.diskStamp = "stamp-1";
+                App.currentStamp = "stamp-1";
+                const writesBeforeYt = App.savedPaths.length;
+
+                // Open the close question, then mutate file on disk & fire an external notice
                 edWin.close();
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
+                compare(edWin.visible, true);
+
+                App.currentStamp = "stamp-2";
+                App.recentsCorrupt("/tmp/recents.json");
+                wait(20);
+                // Close question MUST remain on top (NOT overwritten by recentsCorrupt!)
+                verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
+                compare(teAlert.queue.length, 1);
+
+                // Answer Save -> disk conflict prompt opens immediately; Cancel keeps text & shows queued notice!
+                teAlert.answer("save");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("cancel");
+                compare(edWin.visible, true);
+                compare(edWin.edit.text, "Important unsaved edits");
+                compare(App.savedPaths.length, writesBeforeYt);
+                // Queued recentsCorrupt notice now shows cleanly!
+                tryCompare(teAlert, "title", "Recent documents couldn’t be updated.", 500);
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", false, 500);
+
+                // Close again -> Save -> Overwrite -> saves text cleanly and closes window!
+                edWin.close();
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Do you want to save the changes") >= 0);
+                teAlert.answer("save");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("overwrite");
+                tryCompare(edWin, "visible", false, 500);
+                compare(App.savedPaths.length, writesBeforeYt + 1);
+                compare(edWin.closingForSure, true);
+                verify(edWin.edit.text.indexOf("Important unsaved edits") >= 0);
             }
         }
     }
