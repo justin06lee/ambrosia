@@ -11105,3 +11105,178 @@ Item {
         }
     });
 });
+
+describe("Round XE: Mail addContact refuses corrupt, non-array, or >16MB index.json", () => {
+    test("real compiled MailStore::addContact leaves broken/non-array/oversized index.json byte-identical and writes valid ones", () => {
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(mocBin) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xe-"));
+        try {
+            const mocStore = join(tmp, "moc_store.cpp");
+            const mocImap = join(tmp, "moc_imap.cpp");
+            for (const [hdr, out] of [
+                [join(ROOT, "mail/src/store.h"), mocStore],
+                [join(ROOT, "mail/src/imap_client.h"), mocImap],
+            ] as const) {
+                const m = spawnSync(
+                    mocBin,
+                    [
+                        `-F${qtLib}`,
+                        `-I${qtInclude}`,
+                        `-I${qtLib}/QtCore.framework/Headers`,
+                        `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`,
+                        hdr,
+                        "-o",
+                        out,
+                    ],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (m.status !== 0) throw new Error(`moc ${hdr} failed: ${m.stderr}`);
+            }
+            const harness = join(tmp, "test_xe.cpp");
+            const bin = join(tmp, "bin_xe");
+            writeFileSync(
+                harness,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QStandardPaths>
+#include <cstdio>
+#include "store.h"
+
+static QByteArray readAllBytes(const QString &p) {
+    QFile f(p);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return f.readAll();
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromUtf8(argv[1]);
+    const QString dataBase = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    const QString contactsFile = dataBase + QStringLiteral("/ambrosia/contacts/index.json");
+    QDir().mkpath(QFileInfo(contactsFile).absolutePath());
+
+    MailStore store(dataDir);
+    QStringList errs;
+    QObject::connect(&store, &MailStore::saveError, &store, [&](const QString &m) { errs.append(m); });
+
+    // 1) Corrupt JSON -> refused, saveError emitted, bytes untouched
+    {
+        const QByteArray broken = "{corrupt json [";
+        QFile f(contactsFile);
+        if (!f.open(QIODevice::WriteOnly)) return 10;
+        f.write(broken);
+        f.close();
+        errs.clear();
+        if (store.addContact(QStringLiteral("Alice"), QStringLiteral("alice@example.com"))) return 11;
+        if (errs.isEmpty()) return 12;
+        if (readAllBytes(contactsFile) != broken) return 13;
+    }
+
+    // 2) Non-array JSON -> refused, saveError emitted, bytes untouched
+    {
+        const QByteArray objJson = "{\\"contacts\\": []}";
+        QFile f(contactsFile);
+        if (!f.open(QIODevice::WriteOnly)) return 14;
+        f.write(objJson);
+        f.close();
+        errs.clear();
+        if (store.addContact(QStringLiteral("Alice"), QStringLiteral("alice@example.com"))) return 15;
+        if (errs.isEmpty()) return 16;
+        if (readAllBytes(contactsFile) != objJson) return 17;
+    }
+
+    // 3) Oversized (>16 MB) file -> refused, saveError emitted, size untouched
+    {
+        const qint64 bigSize = (16ll << 20) + 128;
+        QFile f(contactsFile);
+        if (!f.open(QIODevice::WriteOnly)) return 18;
+        if (!f.resize(bigSize)) return 19;
+        f.close();
+        errs.clear();
+        if (store.addContact(QStringLiteral("Alice"), QStringLiteral("alice@example.com"))) return 20;
+        if (errs.isEmpty()) return 21;
+        if (QFileInfo(contactsFile).size() != bigSize) return 22;
+    }
+
+    // 4) Missing file -> creates cleanly and preserves existing contact on 2nd add
+    QFile::remove(contactsFile);
+    errs.clear();
+    if (!store.addContact(QStringLiteral("Alice"), QStringLiteral("alice@example.com"))) return 23;
+    if (!store.addContact(QStringLiteral("Bob"), QStringLiteral("bob@example.com"))) return 24;
+    if (!errs.isEmpty()) return 25;
+    const QJsonDocument doc = QJsonDocument::fromJson(readAllBytes(contactsFile));
+    if (!doc.isArray() || doc.array().size() != 2) return 26;
+
+    std::printf("XE_ADDCONTACT_OK\\n");
+    return 0;
+}
+`,
+            );
+            const shimH = join(tmp, "bzero_shim.h");
+            writeFileSync(
+                shimH,
+                `#pragma once
+#include <cstddef>
+inline void explicit_bzero(void *p, size_t n) {
+    volatile unsigned char *vp = static_cast<volatile unsigned char *>(p);
+    while (n-- > 0) *vp++ = 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1",
+                    "-include", shimH,
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    `-I${join(ROOT, "mail/src")}`,
+                    harness,
+                    join(ROOT, "mail/src/store.cpp"),
+                    join(ROOT, "mail/src/imap_client.cpp"),
+                    mocStore,
+                    mocImap,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml", "-framework", "QtDBus", "-framework", "QtNetwork",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o", bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ xe failed: ${comp.stderr}`);
+            const fakeHome = join(tmp, "home");
+            const dataDir = join(tmp, "maildata");
+            mkdirSync(fakeHome, { recursive: true });
+            mkdirSync(dataDir, { recursive: true });
+            const run = spawnSync(bin, [dataDir], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    HOME: fakeHome,
+                    XDG_CONFIG_HOME: join(fakeHome, ".config"),
+                    XDG_DATA_HOME: join(fakeHome, ".local/share"),
+                },
+            });
+            if (run.status !== 0)
+                throw new Error(`xe failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("XE_ADDCONTACT_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
