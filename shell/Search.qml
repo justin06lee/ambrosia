@@ -564,8 +564,8 @@ PanelWindow {
         const found = [];
         // Dedicated macOS 27 Spotlight Scope Modes (⌘1 Apps, ⌘2 Files, ⌘3 Actions, ⌘4 Clipboard).
         if (scope === "clipboard") {
-            if (!off.includes("clipboard")) {
-                const clipHits = ClipHist.searchClips(ClipboardHistory.entries, q === "" ? "clip" : ("clip " + query.trim()), Date.now());
+            if (ClipboardHistory.enabled) {
+                const clipHits = ClipHist.searchClips(ClipboardHistory.entries, q === "" ? "clip" : ("clip " + query.trim()), Date.now(), ClipboardHistory.maxAgeMs);
                 for (const c of clipHits.items) {
                     found.push({
                         name: c.preview,
@@ -964,8 +964,8 @@ PanelWindow {
             }
         }
         // macOS 27 Spotlight Clipboard History (`clip`, `cb`, or matching recent clips).
-        if (!off.includes("clipboard")) {
-            const clipHits = ClipHist.searchClips(ClipboardHistory.entries, query.trim(), Date.now());
+        if (ClipboardHistory.enabled) {
+            const clipHits = ClipHist.searchClips(ClipboardHistory.entries, query.trim(), Date.now(), ClipboardHistory.maxAgeMs);
             for (const c of clipHits.items) {
                 found.push({
                     name: c.preview,
@@ -1027,6 +1027,7 @@ PanelWindow {
     }
 
     function noteQuery(q) {
+        if (!Settings.searchImprove) return;
         const clean = String(q ?? "").trim();
         if (!clean) return;
         const cur = Array.from(Settings.searchHistory ?? []);
