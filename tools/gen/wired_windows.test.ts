@@ -3023,11 +3023,22 @@ QtObject {
     function handleReturn() { return false; }
     function handleTab(back) { return false; }
     function handleBackspace() { return false; }
+    function keyed(k, m) { return false; }
     function search(q) { return []; }
     function clearSearch() {}
     function highlightMatches(ms, cur) {}
     function replaceRange(s, e, t) {}
     property var exportPdfCalls: []
+    property var insertSketchCalls: []
+    property bool failNextSketch: false
+    function insertSketch(w, h, strokes, bg) {
+        insertSketchCalls = insertSketchCalls.concat([{ w: w, h: h, count: strokes ? strokes.length : 0 }]);
+        if (failNextSketch) {
+            failNextSketch = false;
+            return false;
+        }
+        return true;
+    }
     function exportPdf(u, title, sz, opts) {
         exportPdfCalls = exportPdfCalls.concat([{ file: String(u), title: String(title || ""), opts: opts || ({}) }]);
         return true;
@@ -3307,6 +3318,67 @@ Item {
 
                 printWin.close();
                 wait(25);
+
+                // 6. Round UJ (A11): Inline Markup / Sketch drawing from live Toolbar button
+                const markupBtn = findByName(notesWin, "notesMarkupBtn");
+                const sketchSheet = findByName(notesWin, "notesSketchSheet");
+                const sketchCanvas = findByName(notesWin, "notesSketchCanvas");
+                const sketchUndo = findByName(notesWin, "notesSketchUndoBtn");
+                const sketchDone = findByName(notesWin, "notesSketchDoneBtn");
+                const sketchErr = findByName(notesWin, "notesSketchErrorLabel");
+                const markerTool = findByName(notesWin, "notesSketchTool_marker");
+                verify(markupBtn && sketchSheet && sketchCanvas && sketchUndo && sketchDone && sketchErr && markerTool);
+                compare(markupBtn.usable, true);
+
+                // Click toolbar Markup button -> opens sketch overlay
+                mouseClick(markupBtn, markupBtn.width / 2, markupBtn.height / 2, Qt.LeftButton);
+                tryCompare(sketchSheet, "visible", true);
+
+                // Refused empty sketch -> shows inline error, 0 backend calls
+                ed.insertSketchCalls = [];
+                mouseClick(sketchDone, sketchDone.width / 2, sketchDone.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(sketchSheet.visible, true);
+                verify(sketchErr.visible && sketchErr.text.indexOf("Draw") >= 0);
+                compare(ed.insertSketchCalls.length, 0);
+
+                // Draw 2 strokes -> Undo removes 1 -> switch to Marker & draw 2nd stroke
+                mousePress(sketchCanvas, 40, 40, Qt.LeftButton);
+                mouseMove(sketchCanvas, 120, 80);
+                mouseRelease(sketchCanvas, 120, 80, Qt.LeftButton);
+                mousePress(sketchCanvas, 60, 100, Qt.LeftButton);
+                mouseMove(sketchCanvas, 160, 120);
+                mouseRelease(sketchCanvas, 160, 120, Qt.LeftButton);
+                compare(sketchSheet.strokes.length, 2);
+                mouseClick(sketchUndo, sketchUndo.width / 2, sketchUndo.height / 2, Qt.LeftButton);
+                compare(sketchSheet.strokes.length, 1);
+                mouseClick(markerTool, markerTool.width / 2, markerTool.height / 2, Qt.LeftButton);
+                mousePress(sketchCanvas, 50, 90, Qt.LeftButton);
+                mouseMove(sketchCanvas, 180, 90);
+                mouseRelease(sketchCanvas, 180, 90, Qt.LeftButton);
+                compare(sketchSheet.strokes.length, 2);
+                compare(sketchSheet.strokes[1].tool, "marker");
+
+                // Refused write (read-only folder) -> keeps sheet & strokes open with inline error
+                ed.failNextSketch = true;
+                mouseClick(sketchDone, sketchDone.width / 2, sketchDone.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(sketchSheet.visible, true);
+                verify(sketchErr.visible && sketchErr.text.indexOf("writable") >= 0);
+                compare(sketchSheet.strokes.length, 2);
+
+                // Retry succeeds -> calls insertSketch with 2 strokes and closes sheet
+                mouseClick(sketchDone, sketchDone.width / 2, sketchDone.height / 2, Qt.LeftButton);
+                tryCompare(sketchSheet, "visible", false);
+                compare(ed.insertSketchCalls.length, 2);
+                compare(ed.insertSketchCalls[1].count, 2);
+
+                // Reopen -> Escape cancels cleanly
+                mouseClick(markupBtn, markupBtn.width / 2, markupBtn.height / 2, Qt.LeftButton);
+                tryCompare(sketchSheet, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(sketchSheet, "visible", false);
+
                 notesWin.close();
             }
         }

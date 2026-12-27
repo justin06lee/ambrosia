@@ -204,16 +204,17 @@ Item {
             Accessible.name: "Attach File"
             onClicked: toolbar.window.attach()
         }
-        // Unavailable: inline drawing/markup canvas is not implemented yet.
+        // Inline Markup / Sketch drawing canvas (A11).
         ToolButton {
+            objectName: "notesMarkupBtn"
             width: 37
             window: toolbar.window
             glyph: "markup"
             glyphSize: 22.5
-            usable: false
+            usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Markup"
-            Accessible.description: "Not available"
+            onClicked: toolbar.window.toggleSketch()
         }
         // Unavailable: Apple Intelligence Writing Tools is not implemented.
         ToolButton {

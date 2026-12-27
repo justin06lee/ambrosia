@@ -3719,4 +3719,165 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round UJ (A11): real Notes Editor::insertSketch C++ refuses empty/read-only and writes 2x PNG + undoable block", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uj-notes-"));
+        try {
+            const qtInclude = "/opt/homebrew/include";
+            const qtLib = "/opt/homebrew/lib";
+            const moc = "/opt/homebrew/share/qt/libexec/moc";
+            const mocOut = join(tmp, "moc_editor.cpp");
+            const mocRes = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    join(ROOT, "notes/src/editor.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (mocRes.status !== 0)
+                throw new Error(`moc editor.h failed: ${mocRes.stderr}`);
+
+            const harnessCpp = join(tmp, "test_uj_notes.cpp");
+            const binPath = join(tmp, "test_uj_notes");
+            writeFileSync(
+                harnessCpp,
+                `#include <QDir>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <cassert>
+#include <iostream>
+#include <memory>
+#include <sys/stat.h>
+
+#include "${join(ROOT, "notes/src/editor.h")}"
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    const QString attDir = root + "/.attachments";
+    QDir().mkpath(attDir);
+
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { text: 'Sketch test:' }\\n", QUrl());
+    std::unique_ptr<QObject> te(comp.create());
+    assert(te != nullptr);
+    auto *qdoc = te->property("textDocument").value<QQuickTextDocument *>();
+    assert(qdoc != nullptr);
+    QTextDocument *doc = qdoc->textDocument();
+    assert(doc != nullptr);
+
+    Editor ed;
+    ed.setDocument(qdoc);
+    ed.setAttachments(attDir);
+    ed.setSelectionStart(doc->characterCount() - 1);
+    ed.setSelectionEnd(doc->characterCount() - 1);
+
+    // 1) Refused: empty strokes -> false, 0 files written
+    assert(!ed.insertSketch(300, 200, QVariantList{}, QColor(Qt::white)));
+    assert(QDir(attDir).entryList(QDir::Files).isEmpty());
+
+    // Build realistic multi-stroke sketch (pen + marker + eraser + dot)
+    QVariantList strokes;
+    strokes.append(QVariantMap{
+        {"tool", "pen"}, {"color", "#007aff"}, {"width", 6.0},
+        {"points", QVariantList{QVariantMap{{"x", 40.0}, {"y", 40.0}}, QVariantMap{{"x", 220.0}, {"y", 120.0}}}}
+    });
+    strokes.append(QVariantMap{
+        {"tool", "marker"}, {"color", "#ffcc00"}, {"width", 14.0},
+        {"points", QVariantList{QVariantMap{{"x", 60.0}, {"y", 100.0}}, QVariantMap{{"x", 200.0}, {"y", 100.0}}}}
+    });
+    strokes.append(QVariantMap{
+        {"tool", "pen"}, {"color", "#ff3b30"}, {"width", 8.0},
+        {"points", QVariantList{QVariantMap{{"x", 150.0}, {"y", 60.0}}}}
+    });
+
+    // 2) Refused: read-only .attachments dir -> false, nothing inserted, no temp files left
+    const int beforeLen = doc->characterCount();
+    assert(::chmod(QFile::encodeName(attDir).constData(), 0500) == 0);
+    assert(!ed.insertSketch(300, 200, strokes, QColor(Qt::white)));
+    assert(doc->characterCount() == beforeLen);
+    assert(::chmod(QFile::encodeName(attDir).constData(), 0700) == 0);
+    assert(QDir(attDir).entryList(QDir::Files).isEmpty());
+
+    // 3) Accepted: renders sharp 2x (600x400) PNG into .attachments, inserts undoable pictureChar!
+    assert(ed.insertSketch(300, 200, strokes, QColor(Qt::white)));
+    const QStringList files = QDir(attDir).entryList(QDir::Files);
+    assert(files.size() == 1 && files.first().endsWith(".png"));
+    QImage savedImg(attDir + "/" + files.first());
+    assert(!savedImg.isNull() && savedImg.width() == 600 && savedImg.height() == 400);
+    // Check painted red dot at (150*2, 60*2) == (300, 120)
+    const QColor dot = savedImg.pixelColor(300, 120);
+    assert(dot.red() > 200 && dot.green() < 100 && dot.blue() < 100);
+    // Document gained pictureChar and supports Undo -> Redo cleanly
+    assert(doc->characterCount() == beforeLen + 1);
+    doc->undo();
+    assert(doc->characterCount() == beforeLen);
+    doc->redo();
+    assert(doc->characterCount() == beforeLen + 1);
+
+    std::cout << "ROUND_UJ_NOTES_SKETCH_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    harnessCpp,
+                    join(ROOT, "notes/src/editor.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtQuick",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_uj_notes failed (${comp.status}): ${comp.stderr}`);
+
+            const runDir = join(tmp, "notes");
+            mkdirSync(runDir, { recursive: true });
+            const run = spawnSync(binPath, [runDir], { encoding: "utf8", timeout: 15000 });
+            if (run.status !== 0)
+                throw new Error(`test_uj_notes failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UJ_NOTES_SKETCH_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
