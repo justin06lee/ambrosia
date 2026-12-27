@@ -19,6 +19,7 @@ Item {
     property string bodyText: "\"" + diskName + "\" will be erased and replaced with the data from the volume selected below. You can't undo this action. Choose the volume you would like to restore to \"" + diskName + "\"."
     property var sourceOptions: []
     property var selectedSource: ""
+    property bool sourceMenuOpen: false
     property bool restoreToNewVolume: false
     property string iconKind: "image"
     property var onRestore: null
@@ -53,12 +54,14 @@ Item {
         bodyText = "\u201c" + diskName + "\u201d will be erased and replaced with the data from the volume selected below. You can\u2019t undo this action. Choose the volume you would like to restore to \u201c" + diskName + "\u201d.";
         sourceOptions = (sources && sources.length > 0) ? sources : ["No volumes available"];
         selectedSource = sourceOptions[0] || "";
+        sourceMenuOpen = false;
         restoreToNewVolume = false;
         onRestore = cb || null;
         visible = true;
     }
 
     function dismiss() {
+        sourceMenuOpen = false;
         visible = false;
         onRestore = null;
     }
@@ -104,7 +107,14 @@ Item {
         color: sheet.ground
         border.width: (sheet.matchNib || !sheet.dark) ? 0 : 1
         border.color: "#454242"
-        clip: true
+        clip: !sheet.sourceMenuOpen
+
+        MouseArea {
+            anchors.fill: parent
+            visible: sheet.sourceMenuOpen
+            z: 20
+            onClicked: sheet.sourceMenuOpen = false
+        }
 
         // 64×64 volume/disk icon slot (x=20, y=20)
         DiskIcon {
@@ -176,6 +186,7 @@ Item {
             y: 95
             width: 270.5
             height: 24
+            z: sheet.sourceMenuOpen ? 30 : 0
             radius: 6
             color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -249,16 +260,76 @@ Item {
                 id: popArea
                 anchors.fill: parent
                 onClicked: {
-                    if (sheet.sourceOptions.length > 0) {
-                        const curKey = sheet.sourceKey(sheet.selectedSource);
-                        let idx = -1;
-                        for (let i = 0; i < sheet.sourceOptions.length; ++i) {
-                            if (sheet.sourceKey(sheet.sourceOptions[i]) === curKey) {
-                                idx = i;
-                                break;
+                    if (sheet.sourceOptions.length > 0)
+                        sheet.sourceMenuOpen = !sheet.sourceMenuOpen;
+                }
+            }
+
+            // macOS-style pop-up menu so clicking never silently switches a destructive source
+            Rectangle {
+                id: sourceMenu
+                visible: sheet.sourceMenuOpen && sheet.sourceOptions.length > 0
+                z: 40
+                x: 0
+                y: parent.height + 3
+                width: parent.width
+                height: Math.min(180, menuCol.implicitHeight + 8)
+                radius: 8
+                color: sheet.dark ? "#2e2c2c" : "#f8f8f8"
+                border.width: 1
+                border.color: sheet.dark ? "#4c4a4a" : "#d8d8d8"
+
+                Column {
+                    id: menuCol
+                    x: 4; y: 4
+                    width: parent.width - 8
+                    Repeater {
+                        model: sheet.sourceOptions
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property bool chosen: sheet.sourceKey(modelData) === sheet.sourceKey(sheet.selectedSource)
+                            width: parent.width
+                            height: 22
+                            radius: 5
+                            color: optMa.containsMouse ? sheet.accentBlue : "transparent"
+
+                            Text {
+                                visible: chosen
+                                x: 7
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "✓"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: optMa.containsMouse ? "#ffffff" : sheet.btnInk
+                                renderType: Text.NativeRendering
+                            }
+
+                            Text {
+                                x: 24
+                                width: parent.width - 30
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sheet.sourceLabel(modelData)
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                font.letterSpacing: Theme.trackingFor(13)
+                                font.variableAxes: Theme.axesFor(13, sheet.dark)
+                                color: optMa.containsMouse ? "#ffffff" : sheet.btnInk
+                                renderType: Text.NativeRendering
+                            }
+
+                            MouseArea {
+                                id: optMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    sheet.selectedSource = modelData;
+                                    sheet.sourceMenuOpen = false;
+                                }
                             }
                         }
-                        sheet.selectedSource = sheet.sourceOptions[(idx + 1) % sheet.sourceOptions.length];
                     }
                 }
             }
@@ -417,13 +488,23 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
-    Keys.onReturnPressed: submit()
-    Keys.onEnterPressed: submit()
+    Keys.onEscapePressed: {
+        if (sourceMenuOpen) sourceMenuOpen = false;
+        else dismiss();
+    }
+    Keys.onReturnPressed: {
+        if (!sourceMenuOpen) submit();
+    }
+    Keys.onEnterPressed: {
+        if (!sourceMenuOpen) submit();
+    }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib
-        onActivated: sheet.dismiss()
+        onActivated: {
+            if (sheet.sourceMenuOpen) sheet.sourceMenuOpen = false;
+            else sheet.dismiss();
+        }
     }
 
 }

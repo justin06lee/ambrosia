@@ -412,10 +412,11 @@ int main(int argc, char **argv) {
         const fmCpp = readFileSync("files/src/foldermodel.cpp", "utf8");
         expect(fmCpp).toContain('{EmptyDirRole, "emptyDir"}');
         expect(fmCpp).toContain('{ItemInfoRole, "itemInfo"}');
-        expect(fmCpp).toContain("QThreadPool::globalInstance()->start");
-        expect(fmCpp).toContain("FolderItemMeta::probe(");
-        expect(fmCpp).toContain("finishItemMeta(");
-        expect(fmCpp).not.toContain("::opendir(");
+        const metaSlice = fmCpp.slice(fmCpp.indexOf("FolderModel::itemMetaFor("), fmCpp.indexOf("FolderModel::data("));
+        expect(metaSlice).toContain("FolderItemMeta::dispatch(");
+        expect(metaSlice).toContain("finishItemMeta(");
+        expect(metaSlice).not.toContain("::opendir(");
+        expect(metaSlice).not.toContain("QThreadPool::globalInstance()");
 
         const itemMetaH = readFileSync("files/src/itemmeta.h", "utf8");
         expect(itemMetaH).toContain('QStringLiteral("No items")');

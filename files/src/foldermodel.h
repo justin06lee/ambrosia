@@ -267,8 +267,9 @@ private:
         QString itemInfo;
     };
     const CachedItemMeta &itemMetaFor(const QUrl &url, const Entry &e, bool dir, bool app) const;
-    void finishItemMeta(const QString &key, const QUrl &url, quint64 generation, bool emptyDir, const QString &itemInfo);
+    void finishItemMeta(const QString &key, const QUrl &url, bool emptyDir, const QString &itemInfo);
 
+    std::shared_ptr<std::atomic<bool>> m_alive = std::make_shared<std::atomic<bool>>(true);
     mutable QHash<QString, QString> m_kinds; // extension -> kind, GUI thread
     mutable QHash<QString, CachedItemMeta> m_metaCache; // path|mtime|size|hidden -> item info & emptyDir (populated off GUI thread)
     // Content search: its run, and the files it found so far.

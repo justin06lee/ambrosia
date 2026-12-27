@@ -241,6 +241,49 @@ export function backingPathOf(all, item) {
     }
     return "";
 }
+
+// True when restoring from `src` onto `dst` would overwrite bytes being read
+// from `src` (same block, whole disk <-> partition on that disk, LUKS
+// backing/cleartext, or same loop disk image).
+export function blocksOverlap(all, src, dst) {
+    if (!src || !dst)
+        return false;
+    if (src.id === dst.id)
+        return true;
+    const sb = src.block || {};
+    const db = dst.block || {};
+    const real = (p) => typeof p === "string" && p !== "" && p !== "/";
+    if (real(sb.path) && sb.path === db.path)
+        return true;
+    if (src.parent === dst.id || dst.parent === src.id)
+        return true;
+    if (real(sb.partTable) && sb.partTable === db.path)
+        return true;
+    if (real(db.partTable) && db.partTable === sb.path)
+        return true;
+    if (real(sb.backing) && (sb.backing === db.path || sb.backing === db.backing))
+        return true;
+    if (real(db.backing) && db.backing === sb.path)
+        return true;
+    // Transitive: LUKS cleartext volume whose encrypted backing lives on `dst`
+    if (real(sb.backing)) {
+        const backItem = (all || []).find(e => e && e.block && e.block.path === sb.backing);
+        if (backItem && (backItem.parent === dst.id || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === db.path)))
+            return true;
+    }
+    if (real(db.backing)) {
+        const backItem = (all || []).find(e => e && e.block && e.block.path === db.backing);
+        if (backItem && (backItem.parent === src.id || (backItem.block && real(backItem.block.partTable) && backItem.block.partTable === sb.path)))
+            return true;
+    }
+    if (real(sb.drive) && sb.drive === db.drive && (!sb.partition || !db.partition))
+        return true;
+    const sbf = backingPathOf(all, src);
+    const dbf = backingPathOf(all, dst);
+    if (sbf !== "" && sbf === dbf)
+        return true;
+    return false;
+}
 // What stands in the way of making it: "" when nothing does. `room` is the
 // free space where it is saved (negative when not known).
 export function imageTrouble(type, scheme, bytes, room) {

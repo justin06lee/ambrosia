@@ -415,7 +415,7 @@ Window {
         if (!item || !may.erase || !item.block)
             return;
         const thing = item;
-        const sources = all.filter(entry => entry.kind === "volume" && entry.id !== thing.id && entry.block && entry.block.path)
+        const sources = all.filter(entry => entry.kind === "volume" && entry.block && entry.block.path && !Logic.blocksOverlap(all, entry, thing))
             .map(entry => ({ text: entry.name, value: entry.block.path }));
         restoreSheet.onPickImage = () => {
             pendingImageOp = "restoreSource";

@@ -1344,27 +1344,55 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
 
 void Disks::restore(const QString &targetBlock, const QStringList &filesystems, const QStringList &lock, const QString &sourcePath)
 {
-    auto blockBytes = [&](const QString &path) -> qint64 {
+    auto blockMapOf = [&](const QString &path) -> QVariantMap {
         for (const QVariant &entry : std::as_const(m_blocks)) {
             const QVariantMap b = entry.toMap();
-            if (b.value(QStringLiteral("path")).toString() == path) {
-                const double sz = b.value(QStringLiteral("size")).toDouble();
-                if (std::isfinite(sz) && sz > 0.0)
-                    return qint64(sz);
-                break;
-            }
+            if (b.value(QStringLiteral("path")).toString() == path)
+                return b;
         }
-        return 0;
+        return {};
+    };
+    auto blockInfoOf = [&](const QString &path) -> RestorePlan::BlockInfo {
+        RestorePlan::BlockInfo info;
+        info.path = path;
+        const QVariantMap b = blockMapOf(path);
+        if (b.isEmpty())
+            return info;
+        info.drive = b.value(QStringLiteral("drive")).toString();
+        info.partTable = b.value(QStringLiteral("partTable")).toString();
+        info.backing = b.value(QStringLiteral("backing")).toString();
+        info.backingFile = b.value(QStringLiteral("backingFile")).toString();
+        info.partition = b.value(QStringLiteral("partition")).toBool();
+        const double off = b.value(QStringLiteral("offset")).toDouble();
+        if (std::isfinite(off) && off >= 0.0)
+            info.offset = qint64(off);
+        const double sz = b.value(QStringLiteral("size")).toDouble();
+        if (std::isfinite(sz) && sz > 0.0)
+            info.size = qint64(sz);
+        if (RestorePlan::isRealPath(info.backing)) {
+            const QVariantMap backMap = blockMapOf(info.backing);
+            info.backingPartTable = backMap.value(QStringLiteral("partTable")).toString();
+            if (info.backingFile.isEmpty())
+                info.backingFile = backMap.value(QStringLiteral("backingFile")).toString();
+            if (!RestorePlan::isRealPath(info.drive))
+                info.drive = backMap.value(QStringLiteral("drive")).toString();
+        }
+        if (info.backingFile.isEmpty() && RestorePlan::isRealPath(info.partTable)) {
+            const QVariantMap parentMap = blockMapOf(info.partTable);
+            info.backingFile = parentMap.value(QStringLiteral("backingFile")).toString();
+        }
+        return info;
     };
     const bool isBlockSource = sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"));
     const QString resolvedSrc = isBlockSource ? sourcePath : localPathOf(sourcePath);
-    const qint64 targetBytes = blockBytes(targetBlock);
-    const qint64 sourceBlockBytes = isBlockSource ? blockBytes(sourcePath) : 0;
-    const auto pre = RestorePlan::validateSource(resolvedSrc, targetBlock, sourceBlockBytes, targetBytes);
+    const RestorePlan::BlockInfo targetInfo = blockInfoOf(targetBlock);
+    const RestorePlan::BlockInfo sourceInfo = isBlockSource ? blockInfoOf(sourcePath) : RestorePlan::BlockInfo{};
+    const auto pre = RestorePlan::validateSource(resolvedSrc, targetInfo, sourceInfo);
     if (!pre.ok) {
         Q_EMIT imageOpDone(false, pre.error);
         return;
     }
+    const qint64 sourceBlockBytes = sourceInfo.size;
     Q_EMIT imageOpLine(QStringLiteral("Preparing target volume for restore…"));
     QList<Step> steps = letGo(filesystems, lock);
     run(steps, [this, targetBlock, resolvedSrc, isBlockSource, sourceBlockBytes](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {

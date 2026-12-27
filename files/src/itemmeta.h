@@ -2,20 +2,30 @@
 
 #include "metadata.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
+#include <QMetaObject>
 #include <QSet>
 #include <QSize>
 #include <QString>
+#include <QThreadPool>
 
+#include <atomic>
 #include <dirent.h>
+#include <functional>
+#include <memory>
 #include <sys/stat.h>
 
 // Off-GUI-thread probe for Finder Icon View "Show item info" and empty-folder
 // artwork. Every file open (images, audio, video) checks S_ISREG first so a
 // FIFO or device node named x.png can never stall Files; unreadable folders
 // (opendir == nullptr) leave itemInfo blank and emptyDir false.
+// Probes run on a dedicated small QThreadPool (2 threads) so a hung network
+// mount can never starve QThreadPool::globalInstance(), and results hop back
+// to the GUI thread via QCoreApplication::instance() guarded by a shared
+// atomic alive flag (never dereferencing a QObject/QPointer from a worker).
 namespace FolderItemMeta {
 
 struct Result {
@@ -23,6 +33,17 @@ struct Result {
     bool readable = true;
     QString itemInfo;
 };
+
+inline QThreadPool *pool()
+{
+    static QThreadPool *p = [] {
+        auto *tp = new QThreadPool();
+        tp->setMaxThreadCount(2);
+        tp->setExpiryTimeout(15000);
+        return tp;
+    }();
+    return p;
+}
 
 inline Result probe(const QString &path, bool dir, bool showHidden)
 {
@@ -99,6 +120,26 @@ inline Result probe(const QString &path, bool dir, bool showHidden)
         }
     }
     return out;
+}
+
+// Runs probe() on the dedicated metadata pool and delivers the result on the
+// GUI thread via QCoreApplication::instance() iff `alive` is still true.
+// Never touches any caller QObject/QPointer from the worker thread.
+inline void dispatch(std::shared_ptr<std::atomic<bool>> alive, const QString &path, bool dir, bool showHidden, std::function<void(const Result &)> deliverOnGui)
+{
+    pool()->start([alive = std::move(alive), path, dir, showHidden, deliver = std::move(deliverOnGui)]() mutable {
+        if (!alive || !alive->load(std::memory_order_acquire))
+            return;
+        const Result res = probe(path, dir, showHidden);
+        if (!alive->load(std::memory_order_acquire))
+            return;
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [alive = std::move(alive), deliver = std::move(deliver), res]() {
+                if (alive && alive->load(std::memory_order_acquire))
+                    deliver(res);
+            }, Qt::QueuedConnection);
+        }
+    });
 }
 
 } // namespace FolderItemMeta
