@@ -6,10 +6,20 @@
 #   ./tools/tenet-check.sh --only T5,T6,T9     # run selected steps only
 #   ./tools/tenet-check.sh --list              # list steps without running anything
 #
-# Non-destructive & self-restoring: backs up and restores ~/.config/ambrosia/settings.json
-# (or removes it if it did not exist before), restores kwinrc [Effect-zoom], uses isolated
-# scratch directories, and deletes all disposable nmcli/CUPS test objects on exit.
-# Never touches real disks or personal accounts.
+# Non-destructive & self-restoring: backs up ~/.config/ambrosia/settings.json (and whether it
+# existed) plus kwinrc [Effect-zoom] into a persistent directory under
+# ${XDG_STATE_HOME:-~/.local/state}/ambrosia/tenet-check-backup/ (so backups survive a power
+# cut or reboot and are auto-restored on the next run; backups are deleted ONLY after a
+# verified restore). Uses isolated scratch directories and deletes disposable nmcli/CUPS test
+# objects on exit. Never touches real disks, personal accounts, or running app windows (if a
+# single-instance Ambrosia app is already open, that step fails cleanly and asks you to close
+# it rather than killing your window).
+#
+# Caveat (T6): T6 replaces the current Wayland clipboard with test text and temporarily sets
+# searchClipboard=true. If searchClipboard was previously false, restoring settings.json sets
+# it back to false (which clears T6's test clips from shell ClipboardHistory). If you already
+# had searchClipboard=true, restoring settings.json leaves it true so your existing clipboard
+# history is kept, with T6's test clips added to it.
 # Visual / eye checks are paired with docs/TENET-CHECKLIST.md (nothing is auto-marked passed).
 
 set -euo pipefail
@@ -116,11 +126,12 @@ export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland}"
 export LC_ALL="${LC_ALL:-C.UTF-8}"
 
 SETTINGS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/settings.json"
+BACKUP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ambrosia/tenet-check-backup"
+SETTINGS_BACKUP="$BACKUP_DIR/settings.json.bak"
+SETTINGS_META="$BACKUP_DIR/settings.meta"
+KWIN_ZOOM_BACKUP="$BACKUP_DIR/kwin-zoom.bak"
 SCRATCH_DIR=$(mktemp -d /tmp/ambrosia-tenet-check.XXXXXX)
 SETTINGS_TOUCHED=0
-SETTINGS_EXISTED=0
-SETTINGS_BACKUP=""
-KWIN_ZOOM_BACKUP=""
 CREATED_NM_CONNS=()
 CREATED_CUPS_QUEUES=()
 PIDS_TO_STOP=()
@@ -178,27 +189,91 @@ stop_tracked_pids() {
     PIDS_TO_STOP=()
 }
 
+restore_backups() {
+    local restore_ok=1
+    if [ -f "$SETTINGS_META" ]; then
+        local existed=""
+        existed=$(grep -m1 '^EXISTED=' "$SETTINGS_META" 2>/dev/null | cut -d= -f2 || true)
+        if [ "$existed" = "1" ]; then
+            if [ -f "$SETTINGS_BACKUP" ]; then
+                if cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null; then
+                    rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META"
+                else
+                    local sdir
+                    sdir=$(dirname "$SETTINGS_FILE")
+                    mkdir -p "$sdir" 2>/dev/null || true
+                    local rtmp="$SETTINGS_FILE.tenet-restore-tmp"
+                    if cp -f "$SETTINGS_BACKUP" "$rtmp" 2>/dev/null && mv -f "$rtmp" "$SETTINGS_FILE" 2>/dev/null \
+                       && cmp -s "$SETTINGS_BACKUP" "$SETTINGS_FILE"; then
+                        rm -f -- "$SETTINGS_BACKUP" "$SETTINGS_META"
+                    else
+                        rm -f -- "$rtmp" 2>/dev/null || true
+                        printf 'tenet-check: ERROR: could not restore %s — keeping backup at %s\n' "$SETTINGS_FILE" "$SETTINGS_BACKUP" >&2
+                        restore_ok=0
+                    fi
+                fi
+            else
+                printf 'tenet-check: ERROR: missing settings backup %s (meta says EXISTED=1)\n' "$SETTINGS_BACKUP" >&2
+                restore_ok=0
+            fi
+        elif [ "$existed" = "0" ]; then
+            rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
+            if [ ! -e "$SETTINGS_FILE" ]; then
+                rm -f -- "$SETTINGS_META" "$SETTINGS_BACKUP" 2>/dev/null || true
+            else
+                printf 'tenet-check: ERROR: could not remove created %s — keeping metadata at %s\n' "$SETTINGS_FILE" "$SETTINGS_META" >&2
+                restore_ok=0
+            fi
+        else
+            printf 'tenet-check: ERROR: unreadable settings backup metadata at %s — keeping backup\n' "$SETTINGS_META" >&2
+            restore_ok=0
+        fi
+    fi
+
+    if [ -f "$KWIN_ZOOM_BACKUP" ]; then
+        local kwin_ok=1
+        if command -v kwriteconfig6 >/dev/null 2>&1 && command -v kreadconfig6 >/dev/null 2>&1; then
+            local k v got
+            while IFS='=' read -r k v; do
+                [ -n "$k" ] || continue
+                if [ "$v" = "__UNSET__" ]; then
+                    if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" --delete 2>/dev/null; then
+                        kwin_ok=0
+                    else
+                        got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
+                        [ -z "$got" ] || kwin_ok=0
+                    fi
+                else
+                    if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" "$v" 2>/dev/null; then
+                        kwin_ok=0
+                    else
+                        got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
+                        [ "$got" = "$v" ] || kwin_ok=0
+                    fi
+                fi
+            done < "$KWIN_ZOOM_BACKUP"
+            qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        else
+            kwin_ok=0
+        fi
+        if [ "$kwin_ok" -eq 1 ]; then
+            rm -f -- "$KWIN_ZOOM_BACKUP"
+        else
+            printf 'tenet-check: ERROR: could not verify restored kwinrc [Effect-zoom] — keeping backup at %s\n' "$KWIN_ZOOM_BACKUP" >&2
+            restore_ok=0
+        fi
+    fi
+
+    if [ -d "$BACKUP_DIR" ]; then
+        rmdir "$BACKUP_DIR" 2>/dev/null || true
+    fi
+    [ "$restore_ok" -eq 1 ]
+}
+
 # shellcheck disable=SC2329 # invoked via trap cleanup EXIT
 cleanup() {
     stop_tracked_pids
-    if [ "$SETTINGS_TOUCHED" -eq 1 ]; then
-        if [ "$SETTINGS_EXISTED" -eq 1 ] && [ -n "$SETTINGS_BACKUP" ] && [ -f "$SETTINGS_BACKUP" ]; then
-            cp -f "$SETTINGS_BACKUP" "$SETTINGS_FILE" 2>/dev/null || true
-        elif [ "$SETTINGS_EXISTED" -eq 0 ]; then
-            rm -f -- "$SETTINGS_FILE" 2>/dev/null || true
-        fi
-    fi
-    if [ -n "$KWIN_ZOOM_BACKUP" ] && [ -f "$KWIN_ZOOM_BACKUP" ]; then
-        while IFS='=' read -r k v; do
-            [ -n "$k" ] || continue
-            if [ "$v" = "__UNSET__" ]; then
-                kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" --delete 2>/dev/null || true
-            else
-                kwriteconfig6 --file kwinrc --group Effect-zoom --key "$k" "$v" 2>/dev/null || true
-            fi
-        done < "$KWIN_ZOOM_BACKUP"
-        qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-    fi
+    restore_backups || true
     local conn
     for conn in "${CREATED_NM_CONNS[@]:-}"; do
         [ -n "$conn" ] && nmcli connection delete "$conn" >/dev/null 2>&1 || true
@@ -214,26 +289,44 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# If a previous run was interrupted by a crash, SIGKILL, or reboot, restore its
+# persistent backup BEFORE any step mutates settings.json or kwinrc.
+if [ -f "$SETTINGS_META" ] || [ -f "$KWIN_ZOOM_BACKUP" ]; then
+    log "Found leftover backup in $BACKUP_DIR from an interrupted run — restoring first..."
+    if ! restore_backups; then
+        log "Aborting so leftover backup in $BACKUP_DIR is not overwritten."
+        exit 1
+    fi
+    log "Restored leftover backup cleanly."
+fi
+
 backup_settings() {
     if [ "$SETTINGS_TOUCHED" -eq 0 ]; then
-        SETTINGS_TOUCHED=1
+        mkdir -p "$BACKUP_DIR" || return 1
         if [ -f "$SETTINGS_FILE" ]; then
-            SETTINGS_EXISTED=1
-            SETTINGS_BACKUP="$SCRATCH_DIR/settings.json.bak"
-            cp -f "$SETTINGS_FILE" "$SETTINGS_BACKUP"
+            cp -f "$SETTINGS_FILE" "$SETTINGS_BACKUP.tmp" || return 1
+            cmp -s "$SETTINGS_FILE" "$SETTINGS_BACKUP.tmp" || { rm -f "$SETTINGS_BACKUP.tmp"; return 1; }
+            mv -f "$SETTINGS_BACKUP.tmp" "$SETTINGS_BACKUP" || return 1
+            printf 'EXISTED=1\n' > "$SETTINGS_META.tmp" || return 1
+            mv -f "$SETTINGS_META.tmp" "$SETTINGS_META" || return 1
         else
-            SETTINGS_EXISTED=0
+            printf 'EXISTED=0\n' > "$SETTINGS_META.tmp" || return 1
+            mv -f "$SETTINGS_META.tmp" "$SETTINGS_META" || return 1
         fi
+        SETTINGS_TOUCHED=1
     fi
+    return 0
 }
 
 patch_settings() {
-    backup_settings
-    python3 - "$SETTINGS_FILE" "$@" <<'PY'
+    backup_settings || return 1
+    python3 - "$SETTINGS_FILE" "$@" <<'PY' || return 1
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
 path.parent.mkdir(parents=True, exist_ok=True)
 data = json.loads(path.read_text("utf-8")) if path.exists() else {}
+if not isinstance(data, dict):
+    raise ValueError("settings.json root is not a JSON object")
 for pair in sys.argv[2:]:
     k, v = pair.split("=", 1)
     if v == "true":
@@ -247,6 +340,54 @@ tmp.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
 tmp.replace(path)
 PY
     pause 0.6
+    return 0
+}
+
+dbus_service_for_app() {
+    case "$1" in
+        ambrosia-files)            printf '%s\n' "org.ambrosia.files" ;;
+        ambrosia-settings)         printf '%s\n' "org.ambrosia.settings" ;;
+        ambrosia-notes)            printf '%s\n' "org.ambrosia.notes" ;;
+        ambrosia-textedit)         printf '%s\n' "org.ambrosia.textedit" ;;
+        ambrosia-preview)          printf '%s\n' "org.ambrosia.preview" ;;
+        ambrosia-calculator)       printf '%s\n' "org.ambrosia.calculator" ;;
+        ambrosia-calendar)         printf '%s\n' "org.ambrosia.calendar" ;;
+        ambrosia-reminders)        printf '%s\n' "org.ambrosia.reminders" ;;
+        ambrosia-mail)             printf '%s\n' "org.ambrosia.mail" ;;
+        ambrosia-messages)         printf '%s\n' "org.ambrosia.messages" ;;
+        ambrosia-music)            printf '%s\n' "org.ambrosia.music" ;;
+        ambrosia-photos)           printf '%s\n' "org.ambrosia.photos" ;;
+        ambrosia-activity-monitor) printf '%s\n' "org.ambrosia.activitymonitor" ;;
+        ambrosia-disk-utility)     printf '%s\n' "org.ambrosia.diskutility" ;;
+        ambrosia-fontbook)         printf '%s\n' "org.ambrosia.fontbook" ;;
+        *)                         return 1 ;;
+    esac
+}
+
+# Returns 0 if a single-instance Ambrosia app is already running in this user session.
+# Checked via D-Bus NameHasOwner (exact mechanism main.cpp uses) plus pgrep fallback so
+# we never misreport an existing window's hand-off exit as a crash and never kill it.
+app_already_running() {
+    local app="$1"
+    local svc=""
+    svc=$(dbus_service_for_app "$app" 2>/dev/null || true)
+    if [ -n "$svc" ] && command -v qdbus6 >/dev/null 2>&1; then
+        local owned=""
+        owned=$(qdbus6 org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner "$svc" 2>/dev/null || true)
+        if [ "$owned" = "true" ]; then
+            return 0
+        fi
+    fi
+    if command -v pgrep >/dev/null 2>&1; then
+        if pgrep -u "$(id -u)" -x "$app" >/dev/null 2>&1; then
+            return 0
+        fi
+        # Linux /proc/<pid>/comm truncates process names to 15 chars
+        if [ "${#app}" -gt 15 ] && pgrep -u "$(id -u)" -f "(^|/)${app}([[:space:]]|\$)" >/dev/null 2>&1; then
+            return 0
+        fi
+    fi
+    return 1
 }
 
 capture_screen() {
@@ -333,9 +474,16 @@ run_step_t1() {
 
 run_step_t2() {
     log "[2/9] T2 (A3) — Files window chrome live capture (Light & Dark)"
+    if app_already_running ambrosia-files; then
+        record_fail "T2-files-open" "ambrosia-files is already open — close it first and re-run (script will not kill your window)"
+        return
+    fi
     local mode
     for mode in light dark; do
-        patch_settings "appearance=$mode"
+        if ! patch_settings "appearance=$mode"; then
+            record_fail "T2-files-$mode" "could not update $SETTINGS_FILE (corrupt or unwritable)"
+            continue
+        fi
         local flog="$SCRATCH_DIR/t2-files-$mode.log"
         if ! command -v ambrosia-files >/dev/null 2>&1; then
             record_fail "T2-files-$mode" "ambrosia-files not found on PATH"
@@ -360,9 +508,23 @@ run_step_t2() {
 
 run_step_t3() {
     log "[3/9] T3 (A8) — System Settings live capture beside Files (Light & Dark)"
+    local already_open=()
+    local a
+    for a in ambrosia-files ambrosia-settings; do
+        if app_already_running "$a"; then
+            already_open+=("$a")
+        fi
+    done
+    if [ "${#already_open[@]}" -gt 0 ]; then
+        record_fail "T3-settings-open" "${already_open[*]} already open — close it first and re-run (script will not kill your window)"
+        return
+    fi
     local mode
     for mode in light dark; do
-        patch_settings "appearance=$mode"
+        if ! patch_settings "appearance=$mode"; then
+            record_fail "T3-settings-$mode" "could not update $SETTINGS_FILE (corrupt or unwritable)"
+            continue
+        fi
         local slog="$SCRATCH_DIR/t3-settings-$mode.log"
         if ! command -v ambrosia-settings >/dev/null 2>&1 || ! command -v ambrosia-files >/dev/null 2>&1; then
             record_fail "T3-settings-$mode" "ambrosia-settings or ambrosia-files not found on PATH"
@@ -389,7 +551,10 @@ run_step_t3() {
 
 run_step_t4() {
     log "[4/9] T4 (A9) — KDecoration3 (Konsole), KWin switcher & Mission Control"
-    patch_settings "appearance=light"
+    if ! patch_settings "appearance=light"; then
+        record_fail "T4-konsole" "could not update $SETTINGS_FILE (corrupt or unwritable)"
+        return
+    fi
     if ! command -v konsole >/dev/null 2>&1; then
         record_fail "T4-konsole" "konsole binary not found on PATH"
         return
@@ -429,12 +594,21 @@ run_step_t5() {
     local total=${#apps[@]}
     local idx=0
     local failed_apps=()
-    patch_settings "appearance=light"
+    local open_apps=()
+    if ! patch_settings "appearance=light"; then
+        record_fail "T5-apps" "could not update $SETTINGS_FILE (corrupt or unwritable)"
+        return
+    fi
     for app in "${apps[@]}"; do
         idx=$((idx + 1))
         log "  [$idx/$total] launching $app for 3s..."
         if ! command -v "$app" >/dev/null 2>&1; then
             failed_apps+=("$app(missing)")
+            continue
+        fi
+        if app_already_running "$app"; then
+            log "    $app is already open — close it first and re-run (script will not kill your window)"
+            open_apps+=("$app")
             continue
         fi
         local alog="$SCRATCH_DIR/t5-$app.log"
@@ -451,9 +625,12 @@ run_step_t5() {
         fi
         stop_tracked_pids
     done
-    if [ "${#failed_apps[@]}" -eq 0 ]; then
+    if [ "${#open_apps[@]}" -gt 0 ]; then
+        record_fail "T5-apps-open" "already open — close these first and re-run (script will not kill your windows): ${open_apps[*]}"
+    fi
+    if [ "${#failed_apps[@]}" -eq 0 ] && [ "${#open_apps[@]}" -eq 0 ]; then
         record_pass "T5-apps" "all $total native apps stayed alive 3s with 0 QML runtime errors"
-    else
+    elif [ "${#failed_apps[@]}" -gt 0 ]; then
         record_fail "T5-apps" "native app failures: ${failed_apps[*]}"
     fi
 
@@ -464,7 +641,10 @@ run_step_t5() {
         wp="${wp_pair%%:*}"
         label="${wp_pair##*:}"
         for mode in light dark; do
-            patch_settings "appearance=$mode" "wallpaper=$wp"
+            if ! patch_settings "appearance=$mode" "wallpaper=$wp"; then
+                shot_failures=$((shot_failures + 1))
+                continue
+            fi
             if command -v ambrosia >/dev/null 2>&1; then
                 ambrosia search >/dev/null 2>&1 || true
                 pause 0.7
@@ -480,11 +660,14 @@ run_step_t5() {
         done
     done
     if command -v ambrosia >/dev/null 2>&1; then
-        patch_settings "appearance=light" "wallpaper=nectar"
-        ambrosia emoji >/dev/null 2>&1 || true
-        pause 0.8
-        capture_screen "t5-a10-emoji-light" || shot_failures=$((shot_failures + 1))
-        ambrosia emoji >/dev/null 2>&1 || true
+        if patch_settings "appearance=light" "wallpaper=nectar"; then
+            ambrosia emoji >/dev/null 2>&1 || true
+            pause 0.8
+            capture_screen "t5-a10-emoji-light" || shot_failures=$((shot_failures + 1))
+            ambrosia emoji >/dev/null 2>&1 || true
+        else
+            shot_failures=$((shot_failures + 1))
+        fi
     fi
     if [ "$shot_failures" -gt 0 ]; then
         record_fail "T5-shots" "$shot_failures glass/emoji screenshot(s) failed"
@@ -496,14 +679,24 @@ run_step_t5() {
 
 run_step_t6() {
     log "[6/9] T6 — Clipboard History positive controls & multi-MIME x-kde-passwordManagerHint check"
+    log "  note: T6 replaces the current Wayland clipboard and temporarily sets searchClipboard=true (restored on exit)."
     if ! command -v wl-copy >/dev/null 2>&1 || ! command -v wl-paste >/dev/null 2>&1; then
         record_fail "T6-wlclip" "wl-copy or wl-paste not installed"
         return
     fi
-    patch_settings "searchClipboard=true"
-    printf 'hello-ambrosia' | wl-copy
+    if ! patch_settings "searchClipboard=true"; then
+        record_fail "T6-settings" "could not update $SETTINGS_FILE (corrupt or unwritable)"
+        return
+    fi
+    if ! printf 'hello-ambrosia' | wl-copy; then
+        record_fail "T6-wlclip" "wl-copy failed for first test clip"
+        return
+    fi
     pause 0.5
-    printf 'line-with-nl\n\n' | wl-copy
+    if ! printf 'line-with-nl\n\n' | wl-copy; then
+        record_fail "T6-wlclip" "wl-copy failed for second test clip"
+        return
+    fi
     pause 0.7
 
     # Real multi-MIME secret selection (text/plain + x-kde-passwordManagerHint on same selection)
@@ -557,19 +750,31 @@ run_step_t7() {
         record_fail "T7-kconfig" "kreadconfig6 / kwriteconfig6 not found"
         return
     fi
-    KWIN_ZOOM_BACKUP="$SCRATCH_DIR/kwin-zoom.bak"
-    : > "$KWIN_ZOOM_BACKUP"
+    if ! mkdir -p "$BACKUP_DIR"; then
+        record_fail "T7-kconfig" "could not create persistent backup dir $BACKUP_DIR"
+        return
+    fi
+    local ktmp="$KWIN_ZOOM_BACKUP.tmp"
+    : > "$ktmp"
     local k cur
     for k in PointerAxisGestureModifiers UsePatternUpscaler PixelGridEnabled EnableTextCaretTracking; do
         cur=$(kreadconfig6 --file kwinrc --group Effect-zoom --key "$k" 2>/dev/null || true)
         if [ -z "$cur" ]; then
-            printf '%s=__UNSET__\n' "$k" >> "$KWIN_ZOOM_BACKUP"
+            printf '%s=__UNSET__\n' "$k" >> "$ktmp"
         else
-            printf '%s=%s\n' "$k" "$cur" >> "$KWIN_ZOOM_BACKUP"
+            printf '%s=%s\n' "$k" "$cur" >> "$ktmp"
         fi
     done
+    if ! mv -f "$ktmp" "$KWIN_ZOOM_BACKUP"; then
+        rm -f "$ktmp" 2>/dev/null || true
+        record_fail "T7-kconfig" "could not persist kwinrc backup at $KWIN_ZOOM_BACKUP"
+        return
+    fi
 
-    kwriteconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers Control
+    if ! kwriteconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers Control; then
+        record_fail "T7-kwinrc" "kwriteconfig6 failed writing PointerAxisGestureModifiers=Control"
+        return
+    fi
     local got
     got=$(kreadconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers 2>/dev/null || true)
     if [ "$got" = "Control" ]; then
@@ -731,15 +936,15 @@ run_step_t9() {
 }
 
 log "Starting Ambrosia tenet live check (9 steps; output -> $OUT_DIR)"
-should_run T1 && run_step_t1
-should_run T2 && run_step_t2
-should_run T3 && run_step_t3
-should_run T4 && run_step_t4
-should_run T5 && run_step_t5
-should_run T6 && run_step_t6
-should_run T7 && run_step_t7
-should_run T8 && run_step_t8
-should_run T9 && run_step_t9
+if should_run T1; then run_step_t1; fi
+if should_run T2; then run_step_t2; fi
+if should_run T3; then run_step_t3; fi
+if should_run T4; then run_step_t4; fi
+if should_run T5; then run_step_t5; fi
+if should_run T6; then run_step_t6; fi
+if should_run T7; then run_step_t7; fi
+if should_run T8; then run_step_t8; fi
+if should_run T9; then run_step_t9; fi
 
 echo ""
 log "=== Summary (PASS=$PASS_COUNT FAIL=$FAIL_COUNT MANUAL-EYE=$MANUAL_COUNT) ==="
