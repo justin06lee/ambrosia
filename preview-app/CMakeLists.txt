@@ -96,6 +96,7 @@ qt_add_qml_module(ambrosia-preview
         qml/HydraExporterOptionsBar.qml
         qml/InspectorImageMetadataPane.qml
         qml/AdjustColorCard.qml
+        qml/adjust.mjs
         qml/AdjustColorPane.qml
         qml/ToneMappingPane.qml
         qml/ImageCorrectionPane.qml

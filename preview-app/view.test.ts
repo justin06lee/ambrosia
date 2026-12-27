@@ -163,3 +163,31 @@ test("control honesty: Preview Toolbar Markup matches canMarkup and every writab
     }
     expect(sw).not.toContain("Prefs.show3DBounds");
 });
+
+test("AdjustColorCard: real histogram Auto Levels, clamped levels drag, and honest disabled eyedropper", async () => {
+    const { computeAutoLevels, clampLevels } = await import(join(import.meta.dir, "qml/adjust.mjs"));
+
+    // Empty / missing histogram does not apply bogus hardcoded values
+    expect(computeAutoLevels({}).ok).toBe(false);
+
+    // Narrow mid-range histogram (bins 16..48 of 64) stretches to ~0.25..0.76
+    const bins = new Array(64).fill(0);
+    for (let i = 16; i <= 48; ++i) bins[i] = 1;
+    const res = computeAutoLevels({ r: bins, g: bins, b: bins });
+    expect(res.ok).toBe(true);
+    expect(res.levelLow).toBeGreaterThan(0.2);
+    expect(res.levelLow).toBeLessThan(0.3);
+    expect(res.levelHigh).toBeGreaterThan(0.7);
+    expect(res.levelHigh).toBeLessThan(0.8);
+
+    // Clamping preserves ordering with minimum 0.05 gap
+    expect(clampLevels("low", 0.9, 0.0, 0.5, 1.0).levelLow).toBeCloseTo(0.45, 5);
+    expect(clampLevels("high", 0.1, 0.0, 0.5, 1.0).levelHigh).toBeCloseTo(0.55, 5);
+    expect(clampLevels("mid", 0.0, 0.2, 0.5, 0.8).levelMid).toBeCloseTo(0.25, 5);
+
+    const card = readFileSync(join(import.meta.dir, "qml/AdjustColorCard.qml"), "utf8");
+    expect(card).toContain("Adjust.computeAutoLevels(histogramData)");
+    expect(card).toContain("Adjust.clampLevels(");
+    expect(card).toContain("White balance eyedropper (not available)");
+    expect(card).not.toContain("onClicked: { sheet.temperature = 5000.0; sheet.tint = 0.0; }");
+});
