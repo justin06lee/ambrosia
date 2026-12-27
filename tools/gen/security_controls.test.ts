@@ -3579,7 +3579,7 @@ bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int, const std::shared_ptr<std::atomic<bool>> &) {
     g_slideshowInputs = paths;
     return true;
 }
@@ -5896,7 +5896,7 @@ bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int, const std::shared_ptr<std::atomic<bool>> &) {
     g_slideshowInputs = paths;
     return true;
 }
@@ -12332,12 +12332,14 @@ describe("Round XK: quit/crash-in-the-middle audit (Mail scheduled, Photos edit 
                 `#include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImage>
 #include <QMimeData>
+#include <QThread>
 #include <QTimer>
 #include <QUrl>
 #include <cassert>
@@ -12361,7 +12363,7 @@ bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int, const std::shared_ptr<std::atomic<bool>> &) {
     g_slideshowInputs = paths;
     return true;
 }
@@ -12945,6 +12947,47 @@ int main(int argc, char **argv) {
                 assert(!kitSetDesktopPicture(lib8.resolvedFileFor(photoPath), true));
                 assert(QFile::setPermissions(ambCfgDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
                 lib8.revertEdits(photoPath);
+            }
+
+            // Round YO: sendOutAsync with sleeping fake heif-enc -> cancelAllJobsAndWait() kills
+            // heif-enc promptly (<1.5s) and leaves ZERO .making-* files!
+            {
+                const QString fakeBin = root + "/yo-heif-bin";
+                const QString heifOut = root + "/yo-heif-out";
+                assert(QDir().mkpath(fakeBin));
+                assert(QDir().mkpath(heifOut));
+                const QString fakeHeif = fakeBin + "/heif-enc";
+                const QString marker = root + "/yo-heif-started";
+                {
+                    QFile f(fakeHeif);
+                    assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                    f.write("#!/usr/bin/env bash\\n"
+                            "out=\\\"\\\"\\n"
+                            "while [ $# -gt 0 ]; do\\n"
+                            "  if [ \\\"$1\\\" = \\\"-o\\\" ]; then shift; out=\\\"$1\\\"; fi\\n"
+                            "  shift\\n"
+                            "done\\n"
+                            "printf 'PARTIAL' > \\\"$out\\\"\\n"
+                            "touch \\\"" + marker.toUtf8() + "\\\"\\n"
+                            "exec sleep 30\\n");
+                    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+                }
+                const QByteArray oldPath = qgetenv("PATH");
+                qputenv("PATH", fakeBin.toUtf8() + ":" + oldPath);
+                lib8.sendOutAsync({photoPath}, QUrl::fromLocalFile(heifOut),
+                                  QVariantMap{{"unmodified", false}, {"photoKind", "HEIC"}});
+                QElapsedTimer waitStart;
+                waitStart.start();
+                while (!QFileInfo::exists(marker) && waitStart.elapsed() < 3000)
+                    QThread::msleep(20);
+                // If Qt doesn't have native HEIC plugin (true on standard Qt6), our fake heif-enc ran!
+                QElapsedTimer cancelTimer;
+                cancelTimer.start();
+                lib8.cancelAllJobsAndWait();
+                assert(cancelTimer.elapsed() < 1500);
+                qputenv("PATH", oldPath);
+                for (const QString &fn : QDir(heifOut).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot))
+                    assert(!fn.contains(QStringLiteral(".making-")));
             }
         }
     }
@@ -14690,6 +14733,126 @@ int main(int argc, char **argv) {
             expect(loginSrc).toContain("systemctl is-enabled exits 0 for static/indirect/generated");
             const shareSrc = readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8");
             expect(shareSrc).toContain('line.trimmed() == u"_share_printers=1"_s');
+
+            // D) Round YO: Video::exportSlideshow with fake sleeping ffmpeg honors cancelFlag within ~1s,
+            //    kills ffmpeg, removes .amb-slide-* staging file, and leaves existing output untouched!
+            const yoBinDir = join(tmp, "yo-ffmpeg-bin");
+            const yoOutDir = join(tmp, "yo-ffmpeg-out");
+            mkdirSync(yoBinDir, { recursive: true });
+            mkdirSync(yoOutDir, { recursive: true });
+            const yoMarker = join(tmp, "yo-ffmpeg-started");
+            writeFileSync(join(yoBinDir, "ffprobe"), "#!/usr/bin/env bash\nexit 0\n", { mode: 0o755 });
+            writeFileSync(
+                join(yoBinDir, "ffmpeg"),
+                `#!/usr/bin/env bash
+last="\${!#}"
+printf 'PARTIAL_SLIDE' > "$last"
+touch "${yoMarker}"
+exec sleep 30
+`,
+                { mode: 0o755 },
+            );
+            const yoCpp = join(tmp, "test_yo_video.cpp");
+            const yoBin = join(tmp, "test_yo_video");
+            writeFileSync(
+                yoCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QThread>
+#include <atomic>
+#include <cassert>
+#include <iostream>
+#include <memory>
+#include <thread>
+#include "${join(ROOT, "photos/src/video.h")}"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString outDir = QString::fromLocal8Bit(argv[1]);
+    const QString marker = QString::fromLocal8Bit(argv[2]);
+    QImage img(64, 64, QImage::Format_RGB32);
+    img.fill(Qt::green);
+    const QString slide = outDir + "/slide.png";
+    assert(img.save(slide, "PNG"));
+
+    const QString outMp4 = outDir + "/existing.mp4";
+    const QByteArray existingBytes("EXISTING_GOOD_VIDEO_BYTES");
+    {
+        QFile f(outMp4);
+        assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(existingBytes);
+    }
+
+    auto cancelFlag = std::make_shared<std::atomic<bool>>(false);
+    bool exportOk = true;
+    std::thread worker([&]() {
+        exportOk = Video::exportSlideshow({slide}, outMp4, 3.0, {}, false, 320, 240, cancelFlag);
+    });
+
+    QElapsedTimer waitStart;
+    waitStart.start();
+    while (!QFileInfo::exists(marker) && waitStart.elapsed() < 3000)
+        QThread::msleep(20);
+    assert(QFileInfo::exists(marker));
+
+    QElapsedTimer cancelTimer;
+    cancelTimer.start();
+    cancelFlag->store(true);
+    worker.join();
+    const qint64 elapsedMs = cancelTimer.elapsed();
+    assert(!exportOk);
+    assert(elapsedMs < 1500);
+
+    // Zero .amb-slide-* staging files left behind!
+    for (const QString &fn : QDir(outDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot))
+        assert(!fn.startsWith(QStringLiteral(".amb-slide-")));
+
+    // Existing output file is byte-identical!
+    {
+        QFile f(outMp4);
+        assert(f.open(QIODevice::ReadOnly));
+        assert(f.readAll() == existingBytes);
+    }
+
+    std::cout << "YO_VIDEO_CANCEL_OK\\n";
+    return 0;
+}
+`,
+            );
+            const cYo = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    yoCpp,
+                    join(ROOT, "photos/src/video.cpp"),
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    yoBin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (cYo.status !== 0) throw new Error(`compile test_yo_video failed: ${cYo.stderr}`);
+            const rYo = spawnSync(yoBin, [yoOutDir, yoMarker], {
+                encoding: "utf8",
+                timeout: 10000,
+                env: { ...process.env, PATH: `${yoBinDir}:/usr/bin:/bin` },
+            });
+            if (rYo.status !== 0) throw new Error(`test_yo_video failed (${rYo.status}): ${rYo.stdout}\n${rYo.stderr}`);
+            expect(rYo.stdout).toContain("YO_VIDEO_CANCEL_OK");
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });

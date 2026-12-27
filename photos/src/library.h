@@ -67,6 +67,7 @@ class Library : public QObject
     Q_PROPERTY(QVariantList duplicateGroups READ duplicateGroups NOTIFY changed)
     Q_PROPERTY(bool preparingEdits READ preparingEdits NOTIFY prepareEditsChanged)
     Q_PROPERTY(bool hasActiveJobs READ hasActiveJobs NOTIFY prepareEditsChanged)
+    Q_PROPERTY(bool exportingSlideshow READ exportingSlideshow NOTIFY prepareEditsChanged)
     Q_PROPERTY(int prepareDone READ prepareDone NOTIFY prepareEditsChanged)
     Q_PROPERTY(int prepareTotal READ prepareTotal NOTIFY prepareEditsChanged)
     Q_PROPERTY(QString prepareLabel READ prepareLabel NOTIFY prepareEditsChanged)
@@ -168,6 +169,7 @@ public:
     void setLastActionFailures(const QStringList &names) { m_lastActionFailures = names; }
     bool preparingEdits() const { return m_preparingEdits; }
     bool hasActiveJobs() const { return m_preparingEdits || m_activePrepareJobId != 0 || !m_prepareQueue.isEmpty() || m_slideshowExportsRunning > 0; }
+    bool exportingSlideshow() const { return m_slideshowExportsRunning > 0; }
     int prepareDone() const { return m_prepareDone; }
     int prepareTotal() const { return m_prepareTotal; }
     QString prepareLabel() const { return m_prepareLabel; }

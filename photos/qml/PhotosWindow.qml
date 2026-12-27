@@ -48,9 +48,11 @@ Window {
             return;
         }
         close.accepted = false;
-        const what = Library.prepareLabel === "export"
-            ? "Photos is exporting photos."
-            : "Photos is preparing photos for an action.";
+        const what = Library.exportingSlideshow
+            ? "Photos is exporting a slideshow."
+            : (Library.prepareLabel === "export"
+                ? "Photos is exporting photos."
+                : "Photos is preparing photos for an action.");
         alert.ask(
             what,
             "If you quit now, the active job and any queued jobs will be canceled.",
