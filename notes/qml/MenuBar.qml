@@ -119,39 +119,47 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Undo"
             shortcut: "Ctrl+Z"
-            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo)) : (bar.can && (bar.edit?.canUndo ?? false))
-            onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canUndo) editMenu.field.undo(); } else if (bar.edit) bar.edit.undo(); }
+            enabled: bar.notes.sketchOpen ? bar.notes.canUndoSketch : (editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo)) : (bar.can && (bar.edit?.canUndo ?? false)))
+            onTriggered: {
+                if (bar.notes.sketchOpen) {
+                    bar.notes.act("undoSketch", bar.notes.undoSketchStroke);
+                } else if (editMenu.field !== null) {
+                    if (!editMenu.field.readOnly && editMenu.field.canUndo) editMenu.field.undo();
+                } else if (bar.edit) {
+                    bar.edit.undo();
+                }
+            }
         }
         Platform.MenuItem {
             text: "Redo"
             shortcut: "Ctrl+Shift+Z"
-            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo)) : (bar.can && (bar.edit?.canRedo ?? false))
+            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo)) : (bar.can && (bar.edit?.canRedo ?? false)))
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canRedo) editMenu.field.redo(); } else if (bar.edit) bar.edit.redo(); }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Cut"
             shortcut: "Ctrl+X"
-            enabled: editMenu.field !== null ? (!editMenu.secretField && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0) : (bar.can && (bar.edit?.selectedText ?? "") !== "")
+            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? (!editMenu.secretField && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0) : (bar.can && (bar.edit?.selectedText ?? "") !== ""))
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.secretField && !editMenu.field.readOnly) editMenu.field.cut(); } else bar.notes.clip("cut"); }
         }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: editMenu.field !== null ? (!editMenu.secretField && String(editMenu.field.selectedText || "").length > 0) : ((bar.edit?.selectedText ?? "") !== "")
+            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? (!editMenu.secretField && String(editMenu.field.selectedText || "").length > 0) : ((bar.edit?.selectedText ?? "") !== ""))
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.secretField) editMenu.field.copy(); } else bar.notes.clip("copy"); }
         }
         Platform.MenuItem {
             text: "Paste"
             shortcut: "Ctrl+V"
-            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : bar.can
+            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : bar.can)
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly) editMenu.field.paste(); } else bar.notes.clip("paste"); }
         }
-        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: editMenu.field === null && bar.can; onTriggered: bar.notes.act("pastePlain", () => bar.notes.clip("pastePlain")) }
+        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: !bar.notes.sketchOpen && editMenu.field === null && bar.can; onTriggered: bar.notes.act("pastePlain", () => bar.notes.clip("pastePlain")) }
         Platform.MenuItem {
             text: "Select All"
             shortcut: "Ctrl+A"
-            enabled: editMenu.field !== null ? String(editMenu.field.text || "").length > 0 : (bar.notes.open !== null)
+            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? String(editMenu.field.text || "").length > 0 : (bar.notes.open !== null))
             onTriggered: editMenu.field !== null ? editMenu.field.selectAll() : bar.edit.selectAll()
         }
         Platform.MenuSeparator {}

@@ -282,9 +282,10 @@ Window {
         // What is being written here is on disk first: the window reads
         // it from there.
         if (key === chosen) {
-            flush();
-            if (row.unsaved && open)
-                keep(row, open, false);
+            if (!flush())
+                return;
+            if (row.unsaved && open && !keep(row, open, false))
+                return;
         }
         const made = noteMaker.createObject(null, { main: win, key: key, frameName: App.frameFor(key) });
         if (!made)
@@ -294,17 +295,19 @@ Window {
         App.activate(made);
     }
     // A window's note, written: listed anew, and shown here as it now is
-    // if it is the one chosen.
+    // if it is the one chosen. Returns false if disk write failed.
     function keepFrom(from) {
         const row = rowOf(from.key);
         if (!row)
-            return;
-        keep(row, from.open, false);
+            return false;
+        if (!keep(row, from.open, false))
+            return false;
         if (from.key === chosen && !dirty) {
             const note = read(row);
             if (note)
                 putBack(note);
         }
+        return true;
     }
     // What was written here (or changed on disk) shown in the note's own
     // window too; a note that goes by another key now keeps its window.
@@ -345,11 +348,22 @@ Window {
     function toggleFolders() {
         sidebarShown = !sidebarShown;
     }
+    property bool closingForSure: false
+    readonly property bool sketchOpen: pane.sketchOpen
+    readonly property bool canUndoSketch: pane.canUndoSketch
+    function undoSketchStroke() { pane.undoSketchStroke(); }
     function quit() {
-        for (const each of windows)
-            each.flush();
-        leave();
-        Qt.quit();
+        for (const each of windows) {
+            if (!each.flush() || (each.pane && each.pane.sketchOpen && each.pane.hasSketchStrokes)) {
+                App.activate(each);
+                each.close();
+                return;
+            }
+        }
+        guardLeave(() => {
+            win.closingForSure = true;
+            Qt.quit();
+        });
     }
     function read(row) {
         const file = Store.one(row.folder, row.id);
@@ -376,11 +390,10 @@ Window {
         return parsed;
     }
 
-    // The note in the editor, written if it was changed.
+    // The note in the editor, written if it was changed. Returns false if saving failed.
     function flush() {
         saver.stop();
-        if (dirty)
-            save();
+        return dirty ? save() : true;
     }
     function reportSaveError(msg) {
         notesSaveErrorBanner.message = String(msg || "Couldn’t save changes. Check that the Notes folder is writable.");
@@ -390,7 +403,7 @@ Window {
         const row = rowOf(chosen);
         if (!row || !open || isLockedCover) {
             dirty = false;
-            return;
+            return true;
         }
         open.paragraphs = Array.from(hands.paragraphs());
         open.modified = Date.now();
@@ -398,9 +411,10 @@ Window {
             dirty = false;
             openChanged();
             echo(row.key);
-        } else {
-            dirty = true;
+            return true;
         }
+        dirty = true;
+        return false;
     }
     // A note put on disk and in the list. If the note is unlocked in memory
     // (has an entry in unlockedPasswords), re-encrypt before writing so plaintext
@@ -444,10 +458,11 @@ Window {
             if (payload === "")
                 return false;
             const locked = Logic.lockedNote(note, payload, hint);
+            if (!keep(row, locked, false))
+                return false;
             const own = windowOf(targetKey);
             if (own)
                 own.gone();
-            keep(row, locked, false);
             if (mine)
                 show(targetKey, locked);
             return true;
@@ -500,10 +515,11 @@ Window {
             plain.lockTitle = "";
             plain.lockHint = "";
             plain.lockPayload = "";
+            if (!keep(row, plain, false))
+                return false;
             const next = Object.assign({}, unlockedPasswords);
             delete next[targetKey];
             unlockedPasswords = next;
-            keep(row, plain, false);
             if (mine) {
                 show(targetKey, plain);
                 focusNote();
@@ -531,15 +547,52 @@ Window {
         }
     }
     // Leaving the chosen note: written, or forgotten if nothing is in it.
-    function leave() {
-        flush();
+    function finishLeave() {
+        pane.forceCloseSketch();
         const row = rowOf(chosen);
-        if (row && open && row.folder !== Logic.deleted && Logic.isEmpty(open) && !windowOf(row.key)) {
+        if (row && open && !dirty && row.folder !== Logic.deleted && Logic.isEmpty(open) && !windowOf(row.key)) {
             Store.remove(row.folder, row.id);
             rows = rows.filter(entry => entry.key !== row.key);
         }
+        dirty = false;
         chosen = "";
         open = null;
+    }
+    function guardLeave(onProceed) {
+        if (pane.sketchOpen && pane.hasSketchStrokes) {
+            pane.requestCloseSketch(() => guardLeave(onProceed));
+            return false;
+        }
+        pane.forceCloseSketch();
+        if (!flush()) {
+            const title = rowOf(chosen)?.title || "Untitled";
+            alert.ask(
+                "The note “" + title + "” could not be saved.",
+                "Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.",
+                [
+                    { text: "Stay", role: "cancel", primary: true, cancel: true },
+                    { text: "Export Copy…", role: "export" },
+                    { text: "Discard Changes", role: "discard", discard: true }
+                ],
+                (role) => {
+                    if (role === "export") {
+                        win.exportMarkdown();
+                    } else if (role === "discard") {
+                        win.dirty = false;
+                        finishLeave();
+                        if (onProceed)
+                            onProceed();
+                    }
+                });
+            return false;
+        }
+        finishLeave();
+        if (onProceed)
+            onProceed();
+        return true;
+    }
+    function leave() {
+        return guardLeave(null);
     }
     function show(key, note) {
         chosen = key;
@@ -556,13 +609,14 @@ Window {
         if (key === chosen)
             return;
         formatShown = false;
-        leave();
-        const row = rowOf(key);
-        const note = row ? read(row) : null;
-        if (row && note)
-            show(key, note);
-        else
-            show("", null);
+        guardLeave(() => {
+            const row = rowOf(key);
+            const note = row ? read(row) : null;
+            if (row && note)
+                show(key, note);
+            else
+                show("", null);
+        });
     }
     // What is chosen is always something listed: when it isn't (another
     // folder, a search, a note gone), the first that is.
@@ -586,12 +640,19 @@ Window {
     function chooseFolder(key) {
         if (found)
             endSearch();
-        selectedTags = [];
-        allTagsMode = false;
-        if (folder === key)
+        if (folder === key && selectedTags.length === 0 && !allTagsMode)
             return;
-        folder = key;
-        settle();
+        const apply = () => {
+            selectedTags = [];
+            allTagsMode = false;
+            folder = key;
+            settle();
+        };
+        if (chosen !== "" && ((pane.sketchOpen && pane.hasSketchStrokes) || dirty)) {
+            guardLeave(apply);
+            return;
+        }
+        apply();
     }
     function toggleTag(name) {
         if (found)
@@ -624,7 +685,8 @@ Window {
             if (!Logic.replaceTagInNote(note, oldTag, newTag))
                 continue;
             note.modified = Date.now();
-            keep(row, note, false);
+            if (!keep(row, note, false))
+                continue;
             if (mine)
                 putBack(note);
             echo(row.key);
@@ -683,15 +745,16 @@ Window {
     function newNote() {
         endSearch();
         formatShown = false;
-        leave();
-        if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
-            folder = Logic.home;
-        const target = folder === Logic.everything ? Logic.home : folder;
-        const note = fresh();
-        const row = { folder: target, id: freeId(target, Logic.newId(note.created)) };
-        keep(row, note, true);
-        show(keyOf(row.folder, row.id), note);
-        focusNote();
+        guardLeave(() => {
+            if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
+                folder = Logic.home;
+            const target = folder === Logic.everything ? Logic.home : folder;
+            const note = fresh();
+            const row = { folder: target, id: freeId(target, Logic.newId(note.created)) };
+            keep(row, note, true);
+            show(keyOf(row.folder, row.id), note);
+            focusNote();
+        });
     }
     function quickNote() {
         endSearch();
@@ -1546,7 +1609,28 @@ Window {
     }
     property bool ready: false
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
-    onClosing: leave()
+    onClosing: (close) => {
+        if (closingForSure)
+            return;
+        if (pane.sketchOpen && pane.hasSketchStrokes) {
+            close.accepted = false;
+            guardLeave(() => {
+                win.closingForSure = true;
+                win.close();
+            });
+            return;
+        }
+        pane.forceCloseSketch();
+        if (dirty && !flush()) {
+            close.accepted = false;
+            guardLeave(() => {
+                win.closingForSure = true;
+                win.close();
+            });
+            return;
+        }
+        finishLeave();
+    }
 
     Component.onCompleted: {
         sidebarShown = kept.sidebar;
@@ -1638,6 +1722,7 @@ Window {
                 height: parent.height
                 window: win
                 hands: hands
+                alert: alert
             }
             LockedNoteView {
                 id: lockedView
@@ -1903,6 +1988,7 @@ Window {
             width: Math.min(parent.width - 40, notesErrRow.implicitWidth + 28)
             height: 34
             radius: 17
+            clip: true
             z: 60
             color: Look.dark ? "#ee3a2424" : "#f6fff2f2"
             border.width: 1
@@ -1914,6 +2000,8 @@ Window {
                 Text {
                     objectName: "notesSaveErrorText"
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(implicitWidth, Math.max(80, notesSaveErrorBanner.parent.width - 130))
+                    elide: Text.ElideMiddle
                     text: notesSaveErrorBanner.message
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont

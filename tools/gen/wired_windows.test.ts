@@ -3058,10 +3058,11 @@ QtObject {
     function read() {
         return [
             { folder: "Notes", id: "n1", text: "# Welcome\\nHello world", stamp: 1700000000000 },
+            { folder: "Notes", id: "n3", text: "# Second Note\\nMore text", stamp: 1700000000001 },
             { folder: ".deleted", id: "n2", text: "# Old Note\\nIn trash", stamp: 1700000000000 }
         ];
     }
-    function stamps() { return [{ folder: "Notes", id: "n1", stamp: 1700000000000 }, { folder: ".deleted", id: "n2", stamp: 1700000000000 }]; }
+    function stamps() { return [{ folder: "Notes", id: "n1", stamp: 1700000000000 }, { folder: "Notes", id: "n3", stamp: 1700000000001 }, { folder: ".deleted", id: "n2", stamp: 1700000000000 }]; }
     function stampOf(f, id) { return 1700000000000; }
     function one(f, id) { return ({ text: "# Note", stamp: 1700000000000 }); }
     function write(f, id, t) {
@@ -3468,7 +3469,7 @@ Item {
                 verify(sketchErr.visible && sketchErr.text.indexOf("Draw") >= 0);
                 compare(ed.insertSketchCalls.length, 0);
 
-                // Draw 2 strokes -> Undo removes 1 -> switch to Marker & draw 2nd stroke
+                // Draw 2 strokes -> real Ctrl+Z (with MenuBar loaded!) undoes sketch stroke (NOT note text!) -> switch to Marker & draw 2nd stroke
                 mousePress(sketchCanvas, 40, 40, Qt.LeftButton);
                 mouseMove(sketchCanvas, 120, 80);
                 mouseRelease(sketchCanvas, 120, 80, Qt.LeftButton);
@@ -3476,7 +3477,8 @@ Item {
                 mouseMove(sketchCanvas, 160, 120);
                 mouseRelease(sketchCanvas, 160, 120, Qt.LeftButton);
                 compare(sketchSheet.strokes.length, 2);
-                mouseClick(sketchUndo, sketchUndo.width / 2, sketchUndo.height / 2, Qt.LeftButton);
+                keyClick(Qt.Key_Z, Qt.ControlModifier);
+                wait(20);
                 compare(sketchSheet.strokes.length, 1);
                 mouseClick(markerTool, markerTool.width / 2, markerTool.height / 2, Qt.LeftButton);
                 mousePress(sketchCanvas, 50, 90, Qt.LeftButton);
@@ -3484,6 +3486,28 @@ Item {
                 mouseRelease(sketchCanvas, 180, 90, Qt.LeftButton);
                 compare(sketchSheet.strokes.length, 2);
                 compare(sketchSheet.strokes[1].tool, "marker");
+
+                // Round UO: Escape with strokes asks before discarding; Escape on alert keeps drawing!
+                const sketchStartKey = notesWin.chosen;
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                compare(sketchSheet.visible, true);
+                compare(sketchSheet.strokes.length, 2);
+                // Dismiss "Discard unfinished sketch?" alert via Escape (Keep Drawing)
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                compare(sketchSheet.visible, true);
+                compare(sketchSheet.strokes.length, 2);
+
+                // Round UO: Switching to another note while sketching asks before discarding and NEVER inserts into note B!
+                const otherKey = sketchStartKey === "Notes/n1" ? "Notes/n3" : "Notes/n1";
+                notesWin.choose(otherKey);
+                wait(25);
+                compare(notesWin.chosen, sketchStartKey);
+                compare(sketchSheet.visible, true);
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                compare(notesWin.chosen, sketchStartKey);
 
                 // Refused write (read-only folder) -> keeps sheet & strokes open with inline error
                 ed.failNextSketch = true;
@@ -3493,36 +3517,71 @@ Item {
                 verify(sketchErr.visible && sketchErr.text.indexOf("writable") >= 0);
                 compare(sketchSheet.strokes.length, 2);
 
-                // Retry succeeds -> calls insertSketch with 2 strokes and closes sheet
+                // Retry succeeds -> calls insertSketch with 2 strokes into sketchStartKey and closes sheet
                 mouseClick(sketchDone, sketchDone.width / 2, sketchDone.height / 2, Qt.LeftButton);
                 tryCompare(sketchSheet, "visible", false);
+                compare(notesWin.chosen, sketchStartKey);
                 compare(ed.insertSketchCalls.length, 2);
                 compare(ed.insertSketchCalls[1].count, 2);
 
-                // Reopen -> Escape cancels cleanly
+                // Reopen with 0 strokes -> Escape cancels cleanly WITHOUT asking
                 mouseClick(markupBtn, markupBtn.width / 2, markupBtn.height / 2, Qt.LeftButton);
                 tryCompare(sketchSheet, "visible", true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(sketchSheet, "visible", false);
 
-                // 7. Round UK (Notes E2E pass): read-only folder refuses save/move/delete WITHOUT removing original note!
+                // 7. Round UK + UO (Notes E2E pass): read-only folder refuses save/move/delete/leave WITHOUT losing edits!
                 const errBanner = findByName(notesWin, "notesSaveErrorBanner");
                 const errDismiss = findByName(notesWin, "notesSaveErrorDismiss");
                 verify(errBanner && errDismiss);
                 notesWin.chooseFolder("Notes");
                 wait(25);
                 const firstKey = notesWin.chosen;
-                verify(firstKey !== "");
+                const secondKey = firstKey === "Notes/n1" ? "Notes/n3" : "Notes/n1";
+                verify(firstKey !== "" && secondKey !== firstKey);
 
                 // Read-only write on save(): keeps dirty=true & shows visible error banner
-                Store.failNextWrite = true;
+                Store.failWriteFolder = "Notes";
                 notesWin.dirty = true;
-                notesWin.save();
+                compare(notesWin.save(), false);
                 wait(15);
                 compare(notesWin.dirty, true);
                 compare(errBanner.visible, true);
+                // Long error message stays bounded inside window width
+                notesWin.reportSaveError("Could not save note " + "VeryLongNoteTitleName".repeat(12) + " in read-only folder.");
+                wait(10);
+                verify(errBanner.width <= notesWin.width - 40);
                 mouseClick(errDismiss, errDismiss.width / 2, errDismiss.height / 2, Qt.LeftButton);
                 compare(errBanner.visible, false);
+
+                // Round UO: Clicking another note while save fails stays on current note with dirty=true (NEVER loses edit!)
+                notesWin.choose(secondKey);
+                wait(25);
+                compare(notesWin.chosen, firstKey);
+                compare(notesWin.dirty, true);
+                // Escape chooses "Stay" -> STILL on firstKey with dirty=true!
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                compare(notesWin.chosen, firstKey);
+                compare(notesWin.dirty, true);
+
+                // Separate NoteWindow: save() keeps dirty=true when keepFrom fails!
+                Store.failWriteFolder = "";
+                compare(notesWin.save(), true);
+                compare(notesWin.dirty, false);
+                notesWin.openWindow(firstKey);
+                wait(40);
+                verify(notesWin.windows.length === 1);
+                const subWin = notesWin.windows[0];
+                Store.failWriteFolder = "Notes";
+                subWin.dirty = true;
+                compare(subWin.save(), false);
+                compare(subWin.dirty, true);
+                Store.failWriteFolder = "";
+                compare(subWin.save(), true);
+                compare(subWin.dirty, false);
+                subWin.gone();
+                wait(20);
 
                 // Read-only target folder on moveNote(): original note is NOT removed!
                 Store.removedNotes = [];

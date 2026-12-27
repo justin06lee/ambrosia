@@ -2566,12 +2566,35 @@ void Editor::drawObject(QPainter *painter, const QRectF &rect, QTextDocument *, 
     const qreal ratio = painter->device() ? painter->device()->devicePixelRatioF() : 1;
     const QImage full = master(name);
     const QSize wanted(qBound(1, qRound(rect.width() * ratio), qMax(1, full.width())), qBound(1, qRound(rect.height() * ratio), qMax(1, full.height())));
-    QImage drawn = m_drawn.value(name);
+    const bool adaptLightToDark = m_dark && name.endsWith(QLatin1String("-sketch-l.png"));
+    const bool adaptDarkToLight = !m_dark && name.endsWith(QLatin1String("-sketch-d.png"));
+    const QString cacheKey = (adaptLightToDark || adaptDarkToLight)
+        ? (name + (m_dark ? QStringLiteral("@dark") : QStringLiteral("@light")))
+        : name;
+    QImage drawn = m_drawn.value(cacheKey);
     if (drawn.size() != wanted) {
         drawn = full.size() == wanted ? full : full.scaled(wanted, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        if (adaptLightToDark || adaptDarkToLight) {
+            drawn = drawn.convertToFormat(QImage::Format_ARGB32);
+            for (int y = 0; y < drawn.height(); ++y) {
+                QRgb *line = reinterpret_cast<QRgb *>(drawn.scanLine(y));
+                for (int x = 0; x < drawn.width(); ++x) {
+                    const int a = qAlpha(line[x]);
+                    if (a == 0)
+                        continue;
+                    const int r = qRed(line[x]);
+                    const int g = qGreen(line[x]);
+                    const int b = qBlue(line[x]);
+                    const int spread = qMax(r, qMax(g, b)) - qMin(r, qMin(g, b));
+                    if (spread <= 24)
+                        line[x] = qRgba(255 - r, 255 - g, 255 - b, a);
+                }
+            }
+            drawn = drawn.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        }
         if (m_drawn.size() >= 32)
             m_drawn.clear();
-        m_drawn.insert(name, drawn);
+        m_drawn.insert(cacheKey, drawn);
     }
     painter->setRenderHint(QPainter::SmoothPixmapTransform);
     painter->drawImage(rect, drawn);
@@ -2610,7 +2633,8 @@ bool Editor::insertSketch(int width, int height, const QVariantList &strokes, co
     if (width < 64 || width > 2048 || height < 64 || height > 2048 || strokes.isEmpty())
         return false;
 
-    const QColor bg = background.isValid() ? background : QColor(Qt::white);
+    const bool transparentBg = !background.isValid() || background.alpha() == 0;
+    const QColor bg = transparentBg ? QColor(Qt::transparent) : background;
     QImage img(width * 2, height * 2, QImage::Format_ARGB32_Premultiplied);
     if (img.isNull())
         return false;
@@ -2635,10 +2659,19 @@ bool Editor::insertSketch(int width, int height, const QVariantList &strokes, co
             QColor col(sm.value(QStringLiteral("color"), QStringLiteral("#1c1c1e")).toString());
             if (!col.isValid())
                 col = QColor(0x1c, 0x1c, 0x1e);
-            if (tool == QLatin1String("eraser")) {
-                col = bg;
-            } else if (tool == QLatin1String("marker")) {
-                col.setAlphaF(0.38f);
+            const bool isEraser = (tool == QLatin1String("eraser"));
+            if (isEraser) {
+                if (transparentBg) {
+                    painter.setCompositionMode(QPainter::CompositionMode_Clear);
+                    col = QColor(Qt::transparent);
+                } else {
+                    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+                    col = bg;
+                }
+            } else {
+                painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+                if (tool == QLatin1String("marker"))
+                    col.setAlphaF(0.38f);
             }
 
             QList<QPointF> cleanPts;
@@ -2686,7 +2719,10 @@ bool Editor::insertSketch(int width, int height, const QVariantList &strokes, co
     if (pngBytes.isEmpty())
         return false;
 
-    const QString name = QString::fromLatin1(QCryptographicHash::hash(pngBytes, QCryptographicHash::Sha1).toHex()) + QStringLiteral(".png");
+    const QString suffix = transparentBg
+        ? (m_dark ? QStringLiteral("-sketch-d.png") : QStringLiteral("-sketch-l.png"))
+        : QStringLiteral(".png");
+    const QString name = QString::fromLatin1(QCryptographicHash::hash(pngBytes, QCryptographicHash::Sha1).toHex()) + suffix;
     if (!QDir().mkpath(m_attachments))
         return false;
     const QString dest = m_attachments + QLatin1Char('/') + name;
