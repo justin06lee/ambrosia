@@ -6120,7 +6120,7 @@ describe("QML runtime hygiene", () => {
             "calculator/qml/MenuBar.qml",
         ]) {
             const txt = readFileSync(join(ROOT, rel), "utf8");
-            const hasUndo = txt.includes('text: "Undo"') || (txt.includes('"Undo "') && txt.includes(': "Undo"'));
+            const hasUndo = txt.includes('text: "Undo"') || (txt.includes('"Undo ') && txt.includes(': "Undo"'));
             if (!txt.includes("id: editMenu") || !hasUndo || !txt.includes('text: "Cut"'))
                 missing.push(`${rel} missing field-aware Edit menu`);
         }
