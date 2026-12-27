@@ -709,15 +709,28 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     return id;
 }
 
-QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments)
+QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments, const QString &accountId)
 {
     if (to.trimmed().isEmpty() && cc.trimmed().isEmpty() && bcc.trimmed().isEmpty())
         return QStringLiteral("Please enter a recipient address.");
     const QString id = saveDraft(draftId, to, cc, subject, body, bcc, attachments);
 
-    // If an SMTP account is configured, send via curl smtps:// / STARTTLS!
+    // Pick the account requested by accountId (or the draft's accountId),
+    // falling back to the first configured account.
     if (!m_accounts.isEmpty()) {
-        const QVariantMap acc = m_accounts.first().toMap();
+        QString wantAccId = accountId.trimmed();
+        if (wantAccId.isEmpty() || wantAccId == QLatin1String("auto"))
+            wantAccId = messageById(id).value(QStringLiteral("accountId")).toString();
+        QVariantMap acc = m_accounts.first().toMap();
+        if (!wantAccId.isEmpty()) {
+            for (const QVariant &av : std::as_const(m_accounts)) {
+                const QVariantMap cand = av.toMap();
+                if (cand.value(QStringLiteral("id")).toString() == wantAccId) {
+                    acc = cand;
+                    break;
+                }
+            }
+        }
         const QString smtp = acc.value(QStringLiteral("smtpHost")).toString();
         const QString email = acc.value(QStringLiteral("email")).toString();
         const QString pass = acc.value(QStringLiteral("password")).toString();
@@ -890,9 +903,10 @@ QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpH
         QVariantMap acc = m_accounts[i].toMap();
         if (acc.value(QStringLiteral("id")).toString() != id)
             continue;
-        acc[QStringLiteral("smtpHost")] = smtpHost.trimmed();
-        acc[QStringLiteral("smtpPort")] = smtpPort > 0 ? smtpPort : (useTls ? 465 : 587);
-        acc[QStringLiteral("smtpUseTls")] = useTls;
+        const auto split = ambrosia::mail::splitSmtpHostPort(smtpHost, smtpPort, useTls);
+        acc[QStringLiteral("smtpHost")] = split.host;
+        acc[QStringLiteral("smtpPort")] = split.port;
+        acc[QStringLiteral("smtpUseTls")] = split.useTls;
         m_accounts[i] = acc;
         saveAccounts();
         Q_EMIT accountsChanged();
@@ -1194,21 +1208,30 @@ QString stripHtmlToPlain(const QString &html)
     return out.trimmed();
 }
 
-QHash<QString, QString> parseHeaderBlock(const QString &headBlock)
+QList<QPair<QString, QString>> parseHeaderList(const QString &headBlock)
 {
-    QHash<QString, QString> headers;
-    QString lastKey;
+    QList<QPair<QString, QString>> out;
     for (const QString &line : headBlock.split(QLatin1Char('\n'))) {
-        if ((line.startsWith(QLatin1Char(' ')) || line.startsWith(QLatin1Char('\t'))) && !lastKey.isEmpty()) {
-            headers[lastKey] += QLatin1Char(' ') + line.trimmed();
+        if ((line.startsWith(QLatin1Char(' ')) || line.startsWith(QLatin1Char('\t'))) && !out.isEmpty()) {
+            out.last().second += QLatin1Char(' ') + line.trimmed();
             continue;
         }
         const qsizetype colon = line.indexOf(QLatin1Char(':'));
         if (colon > 0) {
-            lastKey = line.left(colon).trimmed().toLower();
-            headers[lastKey] = line.mid(colon + 1).trimmed();
+            const QString key = line.left(colon).trimmed().toLower();
+            const QString val = line.mid(colon + 1).trimmed();
+            if (!key.isEmpty())
+                out.append({key, val});
         }
     }
+    return out;
+}
+
+QHash<QString, QString> parseHeaderBlock(const QString &headBlock)
+{
+    QHash<QString, QString> headers;
+    for (const auto &[k, v] : parseHeaderList(headBlock))
+        headers[k] = v;
     return headers;
 }
 
@@ -1360,7 +1383,10 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     const QString headBlock = sep >= 0 ? norm.left(sep) : norm;
     const QString rawBody = sep >= 0 ? norm.mid(sep + 2) : QString();
 
-    const QHash<QString, QString> headers = parseHeaderBlock(headBlock);
+    const QList<QPair<QString, QString>> orderedHeaders = parseHeaderList(headBlock);
+    QHash<QString, QString> headers;
+    for (const auto &[k, v] : orderedHeaders)
+        headers[k] = v;
 
     const QString fromRaw = decodeRfc2047(headers.value(QStringLiteral("from")));
     QString sender = fromRaw;
@@ -1413,14 +1439,20 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     const QString unsub = ambrosia::mail::parseListUnsubscribe(headers.value(QStringLiteral("list-unsubscribe")));
     if (!unsub.isEmpty())
         msg[QStringLiteral("listUnsubscribe")] = unsub;
+    // Keep all message headers in message order within a 64 KiB total cap
+    // (never truncating arbitrarily at 32 QHash buckets).
     QVariantMap customHdrs;
-    int hdrCount = 0;
-    for (auto it = headers.cbegin(); it != headers.cend() && hdrCount < 32; ++it) {
-        const QString val = decodeRfc2047(it.value()).trimmed().left(512);
-        if (!val.isEmpty()) {
-            customHdrs.insert(it.key().toLower(), val);
-            ++hdrCount;
-        }
+    int totalBytes = 0;
+    constexpr int kMaxHeadersBytes = 65536;
+    for (const auto &[key, rawVal] : orderedHeaders) {
+        const QString val = decodeRfc2047(rawVal).trimmed().left(1024);
+        if (val.isEmpty())
+            continue;
+        const int cost = key.size() + val.size();
+        if (totalBytes + cost > kMaxHeadersBytes)
+            break;
+        customHdrs.insert(key, val);
+        totalBytes += cost;
     }
     if (!customHdrs.isEmpty())
         msg[QStringLiteral("headers")] = customHdrs;

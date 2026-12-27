@@ -31,6 +31,30 @@ inline bool isSecurityMismatch(const QString &savedSec, const QString &advertise
     return securityFamily(savedSec) != securityFamily(advertisedSec);
 }
 
+inline int securityStrength(const QString &sec)
+{
+    const QString fam = securityFamily(sec);
+    if (fam == QLatin1String("open"))
+        return 0;
+    if (fam == QLatin1String("wep"))
+        return 1;
+    if (fam == QLatin1String("owe"))
+        return 2;
+    if (fam == QLatin1String("personal"))
+        return 3;
+    if (fam == QLatin1String("enterprise"))
+        return 4;
+    return 2;
+}
+
+// True when the advertised security is weaker than the saved profile (e.g.
+// WPA2/WPA3 -> Open or WEP, which is what a spoofed/evil-twin hotspot looks like).
+inline bool isSecurityDowngrade(const QString &savedSec, const QString &advertisedSec)
+{
+    return isSecurityMismatch(savedSec, advertisedSec)
+        && securityStrength(advertisedSec) < securityStrength(savedSec);
+}
+
 inline QString securityDisplayName(const QString &sec)
 {
     const QString s = sec.trimmed().toLower();

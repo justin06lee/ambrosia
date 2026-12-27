@@ -725,8 +725,16 @@ PreferencesWindow {
             }
             Label13 { x: 73; y: 254; text: "Send new messages from:" }
             Popup {
+                objectName: "mailSendFromPopup"
                 x: 240.5; y: 250; width: 252.5
-                items: [{ text: "Automatically select best account", value: "auto" }]
+                items: {
+                    const list = [{ text: "Automatically select best account", value: "auto" }];
+                    for (const a of (MailStore.accounts || [])) {
+                        if (a && a.id)
+                            list.push({ text: (a.name || a.email || a.id) + (a.email ? (" (" + a.email + ")") : ""), value: String(a.id) });
+                    }
+                    return list;
+                }
                 current: Prefs.sendFromAccount
                 onChosen: (v) => Prefs.sendFromAccount = v
             }
@@ -785,16 +793,52 @@ PreferencesWindow {
         }
     }
 
+    function splitSmtpHost(rawHost, savedPort, savedTls) {
+        let host = String(rawHost || "").trim();
+        let useTls = savedTls !== false;
+        let port = Number(savedPort || 0);
+        if (host.toLowerCase().startsWith("smtps://")) {
+            useTls = true;
+            host = host.slice(8);
+        } else if (host.toLowerCase().startsWith("smtp://")) {
+            host = host.slice(7);
+        }
+        const colon = host.lastIndexOf(":");
+        if (colon > 0 && host.indexOf("]") < 0) {
+            const p = parseInt(host.slice(colon + 1), 10);
+            if (Number.isFinite(p) && p >= 1 && p <= 65535) {
+                if (!(port > 0))
+                    port = p;
+                host = host.slice(0, colon);
+            }
+        }
+        if (!(port > 0))
+            port = useTls ? 465 : 587;
+        return { host: host, port: port, useTls: useTls };
+    }
+
     function openSmtpServerList() {
-        const list = (MailStore.accounts || []).map(a => ({
-            accountId: String(a.id || ""),
-            description: String(a.name || a.email || "SMTP"),
-            host: String(a.smtpHost || ""),
-            port: Number(a.smtpPort || (a.smtpUseTls === false ? 587 : 465)),
-            useTls: a.smtpUseTls !== false,
-            userName: String(a.email || ""),
-            accountName: String(a.name || a.email || ""),
-        }));
+        const accs = MailStore.accounts || [];
+        const sendFrom = String(Prefs.sendFromAccount || "auto");
+        const defaultId = (sendFrom !== "auto" && accs.some(a => a && String(a.id) === sendFrom))
+            ? sendFrom
+            : (accs.length > 0 && accs[0] ? String(accs[0].id || "") : "");
+        const list = accs.map(a => {
+            const parts = splitSmtpHost(a.smtpHost, a.smtpPort, a.smtpUseTls);
+            const accLabel = String(a.name || a.email || "");
+            const isDef = String(a.id || "") === defaultId;
+            return {
+                accountId: String(a.id || ""),
+                description: String(a.name || a.email || "SMTP"),
+                host: parts.host,
+                port: parts.port,
+                portText: String(parts.port),
+                useTls: parts.useTls,
+                userName: String(a.email || ""),
+                accountName: isDef ? (accLabel + " (Default)") : accLabel,
+                dirty: false,
+            };
+        });
         smtpSheet.servers = list;
         smtpSheet.errorText = "";
         smtpSheet.selectRow(list.length > 0 ? 0 : -1);
@@ -833,25 +877,39 @@ PreferencesWindow {
             anchors.fill: parent
             dark: settings.dark
             activeControls: true
-            onHelpClicked: settings.showHelp("SMTP Servers", "Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account.")
+            onHelpClicked: settings.showHelp("SMTP Servers", "Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account. TLS encryption is always required (--ssl-reqd): port 465 uses Implicit TLS and port 587 uses STARTTLS.")
             onCancelled: smtpDialogWin.close()
             onAccepted: {
                 if (!smtpSheet.hasSelection) {
                     smtpDialogWin.close();
                     return;
                 }
-                const row = smtpSheet.servers[smtpSheet.selectedIndex];
-                const portNum = parseInt(String(smtpSheet.portText || "").trim(), 10);
-                if (!Number.isFinite(portNum) || portNum < 1 || portNum > 65535) {
-                    smtpSheet.errorText = "Port must be between 1 and 65535.";
-                    return;
+                smtpSheet.syncCurrentToServers();
+                const allRows = smtpSheet.servers || [];
+                // Validate ALL modified rows before saving any so partial bad input is rejected up front.
+                const toSave = [];
+                for (let i = 0; i < allRows.length; ++i) {
+                    const row = allRows[i];
+                    if (!row.dirty && i !== smtpSheet.selectedIndex)
+                        continue;
+                    const portNum = parseInt(String(row.portText !== undefined ? row.portText : row.port).trim(), 10);
+                    if (!Number.isFinite(portNum) || portNum < 1 || portNum > 65535) {
+                        smtpSheet.selectRow(i);
+                        smtpSheet.errorText = "Port must be between 1 and 65535.";
+                        return;
+                    }
+                    toSave.push({ index: i, accountId: row.accountId, host: row.host, port: portNum, useTls: row.useTls });
                 }
-                const res = MailStore.updateAccountSmtp(row.accountId, smtpSheet.hostNameText, portNum, smtpSheet.useTls);
-                if (res && res.ok) {
-                    smtpDialogWin.close();
-                } else {
-                    smtpSheet.errorText = (res && res.error) ? String(res.error) : "Couldn't save SMTP settings.";
+                for (let j = 0; j < toSave.length; ++j) {
+                    const item = toSave[j];
+                    const res = MailStore.updateAccountSmtp(item.accountId, item.host, item.port, item.useTls);
+                    if (!res || !res.ok) {
+                        smtpSheet.selectRow(item.index);
+                        smtpSheet.errorText = (res && res.error) ? String(res.error) : "Couldn't save SMTP settings.";
+                        return;
+                    }
                 }
+                smtpDialogWin.close();
             }
         }
     }

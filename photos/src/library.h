@@ -113,7 +113,7 @@ public:
     Q_INVOKABLE QString newAlbum(const QString &name, const QStringList &paths);
     Q_INVOKABLE void renameAlbum(const QString &id, const QString &name);
     Q_INVOKABLE void deleteAlbum(const QString &id);
-    Q_INVOKABLE void addToAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE bool addToAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex);
     Q_INVOKABLE void moveAlbumToFolder(const QString &albumId, const QString &folderId);
@@ -226,7 +226,7 @@ private:
     };
 
     void load();
-    void save() const;
+    bool save() const;
     void loadIndex();
     void saveIndex() const;
     void recomputeDuplicates();

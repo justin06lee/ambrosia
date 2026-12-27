@@ -61,6 +61,15 @@ Item {
         selectedIndex = cur.length > 0 ? Math.min(selectedIndex, cur.length - 1) : -1;
     }
 
+    function submitAll() {
+        // Never silently drop a header typed in the field when OK/Return is pressed.
+        if (!matchNib && headerInput.text.trim() !== "") {
+            if (!commitDraftHeader())
+                return;
+        }
+        accepted(headers);
+    }
+
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: root.visible && !root.matchNib
@@ -69,7 +78,7 @@ Item {
     Shortcut {
         sequences: ["Return", "Enter"]
         enabled: root.visible && !root.matchNib && !headerInput.activeFocus
-        onActivated: root.accepted(root.headers)
+        onActivated: root.submitAll()
     }
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -305,7 +314,7 @@ Item {
                 id: okMa
                 objectName: "msgHeaderOkBtn"
                 anchors.fill: parent
-                onClicked: root.accepted(root.headers)
+                onClicked: root.submitAll()
             }
         }
     }

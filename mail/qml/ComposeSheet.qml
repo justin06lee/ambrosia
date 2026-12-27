@@ -256,7 +256,7 @@ Rectangle {
             sheet.closed();
             return;
         }
-        const err = MailStore.sendMessage(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        const err = MailStore.sendMessage(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, Prefs.sendFromAccount);
         if (err !== "") {
             sheet.scheduledId = "";
             sheet.visible = false;
