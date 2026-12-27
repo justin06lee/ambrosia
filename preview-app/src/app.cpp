@@ -1619,7 +1619,11 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                     proc.kill();
                     proc.waitForFinished(1000);
                 }
-                if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+                // qpdf manual: exit 0 = ok, exit 3 = ok with warnings (output written), exit 2 = error.
+                const bool qpdfOk = done && proc.exitStatus() == QProcess::NormalExit
+                    && (proc.exitCode() == 0 || proc.exitCode() == 3)
+                    && QFileInfo(tmp).size() > 0;
+                if (qpdfOk && commitAtomic())
                     return true;
                 QFile::remove(tmp);
             }
@@ -1648,7 +1652,8 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                     proc.kill();
                     proc.waitForFinished(1000);
                 }
-                if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+                if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0
+                    && QFileInfo(tmp).size() > 0 && commitAtomic())
                     return true;
                 QFile::remove(tmp);
             }

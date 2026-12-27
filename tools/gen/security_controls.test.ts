@@ -13870,3 +13870,186 @@ Item {
         }
     });
 });
+
+describe("Round YB: external CLI exit-code, stdout & stderr semantics audit with realistic fakes and live tools", () => {
+    test("CLIPBOARD_PROBE_SCRIPT matches real wl-paste (exit 1 on empty/missing MIME, both x-kde-passwordManagerHint & application/x-kde-passwordManagerHint)", async () => {
+        const { CLIPBOARD_PROBE_SCRIPT, parseSafeProbeOutput } = await import(join(ROOT, "shell/clipboard_history.mjs"));
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-yb-wlpaste-"));
+        try {
+            const fakeBin = join(tmp, "bin");
+            mkdirSync(fakeBin, { recursive: true });
+            const statePath = join(tmp, "clip.json");
+            // Realistic wl-paste matching wl-clipboard src/wl-paste.c:
+            // - empty clipboard -> stderr "Nothing is copied", exit 1
+            // - missing --type -> stderr "No suitable type of content copied", exit 1
+            writeFileSync(
+                join(fakeBin, "wl-paste"),
+                `#!/usr/bin/env python3
+import json, os, pathlib, sys
+st = json.loads(pathlib.Path(os.environ["FAKE_CLIP"]).read_text("utf-8"))
+if not st:
+    sys.stderr.write("Nothing is copied\\n")
+    sys.exit(1)
+args = sys.argv[1:]
+if "--list-types" in args:
+    for k in st.keys():
+        sys.stdout.write(k + "\\n")
+    sys.exit(0)
+want = "text/plain"
+if "--type" in args:
+    idx = args.index("--type")
+    if idx + 1 < len(args):
+        want = args[idx + 1]
+if want not in st:
+    sys.stderr.write(f"No suitable type of content copied ({want})\\n")
+    sys.exit(1)
+sys.stdout.write(st[want])
+sys.exit(0)
+`,
+                { mode: 0o755 },
+            );
+
+            const runProbe = (seq: number, clip: Record<string, string>) => {
+                writeFileSync(statePath, JSON.stringify(clip));
+                const r = spawnSync("sh", ["-c", CLIPBOARD_PROBE_SCRIPT, "sh", String(seq)], {
+                    encoding: "utf8",
+                    timeout: 5000,
+                    env: { ...process.env, PATH: `${fakeBin}:/usr/bin:/bin`, FAKE_CLIP: statePath },
+                });
+                return { status: r.status, stdout: r.stdout };
+            };
+
+            // 1) Plain text succeeds
+            const p1 = runProbe(1, { "text/plain": "hello-world" });
+            expect(parseSafeProbeOutput(p1.stdout, 1)).toEqual({ ok: true, seq: 1, text: "hello-world" });
+            // 2) Empty clipboard (wl-paste exits 1 + "Nothing is copied") -> ERR:2 (fail closed)
+            const p2 = runProbe(2, {});
+            expect(p2.stdout.trim()).toBe("ERR:2");
+            expect(parseSafeProbeOutput(p2.stdout, 2).ok).toBe(false);
+            // 3) x-kde-passwordManagerHint=secret -> SECRET:3
+            const p3 = runProbe(3, { "text/plain": "s3cr3t", "x-kde-passwordManagerHint": "secret" });
+            expect(p3.stdout.trim()).toBe("SECRET:3");
+            // 4) application/x-kde-passwordManagerHint=secret -> SECRET:4
+            const p4 = runProbe(4, { "text/plain": "s3cr3t2", "application/x-kde-passwordManagerHint": "secret" });
+            expect(p4.stdout.trim()).toBe("SECRET:4");
+            // 5) application/x-kde-passwordManagerHint=public -> exact MIME type read, allowed!
+            const p5 = runProbe(5, { "text/plain": "public-note", "application/x-kde-passwordManagerHint": "public" });
+            expect(parseSafeProbeOutput(p5.stdout, 5)).toEqual({ ok: true, seq: 5, text: "public-note" });
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Compiled kit/livetext.h parses Tesseract 4.x stderr --list-langs & photos/src/video.cpp fitToMusic probes audio-only WAV via real ffprobe/ffmpeg", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-yb-cpp-"));
+        try {
+            const qtLib = "/opt/homebrew/lib";
+            const qtInclude = "/opt/homebrew/include";
+
+            // 1) kit/livetext.h with fake tesseract printing --list-langs to STDERR (Tesseract 4.x behavior)
+            const fakeBin = join(tmp, "bin");
+            mkdirSync(fakeBin, { recursive: true });
+            const fakeTess = join(fakeBin, "tesseract");
+            writeFileSync(
+                fakeTess,
+                `#!/usr/bin/env bash
+if [ "$1" = "--list-langs" ]; then
+  printf 'List of available languages (2):\\neng\\nkor\\n' >&2
+  exit 0
+fi
+exit 1
+`,
+                { mode: 0o755 },
+            );
+
+            const cpp = join(tmp, "test_yb.cpp");
+            const bin = join(tmp, "test_yb");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QImage>
+#include <QProcess>
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include "${join(ROOT, "kit/livetext.h")}"
+#include "${join(ROOT, "photos/src/video.h")}"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString fakeTess = QString::fromLocal8Bit(argv[1]);
+    const QString workDir = QString::fromLocal8Bit(argv[2]);
+
+    // A) Tesseract 4.x stderr --list-langs MUST still detect "eng"!
+    const QString langs = kitTesseractLangs(fakeTess);
+    assert(langs.contains(QStringLiteral("eng")));
+
+    // B) Real ffmpeg + ffprobe: audio-only 6s WAV + 2 slides with fitToMusic=true MUST
+    //    probe container duration (~6s -> 3s/slide) instead of failing on v:0 (9s fallback)!
+    if (Video::available()) {
+        QImage s1(64, 64, QImage::Format_RGB32); s1.fill(Qt::red);
+        QImage s2(64, 64, QImage::Format_RGB32); s2.fill(Qt::blue);
+        const QString p1 = workDir + "/s1.png";
+        const QString p2 = workDir + "/s2.png";
+        assert(s1.save(p1, "PNG") && s2.save(p2, "PNG"));
+        const QString wav = workDir + "/music.wav";
+        QProcess mkWav;
+        mkWav.start(QStringLiteral("ffmpeg"), {
+            QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"),
+            QStringLiteral("-i"), QStringLiteral("anullsrc=r=44100:cl=mono"),
+            QStringLiteral("-t"), QStringLiteral("6"),
+            QStringLiteral("-c:a"), QStringLiteral("pcm_s16le"), wav
+        });
+        assert(mkWav.waitForFinished(15000) && mkWav.exitCode() == 0);
+        const QString mp4 = workDir + "/show.mp4";
+        assert(Video::exportSlideshow({p1, p2}, mp4, 9.0, wav, true, 320, 240));
+        Video::Facts f;
+        assert(Video::probe(mp4, f));
+        // With 6s audio and 2 slides, output duration MUST be ~6s (NOT 2 * 9s = 18s)!
+        assert(f.duration >= 5000 && f.duration <= 7500);
+    }
+
+    std::cout << "YB_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const c = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    cpp,
+                    join(ROOT, "photos/src/video.cpp"),
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    bin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (c.status !== 0) throw new Error(`compile test_yb failed: ${c.stderr}`);
+            const r = spawnSync(bin, [fakeTess, tmp], { encoding: "utf8", timeout: 30000 });
+            if (r.status !== 0) throw new Error(`test_yb failed (${r.status}): ${r.stdout}\n${r.stderr}`);
+            expect(r.stdout).toContain("YB_CPP_OK");
+
+            // C) Verify preview-app qpdf exit-3 handling, loginitems systemctl stdout parsing, and sharing cupsctl NormalExit
+            const prevSrc = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+            expect(prevSrc).toContain("proc.exitCode() == 0 || proc.exitCode() == 3");
+            const loginSrc = readFileSync(join(ROOT, "settings/src/loginitems.cpp"), "utf8");
+            expect(loginSrc).toContain("systemctl is-enabled exits 0 for static/indirect/generated");
+            const shareSrc = readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8");
+            expect(shareSrc).toContain('line.trimmed() == u"_share_printers=1"_s');
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});
