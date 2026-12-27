@@ -219,7 +219,9 @@ QVariantList LoginItems::background() const
             QProcess active;
             active.start(u"systemctl"_s, {u"--user"_s, u"is-active"_s, u"--"_s, unit});
             if (active.waitForFinished(400)) {
-                running = active.exitCode() == 0;
+                const QString s = QString::fromUtf8(active.read(1024)).trimmed();
+                running = (active.exitStatus() == QProcess::NormalExit)
+                    && (s == u"active"_s || s == u"activating"_s || s == u"reloading"_s);
             } else {
                 active.kill();
                 active.waitForFinished(150);
@@ -233,7 +235,10 @@ QVariantList LoginItems::background() const
             QProcess en;
             en.start(u"systemctl"_s, {u"--user"_s, u"is-enabled"_s, u"--"_s, unit});
             if (en.waitForFinished(400)) {
-                enabled = en.exitCode() == 0;
+                // systemctl is-enabled exits 0 for static/indirect/generated too; inspect stdout!
+                const QString s = QString::fromUtf8(en.read(1024)).trimmed();
+                enabled = (en.exitStatus() == QProcess::NormalExit)
+                    && (s == u"enabled"_s || s == u"enabled-runtime"_s || s == u"linked"_s || s == u"alias"_s);
             } else {
                 en.kill();
                 en.waitForFinished(150);

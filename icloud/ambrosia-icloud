@@ -403,7 +403,7 @@ def secret_get(account: str, kind: str) -> str:
                 timeout=5,
             )
             if res.returncode == 0 and res.stdout:
-                return res.stdout.decode("utf-8").strip()
+                return res.stdout.decode("utf-8").rstrip("\r\n")
         except Exception:
             pass
     sf_text = _read_regular_text(_secrets_file(), 1 << 20)

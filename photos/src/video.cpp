@@ -288,9 +288,19 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     const QString absAudio = audioPath.isEmpty() ? QString() : QFileInfo(audioPath).absoluteFilePath();
     const bool hasMusic = !absAudio.isEmpty() && QFileInfo(absAudio).isFile();
     if (fitToMusic && hasMusic) {
-        Facts audioFacts;
-        if (probe(absAudio, audioFacts) && audioFacts.duration > 0)
-            dur = qBound(1.0, (double(audioFacts.duration) / 1000.0) / double(frames.size()), 30.0);
+        // Probe container duration directly (do NOT use Video::probe which filters `-select_streams v:0`
+        // and therefore fails on audio-only MP3/M4A/WAV/FLAC files!).
+        const QByteArray rawDur = run(
+            QStringLiteral("ffprobe"),
+            {QStringLiteral("-v"), QStringLiteral("error"),
+             QStringLiteral("-show_entries"), QStringLiteral("format=duration"),
+             QStringLiteral("-of"), QStringLiteral("default=noprint_wrappers=1:nokey=1"),
+             absAudio},
+            10000);
+        bool okDur = false;
+        const double secs = QString::fromUtf8(rawDur).trimmed().toDouble(&okDur);
+        if (okDur && std::isfinite(secs) && secs > 0.0 && secs < 1e6)
+            dur = qBound(1.0, secs / double(frames.size()), 30.0);
     }
 
     const QString listPath = tmp.filePath(QStringLiteral("slides.txt"));
@@ -322,17 +332,16 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
         args << QStringLiteral("-stream_loop") << QStringLiteral("-1")
              << QStringLiteral("-i") << absAudio;
     }
-    const QString vf = QStringLiteral("scale=%1:%2:force_original_aspect_ratio=decrease,pad=%1:%2:(ow-iw)/2:(oh-ih)/2:black,format=yuv420p").arg(w).arg(h);
+    const QString vf = QStringLiteral("fps=30,scale=%1:%2:force_original_aspect_ratio=decrease,pad=%1:%2:(ow-iw)/2:(oh-ih)/2:black,format=yuv420p").arg(w).arg(h);
+    const QString totalDur = QString::number(dur * double(frames.size()), 'f', 2);
     args << QStringLiteral("-vf") << vf
          << QStringLiteral("-c:v") << QStringLiteral("libx264")
-         << QStringLiteral("-r") << QStringLiteral("30")
          << QStringLiteral("-movflags") << QStringLiteral("+faststart");
     if (hasMusic) {
         args << QStringLiteral("-c:a") << QStringLiteral("aac")
-             << QStringLiteral("-b:a") << QStringLiteral("160k")
-             << QStringLiteral("-shortest");
+             << QStringLiteral("-b:a") << QStringLiteral("160k");
     }
-    args << stagingPath;
+    args << QStringLiteral("-t") << totalDur << stagingPath;
 
     QProcess proc;
     proc.setProcessChannelMode(QProcess::SeparateChannels);

@@ -60,9 +60,14 @@ void Sharing::read()
         QProcess p;
         p.start(cupsctl, {});
         if (p.waitForFinished(1200)) {
-            if (p.exitCode() == 0) {
-                const QString out = QString::fromUtf8(p.read(256 * 1024));
-                m_printerSharing = out.contains(u"_share_printers=1"_s);
+            if (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) {
+                const QStringList lines = QString::fromUtf8(p.read(256 * 1024)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                for (const QString &line : lines) {
+                    if (line.trimmed() == u"_share_printers=1"_s) {
+                        m_printerSharing = true;
+                        break;
+                    }
+                }
             }
         } else {
             p.kill();

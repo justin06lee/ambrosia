@@ -57,6 +57,8 @@ inline QString kitTesseractLangs(const QString &bin)
     s_checked = true;
 
     QProcess listProc;
+    // Tesseract 5.x prints --list-langs to stdout, while Tesseract 4.x prints to stderr.
+    listProc.setProcessChannelMode(QProcess::MergedChannels);
     listProc.start(bin, {QStringLiteral("--list-langs")});
     if (!listProc.waitForStarted(2000) || !listProc.waitForFinished(3000)) {
         listProc.kill();
