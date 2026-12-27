@@ -112,6 +112,7 @@ private:
     void deviceStateChanged(int state, int reason);
     void abortInFlightJoin();
     void activate(const NMVariantMapMap &settings, const QString &ssid, const QString &accessPoint);
+    void activateSaved(const QString &connPath, const QString &devUni, const QString &apPath, const QString &ssid, quint64 seq);
 
     NetworkManager::WirelessDevice::Ptr m_device;
     QTimer m_refresh;

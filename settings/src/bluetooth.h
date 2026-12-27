@@ -43,6 +43,7 @@ class Bluetooth : public QObject
     // Active BlueZ pairing agent prompt, or {}:
     // {kind: "passkey" | "pinCode" | "confirm" | "justWorks" | "displayPasskey" | "displayPin", address, name, passkey, entered}.
     Q_PROPERTY(QVariantMap pairingRequest READ pairingRequest NOTIFY pairingRequestChanged)
+    Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
 
 public:
     explicit Bluetooth(QObject *parent = nullptr);
@@ -60,6 +61,7 @@ public:
     bool watching() const { return m_watching; }
     void setWatching(bool on);
     QVariantMap pairingRequest() const { return m_pairingRequest; }
+    QString lastError() const { return m_lastError; }
 
     Q_INVOKABLE void setEnabled(bool on);
     // Pairs first if it isn't paired. A failure says so through failed.
@@ -82,6 +84,7 @@ Q_SIGNALS:
     void discoveringChanged();
     void watchingChanged();
     void pairingRequestChanged();
+    void lastErrorChanged();
     void failed(const QString &address, const QString &name);
 
 private:
@@ -95,7 +98,8 @@ private:
     void unregisterPairingAgent();
     void setPairingRequest(const QVariantMap &req);
     void connectPaired(const BluezQt::DevicePtr &device);
-    void done(const QString &address, bool ok, const QString &name);
+    void done(const QString &address, bool ok, const QString &name, const QString &detail = QString());
+    void watchActionCall(BluezQt::PendingCall *call, const QString &address, const QString &name, const QString &actionVerb);
 
     BluezQt::Manager *m_manager;
     BluezQt::AdapterPtr m_adapter;
@@ -110,6 +114,7 @@ private:
     QVariantList m_nearby;
     QVariantList m_blockedDevices;
     QSet<QString> m_busy;
+    QString m_lastError;
     bool m_watching = false;
     bool m_ready = false;
     bool m_controller = false;

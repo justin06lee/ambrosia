@@ -527,11 +527,11 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
                     Q_EMIT joinFailed(ssid, true);
                     return;
                 }
-                activateConnection(connPath, devUni, apPath);
+                activateSaved(connPath, devUni, apPath, ssid, seq);
             });
             return;
         }
-        activateConnection(connection->path(), m_device->uni(), apPath);
+        activateSaved(connection->path(), m_device->uni(), apPath, ssid, m_joinSeq);
         return;
     }
     activate(connectionFor(ssid, securityOf(m_device, ap), password, user, false), ssid, apPath);
@@ -598,7 +598,23 @@ void WiFi::addNetwork(const QString &ssid, const QString &security, const QStrin
         }
         m_madePath = reply.value().path();
         if (m_device && enabled())
-            activateConnection(m_madePath, m_device->uni(), QStringLiteral("/"));
+            activateSaved(m_madePath, m_device->uni(), QStringLiteral("/"), ssid, seq);
+    });
+}
+
+void WiFi::activateSaved(const QString &connPath, const QString &devUni, const QString &apPath, const QString &ssid, quint64 seq)
+{
+    auto *watcher = new QDBusPendingCallWatcher(activateConnection(connPath, devUni, apPath), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, seq, ssid](QDBusPendingCallWatcher *call) {
+        const QDBusPendingReply<QDBusObjectPath> reply = *call;
+        call->deleteLater();
+        if (seq != m_joinSeq)
+            return;
+        if (reply.isError()) {
+            qWarning("Settings: couldn't activate %s: %s", qPrintable(ssid), qPrintable(reply.error().message()));
+            abortInFlightJoin();
+            Q_EMIT joinFailed(ssid, false);
+        }
     });
 }
 

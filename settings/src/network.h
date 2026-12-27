@@ -32,6 +32,7 @@ class Network : public QObject
     Q_PROPERTY(QVariantList vpns READ vpns NOTIFY servicesChanged)
     Q_PROPERTY(bool firewallActive READ firewallActive NOTIFY firewallChanged)
     Q_PROPERTY(QString firewallBackend READ firewallBackend NOTIFY firewallChanged)
+    Q_PROPERTY(QString firewallError READ firewallError NOTIFY firewallChanged)
 
 public:
     explicit Network(QObject *parent = nullptr);
@@ -42,9 +43,11 @@ public:
     QVariantList vpns() const { return m_vpns; }
     bool firewallActive() const { return m_firewallActive; }
     QString firewallBackend() const { return m_firewallBackend; }
+    QString firewallError() const { return m_firewallError; }
 
     Q_INVOKABLE void readFirewall();
     Q_INVOKABLE void setFirewallActive(bool on);
+    Q_INVOKABLE void clearFirewallError();
 
     // Make Inactive leaves it and stops it joining on its own, kept in its
     // saved connection; Make Active undoes both.
@@ -79,4 +82,5 @@ private:
     QVariantList m_vpns;
     bool m_firewallActive = false;
     QString m_firewallBackend;
+    QString m_firewallError;
 };

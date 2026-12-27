@@ -580,12 +580,25 @@ void Network::readFirewall()
     }
 }
 
+void Network::clearFirewallError()
+{
+    if (!m_firewallError.isEmpty()) {
+        m_firewallError.clear();
+        Q_EMIT firewallChanged();
+    }
+}
+
 void Network::setFirewallActive(bool on)
 {
+    if (!m_firewallError.isEmpty()) {
+        m_firewallError.clear();
+        Q_EMIT firewallChanged();
+    }
     if (m_firewallBackend.isEmpty())
         readFirewall();
     if (m_firewallBackend.isEmpty()) {
         m_firewallActive = false;
+        m_firewallError = tr("No supported firewall service is installed.");
         Q_EMIT firewallChanged();
         return;
     }
@@ -601,12 +614,27 @@ void Network::setFirewallActive(bool on)
     connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
         if (err == QProcess::FailedToStart) {
             proc->deleteLater();
+            m_firewallError = tr("Couldn’t start pkexec to change firewall settings.");
             readFirewall();
+            Q_EMIT firewallChanged();
         }
     });
-    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc](int, QProcess::ExitStatus) {
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc](int code, QProcess::ExitStatus st) {
+        proc->setReadChannel(QProcess::StandardError);
+        const QString errOut = QString::fromLocal8Bit(proc->read(4096)).trimmed();
         proc->deleteLater();
+        if (st != QProcess::NormalExit || code != 0) {
+            if (code == 126 || code == 127)
+                m_firewallError = tr("Authentication was cancelled or denied.");
+            else
+                m_firewallError = errOut.isEmpty()
+                    ? tr("Couldn’t change firewall state (exit code %1).").arg(code)
+                    : errOut;
+        } else {
+            m_firewallError.clear();
+        }
         readFirewall();
+        Q_EMIT firewallChanged();
     });
     const QString unit = m_firewallBackend + QStringLiteral(".service");
     proc->start(QStringLiteral("pkexec"),

@@ -421,6 +421,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
             return;
         }
         m_connected = true;
+        m_syncFailed = false;
         m_statusText = m_serverInfo;
         Q_EMIT connectionChanged();
         Q_EMIT connectFinished(true, m_serverInfo);
@@ -451,6 +452,7 @@ void MessagesClient::disconnectServer()
     ++m_connectSeq;
     m_poll.stop();
     m_connected = false;
+    m_syncFailed = false;
     if (m_busy) {
         m_busy = false;
         Q_EMIT busyChanged();
@@ -475,12 +477,38 @@ void MessagesClient::refreshChats()
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        if (!m_connected || reply->error() != QNetworkReply::NoError)
+        if (!m_connected)
             return;
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
+            const QString err = sanitizeNetworkError(reply->errorString());
+            const QString msg = QStringLiteral("Couldn’t refresh conversations: ")
+                + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
+            m_statusText = msg;
+            Q_EMIT connectionChanged();
+            if (!m_syncFailed) {
+                m_syncFailed = true;
+                Q_EMIT saveError(msg);
+            }
+            return;
+        }
         QJsonParseError parseErr;
         const QJsonDocument doc = QJsonDocument::fromJson(reply->read(8 << 20), &parseErr);
-        if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+        if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
+            const QString msg = QStringLiteral("Couldn’t refresh conversations: invalid server response.");
+            m_statusText = msg;
+            Q_EMIT connectionChanged();
+            if (!m_syncFailed) {
+                m_syncFailed = true;
+                Q_EMIT saveError(msg);
+            }
             return;
+        }
+        if (m_syncFailed) {
+            m_syncFailed = false;
+            m_statusText = m_serverInfo;
+            Q_EMIT connectionChanged();
+        }
         const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
         static const QStringList palette = {
             QStringLiteral("#5aa9ff"), QStringLiteral("#34c759"), QStringLiteral("#af52de"),
@@ -579,12 +607,38 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
     QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 10000));
     connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid] {
         reply->deleteLater();
-        if (!m_connected || reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
+        if (!m_connected || chatGuid != m_activeChatGuid)
             return;
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
+            const QString err = sanitizeNetworkError(reply->errorString());
+            const QString msg = QStringLiteral("Couldn’t load messages: ")
+                + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
+            m_statusText = msg;
+            Q_EMIT connectionChanged();
+            if (!m_syncFailed) {
+                m_syncFailed = true;
+                Q_EMIT saveError(msg);
+            }
+            return;
+        }
         QJsonParseError parseErr;
         const QJsonDocument doc = QJsonDocument::fromJson(reply->read(16 << 20), &parseErr);
-        if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+        if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
+            const QString msg = QStringLiteral("Couldn’t load messages: invalid server response.");
+            m_statusText = msg;
+            Q_EMIT connectionChanged();
+            if (!m_syncFailed) {
+                m_syncFailed = true;
+                Q_EMIT saveError(msg);
+            }
             return;
+        }
+        if (m_syncFailed) {
+            m_syncFailed = false;
+            m_statusText = m_serverInfo;
+            Q_EMIT connectionChanged();
+        }
         const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
 
         // Fold tapback additions (2000–2005) and removals (3000–3005) in chronological
@@ -1159,26 +1213,41 @@ void MessagesClient::resolveAttachment(const QString &guid, const QString &name,
     if (!endpoint.isValid())
         return;
     QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 30000));
-    connect(reply, &QNetworkReply::finished, this, [reply, attDir, destPath, cb = std::move(onReady)] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, attDir, destPath, cb = std::move(onReady)] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError)
-            return;
-        constexpr qint64 kMaxAtt = 50 * 1024 * 1024;
-        const QByteArray data = reply->read(kMaxAtt + 1);
-        if (data.isEmpty() || data.size() > kMaxAtt)
-            return;
-        if (!QDir().mkpath(attDir))
-            return;
-        QSaveFile sf(destPath);
-        if (!sf.open(QIODevice::WriteOnly))
-            return;
-        sf.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        if (sf.write(data) != data.size()) {
-            sf.cancelWriting();
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
+            const QString err = sanitizeNetworkError(reply->errorString());
+            Q_EMIT saveError(QStringLiteral("Couldn’t download attachment: ")
+                             + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
             return;
         }
-        if (sf.commit())
-            cb(destPath);
+        constexpr qint64 kMaxAtt = 50 * 1024 * 1024;
+        const QByteArray data = reply->read(kMaxAtt + 1);
+        if (data.isEmpty()) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t download attachment: empty response from server."));
+            return;
+        }
+        if (data.size() > kMaxAtt) {
+            Q_EMIT saveError(QStringLiteral("Attachment is larger than the 50 MB limit."));
+            return;
+        }
+        if (!QDir().mkpath(attDir)) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t create attachment cache folder. Check disk space and permissions."));
+            return;
+        }
+        QSaveFile sf(destPath);
+        if (!sf.open(QIODevice::WriteOnly)) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t cache attachment (%1).").arg(sf.errorString()));
+            return;
+        }
+        sf.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        if (sf.write(data) != data.size() || !sf.commit()) {
+            sf.cancelWriting();
+            Q_EMIT saveError(QStringLiteral("Couldn’t cache attachment (%1).").arg(sf.errorString()));
+            return;
+        }
+        cb(destPath);
     });
 }
 
@@ -1224,27 +1293,35 @@ void MessagesClient::saveAttachment(QQuickWindow *parent, const QString &guid, c
         dialog->winId();
         if (safeParent && dialog->windowHandle())
             dialog->windowHandle()->setTransientParent(safeParent);
-        connect(dialog, &QFileDialog::fileSelected, this, [absSrc = fi.absoluteFilePath()](const QString &destPath) {
+        connect(dialog, &QFileDialog::fileSelected, this, [this, absSrc = fi.absoluteFilePath()](const QString &destPath) {
             if (destPath.isEmpty())
                 return;
             const QFileInfo si(absSrc);
-            if (!si.isFile() || si.size() > 50 * 1024 * 1024)
-                return;
-            QFile in(absSrc);
-            if (!in.open(QIODevice::ReadOnly))
-                return;
-            const QByteArray data = in.read(50 * 1024 * 1024 + 1);
-            if (data.size() > 50 * 1024 * 1024)
-                return;
-            QSaveFile out(destPath);
-            if (!out.open(QIODevice::WriteOnly))
-                return;
-            if (out.write(data) != data.size()) {
-                out.cancelWriting();
+            if (!si.isFile() || si.size() > 50 * 1024 * 1024) {
+                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment: source file is unavailable."));
                 return;
             }
-            if (out.commit())
-                QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+            QFile in(absSrc);
+            if (!in.open(QIODevice::ReadOnly)) {
+                Q_EMIT saveError(QStringLiteral("Couldn’t read attachment (%1).").arg(in.errorString()));
+                return;
+            }
+            const QByteArray data = in.read(50 * 1024 * 1024 + 1);
+            if (data.size() > 50 * 1024 * 1024) {
+                Q_EMIT saveError(QStringLiteral("Attachment is larger than the 50 MB limit."));
+                return;
+            }
+            QSaveFile out(destPath);
+            if (!out.open(QIODevice::WriteOnly)) {
+                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment (%1).").arg(out.errorString()));
+                return;
+            }
+            if (out.write(data) != data.size() || !out.commit()) {
+                out.cancelWriting();
+                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment (%1).").arg(out.errorString()));
+                return;
+            }
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
         });
         dialog->open();
     });
@@ -1294,12 +1371,40 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
     if (!endpoint.isValid())
         return;
     const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
+    const QString chatGuid = m_activeChatGuid;
     QJsonObject body;
-    body[QStringLiteral("chatGuid")] = m_activeChatGuid;
+    body[QStringLiteral("chatGuid")] = chatGuid;
     body[QStringLiteral("selectedMessageGuid")] = messageGuid;
     body[QStringLiteral("reaction")] = removing ? (QLatin1Char('-') + kind) : kind;
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
-    connect(reply, &QNetworkReply::finished, reply, &QObject::deleteLater);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid, messageGuid, reaction, removing] {
+        reply->deleteLater();
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() == QNetworkReply::NoError && httpStatus < 400)
+            return;
+        // Roll back the optimistic reaction toggle if the server rejected or dropped it.
+        if (chatGuid == m_activeChatGuid) {
+            for (int i = 0; i < m_activeMessages.size(); ++i) {
+                QVariantMap m = m_activeMessages[i].toMap();
+                if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
+                    QStringList rx = m.value(QStringLiteral("reactions")).toStringList();
+                    if (removing) {
+                        if (!rx.contains(reaction))
+                            rx.append(reaction);
+                    } else {
+                        rx.removeOne(reaction);
+                    }
+                    m[QStringLiteral("reactions")] = rx;
+                    m_activeMessages[i] = m;
+                    Q_EMIT messagesChanged();
+                    break;
+                }
+            }
+        }
+        const QString err = sanitizeNetworkError(reply->errorString());
+        Q_EMIT saveError(QStringLiteral("Couldn’t send reaction: ")
+                         + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
+    });
 }
 
 void MessagesClient::startNewChat(const QString &address, const QString &message)
@@ -1367,14 +1472,19 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
         reply->deleteLater();
         if (!m_connected)
             return;
-        if (reply->error() == QNetworkReply::NoError) {
-            QJsonParseError parseErr;
-            const QJsonDocument doc = QJsonDocument::fromJson(reply->read(1 << 20), &parseErr);
-            const QJsonObject root = (parseErr.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
-            const QString newGuid = root.value(QStringLiteral("data")).toObject().value(QStringLiteral("guid")).toString();
-            if (!newGuid.isEmpty())
-                m_activeChatGuid = newGuid;
+        const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
+            const QString err = sanitizeNetworkError(reply->errorString());
+            Q_EMIT saveError(QStringLiteral("Couldn’t start conversation: ")
+                             + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
+            return;
         }
+        QJsonParseError parseErr;
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->read(1 << 20), &parseErr);
+        const QJsonObject root = (parseErr.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
+        const QString newGuid = root.value(QStringLiteral("data")).toObject().value(QStringLiteral("guid")).toString();
+        if (!newGuid.isEmpty())
+            m_activeChatGuid = newGuid;
         refreshChats();
         if (!m_activeChatGuid.isEmpty())
             fetchMessages(m_activeChatGuid);

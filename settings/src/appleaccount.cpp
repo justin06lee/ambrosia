@@ -13,6 +13,19 @@
 
 namespace
 {
+void secureZero(void *p, size_t n)
+{
+    if (!p || n == 0)
+        return;
+#if defined(__APPLE__)
+    volatile unsigned char *vp = static_cast<volatile unsigned char *>(p);
+    while (n-- > 0)
+        *vp++ = 0;
+#else
+    ::explicit_bzero(p, n);
+#endif
+}
+
 bool isSafeServiceKey(const QString &service)
 {
     if (service.isEmpty() || service.size() > 32)
@@ -140,11 +153,16 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
         if (err != QProcess::FailedToStart)
             return;
         const QString msg = proc->errorString();
+        const QString human = msg.isEmpty() ? QStringLiteral("iCloud helper could not be started.") : msg;
         proc->deleteLater();
         m_busy = false;
         Q_EMIT busyChanged();
-        if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa"))
-            Q_EMIT authFinished(false, msg.isEmpty() ? QStringLiteral("iCloud helper could not be started") : msg);
+        if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
+            Q_EMIT authFinished(false, human);
+        } else {
+            m_lastError = human;
+            Q_EMIT changed();
+        }
     });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus exitStatus) {
         proc->setReadChannel(QProcess::StandardOutput);
@@ -168,11 +186,16 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
             Q_EMIT twoFactorNeeded();
             return;
         }
+        const bool ok = exitStatus == QProcess::NormalExit && code == 0 && json.value(QStringLiteral("ok")).toBool(true);
         if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
-            const bool ok = exitStatus == QProcess::NormalExit && code == 0 && json.value(QStringLiteral("ok")).toBool(true);
             Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
             if (ok)
                 syncNow();
+        } else if (!ok && m_lastError.isEmpty()) {
+            m_lastError = msg.isEmpty()
+                ? QStringLiteral("iCloud operation failed (exit code %1).").arg(code)
+                : msg;
+            Q_EMIT changed();
         }
     });
     proc->start(executable(), args);
@@ -189,7 +212,7 @@ void AppleAccount::loginApp(const QString &appleId, const QString &name, const Q
     QByteArray secret = appPassword.trimmed().toUtf8();
     runHelper(args, secret, QStringLiteral("login-app"));
     if (!secret.isEmpty())
-        ::explicit_bzero(secret.data(), size_t(secret.size()));
+        secureZero(secret.data(), size_t(secret.size()));
 }
 
 void AppleAccount::loginWeb(const QString &appleId, const QString &password)
@@ -198,7 +221,7 @@ void AppleAccount::loginWeb(const QString &appleId, const QString &password)
     QByteArray secret = password.toUtf8();
     runHelper(args, secret, QStringLiteral("login-web"));
     if (!secret.isEmpty())
-        ::explicit_bzero(secret.data(), size_t(secret.size()));
+        secureZero(secret.data(), size_t(secret.size()));
 }
 
 void AppleAccount::verifyTwoFactor(const QString &code)

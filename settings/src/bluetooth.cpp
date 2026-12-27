@@ -576,8 +576,10 @@ void Bluetooth::connectDevice(const QString &address)
             setPairingRequest({});
         }
         if (call->error()) {
-            qWarning("Settings: pairing with %s failed: %s", qPrintable(device->name()), qPrintable(call->errorText()));
-            done(device->address(), false, device->name());
+            const QString err = call->errorText().trimmed();
+            qWarning("Settings: pairing with %s failed: %s", qPrintable(device->name()), qPrintable(err));
+            done(device->address(), false, device->name(),
+                 err.isEmpty() ? QString() : tr("Couldn’t pair with “%1”: %2").arg(device->name().isEmpty() ? device->address() : device->name(), err));
             return;
         }
         device->setTrusted(true);
@@ -595,18 +597,54 @@ void Bluetooth::connectPaired(const DevicePtr &device)
     connect(call, &PendingCall::finished, this, [this, device](PendingCall *call) {
         // Some (a keyboard, a mouse) are connected by pairing already.
         const bool ok = !call->error() || device->isConnected();
-        if (!ok)
-            qWarning("Settings: connecting %s failed: %s", qPrintable(device->name()), qPrintable(call->errorText()));
-        done(device->address(), ok, device->name());
+        QString detail;
+        if (!ok) {
+            const QString err = call->errorText().trimmed();
+            qWarning("Settings: connecting %s failed: %s", qPrintable(device->name()), qPrintable(err));
+            if (!err.isEmpty())
+                detail = tr("Couldn’t connect to “%1”: %2").arg(device->name().isEmpty() ? device->address() : device->name(), err);
+        }
+        done(device->address(), ok, device->name(), detail);
     });
 }
 
-void Bluetooth::done(const QString &address, bool ok, const QString &name)
+void Bluetooth::done(const QString &address, bool ok, const QString &name, const QString &detail)
 {
     m_busy.remove(address);
     m_refresh.start();
-    if (!ok)
+    if (ok) {
+        if (!m_lastError.isEmpty()) {
+            m_lastError.clear();
+            Q_EMIT lastErrorChanged();
+        }
+        return;
+    }
+    m_lastError = detail;
+    Q_EMIT lastErrorChanged();
+    Q_EMIT failed(address, name);
+}
+
+void Bluetooth::watchActionCall(PendingCall *call, const QString &address, const QString &name, const QString &actionVerb)
+{
+    const QString label = name.isEmpty() ? address : name;
+    if (!call) {
+        m_lastError = tr("Couldn’t %1 “%2”.").arg(actionVerb, label);
+        Q_EMIT lastErrorChanged();
         Q_EMIT failed(address, name);
+        return;
+    }
+    connect(call, &PendingCall::finished, this, [this, address, name, label, actionVerb](PendingCall *finished) {
+        m_refresh.start();
+        if (!finished->error())
+            return;
+        const QString err = finished->errorText().trimmed();
+        qWarning("Settings: %s %s failed: %s", qPrintable(actionVerb), qPrintable(label), qPrintable(err));
+        m_lastError = err.isEmpty()
+            ? tr("Couldn’t %1 “%2”.").arg(actionVerb, label)
+            : tr("Couldn’t %1 “%2”: %3").arg(actionVerb, label, err);
+        Q_EMIT lastErrorChanged();
+        Q_EMIT failed(address, name);
+    });
 }
 
 void Bluetooth::disconnectDevice(const QString &address)
@@ -614,7 +652,7 @@ void Bluetooth::disconnectDevice(const QString &address)
     if (dryRun("disconnect Bluetooth device"))
         return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr())
-        device->disconnectFromDevice();
+        watchActionCall(device->disconnectFromDevice(), device->address(), device->name(), tr("disconnect"));
 }
 
 void Bluetooth::rename(const QString &address, const QString &name)
@@ -623,7 +661,7 @@ void Bluetooth::rename(const QString &address, const QString &name)
         return;
     const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr();
     if (device && !name.trimmed().isEmpty())
-        device->setName(name.trimmed());
+        watchActionCall(device->setName(name.trimmed()), device->address(), device->name(), tr("rename"));
 }
 
 void Bluetooth::forget(const QString &address)
@@ -631,7 +669,7 @@ void Bluetooth::forget(const QString &address)
     if (dryRun("forget Bluetooth device"))
         return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr())
-        m_adapter->removeDevice(device);
+        watchActionCall(m_adapter->removeDevice(device), device->address(), device->name(), tr("forget"));
 }
 
 void Bluetooth::unblockDevice(const QString &address)
@@ -639,7 +677,7 @@ void Bluetooth::unblockDevice(const QString &address)
     if (dryRun("unblock Bluetooth device"))
         return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr()) {
-        device->setBlocked(false);
+        watchActionCall(device->setBlocked(false), device->address(), device->name(), tr("unblock"));
         m_refresh.start();
     }
 }
