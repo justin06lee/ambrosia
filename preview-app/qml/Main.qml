@@ -35,6 +35,7 @@ QtObject {
         for (const group of View.groups(files, file => App.isPdf(file), Prefs.separate)) {
             const fresh = [];
             const seenInFresh = {};
+            const ownerHits = [];
             let activated = null;
             for (const file of group) {
                 const key = String(file || "");
@@ -43,8 +44,13 @@ QtObject {
                 const owner = findWindowHolding(key);
                 if (owner) {
                     const idx = owner.files.findIndex(f => String(f) === key);
-                    if (idx >= 0 && !owner.pdf)
-                        owner.index = idx;
+                    let rec = ownerHits.find(h => h.owner === owner);
+                    if (!rec) {
+                        rec = { owner: owner, indices: [] };
+                        ownerHits.push(rec);
+                    }
+                    if (idx >= 0 && rec.indices.indexOf(idx) < 0)
+                        rec.indices.push(idx);
                     if (wantMarkup && owner.canMarkup)
                         owner.markupShown = true;
                     activated = owner;
@@ -54,6 +60,10 @@ QtObject {
                     continue;
                 seenInFresh[key] = true;
                 fresh.push(file);
+            }
+            for (const hit of ownerHits) {
+                if (!hit.owner.pdf && hit.indices.length > 0 && hit.indices.indexOf(hit.owner.index) < 0)
+                    hit.owner.index = hit.indices[0];
             }
             if (activated)
                 App.activate(activated);
