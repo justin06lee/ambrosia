@@ -137,11 +137,23 @@ export function buildAppModule(
             const srcPath = join(qmlDir, entry);
             const dstPath = join(moduleDir, entry);
             if (/\.(m?js)$/.test(entry)) {
-                const text = readFileSync(srcPath, "utf8");
-                if (text.includes("../../kit/") && existsSync(repoKitDir)) {
-                    if (!existsSync(kitLinkPath))
-                        symlinkSync(repoKitDir, kitLinkPath);
-                    writeFileSync(dstPath, text.replaceAll("../../kit/", "../kit/"));
+                let text = readFileSync(srcPath, "utf8");
+                const relRe = /\.\.\/\.\.\/([A-Za-z0-9_.-]+)\//g;
+                let rewritten = false;
+                let rm: RegExpExecArray | null;
+                while ((rm = relRe.exec(text)) !== null) {
+                    const top = rm[1];
+                    if (!top) continue;
+                    const repoSub = join(repoRoot, top);
+                    const linkSub = join(rootTmpDir, top);
+                    if (existsSync(repoSub)) {
+                        if (!existsSync(linkSub))
+                            symlinkSync(repoSub, linkSub);
+                        rewritten = true;
+                    }
+                }
+                if (rewritten) {
+                    writeFileSync(dstPath, text.replace(/\.\.\/\.\.\/([A-Za-z0-9_.-]+)\//g, "../$1/"));
                 } else {
                     symlinkSync(srcPath, dstPath);
                 }

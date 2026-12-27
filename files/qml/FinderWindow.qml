@@ -1101,8 +1101,17 @@ Window {
     }
 
     function newFolder() {
-        if (local)
-            run(FileOps.newFolder(url), { select: true, edit: true });
+        if (!local)
+            return;
+        if (isPanel) {
+            newFolderSheet.folderName = "";
+            newFolderSheet.errorText = "";
+            newFolderSheet.parentFolderName = title || "Folder";
+            newFolderOverlay.visible = true;
+            newFolderSheet.focusInput();
+            return;
+        }
+        run(FileOps.newFolder(url), { select: true, edit: true });
     }
     function newFolderWithSelection() {
         if (hasSelection && local && localItems && !inTrash)
@@ -2264,6 +2273,43 @@ Window {
             anchors.fill: parent
             z: 2
         }
+        Item {
+            id: newFolderOverlay
+            objectName: "newFolderOverlay"
+            visible: false
+            anchors.fill: parent
+            z: 3
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, Theme.dark ? 0.35 : 0.16)
+                MouseArea { anchors.fill: parent }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: newFolderSheet.implicitWidth
+                height: newFolderSheet.implicitHeight
+                radius: 12
+                clip: true
+                border.width: 1
+                border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+                NewFolderSheet {
+                    id: newFolderSheet
+                    objectName: "newFolderSheet"
+                    anchors.fill: parent
+                    dark: Theme.dark
+                    onCancelled: newFolderOverlay.visible = false
+                    onAccepted: (name) => {
+                        const op = FileOps.newFolderNamed(win.url, name);
+                        if (op < 0) {
+                            newFolderSheet.errorText = qsTr("A folder named “%1” couldn’t be created.").arg(name);
+                            return;
+                        }
+                        newFolderOverlay.visible = false;
+                        win.run(op, { select: true, edit: false });
+                    }
+                }
+            }
+        }
         EncryptDiskSheet {
             id: encryptDiskSheet
             anchors.fill: parent
@@ -2646,7 +2692,8 @@ Window {
             } else return;
             break;
         case Qt.Key_Escape:
-            if (win.lookOpen) win.closeLook();
+            if (newFolderOverlay.visible) newFolderOverlay.visible = false;
+            else if (win.lookOpen) win.closeLook();
             else if (win.searchOpen && (!win.hasSelection || win.view === "gallery")) win.closeSearch();
             else if (win.isPanel) win.close(); // Cancel
             else if (win.view !== "gallery") win.clearSelection();

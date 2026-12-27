@@ -3617,4 +3617,508 @@ Item {
             mod.cleanup();
         }
     });
+
+    test("13. Calendar CalendarWindow.qml: AddEventsSheet picks destination among 2 calendars on ICS import & Escape cancels", () => {
+        const mod = buildAppModule(ROOT, "calendar", "Calendar", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property bool hour24: false
+    property bool dayFirst: false
+    property bool speaking: false
+    property int weekStarts: 0
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal newEventRequested()
+    signal dayAsked(string day)
+    signal filesGiven(var files)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function copy(t) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function takeFiles() { return []; }
+    function takeNewEvent() { return false; }
+    function askedDay() { return "2026-12-27"; }
+    function openUrl(u) {}
+    function reveal(p) {}
+    function shareText(t, s, b) {}
+    function makePrintPdf(t, ls, u, sz) { return false; }
+    function chooseImportFiles() {}
+    function exportIcs(u, t) { return true; }
+    function zoneHere() { return "UTC"; }
+    function zoneOffset(name, at) { return 0; }
+    function timeZones() { return ["UTC", "America/New_York"]; }
+    function birthdays() { return []; }
+    function notify(a, b, c) {}
+    function clearNotifications() {}
+}`,
+            },
+            {
+                name: "Store",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string root: "/tmp/calendars"
+    property var writeCalls: []
+    signal changed()
+    signal remindersChanged()
+    function read() {
+        return [
+            { id: "home", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Home\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nEND:VCALENDAR\\r\\n" },
+            { id: "work", stamp: 1700000000000, text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#34C759\\r\\nEND:VCALENDAR\\r\\n" }
+        ];
+    }
+    function readReminders() { return []; }
+    function write(id, text) { writeCalls = writeCalls.concat([{ id: id, text: text }]); return true; }
+    function remove(id) { return true; }
+    function saveReminder(id, text) { return true; }
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_calendar.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Calendar
+
+Item {
+    width: 1000; height: 750
+    ${QML_FIND_HELPER}
+
+    CalendarWindow {
+        id: calWin
+        visible: true
+
+        TestCase {
+            name: "RealCalendarWindowAddEvents"
+            when: windowShown
+
+            function test_add_events_sheet_imports_into_chosen_calendar_and_escape_cancels() {
+                Theme.reduceMotion = true;
+                calWin.requestActivate();
+                wait(60);
+                const ics = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\n"
+                    + "BEGIN:VEVENT\\r\\nUID:ev-1\\r\\nSUMMARY:Design Sync\\r\\nDTSTART;VALUE=DATE:20261228\\r\\nDTEND;VALUE=DATE:20261229\\r\\nEND:VEVENT\\r\\n"
+                    + "BEGIN:VEVENT\\r\\nUID:ev-2\\r\\nSUMMARY:Ship Review\\r\\nDTSTART;VALUE=DATE:20261229\\r\\nDTEND;VALUE=DATE:20261230\\r\\nEND:VEVENT\\r\\n"
+                    + "END:VCALENDAR\\r\\n";
+
+                const addSheet = findByName(calWin, "addEventsSheet");
+                const calPop = findByName(calWin, "addEventsCalPopup");
+                verify(addSheet && calPop);
+
+                // 1. Import opens AddEventsSheet -> Escape cancels with 0 Store.write calls
+                calWin.takeIn([{ name: "invite.ics", text: ics }]);
+                tryCompare(addSheet, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(addSheet, "visible", false);
+                compare(Store.writeCalls.length, 0);
+
+                // 2. Re-import -> click popup to pick "Work" (2nd calendar) -> Return imports BOTH events into "work", leaving "home" untouched!
+                calWin.takeIn([{ name: "invite.ics", text: ics }]);
+                tryCompare(addSheet, "visible", true);
+                mouseClick(calPop, calPop.width / 2, calPop.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(addSheet.calendars[addSheet.selectedIndex], "Work");
+                keyClick(Qt.Key_Return);
+                tryCompare(addSheet, "visible", false);
+                compare(Store.writeCalls.length, 1);
+                compare(Store.writeCalls[0].id, "work");
+                verify(Store.writeCalls[0].text.indexOf("SUMMARY:Design Sync") >= 0);
+                verify(Store.writeCalls[0].text.indexOf("SUMMARY:Ship Review") >= 0);
+
+                calWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealCalendarWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealCalendarWindowAddEvents::test_add_events_sheet_imports_into_chosen_calendar_and_escape_cancels()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("14. Files FinderWindow.qml (Save panel): NewFolderSheet validates names, Escape cancels, Return calls FileOps.newFolderNamed", () => {
+        const mod = buildAppModule(ROOT, "files", "Files", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property bool panelMode: true
+    property var expand: []
+    property string select: ""
+    signal openRequested(url u)
+    signal showSettingsRequested()
+    function openWindow(u) {}
+    function openPanel(p) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function exists(u) { return false; }
+    function accepts(u, f) { return true; }
+    function isLocal(u) { return String(u).indexOf("file://") === 0; }
+    function appsFor(u) { return []; }
+    function openWith(us, a) {}
+    function openUrls(us) {}
+    function tell(m) {}
+    function ask(m) { return ({}); }
+    function quickLook(u) {}
+    function recentItems() { return []; }
+    function takePendingOpen() { return []; }
+    function roomOn(u) { return "100 GB available"; }
+}`,
+            },
+            {
+                name: "FileOps",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool canUndo: false
+    property bool canRedo: false
+    property string undoLabel: ""
+    property string redoLabel: ""
+    property var namedFolderCalls: []
+    signal finished(int id, var urls, bool ok)
+    signal progressChanged()
+    function newFolder(dir) { return 1; }
+    function newFolderNamed(dir, name) {
+        namedFolderCalls = namedFolderCalls.concat([{ dir: String(dir), name: name }]);
+        return name === "Existing" ? -1 : 42;
+    }
+    function newFolderWithSelection(d, u) { return 2; }
+    function rename(u, n) { return 3; }
+    function duplicate(u) { return 4; }
+    function makeAlias(u) { return 5; }
+    function trash(u) { return 6; }
+    function deletePermanently(u) { return 7; }
+    function copy(u) {}
+    function cut(u) {}
+    function paste(d, m) { return 8; }
+    function canPaste() { return false; }
+    function copyText(t) {}
+    function copyPathnames(u) {}
+    function undo() {}
+    function redo() {}
+    function compress(u) { return 9; }
+    function compressWithOptions(u, f, p) { return 10; }
+    function expand(u) { return 11; }
+    function emptyTrash() {}
+    function aliasTarget(u) { return ""; }
+}`,
+            },
+            {
+                name: "Prefs",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string view: "list"
+    property bool sidebar: true
+    property bool pathBar: false
+    property bool statusBar: false
+    property bool preview: false
+    property bool showAllExtensions: false
+    property bool showBorders: false
+    property bool foldersFirst: false
+    property bool keepFoldersOnTop: false
+    property bool warnExtension: false
+    property bool warnTrash: false
+    property bool springLoading: true
+    property real springDelay: 0.5
+    property bool openInTabs: true
+    property string newWindowTarget: "home"
+    property int iconSize: 64
+    property int gridSpacing: 54
+    property int iconTextSize: 12
+    property string labelPosition: "bottom"
+    property bool showItemInfo: false
+    property bool showIconPreview: true
+    property string backgroundKind: "default"
+    property string backgroundColor: "#ffffff"
+    property string backgroundPicture: ""
+    property string groupBy: "none"
+    property string sortBy: "name"
+    property bool sortAscending: true
+    property bool listRelativeDates: true
+    property bool listCalculateSizes: false
+    property bool listSmallIcons: true
+    property bool listShowDateModified: true
+    property bool listShowSize: true
+    property bool listShowKind: true
+    property var sidebarHidden: []
+    property var folderOptions: ({})
+    function folderOptionsFor(u) { return ({}); }
+    function setFolderOption(u, k, v) {}
+    function clearFolderOptions(u) {}
+    function setDefaultsFromFolder(u) {}
+    function save() {}
+}`,
+            },
+            {
+                name: "Places",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string computer: "Ambrosia"
+    property url home: "file:///tmp/home"
+    property url desktop: "file:///tmp/home/Desktop"
+    property url documents: "file:///tmp/home/Documents"
+    property url downloads: "file:///tmp/home/Downloads"
+    property url applications: "file:///tmp/Applications"
+    property url recents: "recents:/"
+    property url trash: "trash:/"
+    property url icloud: "file:///tmp/home/iCloud"
+    property url network: "remote:/"
+    property var favorites: [{ name: "Documents", url: "file:///tmp/home/Documents", icon: "folder-documents", id: "documents" }]
+    property var locations: [{ name: "Ambrosia", url: "file:///", icon: "computer", id: "computer", ejectable: false }]
+    property var icloudItems: []
+    signal ejected(url u)
+    function titleOf(u) { return "Documents"; }
+    function crumbs(u) { return [{ name: "Documents", url: u }]; }
+    function place(u) { return "documents"; }
+    function eject(u) {}
+    function urlFor(id) { return documents; }
+    function isTrashEmpty() { return true; }
+}`,
+            },
+            {
+                name: "Tags",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: []
+    signal changed()
+    function colorOf(n) { return ""; }
+    function add(u, n) {}
+    function remove(u, n) {}
+    function rename(o, n) {}
+    function removeTag(n) {}
+}`,
+            },
+            {
+                name: "FolderModel",
+                source: `import QtQuick
+ListModel {
+    property url url: "file:///tmp/home/Documents"
+    property bool loading: false
+    property bool showHidden: false
+    property bool foldersFirst: false
+    property bool relativeDates: true
+    property int dateLevel: 0
+    property bool calculateSizes: false
+    property bool showAllExtensions: false
+    property bool grouped: false
+    property string groupBy: "none"
+    property string sortColumn: "name"
+    property bool ascending: true
+    property string filter: ""
+    property string searchQuery: ""
+    property string searchScope: "folder"
+    property string error: ""
+    property int totalCount: 0
+    property string freeSpace: "100 GB available"
+    property int loadMs: 0
+    property int firstMs: 0
+    signal loaded()
+    function reload() {}
+    function indexOf(u) { return -1; }
+    function rowOf(u) { return -1; }
+    function urlAt(r) { return ""; }
+    function isDirAt(r) { return false; }
+    function nameAt(r) { return ""; }
+    function isExpanded(r) { return false; }
+    function setExpanded(r, e, rec) {}
+    function parentRow(r) { return -1; }
+    function setSort(c, a) { sortColumn = c; ascending = a; }
+}`,
+            },
+            {
+                name: "ItemInfo",
+                source: `import QtQuick
+QtObject {
+    property url url: ""
+    property bool exists: false
+    property string name: ""
+    property string title: ""
+    property string displayName: ""
+    property bool isDir: false
+    property string kind: ""
+    property string badge: ""
+    property string preview: "generic"
+    property url fileUrl: ""
+    property size pictureSize: Qt.size(0, 0)
+    property var details: []
+    property string text: ""
+    property string where: ""
+    property string created: ""
+    property string modified: ""
+    property string modifiedShort: ""
+    property string modifiedSeconds: ""
+    property string lastOpened: ""
+    property string sizeText: ""
+    property var tags: []
+    property bool locked: false
+    property bool extensionHidden: false
+    property bool canLock: false
+    property bool canHideExtension: false
+    property string comments: ""
+    property var permissions: []
+    property string thumb: ""
+}`,
+            },
+            {
+                name: "DocumentFlow",
+                source: `import QtQuick
+QtObject {
+    property url url: ""
+    property string thumb: ""
+    property color ink: "#000000"
+    property int pages: 0
+    property bool loading: false
+    property string error: ""
+    function pageSize(i) { return Qt.size(600, 800); }
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_finder_save_newfolder.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Files
+
+Item {
+    width: 900; height: 650
+    ${QML_FIND_HELPER}
+
+    FinderWindow {
+        id: finderWin
+        visible: true
+        startUrl: "file:///tmp/home/Documents"
+        panel: ({ kind: "save", title: "Save", accept: "Save", multiple: false, name: "Draft.txt", filters: [], filter: -1 })
+
+        TestCase {
+            name: "RealFinderSavePanelNewFolder"
+            when: windowShown
+
+            function test_save_panel_new_folder_sheet_validation_escape_and_create() {
+                Theme.reduceMotion = true;
+                finderWin.requestActivate();
+                wait(60);
+
+                const nfBtn = findByName(finderWin, "panelNewFolderBtn");
+                const nfOverlay = findByName(finderWin, "newFolderOverlay");
+                const nfSheet = findByName(finderWin, "newFolderSheet");
+                const nfInput = findByName(finderWin, "newFolderNameInput");
+                verify(nfBtn && nfOverlay && nfSheet && nfInput);
+
+                // 1. Click "New Folder" -> NewFolderSheet opens & auto-focuses input -> Escape cancels ONLY sheet (not window!) with 0 backend calls
+                mouseClick(nfBtn, nfBtn.width / 2, nfBtn.height / 2, Qt.LeftButton);
+                tryCompare(nfOverlay, "visible", true);
+                tryCompare(nfInput, "activeFocus", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(nfOverlay, "visible", false);
+                compare(finderWin.visible, true);
+                compare(FileOps.namedFolderCalls.length, 0);
+
+                // 2. Reopen -> type invalid "Bad/Name" + Return -> shows inline error & 0 backend calls
+                mouseClick(nfBtn, nfBtn.width / 2, nfBtn.height / 2, Qt.LeftButton);
+                tryCompare(nfOverlay, "visible", true);
+                tryCompare(nfInput, "activeFocus", true);
+                typeText(this, "Bad/Name");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                compare(nfOverlay.visible, true);
+                verify(nfSheet.errorText.length > 0);
+                compare(FileOps.namedFolderCalls.length, 0);
+
+                // 3. Backend refusal ("Existing" returns -1) -> shows inline error & keeps sheet open
+                nfInput.selectAll();
+                typeText(this, "Existing");
+                keyClick(Qt.Key_Return);
+                wait(20);
+                compare(nfOverlay.visible, true);
+                verify(nfSheet.errorText.indexOf("Existing") >= 0);
+                compare(FileOps.namedFolderCalls.length, 1);
+
+                // 4. Replace with valid "Reports" + Return -> calls FileOps.newFolderNamed(url, "Reports") & closes sheet
+                nfInput.selectAll();
+                typeText(this, "Reports");
+                keyClick(Qt.Key_Return);
+                tryCompare(nfOverlay, "visible", false);
+                compare(FileOps.namedFolderCalls.length, 2);
+                compare(FileOps.namedFolderCalls[1].dir, "file:///tmp/home/Documents");
+                compare(FileOps.namedFolderCalls[1].name, "Reports");
+
+                // 5. Reopen -> input & error reset cleanly -> create 2nd folder "Archive"
+                mouseClick(nfBtn, nfBtn.width / 2, nfBtn.height / 2, Qt.LeftButton);
+                tryCompare(nfOverlay, "visible", true);
+                compare(nfSheet.errorText, "");
+                compare(nfInput.text, "");
+                typeText(this, "Archive");
+                keyClick(Qt.Key_Return);
+                tryCompare(nfOverlay, "visible", false);
+                compare(FileOps.namedFolderCalls.length, 3);
+                compare(FileOps.namedFolderCalls[2].name, "Archive");
+
+                finderWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealFinderSavePanel test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealFinderSavePanelNewFolder::test_save_panel_new_folder_sheet_validation_escape_and_create()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
 });

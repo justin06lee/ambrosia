@@ -105,6 +105,7 @@ public:
 
     // "untitled folder" (then "untitled folder 2" ...) in dir.
     Q_INVOKABLE int newFolder(const QUrl &dir);
+    Q_INVOKABLE int newFolderNamed(const QUrl &dir, const QString &name);
     // "New Folder With Items" in dir containing the selected items moved in one step.
     Q_INVOKABLE int newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls);
     Q_INVOKABLE int rename(const QUrl &url, const QString &name);

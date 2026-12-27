@@ -25,6 +25,7 @@ Item {
         anchors.verticalCenterOffset: 0.5
         spacing: 12
         PushButton {
+            objectName: "panelNewFolderBtn"
             visible: bar.saving
             enabled: bar.finder.local
             text: "New Folder"
