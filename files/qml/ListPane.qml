@@ -169,10 +169,15 @@ FocusScope {
                 Accessible.name: modelData.title + (sorted ? (pane.model.ascending ? ", sorted ascending" : ", sorted descending") : "")
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        if (column.sorted)
+                        const col = column.modelData.column;
+                        if (pane.finder && typeof pane.finder.sortBy === "function") {
+                            const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
+                            pane.finder.sortBy(col, asc);
+                        } else if (column.sorted) {
                             pane.model.ascending = !pane.model.ascending;
-                        else
-                            pane.model.sortColumn = column.modelData.column;
+                        } else {
+                            pane.model.sortColumn = col;
+                        }
                         event.accepted = true;
                     }
                 }
@@ -218,10 +223,15 @@ FocusScope {
                     onTapped: (point) => {
                         if (column.index > 0 && point.position.x < 5)
                             return; // the divider
-                        if (column.sorted)
+                        const col = column.modelData.column;
+                        if (pane.finder && typeof pane.finder.sortBy === "function") {
+                            const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
+                            pane.finder.sortBy(col, asc);
+                        } else if (column.sorted) {
                             pane.model.ascending = !pane.model.ascending;
-                        else
-                            pane.model.sortColumn = column.modelData.column;
+                        } else {
+                            pane.model.sortColumn = col;
+                        }
                     }
                 }
                 // The divider on the column's left: drag to resize.

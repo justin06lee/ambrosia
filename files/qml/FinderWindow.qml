@@ -114,7 +114,11 @@ Window {
         if (typeof d.galleryThumbSize === "number" && d.galleryThumbSize >= 0 && d.galleryThumbSize <= 2) galleryThumbSize = d.galleryThumbSize;
         if (typeof d.galleryShowFilename === "boolean") galleryShowFilename = d.galleryShowFilename;
         if (typeof d.groupBy === "string" && d.groupBy !== "") applyGroupBy(d.groupBy, false);
-        if (typeof d.sortColumn === "string" && d.sortColumn !== "") applySortBy(d.sortColumn, false);
+        if (typeof d.sortColumn === "string" && d.sortColumn !== "") {
+            applySortBy(d.sortColumn, false, typeof d.sortAscending === "boolean" ? d.sortAscending : undefined);
+        } else if (typeof d.sortAscending === "boolean") {
+            model.ascending = d.sortAscending;
+        }
     }
     function loadViewDefaults() {
         iconSize = Finder.iconSize;
@@ -132,7 +136,7 @@ Window {
         listShowSize = true;
         listShowKind = true;
         applyGroupBy("none", false);
-        applySortBy("name", false);
+        applySortBy("name", false, true);
         applyViewOptionMap(Prefs.viewDefaults());
     }
     function loadFolderOptions(target) {
@@ -160,6 +164,7 @@ Window {
         else if (key === "listShowKind") listShowKind = value;
         else if (key === "groupBy") applyGroupBy(value, false);
         else if (key === "sortColumn") applySortBy(value, false);
+        else if (key === "sortAscending") model.ascending = Boolean(value);
         if (!isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
             Prefs.setFolderOption(url, key, value);
     }
@@ -1221,11 +1226,16 @@ Window {
     readonly property var sortings: [["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
     readonly property var groupings: [["none", "None"], ["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
     property string lastGroupBy: "kind"
-    function applySortBy(column, save) {
-        model.ascending = column === "name" || column === "kind";
+    function applySortBy(column, save, ascendingOverride) {
+        const asc = (ascendingOverride !== undefined && ascendingOverride !== null)
+            ? Boolean(ascendingOverride)
+            : (column === "name" || column === "kind");
+        model.ascending = asc;
         model.sortColumn = column;
-        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
+        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function") {
             Prefs.setFolderOption(url, "sortColumn", column);
+            Prefs.setFolderOption(url, "sortAscending", asc);
+        }
     }
     function applyGroupBy(mode, save) {
         const next = mode || "none";
@@ -1235,8 +1245,8 @@ Window {
         if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
             Prefs.setFolderOption(url, "groupBy", next);
     }
-    function sortBy(column) {
-        applySortBy(column, true);
+    function sortBy(column, ascending) {
+        applySortBy(column, true, ascending);
     }
     function setGroupBy(mode) {
         applyGroupBy(mode, true);

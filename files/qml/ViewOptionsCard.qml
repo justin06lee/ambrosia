@@ -152,6 +152,7 @@ Item {
             galleryShowFilename: finder.galleryShowFilename,
             groupBy: finder.model ? finder.model.groupBy : "none",
             sortColumn: finder.model ? finder.model.sortColumn : "name",
+            sortAscending: finder.model ? finder.model.ascending : true,
         });
         if (finder.url && typeof Prefs.clearFolderOptions === "function")
             Prefs.clearFolderOptions(finder.url);
@@ -622,7 +623,7 @@ Item {
                 popupId: "sortBy"
                 x: 82; y: 93; width: 134
                 current: sheet.sortLabel
-                items: ["None", "Name", "Kind", "Date Modified", "Size"]
+                items: ["Name", "Kind", "Date Modified", "Size"]
                 onPicked: (v) => sheet.applySort(v)
             }
             HSep { y: 120.5 }
