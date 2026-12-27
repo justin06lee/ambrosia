@@ -11,6 +11,8 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
+    property bool matchNib: false
+    property bool hostedInSheet: false
     color: root.dark ? "#242222" : "#ffffff"
 
     onDarkChanged: {
@@ -19,10 +21,42 @@ Rectangle {
         entropyBar.requestPaint()
     }
 
-    property string passwordType: "Manual"
+    readonly property var passwordTypes: ["Random", "Memorable", "Letters & Numbers", "Numbers Only"]
+    property string passwordType: matchNib ? "Manual" : "Random"
     property string suggestion: ""
     property int passwordLength: 12
-    property var tips: ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
+    readonly property real qualityScore: {
+        const s = suggestion || "";
+        if (!s.length) return 0.0;
+        let pool = 0;
+        if (/[a-z]/.test(s)) pool += 26;
+        if (/[A-Z]/.test(s)) pool += 26;
+        if (/[0-9]/.test(s)) pool += 10;
+        if (/[^a-zA-Z0-9]/.test(s)) pool += 32;
+        const bits = s.length * Math.log2(Math.max(2, pool));
+        return Math.max(0.0, Math.min(1.0, bits / 80.0));
+    }
+    property var tips: matchNib
+        ? ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
+        : (suggestion.length === 0
+            ? ["Click the arrow to generate a strong password.", "Longer passwords are harder to guess.", "Mix letters, numbers, and symbols."]
+            : [
+                qualityScore >= 0.75 ? "Strong password." : (qualityScore >= 0.45 ? "Fair password — try making it longer." : "Weak password — increase length or add symbols."),
+                "Length: " + suggestion.length + " characters (" + passwordType + ").",
+                "Press Return to use this password."
+              ])
+
+    signal regenerateRequested(string kind, int length)
+    signal usePasswordRequested(string password)
+    signal cancelled()
+
+    onSuggestionChanged: entropyBar.requestPaint()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelled()
+    }
 
     readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
@@ -57,6 +91,15 @@ Rectangle {
                 ctx.beginPath(); ctx.moveTo(3.5, 7.5); ctx.lineTo(6, 10.0); ctx.lineTo(8.5, 7.5); ctx.stroke()
             }
         }
+        MouseArea {
+            objectName: "pwAssistTypeBtn"
+            anchors.fill: parent
+            onClicked: {
+                const idx = root.passwordTypes.indexOf(root.passwordType);
+                root.passwordType = root.passwordTypes[(idx + 1) % root.passwordTypes.length];
+                root.regenerateRequested(root.passwordType, root.passwordLength);
+            }
+        }
     }
 
     // Suggestion row (NSComboBox outer border 79.5,39 257.5×22 radius 5)
@@ -70,10 +113,11 @@ Rectangle {
         x: 79.5; y: 39; width: 257.5; height: 22; radius: 5
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            objectName: "pwAssistSuggestionInput"
             x: 6; y: 0; width: parent.width - 30; height: parent.height
             text: root.suggestion; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: TextInput.AlignVCenter
-            onTextChanged: root.suggestion = text
+            onTextEdited: root.suggestion = text
         }
         Rectangle {
             x: parent.width - 23; y: 3; width: 19; height: 16; radius: 4; color: root.comboBtnFill
@@ -86,10 +130,15 @@ Rectangle {
                     ctx.beginPath(); ctx.moveTo(2.5, 4.2); ctx.lineTo(6, 7.8); ctx.lineTo(9.5, 4.2); ctx.stroke()
                 }
             }
+            MouseArea {
+                objectName: "pwAssistRegenBtn"
+                anchors.fill: parent
+                onClicked: root.regenerateRequested(root.passwordType, root.passwordLength)
+            }
         }
     }
 
-    // Length row (small ticked slider 80.5,72 233.5×18 + "12")
+    // Length row (small ticked slider 80.5,72 233.5×18 + length)
     Text {
         x: 10; y: 74; width: 64.5; height: 14
         text: "Length:"; color: root.labelInk
@@ -97,9 +146,11 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Item {
+        id: lenSlider
         x: 80.5; y: 72; width: 233.5; height: 18
+        readonly property real frac: Math.max(0, Math.min(1, (root.passwordLength - 8) / 23.0))
         Rectangle { x: 0; y: 7; width: parent.width; height: 4; radius: 2; color: root.trackEmpty }
-        Rectangle { x: 0; y: 7; width: 44; height: 4; radius: 2; color: root.trackFill }
+        Rectangle { x: 0; y: 7; width: Math.max(5, lenSlider.frac * (parent.width - 10) + 5); height: 4; radius: 2; color: root.trackFill }
         Repeater {
             model: 24
             Rectangle {
@@ -108,8 +159,22 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 39; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
+            x: lenSlider.frac * (parent.width - width); y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
             border.width: root.dark ? 0 : 0.5; border.color: "#dcdcdc"
+        }
+        MouseArea {
+            objectName: "pwAssistLenSlider"
+            anchors.fill: parent
+            function applyX(mx) {
+                const f = Math.max(0, Math.min(1, (mx - 5) / (lenSlider.width - 10)));
+                const next = Math.round(8 + f * 23);
+                if (next !== root.passwordLength) {
+                    root.passwordLength = next;
+                    root.regenerateRequested(root.passwordType, root.passwordLength);
+                }
+            }
+            onPressed: (e) => applyX(e.x)
+            onPositionChanged: (e) => { if (pressed) applyX(e.x) }
         }
     }
     Text {
@@ -154,6 +219,12 @@ Rectangle {
             rrect(0.5, 0.5, w - 1, h - 1, r)
             ctx.clip()
 
+            var fillW = root.matchNib ? w : Math.max(0, Math.round(w * root.qualityScore))
+            if (!root.matchNib) {
+                ctx.fillStyle = root.dark ? "#2b2a2a" : "#ececec"
+                ctx.fillRect(0, 0, w, h)
+            }
+
             // Top glossy half (y: 1.5..10.5) — slight diagonal tilt matching SFEntropyBarView (.deviceRGB)
             var gTop = ctx.createLinearGradient(0, 1.5, w, 19.5)
             gTop.addColorStop(0.0, "#eb7c6a")
@@ -166,7 +237,7 @@ Rectangle {
             gTop.addColorStop(0.94, "#66fc86")
             gTop.addColorStop(1.0, "#66fb85")
             ctx.fillStyle = gTop
-            ctx.fillRect(0, 1.5, w, 9.0)
+            ctx.fillRect(0, 1.5, fillW, 9.0)
 
             // Bottom saturated half (y: 10.5..19.5) — slight diagonal tilt matching SFEntropyBarView (.deviceRGB)
             var gBot = ctx.createLinearGradient(0, 1.5, w, 19.5)
@@ -180,7 +251,7 @@ Rectangle {
             gBot.addColorStop(0.94, "#00f834")
             gBot.addColorStop(1.0, "#00f532")
             ctx.fillStyle = gBot
-            ctx.fillRect(0, 10.5, w, 9.0)
+            ctx.fillRect(0, 10.5, fillW, 9.0)
 
             // Top bevel highlight + bottom black shadow inside clip
             ctx.fillStyle = "#4b4b4b"

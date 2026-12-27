@@ -11,11 +11,13 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property string sortColumn: "name"
+    property bool ascending: true
 
     signal columnClicked(string column)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color bgColor: embedded ? "transparent" : (dark ? "#1e1e1e" : "#ffffff")
     readonly property color sepColor: dark ? "#383838" : "#e5e5e5"
     readonly property color notchCapColor: dark ? "#3a3a3a" : "#ebebeb"
     readonly property color notchColor: dark ? "#424242" : "#e5e5e5"
@@ -52,19 +54,25 @@ Item {
 
     Text {
         x: 10.5; y: 7.5
-        text: "Name"
+        text: root.embedded && root.sortColumn === "name" ? ("Name " + (root.ascending ? "▴" : "▾")) : "Name"
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
         MouseArea {
+            objectName: "storageSortNameBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sortColumn = "name"; root.columnClicked("name") }
+            onClicked: {
+                if (root.sortColumn === "name") root.ascending = !root.ascending;
+                else { root.sortColumn = "name"; root.ascending = true; }
+                root.columnClicked("name");
+            }
         }
     }
 
     Text {
+        visible: !root.embedded
         x: 353.5; y: 7.5
         text: "Kind"
         color: root.hdrTextColor
@@ -79,6 +87,7 @@ Item {
     }
 
     Text {
+        visible: !root.embedded
         x: 466; y: 7.5
         text: "Last Accessed"
         color: root.hdrTextColor
@@ -93,16 +102,21 @@ Item {
     }
 
     Text {
-        x: 623.5; y: 7.5
-        text: "Size"
+        x: root.embedded ? (root.width - implicitWidth - 14) : 623.5; y: 7.5
+        text: root.embedded && root.sortColumn === "size" ? ("Size " + (root.ascending ? "▴" : "▾")) : "Size"
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
         MouseArea {
+            objectName: "storageSortSizeBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { root.sortColumn = "size"; root.columnClicked("size") }
+            onClicked: {
+                if (root.sortColumn === "size") root.ascending = !root.ascending;
+                else { root.sortColumn = "size"; root.ascending = false; }
+                root.columnClicked("size");
+            }
         }
     }
 }

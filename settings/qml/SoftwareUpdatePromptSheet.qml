@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool hostedInSheet: false
 
     property string heading: "<<title>>"
     property string detailText: "Multiline Label"
@@ -22,6 +23,12 @@ Item {
     signal helpRequested()
     signal deferred()
     signal installClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.deferred()
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"

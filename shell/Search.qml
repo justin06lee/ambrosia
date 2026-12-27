@@ -7,6 +7,7 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import Ambrosia
 import "search_convert.mjs" as Convert
+import "search_privacy.mjs" as SearchPrivacy
 import "nc_weather.mjs" as NcWeather
 import "clipboard_history.mjs" as ClipHist
 
@@ -605,8 +606,9 @@ PanelWindow {
         }
         if (scope === "files") {
             if (q === "") return [];
+            const excluded = Settings.searchExcludedPaths ?? [];
             const directPath = (off.includes("files") && off.includes("folders")) ? null : Convert.parseFilePath(query.trim(), homeDir);
-            if (directPath !== null) {
+            if (directPath !== null && !SearchPrivacy.isExcludedPath(directPath.path, excluded)) {
                 const looksFile = directPath.name.includes(".") && !directPath.name.startsWith(".");
                 found.push({
                     name: directPath.name,
@@ -624,6 +626,7 @@ PanelWindow {
             const words = wanted.split(/\s+/);
             let shown = 0;
             for (const file of files) {
+                if (SearchPrivacy.isExcludedPath(file.path, excluded)) continue;
                 const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
                 if (shown === maxRows || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
                 const fk = file.dir ? "Folders" : kindOf(name);
@@ -904,9 +907,11 @@ PanelWindow {
         }
         // The last answer's files that still match what's typed now, so they
         // narrow with each letter until the next answer comes.
+        const excludedAll = Settings.searchExcludedPaths ?? [];
         const words = wanted.split(/\s+/);
         let shown = 0;
         for (const file of files) {
+            if (SearchPrivacy.isExcludedPath(file.path, excludedAll)) continue;
             const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
             if (shown === 6 || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
             const fk = file.dir ? "Folders" : kindOf(name);
