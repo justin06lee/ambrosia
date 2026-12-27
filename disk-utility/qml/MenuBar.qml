@@ -99,8 +99,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Partition…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("partition", bar.disks.askPartition) }
         Platform.MenuItem { text: "Restore…"; shortcut: "Ctrl+Shift+R"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("restore", bar.disks.askRestore) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Add APFS Volume…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("addVolume", bar.disks.addVolume) }
-        Platform.MenuItem { text: "Convert to APFS…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("convertApfs", bar.disks.convertToApfs) }
+        Platform.MenuItem { text: "Add APFS Volume…"; enabled: false; onTriggered: bar.disks.act("addVolume", bar.disks.addVolume) }
+        Platform.MenuItem { text: "Convert to APFS…"; enabled: false; onTriggered: bar.disks.act("convertApfs", bar.disks.convertToApfs) }
     }
     Menu {
         title: "Images"

@@ -186,8 +186,10 @@ Item {
         Item {
             id: volumeTool
             readonly property bool front: toolbar.window.looksActive
-            readonly property bool canAdd: !!(toolbar.window.may && (toolbar.window.may.addVolume !== undefined ? toolbar.window.may.addVolume : toolbar.window.may.erase))
-            readonly property bool canRemove: !!(toolbar.window.may && toolbar.window.may.removeVolume)
+            // APFS volume add/remove is not available on Linux/UDisks2; keep the control
+            // in place so the toolbar layout matches macOS, disabled honestly.
+            readonly property bool canAdd: false
+            readonly property bool canRemove: false
             readonly property bool usable: canAdd || canRemove
 
             width: Look.volumeWidth
