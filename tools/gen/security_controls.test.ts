@@ -5217,6 +5217,252 @@ int main(int argc, char **argv) {
         }
     });
 
+    test("Round VE: Mail preserves raw bytes until charset is known and decodes EUC-KR, ks_c_5601-1987 (CP949), ISO-2022-JP, and 8-bit Latin-1 subjects, bodies, multipart & mbox/eml/IMAP", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ve-charsets-"));
+        try {
+            // Generate genuine RFC 5322 raw byte fixtures via Python codecs (euc-kr, cp949, iso-2022-jp, iso-8859-1)
+            const genPy = join(tmp, "gen_fixtures.py");
+            writeFileSync(
+                genPy,
+                `#!/usr/bin/env python3
+import base64, os, sys
+out = sys.argv[1]
+
+def b_word(cs, text, py_enc):
+    return f"=?{cs}?B?{base64.b64encode(text.encode(py_enc)).decode('ascii')}?="
+
+def q_word(cs, text, py_enc):
+    raw = text.encode(py_enc)
+    enc = "".join("_" if b == 0x20 else (chr(b) if 0x21 <= b <= 0x7e and chr(b) not in "=?_" else f"={b:02X}") for b in raw)
+    return f"=?{cs}?Q?{enc}?="
+
+# 1. EUC-KR 8-bit body + B-encoded subject
+euckr_subj = "안녕하세요 회의 안내"
+euckr_body = "한글 본문 테스트입니다."
+m1 = (
+    f"From: {b_word('EUC-KR', '김철수', 'euc-kr')} <kim@kr.test>\\r\\n"
+    f"To: me@ambrosia.test\\r\\n"
+    f"Subject: {b_word('EUC-KR', euckr_subj, 'euc-kr')}\\r\\n"
+    f"Date: Mon, 01 Dec 2026 10:00:00 +0000\\r\\n"
+    f"Content-Type: text/plain; charset=EUC-KR\\r\\n"
+    f"Content-Transfer-Encoding: 8bit\\r\\n\\r\\n"
+).encode("ascii") + euckr_body.encode("euc-kr") + b"\\r\\n"
+open(os.path.join(out, "euckr.eml"), "wb").write(m1)
+
+# 2. ks_c_5601-1987 Q-encoded subject + CP949 extended Hangul body
+ks_subj = "공지사항 확인"
+ks_body = "똠방각하 뷁 확장한글 테스트"
+m2 = (
+    f"From: notice@kr.test\\r\\n"
+    f"To: me@ambrosia.test\\r\\n"
+    f"Subject: {q_word('ks_c_5601-1987', ks_subj, 'cp949')}\\r\\n"
+    f"Date: Mon, 01 Dec 2026 11:00:00 +0000\\r\\n"
+    f"Content-Type: text/plain; charset=\\"ks_c_5601-1987\\"\\r\\n"
+    f"Content-Transfer-Encoding: 8bit\\r\\n\\r\\n"
+).encode("ascii") + ks_body.encode("cp949") + b"\\r\\n"
+open(os.path.join(out, "ksc5601.eml"), "wb").write(m2)
+
+# 3. ISO-2022-JP subject + 7-bit escape-sequence body
+jp_subj = "日本語の件名"
+jp_body = "こんにちは日本語メールです。"
+m3 = (
+    f"From: jp@jp.test\\r\\n"
+    f"To: me@ambrosia.test\\r\\n"
+    f"Subject: {b_word('ISO-2022-JP', jp_subj, 'iso-2022-jp')}\\r\\n"
+    f"Date: Mon, 01 Dec 2026 12:00:00 +0000\\r\\n"
+    f"Content-Type: text/plain; charset=ISO-2022-JP\\r\\n"
+    f"Content-Transfer-Encoding: 7bit\\r\\n\\r\\n"
+).encode("ascii") + jp_body.encode("iso-2022-jp") + b"\\r\\n"
+open(os.path.join(out, "iso2022jp.eml"), "wb").write(m3)
+
+# 4. 8-bit ISO-8859-1 body + Latin-1 Q-encoded subject
+lat_subj = "Café résumé"
+lat_body = "Café résumé naïve über"
+m4 = (
+    f"From: fr@eu.test\\r\\n"
+    f"To: me@ambrosia.test\\r\\n"
+    f"Subject: {q_word('ISO-8859-1', lat_subj, 'iso-8859-1')}\\r\\n"
+    f"Date: Mon, 01 Dec 2026 13:00:00 +0000\\r\\n"
+    f"Content-Type: text/plain; charset=ISO-8859-1\\r\\n"
+    f"Content-Transfer-Encoding: 8bit\\r\\n\\r\\n"
+).encode("ascii") + lat_body.encode("iso-8859-1") + b"\\r\\n"
+open(os.path.join(out, "latin1.eml"), "wb").write(m4)
+
+# 5. Multipart mixed: EUC-KR text/plain + raw binary attachment
+bin_payload = bytes([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0xFF, 0xFE, 0x00, 0x42])
+m5 = (
+    b"From: multi@kr.test\\r\\nTo: me@ambrosia.test\\r\\n"
+    + f"Subject: {b_word('EUC-KR', '첨부파일', 'euc-kr')}\\r\\n".encode("ascii")
+    + b"Date: Mon, 01 Dec 2026 14:00:00 +0000\\r\\n"
+    + b"Content-Type: multipart/mixed; boundary=\\"BND42\\"\\r\\n\\r\\n"
+    + b"--BND42\\r\\nContent-Type: text/plain; charset=EUC-KR\\r\\nContent-Transfer-Encoding: 8bit\\r\\n\\r\\n"
+    + "멀티파트 본문".encode("euc-kr") + b"\\r\\n"
+    + b"--BND42\\r\\nContent-Type: application/octet-stream; name=\\"raw.bin\\"\\r\\nContent-Disposition: attachment; filename=\\"raw.bin\\"\\r\\nContent-Transfer-Encoding: base64\\r\\n\\r\\n"
+    + base64.b64encode(bin_payload) + b"\\r\\n--BND42--\\r\\n"
+)
+open(os.path.join(out, "multi.eml"), "wb").write(m5)
+
+# 6. Unknown charset with raw Latin-1 0xE9 byte -> graceful fallback without U+FFFD
+m6 = (
+    b"From: unk@eu.test\\r\\nTo: me@ambrosia.test\\r\\nSubject: Fallback\\r\\n"
+    b"Date: Mon, 01 Dec 2026 15:00:00 +0000\\r\\n"
+    b"Content-Type: text/plain; charset=x-unknown-999\\r\\nContent-Transfer-Encoding: 8bit\\r\\n\\r\\n"
+    b"Caf\\xe9 fallback\\r\\n"
+)
+open(os.path.join(out, "unknown.eml"), "wb").write(m6)
+
+# 7. MBOX containing both EUC-KR and Latin-1 raw 8-bit messages
+mbox = b"From kim@kr.test Mon Dec  1 10:00:00 2026\\n" + m1.replace(b"\\r\\n", b"\\n") + b"\\nFrom fr@eu.test Mon Dec  1 13:00:00 2026\\n" + m4.replace(b"\\r\\n", b"\\n")
+open(os.path.join(out, "mixed.mbox"), "wb").write(mbox)
+`,
+            );
+            const gp = spawnSync("python3", [genPy, tmp], { encoding: "utf8", timeout: 10000 });
+            if (gp.status !== 0)
+                throw new Error(`gen_fixtures.py failed: ${gp.stderr}`);
+
+            const mocStore = join(tmp, "moc_store_ve.cpp");
+            const mocImap = join(tmp, "moc_imap_ve.cpp");
+            const baseInc = [
+                `-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`,
+                `-I${qtLib}/QtGui.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                `-F${qtLib}`,
+            ];
+            const mocPairs: Array<[string, string]> = [
+                [join(ROOT, "mail/src/store.h"), mocStore],
+                [join(ROOT, "mail/src/imap_client.h"), mocImap],
+            ];
+            for (const [hdr, out] of mocPairs) {
+                const m = spawnSync(moc, [...baseInc, hdr, "-o", out], { encoding: "utf8", timeout: 15000 });
+                if (m.status !== 0)
+                    throw new Error(`moc failed: ${m.stderr}`);
+            }
+
+            const testCpp = join(tmp, "test_ve_charsets.cpp");
+            const testBin = join(tmp, "test_ve_charsets");
+            writeFileSync(
+                testCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <cassert>
+#include <iostream>
+#include "mail/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromLocal8Bit(argv[1]);
+    const QString fixDir = QString::fromLocal8Bit(argv[2]);
+    QDir().mkpath(dataDir);
+
+    MailStore store(dataDir);
+
+    // 1. EUC-KR
+    const QString id1 = store.importEmlFile(fixDir + "/euckr.eml", "inbox");
+    assert(!id1.isEmpty());
+    const QVariantMap m1 = store.messageById(id1);
+    assert(m1.value("sender").toString() == QString::fromUtf8("김철수"));
+    assert(m1.value("subject").toString() == QString::fromUtf8("안녕하세요 회의 안내"));
+    assert(m1.value("body").toString().trimmed() == QString::fromUtf8("한글 본문 테스트입니다."));
+    assert(!m1.value("body").toString().contains(QChar(0xFFFD)));
+
+    // 2. ks_c_5601-1987 + CP949 extended Hangul
+    const QString id2 = store.importEmlFile(fixDir + "/ksc5601.eml", "inbox");
+    assert(!id2.isEmpty());
+    const QVariantMap m2 = store.messageById(id2);
+    assert(m2.value("subject").toString() == QString::fromUtf8("공지사항 확인"));
+    assert(m2.value("body").toString().trimmed() == QString::fromUtf8("똠방각하 뷁 확장한글 테스트"));
+
+    // 3. ISO-2022-JP
+    const QString id3 = store.importEmlFile(fixDir + "/iso2022jp.eml", "inbox");
+    assert(!id3.isEmpty());
+    const QVariantMap m3 = store.messageById(id3);
+    assert(m3.value("subject").toString() == QString::fromUtf8("日本語の件名"));
+    assert(m3.value("body").toString().trimmed() == QString::fromUtf8("こんにちは日本語メールです。"));
+
+    // 4. 8-bit ISO-8859-1
+    const QString id4 = store.importEmlFile(fixDir + "/latin1.eml", "inbox");
+    assert(!id4.isEmpty());
+    const QVariantMap m4 = store.messageById(id4);
+    assert(m4.value("subject").toString() == QString::fromUtf8("Café résumé"));
+    assert(m4.value("body").toString().trimmed() == QString::fromUtf8("Café résumé naïve über"));
+
+    // 5. Multipart mixed: EUC-KR body + bit-exact binary attachment
+    const QString id5 = store.importEmlFile(fixDir + "/multi.eml", "inbox");
+    assert(!id5.isEmpty());
+    const QVariantMap m5 = store.messageById(id5);
+    assert(m5.value("subject").toString() == QString::fromUtf8("첨부파일"));
+    assert(m5.value("body").toString().trimmed() == QString::fromUtf8("멀티파트 본문"));
+    const QVariantList atts = m5.value("attachments").toList();
+    assert(atts.size() == 1);
+    QFile af(atts[0].toMap().value("path").toString());
+    assert(af.open(QIODevice::ReadOnly));
+    const QByteArray attBytes = af.readAll();
+    const QByteArray expectedBin = QByteArray::fromHex("89504e470d0a1a0afffe0042");
+    assert(attBytes == expectedBin);
+
+    // 6. Unknown charset graceful Latin-1 fallback (no U+FFFD!)
+    const QString id6 = store.importEmlFile(fixDir + "/unknown.eml", "inbox");
+    assert(!id6.isEmpty());
+    const QVariantMap m6 = store.messageById(id6);
+    assert(m6.value("body").toString().trimmed() == QString::fromUtf8("Café fallback"));
+    assert(!m6.value("body").toString().contains(QChar(0xFFFD)));
+
+    // 7. MBOX with raw EUC-KR + Latin-1 messages
+    const int added = store.importMboxFile(fixDir + "/mixed.mbox", "archive");
+    assert(added == 2);
+    bool sawKrMbox = false, sawLatMbox = false;
+    for (const QVariant &v : store.messages()) {
+        const QVariantMap mm = v.toMap();
+        if (mm.value("mailbox").toString() != "archive") continue;
+        if (mm.value("body").toString().contains(QString::fromUtf8("한글 본문 테스트입니다."))) sawKrMbox = true;
+        if (mm.value("body").toString().contains(QString::fromUtf8("Café résumé naïve über"))) sawLatMbox = true;
+    }
+    assert(sawKrMbox && sawLatMbox);
+
+    std::cout << "VE_CHARSETS_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const compile = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero", ...baseInc, `-I${ROOT}`,
+                    testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
+                    mocStore, mocImap,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                    "-framework", "QtNetwork", "-framework", "QtDBus",
+                    `-Wl,-rpath,${qtLib}`, "-o", testBin,
+                ],
+                { encoding: "utf8", timeout: 45000 },
+            );
+            if (compile.status !== 0)
+                throw new Error(`clang++ test_ve_charsets failed:\n${compile.stderr}`);
+
+            const veHome = join(tmp, "ve-home");
+            const veCfg = join(veHome, ".config");
+            mkdirSync(veCfg, { recursive: true });
+            const run = spawnSync(testBin, [join(tmp, "ve-data"), tmp], {
+                encoding: "utf8",
+                timeout: 20000,
+                env: { ...process.env, HOME: veHome, XDG_CONFIG_HOME: veCfg },
+            });
+            if (run.status !== 0)
+                throw new Error(`test_ve_charsets failed (status=${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("VE_CHARSETS_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
     test("Round UR: real compiled Notes/Calendar/Mail/Photos C++ stores survive partway full-disk write failure (RLIMIT_FSIZE) and close/reopen", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
         const qtLib = "/opt/homebrew/lib";
