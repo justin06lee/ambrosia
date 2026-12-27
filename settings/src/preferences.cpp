@@ -1,4 +1,5 @@
 #include "preferences.h"
+#include "privacy_path.h"
 #include "../../kit/highlight.h"
 
 #include <KConfigGroup>
@@ -261,6 +262,29 @@ void Preferences::addWallpaperPicture()
         m_settings.insert(QStringLiteral("wallpaper"), path);
         m_settings.insert(QStringLiteral("wallpaperTintColor"), kitWallpaperColorFor(path, true, wallpaperFolder()));
         write();
+    });
+    present(dialog);
+}
+
+QVariantMap Preferences::validatePrivacyFolder(const QString &raw) const
+{
+    const auto res = ambrosia::privacy::resolveExcludedFolder(raw, QDir::homePath());
+    return {
+        {QStringLiteral("ok"), res.ok},
+        {QStringLiteral("path"), res.path},
+        {QStringLiteral("error"), res.error},
+    };
+}
+
+void Preferences::pickSearchPrivacyFolder()
+{
+    auto *dialog = new QFileDialog(nullptr, tr("Choose Folder to Exclude"), QDir::homePath());
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly, true);
+    connect(dialog, &QFileDialog::fileSelected, this, [this](const QString &path) {
+        const auto res = ambrosia::privacy::resolveExcludedFolder(path, QDir::homePath());
+        if (res.ok)
+            Q_EMIT searchPrivacyFolderPicked(res.path);
     });
     present(dialog);
 }

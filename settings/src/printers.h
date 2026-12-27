@@ -72,6 +72,8 @@ private:
     bool m_reading = false;
     bool m_again = false;
     bool m_adding = false;
+    QString m_addingQueueName;
+    bool m_addingExistedBefore = false;
     QPointer<QProcess> m_addProc;
     QVariantList m_printers;
     QString m_default;

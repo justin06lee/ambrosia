@@ -15,6 +15,8 @@ Rectangle {
     property bool matchNib: false
     property string address: ""
     property int protocolIndex: 0
+    property bool protocolMenuOpen: false
+    property int protocolMenuIndex: 0
     property string queue: ""
     property string printerName: ""
     property string printerLocation: ""
@@ -135,12 +137,16 @@ Rectangle {
         }
 
         Rectangle {
+            id: protoPopupBtn
             x: 78.5
             y: 63
             width: 343.5
             height: 24
             radius: 6
-            color: root.popupFill
+            color: root.protocolMenuOpen ? (root.dark ? "#4f4e4e" : "#dcdcdc") : root.popupFill
+            activeFocusOnTab: true
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: qsTr("Printer protocol")
 
             Text {
                 x: 12
@@ -180,7 +186,25 @@ Rectangle {
             MouseArea {
                 objectName: "addPrinterIpProtocol"
                 anchors.fill: parent
-                onClicked: root.protocolIndex = (root.protocolIndex + 1) % root.protocols.length
+                onClicked: {
+                    if (root.protocolMenuOpen) {
+                        root.protocolMenuOpen = false;
+                    } else {
+                        root.protocolMenuIndex = root.protocolIndex;
+                        root.protocolMenuOpen = true;
+                        protoPopupBtn.forceActiveFocus();
+                    }
+                }
+            }
+            Keys.onSpacePressed: (ev) => {
+                if (!root.protocolMenuOpen) {
+                    root.protocolMenuIndex = root.protocolIndex;
+                    root.protocolMenuOpen = true;
+                } else {
+                    root.protocolIndex = root.protocolMenuIndex;
+                    root.protocolMenuOpen = false;
+                }
+                ev.accepted = true;
             }
         }
 
@@ -337,6 +361,87 @@ Rectangle {
                     target: root
                     function onDarkChanged() { useChevIp.requestPaint() }
                     function onInspectorEnabledChanged() { useChevIp.requestPaint() }
+                }
+            }
+        }
+    }
+
+    // Real dropdown popup menu for Protocol:
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && root.protocolMenuOpen && !root.matchNib
+        onActivated: root.protocolMenuOpen = false
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && root.protocolMenuOpen && !root.matchNib
+        onActivated: {
+            root.protocolIndex = root.protocolMenuIndex;
+            root.protocolMenuOpen = false;
+        }
+    }
+    Shortcut {
+        sequence: "Down"
+        enabled: root.visible && root.protocolMenuOpen && !root.matchNib
+        onActivated: root.protocolMenuIndex = Math.min(root.protocols.length - 1, root.protocolMenuIndex + 1)
+    }
+    Shortcut {
+        sequence: "Up"
+        enabled: root.visible && root.protocolMenuOpen && !root.matchNib
+        onActivated: root.protocolMenuIndex = Math.max(0, root.protocolMenuIndex - 1)
+    }
+    MouseArea {
+        visible: root.protocolMenuOpen && !root.matchNib
+        anchors.fill: parent
+        z: 19
+        onClicked: root.protocolMenuOpen = false
+    }
+    Rectangle {
+        id: protoMenu
+        objectName: "addPrinterIpProtocolMenu"
+        visible: root.protocolMenuOpen && !root.matchNib
+        z: 20
+        x: 24 + 78.5; y: 24 + 63 + 26
+        width: 343.5
+        height: root.protocols.length * 24 + 8
+        radius: 6
+        color: root.dark ? "#2c2a2a" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#4a4848" : "#d0d0d0"
+        Column {
+            anchors.fill: parent
+            anchors.margins: 4
+            Repeater {
+                model: root.protocols
+                Rectangle {
+                    required property int index
+                    required property string modelData
+                    objectName: "addPrinterIpProtocolItem_" + index
+                    width: parent.width; height: 24; radius: 4
+                    color: root.protocolMenuIndex === index ? (root.dark ? "#0d7eff" : "#007aff") : "transparent"
+                    Text {
+                        x: 8; width: 14; height: parent.height
+                        text: root.protocolIndex === index ? "✓" : ""
+                        color: root.protocolMenuIndex === index ? "#ffffff" : root.popupText
+                        font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        x: 24; width: parent.width - 30; height: parent.height
+                        text: modelData
+                        color: root.protocolMenuIndex === index ? "#ffffff" : root.popupText
+                        font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: root.protocolMenuIndex = index
+                        onClicked: {
+                            root.protocolIndex = index;
+                            root.protocolMenuOpen = false;
+                        }
+                    }
                 }
             }
         }

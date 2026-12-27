@@ -297,6 +297,7 @@ Page {
                 text: qsTr("Search Privacy\u2026")
                 onClicked: {
                     privacyPathInput.text = "";
+                    privacySheet.errorText = "";
                     privacyListPane.selectedIndex = -1;
                     privacySheet.open = true;
                     privacyPathInput.forceActiveFocus();
@@ -321,16 +322,27 @@ Page {
         settings: page.settings
         sheetWidth: 380
         below: 16
+        property string errorText: ""
         readonly property var excluded: Preferences.all.searchExcludedPaths ?? []
         function addPath(raw) {
-            let p = String(raw || "").trim();
-            while (p.length > 1 && p.endsWith("/"))
-                p = p.slice(0, -1);
-            if (p === "" || excluded.includes(p))
-                return;
-            Preferences.set("searchExcludedPaths", excluded.concat([p]));
+            errorText = "";
+            const check = Preferences.validatePrivacyFolder(String(raw || ""));
+            if (!check || !check.ok) {
+                errorText = (check && check.error) ? check.error : qsTr("Choose an existing folder.");
+                privacyPathInput.forceActiveFocus();
+                return false;
+            }
+            const p = String(check.path || "");
+            if (p === "") {
+                errorText = qsTr("Choose an existing folder.");
+                privacyPathInput.forceActiveFocus();
+                return false;
+            }
+            if (!excluded.includes(p))
+                Preferences.set("searchExcludedPaths", excluded.concat([p]));
             privacyPathInput.text = "";
             privacyPathInput.forceActiveFocus();
+            return true;
         }
         function removeSelected() {
             const idx = privacyListPane.selectedIndex;
@@ -338,7 +350,15 @@ Page {
                 return;
             const next = excluded.filter((_, i) => i !== idx);
             privacyListPane.selectedIndex = -1;
+            errorText = "";
             Preferences.set("searchExcludedPaths", next);
+        }
+        Connections {
+            target: Preferences
+            function onSearchPrivacyFolderPicked(path) {
+                if (privacySheet.open)
+                    privacySheet.addPath(path);
+            }
         }
         onAccepted: {
             if (privacyPathInput.text.trim() !== "")
@@ -367,6 +387,15 @@ Page {
             dark: Look.dark
             locations: privacySheet.excluded
         }
+        Label {
+            objectName: "spotlightPrivacyError"
+            visible: privacySheet.errorText !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.palette.red
+            text: privacySheet.errorText
+        }
         Row {
             width: parent.width
             spacing: 6
@@ -374,15 +403,19 @@ Page {
                 id: privacyPathInput
                 objectName: "spotlightPrivacyInput"
                 width: parent.width - addExBtn.width - remExBtn.width - 12
-                placeholder: qsTr("/home/user/Private")
+                placeholder: qsTr("~/Private or click + to choose a folder")
             }
             PushButton {
                 id: addExBtn
                 objectName: "spotlightPrivacyAddBtn"
                 text: "+"
                 minimumWidth: 28
-                enabled: privacyPathInput.text.trim() !== ""
-                onClicked: privacySheet.addPath(privacyPathInput.text)
+                onClicked: {
+                    if (privacyPathInput.text.trim() !== "")
+                        privacySheet.addPath(privacyPathInput.text);
+                    else
+                        Preferences.pickSearchPrivacyFolder();
+                }
             }
             PushButton {
                 id: remExBtn

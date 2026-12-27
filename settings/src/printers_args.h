@@ -108,4 +108,23 @@ inline LpadminPlan buildLpadminAddArgs(const QString &address, const QString &ti
         plan.args << QStringLiteral("-L") << location.trimmed();
     return plan;
 }
+
+// Returns true when an added CUPS queue with `queueName` already exists.
+inline bool hasExistingQueue(const QString &queueName, const QStringList &existingQueueNames)
+{
+    if (queueName.isEmpty())
+        return false;
+    for (const QString &name : existingQueueNames) {
+        if (name.compare(queueName, Qt::CaseInsensitive) == 0)
+            return true;
+    }
+    return false;
+}
+
+// Only clean up a queue after a cancelled add if this add operation created it
+// (never remove a queue that already existed before add() started).
+inline bool shouldCleanupCancelledQueue(const QString &queueName, bool existedBefore)
+{
+    return !queueName.isEmpty() && !existedBefore;
+}
 }

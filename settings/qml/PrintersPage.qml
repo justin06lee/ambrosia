@@ -352,6 +352,8 @@ Page {
         settings: page.settings
         sheetWidth: 520
         below: 20
+        closeOnEscape: !ipPane.protocolMenuOpen
+        acceptOnReturn: !ipPane.protocolMenuOpen
 
         property int activeTab: 0 // 0 = Default (discovered nearby), 1 = IP
         property string problem: ""
@@ -392,8 +394,11 @@ Page {
                 defaultPane.focusSearch();
         }
         onOpenChanged: {
-            if (!open && Printers.adding)
-                Printers.cancelAdd();
+            if (!open) {
+                ipPane.protocolMenuOpen = false;
+                if (Printers.adding)
+                    Printers.cancelAdd();
+            }
         }
         onAccepted: {
             if (!ready)

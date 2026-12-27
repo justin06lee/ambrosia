@@ -162,6 +162,15 @@ QString Accounts::suggestPassword(const QString &kind, int length) const
     return ambrosia::password::generate(kind, length);
 }
 
+QVariantMap Accounts::suggestPasswordInfo(const QString &kind, int length) const
+{
+    const auto gen = ambrosia::password::generateWithEntropy(kind, length);
+    return {
+        {u"password"_s, gen.password},
+        {u"entropyBits"_s, gen.entropyBits},
+    };
+}
+
 QString Accounts::nameProblem(const QString &name) const
 {
     if (name.isEmpty())
@@ -217,19 +226,22 @@ void Accounts::setCroppedPicture(const QString &path, const QString &file, qreal
     const QString local = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
     if (zoom <= 0.001) {
         setPicture(path, local);
+        Q_EMIT pictureDone(true, {});
         return;
     }
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (dataDir.isEmpty()) {
-        setPicture(path, local);
+        Q_EMIT pictureDone(false, tr("Couldn't save the cropped picture."));
         return;
     }
     const QString base = dataDir + u"/avatars"_s;
     const QString dest = base + u"/cropped-"_s + QString::number(qHash(path + u":"_s + local + u":"_s + QString::number(zoom, 'f', 3))) + u".png"_s;
-    if (ambrosia::avatar::cropAvatarImage(local, zoom, dest, 256))
-        call(path, u"SetIconFile"_s, {dest}, "set a user's cropped picture");
-    else
-        call(path, u"SetIconFile"_s, {local}, "set a user's picture");
+    if (!ambrosia::avatar::cropAvatarImage(local, zoom, dest, 256)) {
+        Q_EMIT pictureDone(false, tr("Couldn't save the cropped picture."));
+        return;
+    }
+    call(path, u"SetIconFile"_s, {dest}, "set a user's cropped picture");
+    Q_EMIT pictureDone(true, {});
 }
 
 void Accounts::deleteUser(qlonglong uid, bool removeHome)
