@@ -181,17 +181,34 @@ QString kindName(const QString &suffix)
 
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
 
-bool runBoundedProcess(const QString &program, const QStringList &args, int timeoutMs = 60000)
+bool runBoundedProcess(const QString &program, const QStringList &args, int timeoutMs = 60000,
+                       const std::shared_ptr<std::atomic<bool>> &cancelFlag = nullptr)
 {
+    if (cancelFlag && cancelFlag->load())
+        return false;
     QProcess proc;
     proc.start(program, args);
     if (!proc.waitForStarted(5000))
         return false;
-    if (!proc.waitForFinished(timeoutMs)) {
-        proc.kill();
-        proc.waitForFinished(2000);
-        return false;
+    QElapsedTimer timer;
+    timer.start();
+    while (proc.state() != QProcess::NotRunning) {
+        if (cancelFlag && cancelFlag->load()) {
+            proc.kill();
+            proc.waitForFinished(1000);
+            return false;
+        }
+        const qint64 rem = qint64(timeoutMs) - timer.elapsed();
+        if (rem <= 0) {
+            proc.kill();
+            proc.waitForFinished(1000);
+            return false;
+        }
+        if (proc.waitForFinished(static_cast<int>(std::min<qint64>(50, rem))))
+            break;
     }
+    if (cancelFlag && cancelFlag->load())
+        return false;
     return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
 }
 
@@ -2831,7 +2848,7 @@ void Library::startNextPrepareJob()
                                             if (!includeMetadata)
                                                 heifArgs << QStringLiteral("--no-exif");
                                             heifArgs << QStringLiteral("-o") << making << tmpPng;
-                                            wrote = (runBoundedProcess(heifEnc, heifArgs, 60000) && QFileInfo(making).size() > 0);
+                                            wrote = (runBoundedProcess(heifEnc, heifArgs, 60000, cancelFlag) && QFileInfo(making).size() > 0);
                                         }
                                         QFile::remove(tmpPng);
                                     }
@@ -4183,7 +4200,7 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
             resolved.append(outPath);
         }
         const bool ok = !(shutdownCancel && shutdownCancel->load())
-            && Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic);
+            && Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic, 1920, 1080, shutdownCancel);
         if (QCoreApplication *app = QCoreApplication::instance()) {
             QMetaObject::invokeMethod(app, [self, ok, outputPath, newlyRendered]() {
                 if (!self)

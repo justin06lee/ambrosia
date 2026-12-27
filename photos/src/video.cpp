@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -14,30 +15,58 @@
 #include <QTextStream>
 #include <QUuid>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
 namespace
 {
-// What a program printed, or nothing where it failed or took too long.
-QByteArray run(const QString &program, const QStringList &arguments, int patience)
+bool waitProcessWithCancel(QProcess &proc, int timeoutMs, const std::shared_ptr<std::atomic<bool>> &cancelFlag)
 {
+    QElapsedTimer timer;
+    timer.start();
+    while (proc.state() != QProcess::NotRunning) {
+        if (cancelFlag && cancelFlag->load()) {
+            proc.kill();
+            proc.waitForFinished(1000);
+            return false;
+        }
+        const qint64 rem = qint64(timeoutMs) - timer.elapsed();
+        if (rem <= 0) {
+            proc.kill();
+            proc.waitForFinished(1000);
+            return false;
+        }
+        if (proc.waitForFinished(static_cast<int>(std::min<qint64>(50, rem))))
+            break;
+    }
+    return !(cancelFlag && cancelFlag->load());
+}
+
+QByteArray runWithCancel(const QString &program, const QStringList &arguments, int patience,
+                         const std::shared_ptr<std::atomic<bool>> &cancelFlag)
+{
+    if (cancelFlag && cancelFlag->load())
+        return {};
     QProcess process;
     process.setProcessChannelMode(QProcess::SeparateChannels);
     process.setStandardErrorFile(QProcess::nullDevice());
     process.start(program, arguments, QIODevice::ReadOnly);
     if (!process.waitForStarted(3000))
         return {};
-    if (!process.waitForFinished(patience)) {
-        process.kill();
-        process.waitForFinished(1000);
+    if (!waitProcessWithCancel(process, patience, cancelFlag))
         return {};
-    }
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
         return {};
     static constexpr qint64 kMaxToolStdout = 64 << 20;
     const QByteArray out = process.read(kMaxToolStdout + 1);
     return out.size() > kMaxToolStdout ? QByteArray() : out;
+}
+
+// What a program printed, or nothing where it failed or took too long.
+QByteArray run(const QString &program, const QStringList &arguments, int patience)
+{
+    return runWithCancel(program, arguments, patience, nullptr);
 }
 
 QImage still(const QString &path, int side, const QSize &within, bool fromStart)
@@ -246,8 +275,10 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
     return target;
 }
 
-bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, bool fitToMusic, int width, int height)
+bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, bool fitToMusic, int width, int height, const std::shared_ptr<std::atomic<bool>> &cancelFlag)
 {
+    if (cancelFlag && cancelFlag->load())
+        return false;
     const QString absOut = QFileInfo(outputPath).absoluteFilePath();
     if (!available() || paths.isEmpty() || absOut.isEmpty())
         return false;
@@ -265,6 +296,8 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     QStringList frames;
     int idx = 0;
     for (const QString &p : paths) {
+        if (cancelFlag && cancelFlag->load())
+            return false;
         if (frames.size() >= 1000)
             break;
         const QString absSlide = QFileInfo(p).absoluteFilePath();
@@ -273,6 +306,8 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
             continue;
         if (is(absSlide)) {
             const QImage still = frame(absSlide, 0, QSize(w, h));
+            if (cancelFlag && cancelFlag->load())
+                return false;
             if (still.isNull())
                 continue;
             const QString png = tmp.filePath(QStringLiteral("slide_%1.png").arg(idx++));
@@ -282,7 +317,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
             frames.append(absSlide);
         }
     }
-    if (frames.isEmpty())
+    if (frames.isEmpty() || (cancelFlag && cancelFlag->load()))
         return false;
 
     const QString absAudio = audioPath.isEmpty() ? QString() : QFileInfo(audioPath).absoluteFilePath();
@@ -290,13 +325,15 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     if (fitToMusic && hasMusic) {
         // Probe container duration directly (do NOT use Video::probe which filters `-select_streams v:0`
         // and therefore fails on audio-only MP3/M4A/WAV/FLAC files!).
-        const QByteArray rawDur = run(
+        const QByteArray rawDur = runWithCancel(
             QStringLiteral("ffprobe"),
             {QStringLiteral("-v"), QStringLiteral("error"),
              QStringLiteral("-show_entries"), QStringLiteral("format=duration"),
              QStringLiteral("-of"), QStringLiteral("default=noprint_wrappers=1:nokey=1"),
              absAudio},
-            10000);
+            10000, cancelFlag);
+        if (cancelFlag && cancelFlag->load())
+            return false;
         bool okDur = false;
         const double secs = QString::fromUtf8(rawDur).trimmed().toDouble(&okDur);
         if (okDur && std::isfinite(secs) && secs > 0.0 && secs < 1e6)
@@ -319,6 +356,9 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     // ffmpeg concat demuxer requires repeating the final file without duration.
     ts << "file " << quote(frames.last()) << "\n";
     listFile.close();
+
+    if (cancelFlag && cancelFlag->load())
+        return false;
 
     const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
     const QString stagingPath = outInfo.dir().filePath(QStringLiteral(".amb-slide-%1-%2.%3").arg(nonce, outInfo.completeBaseName(), outInfo.suffix().isEmpty() ? QStringLiteral("mp4") : outInfo.suffix()));
@@ -347,12 +387,13 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     proc.setProcessChannelMode(QProcess::SeparateChannels);
     proc.setStandardErrorFile(QProcess::nullDevice());
     proc.start(QStringLiteral("ffmpeg"), args);
-    const bool finished = proc.waitForFinished(300000);
-    if (!finished) {
-        proc.kill();
-        proc.waitForFinished(1000);
-    }
-    if (!finished || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || QFileInfo(stagingPath).size() <= 0) {
+    const bool finished = proc.waitForStarted(3000) && waitProcessWithCancel(proc, 300000, cancelFlag);
+    if (!finished || (cancelFlag && cancelFlag->load()) || proc.exitStatus() != QProcess::NormalExit
+        || proc.exitCode() != 0 || QFileInfo(stagingPath).size() <= 0) {
+        if (proc.state() != QProcess::NotRunning) {
+            proc.kill();
+            proc.waitForFinished(1000);
+        }
         QFile::remove(stagingPath);
         return false;
     }

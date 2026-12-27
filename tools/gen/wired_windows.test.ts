@@ -2903,7 +2903,8 @@ QtObject {
     function editRenderError(p) { return ""; }
     function retryFailedEdit(p) {}
     property bool preparingEdits: false
-    property bool hasActiveJobs: preparingEdits
+    property bool exportingSlideshow: false
+    property bool hasActiveJobs: preparingEdits || exportingSlideshow
     property int prepareDone: 0
     property int prepareTotal: 0
     property string prepareLabel: ""
@@ -2930,7 +2931,7 @@ QtObject {
         return jid;
     }
     function cancelPrepareEdits() {}
-    function cancelAllJobsAndWait() { cancelAllCalls += 1; preparingEdits = false; }
+    function cancelAllJobsAndWait() { cancelAllCalls += 1; preparingEdits = false; exportingSlideshow = false; }
     function lastActionFailures() { return []; }
     function applyEdits(p, pr) { return false; }
     function autoEnhance(p) { return ({}); }
@@ -3519,6 +3520,16 @@ Item {
                 compare(photosAlert.visible, true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(photosAlert, "visible", false, 500);
+
+                // Round YO: closing while a slideshow export runs names the slideshow specifically
+                Library.exportingSlideshow = true;
+                photosWin.close();
+                tryCompare(photosAlert, "visible", true, 500);
+                compare(photosAlert.title, "Photos is exporting a slideshow.");
+                compare(photosWin.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+                Library.exportingSlideshow = false;
 
                 // Round YK: closing while an export runs refuses close and asks Keep Running vs Cancel & Quit
                 Library.preparingEdits = true;

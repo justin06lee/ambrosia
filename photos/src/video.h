@@ -4,6 +4,9 @@
 #include <QSize>
 #include <QString>
 
+#include <atomic>
+#include <memory>
+
 // Films among the pictures: what a file says of itself (ffprobe) and a
 // still of it (ffmpeg), each by running the program: nothing of FFmpeg's
 // is linked in. Without the two programs there are no films here. (They
@@ -34,6 +37,7 @@ bool rotate(const QString &path, bool left);
 // Lossless stream-copy trim [startMs, endMs] via ffmpeg; returns output path or empty on error.
 QString trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);
 // Export a photo/video slideshow to an H.264 MP4 with optional looping background music
-// (or fit-to-music per-slide duration probed via ffprobe).
-bool exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath = {}, bool fitToMusic = false, int width = 1920, int height = 1080);
+// (or fit-to-music per-slide duration probed via ffprobe). Honors cancelFlag between
+// slides and during ffmpeg/ffprobe execution, killing the subprocess and removing staging files.
+bool exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath = {}, bool fitToMusic = false, int width = 1920, int height = 1080, const std::shared_ptr<std::atomic<bool>> &cancelFlag = nullptr);
 }
