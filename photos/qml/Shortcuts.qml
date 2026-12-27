@@ -28,6 +28,7 @@ Item {
     Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "export"; run: () => keys.window.exportPicked() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printPicked() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
+    Key { sequences: ["Ctrl+K", "Meta+K"]; name: "keywords"; run: () => keys.window.openKeywordsManager() }
     Key { sequences: ["Ctrl+C", "Meta+C"]; enabled: !keys.inField; name: "copy"; run: () => keys.window.copyPicked() }
     Key { sequences: ["Ctrl+A", "Meta+A"]; enabled: !keys.inField; name: "all"; run: () => keys.window.pickAll() }
     Key { sequences: ["Ctrl+Alt+A", "Meta+Alt+A"]; name: "none"; run: () => keys.window.clearPicked() }

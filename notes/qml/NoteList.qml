@@ -109,9 +109,29 @@ Item {
         color: Look.listFill
     }
 
+    RecentlyDeletedHeader {
+        id: deletedBanner
+        objectName: "recentlyDeletedListHeader"
+        visible: list.window.folder === Logic.deleted
+        width: parent.width
+        embedded: true
+        dark: Look.dark
+        color: Look.listBar
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 0.5
+            color: Look.rule
+        }
+    }
+
     Flickable {
         id: view
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: deletedBanner.visible ? deletedBanner.bottom : parent.top
+        anchors.bottom: parent.bottom
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
@@ -326,6 +346,7 @@ Item {
     // The heading held at the top.
     Rectangle {
         visible: list.headed && list.held !== null
+        y: deletedBanner.visible ? deletedBanner.height : 0
         width: parent.width
         height: Look.listHeading
         color: Look.listBar

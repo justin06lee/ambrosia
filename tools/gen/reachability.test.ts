@@ -9,27 +9,27 @@ const ROOT = resolve(import.meta.dir, "../..");
 // this test fails immediately if any commit introduces new unreachable QML files.
 const MAX_UNREACHABLE: Record<string, number> = {
     settings: 1957,
-    mail: 77,
+    mail: 76,
     calculator: 58,
     "preview-app": 55,
     files: 53,
-    photos: 48,
-    notes: 47,
+    photos: 46,
+    notes: 44,
     "activity-monitor": 39,
     "disk-utility": 25,
     textedit: 25,
-    calendar: 20,
-    music: 19,
-    kit: 17,
-    reminders: 16,
-    messages: 8,
-    fontbook: 3,
+    calendar: 19,
+    music: 17,
+    kit: 16,
+    reminders: 15,
+    messages: 7,
+    fontbook: 2,
     packaging: 0,
     session: 0,
     shell: 0,
 };
 
-const MAX_TOTAL_UNREACHABLE = 2467;
+const MAX_TOTAL_UNREACHABLE = 2454;
 
 describe("QML reachability non-regression", () => {
     test("no app or area increases its unreachable QML count", () => {

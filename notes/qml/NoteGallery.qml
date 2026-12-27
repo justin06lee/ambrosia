@@ -65,9 +65,28 @@ Item {
         color: Look.note
     }
 
+    GridTrashFolderHeader {
+        id: deletedGalleryBanner
+        objectName: "recentlyDeletedGalleryHeader"
+        visible: gallery.window.folder === Logic.deleted
+        width: parent.width
+        dark: Look.dark
+        color: Look.noteFill
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 0.5
+            color: Look.rule
+        }
+    }
+
     Flickable {
         id: flick
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: deletedGalleryBanner.visible ? deletedGalleryBanner.bottom : parent.top
+        anchors.bottom: parent.bottom
         contentWidth: width
         contentHeight: sectionsCol.height + 44
         clip: true

@@ -264,5 +264,6 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.photos.toggleZoom() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Info"; shortcut: "Ctrl+I"; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
+        Platform.MenuItem { text: "Keyword Manager"; shortcut: "Ctrl+K"; onTriggered: bar.photos.act("keywords", bar.photos.openKeywordsManager) }
     }
 }

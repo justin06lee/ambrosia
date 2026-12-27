@@ -465,6 +465,7 @@ Item {
     property int end: 0
     property real viewTop: 0
     property real viewBottom: 0
+    property real across: 0
     property int laid: 0
     property bool cells: false
     property color color: "transparent"
@@ -1787,6 +1788,643 @@ Item {
             if (run.status !== 0)
                 throw new Error(`RealSettingsWindow Wave 2 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave2::test_printers_displays_users_accessibility_sheets()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("7. Photos PhotosWindow.qml: KeywordsManagerSheet opened from real window adds, renames & removes keywords into Library & Prefs", () => {
+        const mod = buildAppModule(ROOT, "photos", "Photos", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property bool hour24: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal filesGiven(var files)
+    signal musicChosen(string path)
+    signal slideshowTargetChosen(string path)
+    signal hiddenAuthResult(bool ok)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function askedView() { return ""; }
+    function takeFiles() { return []; }
+    function reveal(p) {}
+    function copyText(t) {}
+    function setDesktopPicture(p) { return true; }
+    function share(t, p) {}
+    function copySubject(p) { return false; }
+    function copyLiveText(p) { return ""; }
+    function stayAwake(on) {}
+    function chooseMusicFile() {}
+    function chooseSlideshowTarget(n) {}
+    function authenticateHidden() {}
+}`,
+            },
+            {
+                name: "Library",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property int revision: 1
+    property bool scanning: false
+    property string root: "/tmp/Pictures"
+    property var albums: []
+    property var smartAlbums: []
+    property var albumFolders: []
+    property var folders: []
+    property var duplicateGroups: []
+    property var kwMap: ({ "/tmp/Pictures/beach.jpg": ["Trip"] })
+    property var setKwCalls: []
+    signal changed()
+    signal brought(int count)
+    signal slideshowExported(bool ok, string outputPath)
+    signal rescanFinished(bool ok, int count, string error)
+    function countOf(s) { return s === "library" ? 1 : 0; }
+    function setRoot(p) {}
+    function rescan() {}
+    function setFavorite(ps, on) {}
+    function setHidden(ps, on) {}
+    function isFavorite(p) { return false; }
+    function isHidden(p) { return false; }
+    function title(p) { return "Beach"; }
+    function setTitle(p, t) {}
+    function caption(p) { return ""; }
+    function setCaption(p, c) {}
+    function keywords(p) { return kwMap[p] || []; }
+    function setKeywords(p, list) {
+        const copy = Object.assign({}, kwMap);
+        copy[p] = list;
+        kwMap = copy;
+        setKwCalls = setKwCalls.concat([{ path: p, keywords: list }]);
+        revision += 1;
+        changed();
+    }
+    function adjustDateTime(ps, d) { return 0; }
+    function newAlbum(n, ps) { return "a1"; }
+    function renameAlbum(id, n) {}
+    function deleteAlbum(id) {}
+    function addToAlbum(id, ps) {}
+    function removeFromAlbum(id, ps) {}
+    function reorderAlbum(id, ps, idx) {}
+    function moveAlbumToFolder(a, f) {}
+    function albumName(id) { return ""; }
+    function albumPhotos(id) { return []; }
+    function newAlbumFolder(n) { return "f1"; }
+    function renameAlbumFolder(id, n) {}
+    function deleteAlbumFolder(id) {}
+    function albumFolderName(id) { return ""; }
+    function newSmartAlbum(n, m, r) { return "s1"; }
+    function updateSmartAlbum(id, n, m, r) {}
+    function renameSmartAlbum(id, n) {}
+    function deleteSmartAlbum(id) {}
+    function smartAlbumName(id) { return ""; }
+    function mergeDuplicateGroup(k) { return 0; }
+    function mergeAllDuplicates() { return 0; }
+    function trash(ps) { return 0; }
+    function rotate(ps, l) { return 0; }
+    function trimVideo(p, s, e, r) { return ""; }
+    function hasEdits(p) { return false; }
+    function editParams(p) { return ({}); }
+    function editedUrl(p) { return ""; }
+    function applyEdits(p, pr) { return false; }
+    function autoEnhance(p) { return ({}); }
+    function revertEdits(p) {}
+    function duplicate(ps) { return 0; }
+    function copy(ps) {}
+    function addresses(ps) { return []; }
+    function bringIn(f, c) {}
+    function sendOut(ps, f, o) { return 0; }
+    function makePrintPdf(ps, t, p) { return false; }
+    function exportSlideshow(ps, o, s, a) { return false; }
+    function info(p) { return ({ name: "beach.jpg", folder: "/tmp/Pictures", title: "Beach", keywords: kwMap[p] || [] }); }
+}`,
+            },
+            {
+                name: "Shelf",
+                source: `import QtQuick
+ListModel {
+    property string source: "library"
+    property string query: ""
+    property int videos: 0
+    property int revision: 1
+    signal refilled()
+    Component.onCompleted: append({ path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", duration: 0 })
+    function get(row) {
+        if (row !== 0) return ({});
+        return { path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", width: 1200, height: 800, duration: 0 };
+    }
+    function pathAt(row) { return row === 0 ? "/tmp/Pictures/beach.jpg" : ""; }
+    function stampAt(row) { return 1700000000000; }
+    function rowOf(p) { return p === "/tmp/Pictures/beach.jpg" ? 0 : -1; }
+    function indexOfPath(p) { return rowOf(p); }
+    function rowFrom(s) { return 0; }
+    function paths(a, b) { return ["/tmp/Pictures/beach.jpg"]; }
+    function videosAmong(ps) { return 0; }
+    function months() { return []; }
+    function years() { return []; }
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_photos.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Photos
+
+Item {
+    width: 1000; height: 800
+    ${QML_FIND_HELPER}
+
+    PhotosWindow {
+        id: photosWin
+        visible: true
+
+        TestCase {
+            name: "RealPhotosWindowKeywords"
+            when: windowShown
+
+            function test_keywords_manager_add_rename_remove() {
+                Theme.reduceMotion = true;
+                wait(60);
+                // Select photo 0 and open real Keyword Manager (Window ▸ Keyword Manager / ⌘K)
+                photosWin.pickOnly(0);
+                photosWin.openKeywordsManager();
+                wait(30);
+                const overlay = findByName(photosWin, "keywordsManagerOverlay");
+                const sheet = findByName(photosWin, "keywordsManagerSheet");
+                const addBtn = findByName(photosWin, "kwAddBtn");
+                const renBtn = findByName(photosWin, "kwRenameBtn");
+                const remBtn = findByName(photosWin, "kwRemoveBtn");
+                const okBtn = findByName(photosWin, "kwOkBtn");
+                const inlineIn = findByName(photosWin, "kwInlineInput");
+                verify(overlay && sheet && addBtn && renBtn && remBtn && okBtn && inlineIn);
+                compare(overlay.visible, true);
+                // Loaded existing keyword "Trip" from Library.keywords()
+                verify(sheet.keywords.some(k => k.name === "Trip"));
+
+                // 1. Add "Vacation" via real + button & inline input -> reaches Library.setKeywords()
+                mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(sheet.editingMode, "add");
+                inlineIn.text = "Vacation";
+                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Vacation") >= 0);
+                verify(Library.setKwCalls.length >= 1);
+
+                // 2. Rename "Vacation" -> "Summer" -> reaches Library.setKeywords()
+                mouseClick(renBtn, renBtn.width / 2, renBtn.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(sheet.editingMode, "rename");
+                inlineIn.text = "Summer";
+                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Summer") >= 0);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Vacation") < 0);
+
+                // 3. Remove "Summer" via real - button -> removed from Library
+                mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                verify(Library.keywords("/tmp/Pictures/beach.jpg").indexOf("Summer") < 0);
+
+                // 4. OK closes Keyword Manager
+                mouseClick(okBtn, okBtn.width / 2, okBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(overlay.visible, false);
+
+                photosWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealPhotosWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealPhotosWindowKeywords::test_keywords_manager_add_rename_remove()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("8. Notes NotesWindow.qml: RecentlyDeletedHeader (List) & GridTrashFolderHeader (Gallery) appear in Recently Deleted folder", () => {
+        const mod = buildAppModule(ROOT, "notes", "Notes", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property string show: ""
+    property bool hour24: false
+    property bool speaking: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal newNoteRequested()
+    signal quickNoteRequested()
+    signal picturesChosen(var files, var asker)
+    signal importFilesChosen(var files)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function shareText(t, title, body) {}
+    function choosePictures(a) {}
+    function chooseImportFiles() {}
+    function openFile(p) {}
+    function frameFor(k) { return "note-" + k; }
+    function leaving() { return false; }
+    function keep(k) {}
+    function takeKept() { return []; }
+    function takeNewNote() { return false; }
+    function takeQuickNote() { return false; }
+    function takeFiles() { return []; }
+}`,
+            },
+            {
+                name: "Store",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property string root: "/tmp/notes"
+    property string attachments: "/tmp/notes/.attachments"
+    signal changed()
+    function folders() { return ["Notes", ".deleted"]; }
+    function read() {
+        return [
+            { folder: "Notes", id: "n1", text: "# Welcome\\nHello world", stamp: 1700000000000 },
+            { folder: ".deleted", id: "n2", text: "# Old Note\\nIn trash", stamp: 1700000000000 }
+        ];
+    }
+    function stamps() { return [{ folder: "Notes", id: "n1", stamp: 1700000000000 }, { folder: ".deleted", id: "n2", stamp: 1700000000000 }]; }
+    function stampOf(f, id) { return 1700000000000; }
+    function one(f, id) { return ({ text: "# Note", stamp: 1700000000000 }); }
+    function write(f, id, t) { return true; }
+    function move(id, a, b) { return true; }
+    function remove(f, id) { return true; }
+    function createFolder(n) { return true; }
+    function renameFolder(a, b) { return true; }
+    function removeFolder(n) { return true; }
+    function prune(u) { return 0; }
+    function smartFolders() { return []; }
+    function saveSmartFolders(l) { return true; }
+    function encryptNote(p, pw) { return ""; }
+    function decryptNote(p, pw) { return ({ ok: false }); }
+    function writeExternalFile(u, t) { return true; }
+    function readExternalFile(p) { return ({ ok: false }); }
+}`,
+            },
+            {
+                name: "Editor",
+                source: `import QtQuick
+QtObject {
+    property var document: null
+    property int cursorPosition: 0
+    property int selectionStart: 0
+    property int selectionEnd: 0
+    property string monoFamily: "monospace"
+    property color linkColor: "#e4af0a"
+    property bool dark: false
+    property real textScale: 1.0
+    property bool sortCheckedItems: false
+    property string attachments: ""
+    property bool bold: false
+    property bool italic: false
+    property bool underline: false
+    property bool strike: false
+    property string highlight: ""
+    property string kind: "body"
+    property bool quote: false
+    property bool checked: false
+    property string link: ""
+    property var markers: []
+    property var tables: []
+    property var cells: ({})
+    property bool inTable: false
+    signal edited()
+    signal modified()
+    function load(paragraphs) {}
+    function setParagraphs(paragraphs) {}
+    function paragraphs() { return []; }
+    function read() { return []; }
+    function setKind(k) {}
+    function toggle(mark) {}
+    function toggleBold() {}
+    function toggleItalic() {}
+    function toggleUnderline() {}
+    function toggleStrike() {}
+    function setHighlight(c) {}
+    function toggleQuote() {}
+    function toggleCheck(pos) {}
+    function indent(d) {}
+    function shift(d) {}
+    function setLink(u) {}
+    function insertTable() { return ({ start: 0, end: 0 }); }
+    function insertPicture(p) { return ({ start: 0, end: 0 }); }
+    function tableAction(a) { return ({ start: 0, end: 0 }); }
+    function handleReturn() { return false; }
+    function handleTab(back) { return false; }
+    function handleBackspace() { return false; }
+    function search(q) { return []; }
+    function clearSearch() {}
+    function highlightMatches(ms, cur) {}
+    function replaceRange(s, e, t) {}
+    function makePdf(u, sz) { return false; }
+    function wordCount() { return 0; }
+}`,
+            },
+            {
+                name: "Typing",
+                source: `import QtQuick
+QtObject {
+    function transform(e, d, h) {}
+    function applySubstitutions(e, d, s, q, da, r) {}
+}`,
+            },
+            {
+                name: "Spelling",
+                source: `import QtQuick
+QtObject {
+    property var document: null
+    property int cursorPosition: 0
+    property bool active: false
+    property real viewTop: 0
+    property real viewBottom: 0
+    property real across: 0
+    property bool enabled: false
+    property bool checkGrammar: false
+    property bool autoCorrect: false
+    property bool available: false
+    property var languages: []
+    property string language: ""
+    property var underlines: []
+    function next(pos) { return ({}); }
+    function suggestions(w) { return []; }
+    function learn(w) {}
+    function ignore(w) {}
+    function replace(s, e, w) {}
+    function recheck() {}
+}`,
+            },
+            {
+                name: "SelectionShape",
+                source: `import QtQuick
+Item {
+    property var document: null
+    property int start: 0
+    property int end: 0
+    property real viewTop: 0
+    property real viewBottom: 0
+    property real across: 0
+    property int laid: 0
+    property var edit: null
+    property color color: "transparent"
+    property var rects: []
+    property bool active: false
+    property int selectionStart: 0
+    property int selectionEnd: 0
+    property int radius: 0
+    function update() {}
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_notes.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Notes
+
+Item {
+    width: 1000; height: 750
+    ${QML_FIND_HELPER}
+
+    NotesWindow {
+        id: notesWin
+        visible: true
+
+        TestCase {
+            name: "RealNotesWindowTrashHeaders"
+            when: windowShown
+
+            function test_recently_deleted_headers_in_list_and_gallery() {
+                Theme.reduceMotion = true;
+                wait(60);
+                const listBanner = findByName(notesWin, "recentlyDeletedListHeader");
+                verify(listBanner);
+                // Normal "Notes" folder: Recently Deleted banner is hidden
+                compare(listBanner.visible, false);
+
+                // Switch to Recently Deleted (".deleted") in List view -> RecentlyDeletedHeader visible with 30-day text
+                notesWin.chooseFolder(".deleted");
+                wait(30);
+                compare(listBanner.visible, true);
+                verify(listBanner.message.indexOf("30 days") >= 0);
+
+                // Switch to Gallery view -> GridTrashFolderHeader visible with 30-day text
+                notesWin.viewMode = "gallery";
+                wait(40);
+                const galleryBanner = findByName(notesWin, "recentlyDeletedGalleryHeader");
+                verify(galleryBanner);
+                compare(galleryBanner.visible, true);
+                verify(galleryBanner.message.indexOf("30 days") >= 0);
+
+                // Back to Notes folder -> banner hides
+                notesWin.chooseFolder("Notes");
+                wait(25);
+                compare(galleryBanner.visible, false);
+
+                notesWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealNotesWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealNotesWindowTrashHeaders::test_recently_deleted_headers_in_list_and_gallery()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("9. Activity Monitor Main.qml + MonitorWindow.qml: opens live InspectorWindow, CpuUsageWindow & GpuHistoryWindow from real app", () => {
+        const mod = buildAppModule(ROOT, "activity-monitor", "ActivityMonitor", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property string tab: ""
+    property int inspect: -1
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal dockIconRequested(string mode)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w, i) {}
+    function activate(w) {}
+    function copy(t) {}
+    function saveTextFile(u, t) { return true; }
+    function makePrintPdf(t, s, h, r, u, p) { return false; }
+    function reveal(p) {}
+    function updateDockIcon(j) {}
+    function clearDockIcon() {}
+}`,
+            },
+            {
+                name: "Sampler",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var processes: [
+        { pid: 4242, ppid: 1, pgid: 4242, uid: 1000, user: "justin", name: "ambrosia-shell", icon: "", threads: 8, cpu: 12.5, cpuTime: 45.2, active: true, memory: 67108864, wakeups: 14, read: 1024, written: 512, sent: 0, received: 0, sentPackets: 0, receivedPackets: 0, sleep: false, gpu: 8.5 }
+    ]
+    property var system: ({
+        user: 10.0, system: 4.5, idle: 85.5, threads: 120, count: 42,
+        cores: [{ user: 12, system: 3 }, { user: 8, system: 6 }],
+        memTotal: 17179869184, memUsed: 8589934592, memCached: 2147483648, memApp: 5368709120, memWired: 1073741824, memCompressed: 0, swapUsed: 0, pressure: 0.25,
+        gpus: [{ name: "GPU 1 (amdgpu)", busy: 34 }]
+    })
+    property int interval: 5000
+    property bool wakeups: true
+    property bool ports: false
+    property bool disk: false
+    property bool network: false
+    property bool sleep: false
+    property bool gpu: true
+    property int me: 1000
+    property var inspectCalls: []
+    signal sampled()
+    function sample() { sampled(); }
+    function inspect(pid) {
+        inspectCalls = inspectCalls.concat([pid]);
+        return { gone: false, exe: "/usr/bin/ambrosia-shell", parent: "systemd", parentPid: 1, group: "ambrosia-shell", user: "justin", cpu: 12.5, rss: 67108864, vsize: 268435456, shared: 16777216, own: 50331648, threads: 8, cpuTime: 45.2, switches: 100, faults: 5, pageIns: 0 };
+    }
+    function openFiles(pid) { return "cwd\\n/home/justin\\n0\\n/dev/null"; }
+    function sampleProcess(pid) { return "Sample of ambrosia-shell"; }
+    function runSpindump() { return ""; }
+    function runSystemDiagnostics() { return ({ ok: true }); }
+    function quit(pid, force) { return 0; }
+    function quitAsAdministrator(pid, force) {}
+    function sendSignal(pid, sig) { return 0; }
+    function sendSignalAsAdministrator(pid, sig) {}
+}`,
+            },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_activity_monitor.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import ActivityMonitor
+
+Item {
+    width: 1000; height: 750
+    ${QML_FIND_HELPER}
+
+    Main {
+        id: amMain
+    }
+
+    TestCase {
+        name: "RealActivityMonitorWindows"
+        when: windowShown
+
+        function test_monitor_opens_inspector_cpu_usage_and_gpu_history() {
+            Theme.reduceMotion = true;
+            wait(60);
+            Sampler.sample();
+            wait(30);
+            compare(amMain.window.all.length, 1);
+
+            // 1. Open InspectorWindow for pid 4242 -> reaches Sampler.inspect(4242)
+            amMain.window.inspectRequested(4242);
+            wait(40);
+            compare(amMain.inspectors.length, 1);
+            compare(amMain.inspectors[0].pid, 4242);
+            verify(Sampler.inspectCalls.indexOf(4242) >= 0);
+
+            // 2. Open CpuUsageWindow & GpuHistoryWindow via real MonitorWindow signals
+            amMain.window.cpuUsageRequested();
+            amMain.window.gpuHistoryRequested();
+            wait(40);
+            verify(amMain.cpuUsageWin !== null);
+            verify(amMain.gpuHistoryWin !== null);
+            compare(amMain.gpuHistoryWin.title, "GPU History");
+
+            // Clean up child windows
+            if (amMain.cpuUsageWin) amMain.cpuUsageWin.close();
+            if (amMain.gpuHistoryWin) amMain.gpuHistoryWin.close();
+            for (let i = 0; i < amMain.inspectors.length; ++i)
+                amMain.inspectors[i].close();
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealActivityMonitor test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealActivityMonitorWindows::test_monitor_opens_inspector_cpu_usage_and_gpu_history()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();
