@@ -728,18 +728,68 @@ Window {
                           Library.mergeAllDuplicates();
                   });
     }
+    property int pendingPrepareJobId: -1
+    property string pendingPrepareVerb: ""
+    property var pendingPrepareCallback: null
+
+    function formatFailedPhotoNames(names) {
+        const list = (names || []).map(p => {
+            const s = String(p || "");
+            const idx = s.lastIndexOf("/");
+            return idx >= 0 ? s.slice(idx + 1) : s;
+        }).filter(Boolean);
+        if (list.length === 0)
+            return "";
+        const shown = list.slice(0, 5).join(", ");
+        return list.length > 5 ? (shown + "… and " + (list.length - 5) + " more") : shown;
+    }
+
+    function runWithPreparedEdits(all, verb, actionFn) {
+        if (!all || all.length === 0)
+            return;
+        if (typeof Library.prepareEditedFiles !== "function") {
+            actionFn(all, []);
+            return;
+        }
+        pendingPrepareVerb = verb;
+        pendingPrepareCallback = actionFn;
+        pendingPrepareJobId = Library.prepareEditedFiles(all, verb);
+    }
+
     function copyPicked() {
-        Library.copy(targets());
+        const all = targets();
+        runWithPreparedEdits(all, "copy", (ready, failed) => {
+            if (ready.length > 0)
+                Library.copy(ready);
+            const allFailed = failed.concat(typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : []);
+            if (allFailed.length > 0) {
+                const n = allFailed.length;
+                win.say(n === 1 ? "1 photo couldn’t be copied." : (n + " photos couldn’t be copied."),
+                        "Failed: " + formatFailedPhotoNames(allFailed) + ".");
+            }
+        });
     }
     function copySubjectPicked() {
         const all = targets();
-        if (all.length === 1 && !filmOpen)
-            App.copySubject(all[0]);
+        if (all.length === 1 && !filmOpen) {
+            runWithPreparedEdits(all, "copy subject", (ready, failed) => {
+                if (ready.length > 0)
+                    App.copySubject(ready[0]);
+                else if (failed.length > 0)
+                    win.say("1 photo couldn’t be prepared.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+            });
+        }
     }
     function copyLiveTextPicked() {
         const all = targets();
-        if (all.length === 1 && !filmOpen)
-            App.copyLiveText(all[0]);
+        if (all.length === 1 && !filmOpen) {
+            runWithPreparedEdits(all, "copy text", (ready, failed) => {
+                if (ready.length > 0)
+                    App.copyLiveText(ready[0]);
+                else if (failed.length > 0)
+                    win.say("1 photo couldn’t be prepared.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+            });
+        }
     }
     function reveal() {
         const all = targets();
@@ -748,13 +798,28 @@ Window {
     }
     function setDesktopPicture() {
         const all = targets();
-        if (all.length === 1 && !filmOpen)
-            App.setDesktopPicture(all[0]);
+        if (all.length === 1 && !filmOpen) {
+            runWithPreparedEdits(all, "wallpaper", (ready, failed) => {
+                if (ready.length > 0)
+                    App.setDesktopPicture(ready[0]);
+                else if (failed.length > 0)
+                    win.say("1 photo couldn’t be set as desktop picture.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+            });
+        }
     }
     function sharePicked(target) {
         const all = targets();
-        if (all.length > 0)
-            App.share(target, all);
+        if (all.length === 0)
+            return;
+        runWithPreparedEdits(all, "sharing", (ready, failed) => {
+            if (ready.length > 0)
+                App.share(target, ready);
+            if (failed.length > 0) {
+                const n = failed.length;
+                win.say(n === 1 ? "1 photo couldn’t be shared." : (n + " photos couldn’t be shared."),
+                        "Failed: " + formatFailedPhotoNames(failed) + ".");
+            }
+        });
     }
     function bringIn(files) {
         if (files.length > 0)
@@ -777,14 +842,23 @@ Window {
         const all = targets();
         if (all.length === 0)
             return;
-        const title = all.length === 1
-            ? (Library.title(all[0]) || all[0].split("/").pop().replace(/\.[^.]+$/, ""))
-            : (all.length + " Photos");
-        Printing.show({
-            title: title,
-            pdf: true,
-            make: (file, size) => Library.makePrintPdf(all, file, size)
-        }, win);
+        runWithPreparedEdits(all, "printing", (ready, failed) => {
+            if (failed.length > 0) {
+                const n = failed.length;
+                win.say(n === 1 ? "1 photo couldn’t be prepared for printing." : (n + " photos couldn’t be prepared for printing."),
+                        "Failed: " + formatFailedPhotoNames(failed) + ".");
+            }
+            if (ready.length === 0)
+                return;
+            const title = ready.length === 1
+                ? (Library.title(ready[0]) || ready[0].split("/").pop().replace(/\.[^.]+$/, ""))
+                : (ready.length + " Photos");
+            Printing.show({
+                title: title,
+                pdf: true,
+                make: (file, size) => Library.makePrintPdf(ready, file, size)
+            }, win);
+        });
     }
     function newSmartAlbum() {
         smartAlbumSheet.open();
@@ -1209,10 +1283,29 @@ Window {
         acceptLabel: "Export"
         onAccepted: {
             const all = win.targets();
-            const written = Library.sendOut(all, folder, pendingOptions);
-            if (written < all.length) {
-                win.say(all.length - written === 1 ? "A photo couldn’t be exported." : (all.length - written) + " photos couldn’t be exported.",
-                        "The folder chosen can’t be written to or the selected format isn’t available.");
+            const opts = Object.assign({}, pendingOptions);
+            const destFolder = folder;
+            const runExport = (ready, prepFailed) => {
+                let sendFailed = [];
+                if (ready.length > 0) {
+                    const written = Library.sendOut(ready, destFolder, opts);
+                    sendFailed = typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : [];
+                    if (written < ready.length && sendFailed.length === 0) {
+                        for (let i = written; i < ready.length; ++i)
+                            sendFailed.push(ready[i]);
+                    }
+                }
+                const combined = prepFailed.concat(sendFailed);
+                if (combined.length > 0) {
+                    const n = combined.length;
+                    win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
+                            "Failed: " + win.formatFailedPhotoNames(combined) + ". Check that the destination folder is writable and the selected format is available.");
+                }
+            };
+            if (opts && opts.unmodified) {
+                runExport(all, []);
+            } else {
+                win.runWithPreparedEdits(all, "export", runExport);
             }
         }
     }
@@ -2063,6 +2156,69 @@ Window {
             }
         }
 
+        // Off-thread edit-render preparation progress pill with Cancel button
+        Rectangle {
+            id: prepareEditsBanner
+            objectName: "photosPrepareEditsBanner"
+            visible: Boolean(Library.preparingEdits)
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: saveErrorBanner.visible ? 62 : 20
+            width: Math.min(parent.width - 40, prepRow.implicitWidth + 28)
+            height: 36
+            radius: 18
+            clip: true
+            z: 61
+            color: Look.dark ? "#ee2c2c2e" : "#f6ffffff"
+            border.width: 1
+            border.color: Look.dark ? "#44ffffff" : "#22000000"
+            Row {
+                id: prepRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "photosPrepareEditsText"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Preparing edited photos"
+                          + (Library.prepareLabel ? (" for " + Library.prepareLabel) : "")
+                          + "… (" + Number(Library.prepareDone || 0) + "/" + Math.max(1, Number(Library.prepareTotal || 1)) + ")"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.dark ? "#f0f0f0" : "#1d1d1f"
+                    renderType: Text.NativeRendering
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 84
+                    height: 5
+                    radius: 2.5
+                    color: Look.dark ? "#33ffffff" : "#22000000"
+                    Rectangle {
+                        width: Math.round(parent.width * Math.max(0, Math.min(1, Number(Library.prepareDone || 0) / Math.max(1, Number(Library.prepareTotal || 1)))))
+                        height: parent.height
+                        radius: parent.radius
+                        color: Theme.accent.bg
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Cancel"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.accent.bg
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        objectName: "photosPrepareEditsCancel"
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Library.cancelPrepareEdits()
+                    }
+                }
+            }
+        }
+
         // Library save failure banner (shown whenever Library::save() fails for any change)
         Rectangle {
             id: saveErrorBanner
@@ -2118,6 +2274,17 @@ Window {
             function onSaveError(msg) {
                 saveErrorBanner.message = String(msg || "Couldn’t save library changes.");
                 saveErrTimer.restart();
+            }
+            function onEditsPrepared(jobId, readyPaths, failedPaths, canceled) {
+                if (jobId !== win.pendingPrepareJobId)
+                    return;
+                const cb = win.pendingPrepareCallback;
+                win.pendingPrepareJobId = -1;
+                win.pendingPrepareCallback = null;
+                win.pendingPrepareVerb = "";
+                if (canceled || !cb)
+                    return;
+                cb(readyPaths || [], failedPaths || []);
             }
         }
         Timer {

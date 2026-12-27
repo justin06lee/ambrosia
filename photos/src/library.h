@@ -65,6 +65,10 @@ class Library : public QObject
     // Duplicate clusters (exact byte matches + same-second perceptual matches):
     // [{ key, count, bestPath, savedBytes, taken, items: [{ path, key, name, width, height, size, isBest }] }].
     Q_PROPERTY(QVariantList duplicateGroups READ duplicateGroups NOTIFY changed)
+    Q_PROPERTY(bool preparingEdits READ preparingEdits NOTIFY prepareEditsChanged)
+    Q_PROPERTY(int prepareDone READ prepareDone NOTIFY prepareEditsChanged)
+    Q_PROPERTY(int prepareTotal READ prepareTotal NOTIFY prepareEditsChanged)
+    Q_PROPERTY(QString prepareLabel READ prepareLabel NOTIFY prepareEditsChanged)
 
 public:
     // `own`: kept beside the pictures, in a hidden folder there, and not
@@ -154,6 +158,14 @@ public:
     Q_INVOKABLE QVariantMap editParams(const QString &path) const;
     Q_INVOKABLE QUrl editedUrl(const QString &path) const;
     Q_INVOKABLE QString editRenderError(const QString &path) const { return m_editRenderErrors.value(path); }
+    Q_INVOKABLE void retryFailedEdit(const QString &path);
+    Q_INVOKABLE int prepareEditedFiles(const QStringList &paths, const QString &label = {});
+    Q_INVOKABLE void cancelPrepareEdits();
+    Q_INVOKABLE QStringList lastActionFailures() const { return m_lastActionFailures; }
+    bool preparingEdits() const { return m_preparingEdits; }
+    int prepareDone() const { return m_prepareDone; }
+    int prepareTotal() const { return m_prepareTotal; }
+    QString prepareLabel() const { return m_prepareLabel; }
     QString resolvedFileFor(const QString &path, bool *failedOut = nullptr) const;
     int editPoolMaxThreads() const { return m_editPool.maxThreadCount(); }
     Q_INVOKABLE bool applyEdits(const QString &path, const QVariantMap &params);
@@ -202,6 +214,8 @@ Q_SIGNALS:
     void slideshowExported(bool ok, const QString &outputPath);
     void rescanFinished(bool ok, int count, const QString &error);
     void saveError(const QString &message);
+    void prepareEditsChanged();
+    void editsPrepared(int jobId, const QStringList &readyPaths, const QStringList &failedPaths, bool canceled);
 
 private:
     struct Album {
@@ -275,6 +289,13 @@ private:
     mutable QHash<QString, QString> m_editRenderErrors;
     mutable QSet<QString> m_renderingEdits;
     mutable QThreadPool m_editPool;
+    mutable QStringList m_lastActionFailures;
+    bool m_preparingEdits = false;
+    int m_prepareDone = 0;
+    int m_prepareTotal = 0;
+    QString m_prepareLabel;
+    int m_prepareJobId = 0;
+    std::shared_ptr<std::atomic<bool>> m_prepareCancel;
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;

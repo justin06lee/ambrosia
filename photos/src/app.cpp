@@ -357,19 +357,35 @@ void App::chooseSlideshowTarget(const QString &suggestedName)
 void App::share(const QString &target, const QStringList &paths) const
 {
     QStringList resolved;
+    QStringList failedNames;
     resolved.reserve(paths.size());
     for (const QString &p : paths) {
         if (Library *lib = Library::instance()) {
             bool failed = false;
             const QString eff = lib->resolvedFileFor(p, &failed);
-            if (failed || eff.isEmpty())
-                return;
+            if (failed || eff.isEmpty()) {
+                failedNames.append(QFileInfo(p).fileName());
+                continue;
+            }
             resolved.append(eff);
         } else {
             resolved.append(p);
         }
     }
-    kitShareFiles(target, resolved);
+    if (!resolved.isEmpty())
+        kitShareFiles(target, resolved);
+    if (!failedNames.isEmpty()) {
+        if (Library *lib = Library::instance()) {
+            QStringList shown = failedNames.mid(0, 5);
+            QString list = shown.join(QStringLiteral(", "));
+            if (failedNames.size() > 5)
+                list += QStringLiteral("… and %1 more").arg(failedNames.size() - 5);
+            const QString msg = failedNames.size() == 1
+                ? QStringLiteral("Couldn’t share 1 photo: %1.").arg(list)
+                : QStringLiteral("Couldn’t share %1 photos: %2.").arg(failedNames.size()).arg(list);
+            Q_EMIT lib->saveError(msg);
+        }
+    }
 }
 
 void App::copyText(const QString &text) const
