@@ -92,6 +92,8 @@ public:
         OpenedTextRole,
         DisplayNameRole, // filename with extension hidden when Hide extension is set and Show all extensions is off
         GroupRole, // section heading when Use Groups / Group By is active
+        EmptyDirRole, // true when a local folder has no visible direct entries
+        ItemInfoRole, // Finder "Show item info" line: "No items"/"N items", "W × H", or "MM:SS"
     };
     Q_ENUM(Role)
 
@@ -259,7 +261,14 @@ private:
     std::vector<Row> m_rows;
     bool m_outline = false;
     KJob *m_job = nullptr;
+    struct CachedItemMeta {
+        bool emptyDir = false;
+        QString itemInfo;
+    };
+    const CachedItemMeta &itemMetaFor(const QUrl &url, const Entry &e, bool dir, bool app) const;
+
     mutable QHash<QString, QString> m_kinds; // extension -> kind, GUI thread
+    mutable QHash<QString, CachedItemMeta> m_metaCache; // path|mtime|hidden -> item info & emptyDir
     // Content search: its run, and the files it found so far.
     std::shared_ptr<std::atomic<bool>> m_contentStop;
     quint64 m_contentRun = 0;

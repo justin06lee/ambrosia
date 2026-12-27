@@ -77,11 +77,13 @@ public:
             {QStringLiteral("blue"), QColor(0x3a94fa)},   {QStringLiteral("purple"), QColor(0xcb45e7)},
             {QStringLiteral("gray"), QColor(0xa2a2a7)},
         };
-        QFile file(QStringLiteral(":/qt/qml/Files/art/folder.svg"));
+        const bool empty = id.endsWith(QLatin1String("/empty"));
+        const QString colorId = empty ? id.chopped(6) : id;
+        QFile file(empty ? QStringLiteral(":/qt/qml/Files/art/folder-empty.svg") : QStringLiteral(":/qt/qml/Files/art/folder.svg"));
         if (!file.open(QIODevice::ReadOnly))
             return {};
         QString svg = QString::fromUtf8(file.read(2 << 20));
-        if (const QColor tag = tags.value(id); tag.isValid()) {
+        if (const QColor tag = tags.value(colorId); tag.isValid()) {
             const QColor middle(0x63c4f0); // the front's middle blue
             static const QRegularExpression hex(QStringLiteral("#[0-9a-fA-F]{6}"));
             QString out;

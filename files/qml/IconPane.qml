@@ -23,7 +23,7 @@ FocusScope {
     // and blue item-info ink (#0068da) in both themes.
     readonly property bool hasCustomBg: hasPictureBg || finder.iconBackgroundMode === "color"
     readonly property color unselectedLabelInk: hasCustomBg ? "#000000" : Theme.color.label.primary
-    readonly property color itemInfoInk: hasCustomBg ? "#0068da" : Theme.accent.bg
+    readonly property color itemInfoInk: hasCustomBg ? "#0068da" : (Theme.accentName === "blue" ? (Theme.dark ? "#429cff" : "#0068da") : Theme.accent.bg)
 
     FontMetrics {
         id: labelMetrics
@@ -243,6 +243,14 @@ FocusScope {
                 required property url url
                 required property var tags
                 required property string thumb
+                readonly property string cellItemInfo: (typeof model.itemInfo === "string" && model.itemInfo !== "")
+                    ? model.itemInfo
+                    : (cell.isDir
+                        ? (cell.kindShort || "Folder")
+                        : ((/\d+\s*[×x]\s*\d+/.test(cell.sizeText) || /^\d{1,2}:\d{2}(?::\d{2})?$/.test(cell.sizeText)) ? cell.sizeText : ""))
+                readonly property bool cellEmptyFolder: cell.isDir && (
+                    (typeof model.emptyDir !== "undefined") ? Boolean(model.emptyDir)
+                    : (cellItemInfo === "No items" || cellItemInfo === "0 items"))
                 readonly property bool selected: pane.finder.selected[index] === true || (pane.dropCell === index && !pane.finder.springDim)
                 readonly property bool renaming: pane.finder.renaming && pane.finder.editing.toString() === url.toString()
                 function onName(x, y) {
@@ -272,6 +280,7 @@ FocusScope {
                     y: pane.labelRight ? Math.round((parent.height - height) / 2) : 12
                     size: pane.finder.iconSize
                     kind: cell.isDir ? "folder" : "document"
+                    emptyFolder: cell.cellEmptyFolder
                     badge: cell.badge
                     thumb: pane.finder.showIconPreview ? cell.thumb : ""
                     tint: cell.isDir && cell.tags.length > 0 ? cell.tags[0] : ""
@@ -318,7 +327,7 @@ FocusScope {
                     x: pane.labelRight ? (icon.x + icon.width + 14) : 4
                     y: pane.labelRight
                         ? Math.round((parent.height - paintedHeight - (infoLbl.visible ? infoLbl.implicitHeight + 2 : 0)) / 2)
-                        : (icon.y + icon.height + 6)
+                        : (icon.y + icon.height + 7.5)
                     width: pane.labelRight ? Math.max(40, parent.width - x - 8) : (parent.width - 8)
                     leftPadding: dots.width > 0 ? dots.width + 4 : 0
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
@@ -335,14 +344,14 @@ FocusScope {
                     id: infoLbl
                     visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir) && text !== ""
                     x: name.x
-                    y: name.y + name.paintedHeight + 2
+                    y: name.y + name.paintedHeight + 1.5
                     width: name.width
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight
                     font.pixelSize: 10
-                    font.weight: pane.hasCustomBg ? 400 : 500
+                    font.weight: 400
                     font.variableAxes: Theme.axesFor(10, !pane.hasCustomBg && Theme.dark)
-                    text: cell.isDir ? (cell.kindShort || "Folder") : (/\d+\s*[×x]\s*\d+/.test(cell.sizeText) ? cell.sizeText : "")
+                    text: cell.cellItemInfo
                     color: pane.itemInfoInk
                 }
             }

@@ -70,7 +70,7 @@ QtObject {
 
     // The icon view
     readonly property int iconSize: 64
-    readonly property int iconCell: 112
+    readonly property int iconCell: 114
     readonly property int iconTop: 55
     readonly property int iconLeft: 10
 

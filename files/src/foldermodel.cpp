@@ -4,6 +4,7 @@
 #include "contents.h"
 #include "format.h"
 #include "index.h"
+#include "metadata.h"
 #include "prefs.h"
 #include "sortkey.h"
 #include "tags.h"
@@ -23,6 +24,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QImageReader>
 #include <QMimeDatabase>
 #include <QPointer>
 #include <QRegularExpression>
@@ -1401,7 +1403,87 @@ QHash<int, QByteArray> FolderModel::roleNames() const
         {OpenedTextRole, "openedText"},
         {DisplayNameRole, "displayName"},
         {GroupRole, "group"},
+        {EmptyDirRole, "emptyDir"},
+        {ItemInfoRole, "itemInfo"},
     };
+}
+
+const FolderModel::CachedItemMeta &FolderModel::itemMetaFor(const QUrl &url, const Entry &e, bool dir, bool app) const
+{
+    static const CachedItemMeta empty{};
+    if (app || !url.isLocalFile())
+        return empty;
+    const QString path = url.toLocalFile();
+    const QString key = path + QLatin1Char('|') + QString::number(e.mtime) + QLatin1Char('|') + QString::number(e.size)
+        + (m_showHidden ? QLatin1String("|1") : QLatin1String("|0"));
+    if (auto it = m_metaCache.constFind(key); it != m_metaCache.cend())
+        return *it;
+    if (m_metaCache.size() >= 2048)
+        m_metaCache.clear();
+
+    CachedItemMeta meta;
+    if (dir) {
+        int count = 0;
+        if (DIR *d = ::opendir(QFile::encodeName(path).constData())) {
+            while (const dirent *ent = ::readdir(d)) {
+                const char *n = ent->d_name;
+                if (n[0] == '.' && (n[1] == '\0' || (n[1] == '.' && n[2] == '\0')))
+                    continue;
+                if (!m_showHidden && n[0] == '.')
+                    continue;
+                ++count;
+                if (count >= 100000)
+                    break;
+            }
+            ::closedir(d);
+        }
+        meta.emptyDir = (count == 0);
+        if (count == 0)
+            meta.itemInfo = QStringLiteral("No items");
+        else if (count == 1)
+            meta.itemInfo = QStringLiteral("1 item");
+        else
+            meta.itemInfo = QStringLiteral("%1 items").arg(count);
+    } else {
+        const QString name = QFileInfo(path).fileName();
+        const QString ext = QFileInfo(name).suffix().toLower();
+        static const QSet<QString> imageExts = {
+            QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"),
+            QStringLiteral("gif"), QStringLiteral("bmp"), QStringLiteral("tif"), QStringLiteral("tiff"),
+            QStringLiteral("heic"), QStringLiteral("heif"), QStringLiteral("avif"), QStringLiteral("jxl"),
+            QStringLiteral("ico"), QStringLiteral("svg"),
+        };
+        static const QSet<QString> mediaExts = {
+            QStringLiteral("wav"), QStringLiteral("mp3"), QStringLiteral("m4a"), QStringLiteral("flac"),
+            QStringLiteral("ogg"), QStringLiteral("opus"), QStringLiteral("aac"), QStringLiteral("aiff"),
+            QStringLiteral("aif"), QStringLiteral("mp4"), QStringLiteral("mov"), QStringLiteral("m4v"),
+            QStringLiteral("mkv"), QStringLiteral("webm"), QStringLiteral("avi"),
+        };
+        if (imageExts.contains(ext)) {
+            QImageReader reader(path);
+            reader.setAutoTransform(true);
+            QSize sz = reader.size();
+            if (reader.transformation() & QImageIOHandler::TransformationRotate90)
+                sz.transpose();
+            if (sz.isValid() && sz.width() > 0 && sz.height() > 0)
+                meta.itemInfo = QStringLiteral("%1×%2").arg(sz.width()).arg(sz.height());
+        } else if (mediaExts.contains(ext)) {
+            struct stat st{};
+            if (::stat(QFile::encodeName(path).constData(), &st) == 0 && S_ISREG(st.st_mode)) {
+                QFile f(path);
+                if (f.open(QIODevice::ReadOnly)) {
+                    const QList<Metadata::Row> rows = Metadata::read(f, name, {});
+                    for (const Metadata::Row &row : rows) {
+                        if (row.label == QLatin1String("Duration") && !row.value.isEmpty()) {
+                            meta.itemInfo = row.value;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return *m_metaCache.insert(key, meta);
 }
 
 QVariant FolderModel::data(const QModelIndex &index, int role) const
@@ -1501,6 +1583,10 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
         }
         return groupInfoOf(e, name, kind, gm, QDate::currentDate()).second;
     }
+    case EmptyDirRole:
+        return dir ? itemMetaFor(urlAt(index.row()), e, dir, app).emptyDir : false;
+    case ItemInfoRole:
+        return itemMetaFor(urlAt(index.row()), e, dir, app).itemInfo;
     }
     return {};
 }

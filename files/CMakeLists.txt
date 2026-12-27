@@ -185,6 +185,7 @@ qt_add_qml_module(ambrosia-files
         qml/OpenSaveBrowserToolbar.qml
     RESOURCES
         art/folder.svg
+        art/folder-empty.svg
         art/document.svg
         art/document-small.svg
         art/image-doc.svg

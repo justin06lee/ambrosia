@@ -388,4 +388,38 @@ int main(int argc, char **argv) {
         expect(sortPopSlice).toContain('items: ["Name", "Kind", "Date Modified", "Size"]');
         expect(sortPopSlice).not.toContain('"None"');
     });
+
+    test("Round SM: Icon View empty/full folder art, 7/8 framed thumbnails, text previews, and Spotlight-matched item info", () => {
+        const emptySvg = readFileSync("files/art/folder-empty.svg", "utf8");
+        expect(emptySvg).not.toContain('id="paper"');
+        const fullSvg = readFileSync("files/art/folder.svg", "utf8");
+        expect(fullSvg).toContain('id="paper"');
+
+        const cmake = readFileSync("files/CMakeLists.txt", "utf8");
+        expect(cmake).toContain("art/folder-empty.svg");
+
+        const mainCpp = readFileSync("files/src/main.cpp", "utf8");
+        expect(mainCpp).toContain('art/folder-empty.svg');
+
+        const thumbCpp = readFileSync("files/src/thumbnailer.cpp", "utf8");
+        expect(thumbCpp).toContain("const int inner = box * 7 / 8;");
+        expect(thumbCpp).toContain("QColor(255, 255, 255, 64)");
+        expect(thumbCpp).toContain("height * 3.0 / 4.0");
+
+        const fmCpp = readFileSync("files/src/foldermodel.cpp", "utf8");
+        expect(fmCpp).toContain('{EmptyDirRole, "emptyDir"}');
+        expect(fmCpp).toContain('{ItemInfoRole, "itemInfo"}');
+        expect(fmCpp).toContain('QStringLiteral("No items")');
+        expect(fmCpp).toContain('QStringLiteral("%1×%2")');
+
+        const fi = readFileSync("files/qml/FileIcon.qml", "utf8");
+        expect(fi).toContain("property bool emptyFolder: false");
+        expect(fi).toContain("folder-empty");
+        expect(fi).toContain("icon.size * 7 / 8");
+
+        const ip = readFileSync("files/qml/IconPane.qml", "utf8");
+        expect(ip).toContain("emptyFolder: cell.cellEmptyFolder");
+        expect(ip).toContain("font.weight: 400");
+        expect(ip).toContain("y: name.y + name.paintedHeight + 1.5");
+    });
 });
