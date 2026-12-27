@@ -945,7 +945,13 @@ Window {
             name: name.replace(/\.[^.]+$/, ""),
             extension: ".pdf",
             filter: "PDF (*.pdf)",
-            save: (path) => hands.exportPdf(Places.url(path), win.name, win.paperSize, win.pageScale),
+            save: (path) => {
+                if (!hands.exportPdf(Places.url(path), win.name, win.paperSize, win.pageScale)) {
+                    alert.ask("The document “" + win.name + "” could not be exported as PDF.",
+                              "Check permissions and available disk space in the destination folder.",
+                              [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                }
+            },
         }, win);
     }
     function shareDocument(target) {
@@ -2449,7 +2455,15 @@ Window {
                 onLockToggled: (isLocked) => {
                     if (win.file !== "") {
                         const local = safeDecode(String(win.file).replace(/^file:\/\//, ""));
-                        Places.setLocked(local, isLocked);
+                        if (!Places.setLocked(local, isLocked)) {
+                            titlePopover.locked = win.readOnly || Places.isLocked(local);
+                            win.titlePopoverOpen = false;
+                            alert.ask("Could not change lock state.",
+                                      "Check permissions for “" + win.name + "”.",
+                                      [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+                            return;
+                        }
+                        titlePopover.locked = Places.isLocked(local);
                     }
                     if (isLocked !== win.readOnly)
                         win.toggleReadOnly();

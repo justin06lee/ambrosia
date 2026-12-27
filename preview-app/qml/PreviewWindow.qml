@@ -403,23 +403,31 @@ Window {
     }
 
     // File ▸ Save: each changed picture written over its file (App.save
-    // says so itself when one can't be). True when all were.
+    // says so itself when one can't be). True when all were. Only pictures
+    // that actually saved have their turns and undo history cleared so a
+    // failed/read-only save never destroys the user's Undo stack.
     function save() {
         let all = true;
+        let savedAny = false;
         // (Markup's marks become part of their pictures first.)
         view?.burnAll();
         const turns = Object.assign({}, view?.turns ?? {});
         for (const i of changedOnes()) {
-            if (App.save(files[i], turns[i] ?? 0))
+            if (App.save(files[i], turns[i] ?? 0)) {
                 turns[i] = 0;
-            else
+                if (view && view.forgetAt)
+                    view.forgetAt(i);
+                savedAny = true;
+            } else {
                 all = false;
+            }
         }
         if (view) {
             view.turns = turns;
-            view.forget();
-            view.clearSelection();
-            Qt.callLater(view.refit);
+            if (savedAny) {
+                view.clearSelection();
+                Qt.callLater(view.refit);
+            }
         }
         return all;
     }
@@ -1456,8 +1464,15 @@ Window {
                     const cur = win.files[at] ?? "";
                     if (!cur) return;
                     const local = win.safeDecode(String(cur).replace(/^file:\/\//, ""));
-                    if (Places.setLocked(local, isLocked))
+                    if (Places.setLocked(local, isLocked)) {
                         titlePopover.locked = Places.isLocked(local);
+                    } else {
+                        titlePopover.locked = Places.isLocked(local);
+                        win.titlePopoverOpen = false;
+                        alert.ask("Could not change lock state.",
+                                  "Check permissions for “" + win.name + "”.",
+                                  [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+                    }
                 }
             }
         }
