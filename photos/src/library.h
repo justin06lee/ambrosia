@@ -160,8 +160,10 @@ public:
     Q_INVOKABLE QString editRenderError(const QString &path) const { return m_editRenderErrors.value(path); }
     Q_INVOKABLE void retryFailedEdit(const QString &path);
     Q_INVOKABLE int prepareEditedFiles(const QStringList &paths, const QString &label = {});
+    Q_INVOKABLE int sendOutAsync(const QStringList &paths, const QUrl &folder, const QVariantMap &options = {});
     Q_INVOKABLE void cancelPrepareEdits();
     Q_INVOKABLE QStringList lastActionFailures() const { return m_lastActionFailures; }
+    void setLastActionFailures(const QStringList &names) { m_lastActionFailures = names; }
     bool preparingEdits() const { return m_preparingEdits; }
     int prepareDone() const { return m_prepareDone; }
     int prepareTotal() const { return m_prepareTotal; }
@@ -216,6 +218,7 @@ Q_SIGNALS:
     void saveError(const QString &message);
     void prepareEditsChanged();
     void editsPrepared(int jobId, const QStringList &readyPaths, const QStringList &failedPaths, bool canceled);
+    void exportFinished(int jobId, int written, int total, const QStringList &failedNames, bool canceled);
 
 private:
     struct Album {
@@ -296,6 +299,9 @@ private:
         QStringList paths;
         QString label;
         int retryCount = 0;
+        bool isExport = false;
+        QUrl exportFolder;
+        QVariantMap exportOptions;
     };
     QList<PrepareJob> m_prepareQueue;
     bool m_preparingEdits = false;

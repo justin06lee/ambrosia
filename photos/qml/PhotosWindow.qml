@@ -813,10 +813,11 @@ Window {
         runWithPreparedEdits(all, "sharing", (ready, failed) => {
             if (ready.length > 0)
                 App.share(target, ready);
-            if (failed.length > 0) {
-                const n = failed.length;
+            const allFailed = failed.concat(typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : []);
+            if (allFailed.length > 0) {
+                const n = allFailed.length;
                 win.say(n === 1 ? "1 photo couldn’t be shared." : (n + " photos couldn’t be shared."),
-                        "Failed: " + formatFailedPhotoNames(failed) + ".");
+                        "Failed: " + formatFailedPhotoNames(allFailed) + ".");
             }
         });
     }
@@ -1284,27 +1285,18 @@ Window {
             const all = win.targets();
             const opts = Object.assign({}, pendingOptions);
             const destFolder = folder;
-            const runExport = (ready, prepFailed) => {
-                let sendFailed = [];
-                if (ready.length > 0) {
-                    const written = Library.sendOut(ready, destFolder, opts);
-                    sendFailed = typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : [];
-                    if (written < ready.length && sendFailed.length === 0) {
-                        for (let i = written; i < ready.length; ++i)
-                            sendFailed.push(ready[i]);
-                    }
-                }
-                const combined = prepFailed.concat(sendFailed);
-                if (combined.length > 0) {
-                    const n = combined.length;
-                    win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
-                            "Failed: " + win.formatFailedPhotoNames(combined) + ". Check that the destination folder is writable and the selected format is available.");
-                }
-            };
-            if (opts && opts.unmodified) {
-                runExport(all, []);
-            } else {
-                win.runWithPreparedEdits(all, "export", runExport);
+            if (typeof Library.sendOutAsync === "function") {
+                Library.sendOutAsync(all, destFolder, opts);
+                return;
+            }
+            const written = Library.sendOut(all, destFolder, opts);
+            const sendFailed = typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : [];
+            if (written < all.length || sendFailed.length > 0) {
+                const n = sendFailed.length > 0 ? sendFailed.length : (all.length - written);
+                win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
+                        sendFailed.length > 0
+                            ? ("Failed: " + win.formatFailedPhotoNames(sendFailed) + ". Check that the destination folder is writable and the selected format is available.")
+                            : "The folder chosen can’t be written to or the selected format isn’t available.");
             }
         }
     }
@@ -2178,8 +2170,9 @@ Window {
                 Text {
                     objectName: "photosPrepareEditsText"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Preparing edited photos"
-                          + (Library.prepareLabel ? (" for " + Library.prepareLabel) : "")
+                    text: (Library.prepareLabel === "export"
+                          ? "Exporting photos"
+                          : ("Preparing edited photos" + (Library.prepareLabel ? (" for " + Library.prepareLabel) : "")))
                           + "… (" + Number(Library.prepareDone || 0) + "/" + Math.max(1, Number(Library.prepareTotal || 1)) + ")"
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
@@ -2285,6 +2278,23 @@ Window {
                 if (canceled || !entry.callback)
                     return;
                 entry.callback(readyPaths || [], failedPaths || []);
+            }
+            function onExportFinished(jobId, written, total, failedNames, canceled) {
+                if (canceled) {
+                    const detail = written === 0
+                        ? "No photos were exported."
+                        : (written === 1 ? "1 photo was exported before canceling." : (written + " photos were exported before canceling."));
+                    win.say("Export canceled.", detail);
+                    return;
+                }
+                const failed = failedNames || [];
+                if (failed.length > 0 || written < total) {
+                    const n = failed.length > 0 ? failed.length : (total - written);
+                    win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
+                            failed.length > 0
+                                ? ("Failed: " + win.formatFailedPhotoNames(failed) + ". Check that the destination folder is writable and the selected format is available.")
+                                : "Check that the destination folder is writable and the selected format is available.");
+                }
             }
         }
         Timer {

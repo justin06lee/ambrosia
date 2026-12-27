@@ -12715,6 +12715,68 @@ int main(int argc, char **argv) {
             assert(lib8.lastActionFailures().size() == 1);
             assert(lib8.lastActionFailures()[0] == QStringLiteral("ghost.png"));
             assert(!printErrs.isEmpty() && printErrs.last().contains(QStringLiteral("ghost.png")));
+
+            // Round YF:
+            // 1) copy() records failures in lastActionFailures() WITHOUT also emitting saveError (no double alert!)
+            QStringList copyErrs;
+            auto cConn = QObject::connect(&lib8, &Library::saveError, &lib8, [&](const QString &msg) {
+                copyErrs.append(msg);
+            });
+            lib8.copy({photoPath, ghost});
+            QObject::disconnect(cConn);
+            assert(copyErrs.isEmpty());
+            assert(lib8.lastActionFailures().size() == 1);
+            assert(lib8.lastActionFailures()[0] == QStringLiteral("ghost.png"));
+
+            // 2) sendOutAsync() runs decode/scale/encode on m_editPool with progress, reports partial failures,
+            //    and cancelPrepareEdits() leaves ZERO .making-* half-written files!
+            const QString asyncDir = root + "/exported-async";
+            assert(QDir().mkpath(asyncDir));
+            int asyncWritten = -1, asyncTotal = -1;
+            QStringList asyncFailed;
+            bool asyncCanceled = true;
+            QEventLoop expLoop;
+            auto eConn = QObject::connect(&lib8, &Library::exportFinished, &expLoop,
+                                          [&](int, int w, int t, const QStringList &f, bool c) {
+                asyncWritten = w; asyncTotal = t; asyncFailed = f; asyncCanceled = c;
+                expLoop.quit();
+            });
+            QTimer::singleShot(5000, &expLoop, &QEventLoop::quit);
+            lib8.sendOutAsync({photoPath, ghost}, QUrl::fromLocalFile(asyncDir),
+                              QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+            expLoop.exec();
+            QObject::disconnect(eConn);
+            assert(!asyncCanceled);
+            assert(asyncWritten == 1 && asyncTotal == 2);
+            assert(asyncFailed.size() == 1 && asyncFailed[0] == QStringLiteral("ghost.png"));
+            const QStringList asyncFiles = QDir(asyncDir).entryList(QDir::Files | QDir::Hidden);
+            for (const QString &fn : asyncFiles)
+                assert(!fn.contains(QStringLiteral(".making-")));
+
+            // Cancel async export mid-flight -> canceled=true, accurate written count, ZERO .making-* temp files!
+            const QString cancelDir = root + "/exported-cancel";
+            assert(QDir().mkpath(cancelDir));
+            int cancelWritten = -1;
+            bool cancelExpFired = false;
+            QEventLoop cExpLoop;
+            auto ceConn = QObject::connect(&lib8, &Library::exportFinished, &cExpLoop,
+                                           [&](int, int w, int, const QStringList &, bool c) {
+                cancelWritten = w;
+                cancelExpFired = c;
+                cExpLoop.quit();
+            });
+            QTimer::singleShot(5000, &cExpLoop, &QEventLoop::quit);
+            lib8.sendOutAsync({photoPath, photo2}, QUrl::fromLocalFile(cancelDir),
+                              QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+            lib8.cancelPrepareEdits();
+            cExpLoop.exec();
+            QObject::disconnect(ceConn);
+            assert(cancelExpFired);
+            assert(cancelWritten >= 0 && cancelWritten <= 2);
+            const QStringList cancelFiles = QDir(cancelDir).entryList(QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot);
+            assert(cancelFiles.size() == cancelWritten);
+            for (const QString &fn : cancelFiles)
+                assert(!fn.contains(QStringLiteral(".making-")));
         }
     }
 
