@@ -14,11 +14,11 @@
   </g>
   <rect x="8" y="8" width="112" height="112" rx="12" fill="url(#tile)"/>
   <rect x="8.5" y="8.5" width="111" height="111" rx="11.5" fill="none" stroke="#fff" stroke-opacity="0.7"/>
-  <g fill="#cdcdcd" transform="translate(64 66) scale(0.82 0.98) translate(-63 -62)">
-    <path d="M52 41.5 86 34.5v7.5l-34 7.0z"/>
-    <rect x="52" y="41.5" width="4.5" height="41"/>
-    <rect x="81.5" y="34.5" width="4.5" height="41"/>
-    <ellipse cx="46" cy="83" rx="10" ry="7.8" transform="rotate(-18 46 83)"/>
-    <ellipse cx="75.5" cy="76" rx="10" ry="7.8" transform="rotate(-18 75.5 76)"/>
+  <g fill="#cdcdcd">
+    <path d="M55 45.9 82.9 39.0v7.4L55 53.3z"/>
+    <rect x="55" y="45.9" width="3.7" height="40.2"/>
+    <rect x="79.2" y="39.0" width="3.7" height="40.2"/>
+    <ellipse cx="50.1" cy="86.6" rx="8.2" ry="7.6" transform="rotate(-18 50.1 86.6)"/>
+    <ellipse cx="74.3" cy="79.7" rx="8.2" ry="7.6" transform="rotate(-18 74.3 79.7)"/>
   </g>
 </svg>
