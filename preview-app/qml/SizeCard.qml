@@ -109,6 +109,11 @@ Rectangle {
         }
     }
 
+    function selectWidth() {
+        wide.input.forceActiveFocus();
+        wide.input.selectAll();
+    }
+
     function ask(size, then, initialDpi, initialBytes) {
         was = size;
         locked = true;
@@ -122,8 +127,7 @@ Rectangle {
         syncFieldsFromPixels(size.width, size.height);
         sheet.then = then;
         visible = true;
-        wide.input.forceActiveFocus();
-        wide.input.selectAll();
+        selectWidth();
     }
     function done(ok) {
         if (ok && !fine)
@@ -191,6 +195,7 @@ Rectangle {
             font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             color: sheet.ink
+            persistentSelection: field.forceFocused
             selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
@@ -384,10 +389,11 @@ Rectangle {
                 Rectangle { x: 10.5; y: 0; width: 2.0; height: 37; color: "#000000" }
                 Rectangle { x: 0; y: 35.0; width: 12.5; height: 2.0; color: "#000000" }
                 Glyph {
-                    x: 13.5
+                    x: 12.25
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.75
                     name: "lock"
-                    size: 13.5
+                    size: 13.0
                     color: Theme.dark ? "#acaaa9" : "#878787"
                 }
             }
