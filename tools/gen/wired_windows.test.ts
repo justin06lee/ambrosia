@@ -290,7 +290,13 @@ QtObject {
     function activate(w) {}
     function name(p) { return String(p).split("/").pop(); }
     function nameOf(p) { return String(p).split("/").pop(); }
-    function isPackage(p) { return false; }
+    property var discardedPaths: []
+    function isPackage(p) { return String(p || "").toLowerCase().endsWith(".rtfd"); }
+    function packageFor(p) {
+        const s = String(p || "");
+        return s.replace(/\.[^/.]+$/, "") + ".rtfd";
+    }
+    function discard(p) { discardedPaths = discardedPaths.concat([String(p)]); }
     function read(p) {
         if (failRead) return { ok: false, error: "File not found." };
         return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" };
@@ -442,6 +448,12 @@ QtObject {
     function toModel() { return { paragraphs: [{ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs: [{ text: "Hello world", family: "Helvetica", size: 13, bold: false, italic: false, underline: false, strike: false, color: "", background: "", script: "" }] }] }; }
     function model() { return toModel(); }
     property bool failExportPdf: false
+    property bool attachments: false
+    property var packageWrites: []
+    function writePackage(target, rtf) {
+        packageWrites = packageWrites.concat([String(target)]);
+        return "";
+    }
     function exportPdf(u, t, p, s) { return !failExportPdf; }
     function setDark(d) {}
     function clearDirty() { dirty = false; }
@@ -1260,6 +1272,76 @@ Item {
                 compare(App.savedPaths.length, writesBeforeZi);
                 teAlert.answer("cancel");
                 tryCompare(teAlert, "visible", false, 500);
+
+                // Round ZK: "Convert this document to RTFD format?" has tag "convertRtfd", stillNeeded, and continuations —
+                // one question, one conversion, each continuation runs once, Cancel cancels all!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.rich = true;
+                edWin.format = "";
+                edWin.file = "file:///tmp/zk-doc.rtf";
+                edWin.diskStamp = "stamp-zk";
+                App.currentStamp = "stamp-zk";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                App.discardedPaths = [];
+
+                // (1) Repeat save(cb1) + save(cb2) -> single card, Cancel cancels BOTH (0 conversions, 0 callbacks)
+                let zkCb1 = 0;
+                let zkCb2 = 0;
+                edWin.save(() => { zkCb1 += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Convert this document to RTFD format?") >= 0);
+                edWin.save(() => { zkCb2 += 1; });
+                compare(teAlert.queue.length, 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.editor.packageWrites.length, 0);
+                compare(zkCb1, 0);
+                compare(zkCb2, 0);
+
+                // (2) save(cb1) + save(cb2) + Quit (askClose) while convert card is up ->
+                //     Convert converts ONCE to zk-doc.rtfd, runs cb1 & cb2 once each, skips stale close prompt, closes & quits once!
+                let zkQuit = 0;
+                edWin.save(() => { zkCb1 += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                edWin.save(() => { zkCb2 += 1; });
+                edWin.askClose(() => { zkQuit += 1; });
+                compare(teAlert.queue.length, 1); // only "close" queued; no duplicate convertRtfd!
+                teAlert.answer("ok");
+                tryCompare(edWin, "visible", false, 500);
+                compare(teAlert.visible, false);
+                compare(edWin.file, "file:///tmp/zk-doc.rtfd");
+                compare(edWin.editor.packageWrites.length, 1);
+                compare(App.discardedPaths.length, 1);
+                compare(zkCb1, 1);
+                compare(zkCb2, 1);
+                compare(zkQuit, 1);
+
+                // (3) Queued convertRtfd whose file is already .rtfd by the time its turn arrives ->
+                //     stillNeeded skips the stale conversion prompt and writes directly without creating a second package!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.file = "file:///tmp/zk-queued.rtf";
+                edWin.diskStamp = "stamp-zk";
+                App.currentStamp = "stamp-zk";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                teAlert.ask("Hold zk", "Waiting", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                let zkQueuedCb = 0;
+                edWin.save(() => { zkQueuedCb += 1; });
+                compare(teAlert.queue.length, 1);
+                // Suppose document already became .rtfd before Hold zk is dismissed:
+                edWin.file = "file:///tmp/zk-queued.rtfd";
+                teAlert.answer("ok");
+                wait(40);
+                compare(teAlert.visible, false);
+                compare(edWin.editor.packageWrites.length, 1);
+                compare(edWin.editor.packageWrites[0], "file:///tmp/zk-queued.rtfd");
+                compare(zkQueuedCb, 1);
+                edWin.editor.attachments = false;
             }
         }
     }
