@@ -114,30 +114,30 @@ Item {
             }
         }
 
-        // Chamfered aluminum foot.
+        // Thin chamfered aluminum lip at bottom edge.
         Rectangle {
-            y: parent.height - 9
+            y: parent.height - 5
             width: parent.width
-            height: 9
+            height: 5
             bottomLeftRadius: 5
             bottomRightRadius: 5
             gradient: Gradient {
-                GradientStop { position: 0.0; color: icon.kind === "internal" ? "#7e7e84" : icon.tones[2] }
-                GradientStop { position: 1.0; color: icon.kind === "internal" ? "#626268" : icon.tones[2] }
+                GradientStop { position: 0.0; color: icon.kind === "internal" ? "#7e7e84" : (icon.kind === "image" ? "#c8c8ce" : icon.tones[2]) }
+                GradientStop { position: 1.0; color: icon.kind === "internal" ? "#626268" : (icon.kind === "image" ? "#b4b4ba" : icon.tones[2]) }
             }
             Rectangle {
                 width: parent.width
-                height: 1
-                color: Qt.rgba(1, 1, 1, 0.28)
+                height: 0.75
+                color: Qt.rgba(1, 1, 1, 0.32)
             }
             // Activity indicator dot only on external drives.
             Rectangle {
                 visible: icon.kind === "external"
                 x: parent.width - 8
-                y: 3
-                width: 3
-                height: 3
-                radius: 1.5
+                y: 1.5
+                width: 2.5
+                height: 2.5
+                radius: 1.25
                 color: "#f4f4f6"
             }
         }

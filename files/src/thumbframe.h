@@ -41,11 +41,11 @@ inline QImage textPage(QFile &file, int box)
     QPainter painter(&page);
     painter.setRenderHint(QPainter::TextAntialiasing);
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    font.setPixelSize(std::max(3, qRound(height / 80.0)));
-    font.setWeight(QFont::DemiBold);
-    font.setLetterSpacing(QFont::PercentageSpacing, 86);
+    font.setPixelSize(std::max(4, qRound(height / 62.0)));
+    font.setWeight(QFont::Normal);
+    font.setLetterSpacing(QFont::PercentageSpacing, 106);
     painter.setFont(font);
-    painter.setPen(QColor(0x00, 0x00, 0x00));
+    painter.setPen(QColor(0x3a, 0x3a, 0x3a));
     const qreal margin = width * 0.075, top = height * 0.055;
     const QRectF area(margin, top, width - 2 * margin, height - 2 * top);
     painter.setClipRect(area);

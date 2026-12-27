@@ -9,25 +9,24 @@
       <stop offset="1" stop-color="#2c8ec4"/>
     </linearGradient>
     <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#78d1f8"/>
-      <stop offset="0.45" stop-color="#5fc1ed"/>
-      <stop offset="0.88" stop-color="#47b0e2"/>
-      <stop offset="1" stop-color="#42a3d0"/>
+      <stop offset="0" stop-color="#76cff7"/>
+      <stop offset="0.45" stop-color="#5ec0ed"/>
+      <stop offset="0.92" stop-color="#48b1e2"/>
+      <stop offset="1" stop-color="#47b1e2"/>
     </linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#eef3f6"/>
+      <stop offset="1" stop-color="#f2f6f8"/>
     </linearGradient>
   </defs>
   <!-- Soft bottom contact shadow -->
   <g fill="#000">
-    <rect x="6.5" y="106.5" width="115" height="7.5" rx="4.5" opacity="0.03"/>
-    <rect x="7" y="106.5" width="114" height="6.2" rx="4.2" opacity="0.06"/>
-    <rect x="7.5" y="106.5" width="113" height="5.0" rx="4" opacity="0.11"/>
+    <rect x="6.5" y="106.5" width="115" height="7.5" rx="6.5" opacity="0.035"/>
+    <rect x="7" y="106.5" width="114" height="6.2" rx="6" opacity="0.07"/>
+    <rect x="7.5" y="106.5" width="113" height="5.0" rx="5.5" opacity="0.12"/>
   </g>
-  <path d="M10 15.5h31.5c2.2 0 3.6.8 4.9 2.3l2.6 2.9c.9 1 1.9 1.4 3.3 1.4H118c2.5 0 4.5 2 4.5 4.5v79.4c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V20c0-2.5 2-4.5 4.5-4.5z" fill="url(#back)"/>
-  <rect x="9.5" y="25.5" width="109" height="40" rx="2.5" fill="url(#paper)"/>
-  <path d="M10.5 32h107c2.8 0 5 2.2 5 5v69c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5V37c0-2.8 2.2-5 5-5z" fill="url(#front)"/>
-  <path d="M10.5 32h107c2.8 0 5 2.2 5 5v.8c0-2.8-2.2-5-5-5h-107c-2.8 0-5 2.2-5 5V37c0-2.8 2.2-5 5-5z" fill="#a8e1fc" opacity="0.85"/>
-  <path d="M5.5 105.0c0 2.5 2 4.5 4.5 4.5h108c2.5 0 4.5-2 4.5-4.5v1.0c0 2.5-2 4.5-4.5 4.5H10c-2.5 0-4.5-2-4.5-4.5z" fill="#2c84b4" opacity="0.45"/>
+  <path d="M12 17.5h29c2.5 0 4.0.9 5.4 2.5l3.0 3.3c1.0 1.1 2.1 1.7 3.8 1.7H116c3.6 0 6.5 2.9 6.5 6.5v72.5c0 3.6-2.9 6.5-6.5 6.5H12c-3.6 0-6.5-2.9-6.5-6.5V24c0-3.6 2.9-6.5 6.5-6.5z" fill="url(#back)"/>
+  <rect x="9.5" y="29.5" width="109" height="36" rx="3.5" fill="url(#paper)"/>
+  <path d="M12.5 34h103c3.9 0 7 3.1 7 7v62.5c0 3.9-3.1 7-7 7H12.5c-3.9 0-7-3.1-7-7V41c0-3.9 3.1-7 7-7z" fill="url(#front)"/>
+  <path d="M12.5 34h103c3.9 0 7 3.1 7 7v.9c0-3.9-3.1-7-7-7h-103c-3.9 0-7 3.1-7 7V41c0-3.9 3.1-7 7-7z" fill="#a8e1fc" opacity="0.80"/>
 </svg>

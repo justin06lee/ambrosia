@@ -119,7 +119,7 @@ Rectangle {
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
             x: 7; y: 4.5
-            width: Math.min(parent.width - 14, nameMetrics.advanceWidth + 0.5)
+            width: Math.min(parent.width - 14, nameMetrics.advanceWidth - 0.5)
             height: parent.height - 9.0
             radius: 0
             color: root.selFill
