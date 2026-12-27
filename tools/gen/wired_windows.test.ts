@@ -3622,7 +3622,62 @@ Item {
                 wait(15);
                 compare(Store.removedNotes.length, 0);
                 verify(notesWin.rowOf(firstKey) !== null);
+                compare(notesWin.canUndoNoteAction, false);
                 Store.failWriteFolder = "";
+
+                // Round VX: Undo/Redo for Note Delete (to Recently Deleted), Move to folder, and Pin/Unpin!
+                // 1) Delete note -> moves to .deleted -> undoNoteAction() restores it to Notes -> redoNoteAction() moves back -> undo restores!
+                const trashKey = notesWin.drop(firstKey, false);
+                wait(20);
+                verify(trashKey !== "" && trashKey.startsWith(".deleted/"));
+                verify(notesWin.rowOf(firstKey) === null);
+                verify(notesWin.rowOf(trashKey) !== null);
+                compare(notesWin.canUndoNoteAction, true);
+                compare(notesWin.undoNoteActionLabel, "Delete Note");
+                // Refused undo on read-only Notes keeps note in .deleted and leaves undo entry intact!
+                Store.failWriteFolder = "Notes";
+                compare(notesWin.undoNoteAction(), false);
+                verify(notesWin.rowOf(trashKey) !== null);
+                compare(notesWin.canUndoNoteAction, true);
+                Store.failWriteFolder = "";
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                verify(notesWin.rowOf(trashKey) === null);
+                compare(notesWin.canRedoNoteAction, true);
+                const restoredKey = notesWin.chosen;
+                verify(restoredKey.startsWith("Notes/"));
+                verify(notesWin.redoNoteAction());
+                wait(20);
+                verify(notesWin.rowOf(restoredKey) === null);
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                const backAgainKey = notesWin.chosen;
+                verify(backAgainKey.startsWith("Notes/"));
+
+                // 2) Move note to Work -> undo restores to Notes -> redo moves back to Work -> undo restores to Notes!
+                const movedKey = notesWin.moveNote(backAgainKey, "Work");
+                wait(20);
+                verify(movedKey.startsWith("Work/"));
+                compare(notesWin.undoNoteActionLabel, "Move Note");
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                verify(notesWin.chosen.startsWith("Notes/"));
+                verify(notesWin.redoNoteAction());
+                wait(20);
+                verify(notesWin.rowOf(movedKey) !== null || notesWin.chosen.startsWith("Work/"));
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                const finalRestoredKey = notesWin.chosen;
+                verify(finalRestoredKey.startsWith("Notes/"));
+
+                // 3) Pin -> undo unpins -> redo pins -> undo unpins!
+                const pinBefore = Boolean(notesWin.rowOf(finalRestoredKey)?.pinned);
+                verify(notesWin.togglePin(finalRestoredKey));
+                wait(15);
+                compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), !pinBefore);
+                verify(notesWin.undoNoteAction());
+                wait(15);
+                compare(Boolean(notesWin.rowOf(finalRestoredKey)?.pinned), pinBefore);
 
                 // Round UU: Discard & close main window while another NoteWindow is open,
                 // then showMain() -> closingForSure MUST reset to false so next close still guards!

@@ -17,6 +17,22 @@ Item {
         onActivated: keys.window.act(name, run)
         onActivatedAmbiguously: keys.window.act(name, run)
     }
+    Key {
+        sequences: ["Ctrl+Z", "Meta+Z"]
+        name: "undoNote"
+        allow: Boolean(keys.window && !keys.window.sketchOpen && keys.window.canUndoNoteAction
+            && !(keys.window.edit && keys.window.edit.activeFocus && keys.window.edit.canUndo)
+            && !(keys.window.activeFocusItem && keys.window.activeFocusItem !== keys.window.edit && typeof keys.window.activeFocusItem.undo === "function"))
+        run: () => keys.window.undoNoteAction()
+    }
+    Key {
+        sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]
+        name: "redoNote"
+        allow: Boolean(keys.window && !keys.window.sketchOpen && keys.window.canRedoNoteAction
+            && !(keys.window.edit && keys.window.edit.activeFocus && keys.window.edit.canRedo)
+            && !(keys.window.activeFocusItem && keys.window.activeFocusItem !== keys.window.edit && typeof keys.window.activeFocusItem.redo === "function"))
+        run: () => keys.window.redoNoteAction()
+    }
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newNote() }
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicateNote(keys.window.chosen) }
     Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newFolder"; run: () => keys.window.newFolder() }

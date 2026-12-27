@@ -116,25 +116,46 @@ Platform.MenuBar {
             return (f && f !== bar.edit && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
         }
         readonly property bool secretField: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
+        readonly property bool editHasUndo: bar.can && (bar.edit?.canUndo ?? false)
+        readonly property bool editHasRedo: bar.can && (bar.edit?.canRedo ?? false)
+        readonly property bool preferNoteUndo: !bar.notes.sketchOpen && editMenu.field === null && !(bar.edit?.activeFocus && editHasUndo) && Boolean(bar.notes.canUndoNoteAction)
+        readonly property bool preferNoteRedo: !bar.notes.sketchOpen && editMenu.field === null && !(bar.edit?.activeFocus && editHasRedo) && Boolean(bar.notes.canRedoNoteAction)
         Platform.MenuItem {
-            text: "Undo"
+            text: editMenu.preferNoteUndo && bar.notes.undoNoteActionLabel !== "" ? ("Undo " + bar.notes.undoNoteActionLabel) : "Undo"
             shortcut: "Ctrl+Z"
-            enabled: bar.notes.sketchOpen ? bar.notes.canUndoSketch : (editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo)) : (bar.can && (bar.edit?.canUndo ?? false)))
+            enabled: bar.notes.sketchOpen
+                ? bar.notes.canUndoSketch
+                : (editMenu.field !== null
+                    ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo))
+                    : (editMenu.preferNoteUndo || editMenu.editHasUndo))
             onTriggered: {
                 if (bar.notes.sketchOpen) {
                     bar.notes.act("undoSketch", bar.notes.undoSketchStroke);
                 } else if (editMenu.field !== null) {
                     if (!editMenu.field.readOnly && editMenu.field.canUndo) editMenu.field.undo();
+                } else if (editMenu.preferNoteUndo) {
+                    bar.notes.act("undoNote", bar.notes.undoNoteAction);
                 } else if (bar.edit) {
                     bar.edit.undo();
                 }
             }
         }
         Platform.MenuItem {
-            text: "Redo"
+            text: editMenu.preferNoteRedo && bar.notes.redoNoteActionLabel !== "" ? ("Redo " + bar.notes.redoNoteActionLabel) : "Redo"
             shortcut: "Ctrl+Shift+Z"
-            enabled: !bar.notes.sketchOpen && (editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo)) : (bar.can && (bar.edit?.canRedo ?? false)))
-            onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canRedo) editMenu.field.redo(); } else if (bar.edit) bar.edit.redo(); }
+            enabled: !bar.notes.sketchOpen
+                && (editMenu.field !== null
+                    ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo))
+                    : (editMenu.preferNoteRedo || editMenu.editHasRedo))
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.field.readOnly && editMenu.field.canRedo) editMenu.field.redo();
+                } else if (editMenu.preferNoteRedo) {
+                    bar.notes.act("redoNote", bar.notes.redoNoteAction);
+                } else if (bar.edit) {
+                    bar.edit.redo();
+                }
+            }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
