@@ -8,7 +8,7 @@ QtObject {
     id: main
 
     property CalendarWindow window: CalendarWindow {
-        onClosing: Qt.callLater(Qt.quit)
+        onClosing: (close) => { if (close.accepted) Qt.callLater(Qt.quit); }
     }
 
     property Connections app: Connections {
