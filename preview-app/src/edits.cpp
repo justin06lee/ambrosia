@@ -331,6 +331,37 @@ bool jpegHasMainEoi(QFile &f)
         }
     }
 }
+QString lockedSaveMessage()
+{
+    return QStringLiteral("The file is locked. Unlock it before saving.");
+}
+
+bool targetIsLocked(const QString &path)
+{
+    const QFileInfo raw(path);
+    if (!raw.exists())
+        return false;
+    const QString target = (raw.isSymLink() && !raw.canonicalFilePath().isEmpty())
+        ? raw.canonicalFilePath()
+        : path;
+    return DocMeta::isLocked(target);
+}
+}
+
+bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
+{
+    const int turns = ((quarterTurns % 4) + 4) % 4;
+    const bool changed = has(path);
+    if (!changed && turns == 0)
+        return true;
+    if (targetIsLocked(path)) {
+        if (why)
+            *why = lockedSaveMessage();
+        return false;
+    }
+    if (!changed && losslessTurnJpeg(path, turns))
+        return true;
+    return writePicture(path, turns, why);
 }
 
 QByteArray Edits::extractJpegMetadata(const QString &srcPath, bool includeIcc)
@@ -486,7 +517,7 @@ bool Edits::losslessTurnJpeg(const QString &path, int quarterTurns)
     if (targetPath.isEmpty())
         return false;
     const QFileInfo targetInfo(targetPath);
-    if (!targetInfo.isFile() || formatForSave(targetPath) != "jpeg")
+    if (!targetInfo.isFile() || DocMeta::isLocked(targetPath) || formatForSave(targetPath) != "jpeg")
         return false;
     QImageReader kind(targetPath);
     if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
@@ -589,6 +620,11 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     const QString targetPath = (info.isSymLink() && !info.canonicalFilePath().isEmpty())
         ? info.canonicalFilePath()
         : path;
+    if (DocMeta::isLocked(targetPath)) {
+        if (why)
+            *why = lockedSaveMessage();
+        return false;
+    }
     const DocMeta::XattrList savedXattrs = QFileInfo(targetPath).isFile()
         ? DocMeta::snapshotXattrs(targetPath)
         : DocMeta::XattrList{};

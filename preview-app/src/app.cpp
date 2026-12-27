@@ -1200,14 +1200,10 @@ bool App::save(const QUrl &file, int quarterTurns)
         Q_EMIT pictureChanged();
         return true;
     };
-    // A JPEG that was only turned: its compressed blocks turned as they
-    // are, nothing unpacked and the camera's notes kept. Not one a camera
-    // marked mirrored (the turn would go the other way), nor one whose
-    // sides aren't whole blocks (jpegtran says no: -perfect).
-    if (!changed && Edits::losslessTurnJpeg(path, turns))
-        return done();
+    // Save via Edits::savePicture: checks locked state up front without falling
+    // through, tries lossless JPEG turn when unedited, and otherwise re-encodes.
     QString why;
-    if (!Edits::writePicture(path, turns, &why))
+    if (!Edits::savePicture(path, turns, &why))
         return fail(why);
     return done();
 }

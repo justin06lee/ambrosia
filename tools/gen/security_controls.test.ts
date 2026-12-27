@@ -16448,6 +16448,45 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 12) Round AAA: Locked JPEG (DocMeta::setLocked) MUST be refused identically by
+    //     savePicture, losslessTurnJpeg, and writePicture without falling through,
+    //     leaving the file byte-for-byte unchanged!
+    {
+        const QString lockedJpg = dir + "/aaa_locked.jpg";
+        const QString lockedLink = dir + "/aaa_locked_link.jpg";
+        QImage orig(32, 16, QImage::Format_RGB32);
+        orig.fill(QColor(90, 40, 170));
+        assert(orig.save(lockedJpg, "JPEG", 95));
+        assert(QFile::link(lockedJpg, lockedLink));
+        QByteArray origBytes;
+        { QFile rf(lockedJpg); assert(rf.open(QIODevice::ReadOnly)); origBytes = rf.readAll(); }
+
+        assert(DocMeta::setLocked(lockedJpg, true));
+        assert(DocMeta::isLocked(lockedJpg));
+
+        QString why1, why2, why3;
+        assert(!Edits::savePicture(lockedJpg, 1, &why1));
+        assert(why1.contains(QStringLiteral("locked")));
+        assert(!Edits::losslessTurnJpeg(lockedJpg, 1));
+        assert(!Edits::writePicture(lockedJpg, 1, &why2));
+        assert(why2 == why1);
+        assert(!Edits::savePicture(lockedLink, 1, &why3));
+        assert(why3 == why1);
+        assert(QFileInfo(lockedLink).isSymLink());
+
+        // File on disk MUST be byte-for-byte identical!
+        QByteArray afterBytes;
+        { QFile rf(lockedJpg); assert(rf.open(QIODevice::ReadOnly)); afterBytes = rf.readAll(); }
+        assert(afterBytes == origBytes);
+
+        // Unlock -> savePicture succeeds and turns to 16x32!
+        assert(DocMeta::setLocked(lockedJpg, false));
+        QString whyOk;
+        assert(Edits::savePicture(lockedJpg, 1, &whyOk));
+        const QImage turned = QImageReader(lockedJpg).read();
+        assert(!turned.isNull() && turned.size() == QSize(16, 32));
+    }
+
     std::puts("ZP_PREVIEW_SAVE_OK");
     return 0;
 }
