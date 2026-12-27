@@ -1316,6 +1316,7 @@ QtObject {
     property var drafts: []
     property var rules: []
     property bool syncing: false
+    property string olderMailNotice: ""
     property string syncError: ""
     property int sentCalls: 0
     property int savedDrafts: 0
@@ -1323,6 +1324,7 @@ QtObject {
     signal changed()
     signal storeChanged()
     signal syncFinished()
+    signal messageMigrated(string oldId, string newId)
     function isVip(s) { return false; }
     function countFor(mb) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, q, unreadOnly, flaggedOnly) { return messages; }
@@ -6890,13 +6892,16 @@ QtObject {
     property bool syncing: false
     property string statusText: ""
     property bool refuseNextSmtp: false
+    property string olderMailNotice: ""
     property var smtpCalls: []
     property var draftCalls: []
     property var sentCalls: []
     signal changed()
     signal saveError(string message)
     signal syncError(string message)
+    signal messageMigrated(string oldId, string newId)
     function isVip(s) { return false; }
+    function markRead(id, r) {}
     function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, cat, q, u) { return messages; }
     function messageById(id) {
@@ -7244,6 +7249,29 @@ Item {
             tryCompare(comp, "visible", false);
             wait(30);
             compare(mailQuitCalls, 2);
+
+            // Round UW: messageMigrated keeps selectedId/open message intact & olderMailNoticeBanner displays + dismisses!
+            mailWin.selectMessage("m1");
+            wait(15);
+            compare(mailWin.selectedId, "m1");
+            MailStore.messages = MailStore.messages.map(it => it.id === "m1" ? Object.assign({}, it, { id: "acc1:uid:777:101" }) : it);
+            MailStore.messageMigrated("m1", "acc1:uid:777:101");
+            MailStore.changed();
+            wait(20);
+            compare(mailWin.selectedId, "acc1:uid:777:101");
+            compare(mailWin.currentMsg.id, "acc1:uid:777:101");
+
+            const olderBanner = findByName(mailWin, "mailOlderNoticeBanner");
+            const olderLbl = findByName(mailWin, "mailOlderNoticeLabel");
+            verify(olderBanner && olderLbl);
+            compare(olderBanner.visible, false);
+            MailStore.olderMailNotice = "Showing the 50 newest messages (5 older messages on server not shown)";
+            wait(20);
+            compare(olderBanner.visible, true);
+            verify(olderLbl.text.indexOf("5 older messages") >= 0);
+            mailWin.olderNoticeDismissed = true;
+            wait(15);
+            compare(olderBanner.visible, false);
 
             // Empty mailbox state stays clean without crashes
             mailWin.mailbox = "trash";

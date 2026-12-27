@@ -1,8 +1,10 @@
 #pragma once
 
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QObject>
 #include <QQmlEngine>
+#include <QSet>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -16,6 +18,7 @@ class MailStore : public QObject {
     Q_PROPERTY(QStringList vips READ vips NOTIFY changed)
     Q_PROPERTY(bool syncing READ syncing NOTIFY syncingChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY syncingChanged)
+    Q_PROPERTY(QString olderMailNotice READ olderMailNotice NOTIFY syncingChanged)
 
 public:
     explicit MailStore(const QString &dataDir, QObject *parent = nullptr);
@@ -29,6 +32,7 @@ public:
     QStringList vips() const { return m_vips; }
     bool syncing() const { return m_syncing; }
     QString statusText() const { return m_statusText; }
+    QString olderMailNotice() const { return m_olderMailNotice; }
 
     Q_INVOKABLE QVariantList filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const;
     Q_INVOKABLE int countFor(const QString &mailbox, bool unreadOnly) const;
@@ -62,6 +66,7 @@ Q_SIGNALS:
     void syncingChanged();
     void saveError(const QString &message);
     void syncError(const QString &message);
+    void messageMigrated(const QString &oldId, const QString &newId);
 
 private:
     void load();
@@ -71,6 +76,9 @@ private:
     void loadContacts();
     void loadVips();
     bool saveVips();
+    void loadSyncState();
+    bool saveSyncState();
+    bool recordErasedMessage(const QVariantMap &m);
     static QString normalizeVipKey(const QString &sender);
     void seedWelcomeIfEmpty();
     QString classifyCategory(const QString &from, const QString &subject) const;
@@ -81,12 +89,17 @@ private:
     QString m_accFile;
     QString m_contactsFile;
     QString m_vipsFile;
+    QString m_syncStateFile;
     QFileSystemWatcher m_watcher;
     mutable QByteArray m_lastMsgBytes;
     QVariantList m_messages;
     QVariantList m_accounts;
     QVariantList m_contacts;
     QStringList m_vips;
+    QHash<QString, quint64> m_highestUid;
+    QHash<QString, QSet<quint64>> m_erasedUids;
+    QHash<QString, QString> m_migratedIds;
     bool m_syncing = false;
     QString m_statusText;
+    QString m_olderMailNotice;
 };
