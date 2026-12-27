@@ -1,6 +1,7 @@
 #include "wifi.h"
 
 #include "connectiondetails.h"
+#include "wifi_security.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -452,6 +453,20 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
     m_madePath.clear();
 
     if (const Connection::Ptr connection = savedNetworks().value(ssid)) {
+        // Check for a security-family mismatch before activating a stale profile
+        // (e.g. a saved WPA2/WPA3 network now advertising Open or WEP).
+        if (ap && password.isEmpty() && connection->settings()) {
+            const QString savedSec = savedSecurity(connection->settings());
+            const QString apSec = securityOf(m_device, ap);
+            if (ambrosia::wifi::isSecurityMismatch(savedSec, apSec)) {
+                m_joining.clear();
+                Q_EMIT securityMismatch(
+                    ssid,
+                    ambrosia::wifi::securityDisplayName(savedSec),
+                    ambrosia::wifi::securityDisplayName(apSec));
+                return;
+            }
+        }
         // Known: as it was saved, with a new password if one was asked for.
         if (!password.isEmpty() && connection->settings()) {
             NMVariantMapMap map = connection->settings()->toMap();
@@ -482,6 +497,42 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
         return;
     }
     activate(connectionFor(ssid, securityOf(m_device, ap), password, user, false), ssid, apPath);
+}
+
+void WiFi::replaceAndJoin(const QString &ssid, const QString &password, const QString &user)
+{
+    if (!m_device || ssid.trimmed().isEmpty())
+        return;
+    const WirelessNetwork::Ptr network = m_device->findNetwork(ssid);
+    const AccessPoint::Ptr ap = network ? network->referenceAccessPoint() : AccessPoint::Ptr();
+    const QString apPath = ap ? ap->uni() : QStringLiteral("/");
+    const QString apSec = ap ? securityOf(m_device, ap) : QStringLiteral("none");
+
+    auto proceedFresh = [this, ssid, apSec, password, user, apPath]() {
+        if (secured(apSec) && password.isEmpty()) {
+            m_joining.clear();
+            Q_EMIT joinFailed(ssid, true);
+            return;
+        }
+        m_joining = ssid;
+        m_madePath.clear();
+        activate(connectionFor(ssid, apSec, password, user, false), ssid, apPath);
+    };
+
+    if (const Connection::Ptr connection = savedNetworks().value(ssid)) {
+        auto *watcher = new QDBusPendingCallWatcher(connection->remove(), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid, watcher, proceedFresh](QDBusPendingCallWatcher *) {
+            const bool failed = watcher->isError();
+            watcher->deleteLater();
+            if (failed) {
+                Q_EMIT joinFailed(ssid, false);
+                return;
+            }
+            proceedFresh();
+        });
+        return;
+    }
+    proceedFresh();
 }
 
 void WiFi::addNetwork(const QString &ssid, const QString &security, const QString &password, const QString &user)

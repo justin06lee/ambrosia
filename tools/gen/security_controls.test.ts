@@ -3236,4 +3236,77 @@ int main() {
         expect(highlightH).toContain("nowCustomFocuses != *lastCustomFocuses");
         expect(highlightH).not.toContain("focusEnabled");
     });
+
+    test("Round TW: wifi_security.h detects security-family mismatches & access_math.h maps kaccessrc MKDelay/MKMaxSpeed", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tw-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tw.cpp");
+            const binPath = join(tmp, "test_tw");
+            writeFileSync(
+                cppPath,
+                `#include <cassert>
+#include <cmath>
+#include <iostream>
+#include "${join(ROOT, "settings/src/wifi_security.h")}"
+#include "${join(ROOT, "settings/src/access_math.h")}"
+
+int main() {
+    using namespace ambrosia::wifi;
+    // Downgrade WPA2 -> Open or WEP or Personal -> Enterprise triggers mismatch
+    assert(isSecurityMismatch("wpa", "none"));
+    assert(isSecurityMismatch("sae", "none"));
+    assert(isSecurityMismatch("wpa", "wep"));
+    assert(isSecurityMismatch("wpa", "enterprise"));
+    assert(isSecurityMismatch("none", "wpa"));
+    // Benign WPA2 <-> WPA3 transition mode stays in "personal" family
+    assert(!isSecurityMismatch("wpa", "wpa-wpa2"));
+    assert(!isSecurityMismatch("wpa", "sae"));
+    assert(!isSecurityMismatch("enterprise", "enterprise3"));
+    assert(securityDisplayName("none") == "None (Unsecured)");
+    assert(securityDisplayName("sae") == "WPA3 Personal");
+
+    using namespace ambrosia::access;
+    assert(mouseKeysDelayToMs(0.0) == 100);
+    assert(mouseKeysDelayToMs(1.0) == 1000);
+    assert(std::abs(mouseKeysMsToDelay(mouseKeysDelayToMs(0.5)) - 0.5) < 0.01);
+    assert(mouseKeysSpeedToSteps(0.0) == 5);
+    assert(mouseKeysSpeedToSteps(1.0) == 100);
+    assert(std::abs(mouseKeysStepsToSpeed(mouseKeysSpeedToSteps(0.6)) - 0.6) < 0.02);
+
+    std::cout << "ROUND_TW_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tw failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TW_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

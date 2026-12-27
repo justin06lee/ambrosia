@@ -1,5 +1,6 @@
 #include "access.h"
 
+#include "access_math.h"
 #include "dryrun.h"
 
 #include <KConfigGroup>
@@ -307,6 +308,42 @@ bool Access::mouseKeys() const
 void Access::setMouseKeys(bool on)
 {
     setAccess("Mouse", "MouseKeys", on);
+}
+
+qreal Access::mouseKeysInitialDelay() const
+{
+    const int ms = file(u"kaccessrc"_s)->group(u"Mouse"_s).readEntry("MKDelay", 160);
+    return ambrosia::access::mouseKeysMsToDelay(ms);
+}
+void Access::setMouseKeysInitialDelay(qreal value)
+{
+    if (!std::isfinite(value))
+        return;
+    const int ms = ambrosia::access::mouseKeysDelayToMs(value);
+    if (!dryRun(qPrintable(u"set kaccessrc MouseKeys MKDelay to %1 ms"_s.arg(ms)))) {
+        KConfigGroup config = file(u"kaccessrc"_s)->group(u"Mouse"_s);
+        config.writeEntry("MKDelay", ms, KConfig::Notify);
+        config.sync();
+    }
+    Q_EMIT changed();
+}
+
+qreal Access::mouseKeysMaxSpeed() const
+{
+    const int steps = file(u"kaccessrc"_s)->group(u"Mouse"_s).readEntry("MKMaxSpeed", 30);
+    return ambrosia::access::mouseKeysStepsToSpeed(steps);
+}
+void Access::setMouseKeysMaxSpeed(qreal value)
+{
+    if (!std::isfinite(value))
+        return;
+    const int steps = ambrosia::access::mouseKeysSpeedToSteps(value);
+    if (!dryRun(qPrintable(u"set kaccessrc MouseKeys MKMaxSpeed to %1"_s.arg(steps)))) {
+        KConfigGroup config = file(u"kaccessrc"_s)->group(u"Mouse"_s);
+        config.writeEntry("MKMaxSpeed", steps, KConfig::Notify);
+        config.sync();
+    }
+    Q_EMIT changed();
 }
 
 bool Access::invertColors() const

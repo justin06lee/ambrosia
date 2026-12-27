@@ -11,6 +11,7 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: true
+    property bool hostedInSheet: false
     property string titleText: "<Title>"
     property string descriptionText: "<Description>"
     property string cancelText: "Cancel"
@@ -18,6 +19,12 @@ Item {
     property string networkName: ""
     signal cancelClicked()
     signal joinClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet && !root.matchNib
+        onActivated: root.cancelClicked()
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
@@ -62,11 +69,12 @@ Item {
     }
 
     Text {
-        x: 106; y: 45; width: 324; height: 14
+        x: 106; y: 45; width: 324; height: 38
         text: root.descriptionText
         color: root.inkPrimary
+        wrapMode: Text.WordWrap
         font.family: Theme.uiFont; font.pixelSize: 11
-        verticalAlignment: Text.AlignVCenter
+        verticalAlignment: Text.AlignTop
     }
 
     Rectangle {
@@ -77,7 +85,7 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
+        MouseArea { objectName: "wifiMismatchCancelBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
@@ -88,6 +96,6 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.joinClicked() }
+        MouseArea { objectName: "wifiMismatchJoinBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.joinClicked() }
     }
 }

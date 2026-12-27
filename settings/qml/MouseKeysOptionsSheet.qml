@@ -13,6 +13,9 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool hostedInSheet: false
+    property bool optionFiveTimesEnabled: true
+    property bool ignoreTrackpadEnabled: true
     property bool optionFiveTimes: true
     property bool ignoreBuiltInTrackpad: true
     property real initialDelay: 0.5
@@ -20,6 +23,12 @@ Item {
 
     signal cancelled()
     signal accepted()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelled()
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -32,6 +41,8 @@ Item {
         y: 20
         width: 370
         height: 16
+        enabled: root.optionFiveTimesEnabled
+        opacity: enabled ? 1.0 : 0.45
 
         Rectangle {
             x: 0
@@ -92,6 +103,8 @@ Item {
         y: 44
         width: 370
         height: 16
+        enabled: root.ignoreTrackpadEnabled
+        opacity: enabled ? 1.0 : 0.45
 
         Rectangle {
             x: 0
@@ -207,6 +220,7 @@ Item {
         }
 
         MouseArea {
+            objectName: "mouseKeysDelaySlider"
             anchors.fill: parent
             onPressed: function(m) { root.initialDelay = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19))) }
             onPositionChanged: function(m) {
@@ -298,6 +312,7 @@ Item {
         }
 
         MouseArea {
+            objectName: "mouseKeysSpeedSlider"
             anchors.fill: parent
             onPressed: function(m) { root.maximumSpeed = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19))) }
             onPositionChanged: function(m) {
@@ -347,6 +362,7 @@ Item {
         }
         MouseArea {
             id: cancelMa
+            objectName: "mouseKeysCancelBtn"
             anchors.fill: parent
             onClicked: root.cancelled()
         }
@@ -370,6 +386,7 @@ Item {
         }
         MouseArea {
             id: okMa
+            objectName: "mouseKeysOkBtn"
             anchors.fill: parent
             onClicked: root.accepted()
         }

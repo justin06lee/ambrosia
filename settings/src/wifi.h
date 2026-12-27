@@ -69,6 +69,9 @@ public:
     // as it is, a secured one with `password` (and `user`, for a network
     // of a company's, 802.1X). A failure says so through joinFailed.
     Q_INVOKABLE void join(const QString &ssid, const QString &password = {}, const QString &user = {});
+    // Replaces a saved profile whose security changed (after user confirmation
+    // in WifiSecurityMismatchSheet) and reconnects with the advertised security.
+    Q_INVOKABLE void replaceAndJoin(const QString &ssid, const QString &password = {}, const QString &user = {});
     // A network by its name (one that doesn't say it, or isn't in range),
     // saved as a Mac adds a Wi-Fi profile, then joined; kept if joining
     // fails. security is one of saved's.
@@ -97,6 +100,9 @@ Q_SIGNALS:
     // Joining `ssid` failed; `password` if what it needs is its password
     // (none given, or the wrong one).
     void joinFailed(const QString &ssid, bool password);
+    // Emitted when a known saved SSID advertises a different security family
+    // than the saved profile (e.g. WPA2 downgraded to Open).
+    void securityMismatch(const QString &ssid, const QString &savedSecurity, const QString &currentSecurity);
 
 private:
     void findDevice();
