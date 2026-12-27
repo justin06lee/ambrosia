@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "path";
 
@@ -3489,6 +3489,233 @@ int main() {
                 throw new Error(`test_ua failed (${run.status}): ${run.stderr}`);
             expect(run.stdout).toContain("ROUND_UA_CPP_OK");
         } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round UG: real Photos Library C++ protects applyEdits & duplicate merge against failed saves and renders inherited edits", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ug-photos-"));
+        try {
+            const qtInclude = "/opt/homebrew/include";
+            const qtLib = "/opt/homebrew/lib";
+            const moc = "/opt/homebrew/share/qt/libexec/moc";
+            if (!existsSync(moc))
+                throw new Error(`Qt6 moc not found at ${moc}`);
+
+            const mocOut = join(tmp, "moc_library.cpp");
+            const mocRes = spawnSync(
+                moc,
+                [
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    join(ROOT, "photos/src/library.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (mocRes.status !== 0)
+                throw new Error(`moc failed: ${mocRes.stderr}`);
+
+            const harnessCpp = join(tmp, "test_ug_photos.cpp");
+            const binPath = join(tmp, "test_ug_photos");
+            writeFileSync(
+                harnessCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QGuiApplication>
+#include <QImage>
+#include <QTimer>
+#include <cassert>
+#include <iostream>
+#include <sys/stat.h>
+
+#include "${join(ROOT, "photos/src/library.h")}"
+#include "${join(ROOT, "photos/src/shot.h")}"
+#include "${join(ROOT, "photos/src/thumbs.h")}"
+#include "${join(ROOT, "photos/src/video.h")}"
+
+// Minimal stubs for Shot/Thumbs/Video so we link and run the REAL photos/src/library.cpp!
+namespace Shot {
+qint64 taken(const QString &) { return 0; }
+bool turn(const QString &, bool) { return false; }
+QVariantMap values(const QString &) { return {}; }
+}
+namespace Video {
+bool available() { return false; }
+const QStringList &kinds() { static const QStringList k; return k; }
+bool is(const QString &) { return false; }
+bool probe(const QString &, Facts &) { return false; }
+bool rotate(const QString &, bool) { return false; }
+QString trim(const QString &, qint64, qint64, bool) { return {}; }
+bool exportSlideshow(const QStringList &, const QString &, double, const QString &, int, int) { return false; }
+}
+QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
+
+static void waitForScan(Library &lib) {
+    QEventLoop loop;
+    QObject::connect(&lib, &Library::scanningChanged, &loop, [&]() {
+        if (!lib.scanning()) loop.quit();
+    });
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+    if (lib.scanning()) loop.exec();
+    QCoreApplication::processEvents();
+}
+
+static QByteArray readAll(const QString &p) {
+    QFile f(p);
+    assert(f.open(QIODevice::ReadOnly));
+    return f.readAll();
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    QDir().mkpath(root + "/ro_sub");
+
+    // Create 2 identical saturated-red 32x32 PNGs (exact SHA-1 duplicate cluster):
+    // a_best.png (writable) and ro_sub/b_extra.png (in ro_sub so successful merge won't touch host Trash)
+    QImage redImg(32, 32, QImage::Format_RGB32);
+    redImg.fill(QColor(220, 40, 40));
+    const QString bestPath = root + "/a_best.png";
+    const QString extraRoPath = root + "/ro_sub/b_extra.png";
+    assert(redImg.save(bestPath, "PNG"));
+    assert(redImg.save(extraRoPath, "PNG"));
+
+    Library lib(root, true);
+    waitForScan(lib);
+
+    QStringList saveErrors;
+    QObject::connect(&lib, &Library::saveError, [&](const QString &msg) { saveErrors.append(msg); });
+
+    // 1) applyEdits() must NEVER overwrite the previous rendered file on disk if commitSave() fails!
+    QVariantMap bwParams{{"bw", true}, {"exposure", 0.0}, {"saturation", 1.0}};
+    assert(lib.applyEdits(bestPath, bwParams));
+    const QUrl firstUrl = lib.editedUrl(bestPath);
+    assert(firstUrl.isValid());
+    const QString editFile = firstUrl.toLocalFile();
+    const QByteArray originalBytes = readAll(editFile);
+    assert(!originalBytes.isEmpty());
+
+    // Make .photos dir read-only so save() fails
+    const QString metaDir = root + "/.photos";
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0500) == 0);
+    QVariantMap brightParams{{"bw", false}, {"exposure", 2.0}, {"saturation", 1.5}};
+    const bool applyRes = lib.applyEdits(bestPath, brightParams);
+    assert(!applyRes);
+    assert(!saveErrors.isEmpty());
+    // Metadata rolled back AND rendered file on disk kept its exact original bytes!
+    assert(lib.editParams(bestPath).value("bw").toBool() == true);
+    assert(readAll(editFile) == originalBytes);
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0700) == 0);
+
+    // Clear edits on bestPath; put edits + favorite + keyword on extraRoPath instead
+    lib.revertEdits(bestPath);
+    assert(!lib.hasEdits(bestPath));
+    assert(lib.editedUrl(bestPath).isEmpty());
+    lib.setFavorite({extraRoPath}, true);
+    lib.setKeywords(extraRoPath, {"Sunset"});
+    assert(lib.applyEdits(extraRoPath, bwParams));
+    assert(lib.hasEdits(extraRoPath));
+
+    // Verify duplicate cluster exists
+    const QVariantList groups = lib.duplicateGroups();
+    assert(groups.size() == 1);
+    const QString dupKey = groups.first().toMap().value("key").toString();
+    const QString clusterBest = groups.first().toMap().value("bestPath").toString();
+    assert(clusterBest == bestPath);
+
+    // 2) Failed save during mergeDuplicateGroup() AND mergeAllDuplicates() MUST rollback & trash NOTHING!
+    saveErrors.clear();
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0500) == 0);
+    assert(lib.mergeDuplicateGroup(dupKey) == 0);
+    assert(!saveErrors.isEmpty());
+    assert(QFileInfo::exists(extraRoPath));
+    assert(!lib.isFavorite(bestPath));
+    assert(!lib.hasEdits(bestPath));
+    assert(lib.editedUrl(bestPath).isEmpty());
+
+    saveErrors.clear();
+    assert(lib.mergeAllDuplicates() == 0);
+    assert(!saveErrors.isEmpty());
+    assert(QFileInfo::exists(extraRoPath));
+    assert(!lib.isFavorite(bestPath));
+    assert(!lib.hasEdits(bestPath));
+
+    // Zero leaked .ambrosia-tmp-* files in edits cache
+    QDir editsDir(root + "/.photos/cache/edits");
+    for (const QString &f : editsDir.entryList(QDir::Files))
+        assert(!f.contains(".ambrosia-tmp-"));
+
+    // Restore write permission on .photos; lock ro_sub so moveToTrash doesn't touch host Trash
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0700) == 0);
+    assert(::chmod(QFile::encodeName(root + "/ro_sub").constData(), 0500) == 0);
+
+    // 3) Successful merge MUST render inherited edits for bestPath BEFORE trash()!
+    saveErrors.clear();
+    lib.mergeDuplicateGroup(dupKey);
+    assert(::chmod(QFile::encodeName(root + "/ro_sub").constData(), 0700) == 0);
+    assert(saveErrors.isEmpty());
+    assert(lib.isFavorite(bestPath));
+    assert(lib.keywords(bestPath).contains("Sunset"));
+    assert(lib.hasEdits(bestPath));
+    const QUrl mergedUrl = lib.editedUrl(bestPath);
+    assert(mergedUrl.isValid());
+    QImage mergedImg(mergedUrl.toLocalFile());
+    assert(!mergedImg.isNull());
+    // Inherited bw=true edit turned saturated red (220,40,40) into grayscale (R == G == B)!
+    const QColor px = mergedImg.pixelColor(16, 16);
+    assert(std::abs(px.red() - px.green()) <= 3 && std::abs(px.green() - px.blue()) <= 3);
+
+    std::cout << "ROUND_UG_PHOTOS_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtQuick.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    harnessCpp,
+                    join(ROOT, "photos/src/library.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_ug_photos failed (${comp.status}): ${comp.stderr}`);
+
+            const libDir = join(tmp, "lib");
+            mkdirSync(libDir, { recursive: true });
+            const run = spawnSync(binPath, [libDir], { encoding: "utf8", timeout: 15000 });
+            if (run.status !== 0)
+                throw new Error(`test_ug_photos failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UG_PHOTOS_OK");
+        } finally {
+            // Ensure read-only test dirs are restored before rmSync
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
     });

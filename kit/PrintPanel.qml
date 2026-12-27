@@ -99,8 +99,12 @@ Window {
         const next = Object.assign({}, appOptions);
         next[key] = value;
         appOptions = next;
-        if (key === "printHeaderFooter")
+        if (key === "printHeaderFooter") {
+            // PrintPanel + Cups.composePrintPdf own header/footer preview and PDF burning,
+            // so toggling printHeaderFooter updates preview immediately without double-drawing in job.make().
             printHeaderFooter = Boolean(value);
+            return;
+        }
         make();
     }
     // Format sorted 1-based selected page numbers into a compact CUPS page-ranges string ("1,3-5,8").
@@ -212,22 +216,12 @@ Window {
             return;
         paper = key;
         kept.paper = key;
-        if (job && job.initialOptions) {
-            appOptions = Object.assign({}, job.initialOptions);
-            if (typeof job.initialOptions.printHeaderFooter === "boolean")
-                printHeaderFooter = job.initialOptions.printHeaderFooter;
-        }
         make();
     }
     function turn(sideways) {
         if (sideways === landscape)
             return;
         landscape = sideways;
-        if (job && job.initialOptions) {
-            appOptions = Object.assign({}, job.initialOptions);
-            if (typeof job.initialOptions.printHeaderFooter === "boolean")
-                printHeaderFooter = job.initialOptions.printHeaderFooter;
-        }
         make();
     }
     // The PDF for the paper as it is now.
@@ -237,7 +231,9 @@ Window {
         if (job.make) {
             const was = file, next = Cups.scratch();
             const size = landscape ? Qt.size(sheet.height, sheet.width) : Qt.size(sheet.width, sheet.height);
-            const opts = Object.assign({}, appOptions, { printHeaderFooter: printHeaderFooter });
+            // Do not pass printHeaderFooter to job.make(): PrintPanel previews it and Cups burns it once on output.
+            const opts = Object.assign({}, appOptions);
+            delete opts.printHeaderFooter;
             if (!job.make(next, size, opts)) {
                 trouble = "The document could not be prepared for printing.";
                 return;
@@ -312,7 +308,7 @@ Window {
         Cups.send(printer, file, job.title ?? "Untitled", options);
     }
     function savePdf() {
-        if (job && job.save) {
+        if (job && job.save && !job.accessory && !printHeaderFooter && scalePercent === 100) {
             const save = job.save;
             close();
             save();
