@@ -376,6 +376,11 @@ QtObject {
     property real leftIndent: 0
     property real rightIndent: 0
     property var tabStops: []
+    property var tabs: []
+    property string listMarker: ""
+    property var styleMatchCalls: []
+    property var setTabsCalls: []
+    property var setIndentsCalls: []
     property int matchCount: 0
     property int currentMatch: -1
     property bool hasSelection: false
@@ -407,7 +412,38 @@ QtObject {
     function setAlignment(a) {}
     function setLineSpacing(s) {}
     function setListStyle(s) {}
-    function setIndents(f, l, r) {}
+    function setIndents(l, f, r) {
+        leftIndent = l;
+        firstIndent = f;
+        rightIndent = r;
+        setIndentsCalls = setIndentsCalls.concat([{ left: l, first: f, right: r }]);
+    }
+    function setTabs(t) {
+        tabs = t.slice();
+        setTabsCalls = setTabsCalls.concat([t.slice()]);
+    }
+    function styles() {
+        return [
+            { family: "Helvetica", size: 14, bold: true, italic: false, underline: false, strike: false, color: "#000000" },
+            { family: "Georgia", size: 12, bold: false, italic: true, underline: false, strike: false, color: "#222222" }
+        ];
+    }
+    function styleHere() { return styles()[0]; }
+    function rulerHere() { return ({ props: ({ "1": 1 }), tabs: tabs.slice(), said: "Left aligned, Spacing 1.0×" }); }
+    function shownName(c) { return c || "#000000"; }
+    function nextInStyleMatching(style, from, opts) {
+        styleMatchCalls = styleMatchCalls.concat([{ style: style, from: from, opts: opts }]);
+        if (!opts || (!opts.byFontFamily && !opts.byFont && !opts.byStyle && !opts.byRuler))
+            return ({});
+        if (opts.withinSelection) {
+            if (opts.scopeEnd <= opts.scopeStart) return ({});
+            return ({ start: opts.scopeStart + 2, end: Math.min(opts.scopeEnd, opts.scopeStart + 8) });
+        }
+        return ({ start: 6, end: 11 });
+    }
+    function nextInStyle(style, from) { return ({ start: 6, end: 11 }); }
+    function marks(a, b) { return []; }
+    function startRich() {}
     function setTabStops(t) {}
     function printDocument(p, s) {}
     function setWrapToPage(v) {}
@@ -536,6 +572,128 @@ Item {
                 compare(Places.lockCalls.length, 1);
                 compare(String(Places.lockCalls[0].path), "/tmp/meeting-notes.txt");
                 compare(Places.lockCalls[0].locked, true);
+                // Unlock again so formatting sheets are enabled (locked files are read-only)
+                mouseClick(lockBtn, lockBtn.width / 2, lockBtn.height / 2, Qt.LeftButton);
+                wait(20);
+                edWin.openTitlePopover();
+                wait(10);
+                keyClick(Qt.Key_Escape);
+                wait(20);
+
+                // Round UA: StylesSheet -> SelectByStyleSheet (Escape, invalid empty criteria, match & selection scope)
+                edWin.rich = true;
+                edWin.ruled = true;
+                edWin.readOnly = false;
+                edWin.edit.text = "Hello world from Ambrosia TextEdit";
+                wait(30);
+                edWin.showStyles();
+                wait(20);
+                const stylesSelectBtn = findByName(edWin, "stylesSelectBtn");
+                const selHost = findByName(edWin, "selectByStyleHost");
+                const selSheet = findByName(edWin, "selectByStyleSheet");
+                verify(stylesSelectBtn && selHost && selSheet);
+                mouseClick(stylesSelectBtn, stylesSelectBtn.width / 2, stylesSelectBtn.height / 2, Qt.LeftButton);
+                tryCompare(selHost, "visible", true);
+
+                // Escape cancels without calling nextInStyleMatching
+                keyClick(Qt.Key_Escape);
+                tryCompare(selHost, "visible", false);
+                compare(edWin.editor.styleMatchCalls.length, 0);
+
+                // Reopen -> uncheck all 4 criteria -> Select shows inline error & stays open
+                edWin.showStyles();
+                wait(15);
+                mouseClick(stylesSelectBtn, stylesSelectBtn.width / 2, stylesSelectBtn.height / 2, Qt.LeftButton);
+                tryCompare(selHost, "visible", true);
+                const cbFam = findByName(edWin, "selByFontFamily");
+                const cbFont = findByName(edWin, "selByFont");
+                const cbStyle = findByName(edWin, "selByStyle");
+                const selOk = findByName(edWin, "selStyleOkBtn");
+                const selErr = findByName(edWin, "selStyleErrorLabel");
+                verify(cbFam && cbFont && cbStyle && selOk && selErr);
+                mouseClick(cbFam, 7, 7, Qt.LeftButton);
+                mouseClick(cbFont, 7, 7, Qt.LeftButton);
+                mouseClick(cbStyle, 7, 7, Qt.LeftButton);
+                wait(10);
+                mouseClick(selOk, selOk.width / 2, selOk.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(selHost.visible, true);
+                verify(selErr.visible && selErr.text.indexOf("attribute") >= 0);
+                compare(edWin.editor.styleMatchCalls.length, 0);
+
+                // Re-enable Font Family -> Select selects matching run [6, 11] and closes sheet
+                mouseClick(cbFam, 7, 7, Qt.LeftButton);
+                wait(10);
+                mouseClick(selOk, selOk.width / 2, selOk.height / 2, Qt.LeftButton);
+                tryCompare(selHost, "visible", false);
+                compare(edWin.editor.styleMatchCalls.length, 1);
+                compare(edWin.editor.styleMatchCalls[0].opts.byFontFamily, true);
+                compare(edWin.editor.styleMatchCalls[0].opts.byFont, false);
+                compare(edWin.edit.selectionStart, 6);
+                compare(edWin.edit.selectionEnd, 11);
+
+                // Reopen with selection [0, 18] -> Select within existing selection passes scopeStart/scopeEnd
+                edWin.edit.select(0, 18);
+                edWin.showStyles();
+                wait(15);
+                mouseClick(stylesSelectBtn, stylesSelectBtn.width / 2, stylesSelectBtn.height / 2, Qt.LeftButton);
+                tryCompare(selHost, "visible", true);
+                const radSel = findByName(edWin, "selScopeSelection");
+                verify(radSel);
+                mouseClick(radSel, 7, 7, Qt.LeftButton);
+                wait(10);
+                keyClick(Qt.Key_Return);
+                tryCompare(selHost, "visible", false);
+                compare(edWin.editor.styleMatchCalls.length, 2);
+                compare(edWin.editor.styleMatchCalls[1].opts.withinSelection, true);
+                compare(edWin.editor.styleMatchCalls[1].opts.scopeStart, 0);
+                compare(edWin.editor.styleMatchCalls[1].opts.scopeEnd, 18);
+
+                // Round UA: RulerMarkerInputSheet (Escape, invalid negative/overflow refusal, 72pt tab & 36pt Left Indent)
+                const rmHost = findByName(edWin, "rulerMarkerHost");
+                const rmSheet = findByName(edWin, "rulerMarkerInputSheet");
+                const rmInput = findByName(edWin, "rulerMarkerValueInput");
+                const rmPopup = findByName(edWin, "rulerMarkerTypePopup");
+                const rmOk = findByName(edWin, "rulerMarkerOkBtn");
+                const rmErr = findByName(edWin, "rulerMarkerErrorLabel");
+                verify(rmHost && rmSheet && rmInput && rmPopup && rmOk && rmErr);
+
+                edWin.openRulerMarkerSheet("Left Tab Stop", 0);
+                tryCompare(rmHost, "visible", true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(rmHost, "visible", false);
+                compare(edWin.editor.setTabsCalls.length, 0);
+
+                edWin.openRulerMarkerSheet("Left Tab Stop", 0);
+                tryCompare(rmHost, "visible", true);
+                rmSheet.markerValue = "-2";
+                mouseClick(rmOk, rmOk.width / 2, rmOk.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(rmHost.visible, true);
+                verify(rmErr.visible && rmErr.text.indexOf("negative") >= 0);
+                compare(edWin.editor.setTabsCalls.length, 0);
+
+                rmSheet.markerValue = "72pt";
+                keyClick(Qt.Key_Return);
+                tryCompare(rmHost, "visible", false);
+                compare(edWin.editor.setTabsCalls.length, 1);
+                compare(edWin.editor.setTabsCalls[0][0], 72);
+
+                // Second marker: open type menu -> choose "Left Indent" -> enter "36pt" -> calls setIndents
+                edWin.openRulerMarkerSheet("Left Tab Stop", 0);
+                tryCompare(rmHost, "visible", true);
+                mouseClick(rmPopup, rmPopup.width / 2, rmPopup.height / 2, Qt.LeftButton);
+                wait(15);
+                const optLeftIndent = findByName(edWin, "rulerMarkerOpt_3");
+                verify(optLeftIndent);
+                mouseClick(optLeftIndent, optLeftIndent.width / 2, optLeftIndent.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(rmSheet.markerType, "Left Indent");
+                rmSheet.markerValue = "36pt";
+                mouseClick(rmOk, rmOk.width / 2, rmOk.height / 2, Qt.LeftButton);
+                tryCompare(rmHost, "visible", false);
+                compare(edWin.editor.setIndentsCalls.length, 1);
+                compare(edWin.editor.setIndentsCalls[0].left, 36);
 
                 edWin.close();
             }
@@ -754,6 +912,12 @@ Item {
         files: ["/tmp/report.pdf"]
     }
 
+    PreviewWindow {
+        id: imgWin
+        files: ["/tmp/photo.png"]
+        visible: true
+    }
+
     InspectorWindow {
         id: inspWin
         width: 270
@@ -824,6 +988,72 @@ Item {
             compare(encPane.allowModifyPages, false);
             compare(encPane.permissionsKnown, true);
 
+            // 4. Round UA: MarkupTextAttributesPopover wired inside real PreviewWindow MarkupBar
+            imgWin.requestActivate();
+            wait(40);
+            imgWin.markupShown = true;
+            wait(40);
+            const styleTool = findByName(imgWin, "markupTextStyleTool");
+            const textPop = findByName(imgWin, "markupTextPopover");
+            const attrs = findByName(imgWin, "markupTextAttributesPopover");
+            verify(styleTool && textPop && attrs);
+            mouseClick(styleTool, styleTool.width / 2, styleTool.height / 2, Qt.LeftButton);
+            tryCompare(textPop, "visible", true);
+
+            // Open font family popup -> select Georgia ("serif")
+            const fontPop = findByName(textPop.contentItem, "markupFontPopup");
+            verify(fontPop);
+            mouseClick(fontPop, fontPop.width / 2, fontPop.height / 2, Qt.LeftButton);
+            wait(15);
+            const serifOpt = findByName(textPop.contentItem, "markupFontOpt_serif");
+            verify(serifOpt);
+            mouseClick(serifOpt, serifOpt.width / 2, serifOpt.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(imgWin.view.style.font, "serif");
+
+            // Invalid size rejected & reverted; valid size committed + stepper inc/dec
+            compare(attrs.commitSizeInput("abc"), false);
+            compare(attrs.commitSizeInput("999"), false);
+            compare(imgWin.view.style.size, 18);
+            compare(attrs.commitSizeInput("28"), true);
+            compare(imgWin.view.style.size, 28);
+            const incBtn = findByName(textPop.contentItem, "markupSizeIncBtn");
+            const decBtn = findByName(textPop.contentItem, "markupSizeDecBtn");
+            verify(incBtn && decBtn);
+            mouseClick(incBtn, incBtn.width / 2, incBtn.height / 2, Qt.LeftButton);
+            wait(10);
+            compare(imgWin.view.style.size, 29);
+            mouseClick(decBtn, decBtn.width / 2, decBtn.height / 2, Qt.LeftButton);
+            wait(10);
+            compare(imgWin.view.style.size, 28);
+
+            // Independent Bold + Italic toggles + Justify alignment -> applied to 2 text marks
+            const boldBtn = findByName(textPop.contentItem, "markupStyleBold");
+            const italicBtn = findByName(textPop.contentItem, "markupStyleItalic");
+            const justBtn = findByName(textPop.contentItem, "markupAlign_justify");
+            verify(boldBtn && italicBtn && justBtn);
+            mouseClick(boldBtn, boldBtn.width / 2, boldBtn.height / 2, Qt.LeftButton);
+            mouseClick(italicBtn, italicBtn.width / 2, italicBtn.height / 2, Qt.LeftButton);
+            mouseClick(justBtn, justBtn.width / 2, justBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(imgWin.view.style.bold, true);
+            compare(imgWin.view.style.italic, true);
+            compare(imgWin.view.style.align, "justify");
+
+            // Escape closes popover while focused, then verify 2 added text marks inherit the chosen style
+            keyClick(Qt.Key_Escape);
+            tryCompare(textPop, "visible", false);
+
+            imgWin.view.addMark("text");
+            imgWin.view.addMark("text");
+            compare(imgWin.view.marks.length, 2);
+            compare(imgWin.view.marks[1].font, "serif");
+            compare(imgWin.view.marks[1].size, 28);
+            compare(imgWin.view.marks[1].bold, true);
+            compare(imgWin.view.marks[1].italic, true);
+            compare(imgWin.view.marks[1].align, "justify");
+
+            imgWin.close();
             prevWin.close();
         }
     }

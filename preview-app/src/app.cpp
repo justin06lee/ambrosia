@@ -1107,8 +1107,9 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
                 QTextOption wrap;
                 wrap.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
                 const QString align = mark.value(QStringLiteral("align"), QStringLiteral("left")).toString();
-                wrap.setAlignment(align == QLatin1String("center") ? Qt::AlignHCenter
-                                : align == QLatin1String("right")  ? Qt::AlignRight
+                wrap.setAlignment(align == QLatin1String("center")  ? Qt::AlignHCenter
+                                : align == QLatin1String("right")   ? Qt::AlignRight
+                                : align == QLatin1String("justify") ? Qt::AlignJustify
                                 : Qt::AlignLeft);
                 painter.drawText(QRectF(number("x"), number("y"), number("w"), 1e6), mark.value(QStringLiteral("text")).toString(), wrap);
             }

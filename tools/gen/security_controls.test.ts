@@ -3393,4 +3393,98 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round UA: textedit/src/style_match.h filters by font family/font/style/ruler & ruler_marker.h validates cm/in/pt positions", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ua-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_ua.cpp");
+            const binPath = join(tmp, "test_ua");
+            writeFileSync(
+                cppPath,
+                `#include <cassert>
+#include <cmath>
+#include <iostream>
+#include "${join(ROOT, "textedit/src/style_match.h")}"
+#include "${join(ROOT, "textedit/src/ruler_marker.h")}"
+
+int main() {
+    using namespace ambrosia::textedit;
+    QVariantMap target{
+        {"family", "Helvetica"},
+        {"size", 14.0},
+        {"bold", true},
+        {"italic", false},
+        {"underline", false},
+        {"strike", false},
+        {"color", "#000000"},
+    };
+    QVariantMap sameFamilyDiffSize = target;
+    sameFamilyDiffSize["size"] = 18.0;
+    QVariantMap diffColor = target;
+    diffColor["color"] = "#ff0000";
+    QVariantMap r1{{"props", QVariantMap{{"1", 1}}}, {"tabs", QVariantList{72.0}}};
+    QVariantMap r2{{"props", QVariantMap{{"1", 2}}}, {"tabs", QVariantList{144.0}}};
+
+    // No criteria checked -> false
+    assert(!styleMatchesCriteria(target, target, r1, r1, false, false, false, false));
+    // Font family only matches different size & color
+    assert(styleMatchesCriteria(sameFamilyDiffSize, target, r1, r2, true, false, false, false));
+    assert(styleMatchesCriteria(diffColor, target, r1, r2, true, false, false, false));
+    // byFont requires size/bold/italic to match
+    assert(!styleMatchesCriteria(sameFamilyDiffSize, target, r1, r1, true, true, false, false));
+    // byStyle requires color/underline/strike to match
+    assert(!styleMatchesCriteria(diffColor, target, r1, r1, true, true, true, false));
+    assert(styleMatchesCriteria(target, target, r1, r2, true, true, true, false));
+    // byRuler distinguishes paragraphs with different alignment/tabs
+    assert(!styleMatchesCriteria(target, target, r2, r1, true, true, true, true));
+    assert(styleMatchesCriteria(target, target, r1, r1, true, true, true, true));
+
+    // Ruler marker numeric parsing (cm, in, pt) + rejection of invalid/negative/overflow
+    auto inOk = parseRulerMarkerPosition("1.5", false, 468.0);
+    assert(inOk.ok && std::abs(inOk.points - 108.0) < 0.01);
+    auto cmOk = parseRulerMarkerPosition("2.54", true, 468.0);
+    assert(cmOk.ok && std::abs(cmOk.points - 72.0) < 0.01);
+    auto ptOk = parseRulerMarkerPosition("36pt", false, 468.0);
+    assert(ptOk.ok && std::abs(ptOk.points - 36.0) < 0.01);
+    assert(!parseRulerMarkerPosition("", false, 468.0).ok);
+    assert(!parseRulerMarkerPosition("abc", false, 468.0).ok);
+    assert(!parseRulerMarkerPosition("-1.0", false, 468.0).ok);
+    assert(!parseRulerMarkerPosition("10.0", false, 468.0).ok);
+
+    std::cout << "ROUND_UA_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_ua failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UA_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

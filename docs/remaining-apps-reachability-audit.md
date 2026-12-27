@@ -8,22 +8,22 @@ Completes full-repository reachability triage across every remaining app/area af
 - **(c)** Duplicate of something that already works in this app (**includes explicit diff note vs the working version**)
 - **(d)** No use here (Apple-only services, other macOS apps, unbacked server protocols, or legacy hardware — removal candidate awaiting review)
 
-## Summary Counts (308 remaining unreachable files across 11 apps/areas)
+## Summary Counts (301 remaining unreachable files across 11 apps/areas)
 
 | App / Area | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
 | `mail` | 30 | 71 | 0 | 0 | 20 | 51 |
-| `preview-app` | 38 | 55 | 2 | 0 | 26 | 27 |
+| `preview-app` | 39 | 54 | 1 | 0 | 26 | 27 |
 | `files` | 64 | 52 | 2 | 0 | 32 | 18 |
 | `disk-utility` | 32 | 25 | 0 | 0 | 7 | 18 |
-| `textedit` | 36 | 25 | 2 | 0 | 15 | 8 |
+| `textedit` | 38 | 23 | 0 | 0 | 15 | 8 |
 | `calendar` | 47 | 18 | 0 | 0 | 8 | 10 |
 | `music` | 28 | 17 | 0 | 0 | 7 | 10 |
 | `reminders` | 28 | 14 | 1 | 0 | 8 | 5 |
 | `messages` | 10 | 7 | 0 | 0 | 2 | 5 |
 | `fontbook` | 29 | 2 | 0 | 0 | 1 | 1 |
-| `kit` | 24 | 16 | 1 | 0 | 10 | 5 |
-| **Subtotal** | **364** | **304** | **10** | **0** | **136** | **158** |
+| `kit` | 24 | 16 | 0 | 0 | 11 | 5 |
+| **Subtotal** | **367** | **301** | **4** | **0** | **137** | **158** |
 
 ---
 
@@ -47,11 +47,11 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 2. Preview (`38/93` reachable, `55` unreachable)
+## 2. Preview (`39/93` reachable, `54` unreachable)
+*Wired in Round UA*: `preview-app/qml/MarkupTextAttributesPopover.qml` (mounted inside `MarkupBar.qml` `sizesMenu`, driving real `view.setStyle()` for font family, size input/stepper with `6..200` validation, independent B/I/U toggles, 4-way alignment including `justify` in `MarkupLayer.qml` + `preview-app/src/app.cpp`, and color well popover, tested inside real `PreviewWindow.qml`).
 
-### (a) Real Preview surfaces worth wiring (2)
+### (a) Real Preview surfaces worth wiring (1)
 - `preview-app/qml/AssignColorProfileSheet.qml` — `Tools ▸ Assign Profile…` if ICC profile tagging is added to `edits.h`.
-- `preview-app/qml/MarkupTextAttributesPopover.qml` — text font/color/alignment popover for Markup text annotations (`MarkupBar.qml` currently uses inline toolbar controls).
 
 ### (c) Duplicates of already-working Preview surfaces (26 — working version kept)
 - `preview-app/qml/AdjustColorPane.qml`, `preview-app/qml/AdjustColorPanel.qml`, `preview-app/qml/ImageAdjustSlidersPane.qml`, `preview-app/qml/ImageCorrectionPane.qml`, `preview-app/qml/ToneMappingPane.qml` — **duplicates of `preview-app/qml/AdjustColorCard.qml`** (live draggable histogram/Levels + Exposure/Contrast/Highlights/Shadows/Saturation/Temperature/Tint/Sepia/Sharpness card).
@@ -103,11 +103,11 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 5. TextEdit (`36/61` reachable, `25` unreachable)
+## 5. TextEdit (`38/61` reachable, `23` unreachable)
+*Wired in Round UA*: `textedit/qml/SelectByStyleSheet.qml` (`Format ▸ Font ▸ Styles… ▸ Select`, backed by `Editor::nextInStyleMatching()` + `textedit/src/style_match.h` with all 4 attribute filters and document/selection scope) and `textedit/qml/RulerMarkerInputSheet.qml` (`Format ▸ Text ▸ Ruler Marker…` and ruler double-click, backed by `textedit/src/ruler_marker.h` validation and real `Editor::setTabs()`/`setIndents()`), both tested inside real `EditorWindow.qml` with `Escape`, `Return`, invalid input refusal, and ≥2 runs/markers.
 
-### (a) Real TextEdit surfaces worth wiring (2)
-- `textedit/qml/RulerMarkerInputSheet.qml` — exact numeric tab-stop/indent entry sheet if Ruler gains double-click numeric entry.
-- `textedit/qml/SelectByStyleSheet.qml` — `Format ▸ Font ▸ Styles… ▸ Select` helper (current `StylesSheet.qml` applies styles).
+### (a) Real TextEdit surfaces worth wiring (0)
+*(All Group (a) TextEdit surfaces wired.)*
 
 ### (c) Duplicates of already-working TextEdit surfaces (15 — working version kept)
 - `textedit/qml/DocumentTitlebarPopover.qml` — **duplicate of `kit/DocumentTitlebarPopover.qml`** (wired via `TitlebarRenamePopover`).
@@ -193,10 +193,11 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ## 11. Kit (`24/40` reachable, `16` unreachable)
 
-### (a) Real shared Kit surfaces worth wiring (1)
-- `kit/PasswordAssistantPane.qml` — shared macOS Password Assistant generator/strength sheet (can be offered alongside `PasswordStrengthMeterBar` in Settings Users & Disk Utility).
+### (a) Real shared Kit surfaces worth wiring (0)
+*(Reclassified `kit/PasswordAssistantPane.qml` to Group (c) duplicate in Round UA.)*
 
-### (c) Duplicates of already-working Kit/App surfaces (10 — working version kept)
+### (c) Duplicates of already-working Kit/App surfaces (11 — working version kept)
+- `kit/PasswordAssistantPane.qml` — **duplicate of `settings/qml/PasswordAssistantPane.qml`** (already wired in Settings Users in Round TM with EFF 7,776-word CSPRNG generator, real Shannon entropy, keyboard navigation, and `Use Password`).
 - `kit/ColorListRenameSheet.qml`, `kit/DocumentConflictSheet.qml`, `kit/ExceptionAlertSheet.qml`, `kit/FindReplacePanel.qml`, `kit/MoveDocumentSheet.qml`, `kit/PdfExportAccessory.qml`, `kit/ProgressPanel.qml`, `kit/SharedServerBanner.qml`, `kit/SharedServerView.qml`, `kit/SpellingLanguagesSheet.qml` — **duplicates of app-specific working sheets (`ColorPanel`, `AlertWindow`, `FindBar`, `DocumentTitlebarPopover`, `ProgressWindow`, `ConnectSheet`, `kit/spelling.h`)**.
 
 ### (d) No use here — macOS SecurityInterface/Keychain Certificate UI & NSToolbar customization (5 — NOT deleted, awaiting review)

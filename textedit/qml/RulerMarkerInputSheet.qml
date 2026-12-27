@@ -13,13 +13,25 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
+    property bool hostedInSheet: false
 
+    property var markerTypes: ["Left Tab Stop", "Right Tab Stop", "First Line Indent", "Left Indent", "Right Indent"]
     property string markerType: "Right Tab Stop"
     property string markerValue: ""
+    property string errorText: ""
+    property bool typeMenuOpen: false
+    property alias valueInput: markerValInput
 
     signal markerTypeClicked()
     signal cancelClicked()
     signal okClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib && !root.hostedInSheet
+        onActivated: root.cancelClicked()
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
@@ -51,6 +63,7 @@ Item {
 
     // Marker type popup (175.5, 20, 153.5x24)
     Rectangle {
+        objectName: "rulerMarkerTypePopup"
         x: 175.5
         y: 20
         width: 153.5
@@ -106,7 +119,11 @@ Item {
             id: popMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.markerTypeClicked()
+            onClicked: {
+                if (!root.matchNib)
+                    root.typeMenuOpen = !root.typeMenuOpen;
+                root.markerTypeClicked();
+            }
         }
     }
 
@@ -140,11 +157,14 @@ Item {
             color: root.fieldFill
 
             TextInput {
+                id: markerValInput
+                objectName: "rulerMarkerValueInput"
                 anchors.fill: parent
                 anchors.leftMargin: 6
                 anchors.rightMargin: 6
                 text: root.markerValue
-                onTextEdited: root.markerValue = text
+                onTextEdited: { root.markerValue = text; root.errorText = ""; }
+                onAccepted: root.okClicked()
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
@@ -156,8 +176,23 @@ Item {
         }
     }
 
+    Text {
+        objectName: "rulerMarkerErrorLabel"
+        visible: !root.matchNib && root.errorText !== ""
+        x: 20
+        y: 88
+        width: 158
+        text: root.errorText
+        elide: Text.ElideRight
+        font.family: Theme.uiFont
+        font.pixelSize: 10
+        color: root.dk ? "#ff6961" : "#c9342b"
+        renderType: Text.NativeRendering
+    }
+
     // Cancel (185, 84, 66x24)
     Rectangle {
+        objectName: "rulerMarkerCancelBtn"
         x: 185
         y: 84
         width: 66
@@ -179,12 +214,16 @@ Item {
             id: cancelMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.cancelClicked()
+            onClicked: {
+                root.typeMenuOpen = false;
+                root.cancelClicked();
+            }
         }
     }
 
     // OK (263, 84, 66x24)
     Rectangle {
+        objectName: "rulerMarkerOkBtn"
         x: 263
         y: 84
         width: 66
@@ -206,7 +245,72 @@ Item {
             id: okMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.okClicked()
+            onClicked: {
+                root.typeMenuOpen = false;
+                root.okClicked();
+            }
+        }
+    }
+
+    // Marker type inline menu overlay
+    Rectangle {
+        objectName: "rulerMarkerTypeMenu"
+        visible: root.typeMenuOpen && !root.matchNib
+        x: 175.5
+        y: 46
+        width: 153.5
+        height: Math.min(80, markerTypeCol.implicitHeight + 6)
+        radius: 6
+        z: 10
+        clip: true
+        color: root.dk ? "#323030" : "#ffffff"
+        border.width: 1
+        border.color: root.dk ? "#4b4949" : "#d8d8d8"
+
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 3
+            contentHeight: markerTypeCol.implicitHeight
+            clip: true
+            Column {
+                id: markerTypeCol
+                width: parent.width
+                spacing: 1
+                Repeater {
+                    model: root.markerTypes
+                    Rectangle {
+                        required property string modelData
+                        required property int index
+                        objectName: "rulerMarkerOpt_" + index
+                        width: parent.width
+                        height: 20
+                        radius: 4
+                        color: optMa.containsMouse ? Theme.accent.bg : "transparent"
+                        Text {
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: parent.modelData
+                            color: optMa.containsMouse ? "#ffffff" : root.textControl
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                            width: parent.width - 14
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: optMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.markerType = parent.modelData;
+                                root.typeMenuOpen = false;
+                                root.errorText = "";
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

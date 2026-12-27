@@ -29,7 +29,11 @@ Item {
     function alignmentOf(mark) {
         if (!mark || !mark.align || mark.align === "left")
             return Text.AlignLeft;
-        return mark.align === "center" ? Text.AlignHCenter : Text.AlignRight;
+        if (mark.align === "center")
+            return Text.AlignHCenter;
+        if (mark.align === "justify")
+            return Text.AlignJustify;
+        return Text.AlignRight;
     }
 
     // How tall words stand at a width, font, weight, and size.

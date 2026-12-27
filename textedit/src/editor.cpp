@@ -1,5 +1,7 @@
 #include "editor.h"
 #include "attachments.h"
+#include "ruler_marker.h"
+#include "style_match.h"
 #include "tables.h"
 #include "../../kit/tableredraw.h"
 
@@ -1643,6 +1645,76 @@ QVariantMap Editor::nextInStyle(const QVariantMap &style, int from) const
     if (found.isEmpty())
         return {};
     // The first that begins at or after `from`; none: the first of all.
+    QPair<int, int> hit = found.first();
+    for (const QPair<int, int> &each : std::as_const(found)) {
+        if (each.first >= from) {
+            hit = each;
+            break;
+        }
+    }
+    return {{QStringLiteral("start"), hit.first}, {QStringLiteral("end"), hit.second}};
+}
+
+QVariantMap Editor::nextInStyleMatching(const QVariantMap &style, int from, const QVariantMap &options) const
+{
+    const QTextDocument *document = text_();
+    if (!document)
+        return {};
+    const bool byFontFamily = options.value(QStringLiteral("byFontFamily"), true).toBool();
+    const bool byFont = options.value(QStringLiteral("byFont"), true).toBool();
+    const bool byStyle = options.value(QStringLiteral("byStyle"), true).toBool();
+    const bool byRuler = options.value(QStringLiteral("byRuler"), false).toBool();
+    if (!byFontFamily && !byFont && !byStyle && !byRuler)
+        return {};
+
+    const bool withinSel = options.value(QStringLiteral("withinSelection"), false).toBool();
+    const int scopeStart = withinSel ? qMax(0, options.value(QStringLiteral("scopeStart"), 0).toInt()) : 0;
+    const int scopeEnd = withinSel ? qMax(scopeStart, options.value(QStringLiteral("scopeEnd"), 0).toInt()) : document->characterCount();
+    if (withinSel && scopeEnd <= scopeStart)
+        return {};
+
+    const QVariantMap targetRuler = options.value(QStringLiteral("ruler")).toMap();
+
+    auto rulerForBlock = [](const QTextBlockFormat &format) -> QVariantMap {
+        QVariantMap props;
+        for (const int property : {int(QTextFormat::BlockAlignment), int(QTextFormat::LineHeightType), int(QTextFormat::LayoutDirection)}) {
+            if (format.hasProperty(property))
+                props[QString::number(property)] = format.intProperty(property);
+        }
+        for (const int property : {int(QTextFormat::BlockLeftMargin), int(QTextFormat::BlockRightMargin), int(QTextFormat::TextIndent), int(QTextFormat::LineHeight),
+                                   int(QTextFormat::BlockTopMargin), int(QTextFormat::BlockBottomMargin), int(Para::Multiple), int(Para::Least), int(Para::Most), int(Para::Leading)}) {
+            if (format.hasProperty(property))
+                props[QString::number(property)] = format.doubleProperty(property);
+        }
+        QVariantList stops;
+        const QList<QTextOption::Tab> tabs = format.tabPositions();
+        for (const QTextOption::Tab &tab : tabs)
+            stops.append(tab.position);
+        return {{QStringLiteral("props"), props}, {QStringLiteral("tabs"), stops}};
+    };
+
+    QList<QPair<int, int>> found;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        const QVariantMap blockRuler = byRuler ? rulerForBlock(block.blockFormat()) : QVariantMap();
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid() || Attachments::is(fragment.charFormat()))
+                continue;
+            const int fStart = qMax(fragment.position(), scopeStart);
+            const int fEnd = qMin(fragment.position() + fragment.length(), scopeEnd);
+            if (fEnd <= fStart)
+                continue;
+            const QVariantMap candStyle = styleOf(fragment.charFormat());
+            if (!ambrosia::textedit::styleMatchesCriteria(candStyle, style, blockRuler, targetRuler, byFontFamily, byFont, byStyle, byRuler))
+                continue;
+            if (!found.isEmpty() && (found.last().second == fStart || (found.last().second + 1 == fStart && fStart == block.position())))
+                found.last().second = fEnd;
+            else
+                found.append({fStart, fEnd});
+        }
+    }
+    if (found.isEmpty())
+        return {};
     QPair<int, int> hit = found.first();
     for (const QPair<int, int> &each : std::as_const(found)) {
         if (each.first >= from) {

@@ -129,6 +129,7 @@ Sheet {
         chosen = "Default";
     }
     signal adding()
+    signal selecting(var style, var ruler)
     onCancelled: hide()
 
     component Words: Label {
@@ -275,6 +276,7 @@ Sheet {
         onClicked: sheet.favorites ? sheet.remove() : sheet.adding()
     }
     PushButton {
+        objectName: "stylesSelectBtn"
         dark: sheet.dark
         x: 198
         y: 189
@@ -283,7 +285,7 @@ Sheet {
         face: sheet.dark ? "#474340" : "#efefef"
         text: "Select"
         enabled: sheet.matchNib || !sheet.favorites
-        onClicked: sheet.select()
+        onClicked: sheet.selecting(sheet.look, sheet.hands ? sheet.hands.rulerHere() : ({}))
     }
     PushButton {
         dark: sheet.dark
