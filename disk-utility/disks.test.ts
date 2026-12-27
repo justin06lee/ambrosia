@@ -351,6 +351,27 @@ describe("image from folder, resize, and convert helpers", () => {
         expect(Disks.bytesText(NaN)).toBe("0");
         expect(Disks.deviceImagePath("/home/u", "..")).toBe("/home/u/Disk.img");
         expect(Disks.backingPathOf(all, Disks.find(all, B + "sdb1"))).toBe("");
+
+        // Round XA: Partitioned attached loop image — volume's `.disk` resolves to loop backingFile,
+        // and blocksOverlap works cleanly on real Disks.model() items!
+        const loopModel = Disks.model(blocks.concat([
+            block("loop1", { size: 4e9, loop: true, backingFile: "/home/mina/disk.img", partitioned: true, table: "gpt" }),
+            block("loop1p1", { size: 2e9, usage: "filesystem", type: "ext4", label: "ImgPart1", filesystem: true, partition: true, number: 1, offset: 1048576, partTable: B + "loop1" }),
+            block("loop1p2", { size: 1.9e9, usage: "filesystem", type: "ext4", label: "ImgPart2", filesystem: true, partition: true, number: 2, offset: 2001048576, partTable: B + "loop1" }),
+            block("loop2", { size: 4e9, loop: true, backingFile: "/home/mina/disk.img", usage: "filesystem", type: "ext4", label: "DupLoop", filesystem: true }),
+        ]), drives);
+        const loopDisk = Disks.find(loopModel, B + "loop1");
+        const loopP1 = Disks.find(loopModel, B + "loop1p1");
+        const loopP2 = Disks.find(loopModel, B + "loop1p2");
+        const dupLoopVol = Disks.find(loopModel, B + "loop2#whole");
+        const stickVol = Disks.find(loopModel, B + "sdb1");
+        expect(Disks.backingPathOf(loopModel, loopP1)).toBe("/home/mina/disk.img");
+        expect(Disks.backingPathOf(loopModel, loopP2)).toBe("/home/mina/disk.img");
+        expect(Disks.blocksOverlap(loopModel, loopP1, loopDisk)).toBe(true);
+        expect(Disks.blocksOverlap(loopModel, loopP1, loopP1)).toBe(true);
+        expect(Disks.blocksOverlap(loopModel, loopP1, loopP2)).toBe(false);
+        expect(Disks.blocksOverlap(loopModel, loopP1, dupLoopVol)).toBe(true);
+        expect(Disks.blocksOverlap(loopModel, loopP1, stickVol)).toBe(false);
     });
     test("computes encrypted erase formats, 1 MiB-aligned partition specs, and device image paths", () => {
         const fmts = Disks.eraseFormatsWithEncrypted(["ext4", "vfat", "btrfs"]);
