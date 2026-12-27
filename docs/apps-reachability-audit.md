@@ -8,15 +8,15 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 - **(c)** Duplicate of an already-working surface in this app (**includes explicit diff note vs the working version**)
 - **(d)** No use here (macOS-only apps, Apple services, debug tools, or legacy hardware — removal candidate awaiting review)
 
-## Summary Counts (187 remaining unreachable files across the 4 apps)
+## Summary Counts (185 remaining unreachable files across the 4 apps)
 
 | App | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
 | `photos` | 43 | 45 | 5 | 0 | 18 | 22 |
-| `notes` | 40 | 44 | 3 | 0 | 28 | 13 |
+| `notes` | 42 | 42 | 1 | 0 | 28 | 13 |
 | `calculator` | 9 | 58 | 0 | 0 | 0 | 58 |
 | `activity-monitor` | 30 | 39 | 0 | 0 | 4 | 35 |
-| **Subtotal** | **121** | **187** | **9** | **0** | **50** | **128** |
+| **Subtotal** | **124** | **184** | **6** | **0** | **50** | **128** |
 
 ---
 
@@ -45,13 +45,12 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 
 ---
 
-## 2. Notes (`40/84` reachable, `44` unreachable)
+## 2. Notes (`42/84` reachable, `42` unreachable)
 
 *Wired in Round TH*: `notes/qml/RecentlyDeletedHeader.qml` (mounted at the top of `NoteList.qml` when viewing Recently Deleted) and `notes/qml/GridTrashFolderHeader.qml` (mounted at the top of `NoteGallery.qml` when viewing Recently Deleted), both tested inside real `NotesWindow.qml`. `notes/qml/SettingsWindow.qml` is live via `Preferences.show("Notes", "SettingsWindow")`.
+*Wired in Round UC*: `notes/qml/ImportNotesAccessory.qml` (mounted in `NotesWindow.qml` `File ▸ Import to Notes…` confirmation sheet with real `"Preserve folder structure on import"` creating parent folders via `Store.createFolder()`) and `notes/qml/NoteProgressSheet.qml` (cancellable incremental batch import progress overlay with `Stop`/`Escape` and `ImportErrorSheet` reporting on read/write/folder failures), tested inside real `NotesWindow.qml` Test 8.
 
-### (a) Real Notes panes/sheets worth wiring (3)
-- `notes/qml/ImportNotesAccessory.qml` — preserve folder structure accessory option for `File ▸ Import to Notes…` (`Store::readExternalFile` currently imports flat files without an accessory option).
-- `notes/qml/NoteProgressSheet.qml` — progress overlay for large multi-file note imports / exports.
+### (a) Real Notes panes/sheets worth wiring (1)
 - `notes/qml/PrintAccessoryView.qml` — Notes-specific print options accessory (include date/title header) if `kit/Printing.qml` gains app accessories.
 
 ### (c) Duplicates of already-working Notes surfaces (28 — working version kept)

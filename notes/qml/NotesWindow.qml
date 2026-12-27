@@ -28,6 +28,17 @@ Window {
     property var smartFolders: []
     property var collapsedFolders: []
     property bool smartSheetOpen: false
+    property bool importConfirmOpen: false
+    property var importPendingFiles: []
+    property bool importProgressOpen: false
+    property var importQueue: []
+    property int importTotal: 0
+    property int importDone: 0
+    property bool importPreserveFolders: true
+    property var importFailures: []
+    property string importLastKey: ""
+    property var importLastNote: null
+    property int importStampOffset: 0
     property string folder: Logic.home
     property string chosen: ""
     property var open: null
@@ -385,7 +396,7 @@ Window {
     // A note put on disk and in the list. If the note is unlocked in memory
     // (has an entry in unlockedPasswords), re-encrypt before writing so plaintext
     // never touches disk while locked.
-    function keep(row, note, unsaved) {
+    function keep(row, note, unsaved, alreadyWritten) {
         const key = keyOf(row.folder, row.id);
         let toStore = note;
         const pw = unlockedPasswords[key];
@@ -394,7 +405,7 @@ Window {
             if (payload !== "")
                 toStore = Logic.lockedNote(note, payload, note.lockHint || row.lockHint || "");
         }
-        if (!unsaved && !Store.write(row.folder, row.id, Logic.serialize(toStore)))
+        if (!unsaved && !alreadyWritten && !Store.write(row.folder, row.id, Logic.serialize(toStore)))
             console.warn("Notes: couldn’t write", row.key);
         const made = makeRow(row.folder, row.id, toStore);
         made.unsaved = unsaved;
@@ -1119,6 +1130,18 @@ Window {
     function exportPdf() { deeds.exportPdf(); }
     function exportMarkdown() { deeds.exportMarkdown(); }
     function shareNote(target) { deeds.shareNote(target); }
+    function parentImportFolderName(filePath, fallback) {
+        let p = String(filePath || "").trim();
+        if (p.startsWith("file://"))
+            p = p.slice(7);
+        const parts = p.split("/").filter(s => s.length > 0);
+        if (parts.length < 2)
+            return fallback;
+        const dir = parts[parts.length - 2].trim();
+        if (dir === "" || dir === "." || dir === ".." || dir.startsWith(".") || dir.indexOf("/") >= 0 || dir.indexOf("\\") >= 0)
+            return fallback;
+        return dir;
+    }
     function importNotes() { App.chooseImportFiles(); }
     function importExternalFiles(paths) {
         if (!paths || paths.length === 0)
@@ -1154,36 +1177,112 @@ Window {
             }
             return;
         }
+        importPendingFiles = toImport;
+        importAccessory.preserveFolders = true;
+        importConfirmOpen = true;
+    }
+    function cancelImportConfirm() {
+        importConfirmOpen = false;
+        importPendingFiles = [];
+        focusNote();
+    }
+    function startImportBatch(files, preserveFolders) {
+        importConfirmOpen = false;
+        if (!files || files.length === 0)
+            return;
         if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
             folder = Logic.home;
-        const target = folder === Logic.everything ? Logic.home : folder;
-        let lastKey = "";
-        let lastNote = null;
-        let offset = 0;
-        for (const p of toImport) {
-            const read = Store.readExternalFile(p);
-            if (!read.ok)
-                continue;
-            const stamp = Date.now() + (offset++);
-            let text = String(read.text ?? "").trim();
-            if (text === "")
-                text = "# " + (read.name || "Imported Note");
-            else if (!text.startsWith("#"))
-                text = "# " + (read.name || "Imported Note") + "\n\n" + text;
-            const parsed = Logic.parse(text, stamp);
-            const row = { folder: target, id: freeId(target, Logic.newId(stamp)) };
-            const written = Logic.serialize(parsed);
-            if (Store.write(row.folder, row.id, written)) {
-                keep(row, parsed, false);
-                lastKey = keyOf(row.folder, row.id);
-                lastNote = parsed;
+        importQueue = files.slice();
+        importTotal = files.length;
+        importDone = 0;
+        importPreserveFolders = Boolean(preserveFolders);
+        importFailures = [];
+        importLastKey = "";
+        importLastNote = null;
+        importStampOffset = 0;
+        importProgressOpen = true;
+        importStepTimer.start();
+    }
+    function stopImportBatch() {
+        importStepTimer.stop();
+        importQueue = [];
+        importProgressOpen = false;
+        if (importLastKey !== "" && importLastNote !== null) {
+            setViewMode("list");
+            show(importLastKey, importLastNote);
+        }
+        focusNote();
+    }
+    function processNextImport() {
+        if (!importProgressOpen || importQueue.length === 0) {
+            importStepTimer.stop();
+            importProgressOpen = false;
+            if (importLastKey !== "" && importLastNote !== null) {
+                setViewMode("list");
+                show(importLastKey, importLastNote);
+                focusNote();
+            }
+            if (importFailures.length > 0) {
+                win.showImportErrors(
+                    importFailures.length === 1
+                        ? "1 file could not be imported."
+                        : (importFailures.length + " files could not be imported."),
+                    importFailures.join("\n")
+                );
+            }
+            return;
+        }
+        const p = importQueue[0];
+        importQueue = importQueue.slice(1);
+        const fallbackTarget = folder === Logic.everything ? Logic.home : folder;
+        const read = Store.readExternalFile(p);
+        if (!read || !read.ok) {
+            importFailures = importFailures.concat([String(p) + ": couldn't read file"]);
+        } else {
+            let destFolder = fallbackTarget;
+            let folderOk = true;
+            if (importPreserveFolders) {
+                const candidate = parentImportFolderName(p, fallbackTarget);
+                if (candidate !== fallbackTarget && folderNames.indexOf(candidate) < 0) {
+                    if (Store.createFolder(candidate)) {
+                        folderNames = folderNames.concat([candidate]);
+                        destFolder = candidate;
+                    } else {
+                        folderOk = false;
+                        importFailures = importFailures.concat([String(p) + ": couldn't create folder “" + candidate + "”"]);
+                    }
+                } else {
+                    destFolder = candidate;
+                }
+            }
+            if (folderOk) {
+                const stamp = Date.now() + (importStampOffset++);
+                let text = String(read.text ?? "").trim();
+                if (text === "")
+                    text = "# " + (read.name || "Imported Note");
+                else if (!text.startsWith("#"))
+                    text = "# " + (read.name || "Imported Note") + "\n\n" + text;
+                const parsed = Logic.parse(text, stamp);
+                const row = { folder: destFolder, id: freeId(destFolder, Logic.newId(stamp)) };
+                const written = Logic.serialize(parsed);
+                if (Store.write(row.folder, row.id, written)) {
+                    keep(row, parsed, false, true);
+                    importLastKey = keyOf(row.folder, row.id);
+                    importLastNote = parsed;
+                } else {
+                    importFailures = importFailures.concat([String(p) + ": couldn't save note"]);
+                }
             }
         }
-        if (lastKey !== "" && lastNote !== null) {
-            setViewMode("list");
-            show(lastKey, lastNote);
-            focusNote();
-        }
+        importDone = importDone + 1;
+        if (importQueue.length === 0)
+            processNextImport();
+    }
+    Timer {
+        id: importStepTimer
+        interval: 15
+        repeat: true
+        onTriggered: win.processNextImport()
     }
     Connections {
         target: App
@@ -1621,8 +1720,122 @@ Window {
         }
         ImportErrorSheet {
             id: importErrorSheet
+            objectName: "notesImportErrorSheet"
             anchors.fill: parent
             window: win
+        }
+        Item {
+            id: importConfirmOverlay
+            objectName: "notesImportConfirmOverlay"
+            visible: win.importConfirmOpen
+            anchors.fill: parent
+            z: 36
+            Shortcut {
+                sequences: ["Escape", "Ctrl+.", "Meta+."]
+                enabled: win.importConfirmOpen
+                onActivated: win.cancelImportConfirm()
+            }
+            Shortcut {
+                sequences: ["Return", "Enter"]
+                enabled: win.importConfirmOpen
+                onActivated: win.startImportBatch(win.importPendingFiles, importAccessory.preserveFolders)
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, Look.dark ? 0.45 : 0.25)
+                MouseArea { anchors.fill: parent; onClicked: win.cancelImportConfirm() }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 420
+                height: 146
+                radius: 14
+                clip: true
+                color: Look.dark ? "#242222" : "#ffffff"
+                border.width: 1
+                border.color: Look.rim
+                MouseArea { anchors.fill: parent }
+                Text {
+                    x: 20; y: 18; width: parent.width - 40
+                    text: win.importPendingFiles.length === 1
+                        ? "Import 1 file into Notes?"
+                        : ("Import " + win.importPendingFiles.length + " files into Notes?")
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#fafafa" : "#060606"
+                    renderType: Text.NativeRendering
+                }
+                ImportNotesAccessory {
+                    id: importAccessory
+                    objectName: "notesImportAccessory"
+                    x: 8; y: 44
+                    width: parent.width - 16
+                    height: 38
+                    dark: Look.dark
+                }
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 20
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 16
+                    spacing: 10
+                    Rectangle {
+                        objectName: "notesImportCancelBtn"
+                        width: 72; height: 24; radius: 6
+                        color: Look.dark ? "#353333" : "#ebebeb"
+                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.dark ? "#e0e0e0" : "#242424"; renderType: Text.NativeRendering }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.cancelImportConfirm() }
+                    }
+                    Rectangle {
+                        objectName: "notesImportOkBtn"
+                        width: 72; height: 24; radius: 6
+                        color: Theme.accent.bg
+                        Text { anchors.centerIn: parent; text: "Import"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.startImportBatch(win.importPendingFiles, importAccessory.preserveFolders) }
+                    }
+                }
+            }
+        }
+        Item {
+            id: importProgressOverlay
+            objectName: "notesImportProgressOverlay"
+            visible: win.importProgressOpen
+            anchors.fill: parent
+            z: 37
+            Shortcut {
+                sequences: ["Escape", "Ctrl+.", "Meta+."]
+                enabled: win.importProgressOpen
+                onActivated: win.stopImportBatch()
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, Look.dark ? 0.45 : 0.25)
+                MouseArea { anchors.fill: parent }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 480
+                height: 116
+                radius: 14
+                clip: true
+                color: Look.dark ? "#242222" : "#ffffff"
+                border.width: 1
+                border.color: Look.rim
+                NoteProgressSheet {
+                    id: noteProgressSheet
+                    objectName: "notesProgressSheet"
+                    visible: win.importProgressOpen
+                    hostedInSheet: true
+                    anchors.fill: parent
+                    dark: Look.dark
+                    statusText: win.importTotal > 0
+                        ? ("Importing " + Math.min(win.importDone + 1, win.importTotal) + " of " + win.importTotal + "\u2026")
+                        : "Importing notes\u2026"
+                    progress: win.importTotal > 0 ? (win.importDone / win.importTotal) : 0
+                    onStopClicked: win.stopImportBatch()
+                }
+            }
         }
         LearnMoreSmartFoldersSheet {
             id: learnMoreSmartFoldersSheet

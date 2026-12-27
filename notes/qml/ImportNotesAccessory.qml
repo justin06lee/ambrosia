@@ -80,7 +80,9 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "importPreserveCheck"
             anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
             onClicked: accessory.preserveFolders = !accessory.preserveFolders
         }
     }
