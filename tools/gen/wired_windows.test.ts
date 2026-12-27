@@ -4814,6 +4814,52 @@ Item {
                 compare(matchedRows[0].key, "work/bulk-rem-375");
                 remWin.query = "";
 
+                // (e) Round XF: editing while external app adds Reminder B on disk -> save() merges BOTH
+                //     and Undo reverts ONLY our edit without deleting Reminder B; same-item edit conflicts cleanly!
+                const xfBase = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\n"
+                    + "BEGIN:VTODO\\r\\nUID:xf-rem-a\\r\\nSUMMARY:Alpha Task\\r\\nEND:VTODO\\r\\n"
+                    + "END:VCALENDAR\\r\\n";
+                Store.write("work", xfBase);
+                remWin.load();
+                wait(15);
+                remWin.editing = "work/xf-rem-a";
+                // External app adds xf-rem-b while editing is active (sync deferred!)
+                const xfWithExt = xfBase.replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VTODO\\r\\nUID:xf-rem-b\\r\\nSUMMARY:External Beta\\r\\nEND:VTODO\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work", xfWithExt);
+                remWin.sync();
+                compare(remWin.stale, true);
+                // Now save our edit to xf-rem-a -> MUST preserve External Beta AND keep Alpha Edited!
+                verify(remWin.change(["work"], () => {
+                    const lst = remWin.listOf("work");
+                    const r = lst.reminders.find(x => x.uid === "xf-rem-a");
+                    r.title = "Alpha Edited";
+                }));
+                verify(Store.diskMap["work"].indexOf("Alpha Edited") >= 0);
+                verify(Store.diskMap["work"].indexOf("External Beta") >= 0);
+                // Undo MUST revert ONLY Alpha Edited -> Alpha Task and KEEP External Beta!
+                remWin.editing = "";
+                remWin.undo();
+                verify(Store.diskMap["work"].indexOf("Alpha Task") >= 0);
+                verify(Store.diskMap["work"].indexOf("External Beta") >= 0);
+                // Conflict: external app modifies the SAME reminder xf-rem-a -> save MUST refuse and keep disk intact!
+                remWin.editing = "work/xf-rem-a";
+                const xfConflict = Store.diskMap["work"].replace("Alpha Task", "Alpha External Conflict");
+                Store.write("work", xfConflict);
+                remWin.saveErrorText = "";
+                const conflictOk = remWin.change(["work"], () => {
+                    const lst = remWin.listOf("work");
+                    const r = lst.reminders.find(x => x.uid === "xf-rem-a");
+                    r.title = "Alpha Local Stale";
+                });
+                compare(conflictOk, false);
+                verify(remWin.saveErrorText.indexOf("changed elsewhere") >= 0);
+                verify(Store.diskMap["work"].indexOf("Alpha External Conflict") >= 0);
+                verify(Store.diskMap["work"].indexOf("Alpha Local Stale") < 0);
+                remWin.editing = "";
+
                 remWin.close();
             }
         }
@@ -6621,6 +6667,52 @@ Item {
                 compare(calWin.results.length, 1);
                 compare(calWin.results[0].title, "Needle Board Summit");
                 calWin.query = "";
+
+                // (e) Round XF: event card open while external app adds Event B on disk -> save() merges BOTH
+                //     and Undo reverts ONLY our edit without deleting Event B; same-event edit conflicts cleanly!
+                const xfCalBase = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nX-APPLE-CALENDAR-COLOR:#007AFF\\r\\nX-AMBROSIA-ORDER:0\\r\\n"
+                    + "BEGIN:VEVENT\\r\\nUID:xf-ev-a\\r\\nSUMMARY:Alpha Meeting\\r\\nDTSTART:20261215T090000\\r\\nDTEND:20261215T100000\\r\\nEND:VEVENT\\r\\n"
+                    + "END:VCALENDAR\\r\\n";
+                Store.write("work-1", xfCalBase);
+                calWin.load();
+                wait(15);
+                calWin.card = "work-1/xf-ev-a/2026-12-15";
+                // External app adds xf-ev-b while card is open (sync deferred!)
+                const xfCalWithExt = xfCalBase.replace(
+                    "END:VCALENDAR\\r\\n",
+                    "BEGIN:VEVENT\\r\\nUID:xf-ev-b\\r\\nSUMMARY:External Sync Event\\r\\nDTSTART:20261216T110000\\r\\nDTEND:20261216T120000\\r\\nEND:VEVENT\\r\\nEND:VCALENDAR\\r\\n"
+                );
+                Store.write("work-1", xfCalWithExt);
+                calWin.sync();
+                compare(calWin.stale, true);
+                // Now save our edit to xf-ev-a -> MUST preserve External Sync Event AND save Alpha Renamed!
+                verify(calWin.change(["work-1"], () => {
+                    const cal = calWin.calendarOf("work-1");
+                    const ev = cal.events.find(x => x.uid === "xf-ev-a");
+                    ev.title = "Alpha Renamed";
+                }));
+                verify(Store.diskMap["work-1"].indexOf("Alpha Renamed") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("External Sync Event") >= 0);
+                // Undo MUST revert ONLY Alpha Renamed -> Alpha Meeting and KEEP External Sync Event!
+                calWin.card = "";
+                calWin.undo();
+                verify(Store.diskMap["work-1"].indexOf("Alpha Meeting") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("External Sync Event") >= 0);
+                // Conflict: external app modifies the SAME event xf-ev-a -> save MUST refuse and keep disk intact!
+                calWin.card = "work-1/xf-ev-a/2026-12-15";
+                const xfCalConflict = Store.diskMap["work-1"].replace("Alpha Meeting", "Alpha External Edit");
+                Store.write("work-1", xfCalConflict);
+                calWin.saveErrorText = "";
+                const calConflictOk = calWin.change(["work-1"], () => {
+                    const cal = calWin.calendarOf("work-1");
+                    const ev = cal.events.find(x => x.uid === "xf-ev-a");
+                    ev.title = "Alpha Local Stale";
+                });
+                compare(calConflictOk, false);
+                verify(calWin.saveErrorText.indexOf("changed elsewhere") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("Alpha External Edit") >= 0);
+                verify(Store.diskMap["work-1"].indexOf("Alpha Local Stale") < 0);
+                calWin.card = "";
 
                 calWin.close();
             }
