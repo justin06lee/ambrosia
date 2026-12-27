@@ -43,8 +43,26 @@ Platform.MenuBar {
         title: "Edit"
         readonly property var field: (bar.win.activeFocusItem, bar.win.activeTextField())
         readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canUndo) f.undo(); } }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.win.undoActionLabel !== "" ? ("Undo " + bar.win.undoActionLabel) : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.win.canUndoAction
+            onTriggered: {
+                const f = bar.win.activeTextField();
+                if (f) { if (f.canUndo) f.undo(); }
+                else bar.win.undoAction();
+            }
+        }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.win.redoActionLabel !== "" ? ("Redo " + bar.win.redoActionLabel) : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.win.canRedoAction
+            onTriggered: {
+                const f = bar.win.activeTextField();
+                if (f) { if (f.canRedo) f.redo(); }
+                else bar.win.redoAction();
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0 && !editMenu.field.readOnly; onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit && !f.readOnly) f.cut(); } }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit) f.copy(); } }
@@ -114,13 +132,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Go to Mailbox…"; shortcut: "Alt+Ctrl+J"; onTriggered: bar.win.openMailboxQuickly() }
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
-        Platform.MenuItem { text: "Export Mailbox…"; onTriggered: bar.win.exportCurrentMailbox() }
+        Platform.MenuItem { text: "Export Mailbox…"; enabled: bar.win.listed.length > 0; onTriggered: bar.win.exportCurrentMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
         Platform.MenuItem { text: "Out of Office…"; enabled: false; onTriggered: {} } // Unavailable: server-side Out of Office (Sieve/EWS) is not implemented
         Platform.MenuItem { text: "Quota Limits…"; onTriggered: bar.win.openQuotaLimits() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }
-        Platform.MenuItem { text: "Mark All Messages as Read"; onTriggered: MailStore.markAllRead(bar.win.mailbox) }
+        Platform.MenuItem { text: "Mark All Messages as Read"; enabled: MailStore.countFor(bar.win.mailbox, true) > 0; onTriggered: MailStore.markAllRead(bar.win.mailbox) }
         Platform.MenuItem { text: "Erase Deleted Items"; enabled: MailStore.countFor("trash", false) > 0; onTriggered: MailStore.emptyTrash() }
     }
     Menu {
@@ -137,7 +155,7 @@ Platform.MenuBar {
             enabled: bar.win.selectedId !== ""
             onTriggered: bar.win.toggleReadSelected()
         }
-        Platform.MenuItem { text: "Flag"; shortcut: "Ctrl+Shift+L"; enabled: bar.win.selectedId !== ""; onTriggered: MailStore.toggleFlag(bar.win.selectedId) }
+        Platform.MenuItem { text: bar.win.currentMsg.flagged ? "Clear Flag" : "Flag"; shortcut: "Ctrl+Shift+L"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.toggleFlagSelected() }
         Platform.MenuItem {
             text: bar.win.currentSenderIsVip ? "Remove Sender from VIPs" : "Add Sender to VIPs"
             enabled: bar.win.selectedId !== ""
@@ -154,7 +172,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Archive"; shortcut: "Meta+Ctrl+A"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.archiveSelected() }
         Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }
-        Platform.MenuItem { text: "Move to Trash"; shortcut: editMenu.field === null && !bar.win.composing ? "Backspace" : ""; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
+        Platform.MenuItem { text: bar.win.mailbox === "trash" ? "Delete" : "Move to Trash"; shortcut: editMenu.field === null && !bar.win.composing ? "Backspace" : ""; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
     }
     Menu {
         title: "Window"
