@@ -422,40 +422,55 @@ Window {
     }
     onFilesChanged: captureDiskStamps()
 
-    function save(forceOverwrite) {
+    function save(forceOverwrite, then) {
         const dirty = changedOnes();
         if (!forceOverwrite && typeof App.fileStamp === "function") {
-            let missingFile = "";
-            let changedFile = "";
+            const missingNames = [];
+            const changedNames = [];
             for (const i of dirty) {
                 const u = String(files[i] || "");
                 const orig = String(diskStamps[u] || "");
                 if (orig === "")
                     continue;
                 const cur = String(App.fileStamp(files[i]) || "");
-                if (cur === "missing") {
-                    missingFile = u;
-                    break;
-                }
-                if (cur !== "" && cur !== orig) {
-                    changedFile = u;
-                    break;
-                }
+                if (cur === "missing")
+                    missingNames.push("“" + App.name(u) + "”");
+                else if (cur !== "" && cur !== orig)
+                    changedNames.push("“" + App.name(u) + "”");
             }
-            if (missingFile !== "") {
-                alert.ask("The document “" + App.name(missingFile) + "” was moved or deleted.",
-                          "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
-                          [{ text: "Save Again", role: "overwrite", primary: true },
+            const totalConflicts = missingNames.length + changedNames.length;
+            if (totalConflicts > 0) {
+                let heading = "";
+                let detail = "";
+                let actionLabel = "Overwrite";
+                if (totalConflicts === 1 && missingNames.length === 1) {
+                    heading = "The document " + missingNames[0] + " was moved or deleted.";
+                    detail = "Another application moved or deleted this file. Do you want to save a new copy at the original location?";
+                    actionLabel = "Save Again";
+                } else if (totalConflicts === 1 && changedNames.length === 1) {
+                    heading = "The document " + changedNames[0] + " has been changed by another application.";
+                    detail = "Saving will overwrite the changes made on disk since you opened or last saved it.";
+                    actionLabel = "Overwrite";
+                } else {
+                    heading = missingNames.length === 0
+                        ? (changedNames.length + " documents have been changed by another application.")
+                        : changedNames.length === 0
+                            ? (missingNames.length + " documents were moved or deleted.")
+                            : (totalConflicts + " documents were changed or removed on disk.");
+                    const parts = [];
+                    if (changedNames.length > 0)
+                        parts.push("Changed on disk: " + changedNames.join(", ") + ".");
+                    if (missingNames.length > 0)
+                        parts.push("Moved or deleted: " + missingNames.join(", ") + ".");
+                    parts.push("Saving will overwrite or recreate every listed file.");
+                    detail = parts.join(" ");
+                    actionLabel = changedNames.length > 0 ? "Overwrite All" : "Save All";
+                }
+                alert.ask(heading,
+                          detail,
+                          [{ text: actionLabel, role: "overwrite", primary: true },
                            { text: "Cancel", role: "cancel", cancel: true }],
-                          (role) => { if (role === "overwrite") win.save(true); });
-                return false;
-            }
-            if (changedFile !== "") {
-                alert.ask("The document “" + App.name(changedFile) + "” has been changed by another application.",
-                          "Saving will overwrite the changes made on disk since you opened or last saved it.",
-                          [{ text: "Overwrite", role: "overwrite", primary: true },
-                           { text: "Cancel", role: "cancel", cancel: true }],
-                          (role) => { if (role === "overwrite") win.save(true); });
+                          (role) => { if (role === "overwrite") win.save(true, then); });
                 return false;
             }
         }
@@ -494,6 +509,8 @@ Window {
                 Qt.callLater(view.refit);
             }
         }
+        if (all && then)
+            then();
         return all;
     }
     // File ▸ Revert to Saved: the changes let go.
@@ -525,8 +542,7 @@ Window {
                    { text: "Cancel", role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "save") {
-                          if (win.save())
-                              win.finish(then);
+                          win.save(false, () => win.finish(then));
                       } else if (role === "discard") {
                           win.revert();
                           win.finish(then);
