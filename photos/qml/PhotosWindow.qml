@@ -556,6 +556,24 @@ Window {
         if (all.length > 0)
             Library.addToAlbum(id, all);
     }
+    function openAddToAlbumPicker() {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        const albums = (Library.albums || []).map(a => ({ id: String(a.id || ""), name: String(a.name || "Untitled Album") }));
+        collectionPickerOverlay.targetPaths = all;
+        collectionPickerOverlay.albumTargets = albums;
+        collectionPickerSheet.heading = all.length === 1 ? "Add 1 Photo to Album" : ("Add " + all.length + " Photos to Album");
+        collectionPickerSheet.itemLabel = "Album:";
+        collectionPickerSheet.nameLabel = "Album Name:";
+        collectionPickerSheet.items = albums.map(a => a.name).concat(["New Album…"]);
+        collectionPickerSheet.newItemIndex = albums.length;
+        collectionPickerSheet.currentIndex = 0;
+        collectionPickerSheet.itemName = "";
+        collectionPickerSheet.errorText = "";
+        collectionPickerSheet.menuOpen = false;
+        collectionPickerOverlay.visible = true;
+    }
     function renameAlbum(id, name) {
         renaming = "";
         if (name.trim() !== "")
@@ -1036,6 +1054,7 @@ Window {
                 onObjectRemoved: (index, object) => addMenu.removeItem(object)
             }
             Platform.MenuSeparator { visible: Library.albums.length > 0 }
+            Platform.MenuItem { text: "Choose Album…"; onTriggered: win.openAddToAlbumPicker() }
             Platform.MenuItem { text: "New Album"; onTriggered: win.newAlbum() }
         }
         Platform.MenuItem {
@@ -1613,6 +1632,49 @@ Window {
                         }
                     }
                     onAccepted: keywordsOverlay.visible = false
+                }
+            }
+        }
+
+        Rectangle {
+            id: collectionPickerOverlay
+            objectName: "photosCollectionPickerOverlay"
+            property var targetPaths: []
+            property var albumTargets: []
+            anchors.fill: parent
+            z: 96
+            visible: false
+            color: Qt.rgba(0, 0, 0, Look.dark ? 0.42 : 0.20)
+            MouseArea { anchors.fill: parent; onClicked: {} }
+            Rectangle {
+                anchors.centerIn: parent
+                width: collectionPickerSheet.implicitWidth
+                height: collectionPickerSheet.implicitHeight
+                radius: 14
+                clip: true
+                color: Look.dark ? "#242222" : "#ffffff"
+                border.width: 0.5
+                border.color: Look.rim
+                CollectionPickerSheet {
+                    id: collectionPickerSheet
+                    objectName: "photosCollectionPickerSheet"
+                    anchors.fill: parent
+                    dark: Look.dark
+                    onCancelled: collectionPickerOverlay.visible = false
+                    onAccepted: (index, name) => {
+                        const paths = collectionPickerOverlay.targetPaths || [];
+                        const albums = collectionPickerOverlay.albumTargets || [];
+                        if (paths.length === 0) {
+                            collectionPickerOverlay.visible = false;
+                            return;
+                        }
+                        if (index >= 0 && index < albums.length) {
+                            Library.addToAlbum(albums[index].id, paths);
+                        } else if (name.trim() !== "") {
+                            Library.newAlbum(name.trim(), paths);
+                        }
+                        collectionPickerOverlay.visible = false;
+                    }
                 }
             }
         }

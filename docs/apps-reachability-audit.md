@@ -12,7 +12,7 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 
 | App | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
-| `photos` | 42 | 46 | 6 | 0 | 18 | 22 |
+| `photos` | 43 | 45 | 5 | 0 | 18 | 22 |
 | `notes` | 40 | 44 | 3 | 0 | 28 | 13 |
 | `calculator` | 9 | 58 | 0 | 0 | 0 | 58 |
 | `activity-monitor` | 30 | 39 | 0 | 0 | 4 | 35 |
@@ -20,12 +20,12 @@ Generated alongside `bun run tools/reachability.ts` after tracing `Preferences.s
 
 ---
 
-## 1. Photos (`42/88` reachable, `46` unreachable)
+## 1. Photos (`43/88` reachable, `45` unreachable)
 
 *Wired in Round TH*: `photos/qml/KeywordsManagerSheet.qml` (`Window ▸ Keyword Manager`, `⌘K`, backed by `Library.keywords`/`Library.setKeywords` & `Prefs.keywordCatalog`, tested inside real `PhotosWindow.qml`). `photos/qml/SettingsWindow.qml` is live via `Preferences.show("Photos", "SettingsWindow")`.
+*Wired in Round TY*: `photos/qml/CollectionPickerSheet.qml` (`Image ▸ Add to ▸ Choose Album…` & context menu, backed by `Library.albums`, `Library.addToAlbum(id, paths)` & `Library.newAlbum(name, paths)` with ID-based disambiguation, real dropdown menu, and name validation, tested inside real `PhotosWindow.qml`).
 
-### (a) Real Photos panes/sheets worth wiring (6)
-- `photos/qml/CollectionPickerSheet.qml` — pick target album/collection when adding photos (could back batch "Add to Album…").
+### (a) Real Photos panes/sheets worth wiring (5)
 - `photos/qml/MusicPickerPane.qml` — pick slideshow audio track (could back `ExportSlideshowSheet` / Slideshow music picker instead of plain file chooser).
 - `photos/qml/SlideshowAuthorSidebar.qml`, `photos/qml/SlideshowDurationPane.qml`, `photos/qml/SlideshowMusicSettingsPane.qml`, `photos/qml/SlideshowTransitionPane.qml` — slideshow authoring sidebar panes (duration, music, transition) if Slideshow authoring grows beyond `ExportSlideshowSheet`.
 

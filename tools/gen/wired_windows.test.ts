@@ -2059,7 +2059,12 @@ QtObject {
     property int revision: 1
     property bool scanning: false
     property string root: "/tmp/Pictures"
-    property var albums: []
+    property var albums: [
+        { id: "a1", name: "Trips", count: 0 },
+        { id: "a2", name: "Trips", count: 0 }
+    ]
+    property var addToAlbumCalls: []
+    property var newAlbumCalls: []
     property var smartAlbums: []
     property var albumFolders: []
     property var folders: []
@@ -2146,10 +2151,10 @@ QtObject {
         return n;
     }
     function adjustDateTime(ps, d) { return 0; }
-    function newAlbum(n, ps) { return "a1"; }
+    function newAlbum(n, ps) { newAlbumCalls = newAlbumCalls.concat([{ name: n, paths: ps }]); return "a3"; }
     function renameAlbum(id, n) {}
     function deleteAlbum(id) {}
-    function addToAlbum(id, ps) {}
+    function addToAlbum(id, ps) { addToAlbumCalls = addToAlbumCalls.concat([{ id: id, paths: ps }]); }
     function removeFromAlbum(id, ps) {}
     function reorderAlbum(id, ps, idx) {}
     function moveAlbumToFolder(a, f) {}
@@ -2343,6 +2348,59 @@ Item {
                 // 5. Real Escape closes Keyword Manager
                 keyClick(Qt.Key_Escape);
                 tryCompare(overlay, "visible", false);
+
+                // 6. CollectionPickerSheet (Add to Album…): 2 identically named albums ("Trips") disambiguated by id,
+                //    empty new-album name rejected, Escape cancels cleanly, OK adds/creates into Library
+                photosWin.pickOnly(0);
+                photosWin.openAddToAlbumPicker();
+                const cpOverlay = findByName(photosWin, "photosCollectionPickerOverlay");
+                const cpSheet = findByName(photosWin, "photosCollectionPickerSheet");
+                const cpPopup = findByName(photosWin, "collectionPickerPopup");
+                const cpNameIn = findByName(photosWin, "collectionPickerNameInput");
+                const cpErr = findByName(photosWin, "collectionPickerErrorLabel");
+                const cpOk = findByName(photosWin, "collectionPickerOkBtn");
+                verify(cpOverlay && cpSheet && cpPopup && cpNameIn && cpErr && cpOk);
+                tryCompare(cpOverlay, "visible", true);
+                compare(cpSheet.items.length, 3); // Trips (a1), Trips (a2), New Album…
+                // Escape cancels with 0 Library calls
+                keyClick(Qt.Key_Escape);
+                tryCompare(cpOverlay, "visible", false);
+                compare(Library.addToAlbumCalls.length, 0);
+                compare(Library.newAlbumCalls.length, 0);
+
+                // Reopen -> pick "New Album…" -> empty name blocked with inline error -> enter "Summer 2026" -> creates album
+                photosWin.openAddToAlbumPicker();
+                tryCompare(cpOverlay, "visible", true);
+                mouseClick(cpPopup, cpPopup.width / 2, cpPopup.height / 2, Qt.LeftButton);
+                wait(15);
+                const optNew = findByName(cpSheet, "collectionPickerOption_2");
+                verify(optNew);
+                mouseClick(optNew, optNew.width / 2, optNew.height / 2, Qt.LeftButton);
+                wait(15);
+                mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(cpOverlay.visible, true);
+                compare(cpErr.visible, true);
+                compare(Library.newAlbumCalls.length, 0);
+                cpSheet.itemName = "Summer 2026";
+                mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
+                tryCompare(cpOverlay, "visible", false);
+                compare(Library.newAlbumCalls.length, 1);
+                compare(Library.newAlbumCalls[0].name, "Summer 2026");
+
+                // Reopen -> pick 2nd "Trips" (id: "a2") -> calls Library.addToAlbum("a2", ...)
+                photosWin.openAddToAlbumPicker();
+                tryCompare(cpOverlay, "visible", true);
+                mouseClick(cpPopup, cpPopup.width / 2, cpPopup.height / 2, Qt.LeftButton);
+                wait(15);
+                const optTrips2 = findByName(cpSheet, "collectionPickerOption_1");
+                verify(optTrips2);
+                mouseClick(optTrips2, optTrips2.width / 2, optTrips2.height / 2, Qt.LeftButton);
+                wait(15);
+                mouseClick(cpOk, cpOk.width / 2, cpOk.height / 2, Qt.LeftButton);
+                tryCompare(cpOverlay, "visible", false);
+                compare(Library.addToAlbumCalls.length, 1);
+                compare(Library.addToAlbumCalls[0].id, "a2");
 
                 photosWin.close();
             }
