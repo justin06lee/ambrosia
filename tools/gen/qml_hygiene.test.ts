@@ -4940,7 +4940,8 @@ describe("QML runtime hygiene", () => {
             missing.push("preview-app/src/edits.cpp missing regular-file FIFO guard");
         if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("!QFileInfo(m_source.toLocalFile()).isFile()"))
             missing.push("preview-app/src/document.cpp missing PDF regular-file FIFO guard");
-        if (!readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8").includes("::explicit_bzero(authCfg.data()"))
+        const mailStoreSrc = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailStoreSrc.includes("::explicit_bzero(authCfg.data()") && !mailStoreSrc.includes("::explicit_bzero(authCfg->data()"))
             missing.push("mail/src/store.cpp missing authCfg explicit_bzero wipe");
         if (!readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("QFileInfo(m_cfgFile).isFile()"))
             missing.push("messages/src/client.cpp missing regular-file FIFO guard");

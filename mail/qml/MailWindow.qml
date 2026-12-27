@@ -515,6 +515,7 @@ Window {
         target: MailStore
         function onAccountsChanged() { win.reconcileSendFromAccount(); }
         function onSaveError(message) { win.reportSaveError(message); }
+        function onSyncError(message) { win.reportSaveError(message); }
     }
     function resolveSendAccountId(explicitAccountId) {
         reconcileSendFromAccount();
@@ -2453,6 +2454,7 @@ Window {
             width: Math.min(parent.width - 32, mailSaveErrorRow.implicitWidth + 24)
             height: 32
             radius: 10
+            clip: true
             color: Look.dark ? "#542222" : "#fdecec"
             border.width: 0.75
             border.color: Look.dark ? "#a84444" : "#d98282"
@@ -2462,6 +2464,8 @@ Window {
                 spacing: 10
                 Text {
                     objectName: "mailSaveErrorLabel"
+                    width: Math.min(implicitWidth, Math.max(80, mailSaveErrorBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
                     text: win.saveErrorText
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
