@@ -583,6 +583,7 @@ Item {
 
         ListView {
             id: searchList
+            objectName: "searchResultsList"
             anchors.top: searchHeader.bottom
             anchors.left: parent.left
             anchors.right: parent.right
@@ -591,7 +592,7 @@ Item {
             bottomMargin: 10
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: searchPanel.visible ? sidebar.window.doc.matchSummaries : []
+            model: searchPanel.visible ? (sidebar.window.searchSortMode, sidebar.window.doc.matchRevision, sidebar.window.sortedMatchSummaries()) : []
             currentIndex: sidebar.view?.currentMatch ?? -1
             onCurrentIndexChanged: {
                 if (currentIndex >= 0 && currentIndex < count)

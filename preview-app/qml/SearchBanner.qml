@@ -60,6 +60,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 0.5
             text: "Search Rank"
             color: banner.btnInk
             font.family: Theme.uiFont
@@ -92,6 +93,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Page Order"
             color: banner.btnInk
             font.family: Theme.uiFont

@@ -432,6 +432,11 @@ Window {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
     function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments, scheduledId) {
+        if (!Number.isFinite(sendAtMs) || sendAtMs <= Date.now()) {
+            remindToastText = "Choose a future date and time.";
+            remindToastTimer.restart();
+            return false;
+        }
         const atts = Array.isArray(attachments) ? attachments.slice() : [];
         const ensuredDraft = draftId || MailStore.saveDraft("", to || "", cc || "", subject || "", body || "", bcc || "", atts);
         const entry = {
@@ -451,6 +456,7 @@ Window {
         const d = new Date(sendAtMs);
         remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
         remindToastTimer.restart();
+        return true;
     }
     function sendScheduledEmailNow(id) {
         const res = Scheduled.sendScheduledNow(
@@ -541,11 +547,20 @@ Window {
         remindMeLaterSheet.forceActiveFocus();
     }
     function remindSelectedAt(year, month, day, hour12, minute, isPM) {
-        remindMeLaterOpen = false;
-        if (selectedId === "") return;
+        if (selectedId === "") {
+            remindMeLaterOpen = false;
+            return false;
+        }
         const m = currentMsg;
         const h24 = (hour12 % 12) + (isPM ? 12 : 0);
         const d = new Date(year, month - 1, day, h24, minute, 0, 0);
+        if (!Number.isFinite(d.getTime()) || d.getTime() <= Date.now()) {
+            remindMeLaterSheet.validationError = "Choose a future date and time.";
+            remindToastText = "Choose a future date and time.";
+            remindToastTimer.restart();
+            return false;
+        }
+        remindMeLaterOpen = false;
         const pad = (n) => (n < 10 ? "0" : "") + n;
         const dueIso = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
             + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
@@ -553,7 +568,11 @@ Window {
         if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
             remindToastText = "Reminder set: " + label;
             remindToastTimer.restart();
+            return true;
         }
+        remindToastText = "Couldn’t save reminder.";
+        remindToastTimer.restart();
+        return false;
     }
     function remindSelected(preset) {
         if (selectedId === "") return;
@@ -582,6 +601,9 @@ Window {
             + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
         if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
             remindToastText = "Reminder set: " + label;
+            remindToastTimer.restart();
+        } else {
+            remindToastText = "Couldn’t save reminder.";
             remindToastTimer.restart();
         }
     }
@@ -2122,6 +2144,7 @@ Window {
                     subtitle: "Set a reminder for when Mail should remind you to reply to this message."
                     confirmLabel: "Remind Me"
                     showRemove: false
+                    disallowPast: true
                     onScheduled: (y, m, d, h12, min, pm) => win.remindSelectedAt(y, m, d, h12, min, pm)
                     onCancelled: win.remindMeLaterOpen = false
                 }

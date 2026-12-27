@@ -558,6 +558,28 @@ Window {
         if (canFind)
             toolbar.search.focusField();
     }
+    property int searchSortMode: 0 // 0 = Search Rank (most hits per page first), 1 = Page Order
+    function sortedMatchSummaries() {
+        const src = document.matchSummaries || [];
+        const list = [];
+        for (let i = 0; i < src.length; ++i)
+            list.push(src[i]);
+        if (searchSortMode === 1) {
+            list.sort((a, b) => (a.page - b.page) || (a.index - b.index));
+            return list;
+        }
+        const counts = Object.create(null);
+        for (let i = 0; i < list.length; ++i) {
+            const p = String(list[i].page);
+            counts[p] = (counts[p] || 0) + 1;
+        }
+        list.sort((a, b) => {
+            const diff = (counts[String(b.page)] || 0) - (counts[String(a.page)] || 0);
+            if (diff !== 0) return diff;
+            return (a.page - b.page) || (a.index - b.index);
+        });
+        return list;
+    }
     function findNext(direction) {
         if (canFind)
             view.findNext(direction);
@@ -1326,6 +1348,8 @@ Window {
             y: Look.toolbar
             width: parent.width - win.side
             z: 10
+            sortMode: win.searchSortMode
+            onSortModeChanged: if (win.searchSortMode !== sortMode) win.searchSortMode = sortMode
             matchSummary: document.searching
                 ? "Searching…"
                 : (document.matchCount === 0

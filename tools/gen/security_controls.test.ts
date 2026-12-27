@@ -1990,7 +1990,7 @@ Item {
 
             const picker = findByName(compose, "sendLaterPicker");
             verify(picker !== null, "RemindMeSheet instantiated inside ComposeSheet");
-            picker.year = 2026;
+            picker.year = 2030;
             picker.month = 12;
             picker.selectedDay = 3;
             picker.hour12 = 10;
@@ -2013,7 +2013,7 @@ Item {
             compare(compose.visible, false);
             verify(scheduledPayload !== null, "scheduleRequested emitted");
             compare(scheduledPayload.to, "alice@example.com");
-            const expectedMs = new Date(2026, 11, 15, 10, 31, 0, 0).getTime();
+            const expectedMs = new Date(2030, 11, 15, 10, 31, 0, 0).getTime();
             compare(scheduledPayload.sendAtMs, expectedMs);
         }
     }
@@ -2085,12 +2085,20 @@ int main(int argc, char **argv) {
     check(DocMeta::writeTags(path, {}), "clear tags");
     check(DocMeta::readTags(path).isEmpty(), "tags empty after clear");
 
-    // Filesystem write lock & unlock
+    // Filesystem write lock & unlock preserves exact original mode (0664 -> 0444 -> 0664, NOT 0644)
+    const QByteArray enc = QFile::encodeName(path);
+    check(::chmod(enc.constData(), 0664) == 0, "chmod 0664");
+    struct stat st0;
+    check(::lstat(enc.constData(), &st0) == 0 && (st0.st_mode & 0777) == 0664, "initial mode 0664");
     check(!DocMeta::isLocked(path), "initially writable");
     check(DocMeta::setLocked(path, true), "lock file");
     check(DocMeta::isLocked(path), "file reports locked");
+    struct stat stLock;
+    check(::lstat(enc.constData(), &stLock) == 0 && (stLock.st_mode & 0777) == 0444, "locked mode 0444");
     check(DocMeta::setLocked(path, false), "unlock file");
     check(!DocMeta::isLocked(path), "file writable again");
+    struct stat stUnlock;
+    check(::lstat(enc.constData(), &stUnlock) == 0 && (stUnlock.st_mode & 0777) == 0664, "unlocked mode restored to 0664");
 
     std::printf("ROUND_TA_CPP_OK\\n");
     return 0;
@@ -2283,6 +2291,16 @@ int main(int argc, char **argv) {
     check(modeOf(deep) == 0640, "deep file gets 0640");
     check(modeOf(outside) == 0666, "symlink target outside folder untouched");
     check(!prog.empty() && prog.back().first == 4 && prog.back().second == 4, "progress reached 4/4");
+
+    // Unopenable subdirectory is counted as failed (never silently skipped)
+    const std::string lockedSub = target + "/UnreadableDir";
+    check(::mkdir(lockedSub.c_str(), 0000) == 0, "mkdir UnreadableDir");
+    check(::chmod(lockedSub.c_str(), 0000) == 0, "chmod 0000 UnreadableDir");
+    const auto fres = ambrosia::files::applyPermissionsToEnclosed(target);
+    ::chmod(lockedSub.c_str(), 0700);
+    if (::geteuid() != 0) {
+        check(fres.ok && fres.failed >= 1, "unopenable folder counted in res.failed");
+    }
 
     // Cancellation test
     std::atomic<bool> cancel{true};

@@ -23,6 +23,27 @@ Item {
     property bool isPM: true
     property string confirmLabel: "Schedule"
     property bool showRemove: true
+    property bool disallowPast: false
+    property double minEpochMs: 0
+    property string validationError: ""
+    readonly property double selectedEpochMs: {
+        const h24 = (hour12 % 12) + (isPM ? 12 : 0);
+        return new Date(year, month - 1, selectedDay, h24, minute, 0, 0).getTime();
+    }
+    readonly property bool isPastSelection: disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now())
+    readonly property bool canSchedule: !isPastSelection
+
+    onSelectedEpochMsChanged: if (!isPastSelection && validationError !== "") validationError = ""
+
+    function attemptSchedule() {
+        if (disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now())) {
+            validationError = "Choose a future date and time.";
+            return false;
+        }
+        validationError = "";
+        scheduled(year, month, selectedDay, hour12, minute, isPM);
+        return true;
+    }
 
     signal scheduled(int year, int month, int day, int hour12, int minute, bool isPM)
     signal removed()
@@ -586,13 +607,31 @@ Item {
             }
         }
 
+        // Validation hint when past time is blocked
+        Text {
+            objectName: "pastErrorLabel"
+            visible: root.validationError !== ""
+            x: 36; y: 264; width: 301; height: 14
+            text: root.validationError
+            textFormat: Text.PlainText
+            color: root.dark ? "#ff6961" : "#d70015"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.letterSpacing: Theme.trackingFor(11)
+            font.variableAxes: Theme.axesFor(11, root.dark)
+            renderType: Text.NativeRendering
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+        }
+
         // Schedule button (256.5, 283, 80.5x24, r=5.5)
         Rectangle {
             objectName: "scheduleBtn"
             x: 256.5; y: 283
             width: 80.5; height: 24
             radius: 5.5
-            color: schedMa.pressed ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
+            opacity: root.canSchedule ? 1.0 : 0.45
+            color: schedMa.pressed && root.canSchedule ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
             Text {
@@ -610,13 +649,13 @@ Item {
             MouseArea {
                 id: schedMa
                 anchors.fill: parent
-                onClicked: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+                onClicked: root.attemptSchedule()
             }
         }
     }
 
     Keys.onEscapePressed: root.cancelled()
-    Keys.onReturnPressed: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+    Keys.onReturnPressed: root.attemptSchedule()
     Keys.onEnterPressed: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
     Keys.onLeftPressed: root.stepDay(-1)
     Keys.onRightPressed: root.stepDay(1)
