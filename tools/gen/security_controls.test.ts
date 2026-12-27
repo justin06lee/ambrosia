@@ -17057,6 +17057,110 @@ int main(int argc, char **argv) {
                 assert(QImageReader(p).size() == QSize(19, 21));
                 assert(readTrailerAfterEoi(p).isEmpty());
             }
+
+            // (e) Round AAI: Real Samsung SEFT layout — [Image_UTC_Data block][MotionPhoto_Data block w/ 8B header + MP4][SEFH directory][dirLen]["SEFT"]
+            //     Tested on BOTH lossless (32x16) AND re-encoded (21x19) turns:
+            //     MP4 clip bytes are identical AND Samsung's closing SEFH/SEFT directory still resolves every block!
+            auto makeSamsungSeft = [&](bool withVideo, bool corruptDir) {
+                auto makeBlock = [](quint16 type, const QByteArray &name, const QByteArray &payload) {
+                    QByteArray b;
+                    putU16LE(b, 0);
+                    putU16LE(b, type);
+                    putU32LE(b, quint32(name.size()));
+                    b.append(name);
+                    b.append(payload);
+                    return b;
+                };
+                const QByteArray utcBlk = makeBlock(0x0A01, "Image_UTC_Data", "1735300000000");
+                const QByteArray mpBlk = makeBlock(0x0A30, "MotionPhoto_Data", mp4Clip);
+                QByteArray body = utcBlk;
+                if (withVideo) body.append(mpBlk);
+                const qint64 sefhOff = body.size();
+                QByteArray dir;
+                dir.append("SEFH", 4);
+                putU32LE(dir, 107); // version
+                putU32LE(dir, withVideo ? 2 : 1);
+                // Entry 0: Image_UTC_Data at negOff = sefhOff
+                putU16LE(dir, 0); putU16LE(dir, 0x0A01); putU32LE(dir, quint32(sefhOff)); putU32LE(dir, quint32(utcBlk.size()));
+                if (withVideo) {
+                    const quint32 mpNegOff = corruptDir ? 999999u : quint32(sefhOff - utcBlk.size());
+                    putU16LE(dir, 0); putU16LE(dir, 0x0A30); putU32LE(dir, mpNegOff); putU32LE(dir, quint32(mpBlk.size()));
+                }
+                const quint32 dirLen = quint32(dir.size());
+                body.append(dir);
+                putU32LE(body, dirLen);
+                body.append("SEFT", 4);
+                return body;
+            };
+            const QByteArray seftWithVideo = makeSamsungSeft(true, false);
+            const QByteArray seftNoVideo = makeSamsungSeft(false, false);
+            const QByteArray seftCorruptVideo = makeSamsungSeft(true, true);
+
+            for (const bool lossless : {true, false}) {
+                const QString p = mdir + (lossless ? "/seft_lossless.jpg" : "/seft_reencode.jpg");
+                QImage orig(lossless ? 32 : 21, lossless ? 16 : 19, QImage::Format_RGB32);
+                orig.fill(QColor(40, 120, 180));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(seftWithVideo) == seftWithVideo.size()); }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == (lossless ? QSize(16, 32) : QSize(19, 21)));
+                // Entire SEFT trailer + closing SEFH/SEFT index preserved verbatim & re-parseable!
+                const QByteArray keptTrailer = readTrailerAfterEoi(p);
+                assert(keptTrailer == seftWithVideo);
+                assert(keptTrailer.contains(mp4Clip));
+                const auto reparsed = PictureTurn::inspectMotionVideoTrailer(p);
+                assert(reparsed.valid() && reparsed.range.length == seftWithVideo.size());
+            }
+
+            // Non-video Samsung SEFT (only Image_UTC_Data) -> dropped as non-video trailing data!
+            {
+                const QString p = mdir + "/seft_novideo.jpg";
+                QImage orig(21, 19, QImage::Format_RGB32);
+                orig.fill(QColor(70, 90, 110));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(seftNoVideo) == seftNoVideo.size()); }
+                assert(caller.turnLeft(p));
+                assert(readTrailerAfterEoi(p).isEmpty());
+            }
+
+            // (f) Round AAI: Ultra HDR Motion Photo ([Primary JPEG][Gain Map JPEG][MP4 ftyp...])
+            //     Tested on BOTH lossless (32x16) AND re-encoded (21x19) turns: exact MP4 clip bytes survive at EOF!
+            QByteArray gainMapJpg;
+            {
+                QImage gm(16, 16, QImage::Format_Grayscale8);
+                gm.fill(128);
+                QBuffer gb(&gainMapJpg); assert(gb.open(QIODevice::WriteOnly));
+                assert(gm.save(&gb, "JPEG", 85));
+            }
+            for (const bool lossless : {true, false}) {
+                const QString p = mdir + (lossless ? "/ultrahdr_lossless.jpg" : "/ultrahdr_reencode.jpg");
+                QImage orig(lossless ? 32 : 21, lossless ? 16 : 19, QImage::Format_RGB32);
+                orig.fill(QColor(180, 140, 30));
+                assert(orig.save(p, "JPEG", 95));
+                {
+                    QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append));
+                    assert(wf.write(gainMapJpg) == gainMapJpg.size());
+                    assert(wf.write(mp4Clip) == mp4Clip.size());
+                }
+                assert(caller.turnLeft(p));
+                assert(QImageReader(p).size() == (lossless ? QSize(16, 32) : QSize(19, 21)));
+                assert(readTrailerAfterEoi(p) == mp4Clip);
+            }
+
+            // (g) Round AAI: Unreadable/corrupt layout that STILL contains a video -> REFUSE turn & keep bytes intact!
+            {
+                const QString p = mdir + "/corrupt_seft_video.jpg";
+                QImage orig(32, 16, QImage::Format_RGB32);
+                orig.fill(QColor(190, 30, 80));
+                assert(orig.save(p, "JPEG", 95));
+                { QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Append)); assert(wf.write(seftCorruptVideo) == seftCorruptVideo.size()); }
+                QByteArray before;
+                { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); before = rf.readAll(); }
+                assert(!caller.turnLeft(p));
+                QByteArray after;
+                { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); after = rf.readAll(); }
+                assert(after == before);
+            }
         }
     }
 
