@@ -2346,6 +2346,11 @@ int Library::duplicate(const QStringList &paths)
 {
     int made = 0;
     QStringList editCopies;
+    const QSet<QString> prevFav = m_favorites;
+    const QHash<QString, QString> prevTitles = m_titles;
+    const QHash<QString, QString> prevCaptions = m_captions;
+    const QHash<QString, QStringList> prevKeywords = m_keywords;
+    const QHash<QString, QVariantMap> prevEdits = m_edits;
     for (const QString &path : paths) {
         const QFileInfo fi(path);
         if (!fi.exists() || !fi.isFile())
@@ -2372,10 +2377,21 @@ int Library::duplicate(const QStringList &paths)
             editCopies.append(dest);
         }
     }
+    if (made == 0 && !paths.isEmpty()) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t duplicate selected photos. Check folder permissions and disk space."));
+        return 0;
+    }
     if (made > 0) {
-        commitSave(QStringLiteral("duplicated photo metadata"));
-        for (const QString &dest : editCopies)
-            applyEdits(dest, m_edits.value(dest));
+        if (!commitSave(QStringLiteral("duplicated photo metadata"))) {
+            m_favorites = prevFav;
+            m_titles = prevTitles;
+            m_captions = prevCaptions;
+            m_keywords = prevKeywords;
+            m_edits = prevEdits;
+        } else {
+            for (const QString &dest : editCopies)
+                applyEdits(dest, m_edits.value(dest));
+        }
         rescan();
     }
     return made;

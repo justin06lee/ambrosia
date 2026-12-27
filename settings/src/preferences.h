@@ -96,13 +96,15 @@ public:
 Q_SIGNALS:
     void changed();
     void searchPrivacyFolderPicked(const QString &path);
+    void saveError(const QString &message);
 
 private:
     void read();
-    void write();
+    bool write();
 
     QString m_path;
     QJsonObject m_settings;
+    QJsonObject m_committedSettings;
     QFileSystemWatcher m_watcher;
     qint64 m_lastMtime = -1;
     qint64 m_lastSize = -1;

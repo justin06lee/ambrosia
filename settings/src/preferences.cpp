@@ -97,29 +97,47 @@ void Preferences::read()
     m_lastMtime = mtime;
     m_lastSize = sz;
     const QJsonObject settings = doc.object();
-    if (settings.isEmpty() || settings == m_settings)
+    if (settings.isEmpty() || settings == m_settings) {
+        if (!settings.isEmpty())
+            m_committedSettings = settings;
         return;
+    }
     m_settings = settings;
+    m_committedSettings = settings;
     Q_EMIT changed();
 }
 
-void Preferences::write()
+bool Preferences::write()
 {
     QDir().mkpath(QFileInfo(m_path).absolutePath());
     QSaveFile file(m_path);
     const QByteArray payload = QJsonDocument(m_settings).toJson();
+    bool ok = false;
+    QString err;
     if (!file.open(QIODevice::WriteOnly)) {
+        err = file.errorString();
         qWarning("Settings: couldn't write %s", qPrintable(m_path));
     } else {
         file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         if (file.write(payload) != payload.size()) {
+            err = file.errorString();
             file.cancelWriting();
             qWarning("Settings: couldn't write %s", qPrintable(m_path));
         } else if (!file.commit()) {
+            err = file.errorString();
             qWarning("Settings: couldn't write %s", qPrintable(m_path));
+        } else {
+            ok = true;
         }
     }
+    if (ok) {
+        m_committedSettings = m_settings;
+    } else {
+        m_settings = m_committedSettings;
+        Q_EMIT saveError(QStringLiteral("Couldn’t save settings (%1). Check disk space and permissions.").arg(err));
+    }
     Q_EMIT changed();
+    return ok;
 }
 
 QString Preferences::appearance() const

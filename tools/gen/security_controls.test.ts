@@ -3671,6 +3671,27 @@ int main(int argc, char **argv) {
     const QColor px = mergedImg.pixelColor(16, 16);
     assert(std::abs(px.red() - px.green()) <= 3 && std::abs(px.green() - px.blue()) <= 3);
 
+    // 4) Round UN E2E: Library::duplicate() on a read-only folder emits saveError and returns 0!
+    saveErrors.clear();
+    assert(::chmod(QFile::encodeName(root + "/ro_sub").constData(), 0500) == 0);
+    const int roDup = lib.duplicate({extraRoPath});
+    assert(::chmod(QFile::encodeName(root + "/ro_sub").constData(), 0700) == 0);
+    assert(roDup == 0);
+    assert(!saveErrors.isEmpty());
+
+    // 5) Round UN E2E: Library::duplicate() with read-only .photos/ emits saveError & rolls back metadata!
+    saveErrors.clear();
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0500) == 0);
+    const int roMetaDup = lib.duplicate({bestPath});
+    assert(::chmod(QFile::encodeName(metaDir).constData(), 0700) == 0);
+    assert(roMetaDup == 1);
+    assert(!saveErrors.isEmpty());
+    const QString dupBest = root + "/a_best copy.png";
+    assert(QFileInfo::exists(dupBest));
+    // Metadata rolled back because commitSave failed!
+    assert(!lib.isFavorite(dupBest));
+    assert(!lib.hasEdits(dupBest));
+
     std::cout << "ROUND_UG_PHOTOS_OK\\n";
     return 0;
 }
