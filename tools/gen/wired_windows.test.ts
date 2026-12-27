@@ -2310,6 +2310,7 @@ QtObject {
     signal showRequested()
     signal filesGiven(var files)
     signal musicChosen(string path)
+    signal musicLibraryScanned(var tracks, bool truncated, int totalFound)
     signal slideshowTargetChosen(string path)
     signal hiddenAuthResult(bool ok)
     function titleBarDoubleClick(w) {}
@@ -2323,16 +2324,18 @@ QtObject {
     function copyText(t) {}
     function setDesktopPicture(p) { return true; }
     property int chooseMusicCalls: 0
+    property int scanMusicCalls: 0
     function share(t, p) {}
     function copySubject(p) { return false; }
     function copyLiveText(p) { return ""; }
     function stayAwake(on) {}
     function chooseMusicFile() { chooseMusicCalls += 1; }
-    function scanMusicLibrary() {
-        return [
+    function startMusicLibraryScan() {
+        scanMusicCalls += 1;
+        musicLibraryScanned([
             { title: "Ambient Sunrise", path: "/tmp/Music/sunrise.mp3" },
             { title: "Evening Piano", path: "/tmp/Music/evening.mp3" }
-        ];
+        ], false, 2);
     }
     function chooseSlideshowTarget(n) {}
     function authenticateHidden() {}
@@ -2490,7 +2493,11 @@ QtObject {
     function bringIn(f, c) {}
     function sendOut(ps, f, o) { return 0; }
     function makePrintPdf(ps, t, p) { return false; }
-    function exportSlideshow(ps, o, s, a) { return false; }
+    property var exportSlideshowCalls: []
+    function exportSlideshow(ps, o, s, a, fit) {
+        exportSlideshowCalls = exportSlideshowCalls.concat([{ paths: ps, output: o, sec: s, audio: a, fit: Boolean(fit) }]);
+        return true;
+    }
     function info(p) { return ({ name: "beach.jpg", folder: "/tmp/Pictures", title: "Beach", keywords: kwMap[p] || [] }); }
 }`,
             },
@@ -2810,7 +2817,7 @@ Item {
                 mouseClick(rmTrack, rmTrack.width / 2, rmTrack.height / 2, Qt.LeftButton);
                 wait(20);
                 compare(photosWin.slideshowSelectedTrack, null);
-                // Library popup -> "Choose Audio File…" invokes App.chooseMusicFile(); signal sets selected track
+                // Library popup -> "Choose Audio File…" invokes App.chooseMusicFile(); signal sets selected track & persists to Prefs
                 const libPop = findByName(ssPicker, "musicPickerLibraryPopup");
                 verify(libPop);
                 mouseClick(libPop, libPop.width / 2, libPop.height / 2, Qt.LeftButton);
@@ -2823,6 +2830,33 @@ Item {
                 App.musicChosen("/tmp/Music/custom.m4a");
                 wait(15);
                 compare(photosWin.slideshowSelectedTrack.path, "/tmp/Music/custom.m4a");
+                // Round UI: settings persisted in Prefs across launches
+                compare(Prefs.slideshowMusicPath, "/tmp/Music/custom.m4a");
+                compare(Prefs.slideshowTransitionName, "Push");
+                compare(Prefs.slideshowDirectionIndex, 0);
+
+                // Round UI: truncated scan reports honest count in musicPickerStatusLabel
+                const statusLbl = findByName(ssPicker, "musicPickerStatusLabel");
+                verify(statusLbl);
+                App.musicLibraryScanned([
+                    { title: "Ambient Sunrise", path: "/tmp/Music/sunrise.mp3" },
+                    { title: "Evening Piano", path: "/tmp/Music/evening.mp3" }
+                ], true, 5200);
+                wait(15);
+                compare(statusLbl.visible, true);
+                verify(statusLbl.text.indexOf("5200") >= 0);
+
+                // Round UI: Fit to Music passed into Library.exportSlideshow(..., fit=true)
+                photosWin.slideshowFitToMusic = true;
+                photosWin.syncSlideshowSettings();
+                photosWin.pendingSlideshowPaths = ["/tmp/Pictures/beach.jpg", "/tmp/Pictures/mountain.jpg"];
+                App.slideshowTargetChosen("/tmp/out.mp4");
+                wait(15);
+                compare(Library.exportSlideshowCalls.length, 1);
+                compare(Library.exportSlideshowCalls[0].fit, true);
+                compare(Library.exportSlideshowCalls[0].audio, "/tmp/Music/custom.m4a");
+                Library.slideshowExported(true, "/tmp/out.mp4");
+                wait(20);
 
                 // Escape closes slideshow author drawer cleanly
                 keyClick(Qt.Key_Escape);

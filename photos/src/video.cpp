@@ -246,7 +246,7 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
     return target;
 }
 
-bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, int width, int height)
+bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, bool fitToMusic, int width, int height)
 {
     const QString absOut = QFileInfo(outputPath).absoluteFilePath();
     if (!available() || paths.isEmpty() || absOut.isEmpty())
@@ -254,7 +254,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     const QFileInfo outInfo(absOut);
     if (outInfo.exists() && (!outInfo.isFile() || outInfo.isSymLink()))
         return false;
-    const double dur = std::isfinite(secondsPerSlide) ? qBound(1.0, secondsPerSlide, 30.0) : 4.0;
+    double dur = std::isfinite(secondsPerSlide) ? qBound(1.0, secondsPerSlide, 30.0) : 4.0;
     const int w = qBound(320, width - (width % 2), 3840);
     const int h = qBound(240, height - (height % 2), 2160);
 
@@ -285,6 +285,14 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     if (frames.isEmpty())
         return false;
 
+    const QString absAudio = audioPath.isEmpty() ? QString() : QFileInfo(audioPath).absoluteFilePath();
+    const bool hasMusic = !absAudio.isEmpty() && QFileInfo(absAudio).isFile();
+    if (fitToMusic && hasMusic) {
+        Facts audioFacts;
+        if (probe(absAudio, audioFacts) && audioFacts.duration > 0)
+            dur = qBound(1.0, (double(audioFacts.duration) / 1000.0) / double(frames.size()), 30.0);
+    }
+
     const QString listPath = tmp.filePath(QStringLiteral("slides.txt"));
     QFile listFile(listPath);
     if (!listFile.open(QIODevice::WriteOnly | QIODevice::Text))
@@ -310,8 +318,6 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
         QStringLiteral("-f"), QStringLiteral("concat"), QStringLiteral("-safe"), QStringLiteral("0"),
         QStringLiteral("-i"), listPath,
     };
-    const QString absAudio = audioPath.isEmpty() ? QString() : QFileInfo(audioPath).absoluteFilePath();
-    const bool hasMusic = !absAudio.isEmpty() && QFileInfo(absAudio).isFile();
     if (hasMusic) {
         args << QStringLiteral("-stream_loop") << QStringLiteral("-1")
              << QStringLiteral("-i") << absAudio;

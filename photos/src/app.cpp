@@ -29,10 +29,12 @@
 #include <QLocale>
 #include <QMimeData>
 #include <QPalette>
+#include <QPointer>
 #include <QProcess>
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QStyleHints>
+#include <QThreadPool>
 #include <QTimer>
 #include <QVector>
 #include <QWindow>
@@ -264,38 +266,56 @@ void App::chooseMusicFile()
     dialog->open();
 }
 
-QVariantList App::scanMusicLibrary() const
+void App::startMusicLibraryScan()
 {
-    QVariantList out;
     const QStringList dirs = QStandardPaths::standardLocations(QStandardPaths::MusicLocation);
-    if (dirs.isEmpty())
-        return out;
-    const QString root = dirs.first();
-    if (!QFileInfo::exists(root))
-        return out;
-    static const QStringList kFilters = {
-        QStringLiteral("*.mp3"), QStringLiteral("*.m4a"), QStringLiteral("*.aac"),
-        QStringLiteral("*.wav"), QStringLiteral("*.flac"), QStringLiteral("*.ogg"),
-        QStringLiteral("*.opus"),
-    };
-    QDirIterator it(root, kFilters, QDir::Files | QDir::Readable | QDir::NoSymLinks,
-                    QDirIterator::Subdirectories);
-    constexpr int kMaxTracks = 200;
-    while (it.hasNext() && out.size() < kMaxTracks) {
-        const QString filePath = it.next();
-        const QFileInfo fi(filePath);
-        if (!fi.isFile())
-            continue;
-        out.append(QVariantMap{
-            {QStringLiteral("title"), fi.completeBaseName()},
-            {QStringLiteral("path"), fi.absoluteFilePath()},
-        });
-    }
-    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value(QStringLiteral("title")).toString()
-                   .compare(b.toMap().value(QStringLiteral("title")).toString(), Qt::CaseInsensitive) < 0;
+    const QString root = dirs.isEmpty() ? QString() : dirs.first();
+    const int seq = ++(*m_musicScanSeq);
+    auto seqRef = m_musicScanSeq;
+    QPointer<App> self(this);
+
+    QThreadPool::globalInstance()->start([self, root, seq, seqRef]() {
+        QVariantList out;
+        int totalFound = 0;
+        bool truncated = false;
+        constexpr int kMaxTracks = 5000;
+        if (!root.isEmpty() && QFileInfo::exists(root)) {
+            static const QStringList kFilters = {
+                QStringLiteral("*.mp3"), QStringLiteral("*.m4a"), QStringLiteral("*.aac"),
+                QStringLiteral("*.wav"), QStringLiteral("*.flac"), QStringLiteral("*.ogg"),
+                QStringLiteral("*.opus"),
+            };
+            QDirIterator it(root, kFilters, QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                if (seqRef->load() != seq)
+                    return;
+                const QString filePath = it.next();
+                const QFileInfo fi(filePath);
+                if (!fi.isFile())
+                    continue;
+                ++totalFound;
+                if (out.size() < kMaxTracks) {
+                    out.append(QVariantMap{
+                        {QStringLiteral("title"), fi.completeBaseName()},
+                        {QStringLiteral("path"), fi.absoluteFilePath()},
+                    });
+                } else {
+                    truncated = true;
+                }
+            }
+            std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap().value(QStringLiteral("title")).toString()
+                           .compare(b.toMap().value(QStringLiteral("title")).toString(), Qt::CaseInsensitive) < 0;
+            });
+        }
+        if (seqRef->load() != seq || !self)
+            return;
+        QMetaObject::invokeMethod(self, [self, seq, seqRef, out, truncated, totalFound]() {
+            if (self && seqRef->load() == seq)
+                Q_EMIT self->musicLibraryScanned(out, truncated, totalFound);
+        }, Qt::QueuedConnection);
     });
-    return out;
 }
 
 void App::chooseSlideshowTarget(const QString &suggestedName)

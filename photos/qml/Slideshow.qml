@@ -191,8 +191,11 @@ Window {
             return;
         }
         const vertical = (transitionDirection === "U" || transitionDirection === "D");
-        const baseSign = (transitionDirection === "L" || transitionDirection === "U") ? -1 : 1;
-        const dir = (direction >= 0 ? 1 : -1) * baseSign;
+        // macOS Photos direction names the motion direction:
+        // "R" moves rightward (enters from -width), "L" moves leftward (enters from +width),
+        // "D" moves downward (enters from -height), "U" moves upward (enters from +height).
+        const enterSign = (transitionDirection === "R" || transitionDirection === "D") ? -1 : 1;
+        const dir = (direction >= 0 ? 1 : -1) * enterSign;
         if (transitionStyle === "Slide") {
             outgoing.x = 0;
             outgoing.y = 0;

@@ -15,6 +15,9 @@ Rectangle {
     property string placeholder: "All"
     property var tracks: []
     property int selectedTrack: -1
+    property bool scanning: false
+    property bool truncated: false
+    property int totalTracks: 0
 
     signal librarySelected(int index)
     signal queryEdited(string text)
@@ -196,7 +199,7 @@ Rectangle {
         x: 0
         y: 78
         width: 217
-        height: root.height - 78
+        height: root.height - 78 - ((root.scanning || root.truncated) ? 24 : 0)
         color: root.dark ? "#1e1e1e" : "#ffffff"
 
         ListView {
@@ -239,6 +242,24 @@ Rectangle {
                 }
             }
         }
+    }
+
+    Text {
+        objectName: "musicPickerStatusLabel"
+        visible: root.scanning || root.truncated
+        x: 10
+        y: root.height - 20
+        width: 197
+        elide: Text.ElideRight
+        text: root.scanning
+            ? "Scanning Music Library\u2026"
+            : ("Showing " + (root.tracks ? root.tracks.length : 0) + " of " + root.totalTracks + " tracks")
+        textFormat: Text.PlainText
+        color: root.inkPlaceholder
+        font.family: Theme.uiFont
+        font.pixelSize: 10
+        font.variableAxes: ({ "opsz": 10 })
+        renderType: Text.NativeRendering
     }
 
     // Library popup menu

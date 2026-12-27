@@ -90,20 +90,26 @@ Item {
         }
     }
 
-    // A click where no marker is adds a tab stop after the double-click window;
-    // double-click cancels that timer so opening numeric entry never leaves a stray tab.
+    // A click where no marker is adds a tab stop after the system's double-click
+    // interval; double-click cancels that timer (and removes any tab just added
+    // by a slow first click) so opening numeric entry never leaves a stray tab.
     Timer {
         id: singleClickTabTimer
-        interval: 220
+        interval: Math.max(250, (Qt.styleHints && Qt.styleHints.mouseDoubleClickInterval > 0) ? Qt.styleHints.mouseDoubleClickInterval : 400)
         repeat: false
         property real pendingX: -1
+        property real lastAddedTab: -1
+        property double lastAddedAt: 0
         onTriggered: {
             if (pendingX < 0 || ruler.list || !ruler.enabled)
                 return;
             const at = ruler.place(pendingX);
             pendingX = -1;
-            if (at > 0 && !ruler.tabs.some(tab => Math.abs(tab - at) < 1))
+            if (at > 0 && !ruler.tabs.some(tab => Math.abs(tab - at) < 1)) {
+                lastAddedTab = at;
+                lastAddedAt = Date.now();
                 ruler.editor.setTabs(ruler.tabs.concat([at]));
+            }
         }
     }
     MouseArea {
@@ -117,7 +123,16 @@ Item {
         onDoubleClicked: (mouse) => {
             singleClickTabTimer.stop();
             singleClickTabTimer.pendingX = -1;
-            ruler.markerInputRequested("Left Tab Stop", ruler.place(mouse.x));
+            const at = ruler.place(mouse.x);
+            const winMs = Math.max(400, (Qt.styleHints && Qt.styleHints.mouseDoubleClickInterval > 0) ? Qt.styleHints.mouseDoubleClickInterval : 400);
+            if (singleClickTabTimer.lastAddedTab > 0
+                && (Date.now() - singleClickTabTimer.lastAddedAt) <= winMs + 150
+                && Math.abs(singleClickTabTimer.lastAddedTab - at) < 1) {
+                const target = singleClickTabTimer.lastAddedTab;
+                singleClickTabTimer.lastAddedTab = -1;
+                ruler.editor.setTabs(ruler.tabs.filter(tab => Math.abs(tab - target) >= 1));
+            }
+            ruler.markerInputRequested("Left Tab Stop", at);
         }
     }
 

@@ -3151,7 +3151,7 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
     return true;
 }
 
-bool Library::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath)
+bool Library::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, bool fitToMusic)
 {
     if (!Video::available() || paths.isEmpty() || outputPath.isEmpty())
         return false;
@@ -3161,10 +3161,14 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
         const QString edited = m_editFiles.value(p);
         resolved.append(!edited.isEmpty() && QFileInfo::exists(edited) ? edited : p);
     }
-    QThreadPool::globalInstance()->start([this, resolved, outputPath, secondsPerSlide, audioPath]() {
-        const bool ok = Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath);
-        QMetaObject::invokeMethod(this, [this, ok, outputPath]() {
-            Q_EMIT slideshowExported(ok, outputPath);
+    QPointer<Library> self(this);
+    QThreadPool::globalInstance()->start([self, resolved, outputPath, secondsPerSlide, audioPath, fitToMusic]() {
+        const bool ok = Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic);
+        if (!self)
+            return;
+        QMetaObject::invokeMethod(self, [self, ok, outputPath]() {
+            if (self)
+                Q_EMIT self->slideshowExported(ok, outputPath);
         }, Qt::QueuedConnection);
     });
     return true;
