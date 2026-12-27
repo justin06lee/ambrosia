@@ -13974,6 +13974,37 @@ int main(int argc, char **argv) {
         b.loadFrom(s);
         return b.clear(s, nullptr, 5000) ? 0 : 2;
     }
+    if (argc == 5 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-fv-set")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        return FolderViewPrefs::set(s, QUrl::fromLocalFile(QString::fromLocal8Bit(argv[3])),
+                                    QString::fromLocal8Bit(argv[4]), true) ? 0 : 2;
+    }
+    if (argc == 6 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-fopt-set")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        return FolderViewPrefs::setOption(s, QUrl::fromLocalFile(QString::fromLocal8Bit(argv[3])),
+                                          QString::fromLocal8Bit(argv[4]),
+                                          QString::fromLocal8Bit(argv[5])) ? 0 : 2;
+    }
+    if (argc == 5 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-sf-add")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        return FolderViewPrefs::saveSmartFolder(s, QString::fromLocal8Bit(argv[3]),
+                                                QUrl(QString::fromLocal8Bit(argv[4]))) ? 0 : 2;
+    }
+    if (argc == 5 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-sidebar")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        const QStringList def{QStringLiteral("home"), QStringLiteral("desktop"), QStringLiteral("documents")};
+        return FolderViewPrefs::setSidebarItem(s, def, QString::fromLocal8Bit(argv[3]),
+                                               QString::fromLocal8Bit(argv[4]) == QStringLiteral("1")) ? 0 : 2;
+    }
+    if (argc == 4 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-fav-add")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        return FolderViewPrefs::addCustomFavorite(s, QString::fromLocal8Bit(argv[3])) ? 0 : 2;
+    }
+    if (argc == 5 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker-qa")) {
+        QSettings s(QString::fromLocal8Bit(argv[2]), QSettings::IniFormat);
+        return FolderViewPrefs::setQuickActionEnabled(s, QString::fromLocal8Bit(argv[3]),
+                                                      QString::fromLocal8Bit(argv[4]) == QStringLiteral("1")) ? 0 : 2;
+    }
     const QString tmpDir = QString::fromLocal8Bit(argv[1]);
 
     // 1) kitNoteRecent returns false with exact corruptPath, leaves broken bytes untouched,
@@ -14555,6 +14586,174 @@ int main(int argc, char **argv) {
                         assert(!bufR.isDirty());
                         assert(bufR.retryCount() == 0);
                     }
+
+                    // 4l) Round ZD: Two-process locked read-modify-write for EVERY map & list key
+                    //     (folderViewsJson set/clear, folderOptionsJson set/clear, sidebar/smartFolders save/remove,
+                    //     sidebarItems, sidebar/customFavorites add/remove, quickActionsDisabled, and backupAndResetKey),
+                    //     PLUS corrupt-under-lock refusal leaving bytes untouched and backupAndResetKey no-op when B repaired!
+                    {
+                        const QString zdDir = tmpDir + "/zd-locked-transforms";
+                        assert(QDir().mkpath(zdDir));
+                        const QString zdIni = zdDir + "/files.conf";
+                        QSettings sA(zdIni, QSettings::IniFormat);
+                        // Seed initial valid file so sA holds stale cached values
+                        assert(FolderViewPrefs::set(sA, QUrl::fromLocalFile(madeDirs[0]), QStringLiteral("icon"), false));
+                        assert(FolderViewPrefs::setOption(sA, QUrl::fromLocalFile(madeDirs[0]), QStringLiteral("iconSize"), 48));
+                        assert(FolderViewPrefs::saveSmartFolder(sA, QStringLiteral("Seed"), QUrl(QStringLiteral("search:?q=seed"))));
+                        const QStringList defSb{QStringLiteral("home"), QStringLiteral("desktop"), QStringLiteral("documents")};
+                        assert(FolderViewPrefs::setSidebarItem(sA, defSb, QStringLiteral("movies"), true));
+                        assert(FolderViewPrefs::addCustomFavorite(sA, madeDirs[0]));
+                        assert(FolderViewPrefs::setQuickActionEnabled(sA, QStringLiteral("qa.seed"), false));
+                        QByteArray zdHash = FolderViewPrefs::fileContentHash(zdIni);
+
+                        auto runWorker = [&](const QStringList &args) {
+                            QProcess p;
+                            p.start(QCoreApplication::applicationFilePath(), args);
+                            assert(p.waitForFinished(10000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0);
+                        };
+
+                        // (1) folderViewsJson: B sets madeDirs[1]; A (stale cache!) sets madeDirs[2] & clears madeDirs[0] -> B's madeDirs[1] MUST survive!
+                        runWorker({QStringLiteral("--worker-fv-set"), zdIni, madeDirs[1], QStringLiteral("list")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::set(sA, QUrl::fromLocalFile(madeDirs[2]), QStringLiteral("column"), false, &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            assert(FolderViewPrefs::get(sA, QUrl::fromLocalFile(madeDirs[1])).value(QStringLiteral("view")).toString() == QStringLiteral("list"));
+                            assert(FolderViewPrefs::get(sA, QUrl::fromLocalFile(madeDirs[2])).value(QStringLiteral("view")).toString() == QStringLiteral("column"));
+                        }
+                        runWorker({QStringLiteral("--worker-fv-set"), zdIni, madeDirs[3], QStringLiteral("gallery")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::clear(sA, QUrl::fromLocalFile(madeDirs[0]), &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            assert(FolderViewPrefs::get(sA, QUrl::fromLocalFile(madeDirs[3])).value(QStringLiteral("view")).toString() == QStringLiteral("gallery"));
+                            assert(FolderViewPrefs::get(sA, QUrl::fromLocalFile(madeDirs[0])).value(QStringLiteral("view")).toString().isEmpty());
+                        }
+
+                        // (2) folderOptionsJson: B sets opt on madeDirs[1]; A sets opt on madeDirs[2] & clears madeDirs[0] -> B's opt survives!
+                        runWorker({QStringLiteral("--worker-fopt-set"), zdIni, madeDirs[1], QStringLiteral("labelPos"), QStringLiteral("right")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::setOption(sA, QUrl::fromLocalFile(madeDirs[2]), QStringLiteral("gridSpacing"), 54, &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            assert(FolderViewPrefs::getOptions(sA, QUrl::fromLocalFile(madeDirs[1])).value(QStringLiteral("labelPos")).toString() == QStringLiteral("right"));
+                            assert(FolderViewPrefs::getOptions(sA, QUrl::fromLocalFile(madeDirs[2])).value(QStringLiteral("gridSpacing")).toInt() == 54);
+                        }
+                        runWorker({QStringLiteral("--worker-fopt-set"), zdIni, madeDirs[3], QStringLiteral("textSize"), QStringLiteral("13")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::clearOptions(sA, QUrl::fromLocalFile(madeDirs[0]), &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            assert(FolderViewPrefs::getOptions(sA, QUrl::fromLocalFile(madeDirs[3])).value(QStringLiteral("textSize")).toString() == QStringLiteral("13"));
+                        }
+
+                        // (3) sidebar/smartFolders: B adds "FromB"; A adds "FromA" & removes "Seed" -> "FromB" survives!
+                        runWorker({QStringLiteral("--worker-sf-add"), zdIni, QStringLiteral("FromB"), QStringLiteral("search:?q=fromB")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::saveSmartFolder(sA, QStringLiteral("FromA"), QUrl(QStringLiteral("search:?q=fromA")), {}, &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            const QVariantList sfList = FolderViewPrefs::loadSmartFolders(sA);
+                            bool hasA = false, hasB = false;
+                            for (const QVariant &v : sfList) {
+                                const QString n = v.toMap().value(QStringLiteral("name")).toString();
+                                if (n == QStringLiteral("FromA")) hasA = true;
+                                if (n == QStringLiteral("FromB")) hasB = true;
+                            }
+                            assert(hasA && hasB);
+                        }
+                        runWorker({QStringLiteral("--worker-sf-add"), zdIni, QStringLiteral("FromB2"), QStringLiteral("search:?q=fromB2")});
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::removeSmartFolder(sA, QUrl(QStringLiteral("search:?q=seed")), &corrupt, &hs));
+                            assert(!corrupt && hs.externalChanged);
+                            const QVariantList sfList = FolderViewPrefs::loadSmartFolders(sA);
+                            bool hasB2 = false, hasSeed = false;
+                            for (const QVariant &v : sfList) {
+                                const QString n = v.toMap().value(QStringLiteral("name")).toString();
+                                if (n == QStringLiteral("FromB2")) hasB2 = true;
+                                if (n == QStringLiteral("Seed")) hasSeed = true;
+                            }
+                            assert(hasB2 && !hasSeed);
+                        }
+
+                        // (4) sidebarItems: B enables "music"; A enables "pictures" -> BOTH kept!
+                        runWorker({QStringLiteral("--worker-sidebar"), zdIni, QStringLiteral("music"), QStringLiteral("1")});
+                        {
+                            bool changed = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::setSidebarItem(sA, defSb, QStringLiteral("pictures"), true, &changed, &hs));
+                            assert(changed && hs.externalChanged);
+                            const QStringList sb = sA.value(QStringLiteral("sidebarItems")).toStringList();
+                            assert(sb.contains(QStringLiteral("music")) && sb.contains(QStringLiteral("pictures")));
+                        }
+
+                        // (5) sidebar/customFavorites: B adds madeDirs[1]; A adds madeDirs[2] & removes madeDirs[0] -> B's madeDirs[1] kept!
+                        runWorker({QStringLiteral("--worker-fav-add"), zdIni, madeDirs[1]});
+                        {
+                            bool changed = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::addCustomFavorite(sA, madeDirs[2], &changed, &hs));
+                            assert(changed && hs.externalChanged);
+                            const QStringList favs = sA.value(QStringLiteral("sidebar/customFavorites")).toStringList();
+                            assert(favs.contains(madeDirs[1]) && favs.contains(madeDirs[2]));
+                        }
+                        runWorker({QStringLiteral("--worker-fav-add"), zdIni, madeDirs[3]});
+                        {
+                            bool changed = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::removeCustomFavorite(sA, madeDirs[0], madeDirs[0], &changed, &hs));
+                            assert(changed && hs.externalChanged);
+                            const QStringList favs = sA.value(QStringLiteral("sidebar/customFavorites")).toStringList();
+                            assert(favs.contains(madeDirs[3]) && !favs.contains(madeDirs[0]));
+                        }
+
+                        // (6) quickActionsDisabled: B disables "qa.b"; A disables "qa.a" -> BOTH disabled!
+                        runWorker({QStringLiteral("--worker-qa"), zdIni, QStringLiteral("qa.b"), QStringLiteral("0")});
+                        {
+                            bool changed = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::setQuickActionEnabled(sA, QStringLiteral("qa.a"), false, &changed, &hs));
+                            assert(changed && hs.externalChanged);
+                            const QStringList qad = sA.value(QStringLiteral("quickActionsDisabled")).toStringList();
+                            assert(qad.contains(QStringLiteral("qa.b")) && qad.contains(QStringLiteral("qa.a")));
+                        }
+
+                        // (7) Corrupt value found UNDER THE LOCK -> refused with corruptOut == true and exact bytes untouched!
+                        runWorker({QStringLiteral("--worker-key"), zdIni, QStringLiteral("folderViewsJson"), QStringLiteral("{corrupt-by-B")});
+                        QByteArray bytesBeforeCorrupt;
+                        { QFile f(zdIni); assert(f.open(QIODevice::ReadOnly)); bytesBeforeCorrupt = f.readAll(); }
+                        {
+                            bool corrupt = false;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(!FolderViewPrefs::set(sA, QUrl::fromLocalFile(madeDirs[4]), QStringLiteral("list"), true, &corrupt, &hs));
+                            assert(corrupt == true);
+                            QFile f(zdIni); assert(f.open(QIODevice::ReadOnly));
+                            assert(f.readAll() == bytesBeforeCorrupt);
+                        }
+
+                        // (8) backupAndResetKey under lock: if B ALREADY repaired folderViewsJson before A clicks Reset,
+                        //     backupAndResetKey does NOTHING (no backup written, B's repaired value stays intact)!
+                        //     First sync sA while disk is corrupt so sA's cache thinks folderViewsJson is corrupt:
+                        sA.sync();
+                        assert(sA.value(QStringLiteral("folderViewsJson")).toString() == QStringLiteral("{corrupt-by-B"));
+                        // Now B repairs folderViewsJson on disk to valid JSON:
+                        runWorker({QStringLiteral("--worker-key"), zdIni, QStringLiteral("folderViewsJson"),
+                                   QStringLiteral("{\\"/tmp/repaired\\":{\\"view\\":\\"list\\",\\"browseIn\\":false}}")});
+                        {
+                            QString bakOut;
+                            FolderViewPrefs::CommitHashSync hs{&zdHash, false};
+                            assert(FolderViewPrefs::backupAndResetKey(sA, QStringLiteral("folderViewsJson"), &bakOut, &hs));
+                            assert(bakOut.isEmpty());
+                            assert(sA.value(QStringLiteral("folderViewsJson")).toString().contains(QStringLiteral("/tmp/repaired")));
+                        }
+                    }
                 }
             }
         }
@@ -14611,7 +14810,7 @@ int main(int argc, char **argv) {
             // (including setFolderView, clearFolderView, setFolderOption, clearFolderOptions)
             // and applyExternalReload() reloads m_recents when clean.
             const prefsH = readFileSync(join(ROOT, "files/src/prefs.h"), "utf8");
-            expect(prefsH).toContain("applyExternalReload(emitsChanged, emitsFolderViews, emitsRecents)");
+            expect(prefsH).toContain("applyExternalReload(emitsChanged, emitsFolderViews, emitsRecents, emitsSidebar)");
             expect(prefsCpp).not.toContain("CommitHashSync hs{");
             expect(prefsCpp).toContain("if (!alreadyRecents && m_recents.reloadIfClean(m_settings))");
             expect(prefsCpp).toContain("Q_EMIT recentFoldersChanged();");

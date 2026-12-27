@@ -100,10 +100,12 @@ void Prefs::refreshConfHash()
         m_confHash = h;
 }
 
-void Prefs::applyExternalReload(bool alreadyChanged, bool alreadyFolderViews, bool alreadyRecents)
+void Prefs::applyExternalReload(bool alreadyChanged, bool alreadyFolderViews, bool alreadyRecents, bool alreadySidebar)
 {
     if (!alreadyRecents && m_recents.reloadIfClean(m_settings))
         Q_EMIT recentFoldersChanged();
+    if (!alreadySidebar)
+        Q_EMIT sidebarChanged();
     if (!alreadyChanged)
         Q_EMIT changed();
     if (!alreadyFolderViews)
@@ -112,28 +114,40 @@ void Prefs::applyExternalReload(bool alreadyChanged, bool alreadyFolderViews, bo
 
 bool Prefs::set(const QString &key, const QVariant &value)
 {
-    if (m_settings.contains(key)) {
-        const QVariant cur = m_settings.value(key);
-        const bool same = value.metaType().id() == QMetaType::Bool
-            ? (cur.toBool() == value.toBool())
-            : value.metaType().id() == QMetaType::QStringList
-                ? (cur.toStringList() == value.toStringList())
-                : value.metaType().id() == QMetaType::QString
-                    ? (cur.toString() == value.toString())
-                    : (cur == value);
-        if (same)
-            return true;
-    }
+    bool changedLocal = false;
+    bool ext = false;
     if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, key, value, false, 5000, hs);
-        }, /*emitsChanged=*/true)) {
+            return FolderViewPrefs::commitKeyTransform(
+                m_settings,
+                key,
+                [&](const QSettings &stage, QVariant &valueOut) -> FolderViewPrefs::TransformAction {
+                    if (stage.contains(key)) {
+                        const QVariant cur = stage.value(key);
+                        const bool same = value.metaType().id() == QMetaType::Bool
+                            ? (cur.toBool() == value.toBool())
+                            : value.metaType().id() == QMetaType::QStringList
+                                ? (cur.toStringList() == value.toStringList())
+                                : value.metaType().id() == QMetaType::QString
+                                    ? (cur.toString() == value.toString())
+                                    : (cur == value);
+                        if (same)
+                            return FolderViewPrefs::TransformAction::NoChange;
+                    }
+                    changedLocal = true;
+                    valueOut = value;
+                    return FolderViewPrefs::TransformAction::Write;
+                },
+                5000,
+                hs);
+        }, /*emitsChanged=*/false, false, false, false, &ext)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    Q_EMIT changed();
+    if (changedLocal && !ext)
+        Q_EMIT changed();
     return true;
 }
 
@@ -165,23 +179,19 @@ bool Prefs::sidebarShows(const QString &id) const
 
 void Prefs::setSidebarShows(const QString &id, bool shows)
 {
-    QStringList items = sidebarItems();
-    if (items.contains(id) == shows)
-        return;
-    if (shows)
-        items << id;
-    else
-        items.removeAll(id);
+    bool changedLocal = false;
+    bool ext = false;
     if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, u"sidebarItems"_s, items, false, 5000, hs);
-        })) {
+            return FolderViewPrefs::setSidebarItem(m_settings, defaultSidebar, id, shows, &changedLocal, hs);
+        }, false, false, false, false, &ext)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar setting couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
-    Q_EMIT sidebarChanged();
+    if (changedLocal && !ext)
+        Q_EMIT sidebarChanged();
 }
 
 bool Prefs::desktopHardDisks() const { return m_settings.value(u"desktopHardDisks"_s, false).toBool(); }
@@ -305,10 +315,20 @@ bool Prefs::foldersFirst() const
 
 void Prefs::setFoldersFirst(bool on)
 {
-    if (foldersFirst() == on)
-        return;
+    bool changedLocal = false;
     if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, u"foldersFirst"_s, on, false, 5000, hs);
+            return FolderViewPrefs::commitKeyTransform(
+                m_settings,
+                u"foldersFirst"_s,
+                [&](const QSettings &stage, QVariant &valueOut) -> FolderViewPrefs::TransformAction {
+                    if (stage.value(u"foldersFirst"_s, false).toBool() == on)
+                        return FolderViewPrefs::TransformAction::NoChange;
+                    changedLocal = true;
+                    valueOut = on;
+                    return FolderViewPrefs::TransformAction::Write;
+                },
+                5000,
+                hs);
         })) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
@@ -316,7 +336,8 @@ void Prefs::setFoldersFirst(bool on)
         });
         return;
     }
-    Q_EMIT foldersFirstChanged();
+    if (changedLocal)
+        Q_EMIT foldersFirstChanged();
 }
 
 bool Prefs::foldersFirstDesktop() const { return m_settings.value(u"foldersFirstDesktop"_s, false).toBool(); }
@@ -391,15 +412,19 @@ bool Prefs::quickActionEnabled(const QString &id) const
 
 void Prefs::setQuickActionEnabled(const QString &id, bool on)
 {
-    QStringList disabled = quickActionsDisabled();
-    const bool has = disabled.contains(id);
-    if (on && has) {
-        disabled.removeAll(id);
-        set(u"quickActionsDisabled"_s, disabled);
-    } else if (!on && !has) {
-        disabled.append(id);
-        set(u"quickActionsDisabled"_s, disabled);
+    bool changedLocal = false;
+    bool ext = false;
+    if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
+            return FolderViewPrefs::setQuickActionEnabled(m_settings, id, on, &changedLocal, hs);
+        }, false, false, false, false, &ext)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
+        return;
     }
+    if (changedLocal && !ext)
+        Q_EMIT changed();
 }
 
 QStringList Prefs::recentFolders() const
@@ -451,11 +476,19 @@ QString Prefs::startScope() const
 
 void Prefs::usedScope(const QString &scope)
 {
-    if (m_settings.value(u"lastSearchScope"_s).toString() != scope) {
-        runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, u"lastSearchScope"_s, scope, false, 50, hs);
-        });
-    }
+    runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
+        return FolderViewPrefs::commitKeyTransform(
+            m_settings,
+            u"lastSearchScope"_s,
+            [&](const QSettings &stage, QVariant &valueOut) -> FolderViewPrefs::TransformAction {
+                if (stage.value(u"lastSearchScope"_s).toString() == scope)
+                    return FolderViewPrefs::TransformAction::NoChange;
+                valueOut = scope;
+                return FolderViewPrefs::TransformAction::Write;
+            },
+            50,
+            hs);
+    });
 }
 
 QVariantMap Prefs::viewDefaults() const
@@ -673,20 +706,19 @@ bool Prefs::addCustomFavorite(const QUrl &url)
     const QString path = fi.canonicalFilePath();
     if (path.isEmpty() || path == "/"_L1)
         return false;
-    QStringList list = customFavorites();
-    if (list.contains(path))
-        return true;
-    list << path;
+    bool changedLocal = false;
+    bool ext = false;
     if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, false, 5000, hs);
-        })) {
+            return FolderViewPrefs::addCustomFavorite(m_settings, path, &changedLocal, hs);
+        }, false, false, false, false, &ext)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    Q_EMIT sidebarChanged();
+    if (changedLocal && !ext)
+        Q_EMIT sidebarChanged();
     return true;
 }
 
@@ -694,23 +726,19 @@ bool Prefs::removeCustomFavorite(const QUrl &url)
 {
     const QString raw = url.isLocalFile() ? url.toLocalFile() : url.toString();
     const QString canonical = QFileInfo(raw).canonicalFilePath();
-    QStringList list = customFavorites();
-    const int before = list.size();
-    list.removeAll(raw);
-    if (!canonical.isEmpty())
-        list.removeAll(canonical);
-    if (list.size() == before)
-        return true;
+    bool changedLocal = false;
+    bool ext = false;
     if (!runCommit([&](FolderViewPrefs::CommitHashSync *hs) {
-            return FolderViewPrefs::commitKey(m_settings, u"sidebar/customFavorites"_s, list, list.isEmpty(), 5000, hs);
-        })) {
+            return FolderViewPrefs::removeCustomFavorite(m_settings, raw, canonical, &changedLocal, hs);
+        }, false, false, false, false, &ext)) {
         App::tell({
             {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
             {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
-    Q_EMIT sidebarChanged();
+    if (changedLocal && !ext)
+        Q_EMIT sidebarChanged();
     return true;
 }
 
