@@ -134,12 +134,14 @@ describe("Spotlight Clipboard History", () => {
             "ten minutes old",
         ]);
 
-        // 2. Real shell/ClipboardHistory.qml driven in qmltestrunner with fake Quickshell + Settings singletons
+        // 2. Real shell/ClipboardHistory.qml driven in qmltestrunner with fake Quickshell + Quickshell.Io + Settings singletons
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-cliphist-"));
         try {
             const qsDir = join(tmp, "Quickshell");
+            const qsIoDir = join(tmp, "Quickshell", "Io");
             const shDir = join(tmp, "ShellTest");
             mkdirSync(qsDir, { recursive: true });
+            mkdirSync(qsIoDir, { recursive: true });
             mkdirSync(shDir, { recursive: true });
             writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\n");
             writeFileSync(
@@ -148,6 +150,35 @@ describe("Spotlight Clipboard History", () => {
 import QtQuick
 QtObject {
     property string clipboardText: ""
+    property string nextProbeResult: "OK"
+}
+`,
+            );
+            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\n");
+            writeFileSync(
+                join(qsIoDir, "StdioCollector.qml"),
+                `import QtQuick
+QtObject {
+    property string text: ""
+    signal streamFinished()
+}
+`,
+            );
+            writeFileSync(
+                join(qsIoDir, "Process.qml"),
+                `import QtQuick
+import Quickshell
+QtObject {
+    property var command: []
+    property var stdout: null
+    property bool running: false
+    onRunningChanged: {
+        if (running && stdout) {
+            stdout.text = Quickshell.nextProbeResult;
+            running = false;
+            stdout.streamFinished();
+        }
+    }
 }
 `,
             );
@@ -187,6 +218,16 @@ Item {
             ClipboardHistory.record("first copied line");
             ClipboardHistory.record("second copied line");
             compare(ClipboardHistory.count, 2);
+
+            // Round VH: Clipboard copy with x-kde-passwordManagerHint=secret MUST NOT be recorded!
+            Quickshell.nextProbeResult = "SECRET";
+            Quickshell.clipboardText = "my-keepass-password-123";
+            compare(ClipboardHistory.count, 2);
+            // Normal clipboard copy (probe returns OK) IS recorded!
+            Quickshell.nextProbeResult = "OK";
+            Quickshell.clipboardText = "normal public text";
+            compare(ClipboardHistory.count, 3);
+            compare(ClipboardHistory.entries[0].text, "normal public text");
 
             // Bumping searchClipboardClearedAt (from System Settings -> Clear Clipboard History) clears live history!
             Settings.searchClipboardClearedAt = Date.now();
@@ -229,6 +270,14 @@ Item {
             if (res.status !== 0)
                 throw new Error(`RealClipboardHistory failed:\nstdout=${res.stdout}\nstderr=${res.stderr}`);
             expect(res.stdout).toContain("PASS   : qmltestrunner::RealClipboardHistory::test_settings_controls()");
+
+            // Unit assertions on password-manager MIME hint helpers
+            expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "secret")).toBe(true);
+            expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "")).toBe(true);
+            expect((ClipHist as any).hasPasswordManagerHint("text/plain\nx-kde-passwordManagerHint\n", "public")).toBe(false);
+            expect((ClipHist as any).hasPasswordManagerHint("text/plain\ntext/html\n", "secret")).toBe(false);
+            expect((ClipHist as any).isSecretProbeOutput("SECRET\n")).toBe(true);
+            expect((ClipHist as any).isSecretProbeOutput("OK\n")).toBe(false);
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
