@@ -1263,6 +1263,7 @@ Window {
         reveal();
         return true;
     }
+    readonly property bool hasFindQuery: findBar.text !== ""
     function findNext(direction) {
         if (findBar.text === "") {
             find();
@@ -1617,6 +1618,7 @@ Window {
             }
             FindBar {
                 id: findBar
+                objectName: "editorFindBar"
                 visible: win.finding
                 y: ruler.height
                 width: parent.width

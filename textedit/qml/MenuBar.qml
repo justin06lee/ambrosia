@@ -232,8 +232,8 @@ Platform.MenuBar {
             title: "Find"
             Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.doc.act("find", () => bar.doc.find(false)) }
             Platform.MenuItem { text: "Find and Replace…"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.doc.act("findReplace", () => bar.doc.find(true)) }
-            Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; onTriggered: bar.doc.act("findNext", () => bar.doc.findNext(1)) }
-            Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
+            Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; enabled: bar.doc.hasFindQuery; onTriggered: bar.doc.act("findNext", () => bar.doc.findNext(1)) }
+            Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; enabled: bar.doc.hasFindQuery; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
             Platform.MenuItem { text: "Use Selection for Find"; shortcut: "Ctrl+E"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.act("useSelection", bar.doc.useSelection) }
             Platform.MenuItem { text: "Jump to Selection"; shortcut: "Ctrl+J"; onTriggered: bar.doc.act("jump", bar.doc.reveal) }
             Platform.MenuItem { text: "Select Line…"; shortcut: "Ctrl+L"; onTriggered: bar.doc.act("selectLine", bar.doc.showSelectLine) }
