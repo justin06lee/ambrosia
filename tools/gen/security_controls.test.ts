@@ -7645,4 +7645,152 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round VL: real Music SettingsWindow disables unbacked controls across all 4 tabs while keeping live controls active", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vl-music-"));
+        try {
+            const modDir = join(tmp, "qml", "Music");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "music/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "music/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    signal mediaFolderChosen(string displayPath, string absPath)
+    function chooseMediaFolder(win, loc) {}
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "MockLibrary.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property int rescanCalls: 0
+    function setMediaLocation(p) {}
+    function rescan() { rescanCalls += 1; }
+}
+`,
+            );
+            const qmldir = ["module Music", "singleton Prefs 1.0 Prefs.qml", "singleton App 1.0 MockApp.qml", "singleton Library 1.0 MockLibrary.qml"];
+            for (const f of readdirSync(modDir).sort()) {
+                if (!f.endsWith(".qml")) continue;
+                const stem = f.slice(0, -4);
+                if (["Prefs", "MockApp", "MockLibrary", "Look"].includes(stem)) continue;
+                qmldir.push(`${stem} 1.0 ${f}`);
+            }
+            if (existsSync(join(modDir, "Look.qml")))
+                qmldir.push("singleton Look 1.0 Look.qml");
+            writeFileSync(join(modDir, "qmldir"), qmldir.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_music_settings.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Music
+
+Item {
+    width: 900; height: 600
+    SettingsWindow { id: win; visible: true }
+
+    TestCase {
+        name: "MusicSettingsDeadControlsVL"
+        when: windowShown
+
+        function findByName(root, name) {
+            if (!root) return null;
+            if (root.objectName === name) return root;
+            const kids = root.children || [];
+            for (let i = 0; i < kids.length; i++) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            if (root.contentItem && root.contentItem !== root)
+                return findByName(root.contentItem, name);
+            return null;
+        }
+
+        function test_unbacked_controls_disabled_and_live_enabled() {
+            // General tab
+            win.current = 0;
+            wait(30);
+            const autoDl = findByName(win, "musicAutoDownloadsCheck");
+            const stars = findByName(win, "musicStarRatingsCheck");
+            verify(autoDl && stars);
+            compare(autoDl.enabled, false);
+            compare(autoDl.checked, false);
+            compare(stars.enabled, true);
+
+            // Playback tab
+            win.current = 1;
+            wait(30);
+            const enh = findByName(win, "musicSoundEnhancerCheck");
+            const dlPop = findByName(win, "musicLosslessDownloadPop");
+            const atmos = findByName(win, "musicDolbyAtmosPop");
+            const cf = findByName(win, "musicCrossfadeCheck");
+            verify(enh && dlPop && atmos && cf);
+            compare(enh.enabled, false);
+            compare(enh.checked, false);
+            compare(dlPop.enabled, false);
+            compare(atmos.enabled, false);
+            compare(cf.enabled, true);
+
+            // Files tab
+            win.current = 2;
+            wait(30);
+            const org = findByName(win, "musicKeepOrganizedCheck");
+            const copy = findByName(win, "musicCopyToMediaCheck");
+            const imp = findByName(win, "musicImportSettingsBtn");
+            verify(org && copy && imp);
+            compare(org.enabled, false);
+            compare(org.checked, false);
+            compare(copy.enabled, false);
+            compare(copy.checked, false);
+            compare(imp.enabled, false);
+
+            // Advanced tab
+            win.current = 3;
+            wait(30);
+            for (const n of ["musicAddDeletePlaylistCheck", "musicAddDeleteFavoriteCheck", "musicAutoArtworkCheck", "musicAnimatedArtCheck"]) {
+                const c = findByName(win, n);
+                verify(c, "missing " + n);
+                compare(c.enabled, false);
+                compare(c.checked, false);
+            }
+            const mini = findByName(win, "musicMiniPlayerTopCheck");
+            verify(mini);
+            compare(mini.enabled, true);
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-platform", "offscreen", "-import", join(ROOT, "dist/qml"), "-import", join(tmp, "qml"), "-input", tst],
+                { encoding: "utf8", timeout: 30000, env: { ...process.env, XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round VL Music SettingsWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::MusicSettingsDeadControlsVL::test_unbacked_controls_disabled_and_live_enabled()");
+            expect(r.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
