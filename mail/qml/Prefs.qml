@@ -32,6 +32,7 @@ QtObject {
     property string discardTarget: "trash"
     property bool autoViewNext: false
     property string headerDetail: "default"
+    property string customHeadersJson: "[]"
     property bool boldUnread: false
     property bool smartAddresses: true
     property bool darkMessageBackgrounds: true
@@ -91,6 +92,7 @@ QtObject {
         property alias discardTarget: prefs.discardTarget
         property alias autoViewNext: prefs.autoViewNext
         property alias headerDetail: prefs.headerDetail
+        property alias customHeadersJson: prefs.customHeadersJson
         property alias boldUnread: prefs.boldUnread
         property alias smartAddresses: prefs.smartAddresses
         property alias darkMessageBackgrounds: prefs.darkMessageBackgrounds

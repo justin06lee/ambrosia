@@ -12,7 +12,7 @@ Completes full-repository reachability triage across every remaining app/area af
 
 | App / Area | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
-| `mail` | 28 | 73 | 2 | 0 | 20 | 51 |
+| `mail` | 30 | 71 | 0 | 0 | 20 | 51 |
 | `preview-app` | 38 | 55 | 2 | 0 | 26 | 27 |
 | `files` | 64 | 52 | 2 | 0 | 32 | 18 |
 | `disk-utility` | 32 | 25 | 0 | 0 | 7 | 18 |
@@ -27,13 +27,13 @@ Completes full-repository reachability triage across every remaining app/area af
 
 ---
 
-## 1. Mail (`28/101` reachable, `73` unreachable)
+## 1. Mail (`30/101` reachable, `71` unreachable)
 *Wired in Round TJ*: `mail/qml/OpenMailboxQuicklyBar.qml` (`Mailbox ▸ Go to Mailbox…`, `⌥⌘J`, live filtering across standard, custom & smart mailboxes, tested inside real `MailWindow.qml` with typing, `Return`, and `Escape`).
 *Wired in Round TR*: `mail/qml/FocusFilterBar.qml` (mounted above message list reading live `App.focusMode` from `~/.config/ambrosia/settings.json`, filtering mailing-list messages in Inbox with real `"Turn Off"`/`"Turn On"` toggle) and `mail/qml/UnsubscribeSuggestionPopover.qml` (mounted in reader header backed by RFC 2369 `mail/src/unsubscribe.h` `List-Unsubscribe` parsing, opening validated HTTPS/HTTP URLs via `App.openExternalUrl()` or `mailto:` via `ComposeSheet`, and remembering ignored messages).
+*Wired in Round TX*: `mail/qml/SmtpServerListSheet.qml` (`Mail Settings ▸ Accounts ▸ Edit SMTP Server List…`, backed by `MailStore.updateAccountSmtp()` & `mail/src/smtp_url.h` used directly by `sendMessage()`) and `mail/qml/MessageHeadersSheet.qml` (`Mail Settings ▸ Viewing ▸ Show message headers: Custom…`, persisted in `Prefs.customHeadersJson` and rendered in `MailWindow.qml`'s reader header from parsed RFC 5322 headers).
 
-### (a) Real Mail surfaces worth wiring (2)
-- `mail/qml/MessageHeadersSheet.qml` — custom headers editor for Rules (`Prefs.rules` / `RuleEditorSheet`).
-- `mail/qml/SmtpServerListSheet.qml` — Edit SMTP Server List dialog for multi-account outgoing mail (`MailStore.accounts`).
+### (a) Real Mail surfaces worth wiring (0)
+*(All Group (a) Mail surfaces wired.)*
 
 ### (c) Duplicates of already-working Mail surfaces (20 — working version kept)
 - `mail/qml/AccountInfoSheet.qml`, `mail/qml/AccountSummaryPane.qml`, `mail/qml/AdvancedServerSettingsSheet.qml`, `mail/qml/ImapAccountInfoPane.qml`, `mail/qml/ImapAdvancedSettingsSheet.qml`, `mail/qml/ImapMailboxBehaviorsPane.qml`, `mail/qml/ParentAccountServerPane.qml`, `mail/qml/ServerSettingsPane.qml`, `mail/qml/VerifyingServerSheet.qml` — **duplicates of `mail/qml/SettingsWindow.qml` Accounts tab & `ConnectionDoctorSheet.qml`** (`SettingsWindow.qml` already configures IMAP/SMTP host, port, TLS, credentials, and live connection check; these are standalone nib slices).

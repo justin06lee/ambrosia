@@ -5248,4 +5248,269 @@ Item {
             mod.cleanup();
         }
     });
+
+    test("18. Mail SettingsWindow.qml + MailWindow.qml: SmtpServerListSheet & MessageHeadersSheet wired end-to-end with real validation & reader display", () => {
+        const mod = buildAppModule(ROOT, "mail", "Mail", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property bool hour24: false
+    property bool speaking: false
+    property string focusMode: ""
+    property var customFocusModes: []
+    signal composeRequested(string to, string subject, string body)
+    signal composeWithAttachments(var paths)
+    signal importFileRequested(string path)
+    signal importFilesChosen(var paths)
+    signal attachmentsChosen(var paths)
+    signal downloadsFolderChosen(string path)
+    signal raiseRequested()
+    signal composeMailto(string uri)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function playNewMailSound(s) {}
+    function chooseDownloadsFolder(w, cur) {}
+    function speak(t) {}
+    function stopSpeaking() {}
+    function copyText(t) {}
+    function openExternalUrl(u) { return true; }
+    function scheduleReminder(s, f, d) { return true; }
+    function parseMailto(r) { return ({ to: "", subject: "", body: "", cc: "", bcc: "" }); }
+    function mailFilePath(u) { return ""; }
+    function openUrl(u) {}
+    function pickAttachments() { return []; }
+    function playAlertSound() {}
+    function saveAttachment(s, n) { return ""; }
+    function revealFile(p) {}
+    function printHtml(h, t) {}
+}`,
+            },
+            {
+                name: "MailStore",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var accounts: [
+        { id: "acc1", name: "Work", email: "user@work.example", smtpHost: "smtp.work.example", smtpPort: 465, smtpUseTls: true },
+        { id: "acc2", name: "Personal", email: "me@home.example", smtpHost: "smtp.home.example", smtpPort: 465, smtpUseTls: true }
+    ]
+    property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 1 }]
+    property var messages: [
+        {
+            id: "m1", mailbox: "inbox", account: "Work", accountId: "acc1",
+            sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@work.example",
+            subject: "Custom Header Test", body: "Hello world.",
+            date: "Today", timestamp: 1798000000000, unread: true, flagged: false,
+            headers: ({ "x-mailer": "Ambrosia Mail", "list-id": "dev.ambrosia.archi" }),
+            attachments: [], cc: "", bcc: "", threadId: "t1"
+        }
+    ]
+    property bool syncing: false
+    property string statusText: ""
+    property bool refuseNextSmtp: false
+    property var smtpCalls: []
+    signal changed()
+    function isVip(s) { return false; }
+    function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
+    function filtered(mb, cat, q, u) { return messages; }
+    function messageById(id) { return messages[0]; }
+    function syncAll() {}
+    function publishDockBadge(m) {}
+    function updateAccountSmtp(id, host, port, useTls) {
+        smtpCalls = smtpCalls.concat([{ id: id, host: host, port: port, useTls: useTls }]);
+        if (refuseNextSmtp) {
+            refuseNextSmtp = false;
+            return { ok: false, error: "Could not write mail-accounts.json." };
+        }
+        accounts = accounts.map(a => a.id === id ? Object.assign({}, a, { smtpHost: host, smtpPort: port, smtpUseTls: useTls }) : a);
+        return { ok: true, error: "" };
+    }
+}`,
+            },
+            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }` },
+            { name: "Typing", source: `import QtQuick\nQtObject { property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; function applyAll() {} }` },
+            { name: "Spelling", source: `import QtQuick\nQtObject { property var textDocument: null; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; function suggestions(p) { return []; } function replaceWord(p, w) {} function ignoreWord(w) {} function learnWord(w) {} function checkNow() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_mail_smtp_headers.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Mail
+
+Item {
+    width: 900; height: 700
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+    }
+
+    MailWindow {
+        id: mailWin
+        visible: true
+    }
+
+    TestCase {
+        name: "RealMailSmtpAndHeaders"
+        when: windowShown
+
+        function test_smtp_server_list_and_custom_message_headers() {
+            Theme.reduceMotion = true;
+            setWin.requestActivate();
+            wait(60);
+
+            // 1. Accounts tab -> Edit SMTP Server List… opens SmtpServerListSheet with 2 accounts
+            setWin.current = 1;
+            wait(40);
+            const editSmtpBtn = findByName(setWin, "mailEditSmtpBtn");
+            const smtpWin = findByName(setWin, "mailSmtpDialogWin");
+            const smtpSheet = findByName(setWin, "mailSmtpServerListSheet");
+            verify(editSmtpBtn && smtpWin && smtpSheet);
+            mouseClick(editSmtpBtn, editSmtpBtn.width / 2, editSmtpBtn.height / 2, Qt.LeftButton);
+            tryCompare(smtpWin, "visible", true);
+            compare(smtpSheet.servers.length, 2);
+
+            // Escape cancels with 0 backend writes
+            const cancelSmtp = findByName(smtpWin, "smtpCancelBtn");
+            verify(cancelSmtp);
+            mouseClick(cancelSmtp, cancelSmtp.width / 2, cancelSmtp.height / 2, Qt.LeftButton);
+            tryCompare(smtpWin, "visible", false);
+            compare(MailStore.smtpCalls.length, 0);
+
+            // Reopen -> select 2nd account -> invalid port stays open with error -> backend refusal stays open -> valid save succeeds!
+            mouseClick(editSmtpBtn, editSmtpBtn.width / 2, editSmtpBtn.height / 2, Qt.LeftButton);
+            tryCompare(smtpWin, "visible", true);
+            const row1 = findByName(smtpWin, "smtpServerRow_1");
+            const hostIn = findByName(smtpWin, "smtpHostInput");
+            const portIn = findByName(smtpWin, "smtpPortInput");
+            const tlsChk = findByName(smtpWin, "smtpTlsCheck");
+            const okSmtp = findByName(smtpWin, "smtpOkBtn");
+            const errLbl = findByName(smtpWin, "smtpErrorLabel");
+            verify(row1 && hostIn && portIn && tlsChk && okSmtp && errLbl);
+            mouseClick(row1, row1.width / 2, row1.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(smtpSheet.selectedIndex, 1);
+
+            smtpSheet.portText = "99999";
+            mouseClick(okSmtp, okSmtp.width / 2, okSmtp.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(smtpWin.visible, true);
+            verify(errLbl.visible && errLbl.text.indexOf("65535") >= 0);
+            compare(MailStore.smtpCalls.length, 0);
+
+            smtpSheet.hostNameText = "smtp.fastmail.com";
+            smtpSheet.portText = "587";
+            mouseClick(tlsChk, tlsChk.width / 2, tlsChk.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(smtpSheet.useTls, false);
+
+            // Refused save keeps dialog open and reports error
+            MailStore.refuseNextSmtp = true;
+            mouseClick(okSmtp, okSmtp.width / 2, okSmtp.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(smtpWin.visible, true);
+            verify(errLbl.visible && errLbl.text.indexOf("mail-accounts.json") >= 0);
+            compare(MailStore.smtpCalls.length, 1);
+
+            // Accepted save closes dialog and updates acc2
+            mouseClick(okSmtp, okSmtp.width / 2, okSmtp.height / 2, Qt.LeftButton);
+            tryCompare(smtpWin, "visible", false);
+            compare(MailStore.smtpCalls.length, 2);
+            compare(MailStore.smtpCalls[1].id, "acc2");
+            compare(MailStore.smtpCalls[1].host, "smtp.fastmail.com");
+            compare(MailStore.smtpCalls[1].port, 587);
+            compare(MailStore.smtpCalls[1].useTls, false);
+
+            // 2. Viewing tab -> Show message headers: Custom… opens MessageHeadersSheet
+            setWin.current = 3;
+            wait(40);
+            const hdrPopup = findByName(setWin, "mailHeaderDetailPopup");
+            const hdrWin = findByName(setWin, "mailHeadersDialogWin");
+            const hdrSheet = findByName(setWin, "mailMessageHeadersSheet");
+            verify(hdrPopup && hdrWin && hdrSheet);
+            hdrPopup.chosen("custom");
+            tryCompare(hdrWin, "visible", true);
+
+            const addIn = findByName(hdrWin, "msgHeaderAddInput");
+            const addBtn = findByName(hdrWin, "msgHeaderAddBtn");
+            const remBtn = findByName(hdrWin, "msgHeaderRemoveBtn");
+            const cancelHdr = findByName(hdrWin, "msgHeaderCancelBtn");
+            const okHdr = findByName(hdrWin, "msgHeaderOkBtn");
+            const hdrErr = findByName(hdrWin, "msgHeaderErrorLabel");
+            verify(addIn && addBtn && remBtn && cancelHdr && okHdr && hdrErr);
+
+            // Reject invalid header name with colon
+            addIn.text = "Bad:Header";
+            mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(hdrErr.visible, true);
+            compare(hdrSheet.headers.length, 0);
+
+            // Cancel discards draft
+            addIn.text = "X-Temp";
+            mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+            compare(hdrSheet.headers.length, 1);
+            mouseClick(cancelHdr, cancelHdr.width / 2, cancelHdr.height / 2, Qt.LeftButton);
+            tryCompare(hdrWin, "visible", false);
+            compare(Prefs.headerDetail, "default");
+
+            // Reopen -> add 2 headers -> remove 2nd -> OK persists & MailWindow reader renders custom header!
+            hdrPopup.chosen("custom");
+            tryCompare(hdrWin, "visible", true);
+            addIn.text = "X-Mailer";
+            mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+            addIn.text = "List-Id";
+            mouseClick(addBtn, addBtn.width / 2, addBtn.height / 2, Qt.LeftButton);
+            compare(hdrSheet.headers.length, 2);
+            mouseClick(remBtn, remBtn.width / 2, remBtn.height / 2, Qt.LeftButton);
+            compare(hdrSheet.headers.length, 1);
+            mouseClick(okHdr, okHdr.width / 2, okHdr.height / 2, Qt.LeftButton);
+            tryCompare(hdrWin, "visible", false);
+            compare(Prefs.headerDetail, "custom");
+            compare(Prefs.customHeadersJson, '["X-Mailer"]');
+
+            mailWin.selectedId = "m1";
+            wait(30);
+            const customLine = findByName(mailWin, "mailCustomHeaderLine_x-mailer");
+            verify(customLine);
+            compare(customLine.text, "X-Mailer: Ambrosia Mail");
+
+            setWin.close();
+            mailWin.close();
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealMailSmtpAndHeaders test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealMailSmtpAndHeaders::test_smtp_server_list_and_custom_message_headers()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
 });

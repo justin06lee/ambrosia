@@ -1,4 +1,5 @@
 #include "store.h"
+#include "smtp_url.h"
 #include "unsubscribe.h"
 #include "../../kit/clock.h"
 
@@ -732,16 +733,12 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
                 return s;
             };
-            const QString cleanSmtp = stripCrlf(smtp.trimmed());
-            QString smtpUrl;
-            if (cleanSmtp.contains(QStringLiteral("://"))) {
-                if (!cleanSmtp.startsWith(QLatin1String("smtp://"), Qt::CaseInsensitive)
-                    && !cleanSmtp.startsWith(QLatin1String("smtps://"), Qt::CaseInsensitive))
-                    return QStringLiteral("Unsupported SMTP server URL.");
-                smtpUrl = cleanSmtp;
-            } else {
-                smtpUrl = QStringLiteral("smtps://") + cleanSmtp;
-            }
+            const int smtpPort = acc.value(QStringLiteral("smtpPort"), 0).toInt();
+            const bool smtpUseTls = acc.value(QStringLiteral("smtpUseTls"), true).toBool();
+            const auto smtpPlan = ambrosia::mail::buildSmtpUrl(smtp, smtpPort, smtpUseTls);
+            if (!smtpPlan.ok)
+                return smtpPlan.error;
+            const QString smtpUrl = smtpPlan.url;
             const QString cleanEmail = stripCrlf(email.trimmed());
             const QString cleanTo = stripCrlf(to.trimmed());
             const QString cleanCc = stripCrlf(cc.trimmed());
@@ -882,6 +879,26 @@ void MailStore::removeAccount(const QString &id)
             return;
         }
     }
+}
+
+QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpHost, int smtpPort, bool useTls)
+{
+    const auto plan = ambrosia::mail::buildSmtpUrl(smtpHost, smtpPort, useTls);
+    if (!plan.ok)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), plan.error}};
+    for (int i = 0; i < m_accounts.size(); ++i) {
+        QVariantMap acc = m_accounts[i].toMap();
+        if (acc.value(QStringLiteral("id")).toString() != id)
+            continue;
+        acc[QStringLiteral("smtpHost")] = smtpHost.trimmed();
+        acc[QStringLiteral("smtpPort")] = smtpPort > 0 ? smtpPort : (useTls ? 465 : 587);
+        acc[QStringLiteral("smtpUseTls")] = useTls;
+        m_accounts[i] = acc;
+        saveAccounts();
+        Q_EMIT accountsChanged();
+        return {{QStringLiteral("ok"), true}, {QStringLiteral("error"), QString()}};
+    }
+    return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("Account not found.")}};
 }
 
 namespace {
@@ -1396,6 +1413,17 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     const QString unsub = ambrosia::mail::parseListUnsubscribe(headers.value(QStringLiteral("list-unsubscribe")));
     if (!unsub.isEmpty())
         msg[QStringLiteral("listUnsubscribe")] = unsub;
+    QVariantMap customHdrs;
+    int hdrCount = 0;
+    for (auto it = headers.cbegin(); it != headers.cend() && hdrCount < 32; ++it) {
+        const QString val = decodeRfc2047(it.value()).trimmed().left(512);
+        if (!val.isEmpty()) {
+            customHdrs.insert(it.key().toLower(), val);
+            ++hdrCount;
+        }
+    }
+    if (!customHdrs.isEmpty())
+        msg[QStringLiteral("headers")] = customHdrs;
     if (!attachments.isEmpty())
         msg[QStringLiteral("attachments")] = attachments;
     return msg;

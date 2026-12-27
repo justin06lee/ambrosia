@@ -1926,6 +1926,57 @@ Window {
                                     renderType: Text.NativeRendering
                                 }
                             }
+                            Column {
+                                id: customHeadersCol
+                                objectName: "mailCustomHeadersCol"
+                                readonly property var customHeaderNames: {
+                                    try {
+                                        const arr = JSON.parse(String(Prefs.customHeadersJson || "[]"));
+                                        return Array.isArray(arr) ? arr : [];
+                                    } catch (e) {
+                                        return [];
+                                    }
+                                }
+                                readonly property var resolvedHeaders: {
+                                    const out = [];
+                                    const hdrMap = (win.currentMsg && win.currentMsg.headers && typeof win.currentMsg.headers === "object")
+                                        ? win.currentMsg.headers : ({});
+                                    for (let i = 0; i < customHeaderNames.length; ++i) {
+                                        const name = String(customHeaderNames[i] || "").trim();
+                                        if (!name) continue;
+                                        const key = name.toLowerCase();
+                                        let val = hdrMap[key] !== undefined ? String(hdrMap[key]) : "";
+                                        if (val === "") {
+                                            if (key === "from") val = String(win.currentMsg.from || win.currentMsg.sender || "");
+                                            else if (key === "to") val = String(win.currentMsg.to || "");
+                                            else if (key === "cc") val = String(win.currentMsg.cc || "");
+                                            else if (key === "subject") val = String(win.currentMsg.subject || "");
+                                            else if (key === "list-unsubscribe") val = String(win.currentMsg.listUnsubscribe || "");
+                                        }
+                                        if (val !== "")
+                                            out.push({ name: name, value: val });
+                                    }
+                                    return out;
+                                }
+                                visible: !win.showAllHeaders && Prefs.headerDetail === "custom" && resolvedHeaders.length > 0
+                                width: parent.width
+                                spacing: 2
+                                topPadding: 4
+                                Repeater {
+                                    model: customHeadersCol.resolvedHeaders
+                                    Text {
+                                        required property var modelData
+                                        objectName: "mailCustomHeaderLine_" + modelData.name.toLowerCase()
+                                        text: modelData.name + ": " + modelData.value
+                                        textFormat: Text.PlainText
+                                        font.family: Theme.uiFont; font.pixelSize: 11
+                                        color: Look.tertiary
+                                        wrapMode: Text.Wrap
+                                        width: parent.width
+                                        renderType: Text.NativeRendering
+                                    }
+                                }
+                            }
                         }
 
                         Column {
