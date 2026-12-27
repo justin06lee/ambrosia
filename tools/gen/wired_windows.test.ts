@@ -297,8 +297,10 @@ QtObject {
         return s.replace(/\.[^/.]+$/, "") + ".rtfd";
     }
     function discard(p) { discardedPaths = discardedPaths.concat([String(p)]); }
+    property var nextRead: null
     function read(p) {
         if (failRead) return { ok: false, error: "File not found." };
+        if (nextRead !== null) return nextRead;
         return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" };
     }
     function readFile(p) { return read(p); }
@@ -320,6 +322,8 @@ QtObject {
     function revealInFiles(p) {}
     function openFilesSettings() {}
     function fontStyles(f) { return ["Regular", "Bold"]; }
+    function family(f) { return f || "Helvetica"; }
+    function decode(p, b) { return b || ""; }
     function share(t, p) {}
     function shareFile(t, p) {}
     function shareText(t, s) {}
@@ -441,12 +445,20 @@ QtObject {
     property int wordCount: 2
     property int charCount: 11
     property int lineCount: 1
+    property string storedText: "Hello world"
+    property var setTextCalls: []
+    property var setModelCalls: []
     function loadPlain(t) {}
     function loadModel(m) {}
-    function toPlain() { return "Hello world"; }
-    function text() { return "Hello world"; }
-    function toModel() { return { paragraphs: [{ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs: [{ text: "Hello world", family: "Helvetica", size: 13, bold: false, italic: false, underline: false, strike: false, color: "", background: "", script: "" }] }] }; }
+    function toPlain() { return storedText; }
+    function text() { return storedText; }
+    function toModel() { return { paragraphs: [{ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs: [{ text: storedText, family: "Helvetica", size: 13, bold: false, italic: false, underline: false, strike: false, color: "", background: "", script: "" }] }] }; }
     function model() { return toModel(); }
+    function setModel(m, pkg) {
+        const txt = (m && m.paragraphs) ? m.paragraphs.map(p => (p.runs || []).map(r => r.text || "").join("")).join("\\n") : "";
+        storedText = txt;
+        setModelCalls = setModelCalls.concat([{ text: txt, pkg: String(pkg || "") }]);
+    }
     property bool failExportPdf: false
     property bool attachments: false
     property var packageWrites: []
@@ -468,7 +480,7 @@ QtObject {
     function replaceOne(r) { replaceCalls += 1; }
     function replaceAll(q, r) { replaceAllCalls += 1; return 1; }
     function count(q) { return q ? 2 : 0; }
-    function setText(t) {}
+    function setText(t) { storedText = String(t); setTextCalls = setTextCalls.concat([String(t)]); }
     function setPaging(a, b, c) {}
     function windowSize(r) { return Qt.size(640, 480); }
     function selectAll() {}
@@ -1342,6 +1354,123 @@ Item {
                 compare(edWin.editor.packageWrites[0], "file:///tmp/zk-queued.rtfd");
                 compare(zkQueuedCb, 1);
                 edWin.editor.attachments = false;
+
+                // Round ZL: "Revert to Disk" on "changed by another application" uses revertFromDisk() (shared with File > Revert To):
+                // (1) Plain -> Plain: calls fill()/setText, clears edited, refreshes diskStamp, next Cmd+S writes disk text without conflict!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.rich = false;
+                edWin.format = "";
+                edWin.file = "file:///tmp/zl-plain.txt";
+                edWin.diskStamp = "stamp-zl1";
+                App.currentStamp = "stamp-zl2";
+                App.failRead = false;
+                App.nextRead = { ok: true, rtf: false, text: "Disk plain v2", encoding: "UTF-8" };
+                edWin.editor.storedText = "Local unsaved plain";
+                edWin.editor.setTextCalls = [];
+                edWin.editor.modified = true;
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("revert");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.rich, false);
+                compare(edWin.content, null);
+                compare(edWin.edited, false);
+                compare(edWin.diskStamp, "stamp-zl2");
+                verify(edWin.editor.setTextCalls.length >= 1);
+                compare(edWin.editor.setTextCalls[edWin.editor.setTextCalls.length - 1], "Disk plain v2");
+                const writesAfterZlPlain = App.savedPaths.length;
+                edWin.save(null);
+                compare(teAlert.visible, false);
+                compare(App.savedPaths.length, writesAfterZlPlain + 1);
+                compare(App.savedData[App.savedData.length - 1], "Disk plain v2");
+
+                // (2) Rich .rtf -> Rich .rtf: calls fill()/setModel, clears edited, refreshes diskStamp, next Cmd+S saves cleanly!
+                edWin.rich = true;
+                wait(20);
+                edWin.file = "file:///tmp/zl-rich.rtf";
+                edWin.diskStamp = "stamp-r1";
+                App.currentStamp = "stamp-r2";
+                App.nextRead = { ok: true, rtf: true, text: "{\\\\rtf1\\\\ansi Disk RTF v2}" };
+                edWin.editor.storedText = "Local unsaved rtf";
+                edWin.editor.setModelCalls = [];
+                edWin.editor.modified = true;
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("revert");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.rich, true);
+                compare(edWin.content, null);
+                compare(edWin.edited, false);
+                compare(edWin.diskStamp, "stamp-r2");
+                verify(edWin.editor.setModelCalls.length >= 1);
+                compare(edWin.editor.setModelCalls[edWin.editor.setModelCalls.length - 1].text, "Disk RTF v2");
+                const writesAfterZlRtf = App.savedPaths.length;
+                edWin.save(null);
+                compare(teAlert.visible, false);
+                compare(App.savedPaths.length, writesAfterZlRtf + 1);
+
+                // (3) Kind change on disk (plain -> .rtf): Loader swaps to richEdit and calls fill()/setModel, clears edited!
+                edWin.rich = false;
+                wait(20);
+                edWin.file = "file:///tmp/zl-kind.rtf";
+                edWin.diskStamp = "stamp-k1";
+                App.currentStamp = "stamp-k2";
+                App.nextRead = { ok: true, rtf: true, text: "{\\\\rtf1\\\\ansi Now rich on disk}" };
+                edWin.editor.setModelCalls = [];
+                edWin.editor.modified = true;
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("revert");
+                wait(40);
+                compare(teAlert.visible, false);
+                compare(edWin.rich, true);
+                compare(edWin.edited, false);
+                compare(edWin.diskStamp, "stamp-k2");
+                verify(edWin.editor.setModelCalls.length >= 1);
+                compare(edWin.editor.setModelCalls[edWin.editor.setModelCalls.length - 1].text, "Now rich on disk");
+
+                // (4) Load fails on Revert to Disk: restores diskStamp/state, keeps edited & text, alerts, does NOT run continuation!
+                edWin.rich = false;
+                wait(20);
+                edWin.file = "file:///tmp/zl-fail.txt";
+                edWin.diskStamp = "stamp-f1";
+                App.currentStamp = "stamp-f2";
+                App.failRead = true;
+                edWin.editor.storedText = "Keep my edits";
+                edWin.editor.modified = true;
+                let zlFailThen = 0;
+                edWin.save(() => { zlFailThen += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("revert");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("could not be reverted") >= 0);
+                compare(edWin.edited, true);
+                compare(edWin.diskStamp, "stamp-f1");
+                compare(edWin.editor.storedText, "Keep my edits");
+                compare(zlFailThen, 0);
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", false, 500);
+                App.failRead = false;
+
+                // (5) Close & Quit waiting behind diskChanged -> Revert to Disk succeeds ->
+                //     document is clean, queued "close" skips save question, closes once, runs Quit once!
+                edWin.diskStamp = "stamp-q1";
+                App.currentStamp = "stamp-q2";
+                App.nextRead = { ok: true, rtf: false, text: "Disk version for quit", encoding: "UTF-8" };
+                edWin.editor.modified = true;
+                let zlQuitCount = 0;
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                edWin.askClose(() => { zlQuitCount += 1; });
+                compare(teAlert.queue.length, 1);
+                teAlert.answer("revert");
+                tryCompare(edWin, "visible", false, 500);
+                compare(teAlert.visible, false);
+                compare(edWin.edited, false);
+                compare(zlQuitCount, 1);
+                App.nextRead = null;
             }
         }
     }

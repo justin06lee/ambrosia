@@ -573,8 +573,8 @@ Window {
             const model = got.odt ? Odt.parse(got.parts) : Docx.parse(got.parts);
             if (!model)
                 return "The file isn’t in a format that TextEdit can open.";
-            rich = true;
             content = { model: taken(model), package: got.media };
+            rich = true;
             info = model.info ?? {};
             paperSize = paperOf(model, usualPaper);
             format = got.odt ? "odt" : "docx";
@@ -613,8 +613,8 @@ Window {
                 }
                 paragraph.runs = runs;
             }
-            rich = true;
             content = { model: taken(model), package: fetched.folder };
+            rich = true;
             paperSize = usualPaper;
             info = model.info ?? {};
             format = "html";
@@ -624,8 +624,8 @@ Window {
             // (TextEdit's Settings: an RTF file shown as its code is
             // plain text.)
             const model = Rtf.parse(got.text, (page, bytes) => App.decode(page, String.fromCharCode.apply(null, bytes)) || null);
-            rich = true;
             content = { model: taken(model), package: got.package ? target : "" };
+            rich = true;
             info = model.info ?? {};
             // (A file that names no paper is on US Letter, as Cocoa reads
             // one.)
@@ -644,8 +644,8 @@ Window {
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
             }
         } else {
-            rich = false;
             content = { text: got.text };
+            rich = false;
             paperSize = usualPaper;
             sizeAsNew();
         }
@@ -659,50 +659,57 @@ Window {
     // File ▸ Revert To ▸ Last Saved: the file read again into this window
     // as it stands, asked first when there are changes to lose.
     property bool reverting: false
+    function revertFromDisk() {
+        if (file === "")
+            return false;
+        const was = rich, kept = info, prevReadOnly = readOnly, prevZoom = zoomTo;
+        const prevLossy = lossy, prevFormat = format, prevRuled = ruled;
+        const prevPaged = paged, prevPaper = paperSize, prevScale = pageScale;
+        const prevStamp = diskStamp;
+        reverting = true;
+        readOnly = false;
+        setZoom(1, true);
+        lossy = false;
+        format = "";
+        const failure = load(file);
+        reverting = false;
+        if (failure !== "") {
+            info = kept;
+            readOnly = prevReadOnly;
+            setZoom(prevZoom, true);
+            lossy = prevLossy;
+            format = prevFormat;
+            ruled = prevRuled;
+            paged = prevPaged;
+            paperSize = prevPaper;
+            pageScale = prevScale;
+            diskStamp = prevStamp;
+            alert.ask("The document “" + name + "” could not be reverted.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            return false;
+        }
+        readOnlyUndo = [];
+        readOnlyRedo = [];
+        // (A TextEdit of the other kind fills itself as it is made.)
+        if (rich === was) {
+            fill();
+            hands.modified = false;
+            turnPages();
+        } else {
+            hands.modified = false;
+        }
+        return true;
+    }
     function revert() {
         if (file === "" || asking)
             return;
-        const again = () => {
-            const was = rich, kept = info, prevReadOnly = readOnly, prevZoom = zoomTo;
-            const prevLossy = lossy, prevFormat = format, prevRuled = ruled;
-            const prevPaged = paged, prevPaper = paperSize, prevScale = pageScale;
-            reverting = true;
-            readOnly = false;
-            setZoom(1, true);
-            lossy = false;
-            format = "";
-            const failure = load(file);
-            reverting = false;
-            if (failure !== "") {
-                info = kept;
-                readOnly = prevReadOnly;
-                setZoom(prevZoom, true);
-                lossy = prevLossy;
-                format = prevFormat;
-                ruled = prevRuled;
-                paged = prevPaged;
-                paperSize = prevPaper;
-                pageScale = prevScale;
-                alert.ask("The document “" + name + "” could not be reverted.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
-                return;
-            }
-            readOnlyUndo = [];
-            readOnlyRedo = [];
-            // (A TextEdit of the other kind fills itself as it is made.)
-            if (rich === was) {
-                fill();
-                hands.modified = false;
-                turnPages();
-            }
-        };
         if (!edited) {
-            again();
+            revertFromDisk();
             return;
         }
         alert.ask("Do you want to revert to the most recently saved version of the document “" + name + "”?",
                   "Your current changes will be lost.",
                   [{ text: "Revert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
-                  (role) => { if (role === "ok") again(); });
+                  (role) => { if (role === "ok") revertFromDisk(); });
     }
     // The TextEdit is made (anew when the document changes between plain
     // and rich): what it is to hold goes in.
@@ -937,13 +944,8 @@ Window {
                                       win.save(run, stampAtPrompt);
                                   } else if (role === "revert") {
                                       const run = takeSaveContinuations("diskChanged");
-                                      const err = win.load(win.file);
-                                      if (err !== "") {
-                                          alert.ask("The document “" + name + "” could not be reverted.", err,
-                                                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
-                                      } else {
+                                      if (win.revertFromDisk())
                                           run();
-                                      }
                                   } else {
                                       clearSaveContinuations("diskChanged");
                                   }
