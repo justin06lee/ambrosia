@@ -1011,6 +1011,7 @@ Rectangle {
     property alias subjField: subjRow.input
 
     DropArea {
+        objectName: "composeDropArea"
         anchors.fill: parent
         enabled: sheet.visible
         keys: ["text/uri-list"]

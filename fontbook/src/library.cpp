@@ -423,7 +423,9 @@ Library::Library(QObject *parent)
 
 QString Library::userFolder() const
 {
-    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    QString data = qEnvironmentVariable("XDG_DATA_HOME").trimmed();
+    if (data.isEmpty())
+        data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if (data.isEmpty())
         data = QDir::homePath() + QStringLiteral("/.local/share");
     return data + QStringLiteral("/fonts");
@@ -606,7 +608,9 @@ void Library::refresh()
 
 QString Library::disabledConfigPath() const
 {
-    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString cfg = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (cfg.isEmpty())
+        cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     if (cfg.isEmpty())
         cfg = QDir::homePath() + QStringLiteral("/.config");
     return QDir(cfg).filePath(QStringLiteral("fontconfig/conf.d/70-ambrosia-disabled-fonts.conf"));
@@ -614,7 +618,9 @@ QString Library::disabledConfigPath() const
 
 QString Library::disabledStorePath() const
 {
-    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    QString data = qEnvironmentVariable("XDG_DATA_HOME").trimmed();
+    if (data.isEmpty())
+        data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
     if (data.isEmpty())
         data = QDir::homePath() + QStringLiteral("/.local/share");
     return QDir(data).filePath(QStringLiteral("ambrosia/fontbook-disabled.json"));
@@ -663,6 +669,34 @@ void Library::loadDisabled()
 
 bool Library::saveDisabled() const
 {
+    const QString confPath = disabledConfigPath();
+    const bool hadConf = QFile::exists(confPath);
+    QByteArray prevConf;
+    if (hadConf) {
+        QFile prevFile(confPath);
+        if (prevFile.open(QIODevice::ReadOnly))
+            prevConf = prevFile.read(4 << 20);
+    }
+
+    // Update fontconfig rejectfont XML FIRST (and check remove()!) so a read-only
+    // fontconfig/conf.d never leaves fontbook-disabled.json and XML out of sync.
+    if (m_disabledFiles.isEmpty() && m_disabledPaths.isEmpty()) {
+        if (hadConf && !QFile::remove(confPath))
+            return false;
+    } else {
+        QDir().mkpath(QFileInfo(confPath).absolutePath());
+        QSaveFile cf(confPath);
+        if (!cf.open(QIODevice::WriteOnly | QIODevice::Text))
+            return false;
+        const QByteArray xml = buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8();
+        if (cf.write(xml) != xml.size()) {
+            cf.cancelWriting();
+            return false;
+        }
+        if (!cf.commit())
+            return false;
+    }
+
     const QString store = disabledStorePath();
     QDir().mkpath(QFileInfo(store).absolutePath());
     QJsonObject obj;
@@ -680,33 +714,31 @@ bool Library::saveDisabled() const
     }
     {
         QSaveFile sf(store);
-        if (!sf.open(QIODevice::WriteOnly))
-            return false;
-        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
-        if (sf.write(payload) != payload.size()) {
-            sf.cancelWriting();
+        bool ok = sf.open(QIODevice::WriteOnly);
+        if (ok) {
+            const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+            if (sf.write(payload) != payload.size()) {
+                sf.cancelWriting();
+                ok = false;
+            } else {
+                ok = sf.commit();
+            }
+        }
+        if (!ok) {
+            // Roll back fontconfig XML to match previous state on disk.
+            if (hadConf) {
+                QSaveFile rb(confPath);
+                if (rb.open(QIODevice::WriteOnly | QIODevice::Text) && rb.write(prevConf) == prevConf.size())
+                    rb.commit();
+                else
+                    rb.cancelWriting();
+            } else if (QFile::exists(confPath)) {
+                QFile::remove(confPath);
+            }
             return false;
         }
-        if (!sf.commit())
-            return false;
     }
-
-    const QString confPath = disabledConfigPath();
-    if (m_disabledFiles.isEmpty() && m_disabledPaths.isEmpty()) {
-        if (QFile::exists(confPath))
-            QFile::remove(confPath);
-        return true;
-    }
-    QDir().mkpath(QFileInfo(confPath).absolutePath());
-    QSaveFile cf(confPath);
-    if (!cf.open(QIODevice::WriteOnly | QIODevice::Text))
-        return false;
-    const QByteArray xml = buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8();
-    if (cf.write(xml) != xml.size()) {
-        cf.cancelWriting();
-        return false;
-    }
-    return cf.commit();
+    return true;
 }
 
 bool Library::isFamilyDisabled(const QString &family) const
