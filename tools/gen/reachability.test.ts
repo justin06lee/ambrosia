@@ -8,7 +8,7 @@ const ROOT = resolve(import.meta.dir, "../..");
 // As surfaces are wired in (or approved removals happen), tighten these numbers down;
 // this test fails immediately if any commit introduces new unreachable QML files.
 const MAX_UNREACHABLE: Record<string, number> = {
-    settings: 1969,
+    settings: 1963,
     mail: 77,
     calculator: 58,
     "preview-app": 55,
@@ -29,7 +29,7 @@ const MAX_UNREACHABLE: Record<string, number> = {
     shell: 0,
 };
 
-const MAX_TOTAL_UNREACHABLE = 2479;
+const MAX_TOTAL_UNREACHABLE = 2473;
 
 describe("QML reachability non-regression", () => {
     test("no app or area increases its unreachable QML count", () => {

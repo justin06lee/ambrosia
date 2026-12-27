@@ -167,6 +167,7 @@ Page {
                     onToggled: Preferences.set("lockShowMessage", !page.showMessage)
                 }
                 PushButton {
+                    objectName: "lockMessageSetBtn"
                     anchors.verticalCenter: parent.verticalCenter
                     minimumWidth: 55
                     text: qsTr("Set…")
@@ -228,37 +229,22 @@ Page {
 
     Sheet {
         id: messageSheet
+        objectName: "lockMessageSheetHost"
         settings: page.settings
-        sheetWidth: 420
+        sheetWidth: 405
+        chromeless: true
         property string draft: ""
-        onAccepted: {
-            Preferences.set("lockMessage", messageSheet.draft);
-            messageSheet.close();
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Lock message")
-                NameField {
-                    width: 240
-                    value: messageSheet.draft
-                    placeholder: qsTr("Enter lock screen message")
-                    onTextChanged: messageSheet.draft = text
-                    onCommitted: (text) => messageSheet.draft = text
-                }
+        LockScreenMessageSheet {
+            id: lockMsgDialog
+            objectName: "lockScreenMessageSheet"
+            dark: Look.dark
+            messageText: messageSheet.draft
+            onCancelled: messageSheet.close()
+            onAccepted: (msg) => {
+                Preferences.set("lockMessage", msg);
+                messageSheet.close();
             }
         }
-        trailing: [
-            PushButton {
-                text: qsTr("Cancel")
-                onClicked: messageSheet.close()
-            },
-            PushButton {
-                text: qsTr("OK")
-                primary: true
-                onClicked: messageSheet.accepted()
-            }
-        ]
     }
 
     Sheet {

@@ -261,4 +261,37 @@ Page {
             }
         ]
     }
+
+    Connections {
+        target: WiFi
+        function onJoinFailed(ssid, needsPassword) {
+            if (!needsPassword && !otherSheet.open) {
+                wifiErrorSheet.failedSsid = ssid;
+                wifiErrorSheet.open = true;
+            }
+        }
+    }
+
+    Sheet {
+        id: wifiErrorSheet
+        objectName: "wifiErrorSheetHost"
+        property string failedSsid: ""
+        settings: page.settings
+        sheetWidth: 450
+        chromeless: true
+        WifiErrorDiagnosticsSheet {
+            objectName: "wifiErrorDialog"
+            dark: Look.dark
+            titleText: qsTr("Could not join “%1”.").arg(wifiErrorSheet.failedSsid)
+            descriptionText: qsTr("The Wi-Fi network couldn’t be joined. Check that it is in range and try again.")
+            onCancelRequested: wifiErrorSheet.close()
+            onRunDiagnosticsClicked: {
+                const target = wifiErrorSheet.failedSsid;
+                wifiErrorSheet.close();
+                WiFi.scan();
+                if (target !== "")
+                    WiFi.join(target);
+            }
+        }
+    }
 }

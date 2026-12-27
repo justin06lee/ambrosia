@@ -10,11 +10,18 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property bool matchNib: true
+    property bool matchNib: false
     property string titleText: "<Title>"
     property string descriptionText: "<Description>"
+    property string actionText: matchNib ? "Run Diagnostics..." : "Try Again"
     signal cancelRequested()
     signal runDiagnosticsClicked()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelRequested()
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
@@ -52,36 +59,54 @@ Item {
     Text {
         x: 106; y: 20; width: 324; height: 17
         text: root.titleText
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, root.dark, 700)
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 106; y: 45; width: 324; height: 14
+        x: 106; y: 45; width: 324; height: 32
         text: root.descriptionText
+        textFormat: Text.PlainText
+        wrapMode: Text.WordWrap
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 11
-        verticalAlignment: Text.AlignVCenter
+        font.letterSpacing: Theme.trackingFor(11)
+        font.variableAxes: Theme.axesFor(11, root.dark)
+        renderType: Text.NativeRendering
+        verticalAlignment: Text.AlignTop
     }
 
     Rectangle {
+        objectName: "wifiErrorCancelBtn"
         x: 214.5; y: 92; width: 70; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.fill: parent; text: "Cancel"; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelRequested() }
     }
 
     Rectangle {
+        objectName: "wifiErrorActionBtn"
         x: 296.5; y: 92; width: 133.5; height: 24; radius: 6
         color: root.btnFill
         Text {
-            anchors.fill: parent; text: "Run Diagnostics..."; color: root.inkPrimary
+            anchors.fill: parent; text: root.actionText; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.runDiagnosticsClicked() }

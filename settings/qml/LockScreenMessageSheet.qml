@@ -19,6 +19,12 @@ Rectangle {
     signal cancelled()
     signal accepted(string message)
 
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelled()
+    }
+
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
     readonly property color controlTextColor: dark ? "#e5e5e5" : "#303030"
@@ -70,18 +76,24 @@ Rectangle {
         }
 
         TextEdit {
+            id: msgEdit
+            objectName: "lockMsgInput"
             x: 5; y: 5; width: 290; height: 30
             text: root.messageText
+            textFormat: TextEdit.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
             color: root.labelColor
             wrapMode: TextEdit.Wrap
             clip: true
-            onTextChanged: root.messageText = text
+            onTextChanged: if (root.messageText !== text) root.messageText = text
         }
     }
 
     Rectangle {
+        objectName: "lockMsgCancelBtn"
         x: 229; y: 78; width: 72; height: 24; radius: 6
         color: cancelMa.pressed ? root.btnPressed : root.btnFill
         Text {
@@ -89,6 +101,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
             color: root.controlTextColor
         }
         MouseArea {
@@ -99,6 +114,7 @@ Rectangle {
     }
 
     Rectangle {
+        objectName: "lockMsgOkBtn"
         x: 313; y: 78; width: 72; height: 24; radius: 6
         color: okMa.pressed ? root.btnPressed : root.btnFill
         Text {
@@ -106,6 +122,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
             color: root.controlTextColor
         }
         MouseArea {

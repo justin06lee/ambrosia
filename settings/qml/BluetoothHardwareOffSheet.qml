@@ -13,6 +13,12 @@ Item {
     signal leaveOffRequested()
     signal turnOnRequested()
 
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.leaveOffRequested()
+    }
+
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
@@ -95,6 +101,7 @@ Item {
 
     // Leave Bluetooth Off (x:152 y:90 w:152 h:24)
     Rectangle {
+        objectName: "btLeaveOffBtn"
         x: 152
         y: 90
         width: 152
@@ -107,6 +114,9 @@ Item {
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -116,6 +126,7 @@ Item {
 
     // Turn Bluetooth On (x:316 y:90 w:145 h:24)
     Rectangle {
+        objectName: "btTurnOnBtn"
         x: 316
         y: 90
         width: 145
@@ -128,6 +139,9 @@ Item {
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark)
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent

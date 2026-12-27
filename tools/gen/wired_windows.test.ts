@@ -161,7 +161,7 @@ import Ambrosia
 import Files
 
 Item {
-    width: 300; height: 300
+    width: 900; height: 800
     ${QML_FIND_HELPER}
 
     InfoWindow {
@@ -485,7 +485,7 @@ import Ambrosia
 import TextEditor
 
 Item {
-    width: 300; height: 300
+    width: 900; height: 800
     ${QML_FIND_HELPER}
 
     QtObject { id: fakeMainApp }
@@ -745,7 +745,7 @@ import Ambrosia
 import Preview
 
 Item {
-    width: 300; height: 300
+    width: 900; height: 800
     ${QML_FIND_HELPER}
 
     PreviewWindow {
@@ -976,7 +976,7 @@ import Ambrosia
 import Mail
 
 Item {
-    width: 300; height: 300
+    width: 900; height: 800
     ${QML_FIND_HELPER}
 
     MailWindow {
@@ -1089,6 +1089,320 @@ Item {
             if (run.status !== 0)
                 throw new Error(`RealMailWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::RealMailWindowSendLaterAndRemindMe::test_past_blocked_future_scheduled_and_reminder_failure_reported()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
+
+    test("5. Settings SettingsWindow.qml: Wi-Fi error sheet, Bluetooth off/no-hw sheets, Keyboard AddInputSourceSheet, Language AddPreferredLanguageSheet & LockScreenMessageSheet wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property string initialPane: "wifi"
+    property string page: "wifi"
+    signal showRequested(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({ lockShowMessage: true, lockMessage: "Initial", lockShowUser: true, lockShowHints: false, lockShowLiveActivities: true, lockShowPowerButtons: true })
+    property var setCalls: []
+    function set(k, v) {
+        setCalls = setCalls.concat([{ key: k, value: v }]);
+        const copy = Object.assign({}, all);
+        copy[k] = v;
+        all = copy;
+    }
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "WiFi",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool enabled: true
+    property bool blocked: false
+    property var current: ({})
+    property var known: []
+    property var others: [{ ssid: "CafeNet", bars: 3, secure: true, security: "wpa", uuid: "", current: false }]
+    property var saved: []
+    property bool showLegacy: false
+    property string address: "00:11:22:33:44:55"
+    property bool scanning: false
+    property bool watching: false
+    property int scanCalls: 0
+    property var joinCalls: []
+    signal joinFailed(string ssid, bool password)
+    signal detailsChanged()
+    function setEnabled(on) { enabled = on; }
+    function scan() { scanCalls += 1; }
+    function join(ssid, pw, user) { joinCalls = joinCalls.concat([ssid]); }
+    function addNetwork(ssid, sec, pw, user) {}
+    function leave() {}
+    function forget(uuid) {}
+    function details(uuid) { return ({}); }
+    function applyDetails(uuid, c) {}
+    function privateAddressFor(ssid) { return "fixed"; }
+    function setPrivateAddressFor(ssid, m) {}
+    function copyPassword(uuid) {}
+}`,
+            },
+            {
+                name: "Bluetooth",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool available: true
+    property bool ready: true
+    property bool enabled: false
+    property bool blocked: false
+    property string name: "Ambrosia"
+    property var devices: [{ address: "AA:BB:CC:DD:EE:FF", name: "Headphones", kind: "headphones", connected: false, busy: false, battery: 80 }]
+    property var nearby: []
+    property bool discovering: false
+    property bool watching: false
+    property var enableCalls: []
+    function setEnabled(on) { enableCalls = enableCalls.concat([on]); enabled = on; }
+    function connectDevice(a) {}
+    function disconnectDevice(a) {}
+    function rename(a, n) {}
+    function forget(a) {}
+    function details(a) { return devices[0]; }
+}`,
+            },
+            {
+                name: "Keyboard",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property int repeatStep: 5
+    property int delayStep: 2
+    property bool backlight: false
+    property real brightness: 0
+    property string inputSources: "English (US)"
+    property var availableInputSources: [
+        { value: "us", text: "English (US)" },
+        { value: "kr", text: "Korean" },
+        { value: "jp", text: "Japanese" }
+    ]
+    property var textReplacements: []
+    property var addedSources: []
+    function read() {}
+    function addInputSource(code) { addedSources = addedSources.concat([code]); }
+    function addTextReplacement(r, w) {}
+    function removeTextReplacement(r) {}
+}`,
+            },
+            {
+                name: "Region",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var languages: [{ value: "en_US", text: "English (US)" }]
+    property var available: [
+        { value: "ko_KR", text: "Korean (한국어)" },
+        { value: "ja_JP", text: "Japanese (日本語)" },
+        { value: "fr_FR", text: "French (Français)" }
+    ]
+    property string region: "US"
+    property var regions: [{ value: "US", text: "United States" }]
+    property string sampleLong: ""
+    property string sampleShort: ""
+    property string sampleNumbers: ""
+    property string firstDay: "Sunday"
+    property string dateFormat: "8/19/26"
+    property string numberFormat: "1,234,567.89"
+    property var addedLanguages: []
+    function addLanguage(code) { addedLanguages = addedLanguages.concat([code]); }
+    function removeLanguage(code) {}
+    function setRegion(v) { region = v; }
+}`,
+            },
+            {
+                name: "Power",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool hasBattery: false
+    property int displayOffBattery: 300
+    property int displayOffAdapter: 600
+    property int requirePasswordAfter: 0
+    property int percent: 100
+    property bool charging: false
+    property string state: "full"
+    property var history: []
+    function read() {}
+    function setDisplayOff(src, sec) {}
+}`,
+            },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string chip: ""; property string memory: ""; property string os: "Ambrosia"; property string kernel: ""; property var displays: []; property var storage: []; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { property var outputs: []; property var inputs: []; property var alerts: []; property real outputVolume: 0.5; property bool outputMuted: false; property real inputVolume: 0.5; property real alertVolume: 0.5; property string alertSound: ""; property bool feedback: false; property real level: 0; function read() {} }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var screens: []; property bool nightShift: false; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool supported: false; property bool enabled: false; property string schedule: "off"; property int temperature: 4500; function read() {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { property var services: []; property var vpns: []; property bool firewall: false; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: ""; property bool firewallInstalled: false; property bool firewallActive: false; property var apps: []; function read() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property bool checking: false; property var available: []; property string status: ""; function check() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property real total: 100; property real used: 50; property var categories: []; function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { property bool automatic: true; property string timezone: "UTC"; property var timezones: []; function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { property var items: []; property var extensions: []; function read() {} }` },
+            { name: "Sharing", singleton: true, source: `import QtQuick\nQtObject { property string hostname: "ambrosia.local"; property bool ssh: false; property bool smb: false; function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property real speed: 0.5; function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { property real speed: 0.5; property bool naturalScroll: true; function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { property bool reduceMotion: false; property bool increaseContrast: false; property bool reduceTransparency: false; property bool differentiateWithoutColor: false; property bool showBorders: false; function read() {} }` },
+            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property string defaultPrinter: ""; property string paper: "iso_a4_210x297mm"; property var papers: []; property bool adding: false; function read() {} }` },
+            { name: "Accounts", singleton: true, source: `import QtQuick\nQtObject { property var users: []; property var current: ({ name: "User", username: "user", admin: true }); property bool autoLogin: false; function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { property bool stageManager: false; property bool margins: true; function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { property bool signedIn: false; property string name: ""; property string email: ""; property var services: ({}); property bool syncing: false; property bool partial: false; function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 800
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave1"
+            when: windowShown
+
+            function test_wifi_bluetooth_keyboard_language_lockscreen_sheets() {
+                Theme.reduceMotion = true;
+                wait(60);
+
+                // 1. Wi-Fi: joinFailed(ssid, false) opens WifiErrorDiagnosticsSheet -> Try Again scans & retries join
+                setWin.choose("wifi");
+                wait(40);
+                WiFi.joinFailed("CafeNet", false);
+                wait(40);
+                const wifiHost = findByName(setWin, "wifiErrorSheetHost");
+                const wifiDialog = findByName(setWin, "wifiErrorDialog");
+                const wifiAction = findByName(setWin, "wifiErrorActionBtn");
+                verify(wifiHost && wifiDialog && wifiAction);
+                compare(wifiHost.opacity, 1.0);
+                compare(wifiDialog.visible, true);
+                verify(wifiDialog.titleText.indexOf("CafeNet") >= 0);
+                mouseClick(wifiAction, wifiAction.width / 2, wifiAction.height / 2, Qt.LeftButton);
+                wait(40);
+                compare(WiFi.scanCalls, 1);
+                compare(WiFi.joinCalls.length, 1);
+                compare(WiFi.joinCalls[0], "CafeNet");
+
+                // 2. Bluetooth: toggling device while off opens BluetoothHardwareOffSheet -> Turn Bluetooth On enables adapter
+                setWin.choose("bluetooth");
+                wait(40);
+                const btHwHost = findByName(setWin, "btHwOffSheetHost");
+                const btTurnOn = findByName(setWin, "btTurnOnBtn");
+                verify(btHwHost && btTurnOn);
+                btHwHost.open = true;
+                wait(25);
+                mouseClick(btTurnOn, btTurnOn.width / 2, btTurnOn.height / 2, Qt.LeftButton);
+                wait(25);
+                compare(Bluetooth.enableCalls.length, 1);
+                compare(Bluetooth.enableCalls[0], true);
+
+                // 3. Keyboard: clicking real "Add…" button opens AddInputSourceSheet -> filter "Korean" -> Add calls Keyboard.addInputSource("kr")
+                setWin.choose("keyboard");
+                wait(50);
+                const addSrcBtn = findByName(setWin, "addInputSourceBtn");
+                verify(addSrcBtn);
+                mouseClick(addSrcBtn, addSrcBtn.width / 2, addSrcBtn.height / 2, Qt.LeftButton);
+                wait(30);
+                const srcSheet = findByName(setWin, "addInputSourceSheet");
+                const srcAddBtn = findByName(setWin, "inputSourceAddBtn");
+                verify(srcSheet && srcAddBtn && srcSheet.visible);
+                srcSheet.searchQuery = "Korean";
+                wait(20);
+                mouseClick(srcAddBtn, srcAddBtn.width / 2, srcAddBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                compare(Keyboard.addedSources.length, 1);
+                compare(Keyboard.addedSources[0], "kr");
+
+                // 4. Language & Region: clicking real "+" button opens AddPreferredLanguageSheet -> filter "Japanese" -> Add calls Region.addLanguage("ja_JP")
+                setWin.choose("language");
+                wait(50);
+                const addLangPlus = findByName(setWin, "pickListAddBtn");
+                verify(addLangPlus);
+                mouseClick(addLangPlus, addLangPlus.width / 2, addLangPlus.height / 2, Qt.LeftButton);
+                wait(30);
+                const langSheet = findByName(setWin, "addPreferredLanguageSheet");
+                const langAddBtn = findByName(setWin, "addLangAddBtn");
+                verify(langSheet && langAddBtn && langSheet.visible);
+                langSheet.searchQuery = "Japanese";
+                wait(20);
+                mouseClick(langAddBtn, langAddBtn.width / 2, langAddBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                compare(Region.addedLanguages.length, 1);
+                compare(Region.addedLanguages[0], "ja_JP");
+
+                // 5. Lock Screen: clicking real "Set…" button opens LockScreenMessageSheet -> edit message -> OK calls Preferences.set("lockMessage", ...)
+                setWin.choose("lockscreen");
+                wait(50);
+                const setMsgBtn = findByName(setWin, "lockMessageSetBtn");
+                verify(setMsgBtn);
+                mouseClick(setMsgBtn, setMsgBtn.width / 2, setMsgBtn.height / 2, Qt.LeftButton);
+                wait(30);
+                const msgSheet = findByName(setWin, "lockScreenMessageSheet");
+                const msgInput = findByName(setWin, "lockMsgInput");
+                const msgOkBtn = findByName(setWin, "lockMsgOkBtn");
+                verify(msgSheet && msgInput && msgOkBtn && msgSheet.visible);
+                msgInput.text = "Return to Desk 4B";
+                wait(15);
+                mouseClick(msgOkBtn, msgOkBtn.width / 2, msgOkBtn.height / 2, Qt.LeftButton);
+                wait(25);
+                verify(Preferences.setCalls.some(c => c.key === "lockMessage" && c.value === "Return to Desk 4B"));
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave1::test_wifi_bluetooth_keyboard_language_lockscreen_sheets()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             mod.cleanup();

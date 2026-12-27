@@ -194,6 +194,74 @@ QString Keyboard::inputSources() const
     return tr("%1 and %2").arg(names.join(u", "_s), last);
 }
 
+QVariantList Keyboard::availableInputSources() const
+{
+    QVariantList out;
+    const QString evdev = u"/usr/share/X11/xkb/rules/evdev.lst"_s;
+    QFile list(evdev);
+    if (QFileInfo(evdev).isFile() && list.open(QIODevice::ReadOnly)) {
+        const QStringList lines = QString::fromUtf8(list.read(2 << 20)).split(u'\n');
+        QString section;
+        static const QRegularExpression wsRe(u"\\s"_s);
+        for (const QString &line : lines) {
+            if (line.startsWith(u'!')) {
+                section = line.mid(1).trimmed();
+                continue;
+            }
+            if (section != u"layout")
+                continue;
+            const QString trimmed = line.trimmed();
+            const int gap = trimmed.indexOf(wsRe);
+            if (gap <= 0)
+                continue;
+            const QString code = trimmed.left(gap);
+            const QString name = trimmed.mid(gap).trimmed();
+            if (!code.isEmpty() && !name.isEmpty())
+                out.append(QVariantMap{{u"value"_s, code}, {u"text"_s, name}});
+        }
+    }
+    if (out.isEmpty()) {
+        out = {
+            QVariantMap{{u"value"_s, u"us"_s}, {u"text"_s, u"English (US)"_s}},
+            QVariantMap{{u"value"_s, u"gb"_s}, {u"text"_s, u"English (UK)"_s}},
+            QVariantMap{{u"value"_s, u"kr"_s}, {u"text"_s, u"Korean"_s}},
+            QVariantMap{{u"value"_s, u"jp"_s}, {u"text"_s, u"Japanese"_s}},
+            QVariantMap{{u"value"_s, u"de"_s}, {u"text"_s, u"German"_s}},
+            QVariantMap{{u"value"_s, u"fr"_s}, {u"text"_s, u"French"_s}},
+            QVariantMap{{u"value"_s, u"es"_s}, {u"text"_s, u"Spanish"_s}},
+        };
+    }
+    return out;
+}
+
+void Keyboard::addInputSource(const QString &code)
+{
+    const QString clean = code.trimmed();
+    static const QRegularExpression validCode(u"^[A-Za-z0-9_-]{1,24}$"_s);
+    if (!validCode.match(clean).hasMatch())
+        return;
+    if (!dryRun(qPrintable(u"add keyboard input source %1 (kxkbrc)"_s.arg(clean)))) {
+        KSharedConfigPtr kxkb = KSharedConfig::openConfig(u"kxkbrc"_s, KConfig::NoGlobals);
+        kxkb->reparseConfiguration();
+        KConfigGroup group = kxkb->group(u"Layout"_s);
+        QStringList layouts = group.readEntry("Use", false)
+            ? group.readEntry("LayoutList", QString()).split(u',', Qt::SkipEmptyParts)
+            : QStringList{u"us"_s};
+        QStringList variants = group.readEntry("VariantList", QString()).split(u',');
+        while (variants.size() < layouts.size())
+            variants.append(QString());
+        if (!layouts.contains(clean)) {
+            layouts.append(clean);
+            variants.append(QString());
+            group.writeEntry("Use", true, KConfig::Notify);
+            group.writeEntry("LayoutList", layouts.join(u','), KConfig::Notify);
+            group.writeEntry("VariantList", variants.join(u','), KConfig::Notify);
+            group.sync();
+        }
+    }
+    Q_EMIT changed();
+}
+
 namespace
 {
 QString replacementsFilePath()

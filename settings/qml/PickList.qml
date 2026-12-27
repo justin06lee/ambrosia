@@ -142,6 +142,7 @@ Rectangle {
                 x: 2
                 height: parent.height
                 Item {
+                    objectName: "pickListAddBtn"
                     width: 22
                     height: parent.height
                     Accessible.role: Accessible.Button

@@ -11,14 +11,36 @@ Item {
     height: implicitHeight
 
     property string searchQuery: ""
-    property bool showUnsupportedNotice: true
+    property bool showUnsupportedNotice: false
+    property var items: []
+    property string selectedValue: ""
+    readonly property var filteredItems: {
+        const q = searchQuery.trim().toLowerCase();
+        const src = Array.isArray(items) ? items : [];
+        if (q === "") return src;
+        return src.filter(it => String(it.text || "").toLowerCase().indexOf(q) >= 0
+            || String(it.value || "").toLowerCase().indexOf(q) >= 0);
+    }
+    readonly property var selectedItem: {
+        const list = filteredItems;
+        for (let i = 0; i < list.length; ++i)
+            if (list[i].value === selectedValue) return list[i];
+        return list.length > 0 ? list[0] : null;
+    }
 
     signal helpRequested()
     signal cancelled()
     signal addRequested()
+    signal languageAdded(string code)
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelled()
+    }
 
     property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color buttonInk: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
@@ -26,7 +48,7 @@ Item {
     readonly property color placeholderColor: dark ? "#adadad" : "#898989"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
 
     onDarkChanged: {
         searchGlyph.requestPaint()
@@ -46,7 +68,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        font.variableAxes: ({ opsz: 13 })
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, root.dark)
         renderType: Text.NativeRendering
     }
 
@@ -97,6 +120,7 @@ Item {
         }
 
         TextInput {
+            objectName: "addLangSearchField"
             anchors.fill: parent
             anchors.leftMargin: 24
             anchors.rightMargin: 10
@@ -121,6 +145,48 @@ Item {
         color: root.wellFill
         border.width: 1
         border.color: root.wellBorder
+        clip: true
+
+        ListView {
+            id: langList
+            objectName: "addLangList"
+            anchors.fill: parent
+            anchors.margins: 1
+            model: root.filteredItems
+            clip: true
+            delegate: Rectangle {
+                required property var modelData
+                required property int index
+                objectName: "addLangRow_" + modelData.value
+                width: langList.width
+                height: 24
+                readonly property bool selected: root.selectedItem !== null && root.selectedItem.value === modelData.value
+                color: selected ? Theme.accent.bg : "transparent"
+                Text {
+                    x: 10
+                    width: parent.width - 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.text ?? ""
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: parent.selected ? "#ffffff" : root.textColor
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.letterSpacing: Theme.trackingFor(12)
+                    font.variableAxes: Theme.axesFor(12, root.dark)
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.selectedValue = modelData.value
+                    onDoubleClicked: {
+                        root.selectedValue = modelData.value;
+                        root.languageAdded(modelData.value);
+                        root.addRequested();
+                    }
+                }
+            }
+        }
     }
 
     // Caution triangle badge (x:20 y:329 w:16 h:15)
@@ -198,6 +264,7 @@ Item {
 
     // Cancel button (x:343 y:364 w:70 h:24)
     Rectangle {
+        objectName: "addLangCancelBtn"
         x: 343
         y: 364
         width: 70
@@ -224,6 +291,7 @@ Item {
 
     // Add button (x:425 y:364 w:70 h:24)
     Rectangle {
+        objectName: "addLangAddBtn"
         x: 425
         y: 364
         width: 70
@@ -244,7 +312,11 @@ Item {
         MouseArea {
             id: addArea
             anchors.fill: parent
-            onClicked: root.addRequested()
+            onClicked: {
+                if (root.selectedItem !== null)
+                    root.languageAdded(root.selectedItem.value);
+                root.addRequested();
+            }
         }
     }
 }

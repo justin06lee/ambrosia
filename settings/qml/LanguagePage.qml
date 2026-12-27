@@ -253,11 +253,22 @@ Page {
         text: qsTr("Changes take effect the next time you log in.")
     }
 
-    ChooserSheet {
+    Sheet {
         id: chooser
+        objectName: "addLangSheetHost"
         settings: page.settings
-        title: qsTr("Select a preferred language to add")
-        items: Region.available
-        onPicked: (value) => Region.addLanguage(value)
+        sheetWidth: 515
+        chromeless: true
+        AddPreferredLanguageSheet {
+            id: addLangDialog
+            objectName: "addPreferredLanguageSheet"
+            dark: Look.dark
+            items: Region.available
+            onLanguageAdded: (code) => {
+                Region.addLanguage(code);
+                chooser.close();
+            }
+            onCancelled: chooser.close()
+        }
     }
 }
