@@ -2283,7 +2283,7 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
 
     if (!hasBefore && hasAfter) {
         if (!hasCur)
-            return { status: "ok", text: null };
+            return { status: "conflict" };
         if (curText !== afterText)
             return { status: "conflict" };
         return { status: "ok", text: null };
@@ -2294,8 +2294,10 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
         return { status: "ok", text: beforeText };
     }
     if (!hasBefore && !hasAfter)
-        return { status: "ok", text: hasCur ? curText : null };
+        return { status: "conflict" };
     if (!hasCur)
+        return { status: "conflict" };
+    if (beforeText === afterText)
         return { status: "conflict" };
     if (curText === afterText)
         return { status: "ok", text: beforeText };
@@ -2308,12 +2310,14 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
     const groupMap = (list) => {
         const byUid = new Map();
         const sig = new Map();
+        const uids = [];
         for (const r of (list.reminders || [])) {
             const u = String(r.uid || "");
             byUid.set(u, r);
             sig.set(u, Cal.write([written(r)]));
+            uids.push(u);
         }
-        return { byUid, sig };
+        return { byUid, sig, uids };
     };
 
     const bG = groupMap(beforeList);
@@ -2321,8 +2325,8 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
     const cG = groupMap(curList);
 
     const allDeltaUids = new Set();
-    for (const u of bG.sig.keys()) allDeltaUids.add(u);
-    for (const u of aG.sig.keys()) allDeltaUids.add(u);
+    for (const u of bG.uids) allDeltaUids.add(u);
+    for (const u of aG.uids) allDeltaUids.add(u);
 
     const changedUids = [];
     for (const u of allDeltaUids) {
@@ -2335,7 +2339,19 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
             return { status: "conflict" };
     }
 
-    const metaFields = ["name", "color", "icon", "order", "group", "listType", "sortBy", "sortAscending"];
+    // Check relative order of reminders present in BOTH before and after.
+    const commonSet = new Set(bG.uids.filter(u => aG.byUid.has(u)));
+    const beforeCommon = bG.uids.filter(u => commonSet.has(u));
+    const afterCommon = aG.uids.filter(u => commonSet.has(u));
+    const orderChanged = beforeCommon.length === afterCommon.length
+        && beforeCommon.some((u, idx) => afterCommon[idx] !== u);
+    if (orderChanged) {
+        const curCommon = cG.uids.filter(u => commonSet.has(u));
+        if (curCommon.length !== afterCommon.length || curCommon.some((u, idx) => afterCommon[idx] !== u))
+            return { status: "conflict" };
+    }
+
+    const metaFields = ["name", "color", "order", "group", "listType"];
     for (const f of metaFields) {
         if (beforeList[f] !== afterList[f]) {
             if (curList[f] !== afterList[f])
@@ -2344,16 +2360,91 @@ export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
         }
     }
 
-    if (changedUids.length > 0) {
-        const changedSet = new Set(changedUids);
-        const kept = (curList.reminders || []).filter(r => !changedSet.has(String(r.uid || "")));
-        for (const u of changedUids) {
-            const prevRem = bG.byUid.get(u);
-            if (prevRem)
-                kept.push(prevRem);
-        }
-        curList.reminders = kept;
+    // Sections (X-AMBROSIA-SECTIONS)
+    const secSig = (list) => JSON.stringify(list.sections || []);
+    if (secSig(beforeList) !== secSig(afterList)) {
+        if (secSig(curList) !== secSig(afterList))
+            return { status: "conflict" };
+        curList.sections = (beforeList.sections || []).map(s => ({ id: s.id, name: s.name }));
     }
 
-    return { status: "ok", text: writeList(curList) };
+    // Unknown calendar-level properties (extra) and non-VTODO components (others)
+    const extraSig = (list) => Cal.write([Cal.component("VCALENDAR", list.extra || [], [])]);
+    if (extraSig(beforeList) !== extraSig(afterList)) {
+        if (extraSig(curList) !== extraSig(afterList))
+            return { status: "conflict" };
+        curList.extra = (beforeList.extra || []).slice();
+    }
+    const othersSig = (list) => Cal.write([Cal.component("VCALENDAR", [], list.others || [])]);
+    if (othersSig(beforeList) !== othersSig(afterList)) {
+        if (othersSig(curList) !== othersSig(afterList))
+            return { status: "conflict" };
+        curList.others = (beforeList.others || []).slice();
+    }
+
+    // Rebuild reminders preserving in-place edits, restoring reorders, and
+    // reinserting deleted reminders at their original neighbor positions.
+    const changedSet = new Set(changedUids);
+    const kept = [];
+    for (const r of (curList.reminders || [])) {
+        const u = String(r.uid || "");
+        if (!changedSet.has(u)) {
+            kept.push(r);
+        } else if (bG.byUid.has(u)) {
+            // Modified in place: restore prior content at same slot.
+            kept.push(bG.byUid.get(u));
+        }
+        // Else: added by the action (absent in before) -> omit.
+    }
+
+    if (orderChanged) {
+        const slotIndices = [];
+        const byUidKept = new Map();
+        for (let i = 0; i < kept.length; ++i) {
+            const u = String(kept[i].uid || "");
+            if (commonSet.has(u)) {
+                slotIndices.push(i);
+                byUidKept.set(u, kept[i]);
+            }
+        }
+        for (let i = 0; i < slotIndices.length; ++i)
+            kept[slotIndices[i]] = byUidKept.get(beforeCommon[i]);
+    }
+
+    // Reinsert reminders deleted by the action (present in before, absent in after)
+    // at their original anchor position in beforeList.reminders.
+    const deletedInAction = bG.uids.filter(u => !aG.byUid.has(u));
+    if (deletedInAction.length > 0) {
+        for (const u of deletedInAction) {
+            const bIdx = bG.uids.indexOf(u);
+            let insertAt = -1;
+            // Prefer right before the first surviving successor in beforeUids.
+            for (let j = bIdx + 1; j < bG.uids.length; ++j) {
+                const pos = kept.findIndex(r => String(r.uid || "") === bG.uids[j]);
+                if (pos >= 0) {
+                    insertAt = pos;
+                    break;
+                }
+            }
+            // Otherwise right after the nearest surviving predecessor in beforeUids.
+            if (insertAt < 0) {
+                for (let j = bIdx - 1; j >= 0; --j) {
+                    const pos = kept.findIndex(r => String(r.uid || "") === bG.uids[j]);
+                    if (pos >= 0) {
+                        insertAt = pos + 1;
+                        break;
+                    }
+                }
+            }
+            if (insertAt < 0)
+                insertAt = bIdx === 0 ? 0 : kept.length;
+            kept.splice(insertAt, 0, bG.byUid.get(u));
+        }
+    }
+
+    curList.reminders = kept;
+    const outText = writeList(curList);
+    if (outText === curText)
+        return { status: "conflict" };
+    return { status: "ok", text: outText };
 }
