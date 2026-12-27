@@ -5067,6 +5067,41 @@ Item {
                 compare(clipDur.enabled, false);
                 compare(clipClear.enabled, false);
 
+                // Round VB: MenuBarPage Live Activities wired + unbacked Control Gallery / fastUser / timeMachine / vpn / weather disabled
+                setWin.choose("menubar");
+                wait(50);
+                const cgRow = findByName(setWin, "menuBarControlGalleryRow");
+                const npSw = findByName(setWin, "menuBarLiveNowPlayingSwitch");
+                const scSw = findByName(setWin, "menuBarLiveScreenshotSwitch");
+                const fuChk = findByName(setWin, "menuBarCheck_fastUser");
+                const tmChk = findByName(setWin, "menuBarCheck_timeMachine");
+                const vpnChk = findByName(setWin, "menuBarCheck_vpn");
+                const wthChk = findByName(setWin, "menuBarCheck_weather");
+                verify(cgRow && npSw && scSw && fuChk && tmChk && vpnChk && wthChk);
+                compare(cgRow.enabled, false);
+                compare(fuChk.enabled, false);
+                compare(tmChk.enabled, false);
+                compare(vpnChk.enabled, false);
+                compare(wthChk.enabled, false);
+                let mbFlick = npSw.parent;
+                while (mbFlick && mbFlick.contentY === undefined) mbFlick = mbFlick.parent;
+                if (mbFlick) {
+                    const y = npSw.mapToItem(mbFlick.contentItem, 0, 0).y;
+                    mbFlick.contentY = Math.max(0, Math.min(mbFlick.contentHeight - mbFlick.height, y - mbFlick.height / 2));
+                }
+                wait(25);
+                mouseClick(npSw, npSw.width / 2, npSw.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.liveActivityNowPlaying, false);
+                if (mbFlick) {
+                    const y = scSw.mapToItem(mbFlick.contentItem, 0, 0).y;
+                    mbFlick.contentY = Math.max(0, Math.min(mbFlick.contentHeight - mbFlick.height, y - mbFlick.height / 2));
+                }
+                wait(25);
+                mouseClick(scSw, scSw.width / 2, scSw.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.liveActivityScreenshot, false);
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);

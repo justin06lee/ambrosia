@@ -65,6 +65,8 @@ Singleton {
     property alias menuBarHidden: adapter.menuBarHidden
     property alias menuBarAlways: adapter.menuBarAlways
     property alias menuBarExtras: adapter.menuBarExtras
+    property alias liveActivityNowPlaying: adapter.liveActivityNowPlaying
+    property alias liveActivityScreenshot: adapter.liveActivityScreenshot
     property alias clockDate: adapter.clockDate
     property alias clockWeekday: adapter.clockWeekday
     property alias clock24: adapter.clock24
@@ -175,7 +177,7 @@ Singleton {
         "stageManager", "wallpaper", "wallpaperTint", "wallpaperTintColor", "wallpaperFit", "wallpaperRecent", "wallpaperAsScreenSaver",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
-        "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
+        "menuBarHidden", "menuBarAlways", "menuBarExtras", "liveActivityNowPlaying", "liveActivityScreenshot", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsNoBadge", "notificationsMuteSound", "notificationsAlerts", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
@@ -315,6 +317,8 @@ Singleton {
             // Apps' status items seen so far, as "id\ttitle", for Settings
             // to list (hidden ones are "extra:<id>" in menuBarHidden).
             property list<string> menuBarExtras: []
+            property bool liveActivityNowPlaying: true
+            property bool liveActivityScreenshot: true
             property bool clockDate: true
             property bool clockWeekday: true
             property bool clock24: false

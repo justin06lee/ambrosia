@@ -1100,7 +1100,7 @@ PanelWindow {
         // Live Screen Recording Stop indicator (0 px when idle; click to stop recording, matching macOS).
         Item {
             id: recItem
-            visible: Popups.recordingActive
+            visible: Popups.recordingActive && Settings.liveActivityScreenshot
             width: visible ? recRow.implicitWidth + 14 : 0
             height: bar.height
 
@@ -1220,7 +1220,7 @@ PanelWindow {
                     if (modelData === "airdrop") return bar.always("airdrop");
                     if (modelData === "mirror") return bar.always("mirror") || Quickshell.screens.length > 1;
                     if (modelData === "display") return bar.always("display") || Appearance.nightLight;
-                    if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
+                    if (modelData === "nowplaying") return bar.always("nowplaying") || (Settings.liveActivityNowPlaying && bar.player !== null);
                     if (modelData === "sound") return bar.always("sound") || (Pipewire.nodes?.values ?? []).some(node => node && node.isStream && node.audio);
                     if (modelData === "hearing") return bar.always("hearing") || Settings.bgSoundsEnabled;
                     if (modelData === "focus") return bar.always("focus") || Settings.doNotDisturb;
