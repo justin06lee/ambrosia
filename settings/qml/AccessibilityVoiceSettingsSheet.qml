@@ -23,7 +23,15 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: false
-    property bool voiceEnabled: !matchNib
+    property bool hostedInSheet: false
+    // System voice selection is read-only until a multi-voice TTS catalog exists.
+    property bool voiceEnabled: false
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet && !root.matchNib
+        onActivated: root.cancelled()
+    }
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
@@ -112,10 +120,7 @@ Item {
         MouseArea {
             id: popArea
             anchors.fill: parent
-            onClicked: {
-                var idx = root.voices.indexOf(root.selectedVoice)
-                root.selectedVoice = root.voices[(idx + 1) % root.voices.length]
-            }
+            enabled: root.voiceEnabled
         }
     }
 
@@ -149,6 +154,7 @@ Item {
         }
 
         MouseArea {
+            objectName: "a11yVoiceRateCheck"
             anchors.fill: parent
             onClicked: root.customRate = !root.customRate
         }
@@ -209,12 +215,13 @@ Item {
     }
 
     MouseArea {
+        objectName: "a11yVoiceRateSlider"
         x: 87.5
         y: 88
         width: 202
         height: 20
-        onPressed: function(m) { root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
-        onPositionChanged: function(m) { if (pressed) root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
+        onPressed: function(m) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
+        onPositionChanged: function(m) { if (pressed) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) } }
     }
 
     Text { x: 85; y: 109; text: "Slow"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
@@ -251,6 +258,7 @@ Item {
         }
 
         MouseArea {
+            objectName: "a11yVoiceVolumeCheck"
             anchors.fill: parent
             onClicked: root.customVolume = !root.customVolume
         }
@@ -311,12 +319,13 @@ Item {
     }
 
     MouseArea {
+        objectName: "a11yVoiceVolumeSlider"
         x: 87.5
         y: 167
         width: 202
         height: 20
-        onPressed: function(m) { root.speechVolume = Math.max(0, Math.min(1, m.x / width)) }
-        onPositionChanged: function(m) { if (pressed) root.speechVolume = Math.max(0, Math.min(1, m.x / width)) }
+        onPressed: function(m) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) }
+        onPositionChanged: function(m) { if (pressed) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) } }
     }
 
     // Play button (x:20 y:205 w:72 h:24)
@@ -329,7 +338,7 @@ Item {
         color: playArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "Play"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-        MouseArea { id: playArea; anchors.fill: parent; onClicked: root.playRequested() }
+        MouseArea { id: playArea; objectName: "a11yVoicePlayBtn"; anchors.fill: parent; onClicked: root.playRequested() }
     }
 
     // Cancel button (x:203 y:205 w:72 h:24)
@@ -342,7 +351,7 @@ Item {
         color: cancelArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-        MouseArea { id: cancelArea; anchors.fill: parent; onClicked: root.cancelled() }
+        MouseArea { id: cancelArea; objectName: "a11yVoiceCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
     // OK button (x:287 y:205 w:72 h:24)
@@ -355,6 +364,6 @@ Item {
         color: okArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-        MouseArea { id: okArea; anchors.fill: parent; onClicked: root.accepted() }
+        MouseArea { id: okArea; objectName: "a11yVoiceOkBtn"; anchors.fill: parent; onClicked: root.accepted() }
     }
 }

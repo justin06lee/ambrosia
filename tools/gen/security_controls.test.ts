@@ -3050,4 +3050,78 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round TU: kit/speech.h reads & clamps speechRate and speechVolume from settings.json", () => {
+        const qtPrefix = "/opt/homebrew/opt/qtbase";
+        const qtInclude = `${qtPrefix}/include`;
+        const qtLib = `${qtPrefix}/lib`;
+        if (!existsSync(qtInclude))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-tu-cpp-"));
+        try {
+            const cppPath = join(tmp, "test_tu.cpp");
+            const binPath = join(tmp, "test_tu");
+            writeFileSync(
+                cppPath,
+                `#include <QtCore/QFile>
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include "${join(ROOT, "kit/speech.h")}"
+
+int main() {
+    double r = -1.0, v = -1.0;
+    // Missing file -> defaults 0.5 / 1.0
+    kitReadSpeechPrefsFrom("${join(tmp, "missing.json")}", r, v);
+    assert(std::abs(r - 0.5) < 1e-6 && std::abs(v - 1.0) < 1e-6);
+
+    // Valid values
+    {
+        QFile f("${join(tmp, "valid.json")}");
+        assert(f.open(QIODevice::WriteOnly));
+        f.write(R"({"speechRate":0.75,"speechVolume":0.6})");
+    }
+    kitReadSpeechPrefsFrom("${join(tmp, "valid.json")}", r, v);
+    assert(std::abs(r - 0.75) < 1e-6 && std::abs(v - 0.6) < 1e-6);
+
+    // Out-of-range values clamped to [0, 1]
+    {
+        QFile f("${join(tmp, "clamp.json")}");
+        assert(f.open(QIODevice::WriteOnly));
+        f.write(R"({"speechRate":-2.5,"speechVolume":4.2})");
+    }
+    kitReadSpeechPrefsFrom("${join(tmp, "clamp.json")}", r, v);
+    assert(std::abs(r - 0.0) < 1e-6 && std::abs(v - 1.0) < 1e-6);
+
+    std::cout << "ROUND_TU_CPP_OK\\n";
+    return 0;
+}
+`,
+            );
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    "-framework",
+                    "QtCore",
+                    `-Wl,-rpath,${qtLib}`,
+                    cppPath,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ failed (${comp.status}): ${comp.stderr}`);
+            const run = spawnSync(binPath, [], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_tu failed (${run.status}): ${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TU_CPP_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

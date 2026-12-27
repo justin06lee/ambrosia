@@ -11,11 +11,14 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property string statusHeading: "Screen Sharing is On"
+    property bool embedded: false
+    property string statusHeading: "Printer Sharing is On"
+    // Each printer entry may be a string or { name, title, shared }.
     property var printers: []
     property var users: []
 
     signal openPrintersSettingsRequested()
+    signal printerShareToggled(string name, bool nextShared)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
@@ -27,7 +30,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.bgColor
+        color: root.embedded ? "transparent" : root.bgColor
     }
 
     Text {
@@ -70,6 +73,7 @@ Item {
 
         MouseArea {
             id: openMa
+            objectName: "sharingOpenPrintersBtn"
             anchors.fill: parent
             onClicked: root.openPrintersSettingsRequested()
         }
@@ -101,15 +105,44 @@ Item {
             clip: true
             model: root.printers
             delegate: Item {
-                width: ListView.view.width
+                id: pRow
+                required property var modelData
+                readonly property bool isObj: modelData !== null && typeof modelData === "object"
+                readonly property string pName: isObj ? String(modelData.name || "") : String(modelData || "")
+                readonly property string pTitle: isObj ? String(modelData.title || modelData.name || "") : String(modelData || "")
+                readonly property bool pShared: isObj ? Boolean(modelData.shared) : false
+                objectName: "sharingPrinterRow_" + pName
+                width: ListView.view ? ListView.view.width : 160
                 height: 22
-                Text {
-                    x: 8
+                Rectangle {
+                    visible: pRow.isObj
+                    x: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData
+                    width: 12; height: 12; radius: 3
+                    color: pRow.pShared ? Theme.accent.bg : (root.dark ? "#3a3939" : "#e6e6e6")
+                    Text {
+                        anchors.centerIn: parent
+                        text: pRow.pShared ? "✓" : ""
+                        font.family: Theme.uiFont; font.pixelSize: 9; color: "#ffffff"
+                        renderType: Text.NativeRendering
+                    }
+                }
+                Text {
+                    x: pRow.isObj ? 24 : 8
+                    width: parent.width - x - 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pRow.pTitle
+                    elide: Text.ElideRight
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    renderType: Text.NativeRendering
                     color: root.primaryText
+                }
+                MouseArea {
+                    objectName: "sharingPrinterRowArea_" + pRow.pName
+                    anchors.fill: parent
+                    enabled: pRow.isObj && pRow.pName !== ""
+                    onClicked: root.printerShareToggled(pRow.pName, !pRow.pShared)
                 }
             }
         }

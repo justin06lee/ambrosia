@@ -4674,4 +4674,286 @@ Item {
             mod.cleanup();
         }
     });
+
+    test("16. Settings SettingsWindow.qml (Wave 6): Sharing PrinterSharingSettingsPane & Accessibility VoiceSettingsSheet wired end-to-end", () => {
+        const mod = buildAppModule(ROOT, "settings", "Settings", [
+            {
+                name: "App",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property string pane: "sharing"
+    property string startPane: "sharing"
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property var runCalls: []
+    signal showPane(string id)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function hasModule(m) { return false; }
+    function openModule(m) {}
+    function has(p) { return p === "spd-say"; }
+    function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args }]); }
+    function openUrl(u) {}
+}`,
+            },
+            {
+                name: "Preferences",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var all: ({ speechRate: 0.5, speechVolume: 1.0 })
+    property var setCalls: []
+    function set(k, v) {
+        setCalls = setCalls.concat([{ key: k, value: v }]);
+        const copy = Object.assign({}, all);
+        copy[k] = v;
+        all = copy;
+    }
+    function wallpaperColorFor(spec, dark) { return ""; }
+}`,
+            },
+            {
+                name: "Sharing",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool remoteLoginAvailable: false
+    property bool remoteLogin: false
+    property bool printerSharingAvailable: true
+    property bool printerSharing: true
+    property bool screenSharingAvailable: false
+    property bool screenSharing: false
+    property string hostname: "ambrosia"
+    property string user: "justin"
+    property var printerShareToggles: []
+    function read() {}
+    function setRemoteLogin(on) {}
+    function setPrinterSharing(on) { printerSharing = on; printerShareToggles = printerShareToggles.concat([on]); }
+    function setScreenSharing(on) {}
+    function setHostname(n) {}
+    function copyAddress(t) {}
+}`,
+            },
+            {
+                name: "Printers",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property bool running: true
+    property bool adding: false
+    property string defaultPrinter: "LaserJet"
+    property string paper: "na_letter_8.5x11in"
+    property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
+    property bool refuseNextShare: false
+    property var sharedCalls: []
+    property var printers: [
+        { name: "LaserJet", title: "Office LaserJet", model: "HP", location: "Desk", address: "ipp://10.0.0.5", webUrl: "", state: "idle", jobs: 0, isDefault: true, added: true, shared: false, activeJobs: [], markers: [] },
+        { name: "InkJet", title: "Studio InkJet", model: "Epson", location: "Lab", address: "ipp://10.0.0.6", webUrl: "", state: "idle", jobs: 0, isDefault: false, added: true, shared: true, activeJobs: [], markers: [] }
+    ]
+    signal addDone(bool ok, string message)
+    function read() {}
+    function setShared(n, s) {
+        sharedCalls = sharedCalls.concat([{ name: n, shared: s }]);
+        if (refuseNextShare) {
+            refuseNextShare = false;
+            return;
+        }
+        printers = printers.map(p => p.name === n ? Object.assign({}, p, { shared: s }) : p);
+    }
+    function add(a, t, l) {}
+    function cancelAdd() {}
+    function remove(n) {}
+    function printTestPage(n) {}
+    function setPaused(n, p) {}
+    function updatePrinterInfo(n, d, l) {}
+    function cancelJob(n, j) {}
+    function cancelAllJobs(n) {}
+    function queueName(t) { return t; }
+}`,
+            },
+            {
+                name: "Accounts",
+                singleton: true,
+                source: `import QtQuick
+QtObject {
+    property var users: [
+        { path: "/u/1", uid: 1000, name: "justin", fullName: "Justin Lee", admin: true, me: true, icon: "" },
+        { path: "/u/2", uid: 1001, name: "alex", fullName: "Alex Kim", admin: false, me: false, icon: "" }
+    ]
+    property var groups: []
+    property var pictures: []
+    property int admins: 1
+    property bool passwordSet: true
+    property bool changingPassword: false
+    property string autoLoginUser: "off"
+    signal createDone(bool ok, string msg)
+    signal passwordDone(bool ok, string msg)
+    signal resetPasswordDone(bool ok, string msg)
+    signal pictureDone(bool ok, string msg)
+    function read() {}
+}`,
+            },
+            { name: "About", singleton: true, source: `import QtQuick\nQtObject { property string name: "Ambrosia"; property string systemName: "Ambrosia"; property string systemVersion: "1.0"; function read() {} function readVersion() {} }` },
+            { name: "Power", singleton: true, source: `import QtQuick\nQtObject { property bool hasBattery: false; function read() {} }` },
+            { name: "Sound", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "WiFi", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Bluetooth", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; property var blockedDevices: []; property var pairingRequest: ({}); function read() {} function submitPairingPasskey(p) {} function confirmPairing(a, i) {} function cancelPairing() {} function unblockDevice(a) {} }` },
+            { name: "Network", singleton: true, source: `import QtQuick\nQtObject { property var connected: []; property var others: []; property var vpns: []; function readFirewall() {} function orderedServices() { return []; } }` },
+            { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
+            { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
+            { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
+            { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "LoginItems", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Keyboard", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Trackpad", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Mouse", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Access", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Windowing", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "Storage", singleton: true, source: `import QtQuick\nQtObject { property var categories: []; property var details: []; function start() {} function stop() {} }` },
+            { name: "Updates", singleton: true, source: `import QtQuick\nQtObject { property string state: "upToDate"; property var packages: []; function read() {} }` },
+            { name: "AppleAccount", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
+            { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+        ]);
+
+        try {
+            const run = runQmlWindowTest(
+                ROOT,
+                mod.rootTmpDir,
+                "tst_real_settingswindow_wave6.qml",
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Settings
+
+Item {
+    width: 900; height: 700
+    ${QML_FIND_HELPER}
+
+    SettingsWindow {
+        id: setWin
+        visible: true
+
+        TestCase {
+            name: "RealSettingsWindowWave6"
+            when: windowShown
+
+            function test_sharing_printers_pane_and_a11y_voice_settings_sheet() {
+                Theme.reduceMotion = true;
+                setWin.requestActivate();
+                wait(60);
+
+                // 1. Sharing -> Printer Sharing ⓘ opens PrinterSharingSettingsPane with 2 added printers + users
+                setWin.choose("sharing");
+                wait(50);
+                const infoBtn = findByName(setWin, "shareInfoBtn_sharingPrinter");
+                const infoSheet = findByName(setWin, "sharingInfoSheet");
+                const psPane = findByName(setWin, "printerSharingPane");
+                verify(infoBtn && infoSheet && psPane);
+                mouseClick(infoBtn, infoBtn.width / 2, infoBtn.height / 2, Qt.LeftButton);
+                tryCompare(infoSheet, "opacity", 1.0);
+                wait(30);
+                compare(psPane.visible, true);
+                compare(psPane.printers.length, 2);
+                compare(psPane.users.length, 3);
+
+                // Refused toggle on LaserJet keeps shared=false (no optimistic UI lie)
+                const laserRow = findByName(setWin, "sharingPrinterRow_LaserJet");
+                const inkRow = findByName(setWin, "sharingPrinterRow_InkJet");
+                verify(laserRow && inkRow);
+                Printers.refuseNextShare = true;
+                mouseClick(laserRow, laserRow.width / 2, laserRow.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Printers.sharedCalls.length, 1);
+                compare(Printers.sharedCalls[0].name, "LaserJet");
+                compare(Printers.sharedCalls[0].shared, true);
+                compare(psPane.printers[0].shared, false);
+
+                // Accepted toggle on InkJet flips shared true -> false
+                mouseClick(inkRow, inkRow.width / 2, inkRow.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Printers.sharedCalls.length, 2);
+                compare(Printers.sharedCalls[1].name, "InkJet");
+                compare(Printers.sharedCalls[1].shared, false);
+                compare(psPane.printers[1].shared, false);
+
+                // Clicking "Open Printers & Scanners Settings..." closes sheet and navigates to Printers pane
+                const openPrintersBtn = findByName(setWin, "sharingOpenPrintersBtn");
+                verify(openPrintersBtn);
+                mouseClick(openPrintersBtn, openPrintersBtn.width / 2, openPrintersBtn.height / 2, Qt.LeftButton);
+                tryCompare(infoSheet, "open", false);
+                compare(setWin.current, "printers");
+
+                // 2. Accessibility -> Read & Speak -> Customize… opens AccessibilityVoiceSettingsSheet (stacked over featureSheet!)
+                setWin.choose("accessibility");
+                wait(50);
+                const rsRow = findByName(setWin, "a11yRow_readspeak");
+                verify(rsRow);
+                mouseClick(rsRow, rsRow.width / 2, rsRow.height / 2, Qt.LeftButton);
+                wait(30);
+                const voiceBtn = findByName(setWin, "a11yVoiceSettingsBtn");
+                const voiceHost = findByName(setWin, "a11yVoiceSheetHost");
+                const voiceDlg = findByName(setWin, "a11yVoiceDialog");
+                verify(voiceBtn && voiceHost && voiceDlg);
+                mouseClick(voiceBtn, voiceBtn.width / 2, voiceBtn.height / 2, Qt.LeftButton);
+                tryCompare(voiceHost, "opacity", 1.0);
+                compare(voiceDlg.voiceEnabled, false);
+
+                // Escape closes ONLY voiceSheet with 0 Preferences writes
+                keyClick(Qt.Key_Escape);
+                tryCompare(voiceHost, "open", false);
+                compare(Preferences.setCalls.length, 0);
+
+                // Reopen -> click rate slider (~0.75) & volume slider (~0.60) -> Play calls spd-say with -r & -i -> Return saves both!
+                mouseClick(voiceBtn, voiceBtn.width / 2, voiceBtn.height / 2, Qt.LeftButton);
+                tryCompare(voiceHost, "opacity", 1.0);
+                const rateSlider = findByName(setWin, "a11yVoiceRateSlider");
+                const volSlider = findByName(setWin, "a11yVoiceVolumeSlider");
+                const playBtn = findByName(setWin, "a11yVoicePlayBtn");
+                verify(rateSlider && volSlider && playBtn);
+                mouseClick(rateSlider, Math.round(rateSlider.width * 0.75), rateSlider.height / 2, Qt.LeftButton);
+                mouseClick(volSlider, Math.round(volSlider.width * 0.60), volSlider.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(voiceDlg.customRate, true);
+                compare(voiceDlg.customVolume, true);
+                mouseClick(playBtn, playBtn.width / 2, playBtn.height / 2, Qt.LeftButton);
+                wait(15);
+                compare(App.runCalls.length, 1);
+                compare(App.runCalls[0].program, "spd-say");
+                verify(App.runCalls[0].args.indexOf("-r") >= 0);
+                verify(App.runCalls[0].args.indexOf("-i") >= 0);
+
+                keyClick(Qt.Key_Return);
+                tryCompare(voiceHost, "open", false);
+                verify(Preferences.setCalls.some(c => c.key === "speechRate" && c.value > 0.7 && c.value < 0.8));
+                verify(Preferences.setCalls.some(c => c.key === "speechVolume" && c.value > 0.55 && c.value < 0.65));
+
+                setWin.close();
+            }
+        }
+    }
+}
+`,
+            );
+            if (run.status !== 0)
+                throw new Error(`RealSettingsWindow Wave 6 test failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RealSettingsWindowWave6::test_sharing_printers_pane_and_a11y_voice_settings_sheet()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            mod.cleanup();
+        }
+    });
 });

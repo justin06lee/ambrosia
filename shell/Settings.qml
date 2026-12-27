@@ -132,6 +132,7 @@ Singleton {
     property alias bgSoundTimer: adapter.bgSoundTimer
     property alias bgSoundOffWhenIdle: adapter.bgSoundOffWhenIdle
     property alias speechRate: adapter.speechRate
+    property alias speechVolume: adapter.speechVolume
     property alias globeKeyAction: adapter.globeKeyAction
     property alias a11yShortcut: adapter.a11yShortcut
     property alias a11yShortcutFeature: adapter.a11yShortcutFeature
@@ -177,7 +178,7 @@ Singleton {
         "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
-        "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
+        "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "speechVolume", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
         "screenshotMode", "screenshotRemember",
@@ -369,6 +370,7 @@ Singleton {
             property string bgSoundTimer: "Off"
             property bool bgSoundOffWhenIdle: false
             property real speechRate: 0.5
+            property real speechVolume: 1.0
             property string globeKeyAction: "emoji"
             property bool a11yShortcut: false
             property string a11yShortcutFeature: "invertColors"

@@ -164,6 +164,7 @@ Page {
                             color: Look.dark ? "#686767" : "#bfbfbf"
                         }
                         MouseArea {
+                            objectName: "a11yRow_" + row.modelData.id
                             anchors.fill: parent
                             onClicked: row.activate()
                         }
@@ -221,6 +222,23 @@ Page {
                     onMoved: v => Preferences.set("speechRate", Math.round(v * 100) / 100)
                 }
             }
+            FormRow {
+                visible: page.activeToggleRow?.id === "readspeak"
+                label: qsTr("System Voice")
+                PushButton {
+                    objectName: "a11yVoiceSettingsBtn"
+                    text: qsTr("Customize…")
+                    onClicked: {
+                        const r = Preferences.all.speechRate ?? 0.5;
+                        const v = Preferences.all.speechVolume ?? 1.0;
+                        voiceDialog.speechRate = r;
+                        voiceDialog.customRate = Math.abs(r - 0.5) > 0.005;
+                        voiceDialog.speechVolume = v;
+                        voiceDialog.customVolume = v < 0.995;
+                        voiceSheet.open = true;
+                    }
+                }
+            }
         }
         trailing: [
             PushButton {
@@ -251,6 +269,43 @@ Page {
                     Preferences.set("a11yShortcut", true);
                 }
                 shortcutSheet.close();
+            }
+        }
+    }
+
+    Sheet {
+        id: voiceSheet
+        objectName: "a11yVoiceSheetHost"
+        settings: page.settings
+        chromeless: true
+        sheetWidth: 379
+        onAccepted: voiceDialog.accepted()
+        AccessibilityVoiceSettingsSheet {
+            id: voiceDialog
+            objectName: "a11yVoiceDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            onPlayRequested: {
+                const effRate = customRate ? speechRate : 0.5;
+                const effVol = customVolume ? speechVolume : 1.0;
+                const sample = qsTr("Hello, this is Ambrosia system speech.");
+                if (App.has("spd-say")) {
+                    const spdRate = Math.round((effRate - 0.5) * 140);
+                    const spdVol = Math.round((effVol - 0.5) * 200);
+                    App.run("spd-say", ["-r", String(spdRate), "-i", String(spdVol), "--", sample]);
+                } else if (App.has("espeak-ng")) {
+                    const wpm = Math.round(100 + effRate * 180);
+                    const amp = Math.round(effVol * 200);
+                    App.run("espeak-ng", ["-s", String(wpm), "-a", String(amp), "--", sample]);
+                }
+            }
+            onCancelled: voiceSheet.close()
+            onAccepted: {
+                const nextRate = customRate ? Math.round(speechRate * 100) / 100 : 0.5;
+                const nextVol = customVolume ? Math.round(speechVolume * 100) / 100 : 1.0;
+                Preferences.set("speechRate", nextRate);
+                Preferences.set("speechVolume", nextVol);
+                voiceSheet.close();
             }
         }
     }
