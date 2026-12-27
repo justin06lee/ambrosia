@@ -17332,6 +17332,93 @@ int main(int argc, char **argv) {
         }
     }
 
+    // 10) Round AAK: Animated PNG (APNG) — Qt's libpng reader reports imageCount() <= 1,
+    //     so hasMultipleFrames must detect an acTL chunk before the first IDAT and refuse
+    //     turns/saves across ALL THREE callers (Preview, Files, Photos) leaving bytes
+    //     unchanged, while still PNGs continue to turn cleanly.
+    {
+        const QString apngDir = root + "/aak_apng";
+        assert(QDir().mkpath(apngDir));
+
+        auto pngCrc32 = [](const QByteArray &bytes) -> quint32 {
+            quint32 crc = 0xFFFFFFFFu;
+            for (unsigned char b : bytes) {
+                crc ^= quint32(b);
+                for (int k = 0; k < 8; ++k)
+                    crc = (crc & 1u) ? (0xEDB88320u ^ (crc >> 1)) : (crc >> 1);
+            }
+            return crc ^ 0xFFFFFFFFu;
+        };
+        auto makePngChunk = [&](const char type[4], const QByteArray &payload) -> QByteArray {
+            QByteArray out;
+            const quint32 len = quint32(payload.size());
+            out.append(char((len >> 24) & 0xFF));
+            out.append(char((len >> 16) & 0xFF));
+            out.append(char((len >> 8) & 0xFF));
+            out.append(char(len & 0xFF));
+            QByteArray body(type, 4);
+            body.append(payload);
+            out.append(body);
+            const quint32 crc = pngCrc32(body);
+            out.append(char((crc >> 24) & 0xFF));
+            out.append(char((crc >> 16) & 0xFF));
+            out.append(char((crc >> 8) & 0xFF));
+            out.append(char(crc & 0xFF));
+            return out;
+        };
+
+        // Start from a real Qt-encoded PNG so libpng decodes it cleanly and reproduces imageCount() <= 1.
+        const QString stillBase = apngDir + "/base.png";
+        QImage baseImg(20, 10, QImage::Format_RGBA8888);
+        baseImg.fill(QColor(80, 140, 210, 255));
+        assert(baseImg.save(stillBase, "PNG"));
+        QByteArray stillBytes;
+        { QFile f(stillBase); assert(f.open(QIODevice::ReadOnly)); stillBytes = f.readAll(); }
+        assert(stillBytes.startsWith(QByteArray("\\x89PNG\\r\\n\\x1a\\n", 8)));
+        // IHDR is always 8 (sig) + 4 (len=13) + 4 ("IHDR") + 13 + 4 (crc) = 33 bytes.
+        assert(stillBytes.size() > 33 && stillBytes.mid(12, 4) == "IHDR");
+
+        // Insert a valid acTL chunk (num_frames = 2, num_plays = 0) right after IHDR, before IDAT.
+        QByteArray actlData(8, '\\0');
+        actlData[3] = 2; // num_frames = 2
+        const QByteArray actlChunk = makePngChunk("acTL", actlData);
+        const QByteArray apngBytes = stillBytes.left(33) + actlChunk + stillBytes.mid(33);
+
+        const QString apngP = apngDir + "/animated.png";
+        { QFile f(apngP); assert(f.open(QIODevice::WriteOnly)); assert(f.write(apngBytes) == apngBytes.size()); }
+
+        // Confirm Qt's own PNG reader fails to report >1 frames (the bug), while hasMultipleFrames catches it!
+        assert(QImageReader(apngP).imageCount() <= 1);
+        assert(!QImageReader(apngP).read().isNull());
+        assert(PictureTurn::hasMultipleFrames(apngP));
+
+        // Refuse across Preview (turn + edit save), Files, and Photos, leaving bytes unchanged!
+        QString why;
+        assert(!Edits::savePicture(apngP, 1, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        {
+            QImage edited(20, 10, QImage::Format_RGBA8888);
+            edited.fill(QColor(255, 0, 0, 255));
+            Edits::set(apngP, edited);
+            why.clear();
+            assert(!Edits::savePicture(apngP, 0, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+            Edits::drop(apngP);
+        }
+        why.clear();
+        assert(!PictureTurn::turnInPlace(apngP, 3, "png", 95, &why) && why.contains(QStringLiteral("multiple pages or frames")));
+        assert(photosLib.rotatePaths({apngP}, true).isEmpty());
+        assert(photosLib.lastRotateError().contains(QStringLiteral("multiple pages or frames")));
+        { QFile f(apngP); assert(f.open(QIODevice::ReadOnly)); assert(f.readAll() == apngBytes); }
+
+        // Still PNGs (no acTL before IDAT) still have hasMultipleFrames == false and turn cleanly across all 3 callers.
+        for (const auto &caller : callers) {
+            const QString sp = apngDir + QStringLiteral("/still_") + QString::fromLatin1(caller.name) + QStringLiteral(".png");
+            { QFile f(sp); assert(f.open(QIODevice::WriteOnly)); assert(f.write(stillBytes) == stillBytes.size()); }
+            assert(!PictureTurn::hasMultipleFrames(sp));
+            assert(caller.turnLeft(sp));
+            assert(QImageReader(sp).size() == QSize(10, 20));
+        }
+    }
+
     std::puts("AAD_SHARED_TURN_OK");
     return 0;
 }
