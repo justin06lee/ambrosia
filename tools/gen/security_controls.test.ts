@@ -7914,4 +7914,318 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round VS: Mail single-UID FETCH NO skips that message, fetches newer mail, retries up to 3 times, recovers transient NO, and still aborts on LOGIN NO", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework"))) return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vs-mailno-"));
+        let serverProc: ReturnType<typeof Bun.spawn> | null = null;
+        try {
+            const certPem = join(tmp, "cert.pem");
+            const keyPem = join(tmp, "key.pem");
+            const cfgPem = join(tmp, "ssl.cnf");
+            writeFileSync(
+                cfgPem,
+                `[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=127.0.0.1\n[ext]\nsubjectAltName=IP:127.0.0.1,DNS:localhost\nbasicConstraints=CA:TRUE\nkeyUsage=keyCertSign,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n`,
+            );
+            const sslGen = spawnSync(
+                "openssl",
+                ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPem, "-out", certPem, "-days", "1", "-config", cfgPem],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (sslGen.status !== 0) throw new Error(`openssl failed: ${sslGen.stderr}`);
+
+            const stateFile = join(tmp, "state.json");
+            const portsFile = join(tmp, "ports.json");
+            const auditFile = join(tmp, "audit.json");
+            writeFileSync(stateFile, JSON.stringify({ syncNum: 1 }));
+            const serverPy = join(tmp, "fake_vs_imap.py");
+            writeFileSync(
+                serverPy,
+                `import json, os, re, socket, ssl, sys, threading, time
+cert_pem, key_pem, state_file, ports_file, audit_file = sys.argv[1:6]
+lock = threading.Lock()
+audit = {"fetch_counts": {}, "badlogin_fetches": 0}
+def flush():
+    with open(audit_file + ".tmp", "w") as f:
+        json.dump(audit, f)
+    os.replace(audit_file + ".tmp", audit_file)
+def read_state():
+    try:
+        return json.loads(open(state_file).read())
+    except Exception:
+        return {"syncNum": 1}
+def make_msg(uid, subj):
+    return f"From: Test <t@example.com>\\r\\nTo: Me <me@example.com>\\r\\nSubject: {subj}\\r\\nMessage-ID: <vs-{uid}@example.com>\\r\\nDate: Sun, 27 Dec 2026 10:00:00 +0000\\r\\n\\r\\nBody for {uid}.\\r\\n".encode()
+
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(cert_pem, key_pem)
+
+def handle_conn(raw_conn, role):
+    try:
+        conn = ctx.wrap_socket(raw_conn, server_side=True)
+        conn.settimeout(8.0)
+        conn.sendall(b"* OK [CAPABILITY IMAP4rev1] Ready\\r\\n")
+        buf = b""
+        while True:
+            chunk = conn.recv(4096)
+            if not chunk:
+                return
+            buf += chunk
+            while b"\\n" in buf:
+                line, buf = buf.split(b"\\n", 1)
+                text = line.rstrip(b"\\r").decode("utf-8", "replace").strip()
+                if not text:
+                    continue
+                parts = text.split(" ", 2)
+                tag = parts[0]
+                verb = parts[1].upper() if len(parts) > 1 else ""
+                rest = parts[2] if len(parts) > 2 else ""
+                st = read_state()
+                sync_num = int(st.get("syncNum", 1))
+                if verb == "LOGIN":
+                    if role == "badlogin":
+                        conn.sendall(f"{tag} NO [AUTHENTICATIONFAILED] Invalid credentials\\r\\n".encode())
+                    else:
+                        conn.sendall(f"{tag} OK LOGIN\\r\\n".encode())
+                elif verb == "EXAMINE":
+                    conn.sendall(b"* OK [UIDVALIDITY 700] UIDs valid\\r\\n")
+                    conn.sendall(f"{tag} OK [READ-ONLY] EXAMINE\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("SEARCH"):
+                    if role == "permno":
+                        uids = "101 102 103" if sync_num == 1 else "101 102 103 104"
+                    else:
+                        uids = "201 202"
+                    conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
+                    conn.sendall(f"{tag} OK SEARCH\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH") and "RFC822.SIZE" in rest.upper():
+                    uid_part = rest.split(" ", 2)[1]
+                    for u in uid_part.split(","):
+                        conn.sendall(f"* 1 FETCH (UID {u} RFC822.SIZE 180)\\r\\n".encode())
+                    conn.sendall(f"{tag} OK SIZE\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH"):
+                    uid_part = rest.split(" ", 2)[1]
+                    with lock:
+                        if role == "badlogin":
+                            audit["badlogin_fetches"] += 1
+                        key = f"{role}:{uid_part}"
+                        audit["fetch_counts"][key] = audit["fetch_counts"].get(key, 0) + 1
+                        flush()
+                    if role == "permno" and uid_part == "101":
+                        conn.sendall(f"{tag} NO Cannot fetch corrupt message 101\\r\\n".encode())
+                        continue
+                    if role == "transient" and uid_part == "201" and sync_num == 1:
+                        conn.sendall(f"{tag} NO Temporary backend failure for 201\\r\\n".encode())
+                        continue
+                    b = make_msg(uid_part, f"Msg {role}-{uid_part}")
+                    conn.sendall(f"* 1 FETCH (UID {uid_part} FLAGS () BODY[] {{{len(b)}}}\\r\\n".encode() + b + b")\\r\\n")
+                    conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
+                elif verb == "LOGOUT":
+                    conn.sendall(b"* BYE\\r\\n")
+                    conn.sendall(f"{tag} OK LOGOUT\\r\\n".encode())
+                    return
+                else:
+                    conn.sendall(f"{tag} OK\\r\\n".encode())
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+ports = {}
+for role in ("permno", "transient", "badlogin"):
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)
+    ports[role] = srv.getsockname()[1]
+    def loop(s=srv, r=role):
+        while True:
+            try:
+                c, _ = s.accept()
+            except OSError:
+                break
+            threading.Thread(target=handle_conn, args=(c, r), daemon=True).start()
+    threading.Thread(target=loop, daemon=True).start()
+
+flush()
+with open(ports_file + ".tmp", "w") as f:
+    json.dump(ports, f)
+os.replace(ports_file + ".tmp", ports_file)
+time.sleep(30)
+`,
+                { mode: 0o755 },
+            );
+
+            serverProc = Bun.spawn(["python3", "-u", serverPy, certPem, keyPem, stateFile, portsFile, auditFile], {
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            const deadline = Date.now() + 5000;
+            while (!existsSync(portsFile) && Date.now() < deadline)
+                Bun.sleepSync(20);
+            if (!existsSync(portsFile)) throw new Error("fake_vs_imap did not start");
+            const ports = JSON.parse(readFileSync(portsFile, "utf8")) as Record<string, number>;
+
+            const mocStore = join(tmp, "moc_store_vs.cpp");
+            const mocImap = join(tmp, "moc_imap_vs.cpp");
+            const baseInc = [
+                `-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`,
+                `-I${qtLib}/QtGui.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                `-F${qtLib}`,
+            ];
+            const mocPairs: Array<[string, string]> = [
+                [join(ROOT, "mail/src/store.h"), mocStore],
+                [join(ROOT, "mail/src/imap_client.h"), mocImap],
+            ];
+            for (const [hdr, out] of mocPairs) {
+                const m = spawnSync(moc, [...baseInc, hdr, "-o", out], { encoding: "utf8", timeout: 15000 });
+                if (m.status !== 0) throw new Error(`moc failed: ${m.stderr}`);
+            }
+
+            const testCpp = join(tmp, "test_vs_mailno.cpp");
+            const testBin = join(tmp, "test_vs_mailno");
+            writeFileSync(
+                testCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSslCertificate>
+#include <cassert>
+#include <iostream>
+#include "mail/src/imap_client.h"
+#include "mail/src/store.h"
+
+static void waitDone(MailStore &store, int maxMs = 8000) {
+    QElapsedTimer t; t.start();
+    while (store.syncing() && t.elapsed() < maxMs)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    assert(!store.syncing());
+}
+static void setSyncNum(const QString &p, int n) {
+    QFile f(p); assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(QJsonDocument(QJsonObject{{"syncNum", n}}).toJson(QJsonDocument::Compact));
+}
+static bool hasSubj(const MailStore &s, const QString &needle) {
+    for (const QVariant &v : s.messages())
+        if (v.toMap().value("subject").toString() == needle) return true;
+    return false;
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromUtf8(argv[1]);
+    const QString certPath = QString::fromUtf8(argv[2]);
+    const QString stateFile = QString::fromUtf8(argv[3]);
+    const int pPerm = QString::fromUtf8(argv[4]).toInt();
+    const int pTrans = QString::fromUtf8(argv[5]).toInt();
+    const int pBad = QString::fromUtf8(argv[6]).toInt();
+
+    QFile cf(certPath); assert(cf.open(QIODevice::ReadOnly));
+    ambrosia::mail::ImapReadOnlySession::setTestCaCertificates(QSslCertificate::fromData(cf.readAll(), QSsl::Pem));
+
+    // Write mail-accounts.json cleanly before constructing MailStore so Sync 1 syncs all 3 accounts together.
+    const QString cfgPath = qEnvironmentVariable("XDG_CONFIG_HOME") + QStringLiteral("/ambrosia/mail-accounts.json");
+    QDir().mkpath(QFileInfo(cfgPath).absolutePath());
+    {
+        QJsonArray accs;
+        accs.append(QJsonObject{{"id", "acc-perm"}, {"name", "PermNo"}, {"email", "perm@example.com"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(pPerm)}, {"smtpHost", ""}, {"password", "pass1"}});
+        accs.append(QJsonObject{{"id", "acc-trans"}, {"name", "Transient"}, {"email", "trans@example.com"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(pTrans)}, {"smtpHost", ""}, {"password", "pass2"}});
+        accs.append(QJsonObject{{"id", "acc-bad"}, {"name", "BadLogin"}, {"email", "bad@example.com"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(pBad)}, {"smtpHost", ""}, {"password", "wrongpass"}});
+        QFile af(cfgPath); assert(af.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        af.write(QJsonDocument(accs).toJson());
+    }
+
+    MailStore store(dataDir);
+    QString lastErr;
+    QObject::connect(&store, &MailStore::syncError, [&](const QString &e) { lastErr = e; });
+
+    // Sync 1: 101 returns NO -> 102 & 103 MUST arrive! 201 returns NO -> 202 arrives! BadLogin fails!
+    setSyncNum(stateFile, 1);
+    lastErr.clear();
+    store.syncAll();
+    waitDone(store);
+    assert(!hasSubj(store, "Msg permno-101"));
+    assert(hasSubj(store, "Msg permno-102"));
+    assert(hasSubj(store, "Msg permno-103"));
+    assert(!hasSubj(store, "Msg transient-201"));
+    assert(hasSubj(store, "Msg transient-202"));
+    assert(lastErr.contains("refused by server (will retry)"));
+    assert(lastErr.contains("Invalid credentials"));
+
+    // Sync 2: 101 retried (2/3) + new 104 arrives! 201 now succeeds and arrives!
+    setSyncNum(stateFile, 2);
+    lastErr.clear();
+    store.syncAll();
+    waitDone(store);
+    assert(hasSubj(store, "Msg permno-104"));
+    assert(hasSubj(store, "Msg transient-201"));
+
+    // Sync 3: 101 retried (3/3, exhausted!)
+    setSyncNum(stateFile, 3);
+    lastErr.clear();
+    store.syncAll();
+    waitDone(store);
+    assert(lastErr.contains("after 3 attempts"));
+
+    // Sync 4: 101 is exhausted and MUST NOT be retried again (checked in audit.json)
+    setSyncNum(stateFile, 4);
+    lastErr.clear();
+    store.syncAll();
+    waitDone(store);
+    assert(!lastErr.contains("PermNo"));
+
+    std::cout << "VS_MAILNO_OK\\n";
+    return 0;
+}
+`,
+            );
+            const compile = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero",
+                    `-I${ROOT}`, ...baseInc,
+                    testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
+                    mocStore, mocImap,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                    "-framework", "QtNetwork", "-framework", "QtDBus",
+                    `-Wl,-rpath,${qtLib}`, "-o", testBin,
+                ],
+                { encoding: "utf8", timeout: 45000 },
+            );
+            if (compile.status !== 0) throw new Error(`clang++ test_vs_mailno failed: ${compile.stderr}`);
+
+            const dataDir = join(tmp, "data");
+            const cfgDir = join(tmp, "cfg");
+            mkdirSync(dataDir, { recursive: true });
+            mkdirSync(cfgDir, { recursive: true });
+            const run = spawnSync(
+                testBin,
+                [dataDir, certPem, stateFile, String(ports.permno), String(ports.transient), String(ports.badlogin)],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, XDG_CONFIG_HOME: cfgDir, XDG_DATA_HOME: dataDir } },
+            );
+            if (run.status !== 0)
+                throw new Error(`test_vs_mailno failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("VS_MAILNO_OK");
+
+            const audit = JSON.parse(readFileSync(auditFile, "utf8"));
+            expect(audit.fetch_counts["permno:101"]).toBe(3); // retried 3 times, NOT 4!
+            expect(audit.fetch_counts["transient:201"]).toBe(2); // failed once, succeeded once, never re-fetched on sync 3/4!
+            expect(audit.badlogin_fetches).toBe(0); // refused login still aborted!
+        } finally {
+            if (serverProc) serverProc.kill();
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    }, 45000);
 });

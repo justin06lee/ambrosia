@@ -100,6 +100,7 @@ private:
     QHash<QString, quint64> m_highestUid;
     QHash<QString, QSet<quint64>> m_erasedUids;
     QHash<QString, int> m_omittedOlder;
+    QHash<QString, QHash<quint64, int>> m_refusedUids;
     QHash<QString, QString> m_migratedIds;
     bool m_syncing = false;
     QString m_statusText;

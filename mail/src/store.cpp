@@ -612,6 +612,7 @@ void MailStore::loadSyncState()
     m_highestUid.clear();
     m_erasedUids.clear();
     m_omittedOlder.clear();
+    m_refusedUids.clear();
     if (!QFileInfo(m_syncStateFile).isFile()) {
         rebuildOlderMailNotice();
         return;
@@ -658,6 +659,22 @@ void MailStore::loadSyncState()
         if (n > 0)
             m_omittedOlder.insert(it.key(), n);
     }
+    const QJsonObject refObj = root.value(QStringLiteral("refusedUids")).toObject();
+    for (auto it = refObj.begin(); it != refObj.end(); ++it) {
+        if (!it.value().isObject())
+            continue;
+        QHash<quint64, int> map;
+        const QJsonObject inner = it.value().toObject();
+        for (auto uit = inner.begin(); uit != inner.end(); ++uit) {
+            bool ok = false;
+            const quint64 u = uit.key().toULongLong(&ok);
+            const int tries = uit.value().toInt(0);
+            if (ok && u > 0 && tries > 0)
+                map.insert(u, tries);
+        }
+        if (!map.isEmpty())
+            m_refusedUids.insert(it.key(), map);
+    }
     rebuildOlderMailNotice();
 }
 
@@ -684,10 +701,21 @@ bool MailStore::saveSyncState()
         if (it.value() > 0)
             omObj.insert(it.key(), it.value());
     }
+    QJsonObject refObj;
+    for (auto it = m_refusedUids.cbegin(); it != m_refusedUids.cend(); ++it) {
+        QJsonObject inner;
+        for (auto uit = it.value().cbegin(); uit != it.value().cend(); ++uit) {
+            if (uit.value() > 0)
+                inner.insert(QString::number(uit.key()), uit.value());
+        }
+        if (!inner.isEmpty())
+            refObj.insert(it.key(), inner);
+    }
     const QJsonObject root{
         {QStringLiteral("highestUid"), hiObj},
         {QStringLiteral("erasedUids"), erObj},
         {QStringLiteral("omittedOlder"), omObj},
+        {QStringLiteral("refusedUids"), refObj},
     };
     const QByteArray payload = QJsonDocument(root).toJson(QJsonDocument::Compact);
     QSaveFile f(m_syncStateFile);
@@ -1311,6 +1339,7 @@ void MailStore::syncAll()
     auto staged = std::make_shared<QList<StagedFetch>>();
     auto pendingHighest = std::make_shared<QHash<QString, quint64>>();
     auto pendingOmitted = std::make_shared<QHash<QString, int>>();
+    auto pendingRefused = std::make_shared<QHash<QString, QHash<quint64, int>>>();
     auto pendingUidValidity = std::make_shared<QHash<QString, QString>>();
     auto errors = std::make_shared<QStringList>();
     auto addError = [errors](const QString &accLabel, const QString &reason) {
@@ -1319,7 +1348,7 @@ void MailStore::syncAll()
             errors->append(entry);
     };
 
-    auto finishOne = [this, remaining, staged, pendingHighest, pendingOmitted, pendingUidValidity, errors, findDuplicateIndex]() {
+    auto finishOne = [this, remaining, staged, pendingHighest, pendingOmitted, pendingRefused, pendingUidValidity, errors, findDuplicateIndex]() {
         if (*remaining > 0)
             --(*remaining);
         if (*remaining == 0) {
@@ -1327,6 +1356,7 @@ void MailStore::syncAll()
             const QVariantList prevMessages = m_messages;
             const QHash<QString, quint64> prevHighest = m_highestUid;
             const QHash<QString, int> prevOmitted = m_omittedOlder;
+            const QHash<QString, QHash<quint64, int>> prevRefused = m_refusedUids;
             const QHash<QString, QString> prevMigrated = m_migratedIds;
             bool msgChanged = false;
             bool stateDirty = false;
@@ -1375,14 +1405,26 @@ void MailStore::syncAll()
                     stateDirty = true;
                 }
             }
+            for (auto it = pendingRefused->cbegin(); it != pendingRefused->cend(); ++it) {
+                if (it.value().isEmpty()) {
+                    if (m_refusedUids.contains(it.key())) {
+                        m_refusedUids.remove(it.key());
+                        stateDirty = true;
+                    }
+                } else if (m_refusedUids.value(it.key()) != it.value()) {
+                    m_refusedUids.insert(it.key(), it.value());
+                    stateDirty = true;
+                }
+            }
 
             bool committed = true;
             if (msgChanged) {
                 if (!save()) {
-                    // Roll back in-memory messages, highestUid, omittedOlder & migration map so next sync retries cleanly!
+                    // Roll back in-memory messages, highestUid, omittedOlder, refusedUids & migration map so next sync retries cleanly!
                     m_messages = prevMessages;
                     m_highestUid = prevHighest;
                     m_omittedOlder = prevOmitted;
+                    m_refusedUids = prevRefused;
                     m_migratedIds = prevMigrated;
                     committed = false;
                 }
@@ -1391,6 +1433,7 @@ void MailStore::syncAll()
                 if (!saveSyncState()) {
                     m_highestUid = prevHighest;
                     m_omittedOlder = prevOmitted;
+                    m_refusedUids = prevRefused;
                 }
             }
 
@@ -1452,6 +1495,7 @@ void MailStore::syncAll()
             continue;
         }
 
+        constexpr int kMaxRefusedRetries = 3;
         ++(*remaining);
         auto effUv = std::make_shared<QString>(storedUv.isEmpty() ? QStringLiteral("0") : storedUv);
         auto accStateKey = std::make_shared<QString>();
@@ -1460,6 +1504,9 @@ void MailStore::syncAll()
         auto accInitialSync = std::make_shared<bool>(false);
         auto accOmittedCount = std::make_shared<int>(0);
         auto accSkippedCount = std::make_shared<int>(0);
+        auto accRefusedCount = std::make_shared<int>(0);
+        auto accRefusedExhaustedCount = std::make_shared<int>(0);
+        auto accRefusedMap = std::make_shared<QHash<quint64, int>>();
         auto accUvObserved = std::make_shared<QString>();
         auto accFetched = std::make_shared<QList<StagedFetch>>();
         const QString accKey = accId.isEmpty() ? accName : accId;
@@ -1469,7 +1516,7 @@ void MailStore::syncAll()
             target,
             email,
             pass,
-            [this, accKey, storedUv, effUv, accStateKey, accMaxUid, accLastProcessedUid, accInitialSync, accOmittedCount, accUvObserved](
+            [this, accKey, storedUv, effUv, accStateKey, accMaxUid, accLastProcessedUid, accInitialSync, accOmittedCount, accRefusedMap, accUvObserved](
                 const QString &uv, const QStringList &allUids) -> QStringList {
                 *effUv = uv.isEmpty() ? (storedUv.isEmpty() ? QStringLiteral("0") : storedUv) : uv;
                 *accUvObserved = uv;
@@ -1490,6 +1537,15 @@ void MailStore::syncAll()
 
                 if (!sortedUids.isEmpty())
                     *accMaxUid = sortedUids.last();
+
+                const QSet<quint64> serverSet(sortedUids.cbegin(), sortedUids.cend());
+                *accRefusedMap = m_refusedUids.value(*accStateKey);
+                for (auto it = accRefusedMap->begin(); it != accRefusedMap->end();) {
+                    if (!serverSet.contains(it.key()))
+                        it = accRefusedMap->erase(it);
+                    else
+                        ++it;
+                }
 
                 quint64 seenHigh = m_highestUid.value(*accStateKey, 0);
                 const QSet<quint64> erased = m_erasedUids.value(*accStateKey);
@@ -1513,6 +1569,11 @@ void MailStore::syncAll()
                 *accLastProcessedUid = seenHigh;
 
                 QList<quint64> candidates;
+                // Re-queue previously refused UIDs that still have retry attempts remaining.
+                for (auto it = accRefusedMap->cbegin(); it != accRefusedMap->cend(); ++it) {
+                    if (it.value() > 0 && it.value() < kMaxRefusedRetries)
+                        candidates.append(it.key());
+                }
                 if (seenHigh > 0) {
                     // Incremental sync: fetch EVERY UID newer than highestUid seen, oldest first (ascending).
                     for (quint64 u : sortedUids) {
@@ -1524,12 +1585,14 @@ void MailStore::syncAll()
                     *accInitialSync = true;
                     if (sortedUids.size() > kInitialSyncCap) {
                         *accOmittedCount = int(sortedUids.size() - kInitialSyncCap);
-                        candidates = sortedUids.mid(sortedUids.size() - kInitialSyncCap);
+                        candidates.append(sortedUids.mid(sortedUids.size() - kInitialSyncCap));
                     } else {
                         *accOmittedCount = 0;
-                        candidates = sortedUids;
+                        candidates.append(sortedUids);
                     }
                 }
+                std::sort(candidates.begin(), candidates.end());
+                candidates.erase(std::unique(candidates.begin(), candidates.end()), candidates.end());
 
                 // Ascending UID order (oldest first) so partial progress on disconnect/timeout is contiguous!
                 QStringList toFetch;
@@ -1544,12 +1607,15 @@ void MailStore::syncAll()
                 }
                 return toFetch;
             },
-            [this, email, accName, accId, accKey, effUv, accFetched, accLastProcessedUid](
+            [this, email, accName, accId, accKey, effUv, accFetched, accLastProcessedUid, accRefusedMap](
                 const QString &uid, const QByteArray &rawBytes, bool seen, bool flagged) {
                 bool okNum = false;
                 const quint64 uNum = uid.toULongLong(&okNum);
-                if (okNum && uNum > *accLastProcessedUid)
-                    *accLastProcessedUid = uNum;
+                if (okNum) {
+                    accRefusedMap->remove(uNum);
+                    if (uNum > *accLastProcessedUid)
+                        *accLastProcessedUid = uNum;
+                }
                 if (rawBytes.trimmed().isEmpty())
                     return;
                 const QString msgId = accKey + QStringLiteral(":uid:") + *effUv + QLatin1Char(':') + uid;
@@ -1567,8 +1633,8 @@ void MailStore::syncAll()
                 accFetched->append(StagedFetch{accId, accName, email, *effUv, uid, msgId, m});
             },
             [accId, accLabel, accStateKey, accMaxUid, accLastProcessedUid, accInitialSync, accOmittedCount,
-             accSkippedCount, accUvObserved, accFetched,
-             staged, pendingHighest, pendingOmitted, pendingUidValidity, addError, finishOne](bool ok, const QString &err) {
+             accSkippedCount, accRefusedCount, accRefusedExhaustedCount, accRefusedMap, accUvObserved, accFetched,
+             staged, pendingHighest, pendingOmitted, pendingRefused, pendingUidValidity, addError, finishOne](bool ok, const QString &err) {
                 // Always keep messages that arrived whole, even if the session dropped/timed out partway!
                 for (const StagedFetch &sf : std::as_const(*accFetched))
                     staged->append(sf);
@@ -1579,6 +1645,7 @@ void MailStore::syncAll()
                         pendingHighest->insert(*accStateKey, advanceTo);
                     if (*accInitialSync && (ok || *accLastProcessedUid > 0))
                         pendingOmitted->insert(*accStateKey, *accOmittedCount);
+                    pendingRefused->insert(*accStateKey, *accRefusedMap);
                 }
                 if (!accId.isEmpty() && !accUvObserved->isEmpty() && (ok || !accFetched->isEmpty()))
                     pendingUidValidity->insert(accId, *accUvObserved);
@@ -1586,6 +1653,16 @@ void MailStore::syncAll()
                     const QString msg = *accSkippedCount == 1
                         ? QStringLiteral("Skipped 1 message over 32 MB")
                         : QStringLiteral("Skipped %1 messages over 32 MB").arg(*accSkippedCount);
+                    addError(accLabel, msg);
+                }
+                if (*accRefusedCount > 0) {
+                    const QString msg = *accRefusedExhaustedCount > 0
+                        ? (*accRefusedCount == 1
+                            ? QStringLiteral("Skipped 1 message refused by server after %1 attempts").arg(kMaxRefusedRetries)
+                            : QStringLiteral("Skipped %1 messages refused by server").arg(*accRefusedCount))
+                        : (*accRefusedCount == 1
+                            ? QStringLiteral("Skipped 1 message refused by server (will retry)")
+                            : QStringLiteral("Skipped %1 messages refused by server (will retry)").arg(*accRefusedCount));
                     addError(accLabel, msg);
                 }
                 if (!ok && !err.isEmpty())
@@ -1599,6 +1676,19 @@ void MailStore::syncAll()
                 const quint64 uNum = uid.toULongLong(&okNum);
                 if (okNum && uNum > *accLastProcessedUid)
                     *accLastProcessedUid = uNum;
+            },
+            [accLastProcessedUid, accRefusedCount, accRefusedExhaustedCount, accRefusedMap](const QString &uid, const QString &) {
+                ++(*accRefusedCount);
+                bool okNum = false;
+                const quint64 uNum = uid.toULongLong(&okNum);
+                if (okNum) {
+                    const int nextTries = accRefusedMap->value(uNum, 0) + 1;
+                    accRefusedMap->insert(uNum, nextTries);
+                    if (nextTries >= kMaxRefusedRetries)
+                        ++(*accRefusedExhaustedCount);
+                    if (uNum > *accLastProcessedUid)
+                        *accLastProcessedUid = uNum;
+                }
             });
     }
 
