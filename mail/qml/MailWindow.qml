@@ -523,9 +523,14 @@ Window {
     }
     property string saveErrorText: ""
     property string dismissedOlderNoticeText: ""
+    property string dismissedSkippedLargeText: ""
     readonly property string olderMailNoticeText: {
         const cur = String(MailStore.olderMailNotice || "");
         return (cur === "" || cur === dismissedOlderNoticeText) ? "" : cur;
+    }
+    readonly property string skippedLargeNoticeText: {
+        const cur = String(MailStore.skippedLargeNotice || "");
+        return (cur === "" || cur === dismissedSkippedLargeText) ? "" : cur;
     }
     function reportSaveError(msg) {
         saveErrorText = String(msg || qsTr("Couldn’t save mail changes."));
@@ -2490,6 +2495,57 @@ Window {
                 }
             }
         }
+        // Lasting notice for messages over 32 MB that were skipped (sender, subject, size; 0 px when idle).
+        Rectangle {
+            id: mailSkippedLargeBanner
+            objectName: "mailSkippedLargeBanner"
+            visible: win.skippedLargeNoticeText !== "" && win.saveErrorText === ""
+            z: 93
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: mailOlderNoticeBanner.visible ? 54 : 16
+            width: Math.min(parent.width - 32, mailSkippedLargeRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            clip: true
+            color: Look.dark ? "#3b3324" : "#fff7e8"
+            border.width: 0.75
+            border.color: Look.dark ? "#7d6435" : "#e5c37e"
+            Row {
+                id: mailSkippedLargeRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "mailSkippedLargeLabel"
+                    width: Math.min(implicitWidth, Math.max(80, mailSkippedLargeBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
+                    text: win.skippedLargeNoticeText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#ffe8bd" : "#6b4708"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    objectName: "mailSkippedLargeDismissBtn"
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ffd27d" : "#8f5b00"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.dismissedSkippedLargeText = String(MailStore.skippedLargeNotice || "")
+                    }
+                }
+            }
+        }
         // Initial-sync cap notice when older messages on the server were omitted (0 px when idle).
         Rectangle {
             id: mailOlderNoticeBanner
@@ -2512,7 +2568,7 @@ Window {
                 spacing: 10
                 Text {
                     objectName: "mailOlderNoticeLabel"
-                    width: Math.min(implicitWidth, Math.max(80, mailOlderNoticeBanner.parent.width - 120))
+                    width: Math.min(implicitWidth, Math.max(80, mailOlderNoticeBanner.parent.width - 210))
                     elide: Text.ElideMiddle
                     text: win.olderMailNoticeText
                     textFormat: Text.PlainText
@@ -2522,6 +2578,25 @@ Window {
                     color: Look.dark ? "#dce8ff" : "#1c3f7a"
                     anchors.verticalCenter: parent.verticalCenter
                     renderType: Text.NativeRendering
+                }
+                Text {
+                    id: mailLoadOlderBtn
+                    objectName: "mailLoadOlderBtn"
+                    text: MailStore.syncing ? "Loading…" : "Load Older"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    opacity: MailStore.syncing ? 0.5 : 1.0
+                    color: Look.dark ? "#9bc0ff" : "#0059c9"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !MailStore.syncing
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: MailStore.loadOlderMessages()
+                    }
                 }
                 Text {
                     text: "Dismiss"

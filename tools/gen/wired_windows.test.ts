@@ -1327,6 +1327,9 @@ QtObject {
     property var rules: []
     property bool syncing: false
     property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    function loadOlderMessages() {}
     property string syncError: ""
     property int sentCalls: 0
     property int savedDrafts: 0
@@ -7181,6 +7184,10 @@ QtObject {
     property string statusText: ""
     property bool refuseNextSmtp: false
     property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    property int loadOlderCalls: 0
+    function loadOlderMessages() { loadOlderCalls += 1; }
     property var smtpCalls: []
     property var draftCalls: []
     property var sentCalls: []
@@ -7551,12 +7558,29 @@ Item {
 
             const olderBanner = findByName(mailWin, "mailOlderNoticeBanner");
             const olderLbl = findByName(mailWin, "mailOlderNoticeLabel");
-            verify(olderBanner && olderLbl);
+            const loadOlderBtn = findByName(mailWin, "mailLoadOlderBtn");
+            const largeBanner = findByName(mailWin, "mailSkippedLargeBanner");
+            const largeLbl = findByName(mailWin, "mailSkippedLargeLabel");
+            verify(olderBanner && olderLbl && loadOlderBtn && largeBanner && largeLbl);
             compare(olderBanner.visible, false);
-            MailStore.olderMailNotice = "Showing the 50 newest messages (5 older messages on server not shown)";
+            compare(largeBanner.visible, false);
+            MailStore.olderMailNotice = "70 older messages on server not shown";
             wait(20);
             compare(olderBanner.visible, true);
-            verify(olderLbl.text.indexOf("5 older messages") >= 0);
+            verify(olderLbl.text.indexOf("70 older messages") >= 0);
+            // Round VT: clicking "Load Older" triggers MailStore.loadOlderMessages() and updates notice
+            mouseClick(loadOlderBtn, loadOlderBtn.width / 2, loadOlderBtn.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(MailStore.loadOlderCalls, 1);
+            // Round VT: lasting >32 MB skipped notice displays sender/subject/size and dismisses cleanly
+            MailStore.skippedLargeNotice = 'Not downloaded (over 32 MB): “4K Raw Footage” from Alice Big (42.9 MB)';
+            wait(20);
+            compare(largeBanner.visible, true);
+            verify(largeLbl.text.indexOf("4K Raw Footage") >= 0);
+            verify(largeLbl.text.indexOf("Alice Big") >= 0);
+            mailWin.dismissedSkippedLargeText = MailStore.skippedLargeNotice;
+            wait(15);
+            compare(largeBanner.visible, false);
             mailWin.dismissedOlderNoticeText = MailStore.olderMailNotice;
             wait(15);
             compare(olderBanner.visible, false);
