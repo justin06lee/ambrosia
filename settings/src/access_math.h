@@ -94,4 +94,18 @@ inline std::string choiceToKwinModifier(std::string_view choice)
         return "Meta";
     return "Control";
 }
+
+// Verified against upstream KWin 6 (src/plugins/zoom/zoom.kcfg, zoom.cpp:442,
+// shaders/upscaler.frag:9-12):
+// - [Effect-zoom] UsePatternUpscaler (Bool, default true) enables KWin's xBRZ
+//   smooth pattern upscaler (smoothstep edge reconstruction); false falls back
+//   to plain bilinear MapTexture.
+// - Legacy PixelGridEnabled is no longer in zoom.kcfg (replaced by PixelGridZoom)
+//   and is deleted when writing UsePatternUpscaler.
+inline bool resolveZoomSmoothImages(bool hasUsePatternUpscaler, bool usePatternUpscaler, bool legacyPixelGridEnabled)
+{
+    if (hasUsePatternUpscaler)
+        return usePatternUpscaler;
+    return !legacyPixelGridEnabled;
+}
 }

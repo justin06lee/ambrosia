@@ -470,15 +470,17 @@ void Access::setMonoAudio(bool on)
 bool Access::zoomSmoothImages() const
 {
     const KConfigGroup g = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
-    if (g.hasKey("UsePatternUpscaler"))
-        return g.readEntry("UsePatternUpscaler", true);
-    return !g.readEntry("PixelGridEnabled", false);
+    return ambrosia::access::resolveZoomSmoothImages(
+        g.hasKey("UsePatternUpscaler"),
+        g.readEntry("UsePatternUpscaler", true),
+        g.readEntry("PixelGridEnabled", false));
 }
 void Access::setZoomSmoothImages(bool on)
 {
     if (!dryRun(qPrintable(u"set KWin zoom image smoothing to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
         KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
         group.writeEntry("UsePatternUpscaler", on, KConfig::Notify);
+        group.deleteEntry("PixelGridEnabled", KConfig::Notify);
         group.sync();
         if (zoom())
             effect("reconfigureEffect", "zoom");
@@ -498,7 +500,7 @@ void Access::setZoomFollowFocus(bool on)
     if (!dryRun(qPrintable(u"set KWin zoom focus tracking to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
         KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
         group.writeEntry("EnableTextCaretTracking", on, KConfig::Notify);
-        group.writeEntry("EnableFocusTracking", on, KConfig::Notify);
+        group.deleteEntry("EnableFocusTracking", KConfig::Notify);
         group.sync();
         if (zoom())
             effect("reconfigureEffect", "zoom");

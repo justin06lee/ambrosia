@@ -8644,6 +8644,11 @@ int main() {
     assert(choiceToKwinModifier("option") == "Alt");
     assert(choiceToKwinModifier("command") == "Meta");
     assert(choiceToKwinModifier("bogus") == "Control");
+    // Round WL: UsePatternUpscaler takes precedence when present; legacy PixelGridEnabled falls back inverted when absent
+    assert(resolveZoomSmoothImages(true, true, true) == true);
+    assert(resolveZoomSmoothImages(true, false, false) == false);
+    assert(resolveZoomSmoothImages(false, true, true) == false);
+    assert(resolveZoomSmoothImages(false, true, false) == true);
     std::cout << "VU_ACCESS_OK\\n";
     return 0;
 }
@@ -8658,7 +8663,9 @@ int main() {
             const accessCpp = readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8");
             expect(accessCpp).toContain("PointerAxisGestureModifiers");
             expect(accessCpp).toContain("UsePatternUpscaler");
+            expect(accessCpp).toContain('group.deleteEntry("PixelGridEnabled", KConfig::Notify)');
             expect(accessCpp).toContain("EnableTextCaretTracking");
+            expect(accessCpp).toContain('group.deleteEntry("EnableFocusTracking", KConfig::Notify)');
             expect(accessCpp).toContain("bool Access::scrollZoom()");
             expect(accessCpp).toContain("void Access::setScrollZoom(bool on)");
         } finally {
