@@ -16487,6 +16487,116 @@ int main(int argc, char **argv) {
         assert(!turned.isNull() && turned.size() == QSize(16, 32));
     }
 
+    // 13) Round AAB: Lossless JPEG turn (jpegtran -copy all) strips stale EXIF thumbnail
+    //     and MPF APP2 on the staged file BEFORE fsync/rename, while keeping ICC_PROFILE,
+    //     camera notes, AND keeping EXIF Orientation (6) untouched!
+    {
+        auto putU16LE = [](QByteArray &b, quint16 v) {
+            b.append(char(v & 0xFF));
+            b.append(char((v >> 8) & 0xFF));
+        };
+        auto putU32LE = [](QByteArray &b, quint32 v) {
+            b.append(char(v & 0xFF));
+            b.append(char((v >> 8) & 0xFF));
+            b.append(char((v >> 16) & 0xFF));
+            b.append(char((v >> 24) & 0xFF));
+        };
+        auto makeSeg = [](quint8 marker, const QByteArray &payload) {
+            QByteArray s;
+            const int len = payload.size() + 2;
+            s.append(char(0xFF));
+            s.append(char(marker));
+            s.append(char((len >> 8) & 0xFF));
+            s.append(char(len & 0xFF));
+            s.append(payload);
+            return s;
+        };
+
+        QImage thumb(8, 8, QImage::Format_RGB32);
+        thumb.fill(QColor(250, 10, 200));
+        QByteArray thumbJpg;
+        { QBuffer tb(&thumbJpg); assert(tb.open(QIODevice::WriteOnly)); assert(thumb.save(&tb, "JPEG", 80)); }
+
+        const QByteArray makeStr("LosslessCam\\0", 12);
+        const quint32 makeOff = 50;
+        const quint32 ifd1OffL = 62;
+        const quint32 thumbOffL = 92;
+        QByteArray tiff;
+        tiff.append("II", 2);
+        putU16LE(tiff, 0x002A);
+        putU32LE(tiff, 8);
+        putU16LE(tiff, 3);
+        putU16LE(tiff, 0x010F); putU16LE(tiff, 2); putU32LE(tiff, 12); putU32LE(tiff, makeOff);
+        putU16LE(tiff, 0x0112); putU16LE(tiff, 3); putU32LE(tiff, 1); putU16LE(tiff, 6); putU16LE(tiff, 0);
+        putU16LE(tiff, 0x0100); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, 32);
+        putU32LE(tiff, ifd1OffL);
+        assert(tiff.size() == int(makeOff));
+        tiff.append(makeStr);
+        assert(tiff.size() == int(ifd1OffL));
+        putU16LE(tiff, 2);
+        putU16LE(tiff, 0x0201); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, thumbOffL);
+        putU16LE(tiff, 0x0202); putU16LE(tiff, 4); putU32LE(tiff, 1); putU32LE(tiff, quint32(thumbJpg.size()));
+        putU32LE(tiff, 0);
+        assert(tiff.size() == int(thumbOffL));
+        tiff.append(thumbJpg);
+
+        const QByteArray exifSeg = makeSeg(0xE1, QByteArray("Exif\\0\\0", 6) + tiff);
+        const QByteArray mpfSeg = makeSeg(0xE2, QByteArray("MPF\\0II*\\0", 8) + QByteArray("LOSSLESS_MPF"));
+
+        const QString p = dir + "/aab_lossless_meta.jpg";
+        QImage orig(32, 16, QImage::Format_RGB32);
+        orig.setColorSpace(QColorSpace::DisplayP3);
+        orig.fill(QColor(20, 140, 230));
+        assert(orig.save(p, "JPEG", 95));
+        {
+            QFile rf(p); assert(rf.open(QIODevice::ReadOnly));
+            const QByteArray withMeta = Edits::injectJpegMetadata(rf.readAll(), exifSeg + mpfSeg);
+            rf.close();
+            QFile wf(p); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(wf.write(withMeta) == withMeta.size());
+        }
+        assert(Edits::losslessTurnJpeg(p, 1));
+
+        QByteArray saved;
+        { QFile rf(p); assert(rf.open(QIODevice::ReadOnly)); saved = rf.readAll(); }
+        bool sawExif = false;
+        bool sawMpf = false;
+        int iccCount = 0;
+        int pos = 2;
+        while (pos + 4 <= saved.size()) {
+            if (quint8(saved[pos]) != 0xFF) break;
+            while (pos < saved.size() && quint8(saved[pos]) == 0xFF) ++pos;
+            if (pos >= saved.size()) break;
+            const quint8 marker = quint8(saved[pos++]);
+            if (marker == 0xDA || marker == 0xD9) break;
+            if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+            if (pos + 2 > saved.size()) break;
+            const int segLen = (quint8(saved[pos]) << 8) | quint8(saved[pos + 1]);
+            if (segLen < 2 || pos + segLen > saved.size()) break;
+            const QByteArray pl = saved.mid(pos + 2, segLen - 2);
+            if (marker == 0xE2) {
+                if (pl.startsWith(QByteArray("MPF\\0", 4))) sawMpf = true;
+                if (pl.startsWith(QByteArray("ICC_PROFILE\\0", 12))) ++iccCount;
+            } else if (marker == 0xE1 && pl.startsWith(QByteArray("Exif\\0\\0", 6))) {
+                sawExif = true;
+                assert(pl.contains("LosslessCam"));
+                // Orientation MUST remain 6 (NOT reset to 1!)
+                assert(quint8(pl[36]) == 6 && quint8(pl[37]) == 0);
+                // IFD1 nextIFDOffset MUST be 0 and stale thumbnail JPEG bytes stripped!
+                assert(pl[52] == 0 && pl[53] == 0 && pl[54] == 0 && pl[55] == 0);
+                assert(!pl.contains(QByteArrayLiteral("\\xFF\\xD8")));
+                assert(!pl.contains(QByteArrayLiteral("\\xFF\\xD9")));
+            }
+            pos += segLen;
+        }
+        assert(sawExif);
+        assert(!sawMpf);
+        assert(iccCount == 1);
+        const QImageReader r(p);
+        assert(r.size() == QSize(16, 32));
+        assert(r.transformation() == QImageIOHandler::TransformationRotate90);
+    }
+
     std::puts("ZP_PREVIEW_SAVE_OK");
     return 0;
 }
