@@ -50,12 +50,15 @@ Page {
             }
         }
         Item {
+            objectName: "a11yZoomTrackpadRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
-                width: trackpadZoomSwitch.x - x - 12
+                width: trackpadZoomUnavailable.x - x - 12
                 spacing: 2
                 Label { text: qsTr("Use trackpad gesture to zoom") }
                 Label {
@@ -67,27 +70,30 @@ Page {
                     text: qsTr("Double-tap three fingers to toggle zoom\nDouble-tap three fingers and drag to change zoom")
                 }
             }
-            Switch {
-                id: trackpadZoomSwitch
+            Label {
+                id: trackpadZoomUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 11
-                checked: Preferences.all.zoomTrackpadGesture ?? false
-                onToggled: Preferences.set("zoomTrackpadGesture", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
+            objectName: "a11yZoomScrollRow"
             width: parent.width
             height: 37
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use scroll gesture with modifier keys to zoom")
             }
-            Switch {
+            Label {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.zoomScrollGesture ?? false
-                onToggled: Preferences.set("zoomScrollGesture", !checked)
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -105,7 +111,7 @@ Page {
                     { text: qsTr("⌥ Option"), value: "option" },
                     { text: qsTr("⌘ Command"), value: "command" },
                 ]
-                readonly property string currentVal: Preferences.all.zoomScrollModifier ?? "control"
+                readonly property string currentVal: Access.scrollZoomModifier || "control"
                 readonly property string currentText: {
                     for (let i = 0; i < modItems.length; i++)
                         if (modItems[i].value === currentVal)
@@ -154,10 +160,7 @@ Page {
                 PopupMenu {
                     id: zoomModMenu
                     items: zoomModCombo.modItems
-                    onChosen: (v) => {
-                        Preferences.set("zoomScrollModifier", v);
-                        Access.scrollZoomModifier = v;
-                    }
+                    onChosen: (v) => Access.scrollZoomModifier = v
                 }
             }
         }
@@ -224,39 +227,27 @@ Page {
             Switch {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.invertColors ?? Access.invertColors
-                onToggled: {
-                    const next = !checked;
-                    Preferences.set("invertColors", next);
-                    Access.invertColors = next;
-                }
+                checked: Access.invertColors
+                onToggled: Access.invertColors = !checked
             }
         }
         Item {
+            objectName: "a11yInvertModeRow"
             width: parent.width
             height: 36.5
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Invert colors mode")
             }
-            Row {
+            Label {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 14
-                RadioRow {
-                    text: qsTr("Smart")
-                    enabled: Preferences.all.invertColors ?? false
-                    checked: (Preferences.all.invertColorsMode ?? "smart") === "smart"
-                    onClicked: Preferences.set("invertColorsMode", "smart")
-                }
-                RadioRow {
-                    text: qsTr("Classic")
-                    enabled: Preferences.all.invertColors ?? false
-                    checked: (Preferences.all.invertColorsMode ?? "smart") === "classic"
-                    onClicked: Preferences.set("invertColorsMode", "classic")
-                }
+                color: Theme.color.label.secondary
+                text: qsTr("Classic only")
             }
         }
         Item {
@@ -320,12 +311,15 @@ Page {
             }
         }
         Item {
+            objectName: "a11yDimFlashingRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
-                width: dimFlashSwitch.x - x - 14
+                width: dimFlashUnavailable.x - x - 14
                 spacing: 2
                 Label { text: qsTr("Dim flashing lights") }
                 Label {
@@ -338,12 +332,12 @@ Page {
                     text: qsTr("Video content that depicts repeated flashing or strobing lights will be automatically dimmed.")
                 }
             }
-            Switch {
-                id: dimFlashSwitch
+            Label {
+                id: dimFlashUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 11
-                checked: Preferences.all.dimFlashingLights ?? false
-                onToggled: Preferences.set("dimFlashingLights", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -362,21 +356,21 @@ Page {
             }
         }
         Item {
+            objectName: "a11yDisplayContrastRow"
             width: parent.width
-            height: 50
+            height: 37
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
-                y: 10
+                anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Display contrast")
             }
-            Slider {
+            Label {
                 x: parent.width - Look.boxPadding - width
-                y: 7
-                trackWidth: 243
-                ticks: 5
-                captions: [qsTr("Normal"), qsTr("Maximum")]
-                value: Preferences.all.displayContrast ?? 0
-                onMoved: (v) => Preferences.set("displayContrast", v)
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -388,23 +382,11 @@ Page {
         visible: page.kind === "display"
         Item {
             id: textSizeRow
+            objectName: "a11yTextSizeRow"
             width: parent.width
             height: 66
-            activeFocusOnTab: true
-            Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Text size: ") + (Preferences.all.textSize ?? qsTr("Default"))
-            Keys.onSpacePressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
-            Keys.onReturnPressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
-            Keys.onEnterPressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
-            Rectangle {
-                visible: textSizeRow.activeFocus
-                anchors.fill: parent
-                anchors.margins: 2
-                radius: 6
-                color: "transparent"
-                border.width: 2
-                border.color: Look.focusRing
-            }
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
@@ -421,28 +403,13 @@ Page {
                     text: qsTr("Set your preferred reading size for supported apps and system features.")
                 }
             }
-            Row {
+            Label {
                 id: textSizeRight
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.color.label.secondary
-                    text: Preferences.all.textSize ?? qsTr("Default")
-                }
-                Glyph {
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "chevronRight"
-                    size: 11
-                    color: Theme.color.label.tertiary
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: textSizeSheet.open = true
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -570,18 +537,21 @@ Page {
             }
         }
         Item {
+            objectName: "a11yAutoPlayRow"
             width: parent.width
             height: 36
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Auto-play animated images")
             }
-            Switch {
+            Label {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.autoPlayAnimatedImages ?? true
-                onToggled: Preferences.set("autoPlayAnimatedImages", !checked)
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -656,12 +626,8 @@ Page {
             Switch {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.monoAudio ?? Access.monoAudio
-                onToggled: {
-                    const next = !checked;
-                    Preferences.set("monoAudio", next);
-                    Access.monoAudio = next;
-                }
+                checked: Access.monoAudio
+                onToggled: Access.monoAudio = !checked
             }
         }
     }
@@ -854,12 +820,15 @@ Page {
     Box {
         visible: page.kind === "audio"
         Item {
+            objectName: "a11yHeadphoneAccommRow"
             width: parent.width
             height: 54
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
-                width: hpAccommSwitch.x - x - 14
+                width: hpAccommUnavailable.x - x - 14
                 spacing: 2
                 Label { text: qsTr("Headphone Accommodations") }
                 Label {
@@ -869,12 +838,12 @@ Page {
                     text: qsTr("Customize audio for supported headphones.")
                 }
             }
-            Switch {
-                id: hpAccommSwitch
+            Label {
+                id: hpAccommUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 11
-                checked: Preferences.all.headphoneAccommodations ?? false
-                onToggled: Preferences.set("headphoneAccommodations", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -892,8 +861,11 @@ Page {
     Box {
         visible: page.kind === "keyboard"
         Item {
+            objectName: "a11yFullKeyboardRow"
             width: parent.width
             height: 183
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
@@ -919,21 +891,13 @@ Page {
                     text: qsTr("• To show help: Tab H\n• To move forward: Tab\n• To move backward: ⇧ Tab\n• To activate: Space\n• To move inside groups: ↑, ↓, ←, and →\n• To move to next item: ⌃ Tab\n• To move to previous item: ⌃ ⇧ Tab")
                 }
             }
-            Row {
+            Label {
                 id: fkaRight
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 11
-                spacing: 10
-                Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: Preferences.all.fullKeyboardAccess ?? false
-                    onToggled: Preferences.set("fullKeyboardAccess", !checked)
-                }
-                InfoButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { kbOptionsSheet.heading = qsTr("Full Keyboard Access"); kbOptionsSheet.open = true }
-                }
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -1038,8 +1002,11 @@ Page {
     Box {
         visible: page.kind === "keyboard"
         Item {
+            objectName: "a11yKeyboardRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
@@ -1056,26 +1023,21 @@ Page {
                     text: qsTr("The Accessibility Keyboard lets you type and interact with Ambrosia without using a hardware keyboard.")
                 }
             }
-            Row {
+            Label {
                 id: a11yKbRight
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 11
-                spacing: 10
-                Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: Preferences.all.accessibilityKeyboard ?? false
-                    onToggled: Preferences.set("accessibilityKeyboard", !checked)
-                }
-                InfoButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { kbOptionsSheet.heading = qsTr("Accessibility Keyboard"); kbOptionsSheet.open = true }
-                }
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
+            objectName: "a11yPanelEditorRow"
             width: parent.width
             height: 48
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -1087,13 +1049,13 @@ Page {
                 lineHeight: 14
                 text: qsTr("The Panel Editor allows you to customize the panels shown by Accessibility Keyboard.")
             }
-            PushButton {
+            Label {
                 id: panelEditorBtn
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Panel Editor…")
-                onClicked: { kbOptionsSheet.heading = qsTr("Panel Editor"); kbOptionsSheet.open = true }
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -1135,11 +1097,8 @@ Page {
                 lead: 24
                 maxGap: 6
                 endPad: 4.5
-                value: Preferences.all.a11yDoubleClickSpeed ?? 0.81
-                onMoved: (v) => {
-                    Preferences.set("a11yDoubleClickSpeed", v);
-                    Access.doubleClickSpeed = v;
-                }
+                value: Access.doubleClickSpeed
+                onMoved: (v) => Access.doubleClickSpeed = v
             }
         }
         Item {
@@ -1353,23 +1312,15 @@ Page {
             FormRow {
                 label: qsTr("Smooth images")
                 Switch {
-                    checked: Preferences.all.zoomSmoothImages ?? Access.zoomSmoothImages
-                    onToggled: {
-                        const next = !checked;
-                        Preferences.set("zoomSmoothImages", next);
-                        Access.zoomSmoothImages = next;
-                    }
+                    checked: Access.zoomSmoothImages
+                    onToggled: Access.zoomSmoothImages = !checked
                 }
             }
             FormRow {
                 label: qsTr("Zoom follows keyboard focus")
                 Switch {
-                    checked: Preferences.all.zoomFollowFocus ?? Access.zoomFollowFocus
-                    onToggled: {
-                        const next = !checked;
-                        Preferences.set("zoomFollowFocus", next);
-                        Access.zoomFollowFocus = next;
-                    }
+                    checked: Access.zoomFollowFocus
+                    onToggled: Access.zoomFollowFocus = !checked
                 }
             }
         }
@@ -1452,42 +1403,6 @@ Page {
     }
 
     Sheet {
-        id: textSizeSheet
-        settings: page.settings
-        sheetWidth: 380
-        below: 20
-        onAccepted: close()
-        Label {
-            font.weight: 600
-            text: qsTr("Text Size")
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Preferred reading size")
-                PopUpButton {
-                    items: [
-                        { text: qsTr("Small"), value: "Small" },
-                        { text: qsTr("Default"), value: "Default" },
-                        { text: qsTr("Large"), value: "Large" },
-                        { text: qsTr("Extra Large"), value: "Extra Large" },
-                    ]
-                    current: Preferences.all.textSize ?? "Default"
-                    onChosen: (v) => Preferences.set("textSize", v)
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                primary: true
-                minimumWidth: 70
-                text: qsTr("Done")
-                onClicked: textSizeSheet.accepted()
-            }
-        ]
-    }
-
-    Sheet {
         id: kbOptionsSheet
         property string heading: qsTr("Keyboard Options")
         settings: page.settings
@@ -1503,19 +1418,18 @@ Page {
             FormRow {
                 label: qsTr("Beep when a modifier key is set")
                 Switch {
-                    checked: Preferences.all.stickyKeysBeep ?? Access.stickyKeysBeep
-                    onToggled: {
-                        const next = !checked;
-                        Preferences.set("stickyKeysBeep", next);
-                        Access.stickyKeysBeep = next;
-                    }
+                    checked: Access.stickyKeysBeep
+                    onToggled: Access.stickyKeysBeep = !checked
                 }
             }
             FormRow {
+                objectName: "a11yStickyOverlayRow"
+                enabled: false
+                opacity: 0.55
                 label: qsTr("Display pressed keys on screen")
-                Switch {
-                    checked: Preferences.all.stickyKeysOverlay ?? true
-                    onToggled: Preferences.set("stickyKeysOverlay", !checked)
+                Label {
+                    color: Theme.color.label.secondary
+                    text: qsTr("Not available")
                 }
             }
         }

@@ -5182,6 +5182,35 @@ Item {
                     compare(r.enabled, false);
                 }
 
+                // Round VP: AccessibilityOptionsPage unbacked rows disabled Not available across Zoom/Display/Motion/Audio/Keyboard
+                setWin.choose("accessibility-options?zoom");
+                wait(40);
+                for (const name of ["a11yZoomTrackpadRow", "a11yZoomScrollRow"]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+                setWin.choose("accessibility-options?display");
+                wait(40);
+                for (const name of ["a11yInvertModeRow", "a11yDimFlashingRow", "a11yDisplayContrastRow", "a11yTextSizeRow"]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+                setWin.choose("accessibility-options?motion");
+                wait(30);
+                compare(findByName(setWin, "a11yAutoPlayRow").enabled, false);
+                setWin.choose("accessibility-options?audio");
+                wait(30);
+                compare(findByName(setWin, "a11yHeadphoneAccommRow").enabled, false);
+                setWin.choose("accessibility-options?keyboard");
+                wait(30);
+                for (const name of ["a11yFullKeyboardRow", "a11yKeyboardRow", "a11yPanelEditorRow"]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);
