@@ -406,3 +406,110 @@ Item {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test("Round TB: PdfEncryptionViewerPane (Inspector Encryption tab) & SearchBanner are reachable and interactive via real qmltestrunner clicks", async () => {
+    const root = join(import.meta.dir, "..");
+    const { scanReachability } = await import(join(root, "tools/reachability.ts"));
+    const reach = scanReachability(root);
+    expect(reach.reachableSet.has("preview-app/qml/PdfEncryptionViewerPane.qml")).toBe(true);
+    expect(reach.reachableSet.has("preview-app/qml/SearchBanner.qml")).toBe(true);
+
+    const runner = "/opt/homebrew/bin/qmltestrunner";
+    const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-tb-preview-"));
+    try {
+        writeFileSync(
+            join(dir, "tst_tb_preview.qml"),
+            `import QtQuick
+import QtTest
+import "file://${join(root, "preview-app/qml")}" as Prev
+
+Item {
+    width: 800
+    height: 500
+
+    property int prevs: 0
+    property int nexts: 0
+    property int dones: 0
+
+    Prev.SearchBanner {
+        id: banner
+        width: 761
+        matchSummary: "5 matches"
+        onPrevMatch: prevs += 1
+        onNextMatch: nexts += 1
+        onDoneClicked: dones += 1
+    }
+
+    Prev.PdfEncryptionViewerPane {
+        id: encPane
+        y: 40
+        permissionsKnown: false
+        allowPrinting: false
+        allowCopying: false
+        canEdit: false
+    }
+
+    TestCase {
+        name: "PreviewWiredRoundTB"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_search_banner_and_unknown_permissions() {
+            const rankBtn = findByName(banner, "rankBtn");
+            const orderBtn = findByName(banner, "orderBtn");
+            const prevBtn = findByName(banner, "prevMatchBtn");
+            const nextBtn = findByName(banner, "nextMatchBtn");
+            const doneBtn = findByName(banner, "doneBtn");
+            verify(rankBtn && orderBtn && prevBtn && nextBtn && doneBtn);
+
+            compare(banner.sortMode, 0);
+            mouseClick(orderBtn, orderBtn.width / 2, orderBtn.height / 2, Qt.LeftButton);
+            compare(banner.sortMode, 1);
+            mouseClick(rankBtn, rankBtn.width / 2, rankBtn.height / 2, Qt.LeftButton);
+            compare(banner.sortMode, 0);
+
+            mouseClick(nextBtn, nextBtn.width / 2, nextBtn.height / 2, Qt.LeftButton);
+            mouseClick(prevBtn, prevBtn.width / 2, prevBtn.height / 2, Qt.LeftButton);
+            mouseClick(doneBtn, doneBtn.width / 2, doneBtn.height / 2, Qt.LeftButton);
+            compare(nexts, 1);
+            compare(prevs, 1);
+            compare(dones, 1);
+
+            // Unknown permissions render Unknown (not Allowed/Not allowed)
+            const printBadge = findByName(encPane, "permBadge_printing");
+            verify(printBadge !== null);
+            compare(printBadge.isKnown, false);
+            verify(printBadge.Accessible.name.indexOf("Unknown") >= 0);
+        }
+    }
+}
+`,
+        );
+        const run = spawnSync(
+            runner,
+            [
+                "-platform", "offscreen",
+                "-import", join(root, "dist/qml"),
+                "-import", join(root, "tools/qmlshot/stubs"),
+                "-input", dir,
+            ],
+            { encoding: "utf8", timeout: 20000 },
+        );
+        if (run.status !== 0)
+            throw new Error(`qmltestrunner PreviewWiredRoundTB failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+        expect(run.stdout).toContain("PASS   : qmltestrunner::PreviewWiredRoundTB::test_search_banner_and_unknown_permissions()");
+        expect(run.stderr).not.toContain("ReferenceError");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
