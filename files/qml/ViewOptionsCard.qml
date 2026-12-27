@@ -84,7 +84,7 @@ Item {
     readonly property color cbOnInk: activeControls ? Theme.accent.fg : (dark ? "#e3e2e2" : "#212121")
     readonly property color trackFill: activeControls ? Theme.accent.bg : (dark ? "#585656" : "#cbcbcb")
     readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
-    readonly property color tickColor: dark ? "#5c5c5c" : "#d0d0d0"
+    readonly property color tickColor: dark ? "#636262" : "#c5c5c5"
     readonly property color iconGlyph: dark ? "#a7a7a7" : "#8b8b8b"
     readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color bodyInk: dark ? "#e1e1e1" : "#2c2c2c"
@@ -418,14 +418,14 @@ Item {
             }
         }
 
-        // Tick dots below track (y = 14 pt, x from 4.5 to width-6)
+        // Tick dots below track (2×2 pt circles, center y = 15.0 pt)
         Repeater {
             model: ts.ticks
             delegate: Rectangle {
                 required property int index
-                x: 4.5 + (ts.ticks > 1 ? index * (ts.width - 10.5) / (ts.ticks - 1) : 0)
-                y: 14
-                width: 1.5; height: 1.5; radius: 0.75
+                x: 3.75 + (ts.ticks > 1 ? index * (ts.width - 10.0) / (ts.ticks - 1) : 0)
+                y: 14.0
+                width: 2; height: 2; radius: 1
                 color: sheet.tickColor
             }
         }
@@ -441,10 +441,11 @@ Item {
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "#000000"
-                shadowOpacity: 0.10
-                shadowBlur: 0.3
-                shadowVerticalOffset: 0.5
-                blurMax: 4
+                shadowOpacity: 0.14
+                shadowBlur: 0.58
+                shadowVerticalOffset: 1.5
+                blurMax: 14
+                paddingRect: Qt.rect(6, 4, 6, 10)
             }
         }
 
@@ -651,53 +652,89 @@ Item {
                     color: sheet.ink
                 }
 
-                // Small document icon left of Icon size slider (x=20.5, y=147.5, 15×18 pt with soft light shadow)
+                // Small document icon left of Icon size slider (body x=22.0..34.0, y=149.0..163.5)
                 Canvas {
-                    x: 20.5; y: 147.5; width: 15; height: 18
+                    x: 21.5; y: 148.5; width: 13.5; height: 17.5
                     property bool isDark: Theme.dark
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
-                        const ox = 1.0, oy = 1.0, pw = 13.0, ph = 15.5, fold = 4.2;
-                        ctx.save();
+                        const ox = 0.5, oy = 0.5, pw = 12.2, ph = 14.3, r = 1.0, fold = 4.5;
+                        const tracePage = (dy) => {
+                            ctx.beginPath();
+                            ctx.moveTo(ox + r, oy + dy);
+                            ctx.lineTo(ox + pw - fold, oy + dy);
+                            ctx.lineTo(ox + pw, oy + dy + fold);
+                            ctx.lineTo(ox + pw, oy + dy + ph - r);
+                            ctx.quadraticCurveTo(ox + pw, oy + dy + ph, ox + pw - r, oy + dy + ph);
+                            ctx.lineTo(ox + r, oy + dy + ph);
+                            ctx.quadraticCurveTo(ox, oy + dy + ph, ox, oy + dy + ph - r);
+                            ctx.lineTo(ox, oy + dy + r);
+                            ctx.quadraticCurveTo(ox, oy + dy, ox + r, oy + dy);
+                            ctx.closePath();
+                        };
+                        // Thin bottom contact shadow only (no side/top blur washout)
                         if (!isDark) {
-                            ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
-                            ctx.shadowBlur = 2.0;
-                            ctx.shadowOffsetX = 0;
-                            ctx.shadowOffsetY = 0.8;
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.4, oy + ph - 0.3, pw - 0.8, 1.5, 0.7, 0.7);
+                            ctx.fill();
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.5, oy + ph - 0.5, pw - 1.0, 1.0, 0.5, 0.5);
+                            ctx.fill();
+                        } else {
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.4, oy + ph - 0.3, pw - 0.8, 1.0, 0.5, 0.5);
+                            ctx.fill();
                         }
-                        ctx.beginPath();
-                        ctx.moveTo(ox + 0.6, oy + 0.6);
-                        ctx.lineTo(ox + pw - fold, oy + 0.6);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.lineTo(ox + pw - 0.6, oy + ph - 0.6);
-                        ctx.lineTo(ox + 0.6, oy + ph - 0.6);
-                        ctx.closePath();
-                        const grad = ctx.createLinearGradient(0, oy + 0.6, 0, oy + ph - 0.6);
-                        grad.addColorStop(0, "#eeeeee");
-                        grad.addColorStop(0.5, "#f4f4f4");
-                        grad.addColorStop(1, "#f9f9f9");
+                        // Crisp page body with soft vertical gradient
+                        tracePage(0);
+                        const grad = ctx.createLinearGradient(0, oy, 0, oy + ph);
+                        grad.addColorStop(0.0, "#ececec");
+                        grad.addColorStop(0.5, "#f3f3f3");
+                        grad.addColorStop(1.0, "#f9f9f9");
                         ctx.fillStyle = grad;
                         ctx.fill();
+                        // Soft crease shadow & inner crisp Light hairline (strictly clipped inside page)
+                        ctx.save();
+                        tracePage(0);
+                        ctx.clip();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#e6e6e6";
+                            ctx.lineWidth = 1.0;
+                            ctx.stroke();
+                        }
+                        const fx = ox + pw - fold, fy = oy + fold;
+                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.0);
+                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.24)");
+                        shB.addColorStop(0.5, "rgba(0, 0, 0, 0.09)");
+                        shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shB;
+                        ctx.fillRect(fx - 1.2, fy, fold + 1.4, 2.0);
+                        const shL = ctx.createLinearGradient(fx, 0, fx - 1.8, 0);
+                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.20)");
+                        shL.addColorStop(0.55, "rgba(0, 0, 0, 0.07)");
+                        shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shL;
+                        ctx.fillRect(fx - 1.8, oy, 1.8, fold + 1.2);
+                        // Bright turned corner flap in both Light and Dark
+                        ctx.beginPath();
+                        ctx.moveTo(fx, oy);
+                        ctx.lineTo(fx, fy - 0.6);
+                        ctx.quadraticCurveTo(fx, fy, fx + 0.6, fy);
+                        ctx.lineTo(ox + pw, fy);
+                        ctx.closePath();
+                        const fg = ctx.createLinearGradient(fx, fy, fx + fold * 0.65, oy + fold * 0.35);
+                        fg.addColorStop(0.0, "#fefefe");
+                        fg.addColorStop(0.6, "#f4f4f4");
+                        fg.addColorStop(1.0, "#ebebeb");
+                        ctx.fillStyle = fg;
+                        ctx.fill();
                         ctx.restore();
-                        // Fold shadow & turned corner
-                        ctx.beginPath();
-                        ctx.moveTo(ox + pw - fold - 0.8, oy + fold + 0.8);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold + 0.8);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.lineTo(ox + pw - fold, oy + fold);
-                        ctx.closePath();
-                        ctx.fillStyle = isDark ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.08)";
-                        ctx.fill();
-                        ctx.beginPath();
-                        ctx.moveTo(ox + pw - fold, oy + 0.6);
-                        ctx.lineTo(ox + pw - fold, oy + fold);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.closePath();
-                        ctx.fillStyle = isDark ? "#b6b6b6" : "#fcfcfc";
-                        ctx.fill();
                     }
                 }
 
@@ -716,53 +753,93 @@ Item {
                     }
                 }
 
-                // Large document icon right of Icon size slider (x=187.0, y=140.5, 26×32 pt with soft light shadow)
+                // Large document icon right of Icon size slider (body x=189.0..211.0, y=142.0..171.0)
                 Canvas {
-                    x: 187.0; y: 140.5; width: 26; height: 32
+                    x: 188.5; y: 141.5; width: 23.5; height: 32.0
                     property bool isDark: Theme.dark
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
-                        const ox = 1.5, oy = 1.0, pw = 23.0, ph = 29.0, fold = 7.8;
-                        ctx.save();
+                        const ox = 0.5, oy = 0.5, pw = 22.2, ph = 28.0, r = 1.5, fold = 8.2;
+                        const tracePage = (dy) => {
+                            ctx.beginPath();
+                            ctx.moveTo(ox + r, oy + dy);
+                            ctx.lineTo(ox + pw - fold, oy + dy);
+                            ctx.lineTo(ox + pw, oy + dy + fold);
+                            ctx.lineTo(ox + pw, oy + dy + ph - r);
+                            ctx.quadraticCurveTo(ox + pw, oy + dy + ph, ox + pw - r, oy + dy + ph);
+                            ctx.lineTo(ox + r, oy + dy + ph);
+                            ctx.quadraticCurveTo(ox, oy + dy + ph, ox, oy + dy + ph - r);
+                            ctx.lineTo(ox, oy + dy + r);
+                            ctx.quadraticCurveTo(ox, oy + dy, ox + r, oy + dy);
+                            ctx.closePath();
+                        };
+                        // Crisp thin bottom shadow only (no washed-out blur halo on sides/top)
                         if (!isDark) {
-                            ctx.shadowColor = "rgba(0, 0, 0, 0.24)";
-                            ctx.shadowBlur = 2.4;
-                            ctx.shadowOffsetX = 0;
-                            ctx.shadowOffsetY = 1.0;
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.5, oy + ph - 0.2, pw - 1.0, 1.7, 0.85, 0.85);
+                            ctx.fill();
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.7, oy + ph - 0.5, pw - 1.4, 1.3, 0.65, 0.65);
+                            ctx.fill();
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.8, oy + ph - 0.6, pw - 1.6, 0.8, 0.4, 0.4);
+                            ctx.fill();
+                        } else {
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
+                            ctx.beginPath();
+                            ctx.roundedRect(ox + 0.6, oy + ph - 0.3, pw - 1.2, 1.0, 0.5, 0.5);
+                            ctx.fill();
                         }
-                        ctx.beginPath();
-                        ctx.moveTo(ox + 0.6, oy + 0.6);
-                        ctx.lineTo(ox + pw - fold, oy + 0.6);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.lineTo(ox + pw - 0.6, oy + ph - 0.6);
-                        ctx.lineTo(ox + 0.6, oy + ph - 0.6);
-                        ctx.closePath();
-                        const grad = ctx.createLinearGradient(0, oy + 0.6, 0, oy + ph - 0.6);
-                        grad.addColorStop(0, "#eeeeee");
-                        grad.addColorStop(0.5, "#f4f4f4");
-                        grad.addColorStop(1, "#f9f9f9");
+                        // Crisp page body with soft vertical gradient
+                        tracePage(0);
+                        const grad = ctx.createLinearGradient(0, oy, 0, oy + ph);
+                        grad.addColorStop(0.0, "#ececec");
+                        grad.addColorStop(0.5, "#f3f3f3");
+                        grad.addColorStop(1.0, "#f9f9f9");
                         ctx.fillStyle = grad;
                         ctx.fill();
+                        // Soft fold crease shadow & inner crisp Light hairline (strictly clipped inside page)
+                        ctx.save();
+                        tracePage(0);
+                        ctx.clip();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#e6e6e6";
+                            ctx.lineWidth = 1.0;
+                            ctx.stroke();
+                        }
+                        const fx = ox + pw - fold, fy = oy + fold;
+                        const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.8);
+                        shB.addColorStop(0.0, "rgba(0, 0, 0, 0.28)");
+                        shB.addColorStop(0.45, "rgba(0, 0, 0, 0.11)");
+                        shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shB;
+                        ctx.fillRect(fx - 2.0, fy, fold + 2.2, 2.8);
+                        const shL = ctx.createLinearGradient(fx, 0, fx - 2.5, 0);
+                        shL.addColorStop(0.0, "rgba(0, 0, 0, 0.24)");
+                        shL.addColorStop(0.5, "rgba(0, 0, 0, 0.09)");
+                        shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                        ctx.fillStyle = shL;
+                        ctx.fillRect(fx - 2.5, oy, 2.5, fold + 1.8);
+                        // Light folded corner flap in both Light and Dark
+                        ctx.beginPath();
+                        ctx.moveTo(fx, oy);
+                        ctx.lineTo(fx, fy - 1.0);
+                        ctx.quadraticCurveTo(fx, fy, fx + 1.0, fy);
+                        ctx.lineTo(ox + pw, fy);
+                        ctx.closePath();
+                        const fg = ctx.createLinearGradient(fx, fy, fx + fold * 0.65, oy + fold * 0.35);
+                        fg.addColorStop(0.0, "#fefefe");
+                        fg.addColorStop(0.55, "#f4f4f4");
+                        fg.addColorStop(1.0, "#eaeaea");
+                        ctx.fillStyle = fg;
+                        ctx.fill();
                         ctx.restore();
-                        // Soft crease shadow under the turned fold
-                        ctx.beginPath();
-                        ctx.moveTo(ox + pw - fold - 1.2, oy + fold + 1.4);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold + 1.4);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.lineTo(ox + pw - fold, oy + fold);
-                        ctx.closePath();
-                        ctx.fillStyle = isDark ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.09)";
-                        ctx.fill();
-                        ctx.beginPath();
-                        ctx.moveTo(ox + pw - fold, oy + 0.6);
-                        ctx.lineTo(ox + pw - fold, oy + fold);
-                        ctx.lineTo(ox + pw - 0.6, oy + fold);
-                        ctx.closePath();
-                        ctx.fillStyle = isDark ? "#b6b6b6" : "#fcfcfc";
-                        ctx.fill();
                     }
                 }
 
