@@ -93,6 +93,7 @@ Window {
     property bool galleryShowFilename: false
     readonly property int iconCell: Math.max(88, iconSize + 48 + Math.round((iconGridSpacing - 54) * 0.6))
     property bool loadingFolderOptions_: false
+    property bool settingFolderOption_: false
     function applyViewOptionMap(d) {
         if (!d || typeof d !== "object") return;
         if (typeof d.iconSize === "number" && d.iconSize >= 16 && d.iconSize <= 512) iconSize = d.iconSize;
@@ -135,6 +136,10 @@ Window {
         listShowDate = true;
         listShowSize = true;
         listShowKind = true;
+        colTextSize = 13;
+        colShowIcons = true;
+        galleryThumbSize = 1;
+        galleryShowFilename = false;
         applyGroupBy("none", false);
         applySortBy("name", false, true);
         applyViewOptionMap(Prefs.viewDefaults());
@@ -162,11 +167,24 @@ Window {
         else if (key === "listShowDate") listShowDate = value;
         else if (key === "listShowSize") listShowSize = value;
         else if (key === "listShowKind") listShowKind = value;
+        else if (key === "colTextSize") colTextSize = value;
+        else if (key === "colShowIcons") colShowIcons = value;
+        else if (key === "galleryThumbSize") galleryThumbSize = value;
+        else if (key === "galleryShowFilename") galleryShowFilename = value;
         else if (key === "groupBy") applyGroupBy(value, false);
         else if (key === "sortColumn") applySortBy(value, false);
         else if (key === "sortAscending") model.ascending = Boolean(value);
-        if (!isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
-            Prefs.setFolderOption(url, key, value);
+        if (!isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function") {
+            settingFolderOption_ = true;
+            try { Prefs.setFolderOption(url, key, value); } finally { settingFolderOption_ = false; }
+        }
+    }
+    Connections {
+        target: Prefs
+        function onFolderViewsChanged() {
+            if (!win.loadingFolderOptions_ && !win.settingFolderOption_ && !win.isPanel && !win.searching)
+                win.loadFolderOptions(win.url);
+        }
     }
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
@@ -240,6 +258,7 @@ Window {
         tabs = all;
         tabAt += 1;
         takeTab(all[tabAt]);
+        applyFolderView(to);
     }
     // The last tab's end is the window's.
     function closeTab(at) {
@@ -389,7 +408,7 @@ Window {
     function kept() {
         return JSON.stringify({ tabAt: tabAt, tabs: tabsNow().map(tab => {
             const to = keptUrl(tab);
-            return { url: to.toString(), view: tab.view, columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString() };
+            return { url: to.toString(), view: tab.view, browseView: tab.browseView || tab.view, columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString() };
         }) });
     }
     function safeDecode(s) {
@@ -443,7 +462,7 @@ Window {
                 ? tab.history.map(u => Qt.url(u))
                 : [to];
             const hIdx = Math.max(0, Math.min(hist.length - 1, tab.historyIndex ?? (hist.length - 1)));
-            return { key: ++tabKeys, url: to, view: tab.view, history: hist, historyIndex: hIdx,
+            return { key: ++tabKeys, url: to, view: tab.view, browseView: tab.browseView || tab.view, history: hist, historyIndex: hIdx,
                      columnRoot: Qt.url(tab.columnRoot || tab.url), name: nameFor(to), picked: [] };
         });
         if (all.length === 0)
@@ -452,8 +471,16 @@ Window {
         tabs = all;
         history = all[tabAt].history.slice();
         historyIndex = all[tabAt].historyIndex;
+        browseView = all[tabAt].browseView || all[tabAt].view || view;
+        if (all[tabAt].view && all[tabAt].view !== view) {
+            applyingFolderView_ = true;
+            view = all[tabAt].view;
+            applyingFolderView_ = false;
+        }
+        url = all[tabAt].url;
         if (view === "column")
             columnRoot = all[tabAt].columnRoot;
+        loadFolderOptions(all[tabAt].url);
     }
     // The selection: rows → true, the row keys act on, and where a Shift
     // range starts.
@@ -936,6 +963,7 @@ Window {
             const h = history.slice();
             h[historyIndex] = next;
             history = h;
+            loadFolderOptions(next);
             url = next;
         }
         if (item)
@@ -1270,8 +1298,13 @@ Window {
         model.ascending = asc;
         model.sortColumn = column;
         if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function") {
-            Prefs.setFolderOption(url, "sortColumn", column);
-            Prefs.setFolderOption(url, "sortAscending", asc);
+            settingFolderOption_ = true;
+            try {
+                Prefs.setFolderOption(url, "sortColumn", column);
+                Prefs.setFolderOption(url, "sortAscending", asc);
+            } finally {
+                settingFolderOption_ = false;
+            }
         }
     }
     function applyGroupBy(mode, save) {
@@ -1279,8 +1312,10 @@ Window {
         if (next !== "none")
             lastGroupBy = next;
         model.groupBy = next;
-        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
-            Prefs.setFolderOption(url, "groupBy", next);
+        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function") {
+            settingFolderOption_ = true;
+            try { Prefs.setFolderOption(url, "groupBy", next); } finally { settingFolderOption_ = false; }
+        }
     }
     function sortBy(column, ascending) {
         applySortBy(column, true, ascending);
@@ -1861,6 +1896,10 @@ Window {
         for (let i = 0; i < folder.count; ++i)
             all[i] = true;
         selected = all;
+        if (folder.count === 0) {
+            current = -1;
+            anchor = -1;
+        }
     }
 
     FolderModel {

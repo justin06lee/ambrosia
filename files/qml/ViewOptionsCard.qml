@@ -1170,7 +1170,7 @@ Item {
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        if (sheet.finder) sheet.finder.colTextSize = sz;
+                        sheet.setOpt("colTextSize", sz);
                     }
                 }
                 MiniCheck {
@@ -1179,7 +1179,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.colShowIcons : sheet.colShowIcons);
                         sheet.colShowIcons = next;
-                        if (sheet.finder) sheet.finder.colShowIcons = next;
+                        sheet.setOpt("colShowIcons", next);
                     }
                 }
                 MiniCheck {
@@ -1188,7 +1188,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                        sheet.setOpt("showIconPreview", next);
                     }
                 }
                 MiniCheck {
@@ -1207,9 +1207,9 @@ Item {
                 anchors.fill: parent
 
                 Label { x: 20; y: 130; style: Theme.text.caption; text: "Thumbnail size:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniRadio { x: 29; y: 212; label: "Small"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; if (sheet.finder) sheet.finder.galleryThumbSize = 0; } }
-                MiniRadio { x: 95; y: 212; label: "Medium"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; if (sheet.finder) sheet.finder.galleryThumbSize = 1; } }
-                MiniRadio { x: 165; y: 212; label: "Large"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; if (sheet.finder) sheet.finder.galleryThumbSize = 2; } }
+                MiniRadio { x: 29; y: 212; label: "Small"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; sheet.setOpt("galleryThumbSize", 0); } }
+                MiniRadio { x: 95; y: 212; label: "Medium"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; sheet.setOpt("galleryThumbSize", 1); } }
+                MiniRadio { x: 165; y: 212; label: "Large"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; sheet.setOpt("galleryThumbSize", 2); } }
                 HSep { y: 232 }
                 MiniCheck {
                     x: 20; y: 243
@@ -1223,7 +1223,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                        sheet.setOpt("showIconPreview", next);
                     }
                 }
                 MiniCheck {
@@ -1232,7 +1232,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.galleryShowFilename : sheet.galleryShowFilename);
                         sheet.galleryShowFilename = next;
-                        if (sheet.finder) sheet.finder.galleryShowFilename = next;
+                        sheet.setOpt("galleryShowFilename", next);
                     }
                 }
                 HSep { y: 302 }
