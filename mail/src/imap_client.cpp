@@ -298,8 +298,10 @@ void ImapReadOnlySession::processBuffer()
 {
     while (m_state != State::Done && m_state != State::WaitEncrypted && !m_buf.isEmpty()) {
         if (m_literalRemaining >= 0) {
+            const bool wantBody = (m_state == State::WaitFetch || m_state == State::WaitSkipHeaders)
+                && m_expectingBodyLiteral && !m_discardingOversizedLiteral;
             if (m_literalRemaining == 0) {
-                if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
+                if (wantBody)
                     m_fetchBody = m_currentLiteral;
                 m_currentLiteral.clear();
                 m_literalRemaining = -1;
@@ -307,12 +309,12 @@ void ImapReadOnlySession::processBuffer()
                 continue;
             }
             const qint64 take = std::min<qint64>(m_literalRemaining, m_buf.size());
-            if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
+            if (wantBody)
                 m_currentLiteral.append(m_buf.constData(), int(take));
             m_buf.remove(0, int(take));
             m_literalRemaining -= take;
             if (m_literalRemaining == 0) {
-                if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
+                if (wantBody)
                     m_fetchBody = m_currentLiteral;
                 m_currentLiteral.clear();
                 m_literalRemaining = -1;
@@ -347,12 +349,18 @@ void ImapReadOnlySession::processBuffer()
                         m_fetchMeta += lineStr + QLatin1Char(' ');
                         m_expectingBodyLiteral = lineStr.contains(QLatin1String("BODY[]"), Qt::CaseInsensitive)
                             || lineStr.contains(QLatin1String("BODY.PEEK[]"), Qt::CaseInsensitive);
+                    } else if (m_state == State::WaitSkipHeaders) {
+                        const QString lineStr = QString::fromLatin1(line);
+                        m_expectingBodyLiteral = lineStr.contains(QLatin1String("BODY["), Qt::CaseInsensitive)
+                            || lineStr.contains(QLatin1String("HEADER"), Qt::CaseInsensitive);
                     }
                     m_currentLiteral.clear();
-                    if (litLen > m_maxMessageBytes) {
+                    const qint64 litCap = (m_state == State::WaitSkipHeaders) ? qint64(64 * 1024) : m_maxMessageBytes;
+                    if (litLen > litCap) {
                         // Drain oversized literal without buffering or aborting the session so remaining mail still syncs.
                         m_discardingOversizedLiteral = true;
-                        m_oversizedLiteralSize = litLen;
+                        if (m_state != State::WaitSkipHeaders)
+                            m_oversizedLiteralSize = litLen;
                         m_fetchBody.clear();
                     } else if (m_expectingBodyLiteral && litLen > 0) {
                         m_currentLiteral.reserve(int(litLen));
@@ -443,6 +451,18 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
             fetchNextUid();
             return;
         }
+        if (m_state == State::WaitSkipHeaders) {
+            // Header peek for an oversized message failed — still record the skipped UID with its size and carry on.
+            const qint64 droppedSize = m_oversizedLiteralSize;
+            m_discardingOversizedLiteral = false;
+            m_oversizedLiteralSize = 0;
+            m_fetchMeta.clear();
+            m_fetchBody.clear();
+            if (m_onSkipped)
+                m_onSkipped(m_currentUid, droppedSize, {});
+            fetchNextUid();
+            return;
+        }
         if (m_state == State::WaitFetch && status == QLatin1String("NO")) {
             // A single refused/unfetchable message (NO) must not block newer mail in the same mailbox.
             // Skip this UID, notify the store so it can retry a bounded number of times, and carry on.
@@ -510,12 +530,9 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
         if (m_discardingOversizedLiteral) {
             const qint64 droppedSize = m_oversizedLiteralSize;
             m_discardingOversizedLiteral = false;
-            m_oversizedLiteralSize = 0;
             m_fetchMeta.clear();
             m_fetchBody.clear();
-            if (m_onSkipped)
-                m_onSkipped(m_currentUid, droppedSize);
-            fetchNextUid();
+            fetchSkipHeaders(droppedSize);
             break;
         }
         bool seen = false;
@@ -525,6 +542,18 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
             m_onMessage(m_currentUid, m_fetchBody, seen, flagged);
         m_fetchMeta.clear();
         m_fetchBody.clear();
+        fetchNextUid();
+        break;
+    }
+    case State::WaitSkipHeaders: {
+        const qint64 droppedSize = m_oversizedLiteralSize;
+        const QByteArray hdrs = m_fetchBody;
+        m_discardingOversizedLiteral = false;
+        m_oversizedLiteralSize = 0;
+        m_fetchMeta.clear();
+        m_fetchBody.clear();
+        if (m_onSkipped)
+            m_onSkipped(m_currentUid, droppedSize, hdrs);
         fetchNextUid();
         break;
     }
@@ -549,15 +578,25 @@ void ImapReadOnlySession::fetchNextSizeChunk()
     sendCommand(cmd, State::WaitSizes);
 }
 
+void ImapReadOnlySession::fetchSkipHeaders(qint64 bytes)
+{
+    m_fetchMeta.clear();
+    m_fetchBody.clear();
+    m_discardingOversizedLiteral = false;
+    m_oversizedLiteralSize = bytes;
+    // Fetch only From/Subject/Date headers via BODY.PEEK so \Seen is untouched and memory stays tiny.
+    const QByteArray cmd = "UID FETCH " + m_currentUid.toLatin1() + " (BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])";
+    sendCommand(cmd, State::WaitSkipHeaders);
+}
+
 void ImapReadOnlySession::fetchNextUid()
 {
     while (!m_fetchQueue.isEmpty()) {
         m_currentUid = m_fetchQueue.takeFirst();
         const qint64 knownSize = m_uidSizes.value(m_currentUid, -1);
         if (knownSize > m_maxMessageBytes) {
-            if (m_onSkipped)
-                m_onSkipped(m_currentUid, knownSize);
-            continue;
+            fetchSkipHeaders(knownSize);
+            return;
         }
         m_fetchMeta.clear();
         m_fetchBody.clear();

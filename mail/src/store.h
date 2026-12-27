@@ -19,6 +19,8 @@ class MailStore : public QObject {
     Q_PROPERTY(bool syncing READ syncing NOTIFY syncingChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY syncingChanged)
     Q_PROPERTY(QString olderMailNotice READ olderMailNotice NOTIFY syncingChanged)
+    Q_PROPERTY(QString skippedLargeNotice READ skippedLargeNotice NOTIFY syncingChanged)
+    Q_PROPERTY(QVariantList skippedLargeMessages READ skippedLargeMessages NOTIFY syncingChanged)
 
 public:
     explicit MailStore(const QString &dataDir, QObject *parent = nullptr);
@@ -33,6 +35,8 @@ public:
     bool syncing() const { return m_syncing; }
     QString statusText() const { return m_statusText; }
     QString olderMailNotice() const { return m_olderMailNotice; }
+    QString skippedLargeNotice() const { return m_skippedLargeNotice; }
+    QVariantList skippedLargeMessages() const { return m_skippedLargeMessages; }
 
     Q_INVOKABLE QVariantList filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const;
     Q_INVOKABLE int countFor(const QString &mailbox, bool unreadOnly) const;
@@ -54,6 +58,7 @@ public:
     Q_INVOKABLE QVariantMap updateAccountSmtp(const QString &id, const QString &smtpHost, int smtpPort, bool useTls);
     Q_INVOKABLE void removeAccount(const QString &id);
     Q_INVOKABLE void syncAll();
+    Q_INVOKABLE void loadOlderMessages();
     Q_INVOKABLE QVariantList searchContacts(const QString &query) const;
     Q_INVOKABLE QString importEmlFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE int importMboxFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
@@ -79,6 +84,8 @@ private:
     void loadSyncState();
     bool saveSyncState();
     void rebuildOlderMailNotice();
+    void rebuildSkippedLargeNotice();
+    void runSync(bool loadOlder);
     bool recordErasedMessage(const QVariantMap &m);
     static QString normalizeVipKey(const QString &sender);
     void seedWelcomeIfEmpty();
@@ -98,11 +105,15 @@ private:
     QVariantList m_contacts;
     QStringList m_vips;
     QHash<QString, quint64> m_highestUid;
+    QHash<QString, quint64> m_lowestUid;
     QHash<QString, QSet<quint64>> m_erasedUids;
     QHash<QString, int> m_omittedOlder;
     QHash<QString, QHash<quint64, int>> m_refusedUids;
+    QHash<QString, QVariantList> m_skippedLargeByKey;
     QHash<QString, QString> m_migratedIds;
     bool m_syncing = false;
     QString m_statusText;
     QString m_olderMailNotice;
+    QString m_skippedLargeNotice;
+    QVariantList m_skippedLargeMessages;
 };

@@ -4942,6 +4942,13 @@ def handle_conn(raw_sock, role):
                                 conn.sendall(f"* 1 FETCH (UID {su} RFC822.SIZE {len(MSGS[su])})\\r\\n".encode())
                         conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
                         continue
+                    if "HEADER.FIELDS" in upper_rest:
+                        raw = MSGS.get(uid_part, b"")
+                        hdr_only = raw.split(b"\\r\\n\\r\\n", 1)[0] + b"\\r\\n\\r\\n"
+                        hdr = f"* 1 FETCH (UID {uid_part} BODY[HEADER.FIELDS (FROM SUBJECT DATE)] {{{len(hdr_only)}}}\\r\\n".encode()
+                        conn.sendall(hdr + hdr_only + b")\\r\\n")
+                        conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
+                        continue
                     with lock:
                         audit["fetches_by_phase"].setdefault(f"{role}:{ph}", []).append(uid_part)
                     flush()
@@ -7407,6 +7414,9 @@ QtObject {
     property bool syncing: false
     property string statusText: ""
     property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    function loadOlderMessages() {}
     property var importedEmlCalls: []
     signal changed()
     signal saveError(string message)
@@ -8223,6 +8233,297 @@ int main(int argc, char **argv) {
             expect(audit.fetch_counts["permno:101"]).toBe(3); // retried 3 times, NOT 4!
             expect(audit.fetch_counts["transient:201"]).toBe(2); // failed once, succeeded once, never re-fetched on sync 3/4!
             expect(audit.badlogin_fetches).toBe(0); // refused login still aborted!
+        } finally {
+            if (serverProc) serverProc.kill();
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    }, 45000);
+
+    test("Round VT: Mail persists lasting >32 MB skipped notice (sender/subject/size) across restarts and loads older batches decrementing olderMailNotice to 0", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework"))) return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vt-maillarge-"));
+        let serverProc: ReturnType<typeof Bun.spawn> | null = null;
+        try {
+            const certPem = join(tmp, "cert.pem");
+            const keyPem = join(tmp, "key.pem");
+            const cfgPem = join(tmp, "ssl.cnf");
+            writeFileSync(
+                cfgPem,
+                `[req]\ndistinguished_name=dn\nx509_extensions=ext\nprompt=no\n[dn]\nCN=127.0.0.1\n[ext]\nsubjectAltName=IP:127.0.0.1,DNS:localhost\nbasicConstraints=CA:TRUE\nkeyUsage=keyCertSign,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n`,
+            );
+            const sslGen = spawnSync(
+                "openssl",
+                ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPem, "-out", certPem, "-days", "1", "-config", cfgPem],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (sslGen.status !== 0) throw new Error(`openssl failed: ${sslGen.stderr}`);
+
+            const portsFile = join(tmp, "ports.json");
+            const auditFile = join(tmp, "audit.json");
+            const serverPy = join(tmp, "fake_vt_imap.py");
+            writeFileSync(
+                serverPy,
+                `import json, os, socket, ssl, sys, threading, time
+cert_pem, key_pem, ports_file, audit_file = sys.argv[1:5]
+lock = threading.Lock()
+audit = {"seen_mutated": 0, "header_peeks": 0, "full_fetches_of_big": 0}
+def flush():
+    with open(audit_file + ".tmp", "w") as f:
+        json.dump(audit, f)
+    os.replace(audit_file + ".tmp", audit_file)
+def make_msg(uid):
+    return f"From: Sender {uid} <s{uid}@example.com>\\r\\nTo: Me <me@example.com>\\r\\nSubject: OlderBatch #{uid}\\r\\nMessage-ID: <vt-{uid}@example.com>\\r\\nDate: Sun, 27 Dec 2026 10:00:00 +0000\\r\\n\\r\\nBody {uid}\\r\\n".encode()
+
+BIG_HDR = b"From: Alice Big <alice@example.com>\\r\\nSubject: 4K Raw Footage\\r\\nDate: Sun, 27 Dec 2026 10:00:00 +0000\\r\\n"
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(cert_pem, key_pem)
+
+def handle_conn(raw_conn):
+    try:
+        conn = ctx.wrap_socket(raw_conn, server_side=True)
+        conn.settimeout(8.0)
+        conn.sendall(b"* OK [CAPABILITY IMAP4rev1] Ready\\r\\n")
+        buf = b""
+        while True:
+            chunk = conn.recv(4096)
+            if not chunk:
+                return
+            buf += chunk
+            while b"\\n" in buf:
+                line, buf = buf.split(b"\\n", 1)
+                text = line.rstrip(b"\\r").decode("utf-8", "replace").strip()
+                if not text:
+                    continue
+                parts = text.split(" ", 2)
+                tag = parts[0]
+                verb = parts[1].upper() if len(parts) > 1 else ""
+                rest = parts[2] if len(parts) > 2 else ""
+                if verb == "LOGIN":
+                    conn.sendall(f"{tag} OK LOGIN\\r\\n".encode())
+                elif verb == "SELECT":
+                    with lock:
+                        audit["seen_mutated"] += 1
+                        flush()
+                    conn.sendall(f"{tag} NO SELECT forbidden\\r\\n".encode())
+                elif verb == "EXAMINE":
+                    conn.sendall(b"* OK [UIDVALIDITY 800] UIDs valid\\r\\n")
+                    conn.sendall(f"{tag} OK [READ-ONLY] EXAMINE\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("SEARCH"):
+                    uids = " ".join(str(i) for i in range(1, 121))
+                    conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
+                    conn.sendall(f"{tag} OK SEARCH\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH") and "RFC822.SIZE" in rest.upper():
+                    uid_part = rest.split(" ", 2)[1]
+                    for u in uid_part.split(","):
+                        sz = 45000000 if u == "119" else 200
+                        conn.sendall(f"* 1 FETCH (UID {u} RFC822.SIZE {sz})\\r\\n".encode())
+                    conn.sendall(f"{tag} OK SIZE\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH") and "HEADER.FIELDS" in rest.upper():
+                    uid_part = rest.split(" ", 2)[1]
+                    with lock:
+                        audit["header_peeks"] += 1
+                        flush()
+                    conn.sendall(f"* 1 FETCH (UID {uid_part} BODY[HEADER.FIELDS (FROM SUBJECT DATE)] {{{len(BIG_HDR)}}}\\r\\n".encode() + BIG_HDR + b")\\r\\n")
+                    conn.sendall(f"{tag} OK FETCH HDR\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH"):
+                    uid_part = rest.split(" ", 2)[1]
+                    if uid_part == "119":
+                        with lock:
+                            audit["full_fetches_of_big"] += 1
+                            flush()
+                    b = make_msg(uid_part)
+                    conn.sendall(f"* 1 FETCH (UID {uid_part} FLAGS () BODY[] {{{len(b)}}}\\r\\n".encode() + b + b")\\r\\n")
+                    conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
+                elif verb == "LOGOUT":
+                    conn.sendall(b"* BYE\\r\\n")
+                    conn.sendall(f"{tag} OK LOGOUT\\r\\n".encode())
+                    return
+                else:
+                    conn.sendall(f"{tag} OK\\r\\n".encode())
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+srv.bind(("127.0.0.1", 0))
+srv.listen(8)
+port = srv.getsockname()[1]
+def loop():
+    while True:
+        try:
+            c, _ = srv.accept()
+        except OSError:
+            break
+        threading.Thread(target=handle_conn, args=(c,), daemon=True).start()
+threading.Thread(target=loop, daemon=True).start()
+flush()
+with open(ports_file + ".tmp", "w") as f:
+    json.dump({"port": port}, f)
+os.replace(ports_file + ".tmp", ports_file)
+time.sleep(30)
+`,
+                { mode: 0o755 },
+            );
+
+            serverProc = Bun.spawn(["python3", "-u", serverPy, certPem, keyPem, portsFile, auditFile], {
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            const deadline = Date.now() + 5000;
+            while (!existsSync(portsFile) && Date.now() < deadline)
+                Bun.sleepSync(20);
+            if (!existsSync(portsFile)) throw new Error("fake_vt_imap did not start");
+            const { port } = JSON.parse(readFileSync(portsFile, "utf8")) as { port: number };
+
+            const mocStore = join(tmp, "moc_store_vt.cpp");
+            const mocImap = join(tmp, "moc_imap_vt.cpp");
+            const baseInc = [
+                `-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`,
+                `-I${qtLib}/QtGui.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                `-F${qtLib}`,
+            ];
+            const mocPairs: Array<[string, string]> = [
+                [join(ROOT, "mail/src/store.h"), mocStore],
+                [join(ROOT, "mail/src/imap_client.h"), mocImap],
+            ];
+            for (const [hdr, out] of mocPairs) {
+                const m = spawnSync(moc, [...baseInc, hdr, "-o", out], { encoding: "utf8", timeout: 15000 });
+                if (m.status !== 0) throw new Error(`moc failed: ${m.stderr}`);
+            }
+
+            const testCpp = join(tmp, "test_vt_maillarge.cpp");
+            const testBin = join(tmp, "test_vt_maillarge");
+            writeFileSync(
+                testCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSslCertificate>
+#include <cassert>
+#include <iostream>
+#include "mail/src/imap_client.h"
+#include "mail/src/store.h"
+
+static void waitDone(MailStore &store, int maxMs = 10000) {
+    QElapsedTimer t; t.start();
+    while (store.syncing() && t.elapsed() < maxMs)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    assert(!store.syncing());
+}
+static int countBatchSubj(const MailStore &s) {
+    int c = 0;
+    for (const QVariant &v : s.messages())
+        if (v.toMap().value("subject").toString().startsWith("OlderBatch #")) ++c;
+    return c;
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromUtf8(argv[1]);
+    const QString certPath = QString::fromUtf8(argv[2]);
+    const int port = QString::fromUtf8(argv[3]).toInt();
+
+    QFile cf(certPath); assert(cf.open(QIODevice::ReadOnly));
+    ambrosia::mail::ImapReadOnlySession::setTestCaCertificates(QSslCertificate::fromData(cf.readAll(), QSsl::Pem));
+
+    const QString cfgPath = qEnvironmentVariable("XDG_CONFIG_HOME") + QStringLiteral("/ambrosia/mail-accounts.json");
+    QDir().mkpath(QFileInfo(cfgPath).absolutePath());
+    {
+        QJsonArray accs;
+        accs.append(QJsonObject{{"id", "acc-vt"}, {"name", "Archive"}, {"email", "me@example.com"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(port)}, {"smtpHost", ""}, {"password", "pass"}});
+        QFile af(cfgPath); assert(af.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        af.write(QJsonDocument(accs).toJson());
+    }
+
+    {
+        MailStore store(dataDir);
+        // Initial sync: 120 on server -> newest 50 considered (119 skipped >32 MB -> 49 downloaded), 70 older remaining!
+        store.syncAll();
+        waitDone(store);
+        assert(countBatchSubj(store) == 49);
+        assert(store.olderMailNotice().contains("70 older messages"));
+        assert(store.skippedLargeNotice().contains("4K Raw Footage"));
+        assert(store.skippedLargeNotice().contains("Alice Big"));
+        assert(store.skippedLargeNotice().contains("42.9 MB"));
+        assert(store.skippedLargeMessages().size() == 1);
+
+        // Load older batch 1: fetches next 50 (UIDs 21..70) -> 99 downloaded, 20 older remaining!
+        store.loadOlderMessages();
+        waitDone(store);
+        assert(countBatchSubj(store) == 99);
+        assert(store.olderMailNotice().contains("20 older messages"));
+    }
+
+    // Reopen fresh MailStore: BOTH skippedLargeNotice (lasting!) and remaining 20 olderMailNotice MUST persist!
+    {
+        MailStore reopened(dataDir);
+        assert(countBatchSubj(reopened) == 99);
+        assert(reopened.olderMailNotice().contains("20 older messages"));
+        assert(reopened.skippedLargeNotice().contains("4K Raw Footage"));
+        assert(reopened.skippedLargeNotice().contains("Alice Big"));
+        assert(reopened.skippedLargeNotice().contains("42.9 MB"));
+
+        // Load older batch 2: fetches final 20 (UIDs 1..20) -> 119 downloaded, olderMailNotice clears completely!
+        reopened.loadOlderMessages();
+        waitDone(reopened);
+        assert(countBatchSubj(reopened) == 119);
+        assert(reopened.olderMailNotice().isEmpty());
+        // Lasting skipped-large notice STILL stays visible!
+        assert(reopened.skippedLargeNotice().contains("4K Raw Footage"));
+    }
+
+    std::cout << "VT_LARGE_OLDER_OK\\n";
+    return 0;
+}
+`,
+            );
+            const compile = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero",
+                    `-I${ROOT}`, ...baseInc,
+                    testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
+                    mocStore, mocImap,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                    "-framework", "QtNetwork", "-framework", "QtDBus",
+                    `-Wl,-rpath,${qtLib}`, "-o", testBin,
+                ],
+                { encoding: "utf8", timeout: 45000 },
+            );
+            if (compile.status !== 0) throw new Error(`clang++ test_vt_maillarge failed: ${compile.stderr}`);
+
+            const dataDir = join(tmp, "data");
+            const cfgDir = join(tmp, "cfg");
+            mkdirSync(dataDir, { recursive: true });
+            mkdirSync(cfgDir, { recursive: true });
+            const run = spawnSync(
+                testBin,
+                [dataDir, certPem, String(port)],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, XDG_CONFIG_HOME: cfgDir, XDG_DATA_HOME: dataDir } },
+            );
+            if (run.status !== 0)
+                throw new Error(`test_vt_maillarge failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("VT_LARGE_OLDER_OK");
+
+            const audit = JSON.parse(readFileSync(auditFile, "utf8"));
+            expect(audit.seen_mutated).toBe(0);
+            expect(audit.header_peeks).toBe(1);
+            expect(audit.full_fetches_of_big).toBe(0);
         } finally {
             if (serverProc) serverProc.kill();
             rmSync(tmp, { recursive: true, force: true });

@@ -35,7 +35,7 @@ class ImapReadOnlySession : public QObject {
 public:
     using SelectUidsFn = std::function<QStringList(const QString &uidValidity, const QStringList &allUids)>;
     using MessageFn = std::function<void(const QString &uid, const QByteArray &rawMessage, bool seen, bool flagged)>;
-    using SkippedFn = std::function<void(const QString &uid, qint64 bytes)>;
+    using SkippedFn = std::function<void(const QString &uid, qint64 bytes, const QByteArray &headerBytes)>;
     using RefusedFn = std::function<void(const QString &uid, const QString &reason)>;
     using FinishFn = std::function<void(bool ok, const QString &error)>;
 
@@ -69,6 +69,7 @@ private:
         WaitSearch,
         WaitSizes,
         WaitFetch,
+        WaitSkipHeaders,
         WaitLogout,
         Done,
     };
@@ -87,6 +88,7 @@ private:
     void sendCommand(const QByteArray &cmd, State nextState);
     void sendLogin();
     void fetchNextSizeChunk();
+    void fetchSkipHeaders(qint64 bytes);
     void fetchNextUid();
     void finish(bool ok, const QString &error);
     void wipeSecrets();
