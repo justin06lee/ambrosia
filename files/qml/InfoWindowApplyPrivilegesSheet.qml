@@ -77,9 +77,13 @@ Item {
         width: 350
         height: 14
         text: root.statusText
+        textFormat: Text.PlainText
+        elide: Text.ElideMiddle
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.variableAxes: ({ "opsz": 11 })
+        font.weight: Font.Normal
+        font.letterSpacing: Theme.trackingFor(11)
+        font.variableAxes: Theme.axesFor(11, root.dk)
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
