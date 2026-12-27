@@ -13406,18 +13406,20 @@ exit 1`,
             expect(rOpen.stdout).toContain("=== Summary");
             expect(existsSync(launchLog)).toBe(false);
 
-            // 2) Persistent backup auto-restore after simulated crash/reboot WHEN settings.json matches settings.last:
+            // 2) Persistent per-key backup auto-restore after simulated crash/reboot WHEN tracked keys match script-last:
             const home2 = join(tmp, "home2");
             const cfgDir2 = join(home2, ".config/ambrosia");
             const bakDir2 = join(home2, ".local/state/ambrosia/tenet-check-backup");
             mkdirSync(cfgDir2, { recursive: true });
             mkdirSync(bakDir2, { recursive: true });
-            const originalJson = '{"appearance":"dark","custom":42}\n';
-            const scriptWroteJson = '{"appearance":"light"}\n';
-            writeFileSync(join(cfgDir2, "settings.json"), scriptWroteJson);
+            const originalObj = { appearance: "dark", custom: 42 };
+            const originalJson = JSON.stringify(originalObj, null, 2) + "\n";
+            writeFileSync(join(cfgDir2, "settings.json"), JSON.stringify({ appearance: "light", custom: 42 }, null, 4) + "\n");
             writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
-            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
-            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
+            writeFileSync(
+                join(bakDir2, "settings-keys.json"),
+                JSON.stringify({ existed: true, keys: { appearance: { hadOld: true, old: "dark", last: "light" } } }, null, 2) + "\n",
+            );
             mkBin("nmcli", `exit 1`);
             mkBin("lpadmin", `exit 1`);
             mkBin("lpstat", `exit 1`);
@@ -13435,48 +13437,100 @@ exit 1`,
                 env: env2,
             });
             expect(rRecover.stdout).toContain("Restored leftover backup cleanly");
-            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(originalJson);
+            expect(JSON.parse(readFileSync(join(cfgDir2, "settings.json"), "utf8"))).toEqual(originalObj);
             expect(existsSync(join(bakDir2, "settings.json.bak"))).toBe(false);
-            expect(existsSync(join(bakDir2, "settings.meta"))).toBe(false);
-            expect(existsSync(join(bakDir2, "settings.last"))).toBe(false);
+            expect(existsSync(join(bakDir2, "settings-keys.json"))).toBe(false);
 
-            // 2B) Round XX: EXISTED=0 with a newer user settings.json (does NOT match settings.last) -> MUST NOT delete it!
+            // 2B) Round YG: existed=false with a newer user key added after reboot -> strips ONLY script key, NEVER deletes settings.json!
             mkdirSync(bakDir2, { recursive: true });
-            const userNewJson = '{"appearance":"dark","madeAfterReboot":true}\n';
-            writeFileSync(join(cfgDir2, "settings.json"), userNewJson);
-            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=0\n");
-            const rRefuse0 = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2b")], {
+            writeFileSync(join(cfgDir2, "settings.json"), JSON.stringify({ appearance: "light", madeAfterReboot: true }, null, 4) + "\n");
+            writeFileSync(
+                join(bakDir2, "settings-keys.json"),
+                JSON.stringify({ existed: false, keys: { appearance: { hadOld: false, last: "light" } } }, null, 2) + "\n",
+            );
+            const rKeepUser = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2b")], {
                 encoding: "utf8",
                 timeout: 15000,
                 env: env2,
             });
-            expect(rRefuse0.status).toBe(1);
-            expect(rRefuse0.stderr).toContain("REFUSED to delete");
-            expect(rRefuse0.stderr).toContain("settings.json");
-            expect(rRefuse0.stderr).toContain("settings.meta");
-            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(userNewJson);
-            expect(existsSync(join(bakDir2, "settings.meta"))).toBe(true);
-            rmSync(bakDir2, { recursive: true, force: true });
+            expect(rKeepUser.stdout).toContain("Restored leftover backup cleanly");
+            expect(existsSync(join(cfgDir2, "settings.json"))).toBe(true);
+            expect(JSON.parse(readFileSync(join(cfgDir2, "settings.json"), "utf8"))).toEqual({ madeAfterReboot: true });
+            expect(existsSync(join(bakDir2, "settings-keys.json"))).toBe(false);
 
-            // 2C) Round XX: EXISTED=1 with settings.json modified externally since settings.last -> MUST NOT overwrite!
+            // 2C) Round YG: partial per-key conflict -> restores untouched script key (searchClipboard), leaves externally-changed key (appearance) alone & names it!
             mkdirSync(bakDir2, { recursive: true });
-            writeFileSync(join(cfgDir2, "settings.json"), userNewJson);
+            writeFileSync(join(cfgDir2, "settings.json"), JSON.stringify({ appearance: "auto", searchClipboard: true, userExtra: 7 }, null, 2) + "\n");
             writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
-            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
-            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
-            const rRefuse1 = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2c")], {
+            writeFileSync(
+                join(bakDir2, "settings-keys.json"),
+                JSON.stringify({
+                    existed: true,
+                    keys: {
+                        appearance: { hadOld: true, old: "dark", last: "light" },
+                        searchClipboard: { hadOld: false, last: true },
+                    },
+                }, null, 2) + "\n",
+            );
+            const rConflict = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out2c")], {
                 encoding: "utf8",
                 timeout: 15000,
                 env: env2,
             });
-            expect(rRefuse1.status).toBe(1);
-            expect(rRefuse1.stderr).toContain("REFUSED to overwrite");
-            expect(rRefuse1.stderr).toContain("settings.json.bak");
-            expect(readFileSync(join(cfgDir2, "settings.json"), "utf8")).toBe(userNewJson);
-            expect(readFileSync(join(bakDir2, "settings.json.bak"), "utf8")).toBe(originalJson);
+            expect(rConflict.status).toBe(1);
+            expect(rConflict.stderr).toContain("REFUSED to overwrite externally changed key(s)");
+            expect(rConflict.stderr).toContain("appearance");
+            expect(rConflict.stderr).toContain("settings.json.bak");
+            // searchClipboard WAS restored (removed), while appearance='auto' and userExtra=7 were left untouched!
+            expect(JSON.parse(readFileSync(join(cfgDir2, "settings.json"), "utf8"))).toEqual({ appearance: "auto", userExtra: 7 });
+            expect(existsSync(join(bakDir2, "settings-keys.json"))).toBe(true);
             rmSync(bakDir2, { recursive: true, force: true });
 
-            // 2D) Round XX: kwinrc [Effect-zoom] modified externally (current=Meta != script-last=Control) -> MUST NOT overwrite!
+            // 2D) Round YG: fake running shell rewrites settings.json with 4-space indent + extra key mid-run ->
+            //     subsequent patch_settings & exit restore MUST BOTH SUCCEED while preserving the shell's extra key!
+            const homeShell = join(tmp, "homeShell");
+            const cfgDirShell = join(homeShell, ".config/ambrosia");
+            mkdirSync(cfgDirShell, { recursive: true });
+            writeFileSync(join(cfgDirShell, "settings.json"), JSON.stringify({ appearance: "dark", dockSize: 48 }, null, 2) + "\n");
+            const shellBin = join(tmp, "shell-bin");
+            mkdirSync(shellBin, { recursive: true });
+            const mkShellBin = (name: string, body: string) =>
+                writeFileSync(join(shellBin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+            mkShellBin("qdbus6", `echo "false"; exit 0`);
+            mkShellBin("pgrep", `exit 1`);
+            mkShellBin("spectacle", `out=""; while [ $# -gt 0 ]; do [ "$1" = "--output" ] && { shift; out="$1"; }; shift; done; printf 'PNG' > "$out"; exit 0`);
+            // Fake ambrosia-files mimics the live shell rewriting settings.json with 4-space indent + shellMigrated extra key mid-run!
+            mkShellBin(
+                "ambrosia-files",
+                `python3 - "${join(cfgDirShell, "settings.json")}" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+d = json.loads(p.read_text("utf-8"))
+d["shellMigrated"] = True
+d["menuBarExtras"] = ["tray1"]
+p.write_text(json.dumps(d, indent=4) + "\\n", "utf-8")
+PY
+sleep 10`,
+            );
+            const rShellMid = spawnSync("bash", [scriptCopy, "--only", "T2", "--out", join(tmp, "outShell")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...env1,
+                    PATH: `${shellBin}:/usr/bin:/bin`,
+                    HOME: homeShell,
+                    XDG_CONFIG_HOME: join(homeShell, ".config"),
+                    XDG_STATE_HOME: join(homeShell, ".local/state"),
+                },
+            });
+            if (rShellMid.status !== 0) throw new Error(`Round YG mid-run shell rewrite failed:\n${rShellMid.stdout}\n${rShellMid.stderr}`);
+            expect(rShellMid.stdout).toContain("PASS   T2-files-light");
+            expect(rShellMid.stdout).toContain("PASS   T2-files-dark");
+            const afterShell = JSON.parse(readFileSync(join(cfgDirShell, "settings.json"), "utf8"));
+            expect(afterShell).toEqual({ appearance: "dark", dockSize: 48, shellMigrated: true, menuBarExtras: ["tray1"] });
+            expect(existsSync(join(homeShell, ".local/state/ambrosia/tenet-check-backup/settings-keys.json"))).toBe(false);
+
+            // 2E) Round XX: kwinrc [Effect-zoom] modified externally (current=Meta != script-last=Control) -> MUST NOT overwrite!
             const kwinState = join(tmp, "kwin-zoom.state");
             writeFileSync(kwinState, "Meta");
             mkBin("kreadconfig6", `if [ "$6" = "PointerAxisGestureModifiers" ]; then cat "${kwinState}"; fi; exit 0`);
@@ -13496,12 +13550,14 @@ exit 1`,
             expect(existsSync(join(bakDir2, "kwin-zoom.bak"))).toBe(true);
             rmSync(bakDir2, { recursive: true, force: true });
 
-            // 3) Failed restore (read-only config dir while settings.json matches settings.last & differs from backup) MUST keep backup on disk & abort!
-            writeFileSync(join(cfgDir2, "settings.json"), scriptWroteJson);
+            // 3) Failed restore (read-only config dir while tracked key matches script-last & differs from old) MUST keep backup on disk & abort!
+            writeFileSync(join(cfgDir2, "settings.json"), JSON.stringify({ appearance: "light", custom: 42 }, null, 2) + "\n");
             mkdirSync(bakDir2, { recursive: true });
             writeFileSync(join(bakDir2, "settings.json.bak"), originalJson);
-            writeFileSync(join(bakDir2, "settings.last"), scriptWroteJson);
-            writeFileSync(join(bakDir2, "settings.meta"), "EXISTED=1\n");
+            writeFileSync(
+                join(bakDir2, "settings-keys.json"),
+                JSON.stringify({ existed: true, keys: { appearance: { hadOld: true, old: "dark", last: "light" } } }, null, 2) + "\n",
+            );
             spawnSync("chmod", ["555", cfgDir2]);
             const rFailRestore = spawnSync("bash", [scriptCopy, "--only", "T9", "--out", join(tmp, "out3")], {
                 encoding: "utf8",
