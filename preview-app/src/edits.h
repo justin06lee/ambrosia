@@ -21,10 +21,15 @@ void set(const QString &path, const QImage &picture);
 void rememberFormat(const QString &path, const QByteArray &format);
 QByteArray rememberedFormat(const QString &path);
 QByteArray formatForSave(const QString &path);
+// Extract EXIF (with orientation reset to 1), IPTC, COM, and optionally APP2
+// ICC profile segments from a JPEG on disk, and inject them after SOI/APP0.
+QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc);
+QByteArray injectJpegMetadata(const QByteArray &dst, const QByteArray &preserved);
 // Write an edited/turned picture atomically to `path`, using `formatForSave`
-// when the original file was deleted on disk. Fails plainly if `!has(path)`
-// and the file on disk is gone.
-bool writePicture(const QString &path, int quarterTurns, const QByteArray &preservedJpegMeta, QString *why = nullptr);
+// when the original file was deleted on disk and deciding JPEG ICC preservation
+// from the actual picture written. Fails plainly if `!has(path)` and the file
+// on disk is gone.
+bool writePicture(const QString &path, int quarterTurns, QString *why = nullptr);
 // Fully decode `path` from disk (rejecting truncated/corrupt files that only
 // pass header checks) before dropping in-memory edits. If `forceDrop` is true
 // (window close discard), drops edits unconditionally.

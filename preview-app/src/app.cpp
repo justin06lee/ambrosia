@@ -1180,92 +1180,6 @@ bool App::revert(const QUrl &file, bool forceDrop)
     return true;
 }
 
-namespace {
-
-void resetExifOrientation(QByteArray &payload)
-{
-    if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
-        return;
-    const int tiff = 6;
-    const auto u8 = [&](int o) -> quint8 { return static_cast<quint8>(payload.at(o)); };
-    const bool le = (payload.at(tiff) == 'I' && payload.at(tiff + 1) == 'I');
-    const bool be = (payload.at(tiff) == 'M' && payload.at(tiff + 1) == 'M');
-    if (!le && !be)
-        return;
-    const auto u16 = [&](int o) -> quint16 {
-        return le ? static_cast<quint16>(u8(o) | (u8(o + 1) << 8))
-                  : static_cast<quint16>((u8(o) << 8) | u8(o + 1));
-    };
-    const auto u32 = [&](int o) -> quint32 {
-        return le ? (quint32(u8(o)) | (quint32(u8(o + 1)) << 8) | (quint32(u8(o + 2)) << 16) | (quint32(u8(o + 3)) << 24))
-                  : ((quint32(u8(o)) << 24) | (quint32(u8(o + 1)) << 16) | (quint32(u8(o + 2)) << 8) | quint32(u8(o + 3)));
-    };
-    if (u16(tiff + 2) != 0x002A)
-        return;
-    const quint32 ifdOff = u32(tiff + 4);
-    if (ifdOff > static_cast<quint32>(payload.size() - tiff - 2))
-        return;
-    const int ifd = tiff + static_cast<int>(ifdOff);
-    const int count = u16(ifd);
-    for (int i = 0; i < count; ++i) {
-        const int entry = ifd + 2 + i * 12;
-        if (entry + 12 > payload.size())
-            break;
-        if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
-            payload[entry + 8] = le ? char(1) : char(0);
-            payload[entry + 9] = le ? char(0) : char(1);
-            break;
-        }
-    }
-}
-
-QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc)
-{
-    constexpr qint64 maxJpegBytes = 128ll << 20;
-    if (!QFileInfo(srcPath).isFile())
-        return {};
-    QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
-        return {};
-    const QByteArray src = sf.read(maxJpegBytes + 1);
-    if (src.size() > maxJpegBytes || src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
-        return {};
-    QByteArray preserved;
-    int pos = 2;
-    while (pos + 4 <= src.size()) {
-        if (static_cast<quint8>(src[pos]) != 0xFF)
-            break;
-        while (pos < src.size() && static_cast<quint8>(src[pos]) == 0xFF)
-            ++pos;
-        if (pos >= src.size())
-            break;
-        const quint8 marker = static_cast<quint8>(src[pos++]);
-        if (marker == 0xDA || marker == 0xD9)
-            break;
-        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
-            continue;
-        if (pos + 2 > src.size())
-            break;
-        const int segLen = (static_cast<quint8>(src[pos]) << 8) | static_cast<quint8>(src[pos + 1]);
-        if (segLen < 2 || pos + segLen > src.size())
-            break;
-        if (marker == 0xE1 || marker == 0xED || marker == 0xFE || (includeIcc && marker == 0xE2)) {
-            QByteArray payload = src.mid(pos + 2, segLen - 2);
-            if (marker == 0xE1)
-                resetExifOrientation(payload);
-            preserved.append(char(0xFF));
-            preserved.append(static_cast<char>(marker));
-            preserved.append(static_cast<char>((segLen >> 8) & 0xFF));
-            preserved.append(static_cast<char>(segLen & 0xFF));
-            preserved.append(payload);
-        }
-        pos += segLen;
-    }
-    return preserved;
-}
-
-} // namespace
-
 bool App::save(const QUrl &file, int quarterTurns)
 {
     const QString path = file.toLocalFile();
@@ -1318,12 +1232,8 @@ bool App::save(const QUrl &file, int quarterTurns)
             QFile::remove(made);
         }
     }
-    const QImage curImg = changed ? Edits::read(path) : QImage();
-    const QByteArray preservedMeta = (format == "jpeg" && info.isFile())
-        ? extractJpegMetadata(path, !curImg.colorSpace().isValid())
-        : QByteArray();
     QString why;
-    if (!Edits::writePicture(path, turns, preservedMeta, &why))
+    if (!Edits::writePicture(path, turns, &why))
         return fail(why);
     return done();
 }
@@ -1739,7 +1649,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         return maybeEncrypt();
     }
     const QByteArray preservedMeta = (!fromPdf && format == QLatin1String("jpeg"))
-        ? extractJpegMetadata(from, !picture.colorSpace().isValid())
+        ? Edits::extractJpegMetadata(from, !picture.colorSpace().isValid())
         : QByteArray();
     QSaveFile file(to);
     if (!file.open(QIODevice::WriteOnly))
@@ -1752,7 +1662,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
             file.cancelWriting();
             return fail(why);
         }
-        const QByteArray finalBytes = injectJpegMetadata(encoded, preservedMeta);
+        const QByteArray finalBytes = Edits::injectJpegMetadata(encoded, preservedMeta);
         if (file.write(finalBytes) != finalBytes.size()) {
             const QString err = file.errorString();
             file.cancelWriting();
