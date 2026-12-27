@@ -173,15 +173,18 @@ struct CommitHashSync {
 };
 
 // Commit a single key to `settings.fileName()` via an isolated staging INI file
-// + atomic rename under a cross-process lock, so:
+// + atomic rename under a cross-process lock, computing the value under the
+// lock from the live on-disk stage so concurrent writers can merge safely:
 // - a failed write (read-only dir/file, full disk) NEVER touches the live file,
 //   NEVER poisons the caller's QSettings instance with a sticky AccessError, and
 //   NEVER leaves failed dirty values in Qt's process-wide QConfFile cache;
 // - an oversized (>16 MiB) or short/errored read is refused without truncating;
 // - a symlinked files.conf (e.g. dotfiles) stays a symlink and writes its target;
-// - two concurrent Files processes keep both keys instead of clobbering each other.
-inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value,
-                      bool removeKey = false, int lockTimeoutMs = 5000, CommitHashSync *hashSync = nullptr)
+// - two concurrent Files processes keep both keys (and merge recents) instead
+//   of clobbering each other.
+template <typename TransformFn>
+inline bool commitKeyTransform(QSettings &settings, const QString &settingsKey, TransformFn &&compute,
+                               int lockTimeoutMs = 5000, CommitHashSync *hashSync = nullptr)
 {
     if (hashSync)
         hashSync->externalChanged = false;
@@ -253,9 +256,12 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
         dst.close();
     }
     bool stageOk = false;
+    bool removeKey = false;
+    QVariant value;
     {
         QSettings stage(stagePath, settings.format());
         if (stage.status() == QSettings::NoError) {
+            value = compute(stage, removeKey);
             if (removeKey)
                 stage.remove(settingsKey);
             else
@@ -346,6 +352,20 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
             *hashSync->lastHash = writtenHash;
     }
     return true;
+}
+
+inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value,
+                      bool removeKey = false, int lockTimeoutMs = 5000, CommitHashSync *hashSync = nullptr)
+{
+    return commitKeyTransform(
+        settings,
+        settingsKey,
+        [&value, removeKey](const QSettings &, bool &removeOut) -> QVariant {
+            removeOut = removeKey;
+            return value;
+        },
+        lockTimeoutMs,
+        hashSync);
 }
 
 inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map,
@@ -692,30 +712,32 @@ public:
     void loadFrom(QSettings &settings)
     {
         m_list = settings.value(QStringLiteral("recentFolders")).toStringList();
+        m_pendingAdded.clear();
         m_dirty = false;
         m_timer.stop();
     }
 
     bool reloadIfClean(QSettings &settings)
     {
-        if (m_dirty)
-            return false;
         const QStringList disk = settings.value(QStringLiteral("recentFolders")).toStringList();
-        if (disk == m_list)
+        const QStringList next = m_pendingAdded.isEmpty() ? disk : mergeAddedOver(disk, m_pendingAdded);
+        if (next == m_list)
             return false;
-        m_list = disk;
+        m_list = next;
         return true;
     }
 
     void cancelPending()
     {
         m_timer.stop();
+        m_pendingAdded.clear();
         m_dirty = false;
     }
 
     void setListClean(const QStringList &next)
     {
         m_timer.stop();
+        m_pendingAdded.clear();
         m_dirty = false;
         m_list = next;
     }
@@ -734,20 +756,50 @@ public:
         m_list.prepend(entry);
         while (m_list.size() > 10)
             m_list.removeLast();
+        m_pendingAdded.removeAll(entry);
+        m_pendingAdded.prepend(entry);
+        while (m_pendingAdded.size() > 10)
+            m_pendingAdded.removeLast();
         m_dirty = true;
         m_timer.start();
         return true;
     }
 
-    bool flush(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 50)
+    // Merge ONLY the folders visited by this process since its last flush/clear
+    // (`m_pendingAdded`) into the live on-disk `recentFolders` UNDER THE LOCK,
+    // so another process adding folders or clearing the menu during our pause
+    // is preserved rather than overwritten or resurrected.
+    bool flush(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 50,
+               bool *listChangedOut = nullptr)
     {
+        if (listChangedOut)
+            *listChangedOut = false;
         m_timer.stop();
-        if (!m_dirty)
+        if (!m_dirty || m_pendingAdded.isEmpty()) {
+            m_dirty = false;
             return false;
-        if (!commitKey(settings, QStringLiteral("recentFolders"), m_list, m_list.isEmpty(), lockTimeoutMs, hashSync))
+        }
+        QStringList committed;
+        const bool ok = commitKeyTransform(
+            settings,
+            QStringLiteral("recentFolders"),
+            [this, &committed](const QSettings &stage, bool &removeOut) -> QVariant {
+                const QStringList onDisk = stage.value(QStringLiteral("recentFolders")).toStringList();
+                committed = mergeAddedOver(onDisk, m_pendingAdded);
+                removeOut = committed.isEmpty();
+                return committed;
+            },
+            lockTimeoutMs,
+            hashSync);
+        if (!ok)
             return false;
+        const bool listChanged = (committed != m_list);
+        m_list = committed;
+        m_pendingAdded.clear();
         m_dirty = false;
         ++m_writeCount;
+        if (listChangedOut)
+            *listChangedOut = listChanged;
         return true;
     }
 
@@ -759,6 +811,7 @@ public:
         m_timer.stop();
         if (!commitKey(settings, QStringLiteral("recentFolders"), QVariant(), true, lockTimeoutMs, hashSync))
             return false;
+        m_pendingAdded.clear();
         m_dirty = false;
         m_list.clear();
         ++m_writeCount;
@@ -766,7 +819,21 @@ public:
     }
 
 private:
+    static QStringList mergeAddedOver(const QStringList &base, const QStringList &addedNewestFirst)
+    {
+        QStringList merged = base;
+        for (int i = addedNewestFirst.size() - 1; i >= 0; --i) {
+            const QString &entry = addedNewestFirst.at(i);
+            merged.removeAll(entry);
+            merged.prepend(entry);
+        }
+        while (merged.size() > 10)
+            merged.removeLast();
+        return merged;
+    }
+
     QStringList m_list;
+    QStringList m_pendingAdded;
     bool m_dirty = false;
     int m_writeCount = 0;
     QTimer m_timer;
