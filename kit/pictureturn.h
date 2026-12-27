@@ -157,6 +157,48 @@ inline bool webpIsAnimated(const QString &path)
     return false;
 }
 
+inline bool pngIsAnimated(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const qint64 sz = f.size();
+    if (sz < 33)
+        return false;
+    if (f.read(8) != QByteArray("\x89PNG\r\n\x1a\n", 8))
+        return false;
+    for (int step = 0; step < 256 && f.pos() + 12 <= sz; ++step) {
+        const QByteArray ch = f.read(8);
+        if (ch.size() != 8)
+            break;
+        const quint32 len = (quint32(quint8(ch[0])) << 24) | (quint32(quint8(ch[1])) << 16)
+            | (quint32(quint8(ch[2])) << 8) | quint32(quint8(ch[3]));
+        if (len > 0x7FFFFFFFu)
+            break;
+        const QByteArray id = ch.mid(4, 4);
+        const qint64 payloadPos = f.pos();
+        const qint64 nextPos = payloadPos + qint64(len) + 4;
+        if (nextPos > sz)
+            break;
+        if (id == "IDAT" || id == "IEND")
+            return false;
+        if (id == "acTL" && len == 8) {
+            const QByteArray data = f.read(8);
+            if (data.size() == 8) {
+                const quint32 numFrames = (quint32(quint8(data[0])) << 24)
+                    | (quint32(quint8(data[1])) << 16)
+                    | (quint32(quint8(data[2])) << 8)
+                    | quint32(quint8(data[3]));
+                if (numFrames >= 1)
+                    return true;
+            }
+        }
+        if (!f.seek(nextPos))
+            break;
+    }
+    return false;
+}
+
 inline QByteArray detectFormatFromContent(const QString &path)
 {
     if (path.isEmpty() || !QFileInfo(path).isFile())
@@ -169,7 +211,7 @@ inline QByteArray detectFormatFromContent(const QString &path)
 // True when a picture file contains more than one page or frame (e.g.
 // multi-page TIFF, animated WebP/GIF/APNG, multi-image ICO). Formats whose
 // QImageReader::imageCount() returns 0 or -1 (cannot tell) still return false
-// unless their TIFF/WebP header explicitly indicates multiple pages/frames.
+// unless their TIFF/WebP/PNG header explicitly indicates multiple pages/frames.
 inline bool hasMultipleFrames(const QString &path)
 {
     if (!QFileInfo(path).isFile())
@@ -178,7 +220,7 @@ inline bool hasMultipleFrames(const QString &path)
     reader.setDecideFormatFromContent(true);
     if (reader.imageCount() > 1)
         return true;
-    return tiffHasMultiplePages(path) || webpIsAnimated(path);
+    return tiffHasMultiplePages(path) || webpIsAnimated(path) || pngIsAnimated(path);
 }
 
 inline QString resolveTargetPath(const QString &path)
