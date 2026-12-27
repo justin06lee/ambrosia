@@ -40,6 +40,36 @@ Window {
     property int pickRevision: 0
     property int cursor: -1
     property int anchor: -1
+    property bool closingConfirmed: false
+    onClosing: (close) => {
+        const busy = Boolean(Library.hasActiveJobs || Library.preparingEdits);
+        if (!busy || win.closingConfirmed) {
+            close.accepted = true;
+            return;
+        }
+        close.accepted = false;
+        const what = Library.prepareLabel === "export"
+            ? "Photos is exporting photos."
+            : "Photos is preparing photos for an action.";
+        alert.ask(
+            what,
+            "If you quit now, the active job and any queued jobs will be canceled.",
+            [
+                { text: "Keep Running", role: "keep", primary: true, cancel: true },
+                { text: "Cancel & Quit", role: "quit" }
+            ],
+            role => {
+                if (role !== "quit")
+                    return;
+                if (typeof Library.cancelAllJobsAndWait === "function")
+                    Library.cancelAllJobsAndWait();
+                else
+                    Library.cancelPrepareEdits();
+                win.closingConfirmed = true;
+                win.close();
+            }
+        );
+    }
     // The row open large (-1: none), and its path (the rows may change
     // under it).
     property int showing: -1

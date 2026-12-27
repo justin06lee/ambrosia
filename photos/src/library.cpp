@@ -286,6 +286,9 @@ Library::Library(const QString &root, bool own)
 
 Library::~Library()
 {
+    // Cancel any active/queued export or edit jobs and wait for m_editPool cleanly
+    // so the process never lingers without a window or leaves .making-* temp files.
+    cancelAllJobsAndWait();
     // A walk under way stops at its next file.
     ++*m_walk;
     QThreadPool::globalInstance()->waitForDone(3000);
@@ -2476,6 +2479,28 @@ void Library::cancelPrepareEdits()
         m_prepareCancel->store(true);
 }
 
+void Library::cancelAllJobsAndWait()
+{
+    if (m_prepareCancel)
+        m_prepareCancel->store(true);
+    if (m_shutdownCancel)
+        m_shutdownCancel->store(true);
+    m_prepareQueue.clear();
+    m_activePrepareJobId = 0;
+    m_prepareCancel.reset();
+    const bool wasActive = m_preparingEdits || m_slideshowExportsRunning > 0;
+    m_preparingEdits = false;
+    m_prepareDone = 0;
+    m_prepareTotal = 0;
+    m_prepareLabel.clear();
+    m_editPool.clear();
+    m_editPool.waitForDone();
+    m_slideshowExportsRunning = 0;
+    m_shutdownCancel = std::make_shared<std::atomic<bool>>(false);
+    if (wasActive)
+        Q_EMIT prepareEditsChanged();
+}
+
 int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
 {
     const int jobId = ++m_prepareJobId;
@@ -3017,9 +3042,12 @@ void Library::ensureEditRenderedAsync(const QString &path) const
         return;
     const QVariantMap params = m_edits.value(path);
     const QString cacheDir = m_cache;
+    auto shutdownCancel = m_shutdownCancel;
     m_renderingEdits.insert(path);
     QPointer<Library> self(const_cast<Library *>(this));
-    m_editPool.start([self, path, params, cacheDir]() {
+    m_editPool.start([self, path, params, cacheDir, shutdownCancel]() {
+        if (shutdownCancel && shutdownCancel->load())
+            return;
         QString finalPath;
         const bool ok = renderEditIntoCache(cacheDir, path, params, &finalPath);
         if (QCoreApplication *app = QCoreApplication::instance()) {
@@ -4033,8 +4061,11 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
         jobs.append(j);
     }
     const QString cacheDir = m_cache;
+    auto shutdownCancel = m_shutdownCancel;
+    ++m_slideshowExportsRunning;
+    Q_EMIT prepareEditsChanged();
     QPointer<Library> self(this);
-    m_editPool.start([self, jobs, cacheDir, outputPath, secondsPerSlide, audioPath, fitToMusic]() {
+    m_editPool.start([self, jobs, cacheDir, outputPath, secondsPerSlide, audioPath, fitToMusic, shutdownCancel]() {
         QStringList resolved;
         resolved.reserve(jobs.size());
         struct SlideRendered {
@@ -4044,6 +4075,19 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
         };
         QList<SlideRendered> newlyRendered;
         for (const SlideJob &j : jobs) {
+            if (shutdownCancel && shutdownCancel->load()) {
+                for (const SlideRendered &r : newlyRendered)
+                    QFile::remove(r.renderedPath);
+                if (QCoreApplication *app = QCoreApplication::instance()) {
+                    QMetaObject::invokeMethod(app, [self]() {
+                        if (!self)
+                            return;
+                        self->m_slideshowExportsRunning = std::max(0, self->m_slideshowExportsRunning - 1);
+                        Q_EMIT self->prepareEditsChanged();
+                    }, Qt::QueuedConnection);
+                }
+                return;
+            }
             if (!j.hasEdits) {
                 resolved.append(j.origPath);
                 continue;
@@ -4059,6 +4103,8 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
                     QMetaObject::invokeMethod(app, [self, outputPath, failedName]() {
                         if (!self)
                             return;
+                        self->m_slideshowExportsRunning = std::max(0, self->m_slideshowExportsRunning - 1);
+                        Q_EMIT self->prepareEditsChanged();
                         Q_EMIT self->saveError(QStringLiteral("Couldn’t render saved edits for “%1” — slideshow export canceled.").arg(failedName));
                         Q_EMIT self->slideshowExported(false, outputPath);
                     }, Qt::QueuedConnection);
@@ -4068,11 +4114,14 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
             newlyRendered.append(SlideRendered{j.origPath, j.params, outPath});
             resolved.append(outPath);
         }
-        const bool ok = Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic);
+        const bool ok = !(shutdownCancel && shutdownCancel->load())
+            && Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic);
         if (QCoreApplication *app = QCoreApplication::instance()) {
             QMetaObject::invokeMethod(app, [self, ok, outputPath, newlyRendered]() {
                 if (!self)
                     return;
+                self->m_slideshowExportsRunning = std::max(0, self->m_slideshowExportsRunning - 1);
+                Q_EMIT self->prepareEditsChanged();
                 for (const SlideRendered &r : newlyRendered) {
                     if (self->m_edits.contains(r.origPath) && self->m_edits.value(r.origPath) == r.params) {
                         const QString prev = self->m_editFiles.value(r.origPath);

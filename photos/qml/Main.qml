@@ -8,7 +8,10 @@ QtObject {
     id: main
 
     property PhotosWindow window: PhotosWindow {
-        onClosing: Qt.callLater(Qt.quit)
+        onClosing: (close) => {
+            if (close.accepted)
+                Qt.callLater(Qt.quit);
+        }
     }
 
     property Connections app: Connections {

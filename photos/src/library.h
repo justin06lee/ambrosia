@@ -66,6 +66,7 @@ class Library : public QObject
     // [{ key, count, bestPath, savedBytes, taken, items: [{ path, key, name, width, height, size, isBest }] }].
     Q_PROPERTY(QVariantList duplicateGroups READ duplicateGroups NOTIFY changed)
     Q_PROPERTY(bool preparingEdits READ preparingEdits NOTIFY prepareEditsChanged)
+    Q_PROPERTY(bool hasActiveJobs READ hasActiveJobs NOTIFY prepareEditsChanged)
     Q_PROPERTY(int prepareDone READ prepareDone NOTIFY prepareEditsChanged)
     Q_PROPERTY(int prepareTotal READ prepareTotal NOTIFY prepareEditsChanged)
     Q_PROPERTY(QString prepareLabel READ prepareLabel NOTIFY prepareEditsChanged)
@@ -162,9 +163,11 @@ public:
     Q_INVOKABLE int prepareEditedFiles(const QStringList &paths, const QString &label = {});
     Q_INVOKABLE int sendOutAsync(const QStringList &paths, const QUrl &folder, const QVariantMap &options = {});
     Q_INVOKABLE void cancelPrepareEdits();
+    Q_INVOKABLE void cancelAllJobsAndWait();
     Q_INVOKABLE QStringList lastActionFailures() const { return m_lastActionFailures; }
     void setLastActionFailures(const QStringList &names) { m_lastActionFailures = names; }
     bool preparingEdits() const { return m_preparingEdits; }
+    bool hasActiveJobs() const { return m_preparingEdits || m_activePrepareJobId != 0 || !m_prepareQueue.isEmpty() || m_slideshowExportsRunning > 0; }
     int prepareDone() const { return m_prepareDone; }
     int prepareTotal() const { return m_prepareTotal; }
     QString prepareLabel() const { return m_prepareLabel; }
@@ -310,7 +313,9 @@ private:
     QString m_prepareLabel;
     int m_prepareJobId = 0;
     int m_activePrepareJobId = 0;
+    int m_slideshowExportsRunning = 0;
     std::shared_ptr<std::atomic<bool>> m_prepareCancel;
+    std::shared_ptr<std::atomic<bool>> m_shutdownCancel = std::make_shared<std::atomic<bool>>(false);
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;
