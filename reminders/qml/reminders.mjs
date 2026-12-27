@@ -2270,3 +2270,90 @@ export function countCustomSmartList(lists, smartDef, now) {
     }
     return total;
 }
+
+// Surgical single-list undo/redo diff: applies ONLY the delta between
+// `afterText` and `beforeText` onto the live `curText` on disk so reminders
+// added externally (by Calendar or iCloud sync) survive Undo/Redo intact.
+// Returns `{ status: "conflict" }` if the exact changed reminder or metadata
+// was ALSO modified externally (leaving the external edit untouched).
+export function listApplyDiff(curText, listId, beforeText, afterText, stamp) {
+    const hasCur = curText !== null && curText !== undefined;
+    const hasBefore = beforeText !== null && beforeText !== undefined;
+    const hasAfter = afterText !== null && afterText !== undefined;
+
+    if (!hasBefore && hasAfter) {
+        if (!hasCur)
+            return { status: "ok", text: null };
+        if (curText !== afterText)
+            return { status: "conflict" };
+        return { status: "ok", text: null };
+    }
+    if (hasBefore && !hasAfter) {
+        if (hasCur)
+            return { status: "conflict" };
+        return { status: "ok", text: beforeText };
+    }
+    if (!hasBefore && !hasAfter)
+        return { status: "ok", text: hasCur ? curText : null };
+    if (!hasCur)
+        return { status: "conflict" };
+    if (curText === afterText)
+        return { status: "ok", text: beforeText };
+
+    const ts = stamp ?? Date.now();
+    const beforeList = parseList(beforeText, listId, ts);
+    const afterList = parseList(afterText, listId, ts);
+    const curList = parseList(curText, listId, ts);
+
+    const groupMap = (list) => {
+        const byUid = new Map();
+        const sig = new Map();
+        for (const r of (list.reminders || [])) {
+            const u = String(r.uid || "");
+            byUid.set(u, r);
+            sig.set(u, Cal.write([written(r)]));
+        }
+        return { byUid, sig };
+    };
+
+    const bG = groupMap(beforeList);
+    const aG = groupMap(afterList);
+    const cG = groupMap(curList);
+
+    const allDeltaUids = new Set();
+    for (const u of bG.sig.keys()) allDeltaUids.add(u);
+    for (const u of aG.sig.keys()) allDeltaUids.add(u);
+
+    const changedUids = [];
+    for (const u of allDeltaUids) {
+        if ((bG.sig.get(u) ?? null) !== (aG.sig.get(u) ?? null))
+            changedUids.push(u);
+    }
+
+    for (const u of changedUids) {
+        if ((cG.sig.get(u) ?? null) !== (aG.sig.get(u) ?? null))
+            return { status: "conflict" };
+    }
+
+    const metaFields = ["name", "color", "icon", "order", "group", "listType", "sortBy", "sortAscending"];
+    for (const f of metaFields) {
+        if (beforeList[f] !== afterList[f]) {
+            if (curList[f] !== afterList[f])
+                return { status: "conflict" };
+            curList[f] = beforeList[f];
+        }
+    }
+
+    if (changedUids.length > 0) {
+        const changedSet = new Set(changedUids);
+        const kept = (curList.reminders || []).filter(r => !changedSet.has(String(r.uid || "")));
+        for (const u of changedUids) {
+            const prevRem = bG.byUid.get(u);
+            if (prevRem)
+                kept.push(prevRem);
+        }
+        curList.reminders = kept;
+    }
+
+    return { status: "ok", text: writeList(curList) };
+}
