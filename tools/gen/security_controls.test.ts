@@ -14295,6 +14295,12 @@ int main(int argc, char **argv) {
             expect(prefsCpp).toContain("Files setting couldn’t be saved.");
             expect(prefsCpp).toContain("Sidebar setting couldn’t be saved.");
             expect(prefsCpp).toContain("Default view options couldn’t be saved.");
+            // Round YR: verify commitKey fsyncs the stage file before std::rename
+            const fvSrc = readFileSync(join(ROOT, "files/src/folderview.h"), "utf8");
+            const fsyncIdx = fvSrc.indexOf("::fsync(fd)");
+            const renameIdx = fvSrc.indexOf("std::rename(");
+            expect(fsyncIdx).toBeGreaterThan(0);
+            expect(renameIdx).toBeGreaterThan(fsyncIdx);
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
