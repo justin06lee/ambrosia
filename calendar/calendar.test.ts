@@ -1232,3 +1232,47 @@ describe("ICS import merge (Round TO: RECURRENCE-ID pairing, idempotent re-impor
         expect((out2.match(/BEGIN:VTODO/g) ?? []).length).toBe(1);
     });
 });
+
+describe("calendarApplyDiff surgical undo (Round WW)", () => {
+    test("restores extra props, non-VTIMEZONE others, and deleted first event position while preserving external events; no-op never returns ok", () => {
+        const seedIcs = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Ambrosia//Calendar//EN",
+            "X-WR-CALNAME:Work",
+            "X-CUSTOM-CAL:v1",
+            "BEGIN:VJOURNAL",
+            "SUMMARY:CalNote",
+            "END:VJOURNAL",
+            "END:VCALENDAR",
+        ].join("\r\n");
+        const c0 = C.parseCalendar(seedIcs, "work", now);
+        c0.events.push(
+            C.freshEvent(now, "2026-12-10", "09:00", 60, { uid: "e1", title: "First" }),
+            C.freshEvent(now, "2026-12-10", "11:00", 60, { uid: "e2", title: "Second" }),
+        );
+        const beforeText = C.writeCalendar(c0);
+
+        // Action: delete first event + remove extra & VJOURNAL
+        const c1 = C.parseCalendar(beforeText, "work", now);
+        c1.events = c1.events.slice(1);
+        c1.extra = [];
+        c1.others = c1.others.filter((p: any) => p.name !== "VJOURNAL");
+        const afterText = C.writeCalendar(c1);
+
+        // External adds e3
+        const cCur = C.parseCalendar(afterText, "work", now);
+        cCur.events.push(C.freshEvent(now, "2026-12-11", "14:00", 60, { uid: "e3", title: "External" }));
+        const curText = C.writeCalendar(cCur);
+
+        const res = C.calendarApplyDiff(curText, "work", beforeText, afterText, now);
+        expect(res.status).toBe("ok");
+        const undone = C.parseCalendar(res.text, "work", now);
+        expect(undone.events.map((e: any) => e.uid)).toEqual(["e1", "e2", "e3"]);
+        expect(undone.extra.some((p: any) => p.name === "X-CUSTOM-CAL" && p.value === "v1")).toBe(true);
+        expect(undone.others.some((p: any) => p.name === "VJOURNAL")).toBe(true);
+
+        // No-op diff MUST NOT return "ok"
+        expect(C.calendarApplyDiff(curText, "work", afterText, afterText, now).status).not.toBe("ok");
+    });
+});

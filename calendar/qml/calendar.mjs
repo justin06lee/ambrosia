@@ -2784,7 +2784,7 @@ export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) 
     // Undoing calendar creation (before was null, after existed): refuse if external events were added!
     if (!hasBefore && hasAfter) {
         if (!hasCur)
-            return { status: "ok", text: null };
+            return { status: "conflict" };
         if (curText !== afterText)
             return { status: "conflict" };
         return { status: "ok", text: null };
@@ -2796,9 +2796,11 @@ export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) 
         return { status: "ok", text: beforeText };
     }
     if (!hasBefore && !hasAfter)
-        return { status: "ok", text: hasCur ? curText : null };
+        return { status: "conflict" };
     // Normal event/metadata edit: calendar must still exist on disk.
     if (!hasCur)
+        return { status: "conflict" };
+    if (beforeText === afterText)
         return { status: "conflict" };
     if (curText === afterText)
         return { status: "ok", text: beforeText };
@@ -2810,15 +2812,19 @@ export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) 
 
     const groupMap = (cal) => {
         const byUid = new Map();
+        const uidOrder = [];
         for (const ev of (cal.events || [])) {
             const u = String(ev.uid || "");
-            if (!byUid.has(u)) byUid.set(u, []);
+            if (!byUid.has(u)) {
+                byUid.set(u, []);
+                uidOrder.push(u);
+            }
             byUid.get(u).push(ev);
         }
         const sig = new Map();
         for (const [u, list] of byUid.entries())
             sig.set(u, list.map(e => Cal.write([written(e)])).sort().join("\n"));
-        return { byUid, sig };
+        return { byUid, sig, uidOrder };
     };
 
     const bG = groupMap(beforeCal);
@@ -2826,8 +2832,8 @@ export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) 
     const cG = groupMap(curCal);
 
     const allDeltaUids = new Set();
-    for (const u of bG.sig.keys()) allDeltaUids.add(u);
-    for (const u of aG.sig.keys()) allDeltaUids.add(u);
+    for (const u of bG.uidOrder) allDeltaUids.add(u);
+    for (const u of aG.uidOrder) allDeltaUids.add(u);
 
     const changedUids = [];
     for (const u of allDeltaUids) {
@@ -2851,18 +2857,68 @@ export function calendarApplyDiff(curText, calId, beforeText, afterText, stamp) 
         }
     }
 
+    // Calendar-level unknown properties (`extra`) and non-VTIMEZONE `others`
+    const extraSig = (cal) => Cal.write([Cal.component("VCALENDAR", cal.extra || [], [])]);
+    if (extraSig(beforeCal) !== extraSig(afterCal)) {
+        if (extraSig(curCal) !== extraSig(afterCal))
+            return { status: "conflict" };
+        curCal.extra = (beforeCal.extra || []).slice();
+    }
+    const nonTz = (cal) => (cal.others || []).filter(p => p.name !== "VTIMEZONE");
+    const nonTzSig = (cal) => Cal.write([Cal.component("VCALENDAR", [], nonTz(cal))]);
+    if (nonTzSig(beforeCal) !== nonTzSig(afterCal)) {
+        if (nonTzSig(curCal) !== nonTzSig(afterCal))
+            return { status: "conflict" };
+        const curTz = (curCal.others || []).filter(p => p.name === "VTIMEZONE");
+        curCal.others = curTz.concat(nonTz(beforeCal));
+    }
+
     if (changedUids.length > 0) {
         const changedSet = new Set(changedUids);
-        const kept = (curCal.events || []).filter(e => !changedSet.has(String(e.uid || "")));
-        for (const u of changedUids) {
-            const prevList = bG.byUid.get(u);
-            if (prevList && prevList.length > 0) {
-                for (const ev of prevList)
-                    kept.push(ev);
+        const kept = [];
+        const emitted = new Set();
+        for (const ev of (curCal.events || [])) {
+            const u = String(ev.uid || "");
+            if (!changedSet.has(u)) {
+                kept.push(ev);
+            } else if (!emitted.has(u) && bG.byUid.has(u)) {
+                emitted.add(u);
+                for (const prevEv of bG.byUid.get(u))
+                    kept.push(prevEv);
             }
+        }
+        // Reinsert events deleted by the action at their original neighbor position.
+        const deletedInAction = bG.uidOrder.filter(u => !aG.byUid.has(u));
+        for (const u of deletedInAction) {
+            const bIdx = bG.uidOrder.indexOf(u);
+            let insertAt = -1;
+            for (let j = bIdx + 1; j < bG.uidOrder.length; ++j) {
+                const pos = kept.findIndex(e => String(e.uid || "") === bG.uidOrder[j]);
+                if (pos >= 0) {
+                    insertAt = pos;
+                    break;
+                }
+            }
+            if (insertAt < 0) {
+                for (let j = bIdx - 1; j >= 0; --j) {
+                    const pos = kept.findIndex(e => String(e.uid || "") === bG.uidOrder[j]);
+                    if (pos >= 0) {
+                        insertAt = pos + 1;
+                        break;
+                    }
+                }
+            }
+            if (insertAt < 0)
+                insertAt = bIdx === 0 ? 0 : kept.length;
+            const prevList = bG.byUid.get(u) || [];
+            for (let k = 0; k < prevList.length; ++k)
+                kept.splice(insertAt + k, 0, prevList[k]);
         }
         curCal.events = kept;
     }
 
-    return { status: "ok", text: writeCalendar(curCal) };
+    const outText = writeCalendar(curCal);
+    if (outText === curText)
+        return { status: "conflict" };
+    return { status: "ok", text: outText };
 }

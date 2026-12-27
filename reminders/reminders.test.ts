@@ -1064,3 +1064,102 @@ describe("custom smart lists", () => {
         expect(every3.rule).toBe("FREQ=WEEKLY;INTERVAL=3;UNTIL=20270601T000000Z;BYDAY=MO,TU,WE,TH,FR");
     });
 });
+
+describe("listApplyDiff surgical undo (Round WW)", () => {
+    test("restores reordered list while keeping externally added reminder, and flags conflicting external reorder", () => {
+        const l0 = list("work", "Work", [
+            reminder("One", { uid: "one" }),
+            reminder("Two", { uid: "two" }),
+            reminder("Three", { uid: "three" }),
+        ]);
+        const beforeText = R.writeList(l0);
+
+        // Action: reorder one,two,three -> three,two,one
+        const l1 = R.parseList(beforeText, "work", now);
+        l1.reminders = [l1.reminders[2], l1.reminders[1], l1.reminders[0]];
+        const afterText = R.writeList(l1);
+
+        // External addition of a 4th reminder
+        const lCur = R.parseList(afterText, "work", now);
+        lCur.reminders.push(reminder("Outside", { uid: "ext" }));
+        const curText = R.writeList(lCur);
+
+        const res = R.listApplyDiff(curText, "work", beforeText, afterText, now);
+        expect(res.status).toBe("ok");
+        const undone = R.parseList(res.text, "work", now);
+        expect(undone.reminders.map((r: any) => r.uid)).toEqual(["one", "two", "three", "ext"]);
+
+        // External also reordered three,two,one -> two,three,one -> MUST conflict
+        const lConflict = R.parseList(afterText, "work", now);
+        lConflict.reminders = [lConflict.reminders[1], lConflict.reminders[0], lConflict.reminders[2]];
+        expect(R.listApplyDiff(R.writeList(lConflict), "work", beforeText, afterText, now).status).toBe("conflict");
+    });
+
+    test("restores deleted first reminder at index 0 (not last) even after external add", () => {
+        const l0 = list("work", "Work", [
+            reminder("One", { uid: "one" }),
+            reminder("Two", { uid: "two" }),
+            reminder("Three", { uid: "three" }),
+        ]);
+        const beforeText = R.writeList(l0);
+
+        // Delete first reminder ("one")
+        const l1 = R.parseList(beforeText, "work", now);
+        l1.reminders = l1.reminders.slice(1);
+        const afterText = R.writeList(l1);
+
+        // External adds "ext"
+        const lCur = R.parseList(afterText, "work", now);
+        lCur.reminders.push(reminder("Outside", { uid: "ext" }));
+        const curText = R.writeList(lCur);
+
+        const res = R.listApplyDiff(curText, "work", beforeText, afterText, now);
+        expect(res.status).toBe("ok");
+        const undone = R.parseList(res.text, "work", now);
+        expect(undone.reminders.map((r: any) => r.uid)).toEqual(["one", "two", "three", "ext"]);
+    });
+
+    test("restores deleted section, extra props, and others subcomponents while keeping external reminder; no-op never returns ok", () => {
+        const seedIcs = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Ambrosia//Reminders//EN",
+            "X-WR-CALNAME:Work",
+            "X-CUSTOM-PROP:keep-me",
+            "BEGIN:VJOURNAL",
+            "SUMMARY:Note",
+            "END:VJOURNAL",
+            "BEGIN:VTODO",
+            "UID:one",
+            "SUMMARY:One",
+            "END:VTODO",
+            "END:VCALENDAR",
+        ].join("\r\n");
+        const l0 = R.parseList(seedIcs, "work", now);
+        const sec = R.addSection(l0, "Urgent", now);
+        const beforeText = R.writeList(l0);
+
+        // Action: delete section, drop extra & others
+        const l1 = R.parseList(beforeText, "work", now);
+        R.deleteSection(l1, sec.id);
+        l1.extra = [];
+        l1.others = [];
+        const afterText = R.writeList(l1);
+
+        // External adds a reminder
+        const lCur = R.parseList(afterText, "work", now);
+        lCur.reminders.push(reminder("Outside", { uid: "ext" }));
+        const curText = R.writeList(lCur);
+
+        const res = R.listApplyDiff(curText, "work", beforeText, afterText, now);
+        expect(res.status).toBe("ok");
+        const undone = R.parseList(res.text, "work", now);
+        expect(undone.sections.map((s: any) => s.name)).toEqual(["Urgent"]);
+        expect(undone.extra.some((p: any) => p.name === "X-CUSTOM-PROP" && p.value === "keep-me")).toBe(true);
+        expect(undone.others.some((c: any) => c.name === "VJOURNAL")).toBe(true);
+        expect(undone.reminders.map((r: any) => r.uid)).toEqual(["one", "ext"]);
+
+        // No-op diff (beforeText === afterText) MUST NEVER say "ok"
+        expect(R.listApplyDiff(curText, "work", afterText, afterText, now).status).not.toBe("ok");
+    });
+});
