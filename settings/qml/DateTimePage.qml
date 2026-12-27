@@ -69,10 +69,13 @@ Page {
                     text: Qt.formatDateTime(page.now, (Preferences.all.clock24 ?? false) ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss\u202FAP")
                 }
                 PushButton {
+                    objectName: "dateTimeSetManualBtn"
                     visible: !DateTime.automatic
                     text: qsTr("Set…")
                     onClicked: {
-                        clock.value = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm:ss");
+                        manualDateTimePane.setFromDate(new Date());
+                        manualDateTimePane.automatic = DateTime.automatic;
+                        manualDateTimePane.timeServer = page.customSource !== "" ? page.customSource : DateTime.source;
                         clockSheet.open = true;
                     }
                 }
@@ -185,35 +188,27 @@ Page {
 
     Sheet {
         id: clockSheet
+        objectName: "dateTimeManualSheetHost"
         settings: page.settings
-        sheetWidth: 400
-        below: 24
+        sheetWidth: 622
+        chromeless: true
         onAccepted: {
-            if (DateTime.setTime(clock.text))
+            if (DateTime.setTime(manualDateTimePane.formattedIso()))
                 close();
         }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Date and time")
-                NameField {
-                    id: clock
-                    width: 170
-                }
+        DateTimeManualPrefsPane {
+            id: manualDateTimePane
+            objectName: "dateTimeManualPane"
+            hostedInSheet: true
+            dark: Look.dark
+            onAutomaticToggled: (on) => DateTime.setAutomatic(on)
+            onRevertClicked: clockSheet.close()
+            onSaveClicked: clockSheet.accepted()
+            onOpenLanguageRegionClicked: {
+                clockSheet.close();
+                if (page.settings && page.settings.choose)
+                    page.settings.choose("language");
             }
         }
-        trailing: [
-            PushButton {
-                text: qsTr("Cancel")
-                minimumWidth: 80
-                onClicked: clockSheet.close()
-            },
-            PushButton {
-                text: qsTr("Set")
-                primary: true
-                minimumWidth: 80
-                onClicked: clockSheet.accepted()
-            }
-        ]
     }
 }

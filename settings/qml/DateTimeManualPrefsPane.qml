@@ -10,6 +10,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
+    property bool hostedInSheet: false
     color: dark ? "#242222" : "#ffffff"
 
     property bool automatic: false
@@ -24,6 +25,59 @@ Rectangle {
     signal openLanguageRegionClicked()
     signal revertClicked()
     signal saveClicked()
+    signal automaticToggled(bool on)
+
+    onHourChanged: analogClock.requestPaint()
+    onMinuteChanged: analogClock.requestPaint()
+    onSecondChanged: analogClock.requestPaint()
+    onPmChanged: analogClock.requestPaint()
+
+    function setFromDate(d) {
+        if (!d) return;
+        year = d.getFullYear();
+        month = d.getMonth() + 1;
+        day = d.getDate();
+        const h24 = d.getHours();
+        pm = h24 >= 12;
+        const h12 = h24 % 12;
+        hour = h12 === 0 ? 12 : h12;
+        minute = d.getMinutes();
+        second = d.getSeconds();
+    }
+    function stepDay(delta) {
+        const d = new Date(year, month - 1, day + delta);
+        year = d.getFullYear();
+        month = d.getMonth() + 1;
+        day = d.getDate();
+    }
+    function stepMonth(delta) {
+        const target = new Date(year, month - 1 + delta, 1);
+        const maxDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        year = target.getFullYear();
+        month = target.getMonth() + 1;
+        day = Math.min(day, maxDay);
+    }
+    function stepMinute(delta) {
+        const h24 = (hour % 12) + (pm ? 12 : 0);
+        let total = h24 * 60 + minute + delta;
+        total = ((total % 1440) + 1440) % 1440;
+        const nh = Math.floor(total / 60);
+        pm = nh >= 12;
+        const nh12 = nh % 12;
+        hour = nh12 === 0 ? 12 : nh12;
+        minute = total % 60;
+    }
+    function formattedIso() {
+        const p2 = n => (n < 10 ? "0" : "") + n;
+        const h24 = (hour % 12) + (pm ? 12 : 0);
+        return year + "-" + p2(month) + "-" + p2(day) + " " + p2(h24) + ":" + p2(minute) + ":" + p2(second);
+    }
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.revertClicked()
+    }
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
@@ -54,7 +108,7 @@ Rectangle {
     Rectangle {
         x: 50; y: 22; width: 16; height: 16; radius: 4.5
         color: root.cbFill
-        MouseArea { anchors.fill: parent; onClicked: root.automatic = !root.automatic }
+        MouseArea { anchors.fill: parent; onClicked: { root.automatic = !root.automatic; root.automaticToggled(root.automatic); } }
     }
     Text {
         x: 72; y: 22; height: 16
@@ -147,6 +201,16 @@ Rectangle {
             }
             Connections { target: root; function onDarkChanged() { dateStep.requestPaint() } }
         }
+        MouseArea {
+            objectName: "dtManualDateUp"
+            x: 0; y: 0; width: parent.width; height: 12
+            onClicked: root.stepDay(1)
+        }
+        MouseArea {
+            objectName: "dtManualDateDown"
+            x: 0; y: 12; width: parent.width; height: 12
+            onClicked: root.stepDay(-1)
+        }
     }
 
     // Month calendar grid (x: 137, y: 107, 136.5x146)
@@ -165,9 +229,10 @@ Rectangle {
             color: root.calBotBorder
         }
 
+        readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         Text {
             x: 3; y: 4; height: 15
-            text: "Feb 2020"
+            text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || "Jan") + " " + root.year
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             color: root.calTitleInk
             verticalAlignment: Text.AlignVCenter
@@ -193,6 +258,9 @@ Rectangle {
                 ctx.moveTo(37, 6); ctx.lineTo(31, 2.5); ctx.lineTo(31, 9.5); ctx.closePath(); ctx.fill()
             }
             Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
+            MouseArea { objectName: "dtManualPrevMonth"; x: 0; y: 0; width: 12; height: 12; onClicked: root.stepMonth(-1) }
+            MouseArea { objectName: "dtManualToday"; x: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
+            MouseArea { objectName: "dtManualNextMonth"; x: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(1) }
         }
 
         // Weekday headers
@@ -211,21 +279,28 @@ Rectangle {
 
         Rectangle { x: 1; y: 36; width: 134.5; height: 1; color: root.calDiv }
 
-        // 42 day cells (Feb 2020 starts Sat Feb 1)
-        readonly property var calDays: [
-            {d:26,cur:false},{d:27,cur:false},{d:28,cur:false},{d:29,cur:false},{d:30,cur:false},{d:31,cur:false},{d:1,cur:true},
-            {d:2,cur:true},{d:3,cur:true},{d:4,cur:true},{d:5,cur:true},{d:6,cur:true},{d:7,cur:true},{d:8,cur:true},
-            {d:9,cur:true},{d:10,cur:true},{d:11,cur:true},{d:12,cur:true},{d:13,cur:true},{d:14,cur:true},{d:15,cur:true},
-            {d:16,cur:true},{d:17,cur:true},{d:18,cur:true},{d:19,cur:true},{d:20,cur:true},{d:21,cur:true},{d:22,cur:true},
-            {d:23,cur:true},{d:24,cur:true},{d:25,cur:true},{d:26,cur:true},{d:27,cur:true},{d:28,cur:true},{d:29,cur:true},
-            {d:1,cur:false},{d:2,cur:false},{d:3,cur:false},{d:4,cur:false},{d:5,cur:false},{d:6,cur:false},{d:7,cur:false}
-        ]
+        // Dynamic 42-cell month grid (matches Feb 2020 when year=2020, month=2)
+        readonly property var calDays: {
+            const firstDow = new Date(root.year, root.month - 1, 1).getDay();
+            const daysInMonth = new Date(root.year, root.month, 0).getDate();
+            const prevDays = new Date(root.year, root.month - 1, 0).getDate();
+            const cells = [];
+            for (let i = firstDow - 1; i >= 0; --i)
+                cells.push({ d: prevDays - i, cur: false });
+            for (let d = 1; d <= daysInMonth; ++d)
+                cells.push({ d: d, cur: true });
+            let nextD = 1;
+            while (cells.length < 42)
+                cells.push({ d: nextD++, cur: false });
+            return cells;
+        }
 
         Repeater {
             model: parent.calDays
             Item {
                 required property int index
                 required property var modelData
+                objectName: modelData.cur ? ("dtManualDay_" + modelData.d) : ""
                 property int col: index % 7
                 property int row: Math.floor(index / 7)
                 x: 4 + col * 18.6; y: 39 + row * 17.5
@@ -280,6 +355,16 @@ Rectangle {
                 ctx.stroke()
             }
             Connections { target: root; function onDarkChanged() { timeStep.requestPaint() } }
+        }
+        MouseArea {
+            objectName: "dtManualTimeUp"
+            x: 0; y: 0; width: parent.width; height: 12
+            onClicked: root.stepMinute(1)
+        }
+        MouseArea {
+            objectName: "dtManualTimeDown"
+            x: 0; y: 12; width: parent.width; height: 12
+            onClicked: root.stepMinute(-1)
         }
     }
 
@@ -372,7 +457,7 @@ Rectangle {
             text: "Revert"
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
         }
-        MouseArea { id: revertMa; anchors.fill: parent; onClicked: root.revertClicked() }
+        MouseArea { id: revertMa; objectName: "dtManualRevertBtn"; anchors.fill: parent; onClicked: root.revertClicked() }
     }
     Rectangle {
         x: 317; y: 265; width: 63.5; height: 24; radius: 6
@@ -382,7 +467,7 @@ Rectangle {
             text: "Save"
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
         }
-        MouseArea { id: saveMa; anchors.fill: parent; onClicked: root.saveClicked() }
+        MouseArea { id: saveMa; objectName: "dtManualSaveBtn"; anchors.fill: parent; onClicked: root.saveClicked() }
     }
 
     // Bottom footer row
@@ -402,6 +487,6 @@ Rectangle {
             text: "Open Language & Region..."
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlInk
         }
-        MouseArea { id: langMa; anchors.fill: parent; onClicked: root.openLanguageRegionClicked() }
+        MouseArea { id: langMa; objectName: "dtManualLangBtn"; anchors.fill: parent; onClicked: root.openLanguageRegionClicked() }
     }
 }

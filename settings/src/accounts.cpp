@@ -260,6 +260,39 @@ void Accounts::createUser(const QString &fullName, const QString &name, const QS
     });
 }
 
+void Accounts::resetPassword(const QString &path, const QString &newPassword, const QString &hint)
+{
+    if (path.trimmed().isEmpty() || newPassword.isEmpty()) {
+        Q_EMIT resetPasswordDone(false, tr("Enter a new password."));
+        return;
+    }
+    const QString hash = hashed(newPassword);
+    if (hash.isEmpty()) {
+        Q_EMIT resetPasswordDone(false, tr("The password couldn't be stored."));
+        return;
+    }
+    QString cleanHint = hint.trimmed();
+    cleanHint.remove(u'\r').remove(u'\n');
+    if (dryRun("reset a user's password (AccountsService SetPassword)")) {
+        Q_EMIT resetPasswordDone(true, {});
+        return;
+    }
+    QDBusMessage message = QDBusMessage::createMethodCall(accounts, path, userInterface, u"SetPassword"_s);
+    message.setArguments({hash, cleanHint});
+    message.setInteractiveAuthorizationAllowed(true);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message, 120000), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        if (watcher->isError()) {
+            qWarning("Settings: AccountsService SetPassword: %s", qPrintable(watcher->error().message()));
+            Q_EMIT resetPasswordDone(false, watcher->error().type() == QDBusError::AccessDenied ? QString() : watcher->error().message());
+        } else {
+            Q_EMIT resetPasswordDone(true, {});
+        }
+        read();
+    });
+}
+
 // passwd on a terminal of its own, in plain English so its prompts can be
 // told apart: the old password when it asks for the current one, the new
 // one twice. A second "New password" means it didn't take the first (too

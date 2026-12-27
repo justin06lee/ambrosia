@@ -12,11 +12,20 @@ Item {
 
     property bool isDark: Theme.dark
     property alias dark: root.isDark
+    property bool matchNib: false
+    property bool hostedInSheet: false
+    property url imageSource: ""
     property real zoom: 0.0
     property bool effectsOpen: false
     signal takePhoto()
     signal cancelled()
     signal accepted()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelled()
+    }
 
     onIsDarkChanged: {
         plusIcon.requestPaint()
@@ -36,6 +45,15 @@ Item {
         width: 200
         height: 200
         color: root.isDark ? "#1e1e1e" : "#ffffff"
+        clip: true
+        Image {
+            anchors.centerIn: parent
+            width: 200 * (1 + root.zoom * 1.5)
+            height: 200 * (1 + root.zoom * 1.5)
+            source: root.imageSource
+            fillMode: Image.PreserveAspectCrop
+            visible: String(root.imageSource) !== ""
+        }
     }
 
     // Zoom out "-"
@@ -112,9 +130,11 @@ Item {
         }
     }
 
-    // Effects star / 5-petal icon
+    // Effects star / 5-petal icon (disabled unless matchNib — no photo filter backend)
     Item {
         x: 204; y: 246; width: 16; height: 16
+        enabled: root.matchNib
+        opacity: root.matchNib ? 1.0 : 0.35
         Canvas {
             id: starIcon
             anchors.fill: parent
@@ -145,9 +165,11 @@ Item {
         }
     }
 
-    // Camera capture button
+    // Camera capture button (disabled unless matchNib — no webcam capture backend)
     Rectangle {
         x: 13; y: 280; width: 37; height: 24; radius: 6
+        enabled: root.matchNib
+        opacity: root.matchNib ? 1.0 : 0.35
         color: root.isDark ? "#353333" : "#ebebeb"
 
         Canvas {
@@ -213,6 +235,7 @@ Item {
             color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
+            objectName: "avatarCropCancelBtn"
             anchors.fill: parent
             onClicked: root.cancelled()
         }
@@ -230,6 +253,7 @@ Item {
             color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
+            objectName: "avatarCropDoneBtn"
             anchors.fill: parent
             onClicked: root.accepted()
         }

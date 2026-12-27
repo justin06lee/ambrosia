@@ -23,14 +23,10 @@ const GROUP_A: Record<string, { bucket: string; note: string }> = {
     "WifiInfoNoticeSheet.qml": { bucket: "Wi-Fi", note: "Informational Wi-Fi notice dialog (captive portal / weak security)" },
     "WifiWpsPinSheet.qml": { bucket: "Wi-Fi", note: "WPS PIN entry sheet (NetworkManager WPS if supported)" },
 
-    // Bluetooth
-    "BluetoothDevicePairingSheet.qml": { bucket: "Bluetooth", note: "Device discovery & pairing chooser sheet for BluetoothPage" },
-    "BluetoothPasskeyConfirmSheet.qml": { bucket: "Bluetooth", note: "Numeric comparison passkey confirmation sheet for BlueZ agent" },
+    // Bluetooth (wired: BluetoothPasskeyEntrySheet, BluetoothNumericCompareSheet, BluetoothJustWorksSheet, BluetoothDeviceNameRow; overlapping pairing variants moved to Group (c))
     "BluetoothNumericCompareSheet.qml": { bucket: "Bluetooth", note: "Bluetooth 6-digit numeric comparison sheet (BlueZ RequestConfirmation)" },
     "BluetoothPasskeyEntrySheet.qml": { bucket: "Bluetooth", note: "Bluetooth PIN/passkey entry sheet (BlueZ RequestPasskey)" },
-    "BluetoothPasscodePromptSheet.qml": { bucket: "Bluetooth", note: "Incoming pairing passkey prompt sheet" },
-    "BluetoothPasskeyPairSheet.qml": { bucket: "Bluetooth", note: "CoreBluetooth passkey pairing dialog" },
-    "BluetoothJustWorksSheet.qml": { bucket: "Bluetooth", note: "Incoming Bluetooth Just-Works pairing confirmation" },
+    "BluetoothJustWorksSheet.qml": { bucket: "Bluetooth", note: "Incoming Bluetooth Just-Works pairing confirmation (BlueZ RequestAuthorization)" },
     "BluetoothHardwareOffSheet.qml": { bucket: "Bluetooth", note: "Bluetooth adapter powered-off notice sheet" },
     "BluetoothNoHardwareSheet.qml": { bucket: "Bluetooth", note: "No Bluetooth adapter detected notice sheet" },
     "BluetoothDeviceNameRow.qml": { bucket: "Bluetooth", note: "Bluetooth device rename input row for BluetoothPage device details" },
@@ -116,6 +112,22 @@ const GROUP_A: Record<string, { bucket: string; note: string }> = {
 
 // Explicit (c) duplicates of already-working Settings pages/sheets, with exact diff notes
 const GROUP_C: Record<string, { working: string; diff: string }> = {
+    "BluetoothPasskeyConfirmSheet.qml": {
+        working: "settings/qml/BluetoothNumericCompareSheet.qml",
+        diff: "Overlapping numeric-comparison sheet for BlueZ RequestConfirmation; BluetoothNumericCompareSheet is the wired BluetoothUIServer sheet (with Ignore checkbox)",
+    },
+    "BluetoothPasscodePromptSheet.qml": {
+        working: "settings/qml/BluetoothPasskeyEntrySheet.qml",
+        diff: "Overlapping passkey prompt sheet for BlueZ RequestPasskey; BluetoothPasskeyEntrySheet is the wired IOBluetoothUI PasskeyPanel sheet",
+    },
+    "BluetoothPasskeyPairSheet.qml": {
+        working: "settings/qml/BluetoothPasskeyEntrySheet.qml",
+        diff: "CoreBluetoothUI passkey pairing variant duplicating the wired BluetoothPasskeyEntrySheet",
+    },
+    "BluetoothDevicePairingSheet.qml": {
+        working: "settings/qml/BluetoothPage.qml",
+        diff: "Standalone device discovery & pairing sheet duplicating BluetoothPage's live Nearby Devices list + Connect/Pair flow",
+    },
     "WifiAdvancedOptionsPane.qml": {
         working: "settings/qml/WiFiAdvancedSheet.qml",
         diff: "Spare adds legacy 802.1X / require-admin checkboxes; working WiFiAdvancedSheet is already wired to NetworkManager.",

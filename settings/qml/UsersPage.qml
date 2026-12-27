@@ -59,6 +59,7 @@ Page {
                     }
                 }
                 InfoButton {
+                    objectName: "userInfoBtn_" + row.modelData.name
                     x: row.width - Look.boxPadding - width - 2
                     y: 11.5
                     onClicked: {
@@ -307,6 +308,7 @@ Page {
                 height: 64
                 source: page.current?.icon ?? ""
                 MouseArea {
+                    objectName: "userAvatarEditBtn"
                     anchors.fill: parent
                     onClicked: pictureSheet.open = true
                 }
@@ -332,6 +334,19 @@ Page {
                     onClicked: {
                         userSheet.close();
                         page.settings.choose("password");
+                    }
+                }
+            }
+            FormRow {
+                visible: !(page.current?.me ?? true)
+                label: qsTr("Password")
+                PushButton {
+                    objectName: "userResetPasswordBtn"
+                    text: qsTr("Reset…")
+                    onClicked: {
+                        resetPasswordDialog.clearFields();
+                        resetPasswordSheet.open = true;
+                        resetPasswordDialog.focusInput();
                     }
                 }
             }
@@ -391,6 +406,7 @@ Page {
             Repeater {
                 model: Accounts.pictures
                 Item {
+                    required property int index
                     required property string modelData
                     width: 52
                     height: 52
@@ -409,11 +425,14 @@ Page {
                     }
                     MouseArea {
                         id: area
+                        objectName: "userPictureTile_" + parent.index
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: {
-                            Accounts.setPicture(page.current.path, parent.modelData);
+                            avatarCropSheet.pendingFile = parent.modelData;
+                            avatarCropDialog.zoom = 0.0;
                             pictureSheet.close();
+                            avatarCropSheet.open = true;
                         }
                     }
                 }
@@ -425,6 +444,62 @@ Page {
                 onClicked: pictureSheet.close()
             }
         ]
+    }
+
+    Sheet {
+        id: avatarCropSheet
+        objectName: "avatarCropSheetHost"
+        property string pendingFile: ""
+        settings: page.settings
+        sheetWidth: 240
+        chromeless: true
+        onAccepted: avatarCropDialog.accepted()
+        AvatarCropEditorSheet {
+            id: avatarCropDialog
+            objectName: "avatarCropDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            imageSource: avatarCropSheet.pendingFile
+            onCancelled: avatarCropSheet.close()
+            onAccepted: {
+                if (page.current && avatarCropSheet.pendingFile !== "")
+                    Accounts.setPicture(page.current.path, avatarCropSheet.pendingFile);
+                avatarCropSheet.close();
+            }
+        }
+    }
+
+    Sheet {
+        id: resetPasswordSheet
+        objectName: "resetPasswordSheetHost"
+        settings: page.settings
+        sheetWidth: 448
+        chromeless: true
+        onOpenChanged: if (!open) resetPasswordDialog.clearFields()
+        onAccepted: resetPasswordDialog.submit()
+        Connections {
+            target: Accounts
+            function onResetPasswordDone(ok, message) {
+                if (!resetPasswordSheet.open)
+                    return;
+                if (ok)
+                    resetPasswordSheet.close();
+                else if (message !== "")
+                    resetPasswordDialog.errorText = message;
+            }
+        }
+        ResetAccountPasswordSheet {
+            id: resetPasswordDialog
+            objectName: "resetPasswordDialog"
+            hostedInSheet: true
+            dark: Look.dark
+            onCancelled: resetPasswordSheet.close()
+            onChangePasswordRequested: (newPw, verifyPw, hint) => {
+                if (!page.current)
+                    return;
+                Accounts.resetPassword(page.current.path, newPw, hint);
+            }
+        }
     }
 
     Sheet {

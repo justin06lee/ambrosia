@@ -11,12 +11,43 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool matchNib: false
+    property bool hostedInSheet: false
     property string newPassword: ""
     property string verifyPassword: ""
-    property string passwordHint: "Hint"
+    property string passwordHint: matchNib ? "Hint" : ""
+    property string errorText: ""
+
+    function focusInput() {
+        newPwInput.forceActiveFocus();
+    }
+    function clearFields() {
+        newPassword = "";
+        verifyPassword = "";
+        passwordHint = matchNib ? "Hint" : "";
+        errorText = "";
+    }
+    function submit() {
+        if (newPassword === "") {
+            errorText = qsTr("Enter a new password.");
+            return;
+        }
+        if (newPassword !== verifyPassword) {
+            errorText = qsTr("The passwords don't match.");
+            return;
+        }
+        errorText = "";
+        changePasswordRequested(newPassword, verifyPassword, passwordHint);
+    }
 
     signal cancelled()
     signal changePasswordRequested(string newPassword, string verifyPassword, string passwordHint)
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelled()
+    }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
@@ -80,6 +111,8 @@ Item {
         border.color: root.firstFieldBorder
 
         TextInput {
+            id: newPwInput
+            objectName: "resetPwNewInput"
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
@@ -87,7 +120,7 @@ Item {
             echoMode: TextInput.Password
             Accessible.passwordEdit: true
             text: root.newPassword
-            onTextEdited: root.newPassword = text
+            onTextEdited: { root.newPassword = text; root.errorText = ""; }
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -118,6 +151,8 @@ Item {
         border.color: root.fieldBorder
 
         TextInput {
+            id: verifyPwInput
+            objectName: "resetPwVerifyInput"
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
@@ -125,7 +160,7 @@ Item {
             echoMode: TextInput.Password
             Accessible.passwordEdit: true
             text: root.verifyPassword
-            onTextEdited: root.verifyPassword = text
+            onTextEdited: { root.verifyPassword = text; root.errorText = ""; }
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -179,6 +214,15 @@ Item {
         }
     }
 
+    Text {
+        visible: root.errorText !== ""
+        x: 20; y: 254; width: 408
+        text: root.errorText
+        color: Theme.color.palette.red
+        font.family: Theme.uiFont; font.pixelSize: 11
+        elide: Text.ElideRight
+    }
+
     // Cancel button (x:217.5 y:276 w:66 h:24)
     Rectangle {
         x: 217.5
@@ -189,7 +233,7 @@ Item {
         color: cancelArea.pressed ? root.btnPressed : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
-        MouseArea { id: cancelArea; anchors.fill: parent; onClicked: root.cancelled() }
+        MouseArea { id: cancelArea; objectName: "resetPwCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
     // Change Password button (x:295.5 y:276 w:132.5 h:24)
@@ -202,6 +246,6 @@ Item {
         color: okArea.pressed ? root.btnPressed : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Change Password"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
-        MouseArea { id: okArea; anchors.fill: parent; onClicked: root.changePasswordRequested(root.newPassword, root.verifyPassword, root.passwordHint) }
+        MouseArea { id: okArea; objectName: "resetPwSubmitBtn"; anchors.fill: parent; onClicked: root.submit() }
     }
 }

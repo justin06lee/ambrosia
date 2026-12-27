@@ -11,8 +11,10 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool matchNib: false
+    property bool hostedInSheet: false
     property string headerPrefix: "Connection Request from:"
-    property string deviceName: "<Do Not Localize>"
+    property string deviceName: matchNib ? "<Do Not Localize>" : ""
     property string bodyText: "To connect to the device, make sure the number below matches the number on that device.\n\nIf the number matches, click Connect to complete the connection process.\n\nIf the number doesn't match, click Cancel."
     property string verificationCode: "123456"
     property bool ignoreDevice: false
@@ -22,6 +24,12 @@ Item {
 
     signal cancelled()
     signal connected()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.hostedInSheet
+        onActivated: root.cancelled()
+    }
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color textPrimary: dark ? "#fbfbfb" : "#050505"

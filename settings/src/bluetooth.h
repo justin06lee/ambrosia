@@ -5,14 +5,18 @@
 #include <QSet>
 #include <QTimer>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
+
+class BluetoothPairingAgent;
 
 // Bluetooth, on BlueZ (BluezQt): the radio on or off; this computer's name
 // as others see it, discoverable while the pane is open as System Settings
 // makes a Mac; the devices paired with it (My Devices) and the named ones
 // in range (Nearby Devices), by name; pairing and connecting one,
-// disconnecting, renaming and forgetting one. Pairing asks for codes
-// through the session's agent (bluedevil's).
+// disconnecting, renaming and forgetting one. While the page is open,
+// registers a BluezQt::Agent to handle passkey entry, 6-digit numeric
+// comparison, and Just-Works authorization right inside BluetoothPage.
 class Bluetooth : public QObject
 {
     Q_OBJECT
@@ -34,6 +38,9 @@ class Bluetooth : public QObject
     Q_PROPERTY(bool discovering READ discovering NOTIFY discoveringChanged)
     // While the page shows: looks for devices and lets them find this one.
     Q_PROPERTY(bool watching READ watching WRITE setWatching NOTIFY watchingChanged)
+    // Active BlueZ pairing agent prompt, or {}:
+    // {kind: "passkey" | "confirm" | "justWorks", address, name, passkey}.
+    Q_PROPERTY(QVariantMap pairingRequest READ pairingRequest NOTIFY pairingRequestChanged)
 
 public:
     explicit Bluetooth(QObject *parent = nullptr);
@@ -49,6 +56,7 @@ public:
     bool discovering() const;
     bool watching() const { return m_watching; }
     void setWatching(bool on);
+    QVariantMap pairingRequest() const { return m_pairingRequest; }
 
     Q_INVOKABLE void setEnabled(bool on);
     // Pairs first if it isn't paired. A failure says so through failed.
@@ -58,6 +66,10 @@ public:
     Q_INVOKABLE void forget(const QString &address);
     // {name, address, kind, connected, paired, battery}
     Q_INVOKABLE QVariantMap details(const QString &address) const;
+    // Responds to the active BlueZ agent pairingRequest.
+    Q_INVOKABLE void submitPairingPasskey(const QString &passkey);
+    Q_INVOKABLE void confirmPairing(bool accept, bool ignore = false);
+    Q_INVOKABLE void cancelPairing();
 
 Q_SIGNALS:
     void adapterChanged();
@@ -65,19 +77,27 @@ Q_SIGNALS:
     void devicesChanged();
     void discoveringChanged();
     void watchingChanged();
+    void pairingRequestChanged();
     void failed(const QString &address, const QString &name);
 
 private:
+    friend class BluetoothPairingAgent;
     void setUp();
     void findAdapter();
     void refresh();
     void look();
     void stopLooking();
+    void registerPairingAgent();
+    void unregisterPairingAgent();
+    void setPairingRequest(const QVariantMap &req);
     void connectPaired(const BluezQt::DevicePtr &device);
     void done(const QString &address, bool ok, const QString &name);
 
     BluezQt::Manager *m_manager;
     BluezQt::AdapterPtr m_adapter;
+    BluetoothPairingAgent *m_agent = nullptr;
+    bool m_agentRegistered = false;
+    QVariantMap m_pairingRequest;
     QTimer m_refresh;
     // Discoverable runs out (after 3 minutes, as BlueZ is set up): renewed
     // while the page shows.

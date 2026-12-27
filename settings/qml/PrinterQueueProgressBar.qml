@@ -8,9 +8,10 @@ Rectangle {
     implicitHeight: 55
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: embedded ? "transparent" : (dark ? "#1e1e1e" : "#f6f6f6")
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property string statusText: "Progress"
     property bool spinning: false
     property int phase: 0
