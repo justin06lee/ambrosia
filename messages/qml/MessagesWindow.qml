@@ -78,7 +78,11 @@ Window {
                 return false;
             }
         }
-        Prefs.scheduledMessagesJson = JSON.stringify(list);
+        const serialized = JSON.stringify(list);
+        if (!Prefs.persistScheduled(serialized)) {
+            scheduleErrorText = qsTr("Couldn’t save scheduled messages to disk. Check permissions and disk space.");
+            return false;
+        }
         return true;
     }
     function setScheduledInFlight(id, active) {
@@ -107,7 +111,8 @@ Window {
                 timedOut: false,
                 errorText: ""
             }]);
-            saveScheduled(next);
+            if (!saveScheduled(next))
+                return;
             sendLaterAt = 0;
             composeInput.text = "";
             Qt.callLater(() => msgList.positionViewAtEnd());
@@ -128,11 +133,14 @@ Window {
             return false;
         }
         scheduleErrorText = "";
-        // Persist attempted: true BEFORE firing the POST so a quit/crash mid-request
-        // is treated as a timeout on next launch and never auto-resends!
-        saveScheduled(scheduledList.map(x => x.id === id
+        // Persist attempted: true to disk BEFORE firing the POST so a quit/crash mid-request
+        // is treated as a timeout on next launch and never auto-resends! If persisting fails,
+        // abort without firing the POST.
+        if (!saveScheduled(scheduledList.map(x => x.id === id
             ? Object.assign({}, x, { attempted: true, failed: false, timedOut: false, errorText: "" })
-            : x));
+            : x))) {
+            return false;
+        }
         setScheduledInFlight(id, true);
         MessagesClient.sendTextTo(item.chatGuid, item.text, id);
         return true;
@@ -177,10 +185,13 @@ Window {
         const dueIds = {};
         for (let i = 0; i < due.length; i++)
             dueIds[due[i].id] = true;
-        // Persist attempted: true BEFORE firing any POST so a quit/crash never duplicates.
-        saveScheduled(win.scheduledList.map(x => dueIds[x.id]
+        // Persist attempted: true to disk BEFORE firing any POST so a quit/crash never
+        // duplicates. If persisting fails, abort without sending!
+        if (!saveScheduled(win.scheduledList.map(x => dueIds[x.id]
             ? Object.assign({}, x, { attempted: true })
-            : x));
+            : x))) {
+            return 0;
+        }
         for (let i = 0; i < due.length; i++) {
             setScheduledInFlight(due[i].id, true);
             MessagesClient.sendTextTo(due[i].chatGuid, due[i].text, due[i].id);
