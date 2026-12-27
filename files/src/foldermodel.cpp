@@ -865,6 +865,7 @@ void FolderModel::watch(const QString &path, bool on)
 
 FolderModel::~FolderModel()
 {
+    m_alive->store(false, std::memory_order_release);
     ++m_generation;
     if (m_job)
         m_job->kill();
@@ -1422,35 +1423,27 @@ const FolderModel::CachedItemMeta &FolderModel::itemMetaFor(const QUrl &url, con
         m_metaCache.clear();
 
     // Never touch the filesystem on the GUI thread (data()): insert a pending
-    // placeholder and probe off-thread on QThreadPool, emitting dataChanged
-    // when ready.
+    // placeholder and probe on FolderItemMeta's dedicated small pool, hopping
+    // back via QCoreApplication::instance() guarded by m_alive.
     auto it = m_metaCache.insert(key, CachedItemMeta{true, false, {}});
-    const QPointer<FolderModel> self(const_cast<FolderModel *>(this));
-    const quint64 gen = m_generation;
+    auto *rawSelf = const_cast<FolderModel *>(this);
     const bool showHidden = m_showHidden;
-    QThreadPool::globalInstance()->start([self, key, url, path, dir, showHidden, gen] {
-        const FolderItemMeta::Result res = FolderItemMeta::probe(path, dir, showHidden);
-        if (!self)
-            return;
-        QMetaObject::invokeMethod(self, [self, key, url, gen, res] {
-            if (self)
-                self->finishItemMeta(key, url, gen, res.emptyDir, res.itemInfo);
-        }, Qt::QueuedConnection);
+    FolderItemMeta::dispatch(m_alive, path, dir, showHidden, [rawSelf, key, url](const FolderItemMeta::Result &res) {
+        rawSelf->finishItemMeta(key, url, res.emptyDir, res.itemInfo);
     });
     return *it;
 }
 
-void FolderModel::finishItemMeta(const QString &key, const QUrl &url, quint64 generation, bool emptyDir, const QString &itemInfo)
+void FolderModel::finishItemMeta(const QString &key, const QUrl &url, bool emptyDir, const QString &itemInfo)
 {
     m_metaCache.insert(key, CachedItemMeta{false, emptyDir, itemInfo});
-    if (generation != m_generation)
-        return;
+    // Notify whichever row currently holds `url` even if the folder reloaded
+    // or re-sorted while the probe was in flight (m_generation changed).
     const int n = rowCount();
     for (int row = 0; row < n; ++row) {
         if (urlAt(row) == url) {
             const QModelIndex idx = index(row, 0);
             Q_EMIT dataChanged(idx, idx, {EmptyDirRole, ItemInfoRole});
-            break;
         }
     }
 }

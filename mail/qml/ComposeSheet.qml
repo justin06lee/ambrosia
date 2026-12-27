@@ -8,6 +8,7 @@ import "mathnotes.mjs" as MathNotes
 Rectangle {
     id: sheet
     property string draftId: ""
+    property string scheduledId: ""
     property string initialTo: ""
     property string initialSubject: ""
     property string initialBody: ""
@@ -25,9 +26,10 @@ Rectangle {
         }
         return { family: s || fallbackFamily, size: fallbackSize };
     }
-    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments)
-    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments)
-    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments)
+    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments, string scheduledId)
+    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments, string scheduledId)
+    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments, string scheduledId)
+    signal sentDirect(string scheduledId)
     signal closed()
 
     function addAttachments(paths) {
@@ -75,7 +77,8 @@ Rectangle {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
             targetMs = d.getTime();
         }
-        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice());
+        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice(), sheet.scheduledId);
+        sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
     }
@@ -99,8 +102,9 @@ Rectangle {
         return false;
     }
 
-    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat, schedId) {
         draftId = dId || "";
+        scheduledId = schedId || "";
         toField.text = toAddr || "";
         ccField.text = ccAddr || "";
         bccField.text = bccAddr || "";
@@ -161,20 +165,27 @@ Rectangle {
             return;
         }
         const atts = sheet.attachments.slice();
+        const schedId = sheet.scheduledId || "";
+        const ensuredDraft = sheet.draftId || MailStore.saveDraft("", toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        sheet.draftId = ensuredDraft;
         if (Prefs.undoSendDelay > 0) {
-            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+            sheet.sendRequested(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, schedId);
+            sheet.scheduledId = "";
             sheet.visible = false;
             sheet.closed();
             return;
         }
-        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        const err = MailStore.sendMessage(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
         if (err !== "") {
+            sheet.scheduledId = "";
             sheet.visible = false;
             sheet.closed();
-            sheet.sendFailed(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err, atts);
+            sheet.sendFailed(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err, atts, schedId);
             return;
         }
+        sheet.scheduledId = "";
         sheet.visible = false;
+        sheet.sentDirect(schedId);
         sheet.closed();
     }
 

@@ -370,10 +370,19 @@ Window {
                 win.flushPendingSend();
         }
     }
-    function queueSend(draftId, to, cc, subject, body, bcc, attachments) {
+    function queueSend(draftId, to, cc, subject, body, bcc, attachments, scheduledId) {
         if (pendingSend !== null)
             flushPendingSend();
-        pendingSend = { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: Array.isArray(attachments) ? attachments.slice() : [] };
+        pendingSend = {
+            draftId: draftId || "",
+            to: to,
+            cc: cc,
+            bcc: bcc || "",
+            subject: subject,
+            body: body,
+            attachments: Array.isArray(attachments) ? attachments.slice() : [],
+            scheduledId: scheduledId || ""
+        };
         pendingSendRemaining = Math.max(1, Prefs.undoSendDelay);
         undoSendTimer.restart();
     }
@@ -383,12 +392,16 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (p)
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "", p.attachments || []);
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "", p.attachments || [], "", p.scheduledId || "");
     }
     property var failedSend: null
     function openDeliveryFallbackFor(payload, reason) {
         failedSend = payload || null;
         deliveryFallbackSheet.open(reason || "");
+    }
+    function clearScheduledById(schedId) {
+        if (!schedId) return;
+        Scheduled.dropScheduled(scheduledEmails, schedId, (next) => saveScheduledEmails(next));
     }
     function flushPendingSend() {
         undoSendTimer.stop();
@@ -396,9 +409,13 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (!p) return;
-        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || []);
+        const dId = p.draftId || MailStore.saveDraft("", p.to || "", p.cc || "", p.subject || "", p.body || "", p.bcc || "", p.attachments || []);
+        p.draftId = dId;
+        const err = MailStore.sendMessage(dId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || []);
         if (err !== "") {
             openDeliveryFallbackFor(p, err);
+        } else {
+            clearScheduledById(p.scheduledId);
         }
     }
     onClosing: if (pendingSend !== null) flushPendingSend()
@@ -414,19 +431,23 @@ Window {
     function saveScheduledEmails(list) {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
-    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments) {
-        const next = scheduledEmails.concat([{
-            id: "mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
-            draftId: draftId || "",
+    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments, scheduledId) {
+        const atts = Array.isArray(attachments) ? attachments.slice() : [];
+        const ensuredDraft = draftId || MailStore.saveDraft("", to || "", cc || "", subject || "", body || "", bcc || "", atts);
+        const entry = {
+            id: (scheduledId && String(scheduledId).trim() !== "")
+                ? String(scheduledId)
+                : ("mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000)),
+            draftId: ensuredDraft,
             to: to || "",
             cc: cc || "",
             bcc: bcc || "",
             subject: subject || "",
             body: body || "",
-            attachments: Array.isArray(attachments) ? attachments.slice() : [],
+            attachments: atts,
             sendAt: sendAtMs
-        }]).sort((a, b) => a.sendAt - b.sendAt);
-        saveScheduledEmails(next);
+        };
+        Scheduled.upsertScheduled(scheduledEmails, entry, (next) => saveScheduledEmails(next));
         const d = new Date(sendAtMs);
         remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
         remindToastTimer.restart();
@@ -437,12 +458,13 @@ Window {
             id,
             Date.now(),
             (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
-            (next) => saveScheduledEmails(next)
+            (next) => saveScheduledEmails(next),
+            (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
         );
         if (!res.found) return;
         if (!res.ok) {
             const it = res.item;
-            composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || []);
+            composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || [], "", it.id);
             composeSheet.errorText = res.err;
         } else {
             remindToastText = "Scheduled message sent";
@@ -463,10 +485,12 @@ Window {
                 win.scheduledEmails,
                 Date.now(),
                 (it) => MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []),
-                (next) => win.saveScheduledEmails(next)
+                (next) => win.saveScheduledEmails(next),
+                (it) => MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [])
             );
             if (res.failed > 0) {
-                win.openDeliveryFallbackFor(res.firstFail, res.firstErr);
+                const payload = Object.assign({}, res.firstFail, { scheduledId: res.firstFail.id });
+                win.openDeliveryFallbackFor(payload, res.firstErr);
                 win.remindToastText = res.toast;
                 remindToastTimer.restart();
             } else if (res.sent > 0) {
@@ -1962,10 +1986,11 @@ Window {
             id: composeSheet
             visible: false
             hostWindow: win
-            onSendRequested: (draftId, to, cc, subject, body, bcc, atts) => win.queueSend(draftId, to, cc, subject, body, bcc, atts)
-            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts)
-            onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts) => win.openDeliveryFallbackFor(
-                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [] }, reason)
+            onSendRequested: (draftId, to, cc, subject, body, bcc, atts, schedId) => win.queueSend(draftId, to, cc, subject, body, bcc, atts, schedId)
+            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts, schedId)
+            onSentDirect: (schedId) => win.clearScheduledById(schedId)
+            onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts, schedId) => win.openDeliveryFallbackFor(
+                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [], scheduledId: schedId || "" }, reason)
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {
@@ -2127,7 +2152,7 @@ Window {
                 const f = win.failedSend;
                 win.failedSend = null;
                 if (f)
-                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "", f.attachments || []);
+                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "", f.attachments || [], "", f.scheduledId || "");
                 else
                     win.openCompose("", "", "", "");
             }
@@ -2143,11 +2168,15 @@ Window {
             onRetryWithServer: (serverName) => {
                 const f = win.failedSend;
                 if (!f) return;
-                const err = MailStore.sendMessage(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
+                const dId = f.draftId || MailStore.saveDraft("", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
+                f.draftId = dId;
+                const err = MailStore.sendMessage(dId, f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
                 if (err !== "") {
                     deliveryFallbackSheet.open(err);
                 } else {
+                    const schedId = f.scheduledId || "";
                     win.failedSend = null;
+                    win.clearScheduledById(schedId);
                     win.remindToastText = serverName ? ("Sent via " + serverName) : "Message sent";
                     remindToastTimer.restart();
                 }

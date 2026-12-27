@@ -46,15 +46,12 @@ inline QImage textPage(QFile &file, int box)
     painter.setFont(font);
     painter.setPen(QColor(0x00, 0x00, 0x00));
     const qreal margin = width * 0.075, top = height * 0.055;
-    const qreal step = std::max<qreal>(3.5, height / 62.0);
-    painter.setClipRect(QRectF(margin, top, width - 2 * margin, height - 2 * top));
+    const QRectF area(margin, top, width - 2 * margin, height - 2 * top);
+    painter.setClipRect(area);
     const QString text = QString::fromUtf8(head).replace(QLatin1Char('\t'), QLatin1String("    "));
-    const QStringList lines = text.split(QLatin1Char('\n'));
-    qreal y = top;
-    for (int i = 0; i < lines.size() && y < height - top; ++i) {
-        painter.drawText(QRectF(margin, y, width - 2 * margin, step * 1.4), Qt::AlignLeft | Qt::AlignTop, lines.at(i));
-        y += step;
-    }
+    // Wrap long paragraphs across lines just like macOS 27.3 Finder's text
+    // page preview (measured live on LongPara.txt).
+    painter.drawText(area, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, text);
     painter.end();
     return fit(page, box);
 }

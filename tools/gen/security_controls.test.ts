@@ -635,21 +635,36 @@ int main(int argc, char **argv) {
         expect(duWin).not.toContain('String(file).replace(/^file:\\/\\//, "")');
     });
 
-    test("Round SR: Disk Utility Restore hides fake new-volume option, fixes [object Object] sources, and validates FIFO/empty/oversized sources before touching target", () => {
+    test("Round SR & SS: Disk Utility Restore hides fake new-volume option, opens real popup menu, refuses disk/partition overlap & unknown target size, and validates FIFO/empty/oversized sources", async () => {
         const rs = readFileSync(join(ROOT, "disk-utility/qml/RestoreSheet.qml"), "utf8");
         expect(rs).toContain("property bool showNewVolumeOption: false");
         expect(rs).toContain('property var selectedSource: ""');
         expect(rs).toContain("function sourceLabel(opt)");
         expect(rs).toContain("text: sheet.sourceLabel(sheet.selectedSource)");
+        expect(rs).toContain("property bool sourceMenuOpen: false");
+        expect(rs).toContain("id: sourceMenu");
+        expect(rs).toContain("sheet.sourceMenuOpen = !sheet.sourceMenuOpen");
 
         const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
         expect(duWin).not.toContain('"(new volume)"');
+        expect(duWin).toContain("!Logic.blocksOverlap(all, entry, thing)");
+
+        // JS Logic.blocksOverlap check on whole disk <-> partition & LUKS
+        const duLogic = await import(join(ROOT, "disk-utility/qml/disks.mjs"));
+        const allItems = [
+            { id: "disk1", kind: "disk", block: { path: "/org/freedesktop/UDisks2/block_devices/sdb", drive: "/org/freedesktop/UDisks2/drives/D1", partition: false } },
+            { id: "part1", kind: "volume", parent: "disk1", block: { path: "/org/freedesktop/UDisks2/block_devices/sdb1", drive: "/org/freedesktop/UDisks2/drives/D1", partTable: "/org/freedesktop/UDisks2/block_devices/sdb", partition: true } },
+            { id: "luks1", kind: "volume", parent: "part1", block: { path: "/org/freedesktop/UDisks2/block_devices/dm_0", backing: "/org/freedesktop/UDisks2/block_devices/sdb1", partition: false } },
+            { id: "part2", kind: "volume", parent: "disk2", block: { path: "/org/freedesktop/UDisks2/block_devices/sdc1", drive: "/org/freedesktop/UDisks2/drives/D2", partTable: "/org/freedesktop/UDisks2/block_devices/sdc", partition: true } },
+        ];
+        expect(duLogic.blocksOverlap(allItems, allItems[1], allItems[0])).toBe(true);
+        expect(duLogic.blocksOverlap(allItems, allItems[2], allItems[0])).toBe(true);
+        expect(duLogic.blocksOverlap(allItems, allItems[3], allItems[0])).toBe(false);
 
         const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
         expect(disksCpp).toContain('#include "restoreplan.h"');
         const restoreBody = disksCpp.slice(disksCpp.indexOf("void Disks::restore("));
         expect(restoreBody).toContain("RestorePlan::validateSource(");
-        // Pre-flight check must run before letGo() / OpenForRestore inside Disks::restore()
         expect(restoreBody.indexOf("RestorePlan::validateSource(")).toBeLessThan(restoreBody.indexOf("QList<Step> steps = letGo(filesystems, lock);"));
 
         const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
@@ -674,35 +689,89 @@ static void check(bool c, const char *m) {
 
 int main(int argc, char **argv) {
     const QString root = QString::fromUtf8(argv[1]);
-    const QString target = QStringLiteral("/org/freedesktop/UDisks2/block_devices/sdb1");
+    using BI = RestorePlan::BlockInfo;
+
+    BI diskB;
+    diskB.path = "/org/freedesktop/UDisks2/block_devices/sdb";
+    diskB.drive = "/org/freedesktop/UDisks2/drives/D1";
+    diskB.partition = false;
+    diskB.size = 262144;
+
+    BI partB1;
+    partB1.path = "/org/freedesktop/UDisks2/block_devices/sdb1";
+    partB1.drive = "/org/freedesktop/UDisks2/drives/D1";
+    partB1.partTable = diskB.path;
+    partB1.partition = true;
+    partB1.offset = 4096;
+    partB1.size = 131072;
+
+    BI luksB1;
+    luksB1.path = "/org/freedesktop/UDisks2/block_devices/dm_0";
+    luksB1.drive = diskB.drive;
+    luksB1.backing = partB1.path;
+    luksB1.backingPartTable = diskB.path;
+    luksB1.size = 131072;
+
+    BI partC1;
+    partC1.path = "/org/freedesktop/UDisks2/block_devices/sdc1";
+    partC1.drive = "/org/freedesktop/UDisks2/drives/D2";
+    partC1.partTable = "/org/freedesktop/UDisks2/block_devices/sdc";
+    partC1.partition = true;
+    partC1.size = 65536;
 
     // 1. Same source & target refused
-    check(!RestorePlan::validateSource(target, target, 65536, 65536).ok, "same block refused");
+    check(!RestorePlan::validateSource(partB1.path, partB1, partB1).ok, "same block refused");
 
-    // 2. FIFO named pipe refused without hanging
+    // 2. Whole-disk target <-> partition source overlap refused (both directions + LUKS)
+    const auto rOv1 = RestorePlan::validateSource(partB1.path, diskB, partB1);
+    check(!rOv1.ok && rOv1.error.contains("overlap"), "partition -> whole disk overlap refused");
+    const auto rOv2 = RestorePlan::validateSource(diskB.path, partB1, diskB);
+    check(!rOv2.ok && rOv2.error.contains("overlap"), "whole disk -> partition overlap refused");
+    const auto rOv3 = RestorePlan::validateSource(luksB1.path, diskB, luksB1);
+    check(!rOv3.ok && rOv3.error.contains("overlap"), "LUKS cleartext -> parent whole disk overlap refused");
+
+    // 3. Unknown target size (0) refused instead of silently skipped
+    BI unknownTarget = partB1;
+    unknownTarget.size = 0;
+    const auto rUnk = RestorePlan::validateSource(partC1.path, unknownTarget, partC1);
+    check(!rUnk.ok && rUnk.error.contains("target volume size"), "unknown target size refused");
+
+    // 4. FIFO named pipe refused without hanging
     const QString fifoPath = root + "/pipe.img";
     check(::mkfifo(QFile::encodeName(fifoPath).constData(), 0600) == 0, "mkfifo");
-    const auto rFifo = RestorePlan::validateSource(fifoPath, target, 0, 1024 * 1024);
+    const auto rFifo = RestorePlan::validateSource(fifoPath, diskB, BI{});
     check(!rFifo.ok && rFifo.error.contains("regular file"), "FIFO refused safely");
 
-    // 3. Empty file refused
+    // 5. Empty file refused
     const QString emptyPath = root + "/empty.img";
     { QFile f(emptyPath); check(f.open(QIODevice::WriteOnly), "create empty"); }
-    const auto rEmpty = RestorePlan::validateSource(emptyPath, target, 0, 1024 * 1024);
+    const auto rEmpty = RestorePlan::validateSource(emptyPath, diskB, BI{});
     check(!rEmpty.ok && rEmpty.error.contains("empty"), "empty image refused");
 
-    // 4. Oversized file image refused before touching target
+    // 6. Oversized file image refused before touching target
     const QString bigPath = root + "/big.img";
     { QFile f(bigPath); check(f.open(QIODevice::WriteOnly), "create big"); f.write(QByteArray(131072, 'A')); }
-    const auto rBig = RestorePlan::validateSource(bigPath, target, 0, 65536);
+    BI smallTarget = partC1;
+    smallTarget.size = 65536;
+    const auto rBig = RestorePlan::validateSource(bigPath, smallTarget, BI{});
     check(!rBig.ok && rBig.error.contains("larger than target"), "oversized image refused");
 
-    // 5. Valid image fits target
-    const auto rOk = RestorePlan::validateSource(bigPath, target, 0, 262144);
-    check(rOk.ok && rOk.sourceBytes == 131072, "valid image accepted");
+    // 7. Self-backing loop image refused
+    BI loopTarget = diskB;
+    loopTarget.backingFile = bigPath;
+    const auto rSelfImg = RestorePlan::validateSource(bigPath, loopTarget, BI{});
+    check(!rSelfImg.ok && rSelfImg.error.contains("onto itself"), "self-backing loop image refused");
 
-    // 6. Oversized UDisks2 source volume refused
-    const auto rBlkBig = RestorePlan::validateSource(QStringLiteral("/org/freedesktop/UDisks2/block_devices/sda1"), target, 500000, 100000);
+    // 8. Valid image fits target, and non-overlapping block source fits target
+    const auto rOk = RestorePlan::validateSource(bigPath, diskB, BI{});
+    check(rOk.ok && rOk.sourceBytes == 131072, "valid image accepted");
+    const auto rBlkOk = RestorePlan::validateSource(partC1.path, diskB, partC1);
+    check(rBlkOk.ok && rBlkOk.sourceBytes == 65536, "non-overlapping block accepted");
+
+    // 9. Oversized UDisks2 source volume refused
+    BI hugeSrc = partC1;
+    hugeSrc.size = 500000;
+    const auto rBlkBig = RestorePlan::validateSource(hugeSrc.path, diskB, hugeSrc);
     check(!rBlkBig.ok && rBlkBig.error.contains("larger than target"), "oversized block source refused");
 
     std::printf("ROUND_SR_OK\\n");
@@ -720,6 +789,174 @@ int main(int argc, char **argv) {
                 throw new Error(`test_sr failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             }
             expect(run.stdout).toContain("ROUND_SR_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test("Round SS: Mail scheduledId dedup & draftId reuse across timer/SendNow/fallback/compose/undo; Files FolderItemMeta pool, reload-mid-probe & destroy safety; ThumbFrame::textPage wrapping", async () => {
+        // 1. Mail scheduled-send: ensureDraftFn prevents duplicate drafts on retry, and dropScheduled clears entry once fixed copy sends
+        const { processDueScheduled, sendScheduledNow, dropScheduled } = await import(join(ROOT, "mail/qml/scheduled.mjs"));
+        let createdDrafts = 0;
+        const ensureDraft = (it: any) => {
+            if (it.draftId) return it.draftId;
+            createdDrafts += 1;
+            return `draft-${createdDrafts}`;
+        };
+        let queue: any[] = [{ id: "sched-1", draftId: "", to: "a@test", subject: "Hi", body: "Body", sendAt: 100 }];
+        const persist = (next: any[]) => { queue = next; };
+
+        // Timer attempt fails -> assigns draft-1 once and keeps sched-1 marked failed
+        const r1 = processDueScheduled(queue, 200, () => "SMTP 550", persist, ensureDraft);
+        expect(r1.failed).toBe(1);
+        expect(createdDrafts).toBe(1);
+        expect(queue[0]?.draftId).toBe("draft-1");
+        expect(r1.firstFail?.id).toBe("sched-1");
+
+        // Send Now retry also fails -> reuses draft-1 (no duplicate draft created!)
+        const r2 = sendScheduledNow(queue, "sched-1", 210, () => "SMTP 550", persist, ensureDraft);
+        expect(r2.ok).toBe(false);
+        expect(createdDrafts).toBe(1);
+        expect(r2.item?.draftId).toBe("draft-1");
+
+        // User edits failed copy via fallback/compose/undo-send and send succeeds -> dropScheduled clears sched-1
+        const after = dropScheduled(queue, r2.item.id, persist);
+        expect(after.length).toBe(0);
+        expect(queue.length).toBe(0);
+
+        // Verify MailWindow & ComposeSheet wire scheduledId through all paths
+        const mw = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        const cs = readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8");
+        expect(cs).toContain('property string scheduledId: ""');
+        expect(cs).toContain("signal sentDirect(string scheduledId)");
+        expect(mw).toContain("function clearScheduledById(schedId)");
+        expect(mw).toContain("clearScheduledById(p.scheduledId)");
+        expect(mw).toContain("win.clearScheduledById(schedId)");
+        expect(mw).toContain("onSentDirect: (schedId) => win.clearScheduledById(schedId)");
+        expect(mw).toContain('p.scheduledId || ""');
+        expect(mw).toContain('f.scheduledId || ""');
+
+        // 2. Files FolderItemMeta dedicated pool, reload-mid-probe notification, destroy-mid-probe safety, and ThumbFrame::textPage word-wrap
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Gui"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Gui pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-ss-"));
+        try {
+            const cpp = join(dir, "test_ss.cpp");
+            const metaCpp = join(ROOT, "files/src/metadata.cpp");
+            const bin = join(dir, "test_ss");
+            writeFileSync(
+                cpp,
+                `#include "itemmeta.h"
+#include "thumbframe.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QGuiApplication>
+#include <QImage>
+#include <QUrl>
+#include <cstdio>
+#include <cstdlib>
+
+namespace Format { QString date(qint64, int) { return {}; } }
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+
+    // Dedicated small pool (not globalInstance)
+    check(FolderItemMeta::pool() != QThreadPool::globalInstance(), "uses dedicated thread pool");
+    check(FolderItemMeta::pool()->maxThreadCount() == 2, "pool capped at 2 threads");
+
+    // Prepare test directory
+    const QString folderA = root + "/FolderA";
+    QDir().mkpath(folderA);
+    { QFile f(folderA + "/one.txt"); check(f.open(QIODevice::WriteOnly), "one.txt"); f.write("hi"); }
+
+    // Simulate reload/re-sort mid-probe: row starts at index 0, generation increments and URL moves to index 2 before probe finishes
+    auto alive1 = std::make_shared<std::atomic<bool>>(true);
+    QList<QUrl> rows = { QUrl::fromLocalFile(folderA), QUrl::fromLocalFile(root + "/b"), QUrl::fromLocalFile(root + "/c") };
+    quint64 gen = 1;
+    int notifiedRow = -1;
+    QString notifiedInfo;
+
+    FolderItemMeta::dispatch(alive1, folderA, true, false, [&](const FolderItemMeta::Result &res) {
+        // Generation already changed (reload/re-sort happened mid-probe!), still locate row by URL
+        for (int i = 0; i < rows.size(); ++i) {
+            if (rows[i] == QUrl::fromLocalFile(folderA)) {
+                notifiedRow = i;
+                notifiedInfo = res.itemInfo;
+            }
+        }
+    });
+    // Reload / re-sort immediately on GUI thread while worker is running
+    gen += 1;
+    rows = { QUrl::fromLocalFile(root + "/c"), QUrl::fromLocalFile(root + "/b"), QUrl::fromLocalFile(folderA) };
+
+    QElapsedTimer t; t.start();
+    while (notifiedRow < 0 && t.elapsed() < 4000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    check(gen == 2 && notifiedRow == 2 && notifiedInfo == "1 item", "reload mid-probe still notifies moved row with itemInfo");
+
+    // Simulate model destruction mid-probe: alive=false prevents callback from touching freed state
+    bool deliveredAfterDestroy = false;
+    {
+        auto alive2 = std::make_shared<std::atomic<bool>>(true);
+        FolderItemMeta::dispatch(alive2, folderA, true, false, [&](const FolderItemMeta::Result &) {
+            deliveredAfterDestroy = true;
+        });
+        alive2->store(false, std::memory_order_release);
+    }
+    FolderItemMeta::pool()->waitForDone(3000);
+    QCoreApplication::processEvents();
+    check(!deliveredAfterDestroy, "destroyed owner never receives late probe delivery");
+
+    // ThumbFrame::textPage wraps a single long paragraph across multiple lines
+    auto measureInkSpan = [&](const QString &name, const QByteArray &content) -> int {
+        const QString p = root + "/" + name;
+        { QFile f(p); check(f.open(QIODevice::WriteOnly), "create txt"); f.write(content); }
+        QFile rf(p);
+        check(rf.open(QIODevice::ReadOnly), "open txt");
+        const QImage page = ThumbFrame::textPage(rf, 128);
+        check(!page.isNull() && page.height() == 128, "textPage returns 128 tall page");
+        int minY = 999, maxY = -1;
+        for (int y = 0; y < page.height(); ++y) {
+            for (int x = 0; x < page.width(); ++x) {
+                if (qRed(page.pixel(x, y)) < 245) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        return maxY >= minY ? (maxY - minY + 1) : 0;
+    };
+    const int shortSpan = measureInkSpan("Short.txt", "Hello world");
+    const QByteArray para = QByteArray("This is a single long paragraph without any newlines at all. ").repeated(12);
+    const int longSpan = measureInkSpan("LongPara.txt", para);
+    check(shortSpan >= 1 && longSpan >= shortSpan * 3, "single long paragraph wraps across multiple lines");
+
+    std::printf("ROUND_SS_OK shortSpan=%d longSpan=%d\\n", shortSpan, longSpan);
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "files/src"), cpp, metaCpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0) {
+                throw new Error(`test_ss failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            }
+            expect(run.stdout).toContain("ROUND_SS_OK");
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

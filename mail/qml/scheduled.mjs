@@ -1,10 +1,35 @@
 // Pure crash-safe scheduled-send queue processor for Ambrosia Mail.
 // Processes due items one at a time, persisting after each attempt:
+// - Ensures every item has a stable draftId before sending so retries never
+//   leak duplicate drafts.
 // - Successful sends are removed immediately so a mid-batch quit never re-sends them.
 // - Failed sends stay saved with failed=true & lastError so no mail is lost and
 //   the 1s timer will not hammer the server while keeping failures visible to retry.
+// - Carries scheduledId through fallback / compose / undo-send so fixing and
+//   sending a failed scheduled message removes the scheduled entry once sent.
 
-export function processDueScheduled(list, now, sendFn, persistFn) {
+export function dropScheduled(list, id, persistFn) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    if (!id)
+        return items;
+    const next = items.filter(x => x && x.id !== id);
+    if (next.length !== items.length && persistFn)
+        persistFn(next);
+    return next;
+}
+
+export function upsertScheduled(list, entry, persistFn) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    if (!entry || !entry.id)
+        return items;
+    const filtered = items.filter(x => x && x.id !== entry.id);
+    const next = filtered.concat([entry]).sort((a, b) => Number(a.sendAt) - Number(b.sendAt));
+    if (persistFn)
+        persistFn(next);
+    return next;
+}
+
+export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn) {
     const items = Array.isArray(list) ? list.slice() : [];
     const due = items.filter(x => x && !x.failed && Number(x.sendAt) <= now);
     if (due.length === 0)
@@ -17,7 +42,20 @@ export function processDueScheduled(list, now, sendFn, persistFn) {
     let firstErr = "";
 
     for (let i = 0; i < due.length; i++) {
-        const it = due[i];
+        let it = due[i];
+        if ((!it.draftId || String(it.draftId).trim() === "") && ensureDraftFn) {
+            try {
+                const ensured = String(ensureDraftFn(it) || "");
+                if (ensured !== "") {
+                    it = Object.assign({}, it, { draftId: ensured });
+                    current = current.map(x => (x.id === it.id ? it : x));
+                    if (persistFn)
+                        persistFn(current);
+                }
+            } catch (e) {
+                // Keep empty draftId if draft creation threw; sendFn will report error.
+            }
+        }
         let err = "";
         try {
             err = String(sendFn(it) || "");
@@ -54,11 +92,26 @@ export function processDueScheduled(list, now, sendFn, persistFn) {
     return { list: current, sent, failed, firstFail, firstErr, toast };
 }
 
-export function sendScheduledNow(list, id, now, sendFn, persistFn) {
+export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn) {
     const items = Array.isArray(list) ? list.slice() : [];
-    const item = items.find(x => x && x.id === id);
+    let item = items.find(x => x && x.id === id);
     if (!item)
         return { list: items, found: false, ok: false, err: "", item: null };
+
+    let current = items.slice();
+    if ((!item.draftId || String(item.draftId).trim() === "") && ensureDraftFn) {
+        try {
+            const ensured = String(ensureDraftFn(item) || "");
+            if (ensured !== "") {
+                item = Object.assign({}, item, { draftId: ensured });
+                current = current.map(x => (x.id === id ? item : x));
+                if (persistFn)
+                    persistFn(current);
+            }
+        } catch (e) {
+            // Continue to sendFn.
+        }
+    }
 
     let err = "";
     try {
@@ -67,13 +120,13 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn) {
         err = String(e && e.message ? e.message : e || "Send failed");
     }
     if (err === "") {
-        const next = items.filter(x => x.id !== id);
+        const next = current.filter(x => x.id !== id);
         if (persistFn)
             persistFn(next);
         return { list: next, found: true, ok: true, err: "", item };
     }
     const marked = Object.assign({}, item, { failed: true, lastError: err, failedAt: now });
-    const next = items.map(x => (x.id === id ? marked : x));
+    const next = current.map(x => (x.id === id ? marked : x));
     if (persistFn)
         persistFn(next);
     return { list: next, found: true, ok: false, err, item: marked };
