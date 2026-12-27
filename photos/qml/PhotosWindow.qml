@@ -862,6 +862,40 @@ Window {
     function showSettings() {
         Preferences.show("Photos", "SettingsWindow");
     }
+    function loadKeywordCatalog() {
+        let items = [];
+        try {
+            const parsed = JSON.parse(Prefs.keywordCatalog || "[]");
+            if (Array.isArray(parsed)) items = parsed.filter(e => e && typeof e.name === "string" && e.name.trim() !== "");
+        } catch (e) { items = []; }
+        const seen = {};
+        for (let i = 0; i < items.length; ++i)
+            seen[items[i].name.toLowerCase()] = true;
+        const list = win.targets();
+        for (let t = 0; t < list.length; ++t) {
+            const kws = Library.keywords(list[t]) ?? [];
+            for (let j = 0; j < kws.length; ++j) {
+                const name = String(kws[j]).trim();
+                if (name !== "" && !seen[name.toLowerCase()]) {
+                    seen[name.toLowerCase()] = true;
+                    items.push({ name: name, shortcut: "" });
+                }
+            }
+        }
+        return items;
+    }
+    function saveKeywordCatalog(items) {
+        Prefs.keywordCatalog = JSON.stringify(items);
+        keywordsSheet.keywords = items;
+    }
+    function openKeywordsManager() {
+        const items = loadKeywordCatalog();
+        keywordsSheet.keywords = items;
+        keywordsSheet.selectedIndex = items.length > 0 ? 0 : -1;
+        keywordsSheet.editingMode = "";
+        keywordsSheet.editingText = "";
+        keywordsOverlay.visible = true;
+    }
     // Close: the Info panel while it is in front (it carries these menus
     // and keys), else the window, and Photos with it.
     function closeFront() {
@@ -1447,6 +1481,113 @@ Window {
             id: storyExportOptionsSheet
             anchors.fill: parent
             window: win
+        }
+
+        // macOS Photos Window ▸ Keyword Manager (⌘K)
+        Item {
+            id: keywordsOverlay
+            objectName: "keywordsManagerOverlay"
+            anchors.fill: parent
+            visible: false
+            z: 80
+
+            Rectangle {
+                anchors.fill: parent
+                radius: win.corner
+                color: Qt.rgba(0, 0, 0, Look.dark ? 0.35 : 0.16)
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    onClicked: {}
+                }
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: keywordsSheet.implicitWidth
+                height: keywordsSheet.implicitHeight
+                radius: 12
+                clip: true
+                color: Look.dark ? "#242222" : "#ffffff"
+                border.width: 0.5
+                border.color: Look.dark ? "#4a4848" : "#d0d0d0"
+
+                KeywordsManagerSheet {
+                    id: keywordsSheet
+                    objectName: "keywordsManagerSheet"
+                    anchors.fill: parent
+                    dark: Look.dark
+                    onAddRequested: {
+                        editingMode = "add";
+                        editingText = "";
+                    }
+                    onRenameRequested: {
+                        if (selectedIndex >= 0 && selectedIndex < keywords.length) {
+                            editingMode = "rename";
+                            editingText = keywords[selectedIndex].name || "";
+                        }
+                    }
+                    onShortcutRequested: {
+                        if (selectedIndex >= 0 && selectedIndex < keywords.length) {
+                            editingMode = "shortcut";
+                            editingText = keywords[selectedIndex].shortcut || "";
+                        }
+                    }
+                    onRemoveRequested: {
+                        if (selectedIndex < 0 || selectedIndex >= keywords.length) return;
+                        const removedName = String(keywords[selectedIndex].name || "");
+                        const next = keywords.slice();
+                        next.splice(selectedIndex, 1);
+                        selectedIndex = Math.min(selectedIndex, next.length - 1);
+                        win.saveKeywordCatalog(next);
+                        const list = win.targets();
+                        for (let i = 0; i < list.length; ++i) {
+                            const cur = (Library.keywords(list[i]) ?? []).filter(k => String(k).toLowerCase() !== removedName.toLowerCase());
+                            Library.setKeywords(list[i], cur);
+                        }
+                    }
+                    onEditCommitted: (mode, value) => {
+                        const next = keywords.slice();
+                        const list = win.targets();
+                        if (mode === "add") {
+                            const name = value.trim();
+                            if (name === "") return;
+                            const exists = next.findIndex(e => String(e.name).toLowerCase() === name.toLowerCase());
+                            if (exists < 0) {
+                                next.push({ name: name, shortcut: "" });
+                                selectedIndex = next.length - 1;
+                            } else {
+                                selectedIndex = exists;
+                            }
+                            win.saveKeywordCatalog(next);
+                            for (let i = 0; i < list.length; ++i) {
+                                const cur = (Library.keywords(list[i]) ?? []).slice();
+                                if (!cur.some(k => String(k).toLowerCase() === name.toLowerCase())) {
+                                    cur.push(name);
+                                    Library.setKeywords(list[i], cur);
+                                }
+                            }
+                        } else if (mode === "rename" && selectedIndex >= 0 && selectedIndex < next.length) {
+                            const newName = value.trim();
+                            if (newName === "") return;
+                            const oldName = String(next[selectedIndex].name || "");
+                            next[selectedIndex] = { name: newName, shortcut: next[selectedIndex].shortcut || "" };
+                            win.saveKeywordCatalog(next);
+                            for (let i = 0; i < list.length; ++i) {
+                                const cur = (Library.keywords(list[i]) ?? []).map(k =>
+                                    String(k).toLowerCase() === oldName.toLowerCase() ? newName : k
+                                );
+                                Library.setKeywords(list[i], cur);
+                            }
+                        } else if (mode === "shortcut" && selectedIndex >= 0 && selectedIndex < next.length) {
+                            const key = value.trim().slice(0, 1).toUpperCase();
+                            next[selectedIndex] = { name: next[selectedIndex].name, shortcut: key };
+                            win.saveKeywordCatalog(next);
+                        }
+                    }
+                    onAccepted: keywordsOverlay.visible = false
+                }
+            }
         }
 
         // The window's rim, over everything.

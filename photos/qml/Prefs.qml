@@ -29,6 +29,7 @@ QtObject {
     property alias sharedAlbums: saved.sharedAlbums
     property alias memoriesResetAt: saved.memoriesResetAt
     property alias peopleResetAt: saved.peopleResetAt
+    property alias keywordCatalog: saved.keywordCatalog
 
     property Settings saved: Settings {
         id: saved
@@ -56,5 +57,6 @@ QtObject {
         property bool sharedAlbums: false
         property double memoriesResetAt: 0
         property double peopleResetAt: 0
+        property string keywordCatalog: "[]"
     }
 }

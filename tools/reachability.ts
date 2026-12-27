@@ -356,6 +356,11 @@ export function scanReachability(rootDir: string): ReachabilityReport {
             enqueue(resolveTarget(rel, lit));
         }
 
+        // 1b. Preferences.show("<Module>", "<TypeName>") C++ helper (kit/preferences.h)
+        for (const m of noComments.matchAll(/\bPreferences\.show\s*\(\s*["'][^"']+["']\s*,\s*["']([A-Z][A-Za-z0-9_]*)["']\s*\)/g)) {
+            enqueue(resolveTarget(rel, m[1]!));
+        }
+
         // 2. Local JS/MJS imports: scan them too for dynamic .qml tables
         for (const m of noComments.matchAll(/import\s+["']([^"']+\.(?:m?js))["']/g)) {
             const jsRel = relative(root, resolve(root, dirname(rel), m[1]!)).replace(/\\/g, "/");

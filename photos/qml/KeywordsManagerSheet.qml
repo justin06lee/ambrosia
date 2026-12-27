@@ -9,12 +9,29 @@ Item {
     property bool dark: Theme.dark
     property var keywords: []
     property int selectedIndex: -1
+    // Inline prompt state when Add / Rename / Shortcut is active ("" in idle/nib mode)
+    property string editingMode: ""
+    property string editingText: ""
 
     signal addRequested()
     signal removeRequested()
     signal renameRequested()
     signal shortcutRequested()
+    signal editCommitted(string mode, string value)
     signal accepted()
+
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: {
+            if (root.editingMode !== "") {
+                root.editingMode = "";
+                root.editingText = "";
+            } else {
+                root.accepted();
+            }
+        }
+    }
 
     implicitWidth: 501
     implicitHeight: 300
@@ -63,6 +80,7 @@ Item {
                     anchors.fill: parent
                     model: root.keywords
                     delegate: Rectangle {
+                        objectName: "kwRow_" + index
                         required property var modelData
                         required property int index
                         width: ListView.view.width; height: 19
@@ -70,12 +88,14 @@ Item {
                         Text {
                             x: 10; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.name || ""
+                            textFormat: Text.PlainText
                             color: index === root.selectedIndex ? "#ffffff" : root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering
                         }
                         Text {
                             x: 407; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.shortcut || ""
+                            textFormat: Text.PlainText
                             color: index === root.selectedIndex ? "#ffffff" : root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering
                         }
@@ -104,11 +124,12 @@ Item {
             Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
             Rectangle { x: 32; y: 5; width: 1; height: 14; color: root.segDiv }
             Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
-            MouseArea { x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
-            MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeRequested() }
+            MouseArea { objectName: "kwAddBtn"; x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
+            MouseArea { objectName: "kwRemoveBtn"; x: 32; y: 0; width: 32; height: 24; onClicked: root.removeRequested() }
         }
 
         Rectangle {
+            objectName: "kwRenameBtn"
             x: 84; y: 265; width: 73; height: 24; radius: 7
             color: renMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
@@ -116,17 +137,65 @@ Item {
         }
 
         Rectangle {
+            objectName: "kwShortcutBtn"
             x: 163; y: 265; width: 76.5; height: 24; radius: 7
             color: scMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
         }
 
+        // Inline entry pill when Add / Rename / Shortcut is triggered (hidden in idle/nib mode)
         Rectangle {
+            visible: root.editingMode !== ""
+            x: 246; y: 265; width: 168; height: 24; radius: 6
+            color: root.tableBg
+            border.width: 1
+            border.color: root.dark ? "#5a8dee" : "#007aff"
+            TextInput {
+                id: kwInlineInput
+                objectName: "kwInlineInput"
+                anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                clip: true
+                text: root.editingText
+                onTextEdited: root.editingText = text
+                onAccepted: {
+                    const m = root.editingMode;
+                    const v = text.trim();
+                    root.editingMode = "";
+                    root.editingText = "";
+                    if (v !== "" || m === "shortcut")
+                        root.editCommitted(m, v);
+                }
+            }
+        }
+
+        Rectangle {
+            objectName: "kwOkBtn"
             x: 421; y: 265; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-            MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted() }
+            MouseArea {
+                id: okMa
+                anchors.fill: parent
+                onClicked: {
+                    if (root.editingMode !== "") {
+                        const m = root.editingMode;
+                        const v = kwInlineInput.text.trim();
+                        root.editingMode = "";
+                        root.editingText = "";
+                        if (v !== "" || m === "shortcut")
+                            root.editCommitted(m, v);
+                    } else {
+                        root.accepted();
+                    }
+                }
+            }
         }
     }
 }
