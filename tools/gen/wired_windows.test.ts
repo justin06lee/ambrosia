@@ -5126,6 +5126,24 @@ Item {
                 wait(20);
                 compare(Preferences.all.liveActivityScreenshot, false);
 
+                // Round VM: DockPage unbacked Windows & Mission Control rows marked Not available while KWin tiling stays live
+                setWin.choose("dock");
+                wait(50);
+                for (const name of [
+                    "dockCloseWindowsRow", "dockHoldOptionToTileRow",
+                    "dockMcAutoRearrangeRow", "dockMcSwitchSpaceRow",
+                    "dockMcGroupByAppRow", "dockMcSeparateSpacesRow", "dockMcDragToTopRow"
+                ]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+                const tileRow = findByName(setWin, "dockTileAtEdgesRow");
+                const margRow = findByName(setWin, "dockTileMarginsRow");
+                verify(tileRow && margRow);
+                compare(tileRow.enabled, true);
+                compare(margRow.enabled, true);
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);
@@ -5188,7 +5206,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 20000);
 
     test("13. Calendar CalendarWindow.qml: AddEventsSheet picks destination among 2 calendars on ICS import & Escape cancels", () => {
         const mod = buildAppModule(ROOT, "calendar", "Calendar", [
