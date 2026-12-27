@@ -15721,6 +15721,7 @@ describe("Round ZP: compiled Preview Edits::writePicture / App::save Save Again 
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QColorSpace>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QImageReader>
 #include <cassert>
@@ -16349,6 +16350,102 @@ int main(int argc, char **argv) {
             assert(countJpegIccProfiles(saved) == 1);
         }
         Edits::drop(editJpg);
+
+        // 11) Round ZZ: sanitizeExifForReencode visited-set DAG bound + safe bail when walk fails:
+        //     (a) Adversarial DAG EXIF: 150 pointers per level across 3 levels (150^3 = 3.375M without visited!)
+        //         MUST complete in well under 200 ms!
+        {
+            const int fan = 150;
+            const int tableBytes = 2 + fan * 12 + 4;
+            const quint32 ifd0Off = 8;
+            const quint32 ifdAOff = ifd0Off + tableBytes;
+            const quint32 ifdBOff = ifdAOff + tableBytes;
+            const quint32 ifdCOff = ifdBOff + tableBytes;
+            const quint32 ifd1OffZ = ifdCOff + 6; // empty IFD_C (2+4) then IFD1
+            QByteArray dagTiff;
+            dagTiff.append("II", 2);
+            putU16LE(dagTiff, 0x002A);
+            putU32LE(dagTiff, ifd0Off);
+            auto appendFanIfd = [&](quint16 ptrTag, quint32 targetOff, quint32 nextOff) {
+                putU16LE(dagTiff, fan);
+                for (int i = 0; i < fan; ++i) {
+                    putU16LE(dagTiff, ptrTag); putU16LE(dagTiff, 4); putU32LE(dagTiff, 1); putU32LE(dagTiff, targetOff);
+                }
+                putU32LE(dagTiff, nextOff);
+            };
+            appendFanIfd(0x8769, ifdAOff, ifd1OffZ);
+            appendFanIfd(0x8825, ifdBOff, 0);
+            appendFanIfd(0xA005, ifdCOff, 0);
+            // IFD_C: 0 entries
+            putU16LE(dagTiff, 0); putU32LE(dagTiff, 0);
+            // IFD1: 0 entries
+            putU16LE(dagTiff, 0); putU32LE(dagTiff, 0);
+
+            const QString dagJpg = dir + "/zz_dag.jpg";
+            QImage img(16, 16, QImage::Format_RGB32);
+            img.fill(QColor(20, 30, 40));
+            assert(img.save(dagJpg, "JPEG", 90));
+            {
+                QFile rf(dagJpg); assert(rf.open(QIODevice::ReadOnly));
+                const QByteArray withDag = Edits::injectJpegMetadata(rf.readAll(), makeSeg(0xE1, QByteArray("Exif\\0\\0", 6) + dagTiff));
+                rf.close();
+                QFile wf(dagJpg); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                assert(wf.write(withDag) == withDag.size());
+            }
+            QElapsedTimer timer;
+            timer.start();
+            const QByteArray extracted = Edits::extractJpegMetadata(dagJpg, false);
+            assert(timer.elapsed() < 200);
+            assert(!extracted.isEmpty());
+        }
+
+        //     (b) Failed walk partway (unknown tag type 99 before camera note):
+        //         MUST unlink IFD1 (nextIFDOffset == 0) AND MUST NOT zero camera note bytes
+        //         even when IFD1 thumbOff points straight at that unwalked camera note!
+        {
+            const QByteArray noteStr("KEEP_UNWALKED_CAMERA_NOTE\\0", 26);
+            // IFD0: 2 entries -> 2 + 2*12 + 4 = 30 bytes (offset 8..38)
+            // Entry 0: unknown tag type 99 -> forces walkOk = false immediately!
+            // Entry 1: Make (0x010F) pointing to noteOff = 38 (never walked!)
+            // IFD1 at offset 64: thumbOff = 38 (points at noteStr!), thumbLen = 26
+            const quint32 noteOff = 38;
+            const quint32 ifd1OffB = 64;
+            QByteArray badTiff;
+            badTiff.append("II", 2);
+            putU16LE(badTiff, 0x002A);
+            putU32LE(badTiff, 8);
+            putU16LE(badTiff, 2);
+            putU16LE(badTiff, 0x9999); putU16LE(badTiff, 99); putU32LE(badTiff, 1); putU32LE(badTiff, 0);
+            putU16LE(badTiff, 0x010F); putU16LE(badTiff, 2); putU32LE(badTiff, 26); putU32LE(badTiff, noteOff);
+            putU32LE(badTiff, ifd1OffB);
+            assert(badTiff.size() == int(noteOff));
+            badTiff.append(noteStr);
+            assert(badTiff.size() == int(ifd1OffB));
+            putU16LE(badTiff, 2);
+            putU16LE(badTiff, 0x0201); putU16LE(badTiff, 4); putU32LE(badTiff, 1); putU32LE(badTiff, noteOff);
+            putU16LE(badTiff, 0x0202); putU16LE(badTiff, 4); putU32LE(badTiff, 1); putU32LE(badTiff, 26);
+            putU32LE(badTiff, 0);
+
+            const QString badJpg = dir + "/zz_bail.jpg";
+            QImage img(16, 16, QImage::Format_RGB32);
+            img.fill(QColor(50, 60, 70));
+            assert(img.save(badJpg, "JPEG", 90));
+            {
+                QFile rf(badJpg); assert(rf.open(QIODevice::ReadOnly));
+                const QByteArray withBad = Edits::injectJpegMetadata(rf.readAll(), makeSeg(0xE1, QByteArray("Exif\\0\\0", 6) + badTiff));
+                rf.close();
+                QFile wf(badJpg); assert(wf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                assert(wf.write(withBad) == withBad.size());
+            }
+            const QByteArray extracted = Edits::extractJpegMetadata(badJpg, false);
+            assert(extracted.size() > 10);
+            // Payload starts at extracted + 4 (after FF E1 lenHi lenLo)
+            const QByteArray pl = extracted.mid(4);
+            // IFD1 MUST be unlinked (nextIFDOffset at 6 + 8 + 2 + 2*12 = 40..43 is 0)!
+            assert(pl[40] == 0 && pl[41] == 0 && pl[42] == 0 && pl[43] == 0);
+            // Unwalked camera note bytes MUST NOT have been zeroed!
+            assert(pl.contains("KEEP_UNWALKED_CAMERA_NOTE"));
+        }
     }
 
     std::puts("ZP_PREVIEW_SAVE_OK");
