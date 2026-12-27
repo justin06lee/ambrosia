@@ -377,6 +377,7 @@ Window {
             width: Math.min(parent.width - 32, settingsSaveErrorRow.implicitWidth + 24)
             height: 32
             radius: 10
+            clip: true
             color: Theme.dark ? "#542222" : "#fdecec"
             border.width: 0.75
             border.color: Theme.dark ? "#a84444" : "#d98282"
@@ -386,6 +387,8 @@ Window {
                 spacing: 10
                 Text {
                     objectName: "settingsSaveErrorLabel"
+                    width: Math.min(implicitWidth, Math.max(80, settingsSaveErrorBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
                     text: win.saveErrorText
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
