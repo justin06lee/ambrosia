@@ -400,43 +400,50 @@ void Library::load()
     reconcileEditFiles();
 }
 
+namespace {
+// Deterministic cache stem tying rendered edit output to BOTH the photo path AND
+// the canonical edit params JSON so a crash between commitSave() and std::rename()
+// during a re-edit never causes the old rendered picture to be bound as current.
+QString editFileStem(const QString &photoPath, const QVariantMap &params)
+{
+    const QString pathHash = QString::fromLatin1(
+        QCryptographicHash::hash(photoPath.toUtf8(), QCryptographicHash::Sha1).toHex());
+    const QByteArray canonicalParams =
+        QJsonDocument(QJsonObject::fromVariantMap(params)).toJson(QJsonDocument::Compact);
+    const QString paramsHash = QString::fromLatin1(
+        QCryptographicHash::hash(canonicalParams, QCryptographicHash::Sha1).toHex().left(16));
+    return pathHash + QLatin1Char('-') + paramsHash;
+}
+} // namespace
+
 void Library::reconcileEditFiles()
 {
     m_editFiles.clear();
+    m_renderingEdits.clear();
     const QString dir = m_cache + QStringLiteral("/edits");
     const QDir editDir(dir);
     QSet<QString> expectedFiles;
 
-    // 1. Bind existing rendered edit files for every saved edit, or re-render if
-    // a previous session crashed between commitSave() and std::rename().
+    // 1. Bind ONLY already-rendered files whose filename matches BOTH photo path
+    // and current params hash (fast stat only — never blocks startup with image
+    // decoding/encoding if cache was cleared or a re-edit crashed mid-rename;
+    // missing renders are rebuilt lazily off the main thread when first needed).
     for (auto it = m_edits.constBegin(); it != m_edits.constEnd(); ++it) {
         const QString &photoPath = it.key();
-        const QString hash = QString::fromLatin1(
-            QCryptographicHash::hash(photoPath.toUtf8(), QCryptographicHash::Sha1).toHex());
-        const QString pngPath = dir + QLatin1Char('/') + hash + QStringLiteral(".png");
-        const QString jpgPath = dir + QLatin1Char('/') + hash + QStringLiteral(".jpg");
+        const QString stem = editFileStem(photoPath, it.value());
+        const QString pngPath = dir + QLatin1Char('/') + stem + QStringLiteral(".png");
+        const QString jpgPath = dir + QLatin1Char('/') + stem + QStringLiteral(".jpg");
         if (QFileInfo(pngPath).isFile()) {
             m_editFiles.insert(photoPath, pngPath);
             expectedFiles.insert(QFileInfo(pngPath).fileName());
         } else if (QFileInfo(jpgPath).isFile()) {
             m_editFiles.insert(photoPath, jpgPath);
             expectedFiles.insert(QFileInfo(jpgPath).fileName());
-        } else if (QFileInfo(photoPath).isFile()) {
-            QString outPath, stagedPath;
-            if (renderEditStaged(photoPath, it.value(), &outPath, &stagedPath)) {
-                if (std::rename(QFile::encodeName(stagedPath).constData(),
-                                QFile::encodeName(outPath).constData()) == 0) {
-                    m_editFiles.insert(photoPath, outPath);
-                    expectedFiles.insert(QFileInfo(outPath).fileName());
-                } else {
-                    QFile::remove(stagedPath);
-                }
-            }
         }
     }
 
-    // 2. Clean up stale *.ambrosia-tmp-* files and orphan rendered files (e.g.
-    // from a crash during applyEdits, mergeDuplicateGroup, or revertEdits).
+    // 2. Clean up stale *.ambrosia-tmp-* files and orphan/superseded rendered files
+    // (including old-params renders left behind by a crash during a re-edit or revertEdits).
     if (editDir.exists()) {
         const QFileInfoList entries = editDir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
         for (const QFileInfo &entry : entries) {
@@ -2177,9 +2184,9 @@ bool Library::renderEditStaged(const QString &path, const QVariantMap &params, Q
     const QString dir = m_cache + QStringLiteral("/edits");
     if (!QDir().mkpath(dir))
         return false;
-    const QString hash = QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex());
+    const QString stem = editFileStem(path, params);
     const bool alpha = rendered.hasAlphaChannel();
-    const QString finalPath = dir + QLatin1Char('/') + hash + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+    const QString finalPath = dir + QLatin1Char('/') + stem + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
     const QString tmpPath = finalPath + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
     QFile out(tmpPath);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
@@ -2367,6 +2374,83 @@ QVariantMap Library::editParams(const QString &path) const
     };
 }
 
+void Library::ensureEditRenderedAsync(const QString &path) const
+{
+    if (path.isEmpty() || !m_edits.contains(path) || m_renderingEdits.contains(path))
+        return;
+    if (!QFileInfo(path).isFile())
+        return;
+    const QVariantMap params = m_edits.value(path);
+    const QString cacheDir = m_cache;
+    m_renderingEdits.insert(path);
+    QPointer<Library> self(const_cast<Library *>(this));
+    QThreadPool::globalInstance()->start([self, path, params, cacheDir]() {
+        struct stat st {};
+        if (::stat(QFile::encodeName(path).constData(), &st) != 0 || !S_ISREG(st.st_mode)) {
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(app, [self, path]() {
+                    if (self) self->m_renderingEdits.remove(path);
+                }, Qt::QueuedConnection);
+            }
+            return;
+        }
+        QImageReader reader(path);
+        reader.setAutoTransform(true);
+        const QSize imgSize = reader.size();
+        const bool safeSize = !imgSize.isValid()
+            || (imgSize.width() <= 32768 && imgSize.height() <= 32768
+                && qint64(imgSize.width()) * imgSize.height() <= 200'000'000LL);
+        const QImage src = safeSize ? reader.read() : QImage();
+        const QImage rendered = src.isNull() ? QImage() : renderPhotoEdits(src, params);
+        QString finalPath;
+        bool ok = false;
+        if (!rendered.isNull()) {
+            const QString dir = cacheDir + QStringLiteral("/edits");
+            if (QDir().mkpath(dir)) {
+                const bool alpha = rendered.hasAlphaChannel();
+                finalPath = dir + QLatin1Char('/') + editFileStem(path, params)
+                    + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+                const QString tmpPath = finalPath + QStringLiteral(".ambrosia-tmp-")
+                    + QUuid::createUuid().toString(QUuid::Id128);
+                QFile out(tmpPath);
+                if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                    QImageWriter writer(&out, alpha ? "png" : "jpeg");
+                    if (!alpha)
+                        writer.setQuality(95);
+                    const bool wrote = writer.write(rendered) && out.flush();
+                    out.close();
+                    if (wrote && QFileInfo(tmpPath).size() > 0
+                        && std::rename(QFile::encodeName(tmpPath).constData(),
+                                       QFile::encodeName(finalPath).constData()) == 0) {
+                        ok = true;
+                    } else {
+                        QFile::remove(tmpPath);
+                    }
+                }
+            }
+        }
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, path, params, finalPath, ok]() {
+                if (!self)
+                    return;
+                self->m_renderingEdits.remove(path);
+                if (!ok)
+                    return;
+                // Only bind if the photo's saved edit params haven't changed while rendering.
+                if (self->m_edits.contains(path) && self->m_edits.value(path) == params) {
+                    const QString prev = self->m_editFiles.value(path);
+                    self->m_editFiles.insert(path, finalPath);
+                    if (!prev.isEmpty() && prev != finalPath)
+                        QFile::remove(prev);
+                    self->tell(false, {path});
+                } else {
+                    QFile::remove(finalPath);
+                }
+            }, Qt::QueuedConnection);
+        }
+    });
+}
+
 QUrl Library::editedUrl(const QString &path) const
 {
     const QString out = m_editFiles.value(path);
@@ -2375,6 +2459,8 @@ QUrl Library::editedUrl(const QString &path) const
         u.setQuery(QStringLiteral("rev=%1").arg(m_revision));
         return u;
     }
+    if (m_edits.contains(path))
+        ensureEditRenderedAsync(path);
     return {};
 }
 
