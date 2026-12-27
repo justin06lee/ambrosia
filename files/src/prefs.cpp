@@ -7,6 +7,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QJSEngine>
@@ -63,14 +64,32 @@ Prefs::Prefs(QObject *parent)
     const QString conf = filesConfPath();
     FolderViewPrefs::ensureWatched(m_watcher, conf);
     refreshConfHash();
+    m_recents.loadFrom(m_settings);
+    connect(&m_recents.timer(), &QTimer::timeout, this, [this] { flushRecentFolders(false); });
+    if (QCoreApplication *app = QCoreApplication::instance())
+        connect(app, &QCoreApplication::aboutToQuit, this, [this] { flushRecentFolders(true); });
     auto reload = [this] {
         if (!FolderViewPrefs::syncIfContentsChanged(m_watcher, m_settings, m_confHash))
             return;
+        if (m_recents.reloadIfClean(m_settings))
+            Q_EMIT recentFoldersChanged();
         Q_EMIT changed();
         Q_EMIT folderViewsChanged();
     };
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [reload](const QString &) { reload(); });
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [reload](const QString &) { reload(); });
+}
+
+Prefs::~Prefs()
+{
+    flushRecentFolders(true);
+}
+
+void Prefs::flushRecentFolders(bool onQuit)
+{
+    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
+    if (m_recents.flush(m_settings, &hs, onQuit ? 1000 : 50))
+        emitExternalIfChanged(hs.externalChanged, false, false);
 }
 
 void Prefs::refreshConfHash()
@@ -385,40 +404,24 @@ void Prefs::setQuickActionEnabled(const QString &id, bool on)
 
 QStringList Prefs::recentFolders() const
 {
-    return m_settings.value(u"recentFolders"_s).toStringList();
+    return m_recents.list();
 }
 
 void Prefs::recordRecentFolder(const QUrl &url)
 {
-    if (!url.isLocalFile())
-        return;
-    const QString clean = QDir::cleanPath(url.toLocalFile());
-    if (clean.isEmpty() || !QFileInfo(clean).isDir())
-        return;
-    const QString entry = QUrl::fromLocalFile(clean).toString();
-    QStringList list = recentFolders();
-    if (!list.isEmpty() && list.first() == entry)
-        return;
-    list.removeAll(entry);
-    list.prepend(entry);
-    while (list.size() > 10)
-        list.removeLast();
-    // Quiet background write: short lock timeout (50 ms) so a busy lock never
-    // stalls the GUI thread during folder navigation.
-    FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, list, false, 50, &hs))
-        return;
-    Q_EMIT recentFoldersChanged();
-    emitExternalIfChanged(hs.externalChanged, false, false);
+    if (m_recents.record(url))
+        Q_EMIT recentFoldersChanged();
 }
 
 void Prefs::clearRecentFolders()
 {
-    if (recentFolders().isEmpty())
+    if (m_recents.list().isEmpty() && !m_recents.isDirty())
         return;
+    m_recents.cancelPending();
     FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
     if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true, 50, &hs))
         return;
+    m_recents.setListClean({});
     Q_EMIT recentFoldersChanged();
     emitExternalIfChanged(hs.externalChanged, false, false);
 }

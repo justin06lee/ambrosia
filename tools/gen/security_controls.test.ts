@@ -14287,6 +14287,69 @@ int main(int argc, char **argv) {
                 assert(FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirD")}, false, 50, &hs2));
                 assert(hs2.externalChanged == false);
             }
+
+            // 4g) Round YX: 10 quick folder changes collect in memory immediately and produce EXACTLY 1
+            //     fsynced disk write after the debounce pause; an 11th change followed by normal quit
+            //     (aboutToQuit flush) lands on disk!
+            {
+                const QString yxDir = tmpDir + "/yx-recents";
+                assert(QDir().mkpath(yxDir));
+                const QString yxIni = yxDir + "/files.conf";
+                QSettings yxS(yxIni, QSettings::IniFormat);
+                QByteArray yxHash = FolderViewPrefs::fileContentHash(yxIni);
+                FolderViewPrefs::RecentFoldersBuffer buf(120);
+                buf.loadFrom(yxS);
+
+                QEventLoop flushWait;
+                QObject::connect(&buf.timer(), &QTimer::timeout, &app, [&]() {
+                    FolderViewPrefs::CommitHashSync hs{&yxHash, false};
+                    buf.flush(yxS, &hs, 50);
+                    flushWait.quit();
+                });
+
+                QStringList madeDirs;
+                for (int i = 0; i < 11; ++i) {
+                    const QString d = yxDir + QStringLiteral("/folder_%1").arg(i);
+                    assert(QDir().mkpath(d));
+                    madeDirs.append(d);
+                }
+                for (int i = 0; i < 10; ++i)
+                    assert(buf.record(QUrl::fromLocalFile(madeDirs[i])));
+                // Menu sees latest immediately, ZERO disk writes during navigation!
+                assert(buf.list().size() == 10);
+                assert(buf.list().first() == QUrl::fromLocalFile(madeDirs[9]).toString());
+                assert(buf.writeCount() == 0);
+                assert(!QFileInfo::exists(yxIni));
+
+                // Wait for debounce timer -> EXACTLY 1 write with all 10 folders!
+                QTimer::singleShot(2000, &flushWait, &QEventLoop::quit);
+                flushWait.exec();
+                assert(buf.writeCount() == 1);
+                {
+                    QSettings diskCheck(yxIni, QSettings::IniFormat);
+                    const QStringList onDisk = diskCheck.value(QStringLiteral("recentFolders")).toStringList();
+                    assert(onDisk.size() == 10);
+                    assert(onDisk.first() == QUrl::fromLocalFile(madeDirs[9]).toString());
+                }
+
+                // 11th folder change followed by normal quit (aboutToQuit) WITHOUT waiting for timer -> lands on disk!
+                assert(buf.record(QUrl::fromLocalFile(madeDirs[10])));
+                assert(buf.isDirty());
+                assert(buf.writeCount() == 1);
+                QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [&]() {
+                    FolderViewPrefs::CommitHashSync hs{&yxHash, false};
+                    buf.flush(yxS, &hs, 1000);
+                });
+                QTimer::singleShot(10, &app, &QCoreApplication::quit);
+                app.exec();
+                assert(buf.writeCount() == 2);
+                {
+                    QSettings diskAfterQuit(yxIni, QSettings::IniFormat);
+                    const QStringList onDisk = diskAfterQuit.value(QStringLiteral("recentFolders")).toStringList();
+                    assert(onDisk.size() == 10);
+                    assert(onDisk.first() == QUrl::fromLocalFile(madeDirs[10]).toString());
+                }
+            }
         }
     }
 

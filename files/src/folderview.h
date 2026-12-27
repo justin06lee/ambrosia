@@ -13,6 +13,7 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QString>
+#include <QTimer>
 #include <QUrl>
 #include <QUuid>
 #include <QVariantList>
@@ -669,5 +670,92 @@ inline bool removeSmartFolder(QSettings &settings, const QUrl &url,
         return true;
     return writeSmartFoldersArray(settings, arr, hashSync);
 }
+
+// Debounced in-memory buffer for recentFolders: updates the menu immediately
+// on folder navigation with zero disk I/O or fsync on the GUI thread, coalescing
+// rapid navigation into one fsynced commitKey() write after a short pause and
+// flushing any pending update on normal quit.
+class RecentFoldersBuffer
+{
+public:
+    explicit RecentFoldersBuffer(int debounceMs = 1500)
+    {
+        m_timer.setSingleShot(true);
+        m_timer.setInterval(debounceMs);
+    }
+
+    QTimer &timer() { return m_timer; }
+    const QStringList &list() const { return m_list; }
+    bool isDirty() const { return m_dirty; }
+    int writeCount() const { return m_writeCount; }
+
+    void loadFrom(QSettings &settings)
+    {
+        m_list = settings.value(QStringLiteral("recentFolders")).toStringList();
+        m_dirty = false;
+        m_timer.stop();
+    }
+
+    bool reloadIfClean(QSettings &settings)
+    {
+        if (m_dirty)
+            return false;
+        const QStringList disk = settings.value(QStringLiteral("recentFolders")).toStringList();
+        if (disk == m_list)
+            return false;
+        m_list = disk;
+        return true;
+    }
+
+    void cancelPending()
+    {
+        m_timer.stop();
+        m_dirty = false;
+    }
+
+    void setListClean(const QStringList &next)
+    {
+        m_timer.stop();
+        m_dirty = false;
+        m_list = next;
+    }
+
+    bool record(const QUrl &url)
+    {
+        if (!url.isLocalFile())
+            return false;
+        const QString clean = QDir::cleanPath(url.toLocalFile());
+        if (clean.isEmpty() || !QFileInfo(clean).isDir())
+            return false;
+        const QString entry = QUrl::fromLocalFile(clean).toString();
+        if (!m_list.isEmpty() && m_list.first() == entry)
+            return false;
+        m_list.removeAll(entry);
+        m_list.prepend(entry);
+        while (m_list.size() > 10)
+            m_list.removeLast();
+        m_dirty = true;
+        m_timer.start();
+        return true;
+    }
+
+    bool flush(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 50)
+    {
+        m_timer.stop();
+        if (!m_dirty)
+            return false;
+        if (!commitKey(settings, QStringLiteral("recentFolders"), m_list, m_list.isEmpty(), lockTimeoutMs, hashSync))
+            return false;
+        m_dirty = false;
+        ++m_writeCount;
+        return true;
+    }
+
+private:
+    QStringList m_list;
+    bool m_dirty = false;
+    int m_writeCount = 0;
+    QTimer m_timer;
+};
 
 } // namespace FolderViewPrefs
