@@ -728,9 +728,7 @@ Window {
                           Library.mergeAllDuplicates();
                   });
     }
-    property int pendingPrepareJobId: -1
-    property string pendingPrepareVerb: ""
-    property var pendingPrepareCallback: null
+    property var pendingPrepareJobs: ({})
 
     function formatFailedPhotoNames(names) {
         const list = (names || []).map(p => {
@@ -751,9 +749,10 @@ Window {
             actionFn(all, []);
             return;
         }
-        pendingPrepareVerb = verb;
-        pendingPrepareCallback = actionFn;
-        pendingPrepareJobId = Library.prepareEditedFiles(all, verb);
+        const jid = Library.prepareEditedFiles(all, verb);
+        const next = Object.assign({}, pendingPrepareJobs);
+        next[String(jid)] = { verb: verb, callback: actionFn };
+        pendingPrepareJobs = next;
     }
 
     function copyPicked() {
@@ -2276,15 +2275,16 @@ Window {
                 saveErrTimer.restart();
             }
             function onEditsPrepared(jobId, readyPaths, failedPaths, canceled) {
-                if (jobId !== win.pendingPrepareJobId)
+                const key = String(jobId);
+                const entry = win.pendingPrepareJobs[key];
+                if (!entry)
                     return;
-                const cb = win.pendingPrepareCallback;
-                win.pendingPrepareJobId = -1;
-                win.pendingPrepareCallback = null;
-                win.pendingPrepareVerb = "";
-                if (canceled || !cb)
+                const next = Object.assign({}, win.pendingPrepareJobs);
+                delete next[key];
+                win.pendingPrepareJobs = next;
+                if (canceled || !entry.callback)
                     return;
-                cb(readyPaths || [], failedPaths || []);
+                entry.callback(readyPaths || [], failedPaths || []);
             }
         }
         Timer {

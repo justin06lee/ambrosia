@@ -2902,10 +2902,12 @@ QtObject {
     property int prepareDone: 0
     property int prepareTotal: 0
     property string prepareLabel: ""
+    property int nextPrepareJobId: 0
     signal editsPrepared(int jobId, var readyPaths, var failedPaths, bool canceled)
     function prepareEditedFiles(ps, label) {
-        editsPrepared(1, ps, [], false);
-        return 1;
+        const jid = ++nextPrepareJobId;
+        Qt.callLater(() => editsPrepared(jid, ps, [], false));
+        return jid;
     }
     function cancelPrepareEdits() {}
     function lastActionFailures() { return []; }
