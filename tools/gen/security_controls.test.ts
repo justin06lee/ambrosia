@@ -12777,6 +12777,55 @@ int main(int argc, char **argv) {
             assert(cancelFiles.size() == cancelWritten);
             for (const QString &fn : cancelFiles)
                 assert(!fn.contains(QStringLiteral(".making-")));
+
+            // Round YJ: Cancel drops ONLY the active job shown in the pill, NOT queued jobs!
+            // Start export (job 1) + immediately queue copy (job 2, requiring render on photo2) ->
+            // cancelPrepareEdits() MUST cancel job 1 (canceled=true) AND STILL run job 2 to completion (canceled=false)!
+            {
+                const QString yjDir = root + "/exported-yj";
+                assert(QDir().mkpath(yjDir));
+                // Delete cached edits so photo2 MUST render inside job 2
+                for (const QString &ef : QDir(editsDir).entryList(QDir::Files))
+                    QFile::remove(editsDir + "/" + ef);
+                assert(lib8.applyEdits(photo2, QVariantMap{{"exposure", 0.35}, {"saturation", 1.1}}));
+                // Remove photo2's freshly cached render so job 2 has real work
+                for (const QString &ef : QDir(editsDir).entryList(QDir::Files))
+                    QFile::remove(editsDir + "/" + ef);
+
+                bool expDone = false, expCanceled = false;
+                bool copyDone = false, copyCanceled = true;
+                QStringList copyReady;
+                int jExport = 0, jCopy = 0;
+                QEventLoop yjLoop;
+                auto c1 = QObject::connect(&lib8, &Library::exportFinished, &yjLoop,
+                                           [&](int jid, int, int, const QStringList &, bool c) {
+                    if (jid == jExport) {
+                        expDone = true;
+                        expCanceled = c;
+                        if (expDone && copyDone) yjLoop.quit();
+                    }
+                });
+                auto c2 = QObject::connect(&lib8, &Library::editsPrepared, &yjLoop,
+                                           [&](int jid, const QStringList &ready, const QStringList &, bool c) {
+                    if (jid == jCopy) {
+                        copyDone = true;
+                        copyCanceled = c;
+                        copyReady = ready;
+                        if (expDone && copyDone) yjLoop.quit();
+                    }
+                });
+                QTimer::singleShot(6000, &yjLoop, &QEventLoop::quit);
+                jExport = lib8.sendOutAsync({photoPath, photo2}, QUrl::fromLocalFile(yjDir),
+                                            QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+                jCopy = lib8.prepareEditedFiles({photo2}, QStringLiteral("copy"));
+                lib8.cancelPrepareEdits();
+                yjLoop.exec();
+                QObject::disconnect(c1);
+                QObject::disconnect(c2);
+                assert(expDone && expCanceled);
+                assert(copyDone && !copyCanceled);
+                assert(copyReady.size() == 1 && copyReady[0] == photo2);
+            }
         }
     }
 

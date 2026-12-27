@@ -1705,6 +1705,7 @@ Window {
 
         Alert {
             id: alert
+            objectName: "photosAlert"
             anchors.fill: parent
             window: win
         }
@@ -2275,7 +2276,25 @@ Window {
                 const next = Object.assign({}, win.pendingPrepareJobs);
                 delete next[key];
                 win.pendingPrepareJobs = next;
-                if (canceled || !entry.callback)
+                if (canceled) {
+                    const verb = String(entry.verb || "");
+                    if (verb === "copy")
+                        win.say("Copy canceled.", "No photos were copied.");
+                    else if (verb === "sharing")
+                        win.say("Sharing canceled.", "No photos were shared.");
+                    else if (verb === "printing")
+                        win.say("Printing canceled.", "Nothing was sent to the printer.");
+                    else if (verb === "copy subject")
+                        win.say("Copy Subject canceled.", "The photo subject wasn’t copied.");
+                    else if (verb === "copy text")
+                        win.say("Copy Text canceled.", "The photo text wasn’t copied.");
+                    else if (verb === "wallpaper")
+                        win.say("Desktop picture canceled.", "Your desktop picture wasn’t changed.");
+                    else
+                        win.say("Action canceled.", "The pending photo action was canceled.");
+                    return;
+                }
+                if (!entry.callback)
                     return;
                 entry.callback(readyPaths || [], failedPaths || []);
             }

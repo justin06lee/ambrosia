@@ -2470,16 +2470,10 @@ void Library::retryFailedEdit(const QString &path)
 
 void Library::cancelPrepareEdits()
 {
+    // Cancel ONLY the currently active job shown in the progress pill; queued
+    // jobs stay in m_prepareQueue so the next one starts as soon as this one stops.
     if (m_prepareCancel)
         m_prepareCancel->store(true);
-    const QList<PrepareJob> dropped = m_prepareQueue;
-    m_prepareQueue.clear();
-    for (const PrepareJob &q : dropped) {
-        if (q.isExport)
-            Q_EMIT exportFinished(q.jobId, 0, q.paths.size(), {}, true);
-        else
-            Q_EMIT editsPrepared(q.jobId, {}, {}, true);
-    }
 }
 
 int Library::prepareEditedFiles(const QStringList &paths, const QString &label)
@@ -2504,6 +2498,7 @@ void Library::startNextPrepareJob()
 {
     if (m_prepareQueue.isEmpty()) {
         m_activePrepareJobId = 0;
+        m_prepareCancel.reset();
         if (m_preparingEdits) {
             m_preparingEdits = false;
             m_prepareDone = 0;
@@ -2522,6 +2517,7 @@ void Library::startNextPrepareJob()
         const QString to = job.exportFolder.isLocalFile() ? job.exportFolder.toLocalFile() : job.exportFolder.toString();
         const int total = job.paths.size();
         if (!QFileInfo(to).isDir()) {
+            m_prepareCancel.reset();
             QStringList failedNames;
             for (const QString &p : job.paths)
                 failedNames.append(QFileInfo(p).fileName());
@@ -2855,6 +2851,7 @@ void Library::startNextPrepareJob()
     }
 
     if (missingCount == 0) {
+        m_prepareCancel.reset();
         QPointer<Library> self(this);
         const QStringList readyNow = job.paths;
         QMetaObject::invokeMethod(this, [self, jobId, readyNow]() {
