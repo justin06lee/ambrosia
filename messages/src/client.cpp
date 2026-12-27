@@ -91,7 +91,9 @@ MessagesClient::MessagesClient(QObject *parent)
     : QObject(parent)
 {
     s_instance = this;
-    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString cfgBase = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (cfgBase.isEmpty())
+        cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     if (cfgBase.isEmpty())
         cfgBase = QDir::homePath() + QStringLiteral("/.config");
     const QString cfgDir = cfgBase + QStringLiteral("/ambrosia");
@@ -168,7 +170,7 @@ void MessagesClient::loadConfig()
     }
 }
 
-void MessagesClient::saveConfig() const
+bool MessagesClient::saveConfig()
 {
     QJsonObject obj;
     obj[QStringLiteral("serverUrl")] = m_serverUrl;
@@ -182,14 +184,18 @@ void MessagesClient::saveConfig() const
         muted.append(g);
     obj[QStringLiteral("mutedGuids")] = muted;
     QSaveFile f(m_cfgFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
-        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        if (f.write(payload) == payload.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (f.write(payload) != payload.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    return true;
 }
 
 void MessagesClient::loadContacts()
@@ -1130,12 +1136,16 @@ void MessagesClient::togglePin(const QString &guid)
 {
     if (guid.isEmpty())
         return;
+    const QStringList prev = m_pinnedGuids;
     if (m_pinnedGuids.contains(guid)) {
         m_pinnedGuids.removeAll(guid);
     } else if (m_pinnedGuids.size() < 9) {
         m_pinnedGuids.append(guid);
     }
-    saveConfig();
+    if (!saveConfig()) {
+        m_pinnedGuids = prev;
+        return;
+    }
     Q_EMIT chatsChanged();
 }
 
@@ -1148,11 +1158,15 @@ void MessagesClient::toggleMute(const QString &guid)
 {
     if (guid.isEmpty())
         return;
+    const QStringList prev = m_mutedGuids;
     if (m_mutedGuids.contains(guid))
         m_mutedGuids.removeAll(guid);
     else
         m_mutedGuids.append(guid);
-    saveConfig();
+    if (!saveConfig()) {
+        m_mutedGuids = prev;
+        return;
+    }
     Q_EMIT chatsChanged();
 }
 

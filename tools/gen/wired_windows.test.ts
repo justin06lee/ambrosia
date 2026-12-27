@@ -3822,6 +3822,8 @@ QtObject {
 QtObject {
     property string root: "/tmp/reminders"
     property var writeCalls: []
+    property var diskMap: ({})
+    property string failWriteId: ""
     signal changed()
     function read() {
         return [{
@@ -3831,9 +3833,20 @@ QtObject {
                 + "BEGIN:VTODO\\r\\nUID:r1\\r\\nSUMMARY:Standup\\r\\nDUE;VALUE=DATE:20261228\\r\\nRRULE:FREQ=WEEKLY\\r\\nEND:VTODO\\r\\n"
                 + "BEGIN:VTODO\\r\\nUID:r2\\r\\nSUMMARY:Buy milk\\r\\nEND:VTODO\\r\\n"
                 + "END:VCALENDAR\\r\\n"
+        }, {
+            id: "work",
+            stamp: 1700000000000,
+            text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nEND:VCALENDAR\\r\\n"
         }];
     }
-    function write(id, text) { writeCalls = writeCalls.concat([{ id: id, text: text }]); return true; }
+    function write(id, text) {
+        if (failWriteId !== "" && id === failWriteId) return false;
+        const next = Object.assign({}, diskMap);
+        next[id] = text;
+        diskMap = next;
+        writeCalls = writeCalls.concat([{ id: id, text: text }]);
+        return true;
+    }
     function remove(id) { return true; }
     function readTemplates() { return []; }
     function writeTemplate(id, text) { return true; }
@@ -3951,6 +3964,49 @@ Item {
                 compare(filterPane.matchIndex, 0);
                 keyClick(Qt.Key_Escape);
                 tryCompare(listSheet, "visible", false);
+
+                // Round US: Atomic multi-list move + undo rollback on read-only list + bounded error banner + empty list!
+                const remErr = findByName(remWin, "remSaveErrorBanner");
+                verify(remErr !== null);
+                compare(remErr.visible, false);
+                // Move r2 ("Buy milk") from "reminders" to "work"
+                const movedOk = remWin.change(["reminders", "work"], () => {
+                    const src = remWin.listOf("reminders");
+                    const dst = remWin.listOf("work");
+                    const item = src.reminders.find(r => r.uid === "r2");
+                    src.reminders = src.reminders.filter(r => r.uid !== "r2");
+                    dst.reminders = dst.reminders.concat([item]);
+                });
+                compare(movedOk, true);
+                compare(remWin.listOf("work").reminders.length, 1);
+                verify(Store.diskMap["work"].indexOf("Buy milk") >= 0);
+                verify(Store.diskMap["reminders"].indexOf("Buy milk") < 0);
+
+                // Make "work" read-only and Undo: MUST roll back "reminders" on disk so Buy milk isn't duplicated!
+                const undoLenBefore = remWin.undone.length;
+                Store.failWriteId = "work";
+                remWin.undo();
+                wait(20);
+                compare(remErr.visible, true);
+                compare(remWin.undone.length, undoLenBefore);
+                compare(remWin.listOf("work").reminders.length, 1);
+                verify(Store.diskMap["work"].indexOf("Buy milk") >= 0);
+                verify(Store.diskMap["reminders"].indexOf("Buy milk") < 0);
+
+                // Long error banner stays bounded inside window width
+                remWin.reportSaveError("Could not save list " + "VeryLongRemindersListName".repeat(12));
+                wait(10);
+                verify(remErr.width <= remWin.width - 32);
+
+                // Restore writability -> Undo moves Buy milk back to "reminders", leaving "work" empty!
+                Store.failWriteId = "";
+                remWin.undo();
+                wait(20);
+                compare(remWin.listOf("work").reminders.length, 0);
+                verify(Store.diskMap["reminders"].indexOf("Buy milk") >= 0);
+                // Empty list view renders cleanly
+                remWin.show("list:work");
+                wait(20);
 
                 remWin.close();
             }

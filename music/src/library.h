@@ -98,15 +98,16 @@ Q_SIGNALS:
     void playbackChanged();
     void positionChanged();
     void volumeChanged();
+    void saveError(const QString &message);
 
 private:
     QVariantMap readTrack(const QString &filePath);
     QString extractArtwork(const QString &filePath, const QString &albumKey);
     void rebuildAggregates();
     void loadPlaylists();
-    void savePlaylists() const;
+    bool savePlaylists();
     void loadFavorites();
-    void saveFavorites() const;
+    bool saveFavorites();
     QVariantMap trackByPath(const QString &path) const;
     void loadCurrent();
 

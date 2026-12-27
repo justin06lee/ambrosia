@@ -4723,4 +4723,219 @@ int main(int argc, char **argv) {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round US: real compiled Reminders Store & MessagesClient survive read-only rollback, RLIMIT_FSIZE full-disk write, and close/reopen", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-us-stores-"));
+        try {
+            const runBin = (
+                name: string,
+                headerPath: string,
+                cppPath: string,
+                code: string,
+                frameworks: string[],
+                extraIncludes: string[] = [],
+            ) => {
+                const mocOut = join(tmp, `moc_${name}.cpp`);
+                const mocRun = spawnSync(
+                    moc,
+                    [
+                        `-F${qtLib}`,
+                        `-I${qtInclude}`,
+                        `-I${qtLib}/QtCore.framework/Headers`,
+                        `-I${qtLib}/QtGui.framework/Headers`,
+                        `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtLib}/QtQuick.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`,
+                        headerPath,
+                        "-o",
+                        mocOut,
+                    ],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (mocRun.status !== 0)
+                    throw new Error(`moc ${name} failed: ${mocRun.stderr}`);
+                const harnessCpp = join(tmp, `test_us_${name}.cpp`);
+                const binPath = join(tmp, `test_us_${name}`);
+                writeFileSync(harnessCpp, code);
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20",
+                        "-O1",
+                        `-F${qtLib}`,
+                        `-I${qtLib}/QtCore.framework/Headers`,
+                        `-I${qtLib}/QtGui.framework/Headers`,
+                        `-I${qtLib}/QtWidgets.framework/Headers`,
+                        `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtLib}/QtQuick.framework/Headers`,
+                        `-I${qtLib}/QtDBus.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`,
+                        `-I${qtInclude}`,
+                        `-I${ROOT}`,
+                        ...extraIncludes.map((p) => `-I${p}`),
+                        harnessCpp,
+                        cppPath,
+                        mocOut,
+                        ...frameworks.flatMap((f) => ["-framework", f]),
+                        `-Wl,-rpath,${qtLib}`,
+                        "-o",
+                        binPath,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0)
+                    throw new Error(`clang++ test_us_${name} failed (${comp.status}): ${comp.stderr}`);
+                const fakeHome = join(tmp, `home_${name}`);
+                const dataDir = join(tmp, `data_${name}`);
+                mkdirSync(fakeHome, { recursive: true });
+                mkdirSync(dataDir, { recursive: true });
+                const run = spawnSync(binPath, [dataDir], {
+                    encoding: "utf8",
+                    timeout: 20000,
+                    env: { ...process.env, HOME: fakeHome, XDG_CONFIG_HOME: join(fakeHome, ".config") },
+                });
+                if (run.status !== 0)
+                    throw new Error(`test_us_${name} failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+                return run.stdout;
+            };
+
+            const rlimitHelper = `
+#include <csignal>
+#include <sys/resource.h>
+struct FileSizeCap {
+    struct rlimit saved{};
+    explicit FileSizeCap(rlim_t bytes) {
+        std::signal(SIGXFSZ, SIG_IGN);
+        getrlimit(RLIMIT_FSIZE, &saved);
+        struct rlimit lim = saved;
+        lim.rlim_cur = bytes;
+        assert(setrlimit(RLIMIT_FSIZE, &lim) == 0);
+    }
+    ~FileSizeCap() { setrlimit(RLIMIT_FSIZE, &saved); }
+};
+`;
+
+            // 1) Reminders Store: 2 lists -> close & reopen -> RLIMIT_FSIZE=32 fails partway -> original intact!
+            const remOut = runBin(
+                "rem_store",
+                join(ROOT, "reminders/src/store.h"),
+                join(ROOT, "reminders/src/store.cpp"),
+                `#include <QCoreApplication>
+#include <cassert>
+#include <iostream>
+${rlimitHelper}
+#include "reminders/src/store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromLocal8Bit(argv[1]);
+    const QString l1 = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Reminders\\r\\nBEGIN:VTODO\\r\\nUID:r1\\r\\nSUMMARY:Original Task\\r\\nEND:VTODO\\r\\nEND:VCALENDAR\\r\\n";
+    const QString l2 = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nEND:VCALENDAR\\r\\n";
+    {
+        Store s(root);
+        assert(s.write("reminders", l1));
+        assert(s.write("work", l2));
+    }
+    {
+        Store s(root);
+        assert(s.read().size() == 2);
+        {
+            FileSizeCap cap(32);
+            assert(!s.write("reminders", l1 + QString(512, QLatin1Char('R'))));
+        }
+    }
+    {
+        Store s(root);
+        assert(s.read().size() == 2);
+        bool ok = false;
+        for (const QVariant &v : s.read())
+            if (v.toMap().value("id").toString() == "reminders" && v.toMap().value("text").toString().contains("Original Task"))
+                ok = true;
+        assert(ok);
+    }
+    std::cout << "REMINDERS_STORE_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtQml"],
+            );
+            expect(remOut).toContain("REMINDERS_STORE_OK");
+
+            // 2) MessagesClient: togglePin/toggleMute persist across close/reopen, roll back on read-only & RLIMIT_FSIZE!
+            const msgOut = runBin(
+                "messages_client",
+                join(ROOT, "messages/src/client.h"),
+                join(ROOT, "messages/src/client.cpp"),
+                `#include <QApplication>
+#include <QDir>
+#include <cassert>
+#include <iostream>
+#include <sys/stat.h>
+${rlimitHelper}
+#include "messages/src/client.h"
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
+    {
+        MessagesClient c;
+        c.togglePin("chat-1");
+        c.toggleMute("chat-2");
+        assert(c.isPinned("chat-1"));
+        assert(c.isMuted("chat-2"));
+    }
+    // Close & reopen: pins & mutes persist!
+    {
+        MessagesClient c;
+        assert(c.isPinned("chat-1"));
+        assert(c.isMuted("chat-2"));
+        QStringList errs;
+        QObject::connect(&c, &MessagesClient::saveError, &c, [&](const QString &m) { errs.append(m); });
+
+        // Read-only config dir: togglePin & toggleMute emit saveError AND roll back!
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0500) == 0);
+        c.togglePin("chat-3");
+        assert(!c.isPinned("chat-3"));
+        assert(!errs.isEmpty());
+        c.toggleMute("chat-1");
+        assert(!c.isMuted("chat-1"));
+        assert(::chmod(QFile::encodeName(cfgDir).constData(), 0700) == 0);
+
+        // Full disk (RLIMIT_FSIZE=24) mid-write: emits saveError, rolls back, leaves messages.json intact!
+        errs.clear();
+        {
+            FileSizeCap cap(24);
+            c.togglePin("chat-4");
+            assert(!c.isPinned("chat-4"));
+            assert(!errs.isEmpty());
+        }
+    }
+    // Reopen after read-only & full-disk: original pins/mutes intact!
+    {
+        MessagesClient c;
+        assert(c.isPinned("chat-1"));
+        assert(c.isMuted("chat-2"));
+        assert(!c.isPinned("chat-3"));
+        assert(!c.isPinned("chat-4"));
+    }
+    std::cout << "MESSAGES_CLIENT_OK\\n";
+    return 0;
+}
+`,
+                ["QtCore", "QtGui", "QtWidgets", "QtQml", "QtQuick", "QtDBus", "QtNetwork"],
+                [join(ROOT, "messages/src")],
+            );
+            expect(msgOut).toContain("MESSAGES_CLIENT_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

@@ -77,10 +77,11 @@ Q_SIGNALS:
     void activeChatChanged();
     void messagesChanged();
     void connectFinished(bool ok, const QString &message);
+    void saveError(const QString &message);
 
 private:
     void loadConfig();
-    void saveConfig() const;
+    bool saveConfig();
     void publishBadge() const;
     void loadContacts();
     void seedWelcome();
