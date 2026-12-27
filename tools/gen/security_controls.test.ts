@@ -14481,6 +14481,80 @@ int main(int argc, char **argv) {
                         QSettings diskZb2(zbIni, QSettings::IniFormat);
                         assert(diskZb2.value(QStringLiteral("recentFolders")).toStringList() == (QStringList{u3}));
                     }
+
+                    // 4k) Round ZC: Timed flush hitting a busy lock (50 ms) retries after a pause up to a limit!
+                    {
+                        const QString zcDir = tmpDir + "/zc-retry";
+                        assert(QDir().mkpath(zcDir));
+                        const QString zcIni = zcDir + "/files.conf";
+                        QSettings zcS(zcIni, QSettings::IniFormat);
+                        QByteArray zcHash = FolderViewPrefs::fileContentHash(zcIni);
+                        FolderViewPrefs::RecentFoldersBuffer bufR(30, 40, 3);
+                        bufR.loadFrom(zcS);
+
+                        int attempts = 0;
+                        QEventLoop retryLoop;
+                        QLockFile busy(zcDir + "/.files.conf.lock");
+                        assert(busy.tryLock(1000));
+
+                        QObject::connect(&bufR.timer(), &QTimer::timeout, &app, [&]() {
+                            ++attempts;
+                            FolderViewPrefs::CommitHashSync hsR{&zcHash, false};
+                            const bool ok = bufR.flush(zcS, &hsR, 30, nullptr, true);
+                            if (attempts == 1) {
+                                // First timed attempt hits busy lock -> schedules retry 1!
+                                assert(!ok);
+                                assert(bufR.isDirty());
+                                assert(bufR.retryCount() == 1);
+                                assert(bufR.timer().isActive());
+                                busy.unlock();
+                            } else if (ok) {
+                                retryLoop.quit();
+                            }
+                        });
+
+                        assert(bufR.record(QUrl::fromLocalFile(madeDirs[4])));
+                        QTimer::singleShot(3000, &retryLoop, &QEventLoop::quit);
+                        retryLoop.exec();
+                        assert(attempts == 2);
+                        assert(bufR.writeCount() == 1);
+                        assert(!bufR.isDirty());
+                        assert(bufR.retryCount() == 0);
+                        assert(!bufR.timer().isActive());
+                        {
+                            QSettings diskZc(zcIni, QSettings::IniFormat);
+                            assert(diskZc.value(QStringLiteral("recentFolders")).toStringList()
+                                   == (QStringList{QUrl::fromLocalFile(madeDirs[4]).toString()}));
+                        }
+
+                        // Permanently busy lock -> stops retrying cleanly once maxRetries (3) is reached!
+                        QObject::disconnect(&bufR.timer(), nullptr, nullptr, nullptr);
+                        int capAttempts = 0;
+                        QEventLoop capLoop;
+                        assert(busy.tryLock(1000));
+                        QObject::connect(&bufR.timer(), &QTimer::timeout, &app, [&]() {
+                            ++capAttempts;
+                            FolderViewPrefs::CommitHashSync hsCap{&zcHash, false};
+                            assert(!bufR.flush(zcS, &hsCap, 20, nullptr, true));
+                            if (!bufR.timer().isActive())
+                                capLoop.quit();
+                        });
+                        assert(bufR.record(QUrl::fromLocalFile(madeDirs[5])));
+                        QTimer::singleShot(3000, &capLoop, &QEventLoop::quit);
+                        capLoop.exec();
+                        assert(capAttempts == 4); // 1 initial timed flush + 3 bounded retries
+                        assert(bufR.retryCount() == 3);
+                        assert(!bufR.timer().isActive());
+                        assert(bufR.isDirty());
+                        assert(bufR.writeCount() == 1);
+                        busy.unlock();
+                        // Subsequent quit flush still persists the pending folder cleanly!
+                        FolderViewPrefs::CommitHashSync hsQuit{&zcHash, false};
+                        assert(bufR.flush(zcS, &hsQuit, 1000, nullptr, false));
+                        assert(bufR.writeCount() == 2);
+                        assert(!bufR.isDirty());
+                        assert(bufR.retryCount() == 0);
+                    }
                 }
             }
         }

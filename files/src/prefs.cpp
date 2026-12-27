@@ -86,7 +86,7 @@ void Prefs::flushRecentFolders(bool onQuit)
 {
     bool listChanged = false;
     runCommit([this, onQuit, &listChanged](FolderViewPrefs::CommitHashSync *hs) {
-        return m_recents.flush(m_settings, hs, onQuit ? 1000 : 50, &listChanged);
+        return m_recents.flush(m_settings, hs, onQuit ? 1000 : 50, &listChanged, !onQuit);
     }, /*emitsChanged=*/false, /*emitsFolderViews=*/false, /*emitsRecents=*/true);
     if (listChanged)
         Q_EMIT recentFoldersChanged();

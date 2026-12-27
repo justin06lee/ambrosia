@@ -698,22 +698,27 @@ inline bool removeSmartFolder(QSettings &settings, const QUrl &url,
 class RecentFoldersBuffer
 {
 public:
-    explicit RecentFoldersBuffer(int debounceMs = 1500)
+    explicit RecentFoldersBuffer(int debounceMs = 1500, int retryDelayMs = 500, int maxRetries = 5)
+        : m_debounceMs(debounceMs)
+        , m_retryDelayMs(retryDelayMs)
+        , m_maxRetries(maxRetries)
     {
         m_timer.setSingleShot(true);
-        m_timer.setInterval(debounceMs);
+        m_timer.setInterval(m_debounceMs);
     }
 
     QTimer &timer() { return m_timer; }
     const QStringList &list() const { return m_list; }
     bool isDirty() const { return m_dirty; }
     int writeCount() const { return m_writeCount; }
+    int retryCount() const { return m_retryCount; }
 
     void loadFrom(QSettings &settings)
     {
         m_list = settings.value(QStringLiteral("recentFolders")).toStringList();
         m_pendingAdded.clear();
         m_dirty = false;
+        m_retryCount = 0;
         m_timer.stop();
     }
 
@@ -732,6 +737,7 @@ public:
         m_timer.stop();
         m_pendingAdded.clear();
         m_dirty = false;
+        m_retryCount = 0;
     }
 
     void setListClean(const QStringList &next)
@@ -739,6 +745,7 @@ public:
         m_timer.stop();
         m_pendingAdded.clear();
         m_dirty = false;
+        m_retryCount = 0;
         m_list = next;
     }
 
@@ -761,22 +768,26 @@ public:
         while (m_pendingAdded.size() > 10)
             m_pendingAdded.removeLast();
         m_dirty = true;
-        m_timer.start();
+        m_retryCount = 0;
+        m_timer.start(m_debounceMs);
         return true;
     }
 
     // Merge ONLY the folders visited by this process since its last flush/clear
     // (`m_pendingAdded`) into the live on-disk `recentFolders` UNDER THE LOCK,
     // so another process adding folders or clearing the menu during our pause
-    // is preserved rather than overwritten or resurrected.
+    // is preserved rather than overwritten or resurrected. When a timed flush
+    // fails (e.g. busy lock after 50 ms) and `scheduleRetryOnFail` is true,
+    // schedules a bounded retry (up to `m_maxRetries`) after `m_retryDelayMs`.
     bool flush(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 50,
-               bool *listChangedOut = nullptr)
+               bool *listChangedOut = nullptr, bool scheduleRetryOnFail = false)
     {
         if (listChangedOut)
             *listChangedOut = false;
         m_timer.stop();
         if (!m_dirty || m_pendingAdded.isEmpty()) {
             m_dirty = false;
+            m_retryCount = 0;
             return false;
         }
         QStringList committed;
@@ -791,12 +802,18 @@ public:
             },
             lockTimeoutMs,
             hashSync);
-        if (!ok)
+        if (!ok) {
+            if (scheduleRetryOnFail && m_retryCount < m_maxRetries) {
+                ++m_retryCount;
+                m_timer.start(m_retryDelayMs);
+            }
             return false;
+        }
         const bool listChanged = (committed != m_list);
         m_list = committed;
         m_pendingAdded.clear();
         m_dirty = false;
+        m_retryCount = 0;
         ++m_writeCount;
         if (listChangedOut)
             *listChangedOut = listChanged;
@@ -813,6 +830,7 @@ public:
             return false;
         m_pendingAdded.clear();
         m_dirty = false;
+        m_retryCount = 0;
         m_list.clear();
         ++m_writeCount;
         return true;
@@ -836,6 +854,10 @@ private:
     QStringList m_pendingAdded;
     bool m_dirty = false;
     int m_writeCount = 0;
+    int m_debounceMs = 1500;
+    int m_retryDelayMs = 500;
+    int m_maxRetries = 5;
+    int m_retryCount = 0;
     QTimer m_timer;
 };
 
