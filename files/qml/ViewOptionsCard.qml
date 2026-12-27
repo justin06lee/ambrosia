@@ -151,6 +151,7 @@ Item {
             galleryThumbSize: finder.galleryThumbSize,
             galleryShowFilename: finder.galleryShowFilename,
             groupBy: finder.model ? finder.model.groupBy : "none",
+            sortColumn: finder.model ? finder.model.sortColumn : "name",
         });
         if (finder.url && typeof Prefs.clearFolderOptions === "function")
             Prefs.clearFolderOptions(finder.url);
@@ -1030,8 +1031,8 @@ Item {
                 anchors.fill: parent
 
                 Label { x: 20; y: 148; style: Theme.text.caption; text: "Icon size:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniRadio { x: 95; y: 170; label: ""; checked: !(sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon); onSelected: { sheet.listLargeIcon = false; if (sheet.finder) sheet.finder.listLargeIcon = false; } }
-                MiniRadio { x: 140; y: 170; label: ""; checked: sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon; onSelected: { sheet.listLargeIcon = true; if (sheet.finder) sheet.finder.listLargeIcon = true; } }
+                MiniRadio { x: 95; y: 170; label: ""; checked: !(sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon); onSelected: { sheet.listLargeIcon = false; sheet.setIconOpt("listLargeIcon", false); } }
+                MiniRadio { x: 140; y: 170; label: ""; checked: sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon; onSelected: { sheet.listLargeIcon = true; sheet.setIconOpt("listLargeIcon", true); } }
                 Label { x: 20; y: 197; style: Theme.text.caption; text: "Text size:"; weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "listTextSize"
@@ -1041,16 +1042,16 @@ Item {
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        if (sheet.finder) sheet.finder.listTextSize = sz;
+                        sheet.setIconOpt("listTextSize", sz);
                     }
                 }
                 Label { x: 20; y: 222; style: Theme.text.caption; text: "Show Columns:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: { if (sheet.finder) sheet.finder.listShowDate = !sheet.finder.listShowDate; } }
+                MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: sheet.setIconOpt("listShowDate", !(sheet.finder ? sheet.finder.listShowDate : true)) }
                 MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false; checkEnabled: false }
                 MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false; checkEnabled: false }
                 MiniCheck { x: 20; y: 300; label: "Date Added"; checked: false; checkEnabled: false }
-                MiniCheck { x: 20; y: 320; label: "Size"; checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: { if (sheet.finder) sheet.finder.listShowSize = !sheet.finder.listShowSize; } }
-                MiniCheck { x: 20; y: 340; label: "Kind"; checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: { if (sheet.finder) sheet.finder.listShowKind = !sheet.finder.listShowKind; } }
+                MiniCheck { x: 20; y: 320; label: "Size"; checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: sheet.setIconOpt("listShowSize", !(sheet.finder ? sheet.finder.listShowSize : true)) }
+                MiniCheck { x: 20; y: 340; label: "Kind"; checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: sheet.setIconOpt("listShowKind", !(sheet.finder ? sheet.finder.listShowKind : true)) }
                 MiniCheck { x: 20; y: 360; label: "Tags"; checked: false; checkEnabled: false }
                 HSep { y: 386 }
                 MiniCheck { x: 20; y: 398; label: "Use relative dates"; checked: false; checkEnabled: false }
@@ -1061,7 +1062,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                        sheet.setIconOpt("showIconPreview", next);
                     }
                 }
                 HSep { y: 498 }

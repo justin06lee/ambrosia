@@ -75,14 +75,21 @@ Rectangle {
         readonly property real frac: Math.max(0, Math.min(1, ((bar.finder.iconSize ?? 64) - minSize) / (maxSize - minSize)))
         readonly property real knobX: Math.round(frac * travel * 2) / 2
 
+        function applySize(sz) {
+            const clamped = Math.max(minSize, Math.min(maxSize, sz));
+            if (typeof bar.finder.setFolderOption === "function")
+                bar.finder.setFolderOption("iconSize", clamped);
+            else
+                bar.finder.iconSize = clamped;
+        }
         function setFromX(px) {
             const f = Math.max(0, Math.min(1, (px - knobW / 2) / travel));
             const raw = minSize + f * (maxSize - minSize);
-            bar.finder.iconSize = Math.round(raw / 4) * 4;
+            applySize(Math.round(raw / 4) * 4);
         }
         function nudgeSize(delta) {
             const cur = bar.finder.iconSize ?? 64;
-            bar.finder.iconSize = Math.max(minSize, Math.min(maxSize, Math.round((cur + delta) / 4) * 4));
+            applySize(Math.round((cur + delta) / 4) * 4);
         }
 
         Keys.onLeftPressed: (event) => { nudgeSize(-8); event.accepted = true; }
@@ -90,8 +97,8 @@ Rectangle {
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Minus) { nudgeSize(-8); event.accepted = true; }
             else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { nudgeSize(8); event.accepted = true; }
-            else if (event.key === Qt.Key_Home) { bar.finder.iconSize = minSize; event.accepted = true; }
-            else if (event.key === Qt.Key_End) { bar.finder.iconSize = maxSize; event.accepted = true; }
+            else if (event.key === Qt.Key_Home) { applySize(minSize); event.accepted = true; }
+            else if (event.key === Qt.Key_End) { applySize(maxSize); event.accepted = true; }
         }
 
         // Unfilled track
