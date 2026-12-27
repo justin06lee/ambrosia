@@ -17,25 +17,11 @@ FocusScope {
         return (p.startsWith("file://") || p.startsWith("qrc:")) ? p : ("file://" + p.split("/").map(encodeURIComponent).join("/"));
     }
     readonly property bool hasPictureBg: finder.iconBackgroundMode === "picture" && backgroundPictureSource !== ""
-    function relLum(c) {
-        const lin = (v) => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
-    }
-    function contrastRatio(c1, c2) {
-        const l1 = relLum(c1), l2 = relLum(c2);
-        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    }
-    // Over a Picture background (or a Color background with low contrast against
-    // the label or item-info ink), draw a frosted rounded backing pill behind
-    // unselected labels and item info so text stays >= 5:1 legible over any hue.
-    readonly property bool needsLabelPill: hasPictureBg
-        || (finder.iconBackgroundMode === "color"
-            && (contrastRatio(finder.iconBackgroundColor, Theme.color.label.primary) < 4.5
-                || contrastRatio(finder.iconBackgroundColor, Theme.accent.bg) < 3.5))
-    readonly property color labelPillFill: Theme.dark ? Qt.rgba(0.12, 0.12, 0.12, 0.80) : Qt.rgba(1, 1, 1, 0.86)
-    readonly property color itemInfoInk: needsLabelPill
-        ? (Theme.dark ? "#64b5ff" : "#005ecb")
-        : Theme.accent.bg
+    // Live macOS 27.3 Finder (out/ref/sc-mac-finder-picbg-27-3/mac-picbg-{light,dark}-srgb.png):
+    // over a Picture background, Finder draws NO label pill in either Light or Dark,
+    // and uses plain black filename ink (#000000) and blue item-info ink (#0068da) in both themes.
+    readonly property color unselectedLabelInk: hasPictureBg ? "#000000" : Theme.color.label.primary
+    readonly property color itemInfoInk: hasPictureBg ? "#0068da" : Theme.accent.bg
 
     FontMetrics {
         id: labelMetrics
@@ -307,21 +293,8 @@ FocusScope {
                     width: name.paintedWidth + 10
                     height: name.paintedHeight + 3
                     radius: 5
-                    visible: !cell.renaming && (cell.selected || pane.needsLabelPill)
-                    color: cell.selected
-                        ? (pane.finder.looksActive ? Theme.accent.bg : Finder.selectionInactive)
-                        : pane.labelPillFill
-                }
-                Rectangle {
-                    x: pane.labelRight
-                        ? (infoLbl.x - 4)
-                        : (infoLbl.x + (infoLbl.width - infoLbl.paintedWidth) / 2 - 4)
-                    y: infoLbl.y - 1
-                    width: infoLbl.paintedWidth + 8
-                    height: infoLbl.paintedHeight + 2
-                    radius: 4
-                    visible: infoLbl.visible && pane.needsLabelPill
-                    color: pane.labelPillFill
+                    visible: cell.selected && !cell.renaming
+                    color: pane.finder.looksActive ? Theme.accent.bg : Finder.selectionInactive
                 }
                 Loader {
                     active: cell.renaming
@@ -353,13 +326,13 @@ FocusScope {
                     text: pane.middleLabel(cell.displayName, width - leftPadding)
                     style: Theme.text.callout
                     font.pixelSize: pane.finder.viewTextSize
-                    color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
+                    color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : pane.unselectedLabelInk
                 }
                 Label {
                     id: infoLbl
                     visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir)
                     x: name.x
-                    y: name.y + name.paintedHeight + (pane.needsLabelPill ? 4 : 2)
+                    y: name.y + name.paintedHeight + 2
                     width: name.width
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight

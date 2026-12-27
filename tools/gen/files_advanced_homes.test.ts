@@ -84,7 +84,8 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ip).toContain("finder.iconLabelRight");
         expect(ip).toContain('iconBackgroundMode === "picture"');
         expect(ip).toContain("iconBackgroundPicture");
-        expect(ip).toContain("needsLabelPill");
+        expect(ip).toContain('hasPictureBg ? "#000000"');
+        expect(ip).toContain('hasPictureBg ? "#0068da"');
 
         const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
         expect(fw).toContain("property bool iconLabelRight: false");
@@ -218,6 +219,28 @@ int main(int argc, char **argv) {
         check(dOpts.isEmpty(), "Docs has no per-folder icon options (uses defaults)");
     }
 
+    // Per-folder List options & Group/Sort By persist per folder across restarts
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::setOption(s, uPhotos, "iconSize", 96);
+        FolderViewPrefs::setOption(s, uPhotos, "listTextSize", 15);
+        FolderViewPrefs::setOption(s, uPhotos, "listLargeIcon", true);
+        FolderViewPrefs::setOption(s, uPhotos, "groupBy", "kind");
+        FolderViewPrefs::setOption(s, uPhotos, "sortColumn", "size");
+        s.sync();
+    }
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        const auto pOpts = FolderViewPrefs::getOptions(s, uPhotos);
+        const auto dOpts = FolderViewPrefs::getOptions(s, uDocs);
+        check(pOpts.value("iconSize").toInt() == 96, "Photos keeps status-bar iconSize 96");
+        check(pOpts.value("listTextSize").toInt() == 15, "Photos keeps listTextSize 15");
+        check(pOpts.value("listLargeIcon").toBool() == true, "Photos keeps listLargeIcon true");
+        check(pOpts.value("groupBy").toString() == "kind", "Photos keeps groupBy kind");
+        check(pOpts.value("sortColumn").toString() == "size", "Photos keeps sortColumn size");
+        check(dOpts.isEmpty(), "Docs remains unaffected by Photos icon/list/group/sort options");
+    }
+
     std::printf("FOLDERVIEW_PREFS_OK\\n");
     return 0;
 }
@@ -314,5 +337,33 @@ int main(int argc, char **argv) {
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }
+    });
+
+    test("FinderWindow tabs restore browseView and folder options; StatusBar slider saves per-folder iconSize", () => {
+        const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
+        const tabStateStart = fw.indexOf("function tabState()");
+        const tabStateBody = fw.slice(tabStateStart, tabStateStart + 350);
+        expect(tabStateBody).toContain("browseView:");
+
+        const takeTabStart = fw.indexOf("function takeTab(tab)");
+        const takeTabBody = fw.slice(takeTabStart, takeTabStart + 700);
+        expect(takeTabBody).toContain("browseView = tab.browseView");
+        expect(takeTabBody).toContain("applyingFolderView_ = true;");
+        expect(takeTabBody).toContain("view = tab.view;");
+        expect(takeTabBody).toContain("applyingFolderView_ = false;");
+        expect(takeTabBody).toContain("loadFolderOptions(tab.url);");
+
+        const loadDefStart = fw.indexOf("function loadViewDefaults()");
+        const loadDefBody = fw.slice(loadDefStart, loadDefStart + 650);
+        expect(loadDefBody).toContain("listTextSize = 13;");
+        expect(loadDefBody).toContain("listLargeIcon = false;");
+        expect(loadDefBody).toContain('applyGroupBy("none", false);');
+        expect(loadDefBody).toContain('applySortBy("name", false);');
+
+        const sb = readFileSync("files/qml/StatusBar.qml", "utf8");
+        expect(sb).toContain('bar.finder.setFolderOption("iconSize"');
+        expect(sb).not.toMatch(/setFromX[\s\S]{0,200}bar\.finder\.iconSize\s*=/);
+        expect(sb).not.toMatch(/nudgeSize[\s\S]{0,200}bar\.finder\.iconSize\s*=/);
+        expect(sb).not.toMatch(/Qt\.Key_Home[\s\S]{0,120}bar\.finder\.iconSize\s*=/);
     });
 });

@@ -92,6 +92,7 @@ Window {
     property int galleryThumbSize: 1 // 0 small, 1 medium (default), 2 large
     property bool galleryShowFilename: false
     readonly property int iconCell: Math.max(88, iconSize + 48 + Math.round((iconGridSpacing - 54) * 0.6))
+    property bool loadingFolderOptions_: false
     function applyViewOptionMap(d) {
         if (!d || typeof d !== "object") return;
         if (typeof d.iconSize === "number" && d.iconSize >= 16 && d.iconSize <= 512) iconSize = d.iconSize;
@@ -112,7 +113,8 @@ Window {
         if (typeof d.colShowIcons === "boolean") colShowIcons = d.colShowIcons;
         if (typeof d.galleryThumbSize === "number" && d.galleryThumbSize >= 0 && d.galleryThumbSize <= 2) galleryThumbSize = d.galleryThumbSize;
         if (typeof d.galleryShowFilename === "boolean") galleryShowFilename = d.galleryShowFilename;
-        if (typeof d.groupBy === "string" && d.groupBy !== "") setGroupBy(d.groupBy);
+        if (typeof d.groupBy === "string" && d.groupBy !== "") applyGroupBy(d.groupBy, false);
+        if (typeof d.sortColumn === "string" && d.sortColumn !== "") applySortBy(d.sortColumn, false);
     }
     function loadViewDefaults() {
         iconSize = Finder.iconSize;
@@ -124,13 +126,22 @@ Window {
         iconBackgroundMode = "default";
         iconBackgroundColor = "#ffffff";
         iconBackgroundPicture = "";
+        listTextSize = 13;
+        listLargeIcon = false;
+        listShowDate = true;
+        listShowSize = true;
+        listShowKind = true;
+        applyGroupBy("none", false);
+        applySortBy("name", false);
         applyViewOptionMap(Prefs.viewDefaults());
     }
     function loadFolderOptions(target) {
         if (isPanel || searching) return;
+        loadingFolderOptions_ = true;
         loadViewDefaults();
         if (typeof Prefs.folderOptions === "function")
             applyViewOptionMap(Prefs.folderOptions(target));
+        loadingFolderOptions_ = false;
     }
     function setFolderOption(key, value) {
         if (key === "iconSize") iconSize = value;
@@ -142,13 +153,21 @@ Window {
         else if (key === "iconBackgroundMode") iconBackgroundMode = value;
         else if (key === "iconBackgroundColor") iconBackgroundColor = value;
         else if (key === "iconBackgroundPicture") iconBackgroundPicture = value;
-        if (!isPanel && !searching && typeof Prefs.setFolderOption === "function")
+        else if (key === "listTextSize") listTextSize = value;
+        else if (key === "listLargeIcon") listLargeIcon = value;
+        else if (key === "listShowDate") listShowDate = value;
+        else if (key === "listShowSize") listShowSize = value;
+        else if (key === "listShowKind") listShowKind = value;
+        else if (key === "groupBy") applyGroupBy(value, false);
+        else if (key === "sortColumn") applySortBy(value, false);
+        if (!isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
             Prefs.setFolderOption(url, key, value);
     }
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
     function tabState() {
-        return { key: tabs[tabAt]?.key ?? ++tabKeys, url: url, view: view, history: history, historyIndex: historyIndex,
+        return { key: tabs[tabAt]?.key ?? ++tabKeys, url: url, view: view, browseView: browseView || view,
+                 history: history, historyIndex: historyIndex,
                  columnRoot: columnRoot, name: placeName, picked: selectedUrls() };
     }
     function tabUrl(at) {
@@ -171,8 +190,12 @@ Window {
         historyIndex = tab.historyIndex;
         galleryAt = 0;
         url = tab.url;
+        browseView = tab.browseView || tab.view;
+        applyingFolderView_ = true;
         view = tab.view;
+        applyingFolderView_ = false;
         columnRoot = tab.columnRoot;
+        loadFolderOptions(tab.url);
         if (tab.picked.length > 0)
             selectWhenShown(tab.picked, false);
         focusResults();
@@ -208,7 +231,7 @@ Window {
         springEnd();
         const to = target ? Qt.url(target.toString()) : Prefs.newWindowUrl;
         const all = tabsNow();
-        all.splice(tabAt + 1, 0, { key: ++tabKeys, url: to, view: view, history: [to], historyIndex: 0, columnRoot: to, name: "", picked: [] });
+        all.splice(tabAt + 1, 0, { key: ++tabKeys, url: to, view: view, browseView: browseView || view, history: [to], historyIndex: 0, columnRoot: to, name: "", picked: [] });
         tabs = all;
         tabAt += 1;
         takeTab(all[tabAt]);
@@ -267,6 +290,7 @@ Window {
         return JSON.stringify({
             url: to.toString(),
             view: tab.view,
+            browseView: tab.browseView || tab.view,
             columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString(),
             history: hist,
             historyIndex: hIdx,
@@ -286,7 +310,7 @@ Window {
         const hIdx = Math.max(0, Math.min(hist.length - 1, tab.historyIndex ?? (hist.length - 1)));
         const all = tabsNow();
         const where = at === undefined || at < 0 ? all.length : Math.min(at, all.length);
-        all.splice(where, 0, { key: ++tabKeys, url: to, view: tab.view || view, history: hist, historyIndex: hIdx,
+        all.splice(where, 0, { key: ++tabKeys, url: to, view: tab.view || view, browseView: tab.browseView || tab.view || view, history: hist, historyIndex: hIdx,
                                columnRoot: Qt.url(tab.columnRoot || tab.url), name: nameFor(to), picked: [] });
         tabs = all;
         if (where <= tabAt)
@@ -1197,14 +1221,25 @@ Window {
     readonly property var sortings: [["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
     readonly property var groupings: [["none", "None"], ["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
     property string lastGroupBy: "kind"
-    function sortBy(column) {
+    function applySortBy(column, save) {
         model.ascending = column === "name" || column === "kind";
         model.sortColumn = column;
+        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
+            Prefs.setFolderOption(url, "sortColumn", column);
+    }
+    function applyGroupBy(mode, save) {
+        const next = mode || "none";
+        if (next !== "none")
+            lastGroupBy = next;
+        model.groupBy = next;
+        if (save && !isPanel && !searching && !loadingFolderOptions_ && typeof Prefs.setFolderOption === "function")
+            Prefs.setFolderOption(url, "groupBy", next);
+    }
+    function sortBy(column) {
+        applySortBy(column, true);
     }
     function setGroupBy(mode) {
-        if (mode && mode !== "none")
-            lastGroupBy = mode;
-        model.groupBy = mode || "none";
+        applyGroupBy(mode, true);
     }
     function toggleGroups() {
         setGroupBy(model.groupBy === "none" ? lastGroupBy : "none");
