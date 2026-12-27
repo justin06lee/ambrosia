@@ -55,6 +55,82 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
+### Unified `tenet` Live Verification Checklist (Run Once When `tenet` Returns)
+
+Everything currently waiting on a live Arch/Plasma Wayland session on `tenet` — consolidated into one runnable checklist. **Do not tick A3/A8/A9/A10 or any item below until executed and verified live on `tenet`.**
+
+- [ ] **T1. Deploy & Verify Packages (incl. `wl-clipboard` & `noto-fonts-emoji`)**:
+  - Run `ssh tenet 'cd ~/ambrosia && git pull --ff-only && make pkg-install'` (or existing package deploy unit) and verify `pacman -Q ambrosia-shell ambrosia-files ambrosia-settings ambrosia-mail wl-clipboard noto-fonts-emoji`.
+  - Confirm `systemctl --user is-active ambrosia-shell` is `active` and `ambrosia-shell` restarts cleanly without QML errors (`journalctl --user -u ambrosia-shell -n 50 --no-pager`).
+- [ ] **T2. A3 — Files (Finder) Window Chrome Live Check (Light & Dark)**:
+  - Open `ambrosia-files` in both Light and Dark mode; capture desktop screenshot (`spectacle -b -n -o /tmp/a3-files-{light,dark}.png`) and verify:
+    1. Top-right and bottom-right window corners are smoothly rounded (`r=14`), never 90° squares.
+    2. Hovering the green traffic light opens `shell/TilePopover.qml` with live Liquid Glass specular refraction and tiling actions (`Left`, `Right`, `Fill`, `Center`, `Full Screen`) move/resize the window.
+    3. Toolbar capsules (`< | >`, view switcher, search) show Liquid Glass rims without heavy grey halos.
+- [ ] **T3. A8 — System Settings Window Live Check (Light & Dark)**:
+  - Open `ambrosia-settings` side-by-side with another focused window in Light and Dark mode; capture and verify:
+    1. Toggles/accented controls dim to neutral grey when System Settings loses focus and restore accent color when refocused.
+    2. Appearance pane Liquid Glass preview card (`Clear` ↔ `Tinted`) renders crisply and toggling `Sidebar icon size` (`Small`/`Medium`/`Large`) and `Folder color` (incl. `Yellow`/`honey`) updates a live `ambrosia-files` window immediately.
+- [ ] **T4. A9 — Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion**:
+  - Open Konsole + Files + Settings; verify KDecoration3 titlebar corners/traffic lights, press & hold `⌘Tab` (`Meta+Tab`) for switcher strip, trigger Mission Control (`Ctrl+Up` / hot corner) for SpacesBar + window overview, and confirm smooth spring animations.
+- [ ] **T5. A10 — Native Apps Live Visual Sweep & Live Glass Tinting Across ≥2 Wallpapers**:
+  - Launch each native app (`Notes`, `TextEdit`, `Preview`, `Calculator`, `Calendar`, `Reminders`, `Mail`, `Messages`, `Music`, `Photos`, `Activity Monitor`, `Disk Utility`, `Font Book`) in Light and Dark mode and confirm clean rendering and zero console errors.
+  - Switch desktop wallpaper between `nectar` (warm orange) and a cool/blue wallpaper (e.g. `solstice` or a plain cool `#2a5b8c` image): capture Apple Menu (`shell/MenuView.qml`), Spotlight (`shell/Search.qml`), and Control Center (`shell/ControlCenter.qml`) in Light & Dark and compare `onscreen.frag` live glass RGB against macOS 27.3 (`(255,232.5,149.9)` Light / `(197.9,119.8,35.7)` Dark on `nectar`); recalibrate `onscreen.frag` if needed.
+  - Also open `shell/EmojiPicker.qml` (`⌃⌘Space` / Globe key) and verify Noto Color Emoji glyphs render in full color (no tofu/monochrome fallback) and live glass backdrop behind the popover looks clean.
+- [ ] **T6. Clipboard History `x-kde-passwordManagerHint` Live Fail-Closed Verification**:
+  - Enable `Settings › Spotlight › Clipboard History`, copy normal text (`printf 'hello-ambrosia' | wl-copy`), confirm it appears in Spotlight Clipboard (`⌘4`).
+  - Copy a secret with the KDE password-manager hint (`printf 's3cr3t-pass' | wl-copy --type x-kde-passwordManagerHint -- 'secret'` or copy from KeePassXC), wait 1s, and verify `'s3cr3t-pass'` is **NOT** recorded in `~/.local/state/ambrosia/clipboard-history.json` or Spotlight `⌘4`.
+  - Rapidly copy normal text followed immediately by a hinted secret (`printf 'ok1' | wl-copy; printf 'sec2' | wl-copy -t x-kde-passwordManagerHint`) and verify `'sec2'` is never recorded.
+- [ ] **T7. Accessibility › Zoom Scroll Gesture (`PointerAxisGestureModifiers`) & KWin 6 Zoom Keys**:
+  - Open `Settings › Accessibility › Zoom`: turn ON `"Use scroll gesture with modifier keys to zoom"`, pick `⌃ Control` (then `⌥ Option`), verify `kreadconfig6 --file kwinrc --group Effect-zoom --key PointerAxisGestureModifiers` writes `Control` / `Alt` and holding Ctrl + mouse wheel zooms smoothly in/out.
+  - Turn OFF `"Use scroll gesture with modifier keys to zoom"`, verify `PointerAxisGestureModifiers` is written empty (`""`), confirm modifier picker dims and Ctrl + mouse wheel no longer zooms while `Meta+=` keyboard zoom still works.
+  - Toggle `"Smooth images"` and `"Zoom follows the keyboard focus"` and verify `kwinrc [Effect-zoom]` writes `UsePatternUpscaler` and `EnableTextCaretTracking` and takes effect on zoomed text/caret.
+- [ ] **T8. KF6 Parts of Files & System Settings (Read-Only, Full-Disk, Reopen, KIO Undo)**:
+  - **Files**: create/rename/move/trash a file in a scratch directory `~/tmp-files-test`, press `⌘Z` (`FileOps.undo()` via `KIO::FileUndoManager`) and `⇧⌘Z` (`FileOps.redo()`) and verify file restores cleanly; `chmod 555 ~/tmp-files-ro` and try New Folder / Rename / Move → verify clear `AlertWindow` error wrapping cleanly without crash; reopen `ambrosia-files` and confirm `Prefs`/`Places` persist.
+  - **Settings**: `chmod 555 ~/.config/ambrosia`, toggle a switch in `ambrosia-settings` → verify `Preferences::write` rolls back the toggle in UI and displays `settingsSaveErrorBanner`; restore `chmod 755`, toggle again, close and reopen `ambrosia-settings` and verify persistence; repeat under `ulimit -f 1` (`RLIMIT_FSIZE`) in a temp `XDG_CONFIG_HOME` to confirm `QSaveFile` leaves prior `settings.json` uncorrupted.
+- [ ] **T9. Linux External CLI Commands & BlueZ Pairing Live Verification**:
+  - **Network Service Order (`nmcli`)**: run `nmcli -t -f UUID,NAME,TYPE,AUTOCONNECT-PRIORITY connection show`, reorder two test profiles in `Settings › Network › Set Service Order…`, verify `nmcli connection modify uuid <uuid> connection.autoconnect-priority <N>` succeeds with exit 0 and persists after reopen; test rollback on a bogus UUID.
+  - **Printers (`lpadmin` / `cupsctl`)**: add/modify/remove a dummy `file:///dev/null` or IPP-Everywhere queue in `Settings › Printers & Scanners` and verify `lpadmin`/`cupsctl` args execute cleanly and errors surface clearly if CUPS is stopped.
+  - **Speech (`spd-say` / `espeak-ng`)**: trigger `Edit › Speech › Start Speaking` at default volume (`1.0`) and verify normal loudness (`espeak-ng -a 100`, `spd-say` without `+100` boost) and clean `Stop Speaking`.
+  - **Bluetooth (`BluezQt` `DisplayYesNo` agent)**: pair a Bluetooth keyboard and a headset/phone from `Settings › Bluetooth`; confirm `displayPasskey` / `displayPinCode` displays the "type this code on the keyboard" sheet, confirmation dialogs accept/reject cleanly, and `Ignore this device` + Unblock works end-to-end.
+
+---
+
+### Round VV — 15-App Real-Usage Audit & Ranked Fix Queue
+
+Systematically audited all 15 native apps (in usage priority order: Files, Settings, Mail, Notes, Calendar, Messages, Reminders, Photos, Music, Preview, TextEdit, Disk Utility, Activity Monitor, Font Book, Calculator) across: (a) every menu bar item, right-click menu, toolbar button, and keyboard shortcut (visible action + disabled when inapplicable), (b) first launch with empty data & no network, (c) Undo (`⌘Z`) after every delete or move action, and (d) close & reopen persistence. Each item marks whether verified by `real window`, `compiled C++`, or `reading`.
+
+**Ranked Real-Usage Failure Queue (fixed top-to-bottom, one round merged & pushed per item):**
+
+1. [ ] **Mail — Missing Undo/Redo (`⌘Z`/`⇧⌘Z`) for Delete/Trash, Archive, Junk, Move, Mark Read & Flag + Unguarded Empty-Mailbox Menu Items (`mail/qml/{MailWindow,MenuBar}.qml`)** *(found by `reading` + `real window` Tests 4/18)*:
+   - `Edit ▸ Undo`/`Redo` only operates on focused text fields (`editMenu.field`). Pressing Delete (`Trash`), Archive, Move to Junk, Move to Mailbox, or toggling Read/Flag cannot be undone with `⌘Z`.
+   - `Mailbox ▸ Export Mailbox…` and `Mailbox ▸ Mark All Messages as Read` stay enabled even when the current mailbox has 0 messages / 0 unread messages.
+2. [ ] **Notes — Missing Undo/Redo (`⌘Z`/`⇧⌘Z`) for Note Delete (Move to Recently Deleted) & Move Between Folders (`notes/qml/{NotesWindow,MenuBar}.qml`)** *(found by `reading` + `real window` Test 8)*:
+   - `Edit ▸ Undo`/`Redo` handles body text and sketch strokes only; deleting a note (`drop(key, false)` → Recently Deleted) or moving a note to another folder (`moveNote(key, target)`) has no `⌘Z` Undo.
+3. [ ] **Photos — Missing Undo/Redo (`⌘Z`/`⇧⌘Z`) for Rotate, Favorite, Hide & Album Remove + Unguarded `Window ▸ Info` (`photos/qml/{PhotosWindow,MenuBar}.qml`)** *(found by `reading` + `real window` Test 7)*:
+   - `Edit ▸ Undo`/`Redo` only acts on text fields (`bar.field !== null`), so rotating (`⌘R`/`⌥⌘R`), hiding (`⌘L`), favoriting (`⌘.`), or removing photos from an album cannot be undone with `⌘Z`.
+   - `Window ▸ Info` (`⌘I`) stays enabled even when no photo is selected / library is empty.
+4. [ ] **Calendar — Moving or Deleting a Reminder Inside Calendar Bypasses Undo/Redo (`calendar/qml/CalendarWindow.qml`)** *(found by `reading` + `real window` Test 13)*:
+   - Calendar events have full atomic multi-calendar Undo/Redo (`change()`/`restore()`), but `moveReminder()` and `deleteReminder()` (lines 243–268) write directly to `App.writeReminders()` without pushing an undo step onto `undone`.
+5. [ ] **Music — Missing Undo/Redo (`⌘Z`/`⇧⌘Z`) for Playlist Track Removal, Playlist Deletion & Favorite + Unguarded Transport/Print Menus on Empty Library (`music/qml/{MusicWindow,MenuBar}.qml`)** *(found by `reading` + `compiled C++` Test UZ)*:
+   - `Edit ▸ Undo`/`Redo` only acts on text fields; removing a track from a playlist, deleting a playlist, or toggling Favorite cannot be undone.
+   - `Controls ▸ Play` (`Space`), `Next` (`⌘→`), `Previous` (`⌘←`), and `File ▸ Print…` (`⌘P`) stay enabled even when the library / active view has 0 tracks.
+6. [ ] **Reminders — Unguarded `Mark All Overdue to Today` Menu Item + Empty-State & Context-Menu Audit (`reminders/qml/{MenuBar,RemindersWindow,ListPane}.qml`)** *(found by `reading`)*:
+   - `Edit ▸ Mark All Overdue to Today` (`⌃⌘T`) stays enabled even when 0 reminders are overdue (clicking does nothing visible).
+   - Verify `deleteList` / `deleteGroup` / `deleteSection` / `deleteTag` undo or confirmation behavior and check `ListPane.qml` context menu items.
+7. [ ] **TextEdit — Unguarded `Find Next` / `Find Previous` When Find Query Is Empty (`textedit/qml/MenuBar.qml`)** *(found by `reading` + `real window` Test 2)*:
+   - `Edit ▸ Find ▸ Find Next` (`⌘G`) and `Find Previous` (`⇧⌘G`) stay enabled even when `bar.doc.findText === ""` (clicking does nothing).
+8. [ ] **Font Book — Unguarded `Resolve Duplicates…` & `Copy Sample Text` + Undo for Deactivate/Activate Font (`fontbook/qml/{FontBookWindow,MenuBar}.qml`)** *(found by `reading` + `compiled C++` Test UZ)*:
+   - `File ▸ Resolve Duplicates…` stays enabled when 0 duplicate fonts exist; `Edit ▸ Copy Sample Text` stays enabled with 0 fonts/empty sample; Deactivate/Activate (`⇧⌘D`) cannot be undone with `⌘Z`.
+9. [ ] **Calculator — Unguarded `Copy Expression` When Empty + Undo for History Entry Deletion (`calculator/qml/{CalculatorWindow,MenuBar}.qml`)** *(found by `reading`)*:
+   - `Edit ▸ Copy Expression` (`⇧⌘C`) stays enabled when no expression exists; deleting history entries from the sidebar cannot be undone with `⌘Z`.
+10. [ ] **Settings, Files, Messages, Preview, Disk Utility & Activity Monitor — Remaining Empty-State / Guard Polish (`settings/qml/{FocusPage,SpotlightPage}.qml`, `preview-app/qml/MenuBar.qml`, `messages/qml/MessagesWindow.qml`)** *(found by `reading` + existing real-window tests)*:
+    - Settings: `FocusPage.qml` `Delete Focus` / `SpotlightPage.qml` `Delete Search History…` & `Clear Clipboard History` guard checks when already empty.
+    - Preview: verify all PDF-mode & empty-window menu/toolbar items properly disable when inapplicable (image edits already have full Undo/Redo).
+    - Files (`FileOps.undo`/`redo` via KIO), Messages (`deleteChat` confirmation + offline/unconfigured empty state), Disk Utility (`may.erase` guards), Activity Monitor (`rows.length > 0` / `selected >= 0` guards): verified clean in reading + real-window tests; KF6 KIO undo live check in `tenet` checklist item T8.
+
+---
+
 ### Live Audit — macOS 27.3 vs live `tenet` (2026-12-24, ranked by how often it is in front of you)
 
 Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spotlight, Notification Center, Files, System Settings, Mission Control, native app launches) against real macOS 27.3 Golden Gate (build 26C62) on `charizard`. Old "COMPLETE" marks below are NOT trusted — these open items are the active queue, taken one component per round from the top with fresh SBS + diff verification in `out/ref/`.
@@ -1885,7 +1961,10 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
                 - **TextEdit**: create/edit/save/ruler (`real window` `EditorWindow` + `compiled C++` `style_match.h`/`ruler_marker.h`), read-only (`real window` `write` + `setLocked` refusal), full-disk `RLIMIT_FSIZE=32` (`compiled C++` `App::write` in `Round UZ`), close & reopen (`compiled C++` `App::write`/`read` in `Round UZ`), 2nd item (`real window` 2 ruler markers), empty state (`real window`), keyboard-only (`real window` Escape/Return).
                 - **Preview**: edit/rotate/markup/undo (`real window` `PreviewWindow` + `InspectorWindow` + `compiled C++` `pdfperms.h`), read-only (`real window` 2-image partial save preserving undo + lock refusal), full-disk `RLIMIT_FSIZE=64` (`compiled C++` `App::save` in `Round UZ`), close & reopen (`compiled C++` `App::save` + `QImage` reopen in `Round UZ`), 2nd item (`real window` 2 images + 2 marks), empty state (`real window`), keyboard-only (`real window` Escape/Return).
                 - **Settings**: edit/validate (`real window` Waves 1–7 + `compiled C++` `network_order.h`/`printers_args.h`/`wifi_security.h`/`access_math.h`/`speech.h`), read-only (`real window` `Preferences`/`Keyboard` `saveError` banner + `reading` `Preferences::write` rollback — KF6 KConfig not linked on macOS; see `tenet` checklist below), full-disk (`reading` `QSaveFile::write/commit` — see `tenet` checklist below), close & reopen (`reading` — see `tenet` checklist below), 2nd item (`real window` 2 services/printers/languages/shortcuts), empty state (`real window`), keyboard-only (`real window` Escape/Return/Arrows), long banner (`real window`).
-            - **Round VU — Accessibility › Zoom Scroll Gesture Aligned with KWin `PointerAxisGestureModifiers` + Real KWin 6 Zoom Keys (`settings/src/access.{h,cpp}`, `settings/src/access_math.h`, `settings/qml/AccessibilityOptionsPage.qml`)** (*Next: Round VV — unified `tenet` Live Verification Checklist + full app-by-app real-usage audit*):
+            - **Round VV — Unified `tenet` Live Verification Checklist + 15-App Real-Usage Audit (`docs/GAPS.md`)** (*Next: Round VW — Mail Undo/Redo for message delete/archive/junk/move/read/flag + empty-mailbox menu guards*):
+              - Consolidated every item waiting on `tenet` (T1–T9: packages/`wl-clipboard`/`noto-fonts-emoji`, A3, A8, A9, A10, live glass tinting across ≥2 wallpapers, clipboard `x-kde-passwordManagerHint` live check, Accessibility › Zoom scroll gesture & KWin 6 keys, KF6 Files/Settings read-only/full-disk/reopen/KIO undo, and Linux external CLIs `nmcli`/`lpadmin`/`cupsctl`/`spd-say`/BlueZ) into one runnable top-of-file checklist in `docs/GAPS.md`.
+              - Audited all 15 native apps (menu bar items, context menus, toolbar buttons, keyboard shortcuts, empty/no-network startup, Undo after delete/move, close & reopen persistence) and created the ranked 10-item App-by-App Real-Usage Fix Queue at the top of `docs/GAPS.md`.
+            - **Round VU — Accessibility › Zoom Scroll Gesture Aligned with KWin `PointerAxisGestureModifiers` + Real KWin 6 Zoom Keys (`settings/src/access.{h,cpp}`, `settings/src/access_math.h`, `settings/qml/AccessibilityOptionsPage.qml`)**:
               - Verified directly against upstream KWin `src/plugins/zoom/zoom.kcfg`, `zoom.cpp`, and `src/utils/keys.h` (`stringToKeyboardModifiers`): KWin registers `PointerAxisUp`/`PointerAxisDown` zoom shortcuts whenever `zoom` is loaded and `[Effect-zoom] PointerAxisGestureModifiers` parses to non-empty `Qt::KeyboardModifiers` (default `"Meta+Control"`), and unregisters them when set to `""`.
               - Wired `Access.scrollZoom` (`Q_PROPERTY(bool scrollZoom ...)`) to read/write `[Effect-zoom] PointerAxisGestureModifiers` (`""` when off while remembering chosen modifier in `ambrosiarc [Accessibility] ScrollZoomModifier`; `"Control"`/`"Alt"`/`"Meta"` + `reconfigureEffect("zoom")` when on), restored the live `Switch` on `a11yZoomScrollRow`, and gated the modifier picker row (`a11yZoomScrollModRow`) on `enabled: Access.scrollZoom`. `a11yZoomTrackpadRow` remains honestly disabled (`"Not available"`).
               - Bonus KWin 6 key fix found in `zoom.kcfg`: updated `Access::zoomSmoothImages()` to write `UsePatternUpscaler` (instead of nonexistent `PixelGridEnabled`) and `Access::zoomFollowFocus()` to write `EnableTextCaretTracking` (plus `EnableFocusTracking` for older KWin 6 compatibility).
