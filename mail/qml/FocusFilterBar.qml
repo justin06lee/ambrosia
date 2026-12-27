@@ -81,6 +81,7 @@ Rectangle {
         }
 
         MouseArea {
+            objectName: "focusFilterToggleBtn"
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.actionClicked()

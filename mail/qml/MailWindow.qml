@@ -279,6 +279,37 @@ Window {
         return n;
     }
 
+    property bool focusFilterOverrideOff: false
+    readonly property bool focusFilterActive: Boolean(App.focusMode && App.focusMode !== "") && !focusFilterOverrideOff
+    property var dismissedUnsubscribeIds: ({})
+    readonly property bool showUnsubscribeBanner: {
+        const id = currentMsg && currentMsg.id ? String(currentMsg.id) : "";
+        const target = currentMsg && currentMsg.listUnsubscribe ? String(currentMsg.listUnsubscribe).trim() : "";
+        return id !== "" && target !== "" && !dismissedUnsubscribeIds[id];
+    }
+    function dismissUnsubscribeFor(id) {
+        if (!id) return;
+        const copy = Object.assign({}, dismissedUnsubscribeIds);
+        copy[String(id)] = true;
+        dismissedUnsubscribeIds = copy;
+    }
+    function unsubscribeCurrent() {
+        const id = currentMsg && currentMsg.id ? String(currentMsg.id) : "";
+        const target = currentMsg && currentMsg.listUnsubscribe ? String(currentMsg.listUnsubscribe).trim() : "";
+        if (!id || !target) return;
+        const lower = target.toLowerCase();
+        if (lower.startsWith("mailto:")) {
+            openMailto(target);
+            dismissUnsubscribeFor(id);
+            showToast("Unsubscribe draft opened");
+        } else if (lower.startsWith("https://") || lower.startsWith("http://")) {
+            if (App.openExternalUrl(target)) {
+                dismissUnsubscribeFor(id);
+                showToast("Opened unsubscribe page");
+            }
+        }
+    }
+
     readonly property var listed: {
         rev;
         let arr;
@@ -297,6 +328,9 @@ Window {
             });
         } else {
             arr = MailStore.filtered(mailbox, category, searchQuery, filterEnabled && unreadOnly).slice();
+        }
+        if (focusFilterActive && mailbox === "inbox") {
+            arr = arr.filter(m => !m.listUnsubscribe || Boolean(m.flagged) || MailStore.isVip(m.from || m.sender || ""));
         }
         if (filterEnabled) {
             if (flaggedOnly)
@@ -1349,12 +1383,31 @@ Window {
                 }
             }
 
+            FocusFilterBar {
+                id: focusFilterBar
+                objectName: "mailFocusFilterBar"
+                visible: Boolean(App.focusMode && App.focusMode !== "")
+                anchors {
+                    left: parent.left; right: parent.right
+                    top: win.filterEnabled ? filterChips.bottom : (win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom)
+                    topMargin: 6
+                }
+                width: parent.width
+                height: visible ? 44 : 0
+                dark: Look.dark
+                labelText: win.focusFilterActive
+                    ? qsTr("Filtered by Focus: %1").arg(App.focusMode)
+                    : qsTr("Focus (%1) filter is off").arg(App.focusMode)
+                buttonLabel: win.focusFilterActive ? qsTr("Turn Off") : qsTr("Turn On")
+                onActionClicked: win.focusFilterOverrideOff = !win.focusFilterOverrideOff
+            }
+
             // Scrollable Message List
             ListView {
                 id: msgList
                 anchors {
                     left: parent.left; right: parent.right
-                    top: win.filterEnabled ? filterChips.bottom : (win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom)
+                    top: focusFilterBar.visible ? focusFilterBar.bottom : (win.filterEnabled ? filterChips.bottom : (win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom))
                     topMargin: 10
                     bottom: parent.bottom
                 }
@@ -1738,6 +1791,26 @@ Window {
                     id: msgCol
                     width: parent.width
                     spacing: 14
+
+                    Rectangle {
+                        visible: win.showUnsubscribeBanner
+                        width: parent.width
+                        height: visible ? unsubBanner.implicitHeight + 2 : 0
+                        radius: 10
+                        color: Look.dark ? "#242222" : "#ffffff"
+                        border.width: 1
+                        border.color: Look.divider
+                        clip: true
+                        UnsubscribeSuggestionPopover {
+                            id: unsubBanner
+                            objectName: "mailUnsubscribeBanner"
+                            x: 1; y: 1
+                            width: parent.width - 2
+                            dark: Look.dark
+                            onIgnored: win.dismissUnsubscribeFor(win.currentMsg.id)
+                            onUnsubscribed: win.unsubscribeCurrent()
+                        }
+                    }
 
                     Row {
                         width: parent.width

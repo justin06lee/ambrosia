@@ -12,7 +12,7 @@ Completes full-repository reachability triage across every remaining app/area af
 
 | App / Area | Reachable | Unreachable | (a) Real to wire | (b) Other app | (c) Duplicate | (d) No use here |
 |---|---:|---:|---:|---:|---:|---:|
-| `mail` | 26 | 75 | 4 | 0 | 20 | 51 |
+| `mail` | 28 | 73 | 2 | 0 | 20 | 51 |
 | `preview-app` | 38 | 55 | 2 | 0 | 26 | 27 |
 | `files` | 64 | 52 | 2 | 0 | 32 | 18 |
 | `disk-utility` | 32 | 25 | 0 | 0 | 7 | 18 |
@@ -23,18 +23,17 @@ Completes full-repository reachability triage across every remaining app/area af
 | `messages` | 10 | 7 | 0 | 0 | 2 | 5 |
 | `fontbook` | 29 | 2 | 0 | 0 | 1 | 1 |
 | `kit` | 24 | 16 | 1 | 0 | 10 | 5 |
-| **Subtotal** | **362** | **306** | **12** | **0** | **136** | **158** |
+| **Subtotal** | **364** | **304** | **10** | **0** | **136** | **158** |
 
 ---
 
-## 1. Mail (`26/101` reachable, `75` unreachable)
+## 1. Mail (`28/101` reachable, `73` unreachable)
 *Wired in Round TJ*: `mail/qml/OpenMailboxQuicklyBar.qml` (`Mailbox ▸ Go to Mailbox…`, `⌥⌘J`, live filtering across standard, custom & smart mailboxes, tested inside real `MailWindow.qml` with typing, `Return`, and `Escape`).
+*Wired in Round TR*: `mail/qml/FocusFilterBar.qml` (mounted above message list reading live `App.focusMode` from `~/.config/ambrosia/settings.json`, filtering mailing-list messages in Inbox with real `"Turn Off"`/`"Turn On"` toggle) and `mail/qml/UnsubscribeSuggestionPopover.qml` (mounted in reader header backed by RFC 2369 `mail/src/unsubscribe.h` `List-Unsubscribe` parsing, opening validated HTTPS/HTTP URLs via `App.openExternalUrl()` or `mailto:` via `ComposeSheet`, and remembering ignored messages).
 
-### (a) Real Mail surfaces worth wiring (4)
-- `mail/qml/FocusFilterBar.qml` — banner shown above message list when Focus mode filters mailboxes (can read `~/.config/ambrosia/settings.json` `focusMode`).
+### (a) Real Mail surfaces worth wiring (2)
 - `mail/qml/MessageHeadersSheet.qml` — custom headers editor for Rules (`Prefs.rules` / `RuleEditorSheet`).
 - `mail/qml/SmtpServerListSheet.qml` — Edit SMTP Server List dialog for multi-account outgoing mail (`MailStore.accounts`).
-- `mail/qml/UnsubscribeSuggestionPopover.qml` — `List-Unsubscribe` header banner/popover when an incoming message carries an unsubscribe header.
 
 ### (c) Duplicates of already-working Mail surfaces (20 — working version kept)
 - `mail/qml/AccountInfoSheet.qml`, `mail/qml/AccountSummaryPane.qml`, `mail/qml/AdvancedServerSettingsSheet.qml`, `mail/qml/ImapAccountInfoPane.qml`, `mail/qml/ImapAdvancedSettingsSheet.qml`, `mail/qml/ImapMailboxBehaviorsPane.qml`, `mail/qml/ParentAccountServerPane.qml`, `mail/qml/ServerSettingsPane.qml`, `mail/qml/VerifyingServerSheet.qml` — **duplicates of `mail/qml/SettingsWindow.qml` Accounts tab & `ConnectionDoctorSheet.qml`** (`SettingsWindow.qml` already configures IMAP/SMTP host, port, TLS, credentials, and live connection check; these are standalone nib slices).
