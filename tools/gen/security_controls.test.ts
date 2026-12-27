@@ -8824,4 +8824,184 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round WD: real FontBookWindow.qml guards Resolve Duplicates & Copy Sample Text and supports Undo/Redo for Deactivate & Delete Collection", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-wd-fontbook-"));
+        try {
+            const modDir = join(tmp, "qml", "FontBook");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "fontbook/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "fontbook/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal filesGiven(var files)
+    signal showRequested()
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copyText(t) {}
+    function reveal(p) {}
+    function chooseFonts() {}
+    function exportFonts(w, l, fs) {}
+    function makePrintPdf(m, f, s) { return false; }
+    function takeFiles() { return []; }
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "MockLibrary.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var disabledMap: ({})
+    property bool failNextSetEnabled: false
+    property var languages: ["en"]
+    readonly property var families: [
+        {
+            family: "Ambrosia Sans", user: true, disabled: Boolean(disabledMap["Ambrosia Sans"]),
+            styles: [{ name: "Regular", weight: 400, italic: false, file: "/tmp/fonts/AmbrosiaSans.ttf", postscript: "AmbrosiaSans-Regular", version: "1.0", format: "TrueType", glyphCount: 300, languages: ["en"] }]
+        }
+    ]
+    signal changed()
+    function setFamilyEnabled(family, on) {
+        if (failNextSetEnabled) { failNextSetEnabled = false; return false; }
+        const c = Object.assign({}, disabledMap);
+        if (on) delete c[family];
+        else c[family] = true;
+        disabledMap = c;
+        changed();
+        return true;
+    }
+    function install(files, loc) { return ({ installed: [], failed: [], scope: "user" }); }
+    function remove(family) { return 0; }
+    function removeFiles(files) { return 0; }
+    function validateFiles(files) { return []; }
+    function codepoints(file) { return []; }
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "Repertoire.qml"),
+                `import QtQuick
+QtObject {
+    property string file: ""
+    property int index: 0
+    property int count: 0
+    property var glyphs: []
+    function at(i) { return ""; }
+}
+`,
+            );
+            const qmldir = ["module FontBook", "singleton Prefs 1.0 Prefs.qml", "singleton App 1.0 MockApp.qml", "singleton Library 1.0 MockLibrary.qml"];
+            for (const f of readdirSync(modDir).sort()) {
+                if (!f.endsWith(".qml")) continue;
+                const stem = f.slice(0, -4);
+                if (["Prefs", "MockApp", "MockLibrary", "Look"].includes(stem)) continue;
+                qmldir.push(`${stem} 1.0 ${f}`);
+            }
+            if (existsSync(join(modDir, "Look.qml")))
+                qmldir.push("singleton Look 1.0 Look.qml");
+            writeFileSync(join(modDir, "qmldir"), qmldir.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_fontbook_wd.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import FontBook
+
+Item {
+    width: 1000; height: 700
+    FontBookWindow { id: win; visible: true }
+
+    TestCase {
+        name: "FontBookUndoAndGuards"
+        when: windowShown
+
+        function test_fontbook_guards_and_undo() {
+            Theme.reduceMotion = true;
+            wait(50);
+            // 1) 0 duplicates -> hasDuplicates is false
+            compare(win.hasDuplicates, false);
+            // 2) No font selected & no custom sample -> hasSampleText is false; selecting font enables it
+            win.selected = "";
+            win.customSample = "";
+            compare(win.hasSampleText, false);
+            win.selected = "Ambrosia Sans";
+            compare(win.hasSampleText, true);
+
+            // 3) Refused deactivate (read-only conf.d) does NOT push bogus undo step!
+            Library.failNextSetEnabled = true;
+            win.setFamilyActive("Ambrosia Sans", false);
+            compare(win.canUndoFontAction, false);
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+
+            // 4) Deactivate -> Undo activates -> Redo deactivates -> Undo activates!
+            win.setFamilyActive("Ambrosia Sans", false);
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
+            compare(win.canUndoFontAction, true);
+            compare(win.undoFontActionLabel, "Deactivate Font");
+            verify(win.undoFontAction());
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+            verify(win.redoFontAction());
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
+            verify(win.undoFontAction());
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+
+            // 5) Delete collection -> Undo restores -> Redo deletes!
+            win.collections = ({ "Display": ["Ambrosia Sans"] });
+            win.deleteCollection("Display");
+            compare(Object.keys(win.collections).length, 0);
+            verify(win.undoFontAction());
+            compare(Object.keys(win.collections).length, 1);
+            compare(Boolean(win.collections["Display"]), true);
+            verify(win.redoFontAction());
+            compare(Object.keys(win.collections).length, 0);
+
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-input", tst, "-import", join(tmp, "qml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round WD FontBookWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::FontBookUndoAndGuards::test_fontbook_guards_and_undo()");
+            const mb = readFileSync(join(ROOT, "fontbook/qml/MenuBar.qml"), "utf8");
+            expect(mb).toContain("enabled: bar.book.hasDuplicates");
+            expect(mb).toContain("enabled: bar.book.hasSampleText");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

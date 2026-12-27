@@ -38,7 +38,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: Prefs.installLocation === "system" ? "Add Fonts to Computer…" : "Add Fonts to Current User…"; shortcut: "Ctrl+O"; onTriggered: bar.book.act("add", bar.book.addFonts) }
         Platform.MenuItem { text: "Export Fonts…"; shortcut: "Ctrl+Shift+E"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.act("exportFonts", bar.book.exportSelected) }
         Platform.MenuItem { text: "Validate Selection"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.validateSelected() }
-        Platform.MenuItem { text: "Resolve Duplicates…"; onTriggered: bar.book.showDuplicates() }
+        Platform.MenuItem { text: "Resolve Duplicates…"; enabled: bar.book.hasDuplicates; onTriggered: bar.book.showDuplicates() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+R"; enabled: bar.book.infoFamily !== null; onTriggered: bar.book.act("reveal", bar.book.revealSelected) }
         Platform.MenuSeparator {}
@@ -51,8 +51,26 @@ Platform.MenuBar {
         title: "Edit"
         readonly property var field: (bar.book.activeFocusItem, bar.book.activeTextField())
         readonly property bool secret: bar.book.isSecretField(field)
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.book.activeTextField(); if (f && f.canUndo) f.undo(); } }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.book.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.book.undoFontActionLabel !== "" ? ("Undo " + bar.book.undoFontActionLabel) : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.book.canUndoFontAction
+            onTriggered: {
+                const f = bar.book.activeTextField();
+                if (f) { if (f.canUndo) f.undo(); }
+                else bar.book.act("undo", bar.book.undoFontAction);
+            }
+        }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.book.redoFontActionLabel !== "" ? ("Redo " + bar.book.redoFontActionLabel) : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.book.canRedoFontAction
+            onTriggered: {
+                const f = bar.book.activeTextField();
+                if (f) { if (f.canRedo) f.redo(); }
+                else bar.book.act("redo", bar.book.redoFontAction);
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.book.activeTextField(); if (f && !bar.book.isSecretField(f) && !f.readOnly) f.cut(); } }
         Platform.MenuItem {
@@ -68,7 +86,7 @@ Platform.MenuBar {
                 }
             }
         }
-        Platform.MenuItem { text: "Copy Sample Text"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.book.act("copySample", bar.book.copySampleText) }
+        Platform.MenuItem { text: "Copy Sample Text"; shortcut: "Ctrl+Shift+C"; enabled: bar.book.hasSampleText; onTriggered: bar.book.act("copySample", bar.book.copySampleText) }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: editMenu.field !== null && !editMenu.field.readOnly && Boolean(editMenu.field.canPaste); onTriggered: { const f = bar.book.activeTextField(); if (f && !f.readOnly) f.paste(); } }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: editMenu.field !== null; onTriggered: { const f = bar.book.activeTextField(); if (f) f.selectAll(); } }
         Platform.MenuSeparator {}

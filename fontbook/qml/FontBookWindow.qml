@@ -283,11 +283,70 @@ Window {
         if (canRemove)
             removeFamily(infoFamily.family);
     }
+    readonly property bool hasDuplicates: Book.findDuplicates(families).length > 0
+    readonly property bool hasSampleText: customSample !== "" || infoFamily !== null
+
+    // Undo/Redo stack for Deactivate/Activate font, Delete Collection, Delete Smart Collection.
+    property var fontUndoStack: []
+    property var fontRedoStack: []
+    readonly property bool canUndoFontAction: fontUndoStack.length > 0
+    readonly property bool canRedoFontAction: fontRedoStack.length > 0
+    readonly property string undoFontActionLabel: fontUndoStack.length > 0 ? String(fontUndoStack[fontUndoStack.length - 1].label || "") : ""
+    readonly property string redoFontActionLabel: fontRedoStack.length > 0 ? String(fontRedoStack[fontRedoStack.length - 1].label || "") : ""
+
+    function pushFontUndo(entry) {
+        fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
+        fontRedoStack = [];
+    }
+    function undoFontAction() {
+        if (fontUndoStack.length === 0) return false;
+        const entry = fontUndoStack[fontUndoStack.length - 1];
+        if (entry.kind === "active") {
+            if (!Library.setFamilyEnabled(entry.family, Boolean(entry.from))) {
+                say("Couldn’t " + (entry.from ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                return false;
+            }
+        } else if (entry.kind === "collections") {
+            collections = entry.before;
+        } else if (entry.kind === "smartCollections") {
+            smartCollections = entry.before;
+        } else {
+            return false;
+        }
+        fontUndoStack = fontUndoStack.slice(0, -1);
+        fontRedoStack = fontRedoStack.concat([entry]).slice(-50);
+        return true;
+    }
+    function redoFontAction() {
+        if (fontRedoStack.length === 0) return false;
+        const entry = fontRedoStack[fontRedoStack.length - 1];
+        if (entry.kind === "active") {
+            if (!Library.setFamilyEnabled(entry.family, Boolean(entry.to))) {
+                say("Couldn’t " + (entry.to ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                return false;
+            }
+        } else if (entry.kind === "collections") {
+            collections = entry.after;
+            if (entry.removedSection && section === entry.removedSection) section = "all";
+        } else if (entry.kind === "smartCollections") {
+            smartCollections = entry.after;
+            if (entry.removedSection && section === entry.removedSection) section = "all";
+        } else {
+            return false;
+        }
+        fontRedoStack = fontRedoStack.slice(0, -1);
+        fontUndoStack = fontUndoStack.concat([entry]).slice(-50);
+        return true;
+    }
+
     function setFamilyActive(family, active) {
         if (!family)
             return;
-        if (!Library.setFamilyEnabled(family, active))
+        if (!Library.setFamilyEnabled(family, active)) {
             say("Couldn’t " + (active ? "activate" : "deactivate") + " “" + family + "”.", "Check that your fontconfig directory is writable.");
+            return;
+        }
+        pushFontUndo({ kind: "active", label: active ? "Activate Font" : "Deactivate Font", family: family, from: !active, to: active });
     }
     function toggleSelectedActive() {
         if (canToggleActive)
@@ -329,9 +388,13 @@ Window {
         takeKeys();
     }
     function deleteCollection(name) {
-        collections = Book.withoutCollection(collections, name);
+        const before = collections;
+        const after = Book.withoutCollection(collections, name);
+        if (after === before) return;
+        collections = after;
         if (section === "collection:" + name)
             section = "all";
+        pushFontUndo({ kind: "collections", label: "Delete Collection", before: before, after: after, removedSection: "collection:" + name });
     }
     function newSmartCollection() {
         smartSheet.openNew();
@@ -350,9 +413,13 @@ Window {
         selected = "";
     }
     function deleteSmartCollection(id) {
-        smartCollections = Book.withoutSmartCollection(smartCollections, id);
+        const before = smartCollections;
+        const after = Book.withoutSmartCollection(smartCollections, id);
+        if (after === before) return;
+        smartCollections = after;
         if (section === "smart:" + id)
             section = "all";
+        pushFontUndo({ kind: "smartCollections", label: "Delete Smart Collection", before: before, after: after, removedSection: "smart:" + id });
     }
     function familiesInSection(sectionKey) {
         return Book.listed(families, {
@@ -657,7 +724,9 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
-    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copySample", win.copySampleText); onActivatedAmbiguously: win.act("copySample", win.copySampleText) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !win.activeTextField() && win.canUndoFontAction; onActivated: win.act("undo", win.undoFontAction); onActivatedAmbiguously: win.act("undo", win.undoFontAction) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !win.activeTextField() && win.canRedoFontAction; onActivated: win.act("redo", win.redoFontAction); onActivatedAmbiguously: win.act("redo", win.redoFontAction) }
+    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !toolbar.search.editing && win.hasSampleText; onActivated: win.act("copySample", win.copySampleText); onActivatedAmbiguously: win.act("copySample", win.copySampleText) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }
     Shortcut { sequences: ["Ctrl+Alt+Left", "Meta+Alt+Left"]; enabled: win.opened !== ""; onActivated: win.act("prevFace", () => win.step(-1)); onActivatedAmbiguously: win.act("prevFace", () => win.step(-1)) }
