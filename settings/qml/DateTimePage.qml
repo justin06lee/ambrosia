@@ -10,7 +10,6 @@ Page {
 
     property var now: new Date()
     readonly property bool autoZone: Preferences.all.autoTimeZone ?? true
-    readonly property string customSource: Preferences.all.timeServer ?? ""
 
     Timer {
         interval: 1000
@@ -31,23 +30,25 @@ Page {
             }
         }
         FormRow {
-            visible: DateTime.automatic && (page.customSource !== "" || DateTime.source !== "")
+            objectName: "dateTimeSourceRow"
+            visible: DateTime.automatic && DateTime.source !== ""
             height: 40
             contentOffset: -1.5
             label: qsTr("Source")
             Row {
                 spacing: 9
                 Label {
+                    objectName: "dateTimeSourceLabel"
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
-                    text: page.customSource !== "" ? page.customSource : DateTime.source
+                    text: DateTime.source
                 }
                 PushButton {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -0.5
                     text: qsTr("Set…")
                     onClicked: {
-                        sourceField.value = page.customSource !== "" ? page.customSource : DateTime.source;
+                        sourceField.value = DateTime.source;
                         sourceSheet.open = true;
                     }
                 }
@@ -75,7 +76,7 @@ Page {
                     onClicked: {
                         manualDateTimePane.setFromDate(new Date());
                         manualDateTimePane.automatic = DateTime.automatic;
-                        manualDateTimePane.timeServer = page.customSource !== "" ? page.customSource : DateTime.source;
+                        manualDateTimePane.timeServer = DateTime.source;
                         manualDateTimePane.snapshotOriginals();
                         clockSheet.open = true;
                     }
@@ -157,7 +158,6 @@ Page {
         below: 24
         onAccepted: {
             const srv = sourceField.text.trim();
-            Preferences.set("timeServer", srv);
             DateTime.setSource(srv);
             close();
         }

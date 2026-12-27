@@ -427,12 +427,16 @@ Item {
             }
         }
         Item {
+            objectName: "displaysHdrRow"
+            readonly property bool canHdr: page.display?.hdrCapable ?? false
             width: parent.width
             height: 51.5
+            enabled: canHdr
+            opacity: canHdr ? 1 : 0.55
             Column {
                 x: Look.boxPadding
                 y: 11
-                width: hdrSwitch.x - x - 14
+                width: (parent.canHdr ? hdrSwitch.x : hdrUnavailable.x) - x - 14
                 spacing: 1.5
                 Label { text: qsTr("High Dynamic Range") }
                 Label {
@@ -444,15 +448,20 @@ Item {
             }
             Switch {
                 id: hdrSwitch
+                objectName: "displaysHdrSwitch"
+                visible: parent.canHdr
                 x: parent.width - Look.boxPadding - width
                 y: 11
-                checked: (page.display?.hdrCapable ?? false) ? (page.display?.hdr ?? false) : (Preferences.all.displayHdr ?? false)
-                onToggled: {
-                    const next = !checked;
-                    Preferences.set("displayHdr", next);
-                    if (page.display?.hdrCapable)
-                        Displays.setHdr(page.display.id, next);
-                }
+                checked: page.display?.hdr ?? false
+                onToggled: Displays.setHdr(page.display.id, !checked)
+            }
+            Label {
+                id: hdrUnavailable
+                visible: !parent.canHdr
+                x: parent.width - Look.boxPadding - width
+                y: 12.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -484,12 +493,15 @@ Item {
     Box {
         visible: page.display !== null
         Item {
+            objectName: "displaysTvConnectRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 11
-                width: Math.min(256, tvPop.x - x - 14)
+                width: Math.min(256, tvUnavailable.x - x - 14)
                 spacing: 2
                 Label { text: qsTr("When connected to TV") }
                 Label {
@@ -502,18 +514,13 @@ Item {
                     text: qsTr("Choose what to show or use the TV as a secondary display.")
                 }
             }
-            PopUpButton {
-                id: tvPop
+            Label {
+                id: tvUnavailable
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 7
-                items: [
-                    { text: qsTr("Ask What to Show"), value: "ask" },
-                    { text: qsTr("Mirror Display"), value: "mirror" },
-                    { text: qsTr("Extend Display"), value: "extend" },
-                ]
-                current: Preferences.all.tvConnectAction ?? "ask"
-                onChosen: (v) => Preferences.set("tvConnectAction", v)
+                y: 12.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
