@@ -243,6 +243,7 @@ Page {
             }
             Switch {
                 id: clipboardSwitch
+                objectName: "spotlightClipboardSwitch"
                 x: parent.width - Look.boxPadding - width
                 y: 25.5
                 checked: page.clipboardSearch
@@ -258,6 +259,7 @@ Page {
                 text: qsTr("Clipboard history is available in Spotlight")
             }
             PopUpButton {
+                objectName: "spotlightClipboardDurationPop"
                 enabled: page.clipboardSearch
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
@@ -274,6 +276,7 @@ Page {
             width: parent.width
             height: 44.5
             PushButton {
+                objectName: "spotlightClearClipboardBtn"
                 enabled: page.clipboardSearch
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
@@ -439,6 +442,7 @@ Page {
 
     Sheet {
         id: confirmSheet
+        objectName: "spotlightConfirmSheet"
         settings: page.settings
         sheetWidth: 380
         property string actionKind: ""
@@ -455,6 +459,7 @@ Page {
         onAccepted: {
             if (actionKind === "keys") Preferences.set("searchQuickKeys", []);
             else if (actionKind === "history") Preferences.set("searchHistory", []);
+            else if (actionKind === "clipboard") Preferences.set("searchClipboardClearedAt", Date.now());
             close();
         }
         Column {
@@ -476,10 +481,12 @@ Page {
         }
         trailing: [
             PushButton {
+                objectName: "spotlightConfirmCancelBtn"
                 text: qsTr("Cancel")
                 onClicked: confirmSheet.close()
             },
             PushButton {
+                objectName: "spotlightConfirmAcceptBtn"
                 text: confirmSheet.acceptText
                 primary: true
                 onClicked: confirmSheet.accepted()

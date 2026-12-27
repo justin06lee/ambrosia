@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 // @ts-ignore JS module imported by Quickshell QML
 import * as ClipHist from "../../shell/clipboard_history.mjs";
+
+const ROOT = resolve(import.meta.dir, "../..");
 
 describe("Spotlight Clipboard History", () => {
     test("pushes, deduplicates, truncates, and expires entries older than 8 hours", () => {
@@ -109,5 +115,122 @@ describe("Spotlight Clipboard History", () => {
         expect(ClipHist.searchClips(list, "clip url -example", now).items.map((i: any) => i.text)).toEqual([
             "https://github.com/justin06lee/ambrosia",
         ]);
+    });
+
+    test("Round VA: honors searchClipboard, searchClipboardDuration (30m/8h/7d), and searchClipboardClearedAt in real ClipboardHistory.qml", () => {
+        // 1. Duration helper parses 30m / 8h / 7d and falls back safely to 8h
+        expect(typeof (ClipHist as any).durationToMaxAgeMs).toBe("function");
+        expect((ClipHist as any).durationToMaxAgeMs("30m")).toBe(30 * 60 * 1000);
+        expect((ClipHist as any).durationToMaxAgeMs("8h")).toBe(8 * 60 * 60 * 1000);
+        expect((ClipHist as any).durationToMaxAgeMs("7d")).toBe(7 * 24 * 60 * 60 * 1000);
+        expect((ClipHist as any).durationToMaxAgeMs("bogus")).toBe(8 * 60 * 60 * 1000);
+
+        const now = 1_700_000_000_000;
+        let list: any[] = [];
+        list = ClipHist.pushClip(list, "two hours old", now - 2 * 3600 * 1000, { maxAgeMs: (ClipHist as any).durationToMaxAgeMs("7d") });
+        list = ClipHist.pushClip(list, "ten minutes old", now - 10 * 60 * 1000, { maxAgeMs: (ClipHist as any).durationToMaxAgeMs("7d") });
+        expect(ClipHist.searchClips(list, "clip", now, (ClipHist as any).durationToMaxAgeMs("8h")).items.length).toBe(2);
+        expect(ClipHist.searchClips(list, "clip", now, (ClipHist as any).durationToMaxAgeMs("30m")).items.map((i: any) => i.text)).toEqual([
+            "ten minutes old",
+        ]);
+
+        // 2. Real shell/ClipboardHistory.qml driven in qmltestrunner with fake Quickshell + Settings singletons
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-cliphist-"));
+        try {
+            const qsDir = join(tmp, "Quickshell");
+            const shDir = join(tmp, "ShellTest");
+            mkdirSync(qsDir, { recursive: true });
+            mkdirSync(shDir, { recursive: true });
+            writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\n");
+            writeFileSync(
+                join(qsDir, "Quickshell.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property string clipboardText: ""
+}
+`,
+            );
+            writeFileSync(
+                join(shDir, "Settings.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var searchOff: []
+    property bool searchClipboard: true
+    property string searchClipboardDuration: "8h"
+    property double searchClipboardClearedAt: 0
+}
+`,
+            );
+            symlinkSync(join(ROOT, "shell/clipboard_history.mjs"), join(shDir, "clipboard_history.mjs"));
+            symlinkSync(join(ROOT, "shell/ClipboardHistory.qml"), join(shDir, "ClipboardHistory.qml"));
+            writeFileSync(
+                join(shDir, "qmldir"),
+                "module ShellTest\nsingleton Settings 1.0 Settings.qml\nsingleton ClipboardHistory 1.0 ClipboardHistory.qml\n",
+            );
+            const tst = join(tmp, "tst_cliphist.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Quickshell
+import ShellTest
+
+Item {
+    width: 100; height: 100
+    TestCase {
+        name: "RealClipboardHistory"
+        when: windowShown
+        function test_settings_controls() {
+            // Recording works when enabled
+            ClipboardHistory.record("first copied line");
+            ClipboardHistory.record("second copied line");
+            compare(ClipboardHistory.count, 2);
+
+            // Bumping searchClipboardClearedAt (from System Settings -> Clear Clipboard History) clears live history!
+            Settings.searchClipboardClearedAt = Date.now();
+            compare(ClipboardHistory.count, 0);
+
+            // Inject one 2-hour-old entry and one fresh entry; changing duration 8h -> 30m immediately prunes the old one!
+            const now = Date.now();
+            ClipboardHistory.entries = [
+                { text: "fresh", kind: "", preview: "fresh", meta: "5 chars", ts: now - 5 * 60 * 1000 },
+                { text: "stale-2h", kind: "", preview: "stale-2h", meta: "8 chars", ts: now - 2 * 3600 * 1000 }
+            ];
+            compare(ClipboardHistory.count, 2);
+            Settings.searchClipboardDuration = "30m";
+            compare(ClipboardHistory.count, 1);
+            compare(ClipboardHistory.entries[0].text, "fresh");
+
+            // Turning searchClipboard OFF immediately clears AND blocks future copies!
+            Settings.searchClipboard = false;
+            compare(ClipboardHistory.enabled, false);
+            compare(ClipboardHistory.count, 0);
+            ClipboardHistory.record("secret copied while off");
+            compare(ClipboardHistory.count, 0);
+
+            // Turning searchClipboard back ON allows new copies without reviving cleared ones
+            Settings.searchClipboard = true;
+            compare(ClipboardHistory.enabled, true);
+            compare(ClipboardHistory.count, 0);
+            ClipboardHistory.record("after re-enable");
+            compare(ClipboardHistory.count, 1);
+        }
+    }
+}
+`,
+            );
+            const res = spawnSync(
+                "/opt/homebrew/bin/qmltestrunner",
+                ["-platform", "offscreen", "-import", tmp, "-input", tst],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (res.status !== 0)
+                throw new Error(`RealClipboardHistory failed:\nstdout=${res.stdout}\nstderr=${res.stderr}`);
+            expect(res.stdout).toContain("PASS   : qmltestrunner::RealClipboardHistory::test_settings_controls()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
     });
 });

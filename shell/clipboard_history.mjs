@@ -4,6 +4,14 @@ export const DEFAULT_MAX_ITEMS = 25;
 export const DEFAULT_MAX_CHARS = 8192;
 export const DEFAULT_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
+export function durationToMaxAgeMs(code) {
+    const k = String(code ?? "").trim().toLowerCase();
+    if (k === "30m") return 30 * 60 * 1000;
+    if (k === "8h") return 8 * 60 * 60 * 1000;
+    if (k === "7d") return 7 * 24 * 60 * 60 * 1000;
+    return DEFAULT_MAX_AGE_MS;
+}
+
 export function makePreview(text) {
     const clean = String(text ?? "").replace(/\s+/g, " ").trim();
     return clean.length > 96 ? clean.slice(0, 95) + "…" : clean;

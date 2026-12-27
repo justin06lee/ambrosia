@@ -5016,6 +5016,57 @@ Item {
                 keyClick(Qt.Key_Escape);
                 tryCompare(privSheet, "open", false);
 
+                // Round VA: Spotlight Clipboard controls (opt-in default false -> enable -> Clear Cancel vs Clear -> disable)
+                const clipSw = findByName(setWin, "spotlightClipboardSwitch");
+                const clipDur = findByName(setWin, "spotlightClipboardDurationPop");
+                const clipClear = findByName(setWin, "spotlightClearClipboardBtn");
+                const confSheet = findByName(setWin, "spotlightConfirmSheet");
+                const confAccept = findByName(setWin, "spotlightConfirmAcceptBtn");
+                verify(clipSw && clipDur && clipClear && confSheet && confAccept);
+                // Opt-in by default: disabled until turned on
+                compare(clipClear.enabled, false);
+                compare(clipDur.enabled, false);
+                if (flick) {
+                    const sy = clipSw.mapToItem(flick.contentItem, 0, 0).y;
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, sy - flick.height / 2));
+                }
+                wait(25);
+                mouseClick(clipSw, clipSw.width / 2, clipSw.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.searchClipboard, true);
+                compare(clipDur.enabled, true);
+                compare(clipClear.enabled, true);
+                // Scroll so clipClear is centered, open sheet, Escape cancels without setting searchClipboardClearedAt
+                if (flick) {
+                    const cy = clipClear.mapToItem(flick.contentItem, 0, 0).y;
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, cy - flick.height / 2));
+                }
+                wait(25);
+                mouseClick(clipClear, clipClear.width / 2, clipClear.height / 2, Qt.LeftButton);
+                tryCompare(confSheet, "opacity", 1.0);
+                keyClick(Qt.Key_Escape);
+                tryCompare(confSheet, "open", false);
+                tryCompare(confSheet, "visible", false);
+                verify(!Preferences.all.searchClipboardClearedAt);
+                // Reopen and click Clear -> writes non-zero searchClipboardClearedAt timestamp!
+                mouseClick(clipClear, clipClear.width / 2, clipClear.height / 2, Qt.LeftButton);
+                tryCompare(confSheet, "opacity", 1.0);
+                mouseClick(confAccept, confAccept.width / 2, confAccept.height / 2, Qt.LeftButton);
+                tryCompare(confSheet, "open", false);
+                tryCompare(confSheet, "visible", false);
+                verify(Number(Preferences.all.searchClipboardClearedAt) > 0);
+                // Toggling searchClipboard OFF writes false and disables duration & Clear button
+                if (flick) {
+                    const sy = clipSw.mapToItem(flick.contentItem, 0, 0).y;
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, sy - flick.height / 2));
+                }
+                wait(20);
+                mouseClick(clipSw, clipSw.width / 2, clipSw.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.searchClipboard, false);
+                compare(clipDur.enabled, false);
+                compare(clipClear.enabled, false);
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);
