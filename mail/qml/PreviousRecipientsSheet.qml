@@ -21,6 +21,7 @@ Item {
     property var recipients: []
     property int selectedIndex: -1
     property string statusNote: ""
+    property bool statusIsError: false
 
     readonly property var filtered: {
         const q = searchInput.text.trim().toLowerCase();
@@ -60,6 +61,7 @@ Item {
         selectedIndex = -1;
         helpOpen = false;
         statusNote = "";
+        statusIsError = false;
         const removed = removedSet();
         const seen = Object.create(null);
         const list = [];
@@ -115,13 +117,24 @@ Item {
         }
         recipients = recipients.filter(r => r.email !== target.email || r.name !== target.name);
         selectedIndex = -1;
+        statusNote = "";
+        statusIsError = false;
     }
 
     function addSelectedToContacts() {
         if (!hasSelection) return;
         const target = filtered[selectedIndex];
+        const ok = (typeof MailStore !== "undefined" && typeof MailStore.addContact === "function")
+            ? Boolean(MailStore.addContact(target.name || "", target.email || ""))
+            : false;
+        if (!ok) {
+            statusIsError = true;
+            statusNote = "Couldn’t save “" + (target.name || target.email) + "” to Contacts.";
+            return;
+        }
         const next = recipients.map(r => (r.email === target.email ? Object.assign({}, r, { inContacts: true }) : r));
         recipients = next;
+        statusIsError = false;
         statusNote = "Added “" + (target.name || target.email) + "” to Contacts.";
     }
 
@@ -386,6 +399,20 @@ Item {
                 font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
+        }
+
+        // Inline feedback for Add to Contacts (hidden in matchNib or when idle)
+        Text {
+            objectName: "previousRecipientsStatusNote"
+            visible: !sheet.matchNib && sheet.statusNote !== ""
+            x: 20; y: 279; width: parent.width - 40
+            elide: Text.ElideRight
+            text: sheet.statusNote
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
+            color: sheet.statusIsError ? (sheet.dark ? "#ff6961" : "#c9342b") : sheet.placeholderInk
+            renderType: Text.NativeRendering
         }
 
         // Remove From List button (x=20, y=296, w=132.5, h=24, r=7)

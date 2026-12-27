@@ -700,6 +700,13 @@ Window {
         function onAddRequested(files) {
             win.install(files);
         }
+        function onExportFinished(copied, folder) {
+            if (copied <= 0) {
+                win.say("Couldn’t export fonts.", folder ? ("Check that “" + folder + "” is writable.") : "Check that the destination folder is writable.");
+            } else {
+                win.say(copied === 1 ? "Exported 1 font file." : ("Exported " + copied + " font files."), folder ? ("Saved to “" + folder + "”.") : "");
+            }
+        }
     }
 
     Component.onCompleted: {
