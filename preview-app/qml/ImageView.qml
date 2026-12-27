@@ -504,6 +504,15 @@ Item {
         chosen = -1;
         marksBy = ({});
     }
+    function dropMarksAt(at) {
+        if (at === index) {
+            editing = -1;
+            chosen = -1;
+        }
+        const next = Object.assign({}, marksBy);
+        delete next[at];
+        marksBy = next;
+    }
     // The keys while a mark is chosen: Delete removes it, the arrows move
     // it (ten times as far with Shift), Return types in words, Escape
     // lets it go (and puts the Sketch tool down). False: not Markup's key.

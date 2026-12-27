@@ -1607,8 +1607,15 @@ QtObject {
     property var revertedCalls: []
     property var stamps: ({})
     property bool failDraw: false
+    property bool failRevert: false
     property var colorAdjustCalls: []
-    function revert(p) { revertedCalls.push(String(p)); }
+    function revert(p, forceDrop) {
+        const k = String(p || "");
+        if (!forceDrop && (failRevert || (k in stamps && stamps[k] === "missing")))
+            return false;
+        revertedCalls.push(k);
+        return true;
+    }
     function fileStamp(p) {
         const k = String(p || "");
         return (k in stamps) ? stamps[k] : ("init:" + k);
@@ -2287,6 +2294,49 @@ Item {
             verify(pal.title.indexOf(App.name(f1)) >= 0, "expected f1 conflict prompt: " + pal.title);
             pal.answer("cancel");
             tryCompare(pal, "visible", false, 500);
+
+            // Round ZN: revert() when file was deleted ("missing") or unreadable MUST NOT overwrite
+            // diskStamps[u] with "missing", MUST keep edits and alert "could not be reverted", and
+            // next Save MUST still ask "was moved or deleted" (never recreating silently)!
+            App.stamps = {};
+            App.stamps[f0] = "orig-zn0";
+            App.stamps[f1] = "orig-zn1";
+            imgWin.diskStamps = {};
+            imgWin.captureDiskStamps();
+            imgWin.view.turns = { 0: 1, 1: 2 };
+            App.stamps[f0] = "ext-zn0"; // readable external change
+            App.stamps[f1] = "missing"; // deleted outside!
+            imgWin.revert();
+            // f0 reloaded cleanly -> stamp refreshed & turn cleared; f1 failed -> old stamp & turn kept + alert!
+            compare(imgWin.diskStamps[f0], "ext-zn0");
+            compare(imgWin.diskStamps[f1], "orig-zn1");
+            compare(imgWin.view.turns[0], 0);
+            compare(imgWin.view.turns[1], 2);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("could not be reverted") >= 0);
+            verify(pal.title.indexOf(App.name(f1)) >= 0);
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+            // Next Save MUST still ask "was moved or deleted" for f1 (NOT recreate silently)!
+            App.savedCalls = [];
+            compare(imgWin.save(false, null), false);
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("was moved or deleted") >= 0);
+            compare(App.savedCalls.length, 0);
+            pal.answer("cancel");
+            tryCompare(pal, "visible", false, 500);
+
+            // Also verify App.revert returning false (e.g. unreadable/corrupt file whose stamp != "missing")
+            // keeps old stamp and alerts!
+            App.stamps[f1] = "corrupt-zn1";
+            App.failRevert = true;
+            imgWin.revert();
+            compare(imgWin.diskStamps[f1], "orig-zn1");
+            tryCompare(pal, "visible", true, 500);
+            verify(pal.title.indexOf("could not be reverted") >= 0);
+            pal.answer("ok");
+            tryCompare(pal, "visible", false, 500);
+            App.failRevert = false;
 
             imgWin.close();
             prevWin.close();
