@@ -8,6 +8,7 @@
 #include "../../kit/alert.h"
 #include "../../kit/share.h"
 #include "../../kit/livetext.h"
+#include "../../kit/pictureturn.h"
 #include "../../kit/wallpaper.h"
 #include "edits.h"
 #include "info.h"
@@ -1404,16 +1405,35 @@ int exportDpi(const QVariantMap &options)
 
 bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString *why)
 {
-    const QFileInfo origInfo(pdfPath);
-    const QString tmp = pdfPath + QStringLiteral(".enc.tmp");
-    QFile::remove(tmp);
+    const QString targetPath = PictureTurn::resolveTargetPath(pdfPath);
+    const QFileInfo origInfo(targetPath);
+    // Use a short unique hidden staging name so an existing "<name>.enc.tmp"
+    // neighbor file is never deleted and long UTF-8 filenames stay under NAME_MAX.
+    const QString tmp = origInfo.absolutePath() + QStringLiteral("/.amb-enc-")
+        + QUuid::createUuid().toString(QUuid::Id128);
     auto commitAtomic = [&]() -> bool {
         if (QFileInfo(tmp).size() <= 0)
             return false;
+        const QByteArray tmpEnc = QFile::encodeName(tmp);
+        const QByteArray dstEnc = QFile::encodeName(targetPath);
         QFile::setPermissions(tmp, origInfo.permissions());
-        return std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(pdfPath).constData()) == 0;
+        DocMeta::copyXattrs(targetPath, tmp);
+        int fd = ::open(tmpEnc.constData(), O_RDWR);
+        if (fd < 0)
+            fd = ::open(tmpEnc.constData(), O_RDONLY);
+        if (fd < 0)
+            return false;
+        const int syncRc = ::fsync(fd);
+        const int syncErr = errno;
+        ::close(fd);
+        if (syncRc != 0 && syncErr != EINVAL && syncErr != EROFS)
+            return false;
+        if (std::rename(tmpEnc.constData(), dstEnc.constData()) != 0)
+            return false;
+        PictureTurn::fsyncParentDir(targetPath);
+        return true;
     };
-    const QString absPdfPath = QFileInfo(pdfPath).absoluteFilePath();
+    const QString absPdfPath = origInfo.absoluteFilePath();
     auto privateArgBase = []() -> QString {
         QString base = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
         if (base.isEmpty()) {
