@@ -14349,6 +14349,40 @@ int main(int argc, char **argv) {
                     assert(onDisk.size() == 10);
                     assert(onDisk.first() == QUrl::fromLocalFile(madeDirs[10]).toString());
                 }
+
+                // 4h) Round YY: Explicit Clear Menu cancels any pending debounced recents write so it
+                //     NEVER brings the cleared list back (neither via timer nor via quit flush), and
+                //     fails cleanly on read-only disk!
+                {
+                    FolderViewPrefs::RecentFoldersBuffer bufClear(80);
+                    bufClear.loadFrom(yxS);
+                    assert(bufClear.record(QUrl::fromLocalFile(madeDirs[0])));
+                    assert(bufClear.isDirty());
+                    assert(bufClear.timer().isActive());
+                    FolderViewPrefs::CommitHashSync hsClear{&yxHash, false};
+                    assert(bufClear.clear(yxS, &hsClear, 5000));
+                    assert(bufClear.list().isEmpty());
+                    assert(!bufClear.isDirty());
+                    assert(!bufClear.timer().isActive());
+                    // Wait past debounce interval + call flush -> cleared list stays gone on disk!
+                    {
+                        QEventLoop waitAfterClear;
+                        QTimer::singleShot(180, &waitAfterClear, &QEventLoop::quit);
+                        waitAfterClear.exec();
+                    }
+                    assert(!bufClear.flush(yxS, &hsClear, 1000));
+                    {
+                        QSettings diskCleared(yxIni, QSettings::IniFormat);
+                        assert(diskCleared.value(QStringLiteral("recentFolders")).toStringList().isEmpty());
+                    }
+                    // Read-only dir -> clear returns false cleanly!
+                    assert(bufClear.record(QUrl::fromLocalFile(madeDirs[1])));
+                    assert(QFile::setPermissions(yxIni, QFileDevice::ReadOwner));
+                    assert(QFile::setPermissions(yxDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+                    assert(!bufClear.clear(yxS, &hsClear, 5000));
+                    assert(QFile::setPermissions(yxDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+                    assert(QFile::setPermissions(yxIni, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+                }
             }
         }
     }
@@ -14398,6 +14432,8 @@ int main(int argc, char **argv) {
             expect(prefsCpp).toContain("Files setting couldn’t be saved.");
             expect(prefsCpp).toContain("Sidebar setting couldn’t be saved.");
             expect(prefsCpp).toContain("Default view options couldn’t be saved.");
+            expect(prefsCpp).toContain("Recent folders couldn’t be cleared.");
+            expect(prefsCpp).toContain("m_recents.clear(m_settings, &hs, 5000)");
             // Round YR: verify commitKey fsyncs the stage file before std::rename
             const fvSrc = readFileSync(join(ROOT, "files/src/folderview.h"), "utf8");
             const fsyncIdx = fvSrc.indexOf("::fsync(fd)");
