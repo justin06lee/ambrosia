@@ -2934,8 +2934,11 @@ QtObject {
     property string attachments: "/tmp/notes/.attachments"
     property var createdFolders: []
     property var writtenNotes: []
+    property var removedNotes: []
+    property bool failNextWrite: false
+    property string failWriteFolder: ""
     signal changed()
-    function folders() { return ["Notes", ".deleted"]; }
+    function folders() { return ["Notes", "Work", ".deleted"]; }
     function read() {
         return [
             { folder: "Notes", id: "n1", text: "# Welcome\\nHello world", stamp: 1700000000000 },
@@ -2946,11 +2949,18 @@ QtObject {
     function stampOf(f, id) { return 1700000000000; }
     function one(f, id) { return ({ text: "# Note", stamp: 1700000000000 }); }
     function write(f, id, t) {
+        if (failNextWrite || (failWriteFolder !== "" && f === failWriteFolder)) {
+            failNextWrite = false;
+            return false;
+        }
         writtenNotes = writtenNotes.concat([{ folder: f, id: id, text: t }]);
         return true;
     }
     function move(id, a, b) { return true; }
-    function remove(f, id) { return true; }
+    function remove(f, id) {
+        removedNotes = removedNotes.concat([{ folder: f, id: id }]);
+        return true;
+    }
     function createFolder(n) {
         createdFolders = createdFolders.concat([n]);
         return true;
@@ -3003,7 +3013,7 @@ QtObject {
     signal modified()
     function load(paragraphs) {}
     function setParagraphs(paragraphs) {}
-    function paragraphs() { return []; }
+    function paragraphs() { return [{ kind: "title", runs: [{ text: "Welcome" }] }, { kind: "body", runs: [{ text: "Hello world" }] }]; }
     function read() { return []; }
     function setKind(k) {}
     function toggle(mark) {}
@@ -3378,6 +3388,47 @@ Item {
                 tryCompare(sketchSheet, "visible", true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(sketchSheet, "visible", false);
+
+                // 7. Round UK (Notes E2E pass): read-only folder refuses save/move/delete WITHOUT removing original note!
+                const errBanner = findByName(notesWin, "notesSaveErrorBanner");
+                const errDismiss = findByName(notesWin, "notesSaveErrorDismiss");
+                verify(errBanner && errDismiss);
+                notesWin.chooseFolder("Notes");
+                wait(25);
+                const firstKey = notesWin.chosen;
+                verify(firstKey !== "");
+
+                // Read-only write on save(): keeps dirty=true & shows visible error banner
+                Store.failNextWrite = true;
+                notesWin.dirty = true;
+                notesWin.save();
+                wait(15);
+                compare(notesWin.dirty, true);
+                compare(errBanner.visible, true);
+                mouseClick(errDismiss, errDismiss.width / 2, errDismiss.height / 2, Qt.LeftButton);
+                compare(errBanner.visible, false);
+
+                // Read-only target folder on moveNote(): original note is NOT removed!
+                Store.removedNotes = [];
+                Store.failWriteFolder = "Work";
+                notesWin.moveNote(firstKey, "Work");
+                wait(15);
+                compare(Store.removedNotes.length, 0);
+                verify(notesWin.rowOf(firstKey) !== null);
+                compare(errBanner.visible, true);
+
+                // Read-only .deleted on drop(): original note is NOT destroyed!
+                Store.failWriteFolder = ".deleted";
+                notesWin.drop(firstKey, false);
+                wait(15);
+                compare(Store.removedNotes.length, 0);
+                verify(notesWin.rowOf(firstKey) !== null);
+                Store.failWriteFolder = "";
+
+                // Empty folder ("Work") renders cleanly without crashing
+                notesWin.chooseFolder("Work");
+                wait(20);
+                compare(notesWin.chosen, "");
 
                 notesWin.close();
             }

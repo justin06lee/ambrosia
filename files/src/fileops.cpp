@@ -639,6 +639,8 @@ int FileOps::newFolderNamed(const QUrl &dir, const QString &name)
 {
     if (!ambrosia::files::validateFolderName(name).isEmpty())
         return -1;
+    if (dir.isLocalFile() && !QFileInfo(dir.toLocalFile()).isWritable())
+        return -1;
     const QString clean = name.trimmed();
     const QUrl url = childUrl(dir, clean);
     if (exists(url))
@@ -658,8 +660,11 @@ int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
     if (exists(childUrl(dir, name)))
         return -1;
     const QUrl dest = childUrl(dir, name);
-    if (!QDir().mkpath(dest.toLocalFile()))
+    if (!QDir().mkpath(dest.toLocalFile())) {
+        alert(QStringLiteral("The folder “%1” couldn’t be created.").arg(name),
+              QStringLiteral("Check that this folder is writable and has free space."));
         return -1;
+    }
     KIO::CopyJob *job = KIO::move(urls, dest, KIO::HideProgressInfo);
     FileUndoManager::self()->recordJob(FileUndoManager::Move, urls, dest, job);
     return start(job, {dest}, QStringLiteral("New Folder with Selection"));

@@ -382,20 +382,29 @@ Window {
         if (dirty)
             save();
     }
+    function reportSaveError(msg) {
+        notesSaveErrorBanner.message = String(msg || "Couldn’t save changes. Check that the Notes folder is writable.");
+        notesSaveErrorTimer.restart();
+    }
     function save() {
         const row = rowOf(chosen);
-        dirty = false;
-        if (!row || !open || isLockedCover)
+        if (!row || !open || isLockedCover) {
+            dirty = false;
             return;
+        }
         open.paragraphs = Array.from(hands.paragraphs());
         open.modified = Date.now();
-        keep(row, open, false);
-        openChanged();
-        echo(row.key);
+        if (keep(row, open, false)) {
+            dirty = false;
+            openChanged();
+            echo(row.key);
+        } else {
+            dirty = true;
+        }
     }
     // A note put on disk and in the list. If the note is unlocked in memory
     // (has an entry in unlockedPasswords), re-encrypt before writing so plaintext
-    // never touches disk while locked.
+    // never touches disk while locked. Returns false if disk write fails.
     function keep(row, note, unsaved, alreadyWritten) {
         const key = keyOf(row.folder, row.id);
         let toStore = note;
@@ -405,14 +414,18 @@ Window {
             if (payload !== "")
                 toStore = Logic.lockedNote(note, payload, note.lockHint || row.lockHint || "");
         }
-        if (!unsaved && !alreadyWritten && !Store.write(row.folder, row.id, Logic.serialize(toStore)))
-            console.warn("Notes: couldn’t write", row.key);
+        if (!unsaved && !alreadyWritten && !Store.write(row.folder, row.id, Logic.serialize(toStore))) {
+            console.warn("Notes: couldn’t write", key);
+            reportSaveError("Couldn’t save note. Check that the Notes folder is writable.");
+            return false;
+        }
         const made = makeRow(row.folder, row.id, toStore);
         made.unsaved = unsaved;
         // When its file was written, as the disk has it: sync() tells by
         // this what another program changed.
         made.stamp = unsaved ? 0 : Store.stampOf(row.folder, row.id);
         rows = rows.some(entry => entry.key === made.key) ? rows.map(entry => entry.key === made.key ? made : entry) : [made].concat(rows);
+        return true;
     }
     function lockNote(key) {
         const targetKey = key || chosen;
@@ -773,26 +786,30 @@ Window {
         if (!row)
             return;
         const note = mine ? open : read(row);
+        if (!forGood && note && !Logic.isEmpty(note)) {
+            // Write the Recently Deleted copy BEFORE removing the original so a read-only
+            // .deleted folder or full disk never destroys the note.
+            const trashed = Object.assign({}, note, { deleted: Date.now(), from: row.folder, pinned: false });
+            const trashRow = { folder: Logic.deleted, id: freeId(Logic.deleted, row.id) };
+            if (!keep(trashRow, trashed, false)) {
+                reportSaveError("Couldn’t move note to Recently Deleted. The original note was kept.");
+                return;
+            }
+        }
+        if (!Store.remove(row.folder, row.id)) {
+            reportSaveError("Couldn’t delete note. Check that the folder is writable.");
+            return;
+        }
         if (mine) {
             chosen = "";
             open = null;
         }
-        Store.remove(row.folder, row.id);
         if (unlockedPasswords[key]) {
             const nextPw = Object.assign({}, unlockedPasswords);
             delete nextPw[key];
             unlockedPasswords = nextPw;
         }
-        let left = rows.filter(entry => entry.key !== key);
-        if (!forGood && note && !Logic.isEmpty(note)) {
-            note.deleted = Date.now();
-            note.from = row.folder;
-            note.pinned = false;
-            rows = left;
-            keep({ folder: Logic.deleted, id: freeId(Logic.deleted, row.id) }, note, false);
-        } else {
-            rows = left;
-        }
+        rows = rows.filter(entry => entry.key !== key);
         if (mine) {
             if (next !== "" && rowOf(next))
                 choose(next);
@@ -811,16 +828,19 @@ Window {
         if (!note)
             return;
         const target = note.from !== "" && folderNames.includes(note.from) && note.from !== Logic.deleted ? note.from : Logic.home;
-        note.deleted = 0;
-        note.from = "";
+        const restored = Object.assign({}, note, { deleted: 0, from: "" });
+        const back = { folder: target, id: freeId(target, row.id) };
+        // Write into destination folder BEFORE removing from Recently Deleted.
+        if (!keep(back, restored, false)) {
+            reportSaveError("Couldn’t recover note to “" + target + "”. It remains in Recently Deleted.");
+            return;
+        }
+        Store.remove(row.folder, row.id);
         if (mine) {
             chosen = "";
             open = null;
         }
-        Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
-        const back = { folder: target, id: freeId(target, row.id) };
-        keep(back, note, false);
         rekey(key, keyOf(back.folder, back.id));
         settle();
     }
@@ -835,8 +855,12 @@ Window {
         const note = mine ? open : read(row);
         if (!note)
             return;
-        note.pinned = !note.pinned;
-        keep(row, note, false);
+        const wasPinned = Boolean(note.pinned);
+        note.pinned = !wasPinned;
+        if (!keep(row, note, false)) {
+            note.pinned = wasPinned;
+            return;
+        }
         if (mine)
             openChanged();
         echo(key);
@@ -852,21 +876,34 @@ Window {
         const note = mine ? open : read(row);
         if (!note)
             return;
-        if (row.folder === Logic.deleted) {
-            note.deleted = 0;
-            note.from = "";
-        }
+        const copyNote = row.folder === Logic.deleted
+            ? Object.assign({}, note, { deleted: 0, from: "" })
+            : Object.assign({}, note);
         const moved = { folder: target, id: freeId(target, row.id) };
         const movedKey = keyOf(moved.folder, moved.id);
-        if (unlockedPasswords[key]) {
+        const pw = unlockedPasswords[key];
+        if (pw) {
             const next = Object.assign({}, unlockedPasswords);
-            next[movedKey] = next[key];
-            delete next[key];
+            next[movedKey] = pw;
             unlockedPasswords = next;
+        }
+        // Write to target folder BEFORE removing source note so a read-only target never loses the note.
+        if (!keep(moved, copyNote, false)) {
+            if (pw) {
+                const rollback = Object.assign({}, unlockedPasswords);
+                delete rollback[movedKey];
+                unlockedPasswords = rollback;
+            }
+            reportSaveError("Couldn’t move note to “" + target + "”. The original note was kept.");
+            return;
+        }
+        if (pw) {
+            const clean = Object.assign({}, unlockedPasswords);
+            delete clean[key];
+            unlockedPasswords = clean;
         }
         Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
-        keep(moved, note, false);
         rekey(key, movedKey);
         if (mine) {
             // It stays open if it is still listed; else the next is.
@@ -898,8 +935,10 @@ Window {
                     [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
                 return;
             }
-            if (!Store.createFolder(wanted))
+            if (!Store.createFolder(wanted)) {
+                reportSaveError("Couldn’t create folder “" + wanted + "”. Check that the Notes folder is writable.");
                 return;
+            }
             folderNames = Array.from(Store.folders());
             sidebarShown = true;
             chooseFolder(wanted);
@@ -947,8 +986,10 @@ Window {
                 return;
             }
             const full = parentKey + "/" + leaf;
-            if (!Store.createFolder(full))
+            if (!Store.createFolder(full)) {
+                reportSaveError("Couldn’t create folder “" + leaf + "”. Check that the parent folder is writable.");
                 return;
+            }
             collapsedFolders = collapsedFolders.filter(k => k !== parentKey);
             folderNames = Array.from(Store.folders());
             sidebarShown = true;
@@ -1036,8 +1077,10 @@ Window {
         flush();
         for (const each of windows)
             each.flush();
-        if (!Store.renameFolder(from, wanted))
+        if (!Store.renameFolder(from, wanted)) {
+            reportSaveError("Couldn’t rename folder “" + from + "”. Check that the Notes folder is writable.");
             return;
+        }
         const remapFolder = (f) => f === from ? wanted : (f.startsWith(from + "/") ? wanted + f.slice(from.length) : f);
         for (const each of windows) {
             if (each.key.startsWith(from + "/"))
@@ -1848,6 +1891,59 @@ Window {
                 }
             }
         }
+        // Save / disk failure banner (shown when Store.write / move / folder ops fail)
+        Rectangle {
+            id: notesSaveErrorBanner
+            objectName: "notesSaveErrorBanner"
+            property string message: ""
+            visible: message !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 18
+            width: Math.min(parent.width - 40, notesErrRow.implicitWidth + 28)
+            height: 34
+            radius: 17
+            z: 60
+            color: Look.dark ? "#ee3a2424" : "#f6fff2f2"
+            border.width: 1
+            border.color: Look.dark ? "#90ff453a" : "#80d9382e"
+            Row {
+                id: notesErrRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "notesSaveErrorText"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: notesSaveErrorBanner.message
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.dark ? "#ffd6d4" : "#9c1d16"
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Dismiss"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.accent.bg
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        objectName: "notesSaveErrorDismiss"
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: notesSaveErrorBanner.message = ""
+                    }
+                }
+            }
+        }
+        Timer {
+            id: notesSaveErrorTimer
+            interval: 6000
+            onTriggered: notesSaveErrorBanner.message = ""
+        }
+
         LearnMoreSmartFoldersSheet {
             id: learnMoreSmartFoldersSheet
             anchors.fill: parent
