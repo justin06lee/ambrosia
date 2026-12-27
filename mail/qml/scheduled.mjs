@@ -75,20 +75,39 @@ export function recoverInterruptedScheduled(list, persistFn) {
     return { list: next, recovered };
 }
 
-export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn) {
+export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn, blockedIds) {
     const items = Array.isArray(list) ? list.slice() : [];
-    const due = items.filter(x => x && !x.failed && !x.attempted && Number(x.sendAt) <= now);
+    const due = items.filter(x => x && !x.failed && !x.attempted && !(blockedIds && blockedIds[x.id]) && Number(x.sendAt) <= now);
     if (due.length === 0)
-        return { list: items, sent: 0, failed: 0, firstFail: null, firstErr: "", toast: "" };
+        return { list: items, sent: 0, failed: 0, firstFail: null, firstErr: "", toast: "", diskBlockedIds: [] };
 
     let current = items.slice();
     let sent = 0;
     let failed = 0;
     let firstFail = null;
     let firstErr = "";
+    const diskBlockedIds = [];
 
     for (let i = 0; i < due.length; i++) {
         let it = due[i];
+        // Persist attempted=true to disk BEFORE creating a draft or invoking SMTP/sendFn
+        // so a refused disk write never leaks extra drafts, never sends, and is recorded
+        // in diskBlockedIds so the 1-second timer won't hammer the user every second.
+        const markedAttempt = Object.assign({}, it, { attempted: true, attemptedAt: now, failed: false });
+        const withAttempt = current.map(x => (x.id === it.id ? markedAttempt : x));
+        if (persistFn && persistFn(withAttempt) === false) {
+            const diskErr = "Couldn’t save scheduled send state to disk — message was not sent.";
+            diskBlockedIds.push(it.id);
+            failed++;
+            if (firstFail === null) {
+                firstFail = Object.assign({}, it, { failed: true, lastError: diskErr, failedAt: now });
+                firstErr = diskErr;
+            }
+            continue;
+        }
+        it = markedAttempt;
+        current = withAttempt;
+
         if ((!it.draftId || String(it.draftId).trim() === "") && ensureDraftFn) {
             try {
                 const ensured = String(ensureDraftFn(it) || "");
@@ -102,22 +121,6 @@ export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn)
                 // Keep empty draftId if draft creation threw; sendFn will report error.
             }
         }
-        // Persist attempted=true to disk BEFORE invoking SMTP/sendFn so a crash or quit
-        // mid-send never causes the next launch to automatically re-send the same email.
-        // If persisting fails (read-only / full disk / corrupt store), abort without sending!
-        const markedAttempt = Object.assign({}, it, { attempted: true, attemptedAt: now, failed: false });
-        const withAttempt = current.map(x => (x.id === it.id ? markedAttempt : x));
-        if (persistFn && persistFn(withAttempt) === false) {
-            const diskErr = "Couldn’t save scheduled send state to disk — message was not sent.";
-            failed++;
-            if (firstFail === null) {
-                firstFail = Object.assign({}, it, { failed: true, lastError: diskErr, failedAt: now });
-                firstErr = diskErr;
-            }
-            continue;
-        }
-        it = markedAttempt;
-        current = withAttempt;
 
         let err = "";
         try {
@@ -152,7 +155,7 @@ export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn)
         toast = sent === 1 ? "Scheduled message sent" : (sent + " scheduled messages sent");
     }
 
-    return { list: current, sent, failed, firstFail, firstErr, toast };
+    return { list: current, sent, failed, firstFail, firstErr, toast, diskBlockedIds };
 }
 
 export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn) {
@@ -162,20 +165,6 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn
         return { list: items, found: false, ok: false, err: "", item: null };
 
     let current = items.slice();
-    if ((!item.draftId || String(item.draftId).trim() === "") && ensureDraftFn) {
-        try {
-            const ensured = String(ensureDraftFn(item) || "");
-            if (ensured !== "") {
-                item = Object.assign({}, item, { draftId: ensured });
-                current = current.map(x => (x.id === id ? item : x));
-                if (persistFn)
-                    persistFn(current);
-            }
-        } catch (e) {
-            // Continue to sendFn.
-        }
-    }
-
     const markedAttempt = Object.assign({}, item, { attempted: true, attemptedAt: now, failed: false });
     const withAttempt = current.map(x => (x.id === id ? markedAttempt : x));
     if (persistFn && persistFn(withAttempt) === false) {
@@ -190,6 +179,20 @@ export function sendScheduledNow(list, id, now, sendFn, persistFn, ensureDraftFn
     }
     item = markedAttempt;
     current = withAttempt;
+
+    if ((!item.draftId || String(item.draftId).trim() === "") && ensureDraftFn) {
+        try {
+            const ensured = String(ensureDraftFn(item) || "");
+            if (ensured !== "") {
+                item = Object.assign({}, item, { draftId: ensured });
+                current = current.map(x => (x.id === id ? item : x));
+                if (persistFn)
+                    persistFn(current);
+            }
+        } catch (e) {
+            // Continue to sendFn.
+        }
+    }
 
     let err = "";
     try {

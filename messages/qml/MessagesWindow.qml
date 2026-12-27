@@ -64,6 +64,14 @@ Window {
     }
     property string scheduleErrorText: ""
     property var inFlightScheduled: ({})
+    property var diskBlockedScheduled: ({})
+    function clearDiskBlockedScheduled(id) {
+        if (!id || !diskBlockedScheduled || !diskBlockedScheduled[id])
+            return;
+        const next = Object.assign({}, diskBlockedScheduled);
+        delete next[id];
+        diskBlockedScheduled = next;
+    }
     function saveScheduled(list) {
         const raw = String(Prefs.scheduledMessagesJson || "").trim();
         if (raw !== "") {
@@ -132,6 +140,7 @@ Window {
             scheduleErrorText = qsTr("Connect to BlueBubbles before sending scheduled messages.");
             return false;
         }
+        clearDiskBlockedScheduled(id);
         scheduleErrorText = "";
         // Persist attempted: true to disk BEFORE firing the POST so a quit/crash mid-request
         // is treated as a timeout on next launch and never auto-resends! If persisting fails,
@@ -167,29 +176,36 @@ Window {
     }
     function cancelScheduled(id) {
         setScheduledInFlight(id, false);
+        clearDiskBlockedScheduled(id);
         saveScheduled(scheduledList.filter(x => x.id !== id));
     }
     function flushDueScheduled() {
         if (!MessagesClient.connected) return 0;
         const now = Date.now();
         // Never auto-resend an item that is already in flight, previously attempted
-        // (e.g. interrupted by quit/crash), failed, or timed out!
+        // (e.g. interrupted by quit/crash), failed, timed out, or blocked by a disk error!
         const due = win.scheduledList.filter(x =>
             x.sendAt <= now
             && !x.attempted
             && !x.failed
             && !x.timedOut
             && !(win.inFlightScheduled && win.inFlightScheduled[x.id])
+            && !(win.diskBlockedScheduled && win.diskBlockedScheduled[x.id])
         );
         if (due.length === 0) return 0;
         const dueIds = {};
         for (let i = 0; i < due.length; i++)
             dueIds[due[i].id] = true;
         // Persist attempted: true to disk BEFORE firing any POST so a quit/crash never
-        // duplicates. If persisting fails, abort without sending!
+        // duplicates. If persisting fails, remember the failure in memory so the 1-second
+        // timer does not retry every second until the user explicitly retries or cancels.
         if (!saveScheduled(win.scheduledList.map(x => dueIds[x.id]
             ? Object.assign({}, x, { attempted: true })
             : x))) {
+            const blocked = Object.assign({}, win.diskBlockedScheduled || {});
+            for (let i = 0; i < due.length; i++)
+                blocked[due[i].id] = true;
+            win.diskBlockedScheduled = blocked;
             return 0;
         }
         for (let i = 0; i < due.length; i++) {
@@ -226,9 +242,15 @@ Window {
         }
     }
     Timer {
+        id: scheduledSendTimer
+        objectName: "messagesScheduledSendTimer"
         interval: 1000
         repeat: true
-        running: win.scheduledList.length > 0
+        running: win.scheduledList.some(x =>
+            x && !x.failed && !x.attempted && !x.timedOut
+            && !(win.inFlightScheduled && win.inFlightScheduled[x.id])
+            && !(win.diskBlockedScheduled && win.diskBlockedScheduled[x.id])
+        )
         onTriggered: win.flushDueScheduled()
     }
     Shortcut {
