@@ -49,6 +49,10 @@ Item {
         Library.revision;
         return !film && !animated && (photo.path ?? "") !== "" ? Library.editedUrl(photo.path) : "";
     }
+    readonly property string editError: {
+        Library.revision;
+        return !film && !animated && (photo.path ?? "") !== "" ? Library.editRenderError(photo.path) : "";
+    }
     readonly property var player: screen.item !== null ? screen.item.player : null
     readonly property bool playing: player !== null && player.playbackState === MediaPlayer.PlayingState
     readonly property bool inPip: window.pipActive && window.pipPath === (photo.path ?? "")
@@ -159,6 +163,31 @@ Item {
     }
 
     Rectangle { anchors.fill: parent; color: Look.ground }
+
+    // Visible warning pill when saved edits fail to render so the viewer never
+    // silently shows the unedited original as if it were the edited photo.
+    Rectangle {
+        visible: viewer.editError !== ""
+        z: 15
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Look.toolbar + 10
+        width: editErrLabel.implicitWidth + 20
+        height: 26
+        radius: 13
+        color: Qt.rgba(0.12, 0.12, 0.14, 0.84)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.18)
+        Text {
+            id: editErrLabel
+            anchors.centerIn: parent
+            text: viewer.editError
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            color: "#ffffff"
+        }
+    }
 
     Flickable {
         id: flick

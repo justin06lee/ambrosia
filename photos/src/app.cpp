@@ -1,4 +1,5 @@
 #include "app.h"
+#include "library.h"
 #include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
@@ -193,7 +194,14 @@ void App::reveal(const QString &path)
 
 bool App::setDesktopPicture(const QString &path) const
 {
-    return kitSetDesktopPicture(path);
+    QString eff = path;
+    if (Library *lib = Library::instance()) {
+        bool failed = false;
+        eff = lib->resolvedFileFor(path, &failed);
+        if (failed || eff.isEmpty())
+            return false;
+    }
+    return kitSetDesktopPicture(eff);
 }
 
 void App::stayAwake(bool on)
@@ -348,7 +356,20 @@ void App::chooseSlideshowTarget(const QString &suggestedName)
 
 void App::share(const QString &target, const QStringList &paths) const
 {
-    kitShareFiles(target, paths);
+    QStringList resolved;
+    resolved.reserve(paths.size());
+    for (const QString &p : paths) {
+        if (Library *lib = Library::instance()) {
+            bool failed = false;
+            const QString eff = lib->resolvedFileFor(p, &failed);
+            if (failed || eff.isEmpty())
+                return;
+            resolved.append(eff);
+        } else {
+            resolved.append(p);
+        }
+    }
+    kitShareFiles(target, resolved);
 }
 
 void App::copyText(const QString &text) const
@@ -361,9 +382,16 @@ void App::copyText(const QString &text) const
 
 bool App::copySubject(const QString &path) const
 {
-    if (path.isEmpty() || !QFileInfo(path).isFile())
+    QString eff = path;
+    if (Library *lib = Library::instance()) {
+        bool failed = false;
+        eff = lib->resolvedFileFor(path, &failed);
+        if (failed || eff.isEmpty())
+            return false;
+    }
+    if (eff.isEmpty() || !QFileInfo(eff).isFile())
         return false;
-    QImageReader reader(path);
+    QImageReader reader(eff);
     reader.setAutoTransform(true);
     const QSize imgSize = reader.size();
     if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
@@ -501,9 +529,16 @@ bool App::copySubject(const QString &path) const
 
 QString App::copyLiveText(const QString &path) const
 {
-    if (path.isEmpty() || !QFileInfo(path).isFile())
+    QString eff = path;
+    if (Library *lib = Library::instance()) {
+        bool failed = false;
+        eff = lib->resolvedFileFor(path, &failed);
+        if (failed || eff.isEmpty())
+            return {};
+    }
+    if (eff.isEmpty() || !QFileInfo(eff).isFile())
         return {};
-    QImageReader reader(path);
+    QImageReader reader(eff);
     reader.setAutoTransform(true);
     const QSize imgSize = reader.size();
     if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768

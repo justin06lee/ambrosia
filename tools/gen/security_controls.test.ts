@@ -3563,13 +3563,17 @@ bool turn(const QString &, bool) { return false; }
 QVariantMap values(const QString &) { return {}; }
 }
 namespace Video {
-bool available() { return false; }
+static QStringList g_slideshowInputs;
+bool available() { return true; }
 const QStringList &kinds() { static const QStringList k; return k; }
 bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+    g_slideshowInputs = paths;
+    return true;
+}
 }
 QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
 
@@ -5874,13 +5878,17 @@ bool turn(const QString &, bool) { return false; }
 QVariantMap values(const QString &) { return {}; }
 }
 namespace Video {
-bool available() { return false; }
+static QStringList g_slideshowInputs;
+bool available() { return true; }
 const QStringList &kinds() { static const QStringList k; return k; }
 bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+    g_slideshowInputs = paths;
+    return true;
+}
 }
 QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
 
@@ -12254,13 +12262,17 @@ bool turn(const QString &, bool) { return false; }
 QVariantMap values(const QString &) { return {}; }
 }
 namespace Video {
-bool available() { return false; }
+static QStringList g_slideshowInputs;
+bool available() { return true; }
 const QStringList &kinds() { static const QStringList k; return k; }
 bool is(const QString &) { return false; }
 bool probe(const QString &, Facts &) { return false; }
 bool rotate(const QString &, bool) { return false; }
 QString trim(const QString &, qint64, qint64, bool) { return {}; }
-bool exportSlideshow(const QStringList &, const QString &, double, const QString &, bool, int, int) { return false; }
+bool exportSlideshow(const QStringList &paths, const QString &, double, const QString &, bool, int, int) {
+    g_slideshowInputs = paths;
+    return true;
+}
 }
 QString Thumbs::nameOf(const QString &p, const QString &k) { return p + k; }
 
@@ -12375,6 +12387,76 @@ int main(int argc, char **argv) {
         assert(!rendered.isNull());
         const QColor px = rendered.pixelColor(12, 12);
         assert(px.red() > px.blue() + 50); // saturated red from p2, NOT greyscale from p1!
+
+        // Round XU:
+        // 1) Background edit render pool is bounded to <= 2 concurrent threads.
+        assert(lib4.editPoolMaxThreads() >= 1 && lib4.editPoolMaxThreads() <= 2);
+
+        // 2) Clear edits/ cache and call exportSlideshow() — worker MUST render the missing
+        // edited file and pass THAT rendered path (NOT the unedited original) to Video::exportSlideshow!
+        assert(QFile::remove(editFile));
+        assert(!QFileInfo::exists(editFile));
+        {
+            Library lib5(root, true);
+            assert(!QFileInfo::exists(editFile));
+            Video::g_slideshowInputs.clear();
+            bool exportedOk = false;
+            QEventLoop slLoop;
+            QObject::connect(&lib5, &Library::slideshowExported, &slLoop, [&](bool ok, const QString &) {
+                exportedOk = ok;
+                slLoop.quit();
+            });
+            QTimer::singleShot(5000, &slLoop, &QEventLoop::quit);
+            assert(lib5.exportSlideshow({photoPath}, root + "/out.mp4", 3.0));
+            slLoop.exec();
+            assert(exportedOk);
+            assert(Video::g_slideshowInputs.size() == 1);
+            assert(Video::g_slideshowInputs[0] != photoPath);
+            assert(QFileInfo(Video::g_slideshowInputs[0]).isFile());
+            QImage slImg(Video::g_slideshowInputs[0]);
+            assert(!slImg.isNull());
+            const QColor slPx = slImg.pixelColor(12, 12);
+            // photoPath was edited with bw=true, so exported slide MUST be greyscale!
+            assert(std::abs(slPx.red() - slPx.blue()) <= 5);
+        }
+
+        // 3) Clear edits/ cache again and call sendOut() (modified PNG) — MUST render & export B&W!
+        assert(QFile::remove(editFile));
+        {
+            Library lib6(root, true);
+            const QString exportDir = root + "/exported";
+            assert(QDir().mkpath(exportDir));
+            const int n = lib6.sendOut({photoPath}, QUrl::fromLocalFile(exportDir),
+                                       QVariantMap{{"unmodified", false}, {"photoKind", "PNG"}});
+            assert(n == 1);
+            const QStringList files = QDir(exportDir).entryList(QDir::Files);
+            assert(files.size() == 1);
+            QImage expImg(exportDir + "/" + files[0]);
+            assert(!expImg.isNull());
+            const QColor expPx = expImg.pixelColor(12, 12);
+            assert(std::abs(expPx.red() - expPx.blue()) <= 5);
+        }
+
+        // 4) Clear edits/ cache and make editsDir read-only -> background editedUrl() render fails
+        // visibly via editRenderError(photoPath) + saveError signal!
+        assert(QFile::remove(editFile));
+        assert(QFile::setPermissions(editsDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        {
+            Library lib7(root, true);
+            QStringList errs;
+            QEventLoop errLoop;
+            QObject::connect(&lib7, &Library::saveError, &errLoop, [&](const QString &msg) {
+                errs.append(msg);
+                errLoop.quit();
+            });
+            QTimer::singleShot(5000, &errLoop, &QEventLoop::quit);
+            assert(!lib7.editedUrl(photoPath).isValid());
+            errLoop.exec();
+            assert(!errs.isEmpty());
+            assert(!lib7.editRenderError(photoPath).isEmpty());
+        }
+        assert(QFile::setPermissions(editsDir,
+            QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
     }
 
     std::cout << "XK_PHOTOS_OK\\n";

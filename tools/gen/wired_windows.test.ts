@@ -2896,6 +2896,7 @@ QtObject {
     function hasEdits(p) { return false; }
     function editParams(p) { return ({}); }
     function editedUrl(p) { return ""; }
+    function editRenderError(p) { return ""; }
     function applyEdits(p, pr) { return false; }
     function autoEnhance(p) { return ({}); }
     function revertEdits(p) {}

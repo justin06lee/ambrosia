@@ -7,6 +7,7 @@
 #include <QSet>
 #include <QSizeF>
 #include <QStringList>
+#include <QThreadPool>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
@@ -152,6 +153,9 @@ public:
     Q_INVOKABLE bool hasEdits(const QString &path) const { return m_edits.contains(path); }
     Q_INVOKABLE QVariantMap editParams(const QString &path) const;
     Q_INVOKABLE QUrl editedUrl(const QString &path) const;
+    Q_INVOKABLE QString editRenderError(const QString &path) const { return m_editRenderErrors.value(path); }
+    QString resolvedFileFor(const QString &path, bool *failedOut = nullptr) const;
+    int editPoolMaxThreads() const { return m_editPool.maxThreadCount(); }
     Q_INVOKABLE bool applyEdits(const QString &path, const QVariantMap &params);
     Q_INVOKABLE QVariantMap autoEnhance(const QString &path);
     Q_INVOKABLE void revertEdits(const QString &path);
@@ -267,8 +271,10 @@ private:
     QHash<QString, QStringList> m_keywords;
     QHash<QString, qint64> m_adjustedDates;
     QHash<QString, QVariantMap> m_edits;
-    QHash<QString, QString> m_editFiles;
+    mutable QHash<QString, QString> m_editFiles;
+    mutable QHash<QString, QString> m_editRenderErrors;
     mutable QSet<QString> m_renderingEdits;
+    mutable QThreadPool m_editPool;
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;
