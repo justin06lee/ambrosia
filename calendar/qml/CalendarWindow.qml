@@ -404,7 +404,10 @@ Window {
             return false;
         }
         refresh();
-        undone = undone.concat([{ before: before }]).slice(-60);
+        const after = {};
+        for (const id of ids)
+            after[id] = known[id] === undefined ? null : known[id];
+        undone = undone.concat([{ before: before, after: after }]).slice(-60);
         redone = [];
         return true;
     }
@@ -446,9 +449,23 @@ Window {
         const inverse = {};
         for (const id of ids)
             inverse[id] = known[id] === undefined ? null : known[id];
+        const targets = {};
+        const now = Date.now();
+        for (const id of ids) {
+            if (entry.after !== undefined) {
+                const diff = Logic.calendarApplyDiff(inverse[id], id, entry.before[id], entry.after[id], now);
+                if (diff.status === "conflict") {
+                    reportSaveError(qsTr("Couldn’t undo: this event or calendar was changed elsewhere."));
+                    return { kind: "drop" };
+                }
+                targets[id] = diff.text;
+            } else {
+                targets[id] = entry.before[id];
+            }
+        }
         let ok = true;
         for (const id of ids) {
-            const text = entry.before[id];
+            const text = targets[id];
             if (text === null) {
                 if (!Store.remove(id)) {
                     reportSaveError(qsTr("Couldn’t remove calendar “%1” while undoing. Check permissions.").arg(id));
@@ -478,7 +495,7 @@ Window {
                 } else {
                     if (known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
-                    next.push(Logic.parseCalendar(prev, id, Date.now()));
+                    next.push(Logic.parseCalendar(prev, id, now));
                 }
             }
             calendars = next;
@@ -487,15 +504,15 @@ Window {
             return null;
         }
         for (const id of ids) {
-            const text = entry.before[id];
+            const text = targets[id];
             next = next.filter(each => each.id !== id);
             if (text !== null)
-                next.push(Logic.parseCalendar(text, id, Date.now()));
+                next.push(Logic.parseCalendar(text, id, now));
         }
         calendars = next;
         ++revision;
         settle();
-        return { before: inverse };
+        return { before: inverse, after: targets };
     }
     function undo() {
         while (undone.length > 0) {
@@ -1036,7 +1053,8 @@ Window {
             return;
         const gone = () => {
             card = "";
-            change([id], () => calendars = calendars.filter(each => each.id !== id));
+            if (!change([id], () => calendars = calendars.filter(each => each.id !== id)))
+                return;
             Prefs.setHidden(id, false);
             if (Prefs.defaultCalendar === id)
                 Prefs.defaultCalendar = "";
