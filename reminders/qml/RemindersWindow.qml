@@ -329,7 +329,10 @@ Window {
         // (Nothing changed: nothing to undo.)
         if (ids.every(id => (known[id] === undefined ? null : known[id]) === before[id]))
             return true;
-        undone = undone.concat([{ before: before, fresh: fresh ?? "" }]).slice(-60);
+        const after = {};
+        for (const id of ids)
+            after[id] = known[id] === undefined ? null : known[id];
+        undone = undone.concat([{ before: before, after: after, fresh: fresh ?? "" }]).slice(-60);
         redone = [];
         return true;
     }
@@ -391,9 +394,23 @@ Window {
         const inverse = {};
         for (const id of ids)
             inverse[id] = known[id] === undefined ? null : known[id];
+        const targets = {};
+        const nowTs = Date.now();
+        for (const id of ids) {
+            if (entry.after !== undefined) {
+                const diff = Logic.listApplyDiff(inverse[id], id, entry.before[id], entry.after[id], nowTs);
+                if (diff.status === "conflict") {
+                    reportSaveError(qsTr("Couldn’t undo: this reminder or list was changed elsewhere."));
+                    return { kind: "drop" };
+                }
+                targets[id] = diff.text;
+            } else {
+                targets[id] = entry.before[id];
+            }
+        }
         let ok = true;
         for (const id of ids) {
-            const text = entry.before[id];
+            const text = targets[id];
             if (text === null) {
                 if (!Store.remove(id)) {
                     reportSaveError(qsTr("Couldn’t remove list “%1” while undoing. Check permissions.").arg(id));
@@ -423,7 +440,7 @@ Window {
                 } else {
                     if (known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
-                    next.push(Logic.parseList(prev, id, Date.now()));
+                    next.push(Logic.parseList(prev, id, nowTs));
                 }
             }
             lists = next;
@@ -432,36 +449,42 @@ Window {
             return null;
         }
         for (const id of ids) {
-            const text = entry.before[id];
+            const text = targets[id];
             next = next.filter(each => each.id !== id);
             if (text !== null)
-                next.push(Logic.parseList(text, id, Date.now()));
+                next.push(Logic.parseList(text, id, nowTs));
         }
         lists = next;
         ++revision;
         settle();
-        return { before: inverse, fresh: "" };
+        return { before: inverse, after: targets, fresh: "" };
     }
     function undo() {
         commitEdit();
-        if (undone.length === 0)
-            return;
-        const last = undone[undone.length - 1];
-        const inv = restore(last);
-        if (inv !== null) {
+        while (undone.length > 0) {
+            const last = undone[undone.length - 1];
+            const inv = restore(last);
+            if (inv === null)
+                return;
             undone = undone.slice(0, -1);
+            if (inv.kind === "drop")
+                continue;
             redone = redone.concat([inv]);
+            return;
         }
     }
     function redo() {
         commitEdit();
-        if (redone.length === 0)
-            return;
-        const last = redone[redone.length - 1];
-        const inv = restore(last);
-        if (inv !== null) {
+        while (redone.length > 0) {
+            const last = redone[redone.length - 1];
+            const inv = restore(last);
+            if (inv === null)
+                return;
             redone = redone.slice(0, -1);
+            if (inv.kind === "drop")
+                continue;
             undone = undone.concat([inv]);
+            return;
         }
     }
 
@@ -691,6 +714,8 @@ Window {
                         editSaveFailed = true;
                         return "";
                     }
+                    if (fresh && top.after !== undefined)
+                        top.after[at.list.id] = known[at.list.id] === undefined ? null : known[at.list.id];
                 }
                 kept = key;
                 if (fresh)
@@ -1476,7 +1501,8 @@ Window {
         if (list === null || lists.length < 2)
             return;
         const go = () => {
-            change([id], () => lists = lists.filter(each => each.id !== id));
+            if (!change([id], () => lists = lists.filter(each => each.id !== id)))
+                return;
             if (Prefs.defaultList === id)
                 Prefs.defaultList = "";
         };

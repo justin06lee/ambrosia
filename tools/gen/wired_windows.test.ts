@@ -4323,9 +4323,10 @@ QtObject {
     property var writeCalls: []
     property var diskMap: ({})
     property string failWriteId: ""
+    property bool failRemoves: false
     signal changed()
     function read() {
-        return [{
+        const base = [{
             id: "reminders",
             stamp: 1700000000000,
             text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Reminders\\r\\n"
@@ -4337,6 +4338,7 @@ QtObject {
             stamp: 1700000000000,
             text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\nEND:VCALENDAR\\r\\n"
         }];
+        return base.map(l => diskMap[l.id] !== undefined ? ({ id: l.id, stamp: Date.now(), text: diskMap[l.id] }) : l);
     }
     function write(id, text) {
         if (failWriteId !== "" && id === failWriteId) return false;
@@ -4346,7 +4348,7 @@ QtObject {
         writeCalls = writeCalls.concat([{ id: id, text: text }]);
         return true;
     }
-    function remove(id) { return true; }
+    function remove(id) { return !failRemoves; }
     function readTemplates() { return []; }
     function writeTemplate(id, text) { return true; }
     function removeTemplate(id) { return true; }
@@ -4573,6 +4575,67 @@ Item {
                 // Empty list view renders cleanly
                 remWin.show("list:work");
                 wait(20);
+
+                // Round WS: Deep multi-step Reminders walkthrough!
+                // (a) Same list .ics edited in Reminders AND externally (Calendar / iCloud sync) before Undo/Redo!
+                remWin.show("list:reminders");
+                wait(20);
+                remWin.setDue(r2Key, { date: "2027-01-15", time: "" });
+                wait(15);
+                verify(Store.diskMap["reminders"].indexOf("20270115") >= 0);
+                // Calendar/sync externally adds r-ext into SAME reminders.ics and Reminders reloads!
+                const withExtRem = Store.diskMap["reminders"].replace(
+                    "END:VCALENDAR",
+                    "BEGIN:VTODO\\r\\nUID:r-ext-cal\\r\\nSUMMARY:Added From Calendar\\r\\nDUE;VALUE=DATE:20270120\\r\\nEND:VTODO\\r\\nEND:VCALENDAR"
+                );
+                Store.write("reminders", withExtRem);
+                remWin.load();
+                wait(20);
+                // Undo MUST revert ONLY r2's due date AND preserve Added From Calendar!
+                remWin.undo();
+                verify(Store.diskMap["reminders"].indexOf("20270115") < 0);
+                verify(Store.diskMap["reminders"].indexOf("Added From Calendar") >= 0);
+                // Redo MUST restore r2's 20270115 AND still preserve Added From Calendar!
+                remWin.redo();
+                verify(Store.diskMap["reminders"].indexOf("20270115") >= 0);
+                verify(Store.diskMap["reminders"].indexOf("Added From Calendar") >= 0);
+
+                // (b) External edit to the SAME reminder r2 -> Undo reports conflict, drops stale entry, keeps external edit!
+                const extEditedR2 = Store.diskMap["reminders"].replace("Unsaved Grocery List", "Grocery List (Edited in Calendar)");
+                Store.write("reminders", extEditedR2);
+                remWin.load();
+                wait(20);
+                const undoneBeforeRemConflict = remWin.undone.length;
+                remWin.undo();
+                verify(Store.diskMap["reminders"].indexOf("Grocery List (Edited in Calendar)") >= 0);
+                verify(remWin.undone.length < undoneBeforeRemConflict);
+
+                // (c) Refused deleteList() MUST NOT clear Prefs.defaultList or remove "work"!
+                Prefs.defaultList = "work";
+                Store.failRemoves = true;
+                remWin.deleteList("work");
+                verify(remWin.listOf("work") !== null);
+                compare(Prefs.defaultList, "work");
+                Store.failRemoves = false;
+
+                // (d) 0, 1, and 500 reminders scale test: 500 VTODOs parse, load, and live search finds exact needle!
+                let bigRemIcs = "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Work\\r\\n";
+                for (let i = 0; i < 500; ++i) {
+                    const summary = i === 375 ? "Needle Tax Filing" : ("Task #" + i);
+                    bigRemIcs += "BEGIN:VTODO\\r\\nUID:bulk-rem-" + i + "\\r\\nSUMMARY:" + summary + "\\r\\nEND:VTODO\\r\\n";
+                }
+                bigRemIcs += "END:VCALENDAR\\r\\n";
+                Store.write("work", bigRemIcs);
+                remWin.load();
+                remWin.show("list:work");
+                wait(30);
+                compare(remWin.listOf("work").reminders.length, 500);
+                remWin.query = "Needle Tax Filing";
+                wait(20);
+                const matchedRows = remWin.flat.filter(r => r.kind === "row");
+                compare(matchedRows.length, 1);
+                compare(matchedRows[0].key, "work/bulk-rem-375");
+                remWin.query = "";
 
                 remWin.close();
             }
