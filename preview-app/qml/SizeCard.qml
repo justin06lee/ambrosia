@@ -194,7 +194,7 @@ Rectangle {
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
-            color: sheet.ink
+            color: Theme.dark ? "#ffffff" : "#000000"
             persistentSelection: field.forceFocused
             selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: Theme.dark ? "#ffffff" : "#000000"

@@ -31,7 +31,7 @@ Item {
         anchors.fill: parent
         visible: !icon.showsThumb
         source: icon.kind === "folder" && icon.tint !== "" && Prefs.tintFolders ? "image://folder/" + icon.tint
-            : "qrc:/qt/qml/Files/art/" + (icon.kind === "folder" ? "folder" : icon.audio ? "audio" : icon.kind === "image" ? "image-doc" : icon.size <= 32 ? "document-small" : "document") + ".svg"
+            : Qt.resolvedUrl("../art/" + (icon.kind === "folder" ? "folder" : icon.audio ? "audio" : icon.kind === "image" ? "image-doc" : icon.size <= 32 ? "document-small" : "document") + ".svg")
         sourceSize: Qt.size(icon.size * 2, icon.size * 2)
         smooth: true
         mipmap: true
@@ -43,7 +43,7 @@ Item {
         // Small ones (the list's and columns' rows) as they are, with a
         // faint line on their edge; an application's icon as it is at any
         // size.
-        source: icon.thumb === "" ? "" : icon.thumb.startsWith("image://icon/") ? icon.thumb : icon.thumb + (icon.size >= 24 ? "/tile" : "/row")
+        source: icon.thumb === "" ? "" : icon.thumb.startsWith("image://thumb/") ? icon.thumb + (icon.size >= 24 ? "/tile" : "/row") : icon.thumb
         fillMode: Image.PreserveAspectFit
         // A 1×1 image means none could be made: the art stays.
         sourceSize: Qt.size(Math.ceil(icon.size * Screen.devicePixelRatio), Math.ceil(icon.size * Screen.devicePixelRatio))

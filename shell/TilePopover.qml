@@ -416,7 +416,7 @@ Item {
         // Section 1: Move & Resize
         Label {
             x: 16
-            y: 14.0
+            y: 13.5
             text: "Move & Resize"
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -424,12 +424,12 @@ Item {
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
-                : (Theme.dark ? "#7c7a78" : "#b4b4b4")
+                : (Theme.dark ? "#7c7a78" : "#c4c4c4")
         }
         Label {
             visible: popover.activeMoveSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 14.0
+            y: 13.5
             text: popover.activeMoveSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -451,11 +451,11 @@ Item {
             }
         }
 
-        // Separator 1 (y = 79 pt, x = 16..225 pt)
+        // Separator 1 (y = 79 pt, x = 16..223.5 pt)
         Rectangle {
             x: 16
             y: 79.0
-            width: 209
+            width: 208
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -465,7 +465,7 @@ Item {
         // Section 2: Fill & Arrange
         Label {
             x: 16
-            y: 92.5
+            y: 92.0
             text: "Fill & Arrange"
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -473,12 +473,12 @@ Item {
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
-                : (Theme.dark ? "#7c7a78" : "#b4b4b4")
+                : (Theme.dark ? "#7c7a78" : "#c4c4c4")
         }
         Label {
             visible: popover.activeArrangeSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 92.5
+            y: 92.0
             text: popover.activeArrangeSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -500,11 +500,11 @@ Item {
             }
         }
 
-        // Separator 2 (y = 158 pt, x = 16..225 pt)
+        // Separator 2 (y = 158 pt, x = 16..223.5 pt)
         Rectangle {
             x: 16
             y: 158.0
-            width: 209
+            width: 208
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -559,10 +559,10 @@ Item {
                 color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#e5e5e4" : "#2c2c2c")
             }
 
-            // Right chevron (>) at x = 215.0 in body -> x = 209.0 in row.
+            // Right chevron (>) at x = 213.75 in body -> x = 207.75 in row.
             Shape {
                 visible: !popover.optionHeld
-                x: 209.0
+                x: 207.75
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 width: 6
@@ -573,11 +573,11 @@ Item {
                 ShapePath {
                     fillColor: "transparent"
                     strokeColor: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#dcdcdc" : "#2b2b2b")
-                    strokeWidth: 1.9
+                    strokeWidth: 1.85
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     startX: 1; startY: 1
-                    PathLine { x: 4.75; y: 4.75 }
+                    PathLine { x: 4.5; y: 4.75 }
                     PathLine { x: 1; y: 8.5 }
                 }
             }
