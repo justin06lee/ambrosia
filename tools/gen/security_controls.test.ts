@@ -4300,6 +4300,19 @@ def handle_conn(raw_sock, role):
                     toks = rest.split(" ", 2)
                     uid = toks[1] if len(toks) > 1 else ""
                     upper_rest = rest.upper()
+                    if "RFC822.SIZE" in upper_rest and "BODY" not in upper_rest:
+                        for single_uid in uid.split(","):
+                            single_uid = single_uid.strip()
+                            if role == "bulk" and single_uid.isdigit():
+                                _, body = bulk_msg(single_uid)
+                                conn.sendall(f"* 1 FETCH (UID {single_uid} RFC822.SIZE {len(body)})\\r\\n".encode())
+                            else:
+                                msgs = SLOW_MSGS if role == "slow" else WORK2_MSGS
+                                if single_uid in msgs:
+                                    _, body = msgs[single_uid]
+                                    conn.sendall(f"* 1 FETCH (UID {single_uid} RFC822.SIZE {len(body)})\\r\\n".encode())
+                        conn.sendall(f"{tag} OK UID FETCH completed\\r\\n".encode())
+                        continue
                     if "BODY.PEEK[]" in upper_rest:
                         with lock:
                             audit["peek_fetches"] += 1
@@ -4626,6 +4639,8 @@ int main(int argc, char **argv) {
         const QString id = QStringLiteral("acc-bulk:uid:999:%1").arg(u);
         assert(!store.messageById(id).isEmpty());
     }
+    // Round VD: olderMailNotice MUST persist across subsequent clean syncs!
+    assert(store.olderMailNotice().contains("5 older messages"));
 
     // Round UW: emptyTrash() MUST also remember erased UIDs (UID 103)!
     store.deleteMessage("acc-slow:uid:777:103"); // -> Trash
@@ -4757,6 +4772,444 @@ int main(int argc, char **argv) {
             expect(audit.connections.bulk).toBe(4);
             // 50 initial + 25 incremental + 1 failed-save + 1 retry on Bulk + 3 on slow + 1 on work2 = 81 PEEK fetches!
             expect(audit.peek_fetches).toBe(81);
+        } finally {
+            try { serverProc?.kill(); } catch {}
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round VD: Mail sync skips >32MB messages, preserves partial incremental progress without advancing highestUid past unfetched UIDs, persists olderMailNotice across restarts, scopes Message-ID dedup away from Sent, and rejects trailing STARTTLS plaintext", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-vd-mailsync-"));
+        let serverProc: ReturnType<typeof Bun.spawn> | null = null;
+        try {
+            const certPem = join(tmp, "cert.pem");
+            const keyPem = join(tmp, "key.pem");
+            const sslConf = join(tmp, "openssl.cnf");
+            writeFileSync(
+                sslConf,
+                `[req]
+distinguished_name = dn
+x509_extensions = v3_req
+prompt = no
+[dn]
+CN = 127.0.0.1
+[v3_req]
+basicConstraints = CA:TRUE
+subjectAltName = IP:127.0.0.1,DNS:localhost
+`,
+            );
+            const genCert = spawnSync(
+                "openssl",
+                ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", keyPem, "-out", certPem, "-days", "1", "-config", sslConf],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (genCert.status !== 0)
+                throw new Error(`openssl cert failed: ${genCert.stderr}`);
+
+            const phaseFile = join(tmp, "vd-phase.txt");
+            const portsFile = join(tmp, "vd-ports.json");
+            const auditFile = join(tmp, "vd-audit.json");
+            const serverPy = join(tmp, "fake_vd_imap.py");
+            writeFileSync(phaseFile, "p1");
+            writeFileSync(
+                serverPy,
+                `#!/usr/bin/env python3
+import json, os, socket, ssl, sys, threading, time
+
+cert_file, key_file, phase_file, ports_file, audit_file = sys.argv[1:6]
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
+
+lock = threading.Lock()
+audit = {"fetches_by_phase": {}, "starttls_handshakes": 0, "cleartext_logins": 0}
+
+def flush():
+    with lock:
+        t = audit_file + ".tmp"
+        with open(t, "w") as f:
+            json.dump(audit, f)
+        os.replace(t, audit_file)
+
+def make_msg(uid, subj, body_text, mid=None):
+    m = mid or f"<vd-{uid}@vd.test>"
+    return (
+        f"From: Sender <s@vd.test>\\r\\nTo: me@vd.test\\r\\nSubject: {subj}\\r\\n"
+        f"Date: Mon, 01 Dec 2026 10:00:00 +0000\\r\\nMessage-ID: {m}\\r\\n\\r\\n{body_text}\\r\\n"
+    ).encode()
+
+MSGS = {
+    "1": make_msg(1, "Normal One", "ok 1"),
+    "2": make_msg(2, "Huge Declared", "X" * 3000),
+    "3": make_msg(3, "Huge Lying", "Y" * 3000),
+    "4": make_msg(4, "Normal Four", "ok 4"),
+    "5": make_msg(5, "Normal Five", "ok 5"),
+    "6": make_msg(6, "Inc Six", "ok 6"),
+    "7": make_msg(7, "Inc Seven", "ok 7"),
+    "8": make_msg(8, "Inc Eight", "ok 8"),
+    "9": make_msg(9, "Inc Nine", "ok 9"),
+    "10": make_msg(10, "Inc Ten", "ok 10"),
+    "11": make_msg(11, "Sent To Myself", "hello self", "<self-sent@vd.test>"),
+    "12": make_msg(12, "Already Archived", "old arch", "<archived-copy@vd.test>"),
+}
+
+def handle_conn(raw_sock, role):
+    is_tls = False
+    conn = raw_sock
+    try:
+        if role in ("main", "older"):
+            conn = ctx.wrap_socket(raw_sock, server_side=True)
+            is_tls = True
+        conn.sendall(b"* OK Ready\\r\\n")
+        buf = b""
+        while True:
+            data = conn.recv(4096)
+            if not data:
+                break
+            buf += data
+            while b"\\r\\n" in buf:
+                line, buf = buf.split(b"\\r\\n", 1)
+                s = line.decode("utf-8", "replace")
+                parts = s.split(" ", 2)
+                tag = parts[0]
+                verb = parts[1].upper() if len(parts) > 1 else ""
+                rest = parts[2] if len(parts) > 2 else ""
+
+                if verb == "CAPABILITY":
+                    conn.sendall(b"* CAPABILITY IMAP4rev1 STARTTLS\\r\\n")
+                    conn.sendall(f"{tag} OK CAPABILITY\\r\\n".encode())
+                elif verb == "STARTTLS":
+                    if role == "inject":
+                        conn.sendall(f"{tag} OK Begin TLS\\r\\n* BYE injected plaintext\\r\\n".encode())
+                        conn.settimeout(0.5)
+                        try:
+                            d = conn.recv(16)
+                            if d and d[0] == 0x16:
+                                with lock:
+                                    audit["starttls_handshakes"] += 1
+                                flush()
+                        except Exception:
+                            pass
+                        return
+                    conn.sendall(f"{tag} OK Begin TLS\\r\\n".encode())
+                    conn = ctx.wrap_socket(conn, server_side=True)
+                    is_tls = True
+                elif verb == "LOGIN":
+                    if not is_tls:
+                        with lock:
+                            audit["cleartext_logins"] += 1
+                        flush()
+                    conn.sendall(f"{tag} OK LOGIN\\r\\n".encode())
+                elif verb == "EXAMINE":
+                    uv = "500" if role == "main" else "600"
+                    conn.sendall(f"* 10 EXISTS\\r\\n* OK [UIDVALIDITY {uv}]\\r\\n".encode())
+                    conn.sendall(f"{tag} OK EXAMINE\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("SEARCH"):
+                    ph = open(phase_file).read().strip()
+                    if role == "older":
+                        uids = " ".join(str(i) for i in range(1, 56 if ph == "p1" else 58))
+                    else:
+                        if ph == "p1":
+                            uids = "1 2 3 4"
+                        elif ph == "p2":
+                            uids = "1 2 3 4 5"
+                        elif ph in ("p3_drop", "p4_recover"):
+                            uids = "1 2 3 4 5 6 7 8 9 10"
+                        else:
+                            uids = "1 2 3 4 5 6 7 8 9 10 11 12"
+                    conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
+                    conn.sendall(f"{tag} OK SEARCH\\r\\n".encode())
+                elif verb == "UID" and rest.upper().startswith("FETCH"):
+                    ph = open(phase_file).read().strip()
+                    toks = rest.split(" ", 2)
+                    uid_part = toks[1] if len(toks) > 1 else ""
+                    upper_rest = rest.upper()
+                    if "RFC822.SIZE" in upper_rest and "BODY" not in upper_rest:
+                        for su in uid_part.split(","):
+                            su = su.strip()
+                            if role == "older" and su.isdigit():
+                                b = make_msg(int(su), f"Older #{su}", f"body {su}")
+                                conn.sendall(f"* 1 FETCH (UID {su} RFC822.SIZE {len(b)})\\r\\n".encode())
+                            elif su == "3":
+                                conn.sendall(b"* 1 FETCH (UID 3 RFC822.SIZE 100)\\r\\n")
+                            elif su in MSGS:
+                                conn.sendall(f"* 1 FETCH (UID {su} RFC822.SIZE {len(MSGS[su])})\\r\\n".encode())
+                        conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
+                        continue
+                    with lock:
+                        audit["fetches_by_phase"].setdefault(f"{role}:{ph}", []).append(uid_part)
+                    flush()
+                    if role == "main" and ph == "p3_drop" and uid_part == "9":
+                        conn.close()
+                        return
+                    if role == "older" and uid_part.isdigit():
+                        b = make_msg(int(uid_part), f"Older #{uid_part}", f"body {uid_part}")
+                    else:
+                        b = MSGS.get(uid_part, b"")
+                    if b:
+                        hdr = f"* 1 FETCH (UID {uid_part} FLAGS () BODY[] {{{len(b)}}}\\r\\n".encode()
+                        conn.sendall(hdr + b + b")\\r\\n")
+                    conn.sendall(f"{tag} OK FETCH\\r\\n".encode())
+                elif verb == "LOGOUT":
+                    conn.sendall(b"* BYE\\r\\n")
+                    conn.sendall(f"{tag} OK LOGOUT\\r\\n".encode())
+                    return
+                else:
+                    conn.sendall(f"{tag} OK\\r\\n".encode())
+    except Exception:
+        pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+ports = {}
+for role in ("main", "older", "inject"):
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)
+    ports[role] = srv.getsockname()[1]
+    def loop(s=srv, r=role):
+        while True:
+            try:
+                c, _ = s.accept()
+            except OSError:
+                break
+            threading.Thread(target=handle_conn, args=(c, r), daemon=True).start()
+    threading.Thread(target=loop, daemon=True).start()
+
+flush()
+with open(ports_file + ".tmp", "w") as f:
+    json.dump(ports, f)
+os.replace(ports_file + ".tmp", ports_file)
+time.sleep(30)
+`,
+                { mode: 0o755 },
+            );
+
+            serverProc = Bun.spawn(["python3", "-u", serverPy, certPem, keyPem, phaseFile, portsFile, auditFile], {
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            const deadline = Date.now() + 5000;
+            while (!existsSync(portsFile) && Date.now() < deadline)
+                Bun.sleepSync(20);
+            if (!existsSync(portsFile))
+                throw new Error("fake_vd_imap did not start in time");
+            const ports = JSON.parse(readFileSync(portsFile, "utf8")) as Record<string, number>;
+
+            const mocStore = join(tmp, "moc_store_vd.cpp");
+            const mocImap = join(tmp, "moc_imap_vd.cpp");
+            const baseInc = [
+                `-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`,
+                `-I${qtLib}/QtGui.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                `-F${qtLib}`,
+            ];
+            const mocPairs: Array<[string, string]> = [
+                [join(ROOT, "mail/src/store.h"), mocStore],
+                [join(ROOT, "mail/src/imap_client.h"), mocImap],
+            ];
+            for (const [hdr, out] of mocPairs) {
+                const m = spawnSync(moc, [...baseInc, hdr, "-o", out], { encoding: "utf8", timeout: 15000 });
+                if (m.status !== 0)
+                    throw new Error(`moc failed: ${m.stderr}`);
+            }
+
+            const testCpp = join(tmp, "test_vd_mailsync.cpp");
+            const testBin = join(tmp, "test_vd_mailsync");
+            writeFileSync(
+                testCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSslCertificate>
+#include <cassert>
+#include <iostream>
+#include "mail/src/imap_client.h"
+#include "mail/src/store.h"
+
+static void waitDone(MailStore &store, int maxMs = 8000) {
+    QElapsedTimer t;
+    t.start();
+    while (store.syncing() && t.elapsed() < maxMs)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    assert(!store.syncing());
+}
+
+static void writePhase(const QString &p, const QByteArray &val) {
+    QFile f(p);
+    assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(val);
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromLocal8Bit(argv[1]);
+    const QString phaseFile = QString::fromLocal8Bit(argv[2]);
+    const QString certPath = QString::fromLocal8Bit(argv[3]);
+    const int mainPort = QString::fromLocal8Bit(argv[4]).toInt();
+    const int olderPort = QString::fromLocal8Bit(argv[5]).toInt();
+    const int injectPort = QString::fromLocal8Bit(argv[6]).toInt();
+    QDir().mkpath(dataDir);
+
+    QFile cf(certPath);
+    assert(cf.open(QIODevice::ReadOnly));
+    ambrosia::mail::ImapReadOnlySession::setTestCaCertificates(QSslCertificate::fromData(cf.readAll(), QSsl::Pem));
+    ambrosia::mail::ImapReadOnlySession::setTestMaxMessageBytes(1024);
+
+    {
+        QJsonArray msgs;
+        msgs.append(QJsonObject{
+            {"id", "sent-local-1"}, {"mailbox", "sent"}, {"account", "Main"}, {"accountId", "acc-main"},
+            {"from", "me@vd.test"}, {"to", "me@vd.test"}, {"subject", "Sent To Myself"},
+            {"body", "hello self"}, {"messageId", "<self-sent@vd.test>"}, {"read", true}, {"timestamp", 1700000000000LL}
+        });
+        msgs.append(QJsonObject{
+            {"id", "arch-local-1"}, {"mailbox", "archive"}, {"account", "Main"}, {"accountId", "acc-main"},
+            {"from", "s@vd.test"}, {"to", "me@vd.test"}, {"subject", "Already Archived"},
+            {"body", "old arch"}, {"messageId", "<archived-copy@vd.test>"}, {"read", true}, {"timestamp", 1700000000001LL}
+        });
+        QFile mf(dataDir + "/messages.json");
+        assert(mf.open(QIODevice::WriteOnly));
+        mf.write(QJsonDocument(msgs).toJson());
+
+        QJsonArray accs;
+        accs.append(QJsonObject{{"id", "acc-main"}, {"name", "Main"}, {"email", "me@vd.test"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(mainPort)}, {"password", "pw"}});
+        accs.append(QJsonObject{{"id", "acc-older"}, {"name", "Older"}, {"email", "old@vd.test"}, {"imapHost", QStringLiteral("imaps://127.0.0.1:%1").arg(olderPort)}, {"password", "pw"}});
+        accs.append(QJsonObject{{"id", "acc-inject"}, {"name", "Inject"}, {"email", "inj@vd.test"}, {"imapHost", QStringLiteral("imap://127.0.0.1:%1").arg(injectPort)}, {"password", "pw"}});
+        const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
+        QDir().mkpath(cfgDir);
+        QFile af(cfgDir + "/mail-accounts.json");
+        assert(af.open(QIODevice::WriteOnly));
+        af.write(QJsonDocument(accs).toJson());
+    }
+
+    {
+        MailStore store(dataDir);
+        QStringList errs;
+        QObject::connect(&store, &MailStore::syncError, &app, [&](const QString &e) { errs.append(e); });
+
+        store.syncAll();
+        waitDone(store);
+        if (store.messageById("acc-main:uid:500:1").isEmpty()) {
+            std::cerr << "VD_P1_FAIL msgs=" << store.messages().size() << " errs=" << errs.join(" | ").toStdString() << "\\n";
+            for (const QVariant &v : store.messages())
+                std::cerr << "  MSG id=" << v.toMap().value("id").toString().toStdString() << "\\n";
+            return 9;
+        }
+        assert(store.messageById("acc-main:uid:500:2").isEmpty());
+        assert(store.messageById("acc-main:uid:500:3").isEmpty());
+        assert(!store.messageById("acc-main:uid:500:4").isEmpty());
+        assert(!errs.isEmpty());
+        assert(errs.last().contains("Skipped 2 messages over 32 MB"));
+        assert(errs.last().contains("unexpected plaintext data after STARTTLS"));
+        assert(store.olderMailNotice().contains("5 older messages"));
+
+        writePhase(phaseFile, "p2");
+        errs.clear();
+        store.syncAll();
+        waitDone(store);
+        assert(!store.messageById("acc-main:uid:500:5").isEmpty());
+        assert(store.olderMailNotice().contains("5 older messages"));
+
+        writePhase(phaseFile, "p3_drop");
+        errs.clear();
+        store.syncAll();
+        waitDone(store);
+        assert(!store.messageById("acc-main:uid:500:6").isEmpty());
+        assert(!store.messageById("acc-main:uid:500:7").isEmpty());
+        assert(!store.messageById("acc-main:uid:500:8").isEmpty());
+        assert(store.messageById("acc-main:uid:500:9").isEmpty());
+        assert(store.messageById("acc-main:uid:500:10").isEmpty());
+        assert(!errs.isEmpty());
+
+        writePhase(phaseFile, "p4_recover");
+        store.syncAll();
+        waitDone(store);
+        assert(!store.messageById("acc-main:uid:500:9").isEmpty());
+        assert(!store.messageById("acc-main:uid:500:10").isEmpty());
+
+        writePhase(phaseFile, "p5_self");
+        store.syncAll();
+        waitDone(store);
+        assert(!store.messageById("sent-local-1").isEmpty());
+        assert(store.messageById("sent-local-1").value("mailbox").toString() == "sent");
+        assert(!store.messageById("acc-main:uid:500:11").isEmpty());
+        assert(store.messageById("acc-main:uid:500:11").value("mailbox").toString() == "inbox");
+        int archMatches = 0;
+        for (const QVariant &mv : store.messages()) {
+            if (mv.toMap().value("messageId").toString() == "<archived-copy@vd.test>")
+                ++archMatches;
+        }
+        assert(archMatches == 1);
+    }
+
+    {
+        MailStore reopened(dataDir);
+        assert(reopened.olderMailNotice().contains("5 older messages"));
+        assert(!reopened.messageById("acc-main:uid:500:11").isEmpty());
+        assert(!reopened.messageById("sent-local-1").isEmpty());
+    }
+
+    ambrosia::mail::ImapReadOnlySession::setTestMaxMessageBytes(0);
+    std::cout << "VD_MAILSYNC_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const compile = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero", ...baseInc, `-I${ROOT}`,
+                    testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
+                    mocStore, mocImap,
+                    "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
+                    "-framework", "QtNetwork", "-framework", "QtDBus",
+                    `-Wl,-rpath,${qtLib}`, "-o", testBin,
+                ],
+                { encoding: "utf8", timeout: 45000 },
+            );
+            if (compile.status !== 0)
+                throw new Error(`clang++ test_vd_mailsync failed:\n${compile.stderr}`);
+
+            const vdHome = join(tmp, "vd-home");
+            const vdCfg = join(vdHome, ".config");
+            mkdirSync(vdCfg, { recursive: true });
+            const run = spawnSync(
+                testBin,
+                [join(tmp, "vd-data"), phaseFile, certPem, String(ports.main), String(ports.older), String(ports.inject)],
+                {
+                    encoding: "utf8",
+                    timeout: 30000,
+                    env: { ...process.env, HOME: vdHome, XDG_CONFIG_HOME: vdCfg },
+                },
+            );
+            if (run.status !== 0)
+                throw new Error(`test_vd_mailsync failed (status=${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("VD_MAILSYNC_OK");
+
+            const audit = JSON.parse(readFileSync(auditFile, "utf8"));
+            expect(audit.starttls_handshakes).toBe(0);
+            expect(audit.cleartext_logins).toBe(0);
+            expect(audit.fetches_by_phase["main:p1"]).not.toContain("2");
+            expect(audit.fetches_by_phase["main:p1"]).toContain("1");
+            expect(audit.fetches_by_phase["main:p1"]).toContain("4");
+            expect(audit.fetches_by_phase["main:p4_recover"]).toEqual(["9", "10"]);
+            expect(audit.fetches_by_phase["main:p2"]).toEqual(["5"]);
         } finally {
             try { serverProc?.kill(); } catch {}
             spawnSync("chmod", ["-R", "u+rwx", tmp]);

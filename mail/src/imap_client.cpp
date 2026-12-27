@@ -17,10 +17,16 @@ constexpr qint64 kMaxReadChunk = 256 * 1024;
 } // namespace
 
 QList<QSslCertificate> ImapReadOnlySession::s_testCaCerts;
+qint64 ImapReadOnlySession::s_testMaxMessageBytes = 0;
 
 void ImapReadOnlySession::setTestCaCertificates(const QList<QSslCertificate> &certs)
 {
     s_testCaCerts = certs;
+}
+
+void ImapReadOnlySession::setTestMaxMessageBytes(qint64 maxBytes)
+{
+    s_testMaxMessageBytes = maxBytes;
 }
 
 ImapTarget parseImapTarget(const QString &rawHost)
@@ -156,15 +162,18 @@ void ImapReadOnlySession::start(const ImapTarget &target,
                                 SelectUidsFn selectUids,
                                 MessageFn onMessage,
                                 FinishFn onFinished,
-                                int timeoutMs)
+                                int timeoutMs,
+                                SkippedFn onSkipped)
 {
     m_target = target;
     m_emailUtf8 = email.trimmed().toUtf8();
     m_passUtf8 = password.toUtf8();
     m_selectUids = std::move(selectUids);
     m_onMessage = std::move(onMessage);
+    m_onSkipped = std::move(onSkipped);
     m_onFinished = std::move(onFinished);
     m_timeoutMs = std::max(1000, timeoutMs);
+    m_maxMessageBytes = s_testMaxMessageBytes > 0 ? s_testMaxMessageBytes : kMaxLiteralBytes;
 
     if (!m_target.ok) {
         finish(false, m_target.error.isEmpty() ? QStringLiteral("Invalid IMAP target") : m_target.error);
@@ -285,10 +294,10 @@ void ImapReadOnlySession::onReadyRead()
 
 void ImapReadOnlySession::processBuffer()
 {
-    while (m_state != State::Done && !m_buf.isEmpty()) {
+    while (m_state != State::Done && m_state != State::WaitEncrypted && !m_buf.isEmpty()) {
         if (m_literalRemaining >= 0) {
             if (m_literalRemaining == 0) {
-                if (m_state == State::WaitFetch && m_expectingBodyLiteral)
+                if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
                     m_fetchBody = m_currentLiteral;
                 m_currentLiteral.clear();
                 m_literalRemaining = -1;
@@ -296,12 +305,12 @@ void ImapReadOnlySession::processBuffer()
                 continue;
             }
             const qint64 take = std::min<qint64>(m_literalRemaining, m_buf.size());
-            if (m_state == State::WaitFetch && m_expectingBodyLiteral)
+            if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
                 m_currentLiteral.append(m_buf.constData(), int(take));
             m_buf.remove(0, int(take));
             m_literalRemaining -= take;
             if (m_literalRemaining == 0) {
-                if (m_state == State::WaitFetch && m_expectingBodyLiteral)
+                if (m_state == State::WaitFetch && m_expectingBodyLiteral && !m_discardingOversizedLiteral)
                     m_fetchBody = m_currentLiteral;
                 m_currentLiteral.clear();
                 m_literalRemaining = -1;
@@ -326,8 +335,9 @@ void ImapReadOnlySession::processBuffer()
                 bool okNum = false;
                 const qint64 litLen = numPart.toLongLong(&okNum);
                 if (okNum && litLen >= 0) {
-                    if (litLen > kMaxLiteralBytes) {
-                        finish(false, QStringLiteral("IMAP message exceeded 32 MB limit"));
+                    const qint64 hardDrainLimit = std::max<qint64>(m_maxMessageBytes * 8, 128 * 1024 * 1024);
+                    if (litLen > hardDrainLimit) {
+                        finish(false, QStringLiteral("IMAP literal exceeded safe drain limit"));
                         return;
                     }
                     if (m_state == State::WaitFetch) {
@@ -337,8 +347,14 @@ void ImapReadOnlySession::processBuffer()
                             || lineStr.contains(QLatin1String("BODY.PEEK[]"), Qt::CaseInsensitive);
                     }
                     m_currentLiteral.clear();
-                    if (m_expectingBodyLiteral && litLen > 0)
+                    if (litLen > m_maxMessageBytes) {
+                        // Drain oversized literal without buffering or aborting the session so remaining mail still syncs.
+                        m_discardingOversizedLiteral = true;
+                        m_oversizedLiteralSize = litLen;
+                        m_fetchBody.clear();
+                    } else if (m_expectingBodyLiteral && litLen > 0) {
                         m_currentLiteral.reserve(int(litLen));
+                    }
                     m_literalRemaining = litLen;
                     continue;
                 }
@@ -394,6 +410,19 @@ void ImapReadOnlySession::handleLine(const QByteArray &lineBytes)
                     m_foundUids.append(uid);
             }
         }
+    } else if (m_state == State::WaitSizes) {
+        static const QRegularExpression uidRe(QStringLiteral("\\bUID\\s+(\\d+)"),
+                                              QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression sizeRe(QStringLiteral("\\bRFC822\\.SIZE\\s+(\\d+)"),
+                                               QRegularExpression::CaseInsensitiveOption);
+        const auto um = uidRe.match(line);
+        const auto sm = sizeRe.match(line);
+        if (um.hasMatch() && sm.hasMatch()) {
+            bool okSz = false;
+            const qint64 sz = sm.captured(1).toLongLong(&okSz);
+            if (okSz && sz >= 0)
+                m_uidSizes.insert(um.captured(1), sz);
+        }
     } else if (m_state == State::WaitFetch) {
         m_fetchMeta += line + QLatin1Char(' ');
     }
@@ -404,6 +433,12 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
     if (status != QLatin1String("OK")) {
         if (m_state == State::WaitLogout) {
             finish(true, {});
+            return;
+        }
+        if (m_state == State::WaitSizes) {
+            // If a server rejects RFC822.SIZE, fall back to fetching bodies directly (oversized literals are still drained safely).
+            m_sizeQueue.clear();
+            fetchNextUid();
             return;
         }
         finish(false, rest.isEmpty() ? QStringLiteral("IMAP command rejected (%1)").arg(status) : rest);
@@ -419,6 +454,11 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
         sendCommand("STARTTLS", State::WaitStartTls);
         break;
     case State::WaitStartTls:
+        // CVE-2011-0411: reject any pipelined plaintext trailing bytes left after STARTTLS OK before encryption begins.
+        if (!m_buf.isEmpty() || m_socket.bytesAvailable() > 0) {
+            finish(false, QStringLiteral("Protocol error: unexpected plaintext data after STARTTLS"));
+            return;
+        }
         m_state = State::WaitEncrypted;
         m_timer.start(m_timeoutMs);
         m_socket.startClientEncryption();
@@ -439,9 +479,31 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
     case State::WaitSearch:
         if (m_selectUids)
             m_fetchQueue = m_selectUids(m_uidValidity, m_foundUids);
-        fetchNextUid();
+        m_sizeQueue = m_fetchQueue;
+        m_uidSizes.clear();
+        if (m_sizeQueue.isEmpty())
+            fetchNextUid();
+        else
+            fetchNextSizeChunk();
+        break;
+    case State::WaitSizes:
+        if (m_sizeQueue.isEmpty())
+            fetchNextUid();
+        else
+            fetchNextSizeChunk();
         break;
     case State::WaitFetch: {
+        if (m_discardingOversizedLiteral) {
+            const qint64 droppedSize = m_oversizedLiteralSize;
+            m_discardingOversizedLiteral = false;
+            m_oversizedLiteralSize = 0;
+            m_fetchMeta.clear();
+            m_fetchBody.clear();
+            if (m_onSkipped)
+                m_onSkipped(m_currentUid, droppedSize);
+            fetchNextUid();
+            break;
+        }
         bool seen = false;
         bool flagged = false;
         parseFetchFlags(m_fetchMeta, seen, flagged);
@@ -460,18 +522,39 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
     }
 }
 
-void ImapReadOnlySession::fetchNextUid()
+void ImapReadOnlySession::fetchNextSizeChunk()
 {
-    if (m_fetchQueue.isEmpty()) {
-        sendCommand("LOGOUT", State::WaitLogout);
+    if (m_sizeQueue.isEmpty()) {
+        fetchNextUid();
         return;
     }
-    m_currentUid = m_fetchQueue.takeFirst();
-    m_fetchMeta.clear();
-    m_fetchBody.clear();
-    // Double protection: EXAMINE is read-only AND BODY.PEEK[] explicitly avoids setting \Seen!
-    const QByteArray cmd = "UID FETCH " + m_currentUid.toLatin1() + " (FLAGS BODY.PEEK[])";
-    sendCommand(cmd, State::WaitFetch);
+    constexpr int kSizeChunk = 200;
+    const QStringList chunk = m_sizeQueue.mid(0, kSizeChunk);
+    m_sizeQueue.remove(0, chunk.size());
+    const QByteArray cmd = "UID FETCH " + chunk.join(QLatin1Char(',')).toLatin1() + " (UID RFC822.SIZE)";
+    sendCommand(cmd, State::WaitSizes);
+}
+
+void ImapReadOnlySession::fetchNextUid()
+{
+    while (!m_fetchQueue.isEmpty()) {
+        m_currentUid = m_fetchQueue.takeFirst();
+        const qint64 knownSize = m_uidSizes.value(m_currentUid, -1);
+        if (knownSize > m_maxMessageBytes) {
+            if (m_onSkipped)
+                m_onSkipped(m_currentUid, knownSize);
+            continue;
+        }
+        m_fetchMeta.clear();
+        m_fetchBody.clear();
+        m_discardingOversizedLiteral = false;
+        m_oversizedLiteralSize = 0;
+        // Double protection: EXAMINE is read-only AND BODY.PEEK[] explicitly avoids setting \Seen!
+        const QByteArray cmd = "UID FETCH " + m_currentUid.toLatin1() + " (FLAGS BODY.PEEK[])";
+        sendCommand(cmd, State::WaitFetch);
+        return;
+    }
+    sendCommand("LOGOUT", State::WaitLogout);
 }
 
 void ImapReadOnlySession::finish(bool ok, const QString &error)

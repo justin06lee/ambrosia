@@ -522,8 +522,11 @@ Window {
             Prefs.sendFromAccount = "auto";
     }
     property string saveErrorText: ""
-    property bool olderNoticeDismissed: false
-    readonly property string olderMailNoticeText: olderNoticeDismissed ? "" : String(MailStore.olderMailNotice || "")
+    property string dismissedOlderNoticeText: ""
+    readonly property string olderMailNoticeText: {
+        const cur = String(MailStore.olderMailNotice || "");
+        return (cur === "" || cur === dismissedOlderNoticeText) ? "" : cur;
+    }
     function reportSaveError(msg) {
         saveErrorText = String(msg || qsTr("Couldn’t save mail changes."));
         mailSaveErrorTimer.restart();
@@ -538,10 +541,6 @@ Window {
         function onAccountsChanged() { win.reconcileSendFromAccount(); }
         function onSaveError(message) { win.reportSaveError(message); }
         function onSyncError(message) { win.reportSaveError(message); }
-        function onSyncingChanged() {
-            if (MailStore.syncing)
-                win.olderNoticeDismissed = false;
-        }
         function onMessageMigrated(oldId, newId) {
             if (!oldId || !newId || oldId === newId)
                 return;
@@ -2536,7 +2535,7 @@ Window {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: win.olderNoticeDismissed = true
+                        onClicked: win.dismissedOlderNoticeText = String(MailStore.olderMailNotice || "")
                     }
                 }
             }
