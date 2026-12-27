@@ -13370,6 +13370,45 @@ int main(int argc, char **argv) {
     // Subsequent set() on folderViewsJson now succeeds cleanly!
     assert(FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("list"), true));
 
+    // 3) Round XZ: saveJsonObject, saveSmartFolder (add + single-write rename), and removeSmartFolder
+    //    MUST check QSettings::status() after sync() on a read-only file/dir and leave old entries intact!
+    const QUrl sf1(QStringLiteral("search:?kind=document&title=Invoices"));
+    const QUrl sf2(QStringLiteral("search:?kind=document&title=Taxes"));
+    const QUrl sf3(QStringLiteral("search:?kind=image&title=Receipts"));
+    assert(FolderViewPrefs::saveSmartFolder(settings, QStringLiteral("Invoices"), sf1));
+    assert(FolderViewPrefs::loadSmartFolders(settings).size() == 1);
+
+    // Make ini + dir read-only -> QSettings::sync() fails with AccessError!
+    assert(QFile::setPermissions(ini, QFileDevice::ReadOwner));
+    assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+    {
+        QSettings roSettings(ini, QSettings::IniFormat);
+        bool corrupt = true;
+        // Single-write rename on read-only disk MUST return false (not corrupt) AND preserve "Invoices"!
+        assert(!FolderViewPrefs::saveSmartFolder(roSettings, QStringLiteral("Taxes"), sf2, sf1, &corrupt));
+        assert(!corrupt);
+        assert(!FolderViewPrefs::saveSmartFolder(roSettings, QStringLiteral("Receipts"), sf3, {}, &corrupt));
+        assert(!corrupt);
+        assert(!FolderViewPrefs::removeSmartFolder(roSettings, sf1, &corrupt));
+        assert(!corrupt);
+        assert(!FolderViewPrefs::set(roSettings, QUrl::fromLocalFile(tmpDir), QStringLiteral("icon"), false, &corrupt));
+        assert(!corrupt);
+        const QVariantList stillThere = FolderViewPrefs::loadSmartFolders(roSettings);
+        assert(stillThere.size() == 1);
+        assert(stillThere[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("Invoices"));
+    }
+    assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+    assert(QFile::setPermissions(ini, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    // Writable again: single-write rename atomically replaces Invoices -> Taxes in place!
+    {
+        QSettings rwSettings(ini, QSettings::IniFormat);
+        assert(FolderViewPrefs::saveSmartFolder(rwSettings, QStringLiteral("Taxes"), sf2, sf1));
+        const QVariantList renamed = FolderViewPrefs::loadSmartFolders(rwSettings);
+        assert(renamed.size() == 1);
+        assert(renamed[0].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("Taxes"));
+        assert(renamed[0].toMap().value(QStringLiteral("url")).toString() == sf2.toString());
+    }
+
     std::puts("XR_GUARDS_OK");
     return 0;
 }

@@ -4,12 +4,14 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
 #include <QSettings>
 #include <QString>
 #include <QUrl>
+#include <QVariantList>
 #include <QVariantMap>
 
 namespace FolderViewPrefs {
@@ -49,14 +51,24 @@ inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKe
     return doc.object();
 }
 
-inline void saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
+inline bool saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
 {
+    const bool hadPrev = settings.contains(settingsKey);
+    const QVariant prev = hadPrev ? settings.value(settingsKey) : QVariant();
     if (map.isEmpty())
         settings.remove(settingsKey);
     else
         settings.setValue(settingsKey,
                           QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)));
     settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        if (hadPrev)
+            settings.setValue(settingsKey, prev);
+        else
+            settings.remove(settingsKey);
+        return false;
+    }
+    return true;
 }
 
 // Back up a single corrupt key's raw value beside `settings.fileName()` before
@@ -113,9 +125,9 @@ inline QJsonObject loadMap(QSettings &settings, bool *okOut = nullptr)
     return loadJsonObject(settings, QStringLiteral("folderViewsJson"), okOut);
 }
 
-inline void saveMap(QSettings &settings, const QJsonObject &map)
+inline bool saveMap(QSettings &settings, const QJsonObject &map)
 {
-    saveJsonObject(settings, QStringLiteral("folderViewsJson"), map);
+    return saveJsonObject(settings, QStringLiteral("folderViewsJson"), map);
 }
 
 inline QVariantMap get(QSettings &settings, const QUrl &url)
@@ -130,38 +142,46 @@ inline QVariantMap get(QSettings &settings, const QUrl &url)
     return {{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), obj.value(QStringLiteral("browseIn")).toBool(false)}};
 }
 
-inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn)
+inline bool set(QSettings &settings, const QUrl &url, const QString &view, bool browseIn, bool *corruptOut = nullptr)
 {
+    if (corruptOut)
+        *corruptOut = false;
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return true;
     bool ok = true;
     QJsonObject map = loadMap(settings, &ok);
-    if (!ok)
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
         return false;
+    }
     if (!isValidView(view)) {
         map.remove(key);
     } else {
         map.insert(key, QJsonObject{{QStringLiteral("view"), view}, {QStringLiteral("browseIn"), browseIn}});
     }
-    saveMap(settings, map);
-    return true;
+    return saveMap(settings, map);
 }
 
-inline bool clear(QSettings &settings, const QUrl &url)
+inline bool clear(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
 {
+    if (corruptOut)
+        *corruptOut = false;
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return true;
     bool ok = true;
     QJsonObject map = loadMap(settings, &ok);
-    if (!ok)
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
         return false;
+    }
     if (!map.contains(key))
         return true;
     map.remove(key);
-    saveMap(settings, map);
-    return true;
+    return saveMap(settings, map);
 }
 
 // Resolve effective view + browseIn flag for navigating to `url`:
@@ -219,36 +239,157 @@ inline QVariantMap getOptions(QSettings &settings, const QUrl &url)
     return obj.toVariantMap();
 }
 
-inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value)
+inline bool setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value, bool *corruptOut = nullptr)
 {
+    if (corruptOut)
+        *corruptOut = false;
     const QString key = normalizeKey(url);
     if (key.isEmpty() || optKey.isEmpty())
         return true;
     bool ok = true;
     QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
-    if (!ok)
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
         return false;
+    }
     QJsonObject entry = map.value(key).toObject();
     entry.insert(optKey, QJsonValue::fromVariant(value));
     map.insert(key, entry);
-    saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
-    return true;
+    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
 }
 
-inline bool clearOptions(QSettings &settings, const QUrl &url)
+inline bool clearOptions(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
 {
+    if (corruptOut)
+        *corruptOut = false;
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return true;
     bool ok = true;
     QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
-    if (!ok)
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
         return false;
+    }
     if (!map.contains(key))
         return true;
     map.remove(key);
-    saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+    return saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+}
+
+// Smart Folders persistence (sidebar/smartFolders): single-write add/update/rename
+// and remove, checking QSettings::status() after sync() so a full or read-only
+// disk never closes the Save sheet as saved or drops the old entry on rename.
+inline QVariantList loadSmartFolders(QSettings &settings, bool *okOut = nullptr)
+{
+    if (okOut)
+        *okOut = true;
+    const QByteArray raw = settings.value(QStringLiteral("sidebar/smartFolders")).toString().toUtf8();
+    QVariantList out;
+    if (raw.trimmed().isEmpty())
+        return out;
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        if (okOut)
+            *okOut = false;
+        return out;
+    }
+    for (const QJsonValue &v : doc.array()) {
+        const QJsonObject obj = v.toObject();
+        const QString name = obj.value(QStringLiteral("name")).toString().trimmed();
+        const QString urlStr = obj.value(QStringLiteral("url")).toString().trimmed();
+        if (!name.isEmpty() && urlStr.startsWith(QStringLiteral("search:")))
+            out << QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("url"), urlStr}};
+    }
+    return out;
+}
+
+inline bool writeSmartFoldersArray(QSettings &settings, const QJsonArray &arr)
+{
+    const QString key = QStringLiteral("sidebar/smartFolders");
+    const bool hadPrev = settings.contains(key);
+    const QVariant prev = hadPrev ? settings.value(key) : QVariant();
+    settings.setValue(key, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        if (hadPrev)
+            settings.setValue(key, prev);
+        else
+            settings.remove(key);
+        return false;
+    }
     return true;
+}
+
+inline bool saveSmartFolder(QSettings &settings, const QString &name, const QUrl &url,
+                            const QUrl &replaceUrl = {}, bool *corruptOut = nullptr)
+{
+    if (corruptOut)
+        *corruptOut = false;
+    const QString clean = name.trimmed();
+    const QString urlStr = url.toString().trimmed();
+    if (clean.isEmpty() || !urlStr.startsWith(QStringLiteral("search:")))
+        return false;
+    bool ok = true;
+    const QVariantList cur = loadSmartFolders(settings, &ok);
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
+        return false;
+    }
+    const QString replaceStr = replaceUrl.toString().trimmed();
+    QJsonArray arr;
+    bool inserted = false;
+    for (const QVariant &item : cur) {
+        const QVariantMap m = item.toMap();
+        const QString existingName = m.value(QStringLiteral("name")).toString();
+        const QString existingUrl = m.value(QStringLiteral("url")).toString();
+        const bool isTarget = (!replaceStr.isEmpty() && existingUrl == replaceStr)
+            || existingUrl == urlStr
+            || existingName.compare(clean, Qt::CaseInsensitive) == 0;
+        if (isTarget) {
+            if (!inserted) {
+                arr.append(QJsonObject{{QStringLiteral("name"), clean}, {QStringLiteral("url"), urlStr}});
+                inserted = true;
+            }
+            continue;
+        }
+        arr.append(QJsonObject{{QStringLiteral("name"), existingName}, {QStringLiteral("url"), existingUrl}});
+    }
+    if (!inserted)
+        arr.append(QJsonObject{{QStringLiteral("name"), clean}, {QStringLiteral("url"), urlStr}});
+    return writeSmartFoldersArray(settings, arr);
+}
+
+inline bool removeSmartFolder(QSettings &settings, const QUrl &url, bool *corruptOut = nullptr)
+{
+    if (corruptOut)
+        *corruptOut = false;
+    bool ok = true;
+    const QVariantList cur = loadSmartFolders(settings, &ok);
+    if (!ok) {
+        if (corruptOut)
+            *corruptOut = true;
+        return false;
+    }
+    const QString urlStr = url.toString().trimmed();
+    QJsonArray arr;
+    bool removed = false;
+    for (const QVariant &item : cur) {
+        const QVariantMap m = item.toMap();
+        if (m.value(QStringLiteral("url")).toString() == urlStr) {
+            removed = true;
+            continue;
+        }
+        arr.append(QJsonObject{{QStringLiteral("name"), m.value(QStringLiteral("name")).toString()},
+                               {QStringLiteral("url"), m.value(QStringLiteral("url")).toString()}});
+    }
+    if (!removed)
+        return true;
+    return writeSmartFoldersArray(settings, arr);
 }
 
 } // namespace FolderViewPrefs

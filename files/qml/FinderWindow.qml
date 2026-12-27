@@ -626,10 +626,9 @@ Window {
         const prevUrl = editingSmartUrl;
         const wasRenameOnly = editingSmartBaseUrl !== "";
         if (prevUrl !== "" && prevUrl !== savedUrl.toString()) {
-            if (Prefs.removeSmartFolder(Qt.url(prevUrl)) === false)
+            if (Prefs.renameSmartFolder(Qt.url(prevUrl), clean, savedUrl) === false)
                 return;
-        }
-        if (saveSearchAcc.addToSidebar || prevUrl !== "") {
+        } else if (saveSearchAcc.addToSidebar || prevUrl !== "") {
             if (Prefs.addSmartFolder(clean, savedUrl) === false)
                 return;
         }

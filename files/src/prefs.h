@@ -85,6 +85,7 @@ public:
     Q_INVOKABLE void removeCustomFavorite(const QUrl &url);
     QVariantList smartFolders() const;
     Q_INVOKABLE bool addSmartFolder(const QString &name, const QUrl &url);
+    Q_INVOKABLE bool renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUrl &newUrl);
     Q_INVOKABLE bool removeSmartFolder(const QUrl &url);
     Q_INVOKABLE bool resetCorruptKey(const QString &settingsKey);
 
@@ -183,5 +184,6 @@ private:
     mutable QSettings m_settings;
     QFileSystemWatcher m_watcher;
     int m_tab = 0;
-    bool m_folderViewCorruptWarned = false;
+    bool m_folderViewsCorruptWarned = false;
+    bool m_folderOptionsCorruptWarned = false;
 };
