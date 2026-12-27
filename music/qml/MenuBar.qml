@@ -27,7 +27,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
         Platform.MenuItem { text: "New Smart Playlist…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.win.openSmartPlaylist() }
         Platform.MenuItem { text: "Edit Playlist Description…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.openPlaylistDescription() }
-        Platform.MenuItem { text: "Delete Playlist"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: { Library.deletePlaylist(bar.win.selectedPlaylist); bar.win.go("playlists", ""); } }
+        Platform.MenuItem { text: "Delete Playlist"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.deletePlaylistWithUndo(bar.win.selectedPlaylist) }
         Platform.MenuItem { text: "Burn Playlist to Disc…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.openBurnSettings() }
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
         Menu {
@@ -41,7 +41,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Convert ID3 Tags…"; onTriggered: bar.win.openConvertID3() }
         Platform.MenuItem { text: "Home Sharing Settings…"; onTriggered: bar.win.openHomeSharing() }
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+Shift+R"; enabled: !!(Library.currentTrack && Library.currentTrack.path); onTriggered: bar.win.revealCurrentTrack() }
-        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.win.openPrint() }
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.win.printableTracks().length > 0; onTriggered: bar.win.openPrint() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
@@ -50,8 +50,26 @@ Platform.MenuBar {
         title: "Edit"
         readonly property var field: (bar.win.activeFocusItem, bar.win.activeTextField())
         readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canUndo) f.undo(); } }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.win.undoMusicActionLabel !== "" ? ("Undo " + bar.win.undoMusicActionLabel) : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.win.canUndoMusicAction
+            onTriggered: {
+                const f = bar.win.activeTextField();
+                if (f) { if (f.canUndo) f.undo(); }
+                else bar.win.undoMusicAction();
+            }
+        }
+        Platform.MenuItem {
+            text: editMenu.field === null && bar.win.redoMusicActionLabel !== "" ? ("Redo " + bar.win.redoMusicActionLabel) : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.win.canRedoMusicAction
+            onTriggered: {
+                const f = bar.win.activeTextField();
+                if (f) { if (f.canRedo) f.redo(); }
+                else bar.win.redoMusicAction();
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0 && !editMenu.field.readOnly; onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit && !f.readOnly) f.cut(); } }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit) f.copy(); } }
@@ -79,9 +97,11 @@ Platform.MenuBar {
     }
     Menu {
         title: "Controls"
-        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: editMenu.field === null ? "Space" : ""; onTriggered: Library.togglePlay() }
-        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; onTriggered: Library.next() }
-        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; onTriggered: Library.previous() }
+        readonly property bool hasTracks: (Library.tracks && Library.tracks.length > 0) || Boolean(Library.currentTrack && Library.currentTrack.path)
+        readonly property bool hasQueue: (Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)
+        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: editMenu.field === null ? "Space" : ""; enabled: hasTracks; onTriggered: Library.togglePlay() }
+        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; enabled: hasQueue; onTriggered: Library.next() }
+        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; enabled: hasQueue; onTriggered: Library.previous() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Increase Volume"; shortcut: "Ctrl+Up"; onTriggered: Library.volume = Math.min(1, Library.volume + 0.1) }
         Platform.MenuItem { text: "Decrease Volume"; shortcut: "Ctrl+Down"; onTriggered: Library.volume = Math.max(0, Library.volume - 0.1) }
@@ -91,7 +111,7 @@ Platform.MenuBar {
             text: (Library.favorites, Library.isFavorite(Library.currentTrack.path || "")) ? "Undo Favorite" : "Favorite"
             shortcut: "Ctrl+Shift+L"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
-            onTriggered: Library.toggleFavorite(Library.currentTrack.path)
+            onTriggered: bar.win.toggleFavoriteWithUndo(Library.currentTrack.path)
         }
         Platform.MenuItem {
             text: "Go to Current Song"

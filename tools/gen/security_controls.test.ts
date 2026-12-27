@@ -8580,4 +8580,248 @@ int main() {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round WA: real Music MusicWindow.qml supports Undo/Redo for playlist removal, playlist deletion & favorite and guards empty-library menus", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-wa-music-"));
+        try {
+            const modDir = join(tmp, "qml", "Music");
+            mkdirSync(modDir, { recursive: true });
+            for (const f of readdirSync(join(ROOT, "music/qml"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "music/qml", f)));
+            }
+            for (const f of readdirSync(join(ROOT, "kit"))) {
+                if (f.endsWith(".qml") || f.endsWith(".js") || f.endsWith(".mjs"))
+                    writeFileSync(join(modDir, f), readFileSync(join(ROOT, "kit", f)));
+            }
+            writeFileSync(
+                join(modDir, "MockApp.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property string accentName: "red"
+    property string highlightName: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal raiseRequested()
+    signal mediaFolderChosen(string displayPath, string absPath)
+    signal importFilesChosen(var files)
+    signal importPlaylistChosen(string filePath)
+    signal exportPlaylistTargetChosen(string filePath)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function openUrl(u) {}
+    function reveal(p) {}
+    function chooseFiles() {}
+    function chooseImportPlaylist() {}
+    function chooseExportPlaylist(n) {}
+    function chooseMediaFolder(win, loc) {}
+    function copyText(t) {}
+    function writeTextFile(p, c) { return true; }
+    function readTextFile(p) { return ""; }
+    function shareText(t, s, b) {}
+}
+`,
+            );
+            writeFileSync(
+                join(modDir, "MockLibrary.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var tracks: [
+        { path: "/tmp/m/song1.mp3", title: "Song One", artist: "Artist A", album: "Album A", albumKey: "alb1", duration: 180000, trackNumber: 1, year: 2026, genre: "Pop", dateAdded: 1700000000 },
+        { path: "/tmp/m/song2.mp3", title: "Song Two", artist: "Artist B", album: "Album B", albumKey: "alb2", duration: 200000, trackNumber: 2, year: 2026, genre: "Rock", dateAdded: 1700000001 }
+    ]
+    property var albums: []
+    property var artists: []
+    property var playlists: [{ id: "pl-1", name: "Road Trip", tracks: ["/tmp/m/song1.mp3", "/tmp/m/song2.mp3"] }]
+    property var favorites: ({})
+    property var currentTrack: tracks[0]
+    property var queue: [tracks[0]]
+    property int queueIndex: 0
+    property bool playing: false
+    property real volume: 0.8
+    property bool muted: false
+    property bool shuffle: false
+    property string repeatMode: "off"
+    property int position: 0
+    property int duration: 180000
+    property string lyrics: ""
+    property bool scanning: false
+    property bool failNextMutation: false
+    property int nextPlSeq: 2
+    signal libraryChanged()
+    signal playbackChanged()
+    signal saveError(string message)
+    function tracksForAlbum(k) { return tracks.filter(t => t.albumKey === k); }
+    function tracksForArtist(a) { return tracks.filter(t => t.artist === a); }
+    function tracksForPlaylist(id) {
+        const pl = playlists.find(p => p.id === id);
+        if (!pl) return [];
+        return pl.tracks.map(p => tracks.find(t => t.path === p)).filter(Boolean);
+    }
+    function search(q) { return tracks; }
+    function recentTracks() { return tracks; }
+    function isFavorite(p) { return Boolean(favorites[p]); }
+    function toggleFavorite(p) {
+        if (failNextMutation) { failNextMutation = false; return; }
+        const c = Object.assign({}, favorites);
+        c[p] = !c[p];
+        favorites = c;
+        favoritesChanged();
+    }
+    function createPlaylist(name) {
+        if (failNextMutation) { failNextMutation = false; return ""; }
+        const id = "pl-" + (nextPlSeq++);
+        playlists = playlists.concat([{ id: id, name: name, tracks: [] }]);
+        playlistsChanged();
+        return id;
+    }
+    function renamePlaylist(id, name) {}
+    function deletePlaylist(id) {
+        if (failNextMutation) { failNextMutation = false; return; }
+        playlists = playlists.filter(p => p.id !== id);
+        playlistsChanged();
+    }
+    function addToPlaylist(id, path) {
+        if (failNextMutation) { failNextMutation = false; return; }
+        playlists = playlists.map(p => p.id === id && p.tracks.indexOf(path) < 0 ? Object.assign({}, p, { tracks: p.tracks.concat([path]) }) : p);
+        playlistsChanged();
+    }
+    function removeFromPlaylist(id, path) {
+        if (failNextMutation) { failNextMutation = false; return; }
+        playlists = playlists.map(p => p.id === id ? Object.assign({}, p, { tracks: p.tracks.filter(x => x !== path) }) : p);
+        playlistsChanged();
+    }
+    function playFromList(l, i) {}
+    function playTrackPath(p) {}
+    function playNext(p) {}
+    function addToQueue(p) {}
+    function playQueueAt(i) {}
+    function removeFromQueue(i) {}
+    function clearQueue() {}
+    function togglePlay() {}
+    function next() {}
+    function previous() {}
+    function seek(ms) {}
+    function rescan() {}
+    function setMediaLocation(p) {}
+    function setEq(on, gains) {}
+    function setCrossfade(on, s) {}
+    function setSoundCheck(on) {}
+    function setPlayCount(p, n) {}
+    function updateTrackMeta(p, m) { return true; }
+    function exportPlaylistM3u(id, t) { return true; }
+    function importPlaylistM3u(f) { return ""; }
+    function makePrintPdf(t, trs, m, th, u) { return false; }
+}
+`,
+            );
+            const qmldir = ["module Music", "singleton Prefs 1.0 Prefs.qml", "singleton App 1.0 MockApp.qml", "singleton Library 1.0 MockLibrary.qml"];
+            for (const f of readdirSync(modDir).sort()) {
+                if (!f.endsWith(".qml")) continue;
+                const stem = f.slice(0, -4);
+                if (["Prefs", "MockApp", "MockLibrary", "Look"].includes(stem)) continue;
+                qmldir.push(`${stem} 1.0 ${f}`);
+            }
+            if (existsSync(join(modDir, "Look.qml")))
+                qmldir.push("singleton Look 1.0 Look.qml");
+            writeFileSync(join(modDir, "qmldir"), qmldir.join("\n") + "\n");
+
+            const tst = join(tmp, "tst_music_wa.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import Music
+
+Item {
+    width: 1000; height: 700
+    MusicWindow { id: win; visible: true }
+
+    TestCase {
+        name: "MusicUndoAndGuards"
+        when: windowShown
+
+        function test_undo_redo_and_empty_guards() {
+            Theme.reduceMotion = true;
+            wait(50);
+            compare(win.canUndoMusicAction, false);
+            // 1) Refused favorite must NOT push bogus undo step!
+            Library.failNextMutation = true;
+            compare(win.toggleFavoriteWithUndo("/tmp/m/song1.mp3"), false);
+            compare(win.canUndoMusicAction, false);
+            // 2) Favorite -> Undo -> Redo -> Undo
+            compare(win.toggleFavoriteWithUndo("/tmp/m/song1.mp3"), true);
+            compare(Library.isFavorite("/tmp/m/song1.mp3"), true);
+            compare(win.canUndoMusicAction, true);
+            verify(win.undoMusicAction());
+            compare(Library.isFavorite("/tmp/m/song1.mp3"), false);
+            verify(win.redoMusicAction());
+            compare(Library.isFavorite("/tmp/m/song1.mp3"), true);
+            verify(win.undoMusicAction());
+            compare(Library.isFavorite("/tmp/m/song1.mp3"), false);
+
+            // 3) Remove track from playlist -> Undo restores track -> Redo removes again -> Undo restores!
+            compare(win.removeFromPlaylistWithUndo("pl-1", "/tmp/m/song1.mp3"), true);
+            compare(Library.tracksForPlaylist("pl-1").length, 1);
+            compare(win.undoMusicActionLabel, "Remove from Playlist");
+            verify(win.undoMusicAction());
+            compare(Library.tracksForPlaylist("pl-1").length, 2);
+            verify(win.redoMusicAction());
+            compare(Library.tracksForPlaylist("pl-1").length, 1);
+            verify(win.undoMusicAction());
+            compare(Library.tracksForPlaylist("pl-1").length, 2);
+
+            // 4) Delete playlist -> Undo recreates playlist with both tracks -> Redo deletes again!
+            compare(win.deletePlaylistWithUndo("pl-1"), true);
+            compare(Library.playlists.length, 0);
+            compare(win.undoMusicActionLabel, "Delete Playlist");
+            verify(win.undoMusicAction());
+            compare(Library.playlists.length, 1);
+            compare(Library.playlists[0].name, "Road Trip");
+            compare(Library.tracksForPlaylist(Library.playlists[0].id).length, 2);
+            verify(win.redoMusicAction());
+            compare(Library.playlists.length, 0);
+
+            // 5) Empty library keeps printableTracks() empty (MenuBar Print/Play/Next/Previous disabled)
+            Library.tracks = [];
+            Library.queue = [];
+            Library.currentTrack = ({});
+            compare(win.printableTracks().length, 0);
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const r = spawnSync(
+                runner,
+                ["-input", tst, "-import", join(tmp, "qml"), "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (r.status !== 0)
+                throw new Error(`Round WA MusicWindow test failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
+            expect(r.stdout).toContain("PASS   : qmltestrunner::MusicUndoAndGuards::test_undo_redo_and_empty_guards()");
+            const mb = readFileSync(join(ROOT, "music/qml/MenuBar.qml"), "utf8");
+            expect(mb).toContain('enabled: bar.win.printableTracks().length > 0');
+            expect(mb).toContain('enabled: hasTracks');
+            expect(mb).toContain('enabled: hasQueue');
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
