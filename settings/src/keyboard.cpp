@@ -297,18 +297,22 @@ QJsonObject loadReplacementsObject()
     return QJsonObject{{QStringLiteral("omw"), QStringLiteral("On my way!")}};
 }
 
-void saveReplacementsObject(const QJsonObject &obj)
+bool saveReplacementsObject(const QJsonObject &obj, QString *errOut = nullptr)
 {
     const QString path = replacementsFilePath();
     QDir().mkpath(QFileInfo(path).path());
     QSaveFile out(path);
-    if (out.open(QIODevice::WriteOnly)) {
-        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
-        if (out.write(payload) == payload.size())
-            out.commit();
-        else
-            out.cancelWriting();
+    if (!out.open(QIODevice::WriteOnly)) {
+        if (errOut) *errOut = out.errorString();
+        return false;
     }
+    const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+    if (out.write(payload) != payload.size() || !out.commit()) {
+        if (errOut) *errOut = out.errorString();
+        out.cancelWriting();
+        return false;
+    }
+    return true;
 }
 }
 
@@ -335,7 +339,9 @@ void Keyboard::addTextReplacement(const QString &replace, const QString &with)
     if (!dryRun("add keyboard text replacement")) {
         QJsonObject obj = loadReplacementsObject();
         obj.insert(key, phrase);
-        saveReplacementsObject(obj);
+        QString err;
+        if (!saveReplacementsObject(obj, &err))
+            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
     }
     Q_EMIT changed();
 }
@@ -348,7 +354,9 @@ void Keyboard::removeTextReplacement(const QString &replace)
     if (!dryRun("remove keyboard text replacement")) {
         QJsonObject obj = loadReplacementsObject();
         obj.remove(key);
-        saveReplacementsObject(obj);
+        QString err;
+        if (!saveReplacementsObject(obj, &err))
+            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
     }
     Q_EMIT changed();
 }

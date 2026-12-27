@@ -67,6 +67,25 @@ Window {
     readonly property Appearance appearance: Appearance {}
     MenuBar { settings: win }
 
+    property string saveErrorText: ""
+    function reportSaveError(msg) {
+        saveErrorText = String(msg || qsTr("Couldn’t save settings."));
+        settingsSaveErrorTimer.restart();
+    }
+    Timer {
+        id: settingsSaveErrorTimer
+        interval: 8000
+        onTriggered: win.saveErrorText = ""
+    }
+    Connections {
+        target: Preferences
+        function onSaveError(message) { win.reportSaveError(message); }
+    }
+    Connections {
+        target: Keyboard
+        function onSaveError(message) { win.reportSaveError(message); }
+    }
+
     // Shows a page: ours in the window, or the KDE module standing in for a
     // pane we haven't built, in its own window (the window stays as it is).
     function paneOf(id) {
@@ -345,6 +364,53 @@ Window {
             width: Look.sidebarWidth
             height: parent.height - 2 * Look.sidebarInset
             settings: win
+        }
+
+        Rectangle {
+            id: settingsSaveErrorBanner
+            objectName: "settingsSaveErrorBanner"
+            visible: win.saveErrorText !== ""
+            z: 95
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            width: Math.min(parent.width - 32, settingsSaveErrorRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            color: Theme.dark ? "#542222" : "#fdecec"
+            border.width: 0.75
+            border.color: Theme.dark ? "#a84444" : "#d98282"
+            Row {
+                id: settingsSaveErrorRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "settingsSaveErrorLabel"
+                    text: win.saveErrorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.dark ? "#ffdede" : "#8a1c1c"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Theme.dark ? "#ffb4b4" : "#a82424"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.saveErrorText = ""
+                    }
+                }
+            }
         }
 
         // Resizing by the top and bottom edges: the window keeps its width.

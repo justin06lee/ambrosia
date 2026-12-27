@@ -1674,6 +1674,7 @@ QtObject {
 QtObject {
     property var all: ({ lockShowMessage: true, lockMessage: "Initial", lockShowUser: true, lockShowHints: false, lockShowLiveActivities: true, lockShowPowerButtons: true })
     property var setCalls: []
+    signal saveError(string message)
     function set(k, v) {
         setCalls = setCalls.concat([{ key: k, value: v }]);
         const copy = Object.assign({}, all);
@@ -1758,6 +1759,7 @@ QtObject {
     property bool backlight: false
     property real brightness: 0
     property string inputSources: "English (US)"
+    signal saveError(string message)
     property var availableInputSources: [
         { value: "us", text: "English (US)" },
         { value: "kr", text: "Korean" },
@@ -2037,6 +2039,22 @@ Item {
                 keyClick(Qt.Key_Return, Qt.ControlModifier);
                 tryCompare(msgHost, "open", false);
                 verify(Preferences.setCalls.some(c => c.key === "lockMessage" && c.value === "Desk 4B\\nCall ext 9"));
+
+                // 6. Round UN E2E: Preferences.saveError & Keyboard.saveError surface visible dismissible banner!
+                const setErrBanner = findByName(setWin, "settingsSaveErrorBanner");
+                const setErrLbl = findByName(setWin, "settingsSaveErrorLabel");
+                verify(setErrBanner && setErrLbl);
+                compare(setErrBanner.visible, false);
+                Preferences.saveError("Couldn’t save settings (Permission denied).");
+                wait(20);
+                compare(setErrBanner.visible, true);
+                verify(setErrLbl.text.indexOf("Permission denied") >= 0);
+                setWin.saveErrorText = "";
+                compare(setErrBanner.visible, false);
+                Keyboard.saveError("Couldn’t save text replacements (Read-only file system).");
+                wait(20);
+                compare(setErrBanner.visible, true);
+                verify(setErrLbl.text.indexOf("text replacements") >= 0);
 
                 setWin.close();
             }

@@ -44,6 +44,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void changed();
+    void saveError(const QString &message);
 
 private:
     int m_maxBrightness = 0;
