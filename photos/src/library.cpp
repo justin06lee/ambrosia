@@ -1372,20 +1372,56 @@ bool Library::addToAlbum(const QString &id, const QStringList &paths)
     return true;
 }
 
-void Library::removeFromAlbum(const QString &id, const QStringList &paths)
+bool Library::removeFromAlbum(const QString &id, const QStringList &paths)
 {
     Album *which = album(id);
     if (!which)
-        return;
+        return false;
     const QStringList prev = which->photos;
     which->photos.removeIf([&](const QString &path) { return paths.contains(path); });
     if (which->photos.size() == prev.size())
-        return;
+        return false;
     if (!commitSave(QStringLiteral("album"))) {
         which->photos = prev;
-        return;
+        return false;
     }
     tell(true);
+    return true;
+}
+
+bool Library::insertIntoAlbumAt(const QString &id, const QVariantList &entries)
+{
+    Album *which = album(id);
+    if (!which)
+        return false;
+    const QStringList prev = which->photos;
+    struct Entry { QString path; int index; };
+    QList<Entry> ordered;
+    ordered.reserve(entries.size());
+    for (const QVariant &v : entries) {
+        const QVariantMap m = v.toMap();
+        const QString p = m.value(QStringLiteral("path")).toString();
+        const int idx = m.value(QStringLiteral("index")).toInt();
+        if (!p.isEmpty())
+            ordered.append({p, idx});
+    }
+    std::sort(ordered.begin(), ordered.end(), [](const Entry &a, const Entry &b) { return a.index < b.index; });
+    bool any = false;
+    for (const Entry &e : std::as_const(ordered)) {
+        if (which->photos.contains(e.path))
+            continue;
+        const int at = std::clamp(e.index, 0, int(which->photos.size()));
+        which->photos.insert(at, e.path);
+        any = true;
+    }
+    if (!any)
+        return true;
+    if (!commitSave(QStringLiteral("album"))) {
+        which->photos = prev;
+        return false;
+    }
+    tell(true);
+    return true;
 }
 
 QString Library::albumName(const QString &id) const
@@ -1569,24 +1605,29 @@ int Library::trash(const QStringList &paths)
     return gone;
 }
 
-int Library::rotate(const QStringList &paths, bool left)
+QStringList Library::rotatePaths(const QStringList &paths, bool left)
 {
-    int turned = 0;
+    QStringList turned;
     for (const QString &path : paths) {
         const QDateTime was = QFileInfo(path).lastModified();
         const bool ok = Video::is(path) ? Video::rotate(path, left) : (Shot::turn(path, left) || turnWhole(path, left));
         if (!ok)
             continue;
-        ++turned;
+        turned.append(path);
         // The file's time a second on: a picture with no date of its own
         // keeps its place among the others, and is seen to have changed.
         QFile file(path);
         if (file.open(QIODevice::ReadWrite))
             file.setFileTime(was.addSecs(1), QFileDevice::FileModificationTime);
     }
-    if (turned > 0)
+    if (!turned.isEmpty())
         rescan();
     return turned;
+}
+
+int Library::rotate(const QStringList &paths, bool left)
+{
+    return int(rotatePaths(paths, left).size());
 }
 
 QString Library::trimVideo(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal)
