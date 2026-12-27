@@ -206,7 +206,7 @@ export function scanReachability(rootDir: string): ReachabilityReport {
         }
     }
 
-    // Parse kit/ files referenced in each app's CMakeLists.txt
+    // Parse kit/ files and QT_QML_SOURCE_TYPENAME aliases referenced in each app's CMakeLists.txt
     const appKitFiles = new Map<string, Map<string, string>>();
     for (const grp of byGroup.keys()) {
         const cmPath = join(root, grp, "CMakeLists.txt");
@@ -218,6 +218,14 @@ export function scanReachability(rootDir: string): ReachabilityReport {
             const kitRel = `kit/${typeName}.qml`;
             if (existsSync(join(root, kitRel))) {
                 m.set(typeName, kitRel);
+            }
+        }
+        // Handle set_source_files_properties(<file> PROPERTIES ... QT_QML_SOURCE_TYPENAME <Alias>)
+        for (const match of cm.matchAll(/set_source_files_properties\s*\(\s*([^\s)]+\.qml)\s+PROPERTIES[^)]*QT_QML_SOURCE_TYPENAME\s+([A-Z][A-Za-z0-9_]*)/g)) {
+            const srcRel = relative(root, resolve(root, grp, match[1]!)).replace(/\\/g, "/");
+            const alias = match[2]!;
+            if (existsSync(join(root, srcRel))) {
+                m.set(alias, srcRel);
             }
         }
         appKitFiles.set(grp, m);

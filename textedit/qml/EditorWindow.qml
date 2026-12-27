@@ -717,9 +717,10 @@ Window {
         const stem = dot > 0 ? base.slice(0, dot) : base;
         const folderName = dir === "/" ? "/" : dir.slice(dir.lastIndexOf("/") + 1);
         titlePopover.documentName = stem;
-        titlePopover.tags = "";
+        const existingTags = Places.readTags(local);
+        titlePopover.tags = Array.isArray(existingTags) ? existingTags.join(", ") : "";
         titlePopover.locationLabel = folderName;
-        titlePopover.locked = win.readOnly;
+        titlePopover.locked = win.readOnly || Places.isLocked(local);
         win.titlePopoverOpen = true;
         Qt.callLater(titlePopover.focusName);
     }
@@ -749,11 +750,8 @@ Window {
             finalPath = targetPath;
         }
         const rawTags = titlePopover.tags.trim();
-        if (rawTags !== "") {
-            const tagList = rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
-            if (tagList.length > 0)
-                Places.applyTags(finalPath, tagList);
-        }
+        const tagList = rawTags === "" ? [] : rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
+        Places.applyTags(finalPath, tagList);
     }
     function trashDocument() {
         if (win.file === "")
@@ -2397,6 +2395,10 @@ Window {
                     win.moveDocument();
                 }
                 onLockToggled: (isLocked) => {
+                    if (win.file !== "") {
+                        const local = safeDecode(String(win.file).replace(/^file:\/\//, ""));
+                        Places.setLocked(local, isLocked);
+                    }
                     if (isLocked !== win.readOnly)
                         win.toggleReadOnly();
                 }

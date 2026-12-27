@@ -308,9 +308,10 @@ Window {
         const stem = dot > 0 ? base.slice(0, dot) : base;
         const folderName = dir === "/" ? "/" : dir.slice(dir.lastIndexOf("/") + 1);
         titlePopover.documentName = stem;
-        titlePopover.tags = "";
+        const existingTags = Places.readTags(local);
+        titlePopover.tags = Array.isArray(existingTags) ? existingTags.join(", ") : "";
         titlePopover.locationLabel = folderName;
-        titlePopover.locked = false;
+        titlePopover.locked = Places.isLocked(local);
         win.titlePopoverOpen = true;
         Qt.callLater(titlePopover.focusName);
     }
@@ -344,11 +345,8 @@ Window {
             finalPath = targetPath;
         }
         const rawTags = titlePopover.tags.trim();
-        if (rawTags !== "") {
-            const tagList = rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
-            if (tagList.length > 0)
-                Places.applyTags(finalPath, tagList);
-        }
+        const tagList = rawTags === "" ? [] : rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
+        Places.applyTags(finalPath, tagList);
         takeKeys();
     }
     function duplicateDocument() {
@@ -1406,6 +1404,14 @@ Window {
                 onLocationClicked: {
                     win.titlePopoverOpen = false;
                     win.moveDocument();
+                }
+                onLockToggled: (isLocked) => {
+                    const at = win.pdf ? 0 : win.index;
+                    const cur = win.files[at] ?? "";
+                    if (!cur) return;
+                    const local = win.safeDecode(String(cur).replace(/^file:\/\//, ""));
+                    if (Places.setLocked(local, isLocked))
+                        titlePopover.locked = Places.isLocked(local);
                 }
             }
         }

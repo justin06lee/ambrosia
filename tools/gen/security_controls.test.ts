@@ -2039,4 +2039,183 @@ Item {
             rmSync(dir, { recursive: true, force: true });
         }
     });
+
+    test("Round TA: DocumentTitlebarPopover is reachable in TextEdit & Preview; real DocMeta tags/clear/lock work on disk and popover drives rename/tags/move/lock via qmltestrunner", async () => {
+        const { scanReachability } = await import(join(ROOT, "tools/reachability.ts"));
+        const reach = scanReachability(ROOT);
+        expect(reach.reachableSet.has("kit/DocumentTitlebarPopover.qml")).toBe(true);
+
+        const teWin = readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8");
+        const pvWin = readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8");
+        expect(teWin).toContain("Places.readTags(local)");
+        expect(teWin).toContain("Places.setLocked(local, isLocked)");
+        expect(pvWin).toContain("Places.readTags(local)");
+        expect(pvWin).toContain("Places.isLocked(local)");
+        expect(pvWin).toContain("Places.setLocked(local, isLocked)");
+
+        // 1. Compiled C++ test on kit/docmeta.h against a real file on disk: write tags, read tags, clear tags, lock & unlock
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0)
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        const cppDir = mkdtempSync(join(tmpdir(), "ambrosia-round-ta-cpp-"));
+        try {
+            const cpp = join(cppDir, "test_ta.cpp");
+            const bin = join(cppDir, "test_ta");
+            writeFileSync(
+                cpp,
+                `#include "docmeta.h"
+#include <QFile>
+#include <QFileInfo>
+#include <cstdio>
+#include <cstdlib>
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    const QString path = QString::fromUtf8(argv[1]) + "/sample.txt";
+    { QFile f(path); check(f.open(QIODevice::WriteOnly), "create sample.txt"); f.write("hello"); }
+
+    check(DocMeta::readTags(path).isEmpty(), "initial tags empty");
+    check(DocMeta::writeTags(path, {"Work", "Blue", "Work"}), "write tags");
+    check(DocMeta::readTags(path) == QStringList({"Work", "Blue"}), "read back deduplicated tags");
+
+    // Clearing tags removes user.xdg.tags xattr completely
+    check(DocMeta::writeTags(path, {}), "clear tags");
+    check(DocMeta::readTags(path).isEmpty(), "tags empty after clear");
+
+    // Filesystem write lock & unlock
+    check(!DocMeta::isLocked(path), "initially writable");
+    check(DocMeta::setLocked(path, true), "lock file");
+    check(DocMeta::isLocked(path), "file reports locked");
+    check(DocMeta::setLocked(path, false), "unlock file");
+    check(!DocMeta::isLocked(path), "file writable again");
+
+    std::printf("ROUND_TA_CPP_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "kit"), cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0)
+                throw new Error(`clang++ test_ta failed:\n${compile.stderr}`);
+            const run = spawnSync(bin, [cppDir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0)
+                throw new Error(`test_ta failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_TA_CPP_OK");
+        } finally {
+            rmSync(cppDir, { recursive: true, force: true });
+        }
+
+        // 2. Real qmltestrunner test driving kit/DocumentTitlebarPopover.qml (Name edit + Return, Tags edit, Where click, Lock toggle)
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        const qmlDir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-ta-"));
+        try {
+            const { mkdirSync, symlinkSync } = await import("node:fs");
+            const kitMod = join(qmlDir, "KitTA");
+            mkdirSync(kitMod, { recursive: true });
+            symlinkSync(join(ROOT, "kit/DocumentTitlebarPopover.qml"), join(kitMod, "DocumentTitlebarPopover.qml"));
+            writeFileSync(join(kitMod, "qmldir"), "module KitTA\nDocumentTitlebarPopover 1.0 DocumentTitlebarPopover.qml\n");
+            writeFileSync(
+                join(qmlDir, "tst_titlebar_popover.qml"),
+                `import QtQuick
+import QtTest
+import KitTA
+
+Item {
+    width: 360
+    height: 180
+
+    property int commits: 0
+    property int moves: 0
+    property int cancels: 0
+    property var lockEvents: []
+
+    DocumentTitlebarPopover {
+        id: pop
+        documentName: "original"
+        tags: "Initial"
+        locationLabel: "Documents"
+        canMove: true
+        locked: false
+        onCommitted: commits += 1
+        onLocationClicked: moves += 1
+        onCancelled: cancels += 1
+        onLockToggled: (v) => { lockEvents = lockEvents.concat([v]); pop.locked = v; }
+    }
+
+    TestCase {
+        name: "TitlebarPopoverInteractive"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_rename_tags_move_and_lock() {
+            const nameIn = findByName(pop, "nameInput");
+            const tagsIn = findByName(pop, "tagsInput");
+            const whereBtn = findByName(pop, "whereBtn");
+            const lockBtn = findByName(pop, "lockBtn");
+            verify(nameIn && tagsIn && whereBtn && lockBtn);
+
+            // Edit Name & Tags then press Return -> commits
+            pop.focusName();
+            wait(15);
+            nameIn.text = "renamed-doc";
+            tagsIn.text = "Work, Blue";
+            keyClick(Qt.Key_Return);
+            wait(15);
+            compare(commits, 1);
+            compare(pop.documentName, "renamed-doc");
+            compare(pop.tags, "Work, Blue");
+
+            // Click Where button -> triggers locationClicked (Move To...)
+            mouseClick(whereBtn, whereBtn.width / 2, whereBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(moves, 1);
+
+            // Click Lock button twice -> toggles locked true then false
+            mouseClick(lockBtn, lockBtn.width / 2, lockBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(pop.locked, true);
+            mouseClick(lockBtn, lockBtn.width / 2, lockBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(pop.locked, false);
+            compare(lockEvents.length, 2);
+            compare(lockEvents[0], true);
+            compare(lockEvents[1], false);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner,
+                [
+                    "-platform", "offscreen",
+                    "-import", join(ROOT, "dist/qml"),
+                    "-import", join(ROOT, "tools/qmlshot/stubs"),
+                    "-import", qmlDir,
+                    "-input", qmlDir,
+                ],
+                { encoding: "utf8", timeout: 20000 },
+            );
+            if (run.status !== 0)
+                throw new Error(`qmltestrunner TitlebarPopover failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::TitlebarPopoverInteractive::test_rename_tags_move_and_lock()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(qmlDir, { recursive: true, force: true });
+        }
+    });
 });
