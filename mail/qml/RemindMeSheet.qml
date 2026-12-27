@@ -30,6 +30,7 @@ Item {
 
     implicitWidth: 367
     implicitHeight: 327
+    focus: visible
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
@@ -168,7 +169,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
-            font.variableAxes: ({ opsz: 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, root.dark, 700)
             renderType: Text.NativeRendering
         }
 
@@ -181,7 +183,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 12
-            font.variableAxes: ({ opsz: 12 })
+            font.letterSpacing: Theme.trackingFor(12)
+            font.variableAxes: Theme.axesFor(12, root.dark)
             renderType: Text.NativeRendering
         }
 
@@ -205,12 +208,14 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
         }
 
         StepperControl {
+            objectName: "dateStepper"
             x: 136.5; y: 85
             onStepped: (d) => root.stepDay(d)
         }
@@ -231,16 +236,18 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? " PM" : " AM")
+                text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? "\u202FPM" : "\u202FAM")
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
         }
 
         StepperControl {
+            objectName: "timeStepper"
             x: 287.5; y: 85
             onStepped: (d) => root.stepMinute(d)
         }
@@ -271,14 +278,15 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 700
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, root.dark, 700)
                 renderType: Text.NativeRendering
             }
 
             // Prev / Today / Next mini arrows
             Canvas {
-                x: parent.width - 39; y: 5
-                width: 34; height: 11
+                x: parent.width - 40.5; y: 4
+                width: 35.5; height: 11
                 property color glyphColor: root.calWeekdayInk
                 onGlyphColorChanged: requestPaint()
                 onPaint: {
@@ -292,16 +300,16 @@ Item {
                     ctx.closePath(); ctx.fill();
                     // Center dot
                     ctx.beginPath();
-                    ctx.arc(17, 5.5, 3.3, 0, Math.PI * 2);
+                    ctx.arc(17.75, 5.5, 3.3, 0, Math.PI * 2);
                     ctx.fill();
                     // Right triangle
                     ctx.beginPath();
-                    ctx.moveTo(33.5, 5.5); ctx.lineTo(27.5, 2.0); ctx.lineTo(27.5, 9.0);
+                    ctx.moveTo(35.0, 5.5); ctx.lineTo(29.0, 2.0); ctx.lineTo(29.0, 9.0);
                     ctx.closePath(); ctx.fill();
                 }
-                MouseArea { x: 0; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
-                MouseArea { x: 11; y: 0; width: 12; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
-                MouseArea { x: 23; y: 0; width: 11; height: 11; onClicked: root.stepMonth(1) }
+                MouseArea { objectName: "prevMonthBtn"; x: 0; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
+                MouseArea { objectName: "todayBtn"; x: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
+                MouseArea { objectName: "nextMonthBtn"; x: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(1) }
             }
 
             // Weekday row
@@ -319,7 +327,8 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.weight: 700
-                            font.variableAxes: ({ opsz: 10 })
+                            font.letterSpacing: Theme.trackingFor(10)
+                            font.variableAxes: Theme.axesFor(10, root.dark, 700)
                             renderType: Text.NativeRendering
                         }
                     }
@@ -341,6 +350,7 @@ Item {
                     model: root.calendarCells
                     delegate: Item {
                         required property var modelData
+                        objectName: modelData.inMonth ? ("calDay_" + modelData.day) : ""
                         readonly property bool isSel: modelData.inMonth && modelData.day === root.selectedDay
                         readonly property bool isToday: modelData.inMonth && root.year === root.todayYear && root.month === root.todayMonth && modelData.day === root.todayDay
                         width: 18.5; height: 18
@@ -366,7 +376,8 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.weight: 400
-                            font.variableAxes: ({ opsz: 10 })
+                            font.letterSpacing: Theme.trackingFor(10)
+                            font.variableAxes: Theme.axesFor(10, root.dark)
                             renderType: Text.NativeRendering
                         }
 
@@ -382,8 +393,33 @@ Item {
 
         // Graphical Analog Clock (204.5, 127.5, 120x120)
         Item {
+            objectName: "clockFace"
             x: 204.5; y: 127.5
             width: 120; height: 120
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                function updateFromPoint(mx, my) {
+                    var dx = mx - 60;
+                    var dy = my - 60;
+                    if (dx * dx + dy * dy < 36)
+                        return;
+                    var deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+                    if (deg < 0) deg += 360;
+                    var nextMin = Math.round(deg / 6) % 60;
+                    var prevMin = root.minute;
+                    // Wrap hour cleanly when dragging across 12 o'clock
+                    if (prevMin > 45 && nextMin < 15)
+                        root.stepMinute((60 - prevMin) + nextMin);
+                    else if (prevMin < 15 && nextMin > 45)
+                        root.stepMinute(-(prevMin + (60 - nextMin)));
+                    else
+                        root.minute = nextMin;
+                }
+                onPressed: (mouse) => updateFromPoint(mouse.x, mouse.y)
+                onPositionChanged: (mouse) => { if (pressed) updateFromPoint(mouse.x, mouse.y); }
+            }
 
             Canvas {
                 id: clockCanvas
@@ -462,12 +498,14 @@ Item {
                     color: "#000000"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.variableAxes: ({ opsz: 13 })
+                    font.letterSpacing: Theme.trackingFor(13)
+                    font.variableAxes: Theme.axesFor(13, false)
                     renderType: Text.NativeRendering
                 }
             }
 
             Text {
+                objectName: "ampmToggle"
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 69
                 text: root.isPM ? "PM" : "AM"
@@ -475,7 +513,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, false, 500)
                 renderType: Text.NativeRendering
                 MouseArea {
                     anchors.fill: parent
@@ -486,12 +525,13 @@ Item {
             }
         }
 
-        // Remove button (36, 283, 72.5x24, r=7)
+        // Remove button (36, 283, 72.5x24, r=6)
         Rectangle {
+            objectName: "removeBtn"
             visible: root.showRemove
             x: 36; y: 283
             width: 72.5; height: 24
-            radius: 7
+            radius: 6
             color: remMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
@@ -502,7 +542,8 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -512,11 +553,12 @@ Item {
             }
         }
 
-        // Cancel button (182.5, 283, 66x24, r=7)
+        // Cancel button (182.5, 283, 66x24, r=6)
         Rectangle {
+            objectName: "cancelBtn"
             x: 182.5; y: 283
             width: 66; height: 24
-            radius: 7
+            radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
@@ -527,7 +569,8 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -537,11 +580,12 @@ Item {
             }
         }
 
-        // Schedule button (256.5, 283, 80.5x24, r=7)
+        // Schedule button (256.5, 283, 80.5x24, r=5.5)
         Rectangle {
+            objectName: "scheduleBtn"
             x: 256.5; y: 283
             width: 80.5; height: 24
-            radius: 7
+            radius: 5.5
             color: schedMa.pressed ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
@@ -553,7 +597,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.variableAxes: ({ opsz: 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, true, 500)
                 renderType: Text.NativeRendering
             }
             MouseArea {

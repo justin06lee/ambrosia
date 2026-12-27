@@ -318,3 +318,91 @@ Item {
         rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test("PdfEncryptionViewerPane reflects real per-permission flags and gates Edit button with real mouse clicks", () => {
+    const root = join(import.meta.dir, "..");
+    const runner = "/opt/homebrew/bin/qmltestrunner";
+    const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-encview-"));
+    try {
+        writeFileSync(
+            join(dir, "tst_encview.qml"),
+            `import QtQuick
+import QtTest
+import "file://${join(root, "preview-app/qml")}" as Prev
+
+Item {
+    width: 340
+    height: 430
+    property int edits: 0
+
+    Prev.PdfEncryptionViewerPane {
+        id: pane
+        canEdit: false
+        allowPrinting: false
+        allowCopying: true
+        onEditClicked: edits += 1
+    }
+
+    TestCase {
+        name: "PdfEncryptionViewerInteractive"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_permissions_and_edit_button() {
+            const printBadge = findByName(pane, "permBadge_printing");
+            const copyBadge = findByName(pane, "permBadge_copying");
+            const editBtn = findByName(pane, "editBtn");
+            verify(printBadge !== null && copyBadge !== null && editBtn !== null);
+
+            compare(printBadge.isAllowed, false);
+            compare(copyBadge.isAllowed, true);
+            verify(printBadge.Accessible.name.indexOf("Not allowed") >= 0);
+            verify(copyBadge.Accessible.name.indexOf("Allowed") >= 0);
+
+            // Disabled Edit button ignores real mouse click
+            compare(editBtn.enabled, false);
+            mouseClick(editBtn, editBtn.width / 2, editBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(edits, 0);
+
+            // Enabling canEdit lets real mouse click emit editClicked
+            pane.canEdit = true;
+            wait(15);
+            compare(editBtn.enabled, true);
+            mouseClick(editBtn, editBtn.width / 2, editBtn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(edits, 1);
+        }
+    }
+}
+`,
+        );
+        const run = spawnSync(
+            runner,
+            [
+                "-platform", "offscreen",
+                "-import", join(root, "dist/qml"),
+                "-import", join(root, "tools/qmlshot/stubs"),
+                "-input", dir,
+            ],
+            { encoding: "utf8", timeout: 20000 },
+        );
+        if (run.status !== 0) {
+            throw new Error(`qmltestrunner PdfEncryptionViewerPane failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+        }
+        expect(run.stdout).toContain("PASS   : qmltestrunner::PdfEncryptionViewerInteractive::test_permissions_and_edit_button()");
+        expect(run.stderr).not.toContain("ReferenceError");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});

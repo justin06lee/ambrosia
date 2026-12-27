@@ -15,6 +15,13 @@ Rectangle {
     property bool dark: Theme.dark
     property string encryptedSummary: "Yes. Unlocked with the user password."
     property bool canEdit: true
+    property bool allowPrinting: true
+    property bool allowCopying: true
+    property bool allowChangeAttributes: true
+    property bool allowModifyPages: true
+    property bool allowAnnotating: true
+    property bool allowAccessibility: true
+    property bool allowForms: true
 
     signal editClicked()
 
@@ -24,46 +31,67 @@ Rectangle {
     readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color checkBlue: dark ? "#0091ff" : "#0088ff"
+    readonly property color deniedRed: dark ? "#ff453a" : "#d93025"
 
     // Encrypted status header
-    Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
+    Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
     Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
 
     // Permissions + Edit button
-    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Rectangle {
+        objectName: "editBtn"
+        enabled: root.canEdit
         x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
         color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
-        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 
-    // 7 Permission rows with blue checkmark-in-circle indicators
+    // 7 Permission rows with live allowed (blue check) / denied (red cross) badges
     Repeater {
         model: [
-            { y: 117, label: "Printing:", ix: 78.5 },
-            { y: 143, label: "Copying Text or Graphics:", ix: 184 },
-            { y: 169, label: "Changing Document Attributes:", ix: 218.5 },
-            { y: 195, label: "Inserting, Rotating, or Deleting Pages:", ix: 257 },
-            { y: 221, label: "Adding Annotations or Signatures:", ix: 235 },
-            { y: 247, label: "Text Extraction for Accessibility:", ix: 221.5 },
-            { y: 273, label: "Filling in Existing Form Fields:", ix: 206 }
+            { y: 117, key: "printing", label: "Printing:", ix: 78.5 },
+            { y: 143, key: "copying", label: "Copying Text or Graphics:", ix: 184 },
+            { y: 169, key: "attributes", label: "Changing Document Attributes:", ix: 218.5 },
+            { y: 195, key: "pages", label: "Inserting, Rotating, or Deleting Pages:", ix: 257 },
+            { y: 221, key: "annotating", label: "Adding Annotations or Signatures:", ix: 235 },
+            { y: 247, key: "accessibility", label: "Text Extraction for Accessibility:", ix: 221.5 },
+            { y: 273, key: "forms", label: "Filling in Existing Form Fields:", ix: 206 }
         ]
         Item {
+            required property int index
+            required property var modelData
+            readonly property bool allowed: modelData.key === "printing" ? root.allowPrinting
+                : modelData.key === "copying" ? root.allowCopying
+                : modelData.key === "attributes" ? root.allowChangeAttributes
+                : modelData.key === "pages" ? root.allowModifyPages
+                : modelData.key === "annotating" ? root.allowAnnotating
+                : modelData.key === "accessibility" ? root.allowAccessibility
+                : root.allowForms
             x: 0; y: modelData.y; width: root.width; height: 16
-            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Canvas {
+                objectName: "permBadge_" + modelData.key
                 x: Math.max(modelData.ix + 0.5, Math.round(permLbl.x + permLbl.implicitWidth + 8.0)); y: 0; width: 15; height: 15
-                property color ink: root.checkBlue
+                property bool isAllowed: parent.allowed
+                property color ink: isAllowed ? root.checkBlue : root.deniedRed
+                Accessible.role: Accessible.StaticText
+                Accessible.name: modelData.label + (isAllowed ? " Allowed" : " Not allowed")
+                onIsAllowedChanged: requestPaint()
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.05; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.arc(7.5, 7.5, 5.8, 0, Math.PI * 2); ctx.stroke()
-                    ctx.beginPath(); ctx.moveTo(4.8, 7.7); ctx.lineTo(6.6, 9.6); ctx.lineTo(10.2, 5.4); ctx.stroke()
+                    if (isAllowed) {
+                        ctx.beginPath(); ctx.moveTo(4.8, 7.7); ctx.lineTo(6.6, 9.6); ctx.lineTo(10.2, 5.4); ctx.stroke()
+                    } else {
+                        ctx.beginPath(); ctx.moveTo(5.2, 5.2); ctx.lineTo(9.8, 9.8); ctx.moveTo(9.8, 5.2); ctx.lineTo(5.2, 9.8); ctx.stroke()
+                    }
                 }
             }
         }
@@ -73,10 +101,10 @@ Rectangle {
     Rectangle { x: 20; y: 303.5; width: 284; height: 1; color: root.sepColor }
 
     // Unlock as Owner footer
-    Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
         x: 20; y: 346.5; width: 278; height: 48
         text: "To enable full permissions for this document, or to edit the permissions, you must enter the owner password"
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
 }
