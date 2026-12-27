@@ -25,10 +25,14 @@ Item {
     // A song, by the source's hint: Finder's audio tile until (and unless)
     // its cover is read.
     property bool audio: thumb.endsWith("/audio")
-    // Direct file:// thumbnails (outside C++ image://thumb/.../tile) need QML
-    // framing to match Thumbnailer::framed() (7/8 inset, rounded clip, border, shadow).
-    readonly property bool needsQmlFrame: icon.size >= 24 && icon.thumb !== ""
+    // Direct file:// thumbnails (outside C++ image://thumb/.../tile and
+    // pre-framed C++ tile PNGs) need QML framing to match ThumbFrame::framed().
+    property bool preFramed: false
+    readonly property bool needsQmlFrame: !preFramed && !icon.thumb.endsWith("-tile.png") && icon.size >= 24 && icon.thumb !== ""
         && !icon.thumb.startsWith("image://thumb/") && !icon.thumb.startsWith("image://icon/")
+    readonly property real dpr: (icon.Window.window && icon.Window.window.devicePixelRatio > 0)
+        ? icon.Window.window.devicePixelRatio
+        : Math.max(1, Screen.devicePixelRatio)
     readonly property bool showsThumb: picture.status === Image.Ready && picture.implicitWidth > 1
 
     implicitWidth: size
@@ -62,7 +66,7 @@ Item {
             ? Math.min(icon.size * 10 / 128.0, Math.min(width, height) / 4)
             : 0
 
-        // Soft downward drop shadow behind the rounded tile
+        // Soft all-round drop shadow behind the rounded tile (no hard bottom strip)
         Rectangle {
             visible: icon.needsQmlFrame
             anchors.fill: parent
@@ -72,11 +76,11 @@ Item {
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "#000000"
-                shadowOpacity: 0.24
-                shadowBlur: 0.42
-                shadowVerticalOffset: Math.max(1, icon.size / 32)
-                blurMax: 12
-                paddingRect: Qt.rect(6, 4, 6, 10)
+                shadowOpacity: 0.28
+                shadowBlur: 0.85
+                shadowVerticalOffset: Math.max(0.75, icon.size / 64)
+                blurMax: 24
+                paddingRect: Qt.rect(8, 8, 8, 12)
             }
         }
 
@@ -98,7 +102,7 @@ Item {
                 source: icon.thumb === "" ? "" : icon.thumb.startsWith("image://thumb/") ? icon.thumb + (icon.size >= 24 ? "/tile" : "/row") : icon.thumb
                 fillMode: icon.needsQmlFrame ? Image.Stretch : Image.PreserveAspectFit
                 // A 1×1 image means none could be made: the art stays.
-                sourceSize: Qt.size(Math.ceil(icon.size * Screen.devicePixelRatio), Math.ceil(icon.size * Screen.devicePixelRatio))
+                sourceSize: Qt.size(Math.ceil(icon.size * icon.dpr), Math.ceil(icon.size * icon.dpr))
                 smooth: true
                 mipmap: true
             }

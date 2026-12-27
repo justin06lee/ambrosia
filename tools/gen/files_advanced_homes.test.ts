@@ -402,9 +402,12 @@ int main(int argc, char **argv) {
         expect(mainCpp).toContain('art/folder-empty.svg');
 
         const thumbCpp = readFileSync("files/src/thumbnailer.cpp", "utf8");
-        expect(thumbCpp).toContain("const int inner = box * 7 / 8;");
-        expect(thumbCpp).toContain("QColor(255, 255, 255, 64)");
-        expect(thumbCpp).toContain("height * 3.0 / 4.0");
+        expect(thumbCpp).toContain('#include "thumbframe.h"');
+        const thumbFrameH = readFileSync("files/src/thumbframe.h", "utf8");
+        expect(thumbFrameH).toContain("const int inner = box * 7 / 8;");
+        expect(thumbFrameH).toContain("QColor(255, 255, 255, 64)");
+        expect(thumbFrameH).toContain("height * 3.0 / 4.0");
+        expect(thumbFrameH).toContain("blurAlpha(shadow,");
 
         const fmCpp = readFileSync("files/src/foldermodel.cpp", "utf8");
         expect(fmCpp).toContain('{EmptyDirRole, "emptyDir"}');
@@ -426,8 +429,11 @@ int main(int argc, char **argv) {
         expect(fi).toContain("icon.size * 7 / 8");
 
         const ip = readFileSync("files/qml/IconPane.qml", "utf8");
+        expect(ip).toContain("required property bool emptyDir");
+        expect(ip).toContain("required property string itemInfo");
         expect(ip).toContain("emptyFolder: cell.cellEmptyFolder");
         expect(ip).toContain("font.weight: 400");
+        expect(ip).toContain('"GRAD": 400');
         expect(ip).toContain("y: name.y + name.paintedHeight + 1.5");
     });
 });
