@@ -9177,17 +9177,21 @@ Item {
             compare(Boolean(win.collections["Display"]), false);
             compare(Boolean(win.collections["Editorial"]), true);
 
-            // 6) Round WH: Conflicting collection name drops stale entry and cascades to earlier Deactivate Font!
+            // 6) Round WY: Conflicting collection name drops the conflicted "Body" entry and STOPS
+            //    (does NOT silently revert the unrelated earlier Deactivate Font in the same keypress!)
             win.setFamilyActive("Ambrosia Sans", false);
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
             win.deleteCollection("Body");
             compare(Boolean(win.collections["Body"]), false);
-            // User creates a brand-new "Body" collection -> deleting-Body undo entry is now stale ("gone")!
+            // User creates a brand-new "Body" collection -> deleting-Body undo entry is now a CONFLICT!
             win.collections = Object.assign({}, win.collections, { "Body": [] });
-            // Single Undo drops the conflicting "Body" entry and cascades to reactivate "Ambrosia Sans"!
+            compare(win.undoFontAction(), false);
+            // Unrelated earlier Deactivate Font MUST still be intact!
+            compare(Boolean(Library.disabledMap["Ambrosia Sans"]), true);
+            compare(win.collections["Body"].length, 0);
+            // Next explicit Undo now undoes the earlier Deactivate Font cleanly!
             verify(win.undoFontAction());
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
-            compare(win.collections["Body"].length, 0);
 
             // 7) Round WV: Exact-delta setCollectionActive Undo (pre-disabled Ambrosia Mono stays disabled!)
             Library.setFamilyEnabled("Ambrosia Mono", false);

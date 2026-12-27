@@ -333,7 +333,7 @@ Window {
             if (reverse) {
                 if (Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
                     say("Couldn’t undo deleting “" + entry.name + "”.", "A collection with that name already exists.");
-                    return "gone";
+                    return "conflict";
                 }
                 const next = Object.assign({}, collections || {});
                 next[entry.name] = entry.members.slice();
@@ -349,7 +349,7 @@ Window {
         if (entry.kind === "smartCollection") {
             if (reverse) {
                 if ((smartCollections || []).some(sc => sc.id === entry.id))
-                    return "gone";
+                    return "conflict";
                 const next = (smartCollections || []).slice();
                 const at = Math.max(0, Math.min(next.length, entry.index));
                 next.splice(at, 0, Object.assign({}, entry.item));

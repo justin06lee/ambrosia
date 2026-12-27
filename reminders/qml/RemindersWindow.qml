@@ -401,7 +401,7 @@ Window {
                 const diff = Logic.listApplyDiff(inverse[id], id, entry.before[id], entry.after[id], nowTs);
                 if (diff.status === "conflict") {
                     reportSaveError(qsTr("Couldn’t undo: this reminder or list was changed elsewhere."));
-                    return { kind: "drop" };
+                    return { kind: "conflict" };
                 }
                 targets[id] = diff.text;
             } else {
@@ -467,6 +467,8 @@ Window {
             if (inv === null)
                 return;
             undone = undone.slice(0, -1);
+            if (inv.kind === "conflict")
+                return;
             if (inv.kind === "drop")
                 continue;
             redone = redone.concat([inv]);
@@ -481,6 +483,8 @@ Window {
             if (inv === null)
                 return;
             redone = redone.slice(0, -1);
+            if (inv.kind === "conflict")
+                return;
             if (inv.kind === "drop")
                 continue;
             undone = undone.concat([inv]);

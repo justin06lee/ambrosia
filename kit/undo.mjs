@@ -5,9 +5,12 @@
 //       action succeeded; entry moves to the opposite stack.
 //   - "gone" (or { status: "gone" }):
 //       target no longer exists (erased message, permanently deleted note,
-//       deleted playlist/album/collection, externally changed item); drop
-//       this stale entry and automatically continue to the next entry so
-//       Cmd+Z never gets stuck.
+//       deleted playlist/album/font); drop this stale entry and automatically
+//       continue to the next entry so Cmd+Z never gets stuck.
+//   - "conflict" (or { status: "conflict" }):
+//       target was modified elsewhere or collides with a newer item of the
+//       same name/id; drop this entry and STOP without reverting any
+//       unrelated earlier action in the same keypress.
 //   - "refused" (or { status: "refused" }):
 //       transient / read-only / full-disk save failure; keep the entry on
 //       top of the stack and stop so the user can retry once writable.
@@ -72,6 +75,20 @@ function step(state, fromKey, toKey, direction, apply) {
             from = from.slice(0, -1);
             dropped += 1;
             continue;
+        }
+        if (status === "conflict") {
+            from = from.slice(0, -1);
+            dropped += 1;
+            return {
+                applied: false,
+                status: "conflict",
+                dropped: dropped,
+                state: {
+                    undo: fromKey === "undo" ? from : to,
+                    redo: fromKey === "redo" ? from : to,
+                    limit: limit,
+                },
+            };
         }
         return {
             applied: false,
