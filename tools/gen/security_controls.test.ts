@@ -13620,6 +13620,7 @@ describe("Round XR: once-per-launch user feedback & safe recovery for every XJ c
                 `#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QSettings>
 #include <QUrl>
 #include <cassert>
@@ -13629,6 +13630,18 @@ describe("Round XR: once-per-launch user feedback & safe recovery for every XJ c
 
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    if (argc == 4 && QString::fromLocal8Bit(argv[1]) == QStringLiteral("--worker")) {
+        const QString confPath = QString::fromLocal8Bit(argv[2]);
+        const QString prefix = QString::fromLocal8Bit(argv[3]);
+        QSettings s(confPath, QSettings::IniFormat);
+        for (int i = 0; i < 20; ++i) {
+            const QString key = QStringLiteral("race/%1_%2").arg(prefix).arg(i);
+            const QString val = QStringLiteral("%1_val_%2").arg(prefix).arg(i);
+            if (!FolderViewPrefs::commitKey(s, key, val, false))
+                return 2;
+        }
+        return 0;
+    }
     const QString tmpDir = QString::fromLocal8Bit(argv[1]);
 
     // 1) kitNoteRecent returns false with exact corruptPath, leaves broken bytes untouched,
@@ -13733,6 +13746,94 @@ int main(int argc, char **argv) {
         assert(onDisk[1].toMap().value(QStringLiteral("name")).toString() == QStringLiteral("four"));
         assert(FolderViewPrefs::get(diskCheck, QUrl::fromLocalFile(tmpDir)).value(QStringLiteral("view")).toString() == QStringLiteral("icon"));
         assert(diskCheck.value(QStringLiteral("sidebar/customFavorites")).toStringList() == (QStringList{QStringLiteral("/tmp/fav1"), QStringLiteral("/tmp/fav2")}));
+    }
+
+    // 4) Round YH: commitKey safety — oversized >16 MiB refusal (bytes untouched),
+    //    symlink target preservation (link stays a link, symlink loop refused), and
+    //    cross-process locking (two concurrent processes keep ALL of each other's keys).
+    {
+        // 4a) Oversized (>16 MiB) files.conf MUST return false and leave bytes untouched.
+        const QString bigIni = tmpDir + "/oversized.ini";
+        const qint64 overSize = (16LL << 20) + 4096;
+        const QByteArray head("[General]\\nkeep=yes\\n");
+        const QByteArray tail("\\n#TAIL_SENTINEL_YH\\n");
+        {
+            QFile f(bigIni);
+            assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            assert(f.write(head) == head.size());
+            assert(f.seek(overSize - tail.size()));
+            assert(f.write(tail) == tail.size());
+            f.close();
+        }
+        QSettings bigS(bigIni, QSettings::IniFormat);
+        assert(!FolderViewPrefs::commitKey(bigS, QStringLiteral("newKey"), QStringLiteral("val"), false));
+        {
+            QFile f(bigIni);
+            assert(f.open(QIODevice::ReadOnly));
+            assert(f.size() == overSize);
+            assert(f.read(head.size()) == head);
+            assert(f.seek(overSize - tail.size()));
+            assert(f.read(tail.size()) == tail);
+        }
+
+        // 4b) Symlinked files.conf (dotfiles) MUST stay a symlink and write its target!
+        const QString dotDir = tmpDir + "/dotfiles";
+        assert(QDir().mkpath(dotDir));
+        const QString realTarget = dotDir + "/files.ini";
+        {
+            QFile f(realTarget);
+            assert(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write("[General]\\nexisting=keep\\n");
+        }
+        const QString linkIni = tmpDir + "/files-link.ini";
+        assert(QFile::link(realTarget, linkIni));
+        assert(QFileInfo(linkIni).isSymLink());
+        {
+            QSettings linkS(linkIni, QSettings::IniFormat);
+            assert(FolderViewPrefs::commitKey(linkS, QStringLiteral("dotKey"), QStringLiteral("aaa"), false));
+            assert(QFileInfo(linkIni).isSymLink());
+            assert(QFileInfo(linkIni).symLinkTarget() == realTarget);
+            assert(linkS.value(QStringLiteral("dotKey")).toString() == QStringLiteral("aaa"));
+            // Same-size overwrite in the same second MUST still reload cleanly into linkS!
+            assert(FolderViewPrefs::commitKey(linkS, QStringLiteral("dotKey"), QStringLiteral("bbb"), false));
+            assert(QFileInfo(linkIni).isSymLink());
+            assert(linkS.value(QStringLiteral("dotKey")).toString() == QStringLiteral("bbb"));
+        }
+        {
+            QSettings targetCheck(realTarget, QSettings::IniFormat);
+            assert(targetCheck.value(QStringLiteral("dotKey")).toString() == QStringLiteral("bbb"));
+        }
+        // Symlink loop MUST be refused cleanly without hanging!
+        const QString loopA = tmpDir + "/loopA.ini";
+        const QString loopB = tmpDir + "/loopB.ini";
+        assert(QFile::link(loopB, loopA));
+        assert(QFile::link(loopA, loopB));
+        {
+            QSettings loopS(loopA, QSettings::IniFormat);
+            assert(!FolderViewPrefs::commitKey(loopS, QStringLiteral("x"), QStringLiteral("y"), false));
+        }
+
+        // 4c) Two concurrent processes writing 20 distinct keys each MUST keep all 40 keys!
+        const QString raceIni = tmpDir + "/race.ini";
+        {
+            QSettings initS(raceIni, QSettings::IniFormat);
+            assert(FolderViewPrefs::commitKey(initS, QStringLiteral("seed"), QStringLiteral("ok"), false));
+        }
+        QProcess p1, p2;
+        p1.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--worker"), raceIni, QStringLiteral("p1")});
+        p2.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--worker"), raceIni, QStringLiteral("p2")});
+        assert(p1.waitForStarted(5000) && p2.waitForStarted(5000));
+        assert(p1.waitForFinished(30000) && p2.waitForFinished(30000));
+        assert(p1.exitStatus() == QProcess::NormalExit && p1.exitCode() == 0);
+        assert(p2.exitStatus() == QProcess::NormalExit && p2.exitCode() == 0);
+        {
+            QSettings checkS(raceIni, QSettings::IniFormat);
+            assert(checkS.value(QStringLiteral("seed")).toString() == QStringLiteral("ok"));
+            for (int i = 0; i < 20; ++i) {
+                assert(checkS.value(QStringLiteral("race/p1_%1").arg(i)).toString() == QStringLiteral("p1_val_%1").arg(i));
+                assert(checkS.value(QStringLiteral("race/p2_%1").arg(i)).toString() == QStringLiteral("p2_val_%1").arg(i));
+            }
+        }
     }
 
     std::puts("XR_GUARDS_OK");

@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QSaveFile>
 #include <QSettings>
 #include <QString>
@@ -54,35 +55,99 @@ inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKe
     return doc.object();
 }
 
+// Resolve symlink chains to the real target path (including dangling symlinks)
+// so atomic rename updates the target instead of replacing a dotfiles symlink
+// with a plain file. Refuses symlink loops (>40 hops).
+inline QString resolveTargetPath(const QString &path, bool *okOut = nullptr)
+{
+    if (okOut) *okOut = false;
+    if (path.isEmpty())
+        return {};
+    QString cur = path;
+    for (int hops = 0; ; ++hops) {
+        const QFileInfo fi(cur);
+        if (!fi.isSymLink()) {
+            if (okOut) *okOut = true;
+            return cur;
+        }
+        if (hops >= 40)
+            return {};
+        const QString next = fi.symLinkTarget();
+        if (next.isEmpty())
+            return {};
+        cur = next;
+    }
+}
+
 // Commit a single key to `settings.fileName()` via an isolated staging INI file
-// + atomic rename, so a failed write (read-only dir/file, full disk) NEVER
-// touches the live file, NEVER poisons the caller's QSettings instance with a
-// sticky AccessError status, and NEVER leaves failed dirty values in Qt's
-// process-wide QConfFile cache to leak to disk later.
+// + atomic rename under a cross-process lock, so:
+// - a failed write (read-only dir/file, full disk) NEVER touches the live file,
+//   NEVER poisons the caller's QSettings instance with a sticky AccessError, and
+//   NEVER leaves failed dirty values in Qt's process-wide QConfFile cache;
+// - an oversized (>16 MiB) or short/errored read is refused without truncating;
+// - a symlinked files.conf (e.g. dotfiles) stays a symlink and writes its target;
+// - two concurrent Files processes keep both keys instead of clobbering each other.
 inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVariant &value, bool removeKey = false)
 {
+    constexpr qint64 kMaxConfBytes = 16LL << 20;
     const QString confPath = settings.fileName();
     if (confPath.isEmpty() || settingsKey.isEmpty())
         return false;
-    const QFileInfo confInfo(confPath);
-    if (confInfo.exists() && !confInfo.isWritable())
+    bool resolvedOk = false;
+    const QString targetPath = resolveTargetPath(confPath, &resolvedOk);
+    if (!resolvedOk || targetPath.isEmpty())
         return false;
-    const QString dir = confInfo.absolutePath();
+    const QFileInfo targetInfo(targetPath);
+    if (targetInfo.exists() && (targetInfo.isDir() || !targetInfo.isWritable()))
+        return false;
+    const QString dir = targetInfo.absolutePath();
     if (!QDir().mkpath(dir))
         return false;
-    const QString stagePath = dir + QLatin1Char('/') + QLatin1Char('.') + confInfo.fileName()
+
+    QLockFile lock(dir + QLatin1Char('/') + QLatin1Char('.') + targetInfo.fileName() + QStringLiteral(".lock"));
+    lock.setStaleLockTime(10000);
+    if (!lock.tryLock(5000))
+        return false;
+
+    const QFileInfo liveInfo(targetPath);
+    if (liveInfo.exists() && (!liveInfo.isFile() || !liveInfo.isWritable()))
+        return false;
+    const bool hadLive = liveInfo.exists();
+    const qint64 oldSize = hadLive ? liveInfo.size() : -1;
+    const QDateTime oldMtime = hadLive ? liveInfo.lastModified() : QDateTime();
+
+    const QString stagePath = dir + QLatin1Char('/') + QLatin1Char('.') + targetInfo.fileName()
         + QStringLiteral(".stage-") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".ini");
-    if (confInfo.exists()) {
-        QFile src(confPath);
+    if (hadLive) {
+        if (oldSize < 0 || oldSize > kMaxConfBytes)
+            return false;
+        QFile src(targetPath);
         if (!src.open(QIODevice::ReadOnly))
             return false;
-        const QByteArray curBytes = src.read(16 << 20);
+        const qint64 expectedSize = src.size();
+        if (expectedSize < 0 || expectedSize > kMaxConfBytes)
+            return false;
+        QByteArray curBytes;
+        curBytes.reserve(static_cast<qsizetype>(expectedSize));
+        while (true) {
+            char buf[65536];
+            const qint64 n = src.read(buf, sizeof(buf));
+            if (n < 0)
+                return false;
+            if (n == 0)
+                break;
+            if (curBytes.size() + n > kMaxConfBytes)
+                return false;
+            curBytes.append(buf, static_cast<qsizetype>(n));
+        }
+        if (src.error() != QFileDevice::NoError || !src.atEnd() || curBytes.size() != expectedSize)
+            return false;
         src.close();
         QFile dst(stagePath);
         if (!dst.open(QIODevice::WriteOnly | QIODevice::Truncate))
             return false;
         dst.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        if (dst.write(curBytes) != curBytes.size() || !dst.flush()) {
+        if (dst.write(curBytes) != curBytes.size() || !dst.flush() || dst.error() != QFileDevice::NoError) {
             dst.close();
             QFile::remove(stagePath);
             return false;
@@ -121,19 +186,22 @@ inline bool commitKey(QSettings &settings, const QString &settingsKey, const QVa
             return false;
         }
     }
-    if (confInfo.exists())
-        QFile::setPermissions(stagePath, confInfo.permissions());
+    if (hadLive)
+        QFile::setPermissions(stagePath, liveInfo.permissions());
     if (std::rename(QFile::encodeName(stagePath).constData(),
-                    QFile::encodeName(confPath).constData()) != 0) {
+                    QFile::encodeName(targetPath).constData()) != 0) {
         QFile::remove(stagePath);
         return false;
     }
-    // Disk commit succeeded: mirror into `settings` so in-memory reads within the
-    // same second see the new value immediately, without ever having risked an error.
-    if (removeKey)
-        settings.remove(settingsKey);
-    else
-        settings.setValue(settingsKey, value);
+    // Ensure QSettings' QConfFile mtime+size check always sees a change so a
+    // read-only settings.sync() reloads the new value without writing through
+    // QSettings (which could race or clobber a symlink).
+    const QFileInfo afterInfo(targetPath);
+    if (hadLive && afterInfo.size() == oldSize && afterInfo.lastModified() == oldMtime) {
+        QFile touch(targetPath);
+        if (touch.open(QIODevice::ReadWrite | QIODevice::ExistingOnly))
+            touch.setFileTime(oldMtime.addSecs(1), QFileDevice::FileModificationTime);
+    }
     settings.sync();
     return true;
 }
