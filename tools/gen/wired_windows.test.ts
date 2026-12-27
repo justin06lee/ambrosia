@@ -2905,9 +2905,12 @@ QtObject {
     property int nextPrepareJobId: 0
     signal editsPrepared(int jobId, var readyPaths, var failedPaths, bool canceled)
     signal exportFinished(int jobId, int written, int total, var failedNames, bool canceled)
+    property bool cancelNextPrepare: false
     function prepareEditedFiles(ps, label) {
         const jid = ++nextPrepareJobId;
-        Qt.callLater(() => editsPrepared(jid, ps, [], false));
+        const shouldCancel = cancelNextPrepare;
+        cancelNextPrepare = false;
+        Qt.callLater(() => editsPrepared(jid, shouldCancel ? [] : ps, [], shouldCancel));
         return jid;
     }
     function sendOutAsync(ps, folder, opts) {
@@ -3461,6 +3464,28 @@ Item {
                 compare(photosWin.targets().length, 500);
                 photosWin.clearPicked();
                 compare(photosWin.targets().length, 0);
+
+                // Round YJ: canceled copy and sharing jobs show concise user feedback instead of staying silent
+                const photosAlert = findByName(photosWin, "photosAlert");
+                verify(photosAlert !== null);
+                if (photosAlert.visible) {
+                    keyClick(Qt.Key_Escape);
+                    tryCompare(photosAlert, "visible", false, 500);
+                }
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                Library.cancelNextPrepare = true;
+                photosWin.copyPicked();
+                tryCompare(photosAlert, "title", "Copy canceled.", 500);
+                compare(photosAlert.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+
+                Library.cancelNextPrepare = true;
+                photosWin.sharePicked("Mail");
+                tryCompare(photosAlert, "title", "Sharing canceled.", 500);
+                compare(photosAlert.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
 
                 photosWin.close();
             }
