@@ -751,6 +751,20 @@ public:
         return true;
     }
 
+    // Explicit user "Clear Menu": cancels any pending debounced write so it can
+    // never resurrect the cleared list, waits with the full user-action lock
+    // timeout (default 5000 ms), and returns false if disk removal failed.
+    bool clear(QSettings &settings, CommitHashSync *hashSync = nullptr, int lockTimeoutMs = 5000)
+    {
+        m_timer.stop();
+        if (!commitKey(settings, QStringLiteral("recentFolders"), QVariant(), true, lockTimeoutMs, hashSync))
+            return false;
+        m_dirty = false;
+        m_list.clear();
+        ++m_writeCount;
+        return true;
+    }
+
 private:
     QStringList m_list;
     bool m_dirty = false;

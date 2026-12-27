@@ -417,11 +417,14 @@ void Prefs::clearRecentFolders()
 {
     if (m_recents.list().isEmpty() && !m_recents.isDirty())
         return;
-    m_recents.cancelPending();
     FolderViewPrefs::CommitHashSync hs{&m_confHash, false};
-    if (!FolderViewPrefs::commitKey(m_settings, u"recentFolders"_s, QVariant(), true, 50, &hs))
+    if (!m_recents.clear(m_settings, &hs, 5000)) {
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Recent folders couldn’t be cleared.")},
+            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+        });
         return;
-    m_recents.setListClean({});
+    }
     Q_EMIT recentFoldersChanged();
     emitExternalIfChanged(hs.externalChanged, false, false);
 }
