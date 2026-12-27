@@ -344,7 +344,7 @@ FocusScope {
                     id: infoLbl
                     visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir) && text !== ""
                     x: name.x
-                    y: name.y + name.paintedHeight + 1.5
+                    y: name.y + name.paintedHeight + 1.0
                     width: name.width
                     horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight

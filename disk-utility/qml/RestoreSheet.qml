@@ -42,7 +42,7 @@ Item {
     readonly property color ctrlPressed: dark ? "#4c4949" : "#dcdcdc"
     readonly property color chkOffFill: dark ? "#424040" : "#ebebeb"
     readonly property color accentBlue: Theme.accent.bg
-    readonly property color headingInk: dark ? "#fbfbfb" : "#262626"
+    readonly property color headingInk: dark ? "#e2e2e2" : "#262626"
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"

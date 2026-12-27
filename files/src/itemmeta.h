@@ -106,7 +106,7 @@ inline Result probe(const QString &path, bool dir, bool showHidden)
         if (reader.transformation() & QImageIOHandler::TransformationRotate90)
             sz.transpose();
         if (sz.isValid() && sz.width() > 0 && sz.height() > 0)
-            out.itemInfo = QStringLiteral("%1\u2009×\u2009%2").arg(sz.width()).arg(sz.height());
+            out.itemInfo = QStringLiteral("%1\u200A×\u200A%2").arg(sz.width()).arg(sz.height());
     } else if (mediaExts.contains(ext)) {
         QFile f(path);
         if (f.open(QIODevice::ReadOnly)) {

@@ -26,7 +26,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 17
-    color: Theme.dark ? "#4b4a4a" : "#faf9f9"
+    color: Theme.dark ? "#464545" : "#faf9f9"
     border.width: 1
     border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
 
@@ -56,8 +56,8 @@ Rectangle {
     }
 
     readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: Theme.dark ? "#9e9d9d" : "#6c6c6c"
-    readonly property color ctrlFill: Theme.dark ? "#4d4d4d" : "#f5f5f5"
+    readonly property color labelInk: Theme.dark ? "#bebdbd" : "#787878"
+    readonly property color ctrlFill: Theme.dark ? "#565555" : "#f5f5f5"
     readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
     readonly property color ctrlMutedInk: Theme.dark ? "#8e8e8e" : "#9d9d9d"
     readonly property color fieldFill: Theme.dark ? "#201e1e" : "#ffffff"
@@ -119,8 +119,8 @@ Rectangle {
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
             x: 7; y: 4.5
-            width: Math.min(parent.width - 14, nameMetrics.advanceWidth)
-            height: parent.height - 9.5
+            width: Math.min(parent.width - 14, nameMetrics.advanceWidth + 0.5)
+            height: parent.height - 9.0
             radius: 0
             color: root.selFill
         }
@@ -295,9 +295,11 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.globalAlpha = active ? 1.0 : 0.72
-                // Back tab
-                ctx.fillStyle = darkMode ? "#4c88c4" : "#78baf0"
+                ctx.globalAlpha = 1.0
+                // Back tab (desaturated faded palette when Where is disabled / canMove=false)
+                ctx.fillStyle = active
+                    ? (darkMode ? "#4c88c4" : "#78baf0")
+                    : (darkMode ? "#7693a2" : "#cce5f2")
                 ctx.beginPath()
                 ctx.moveTo(1.5, 0.75)
                 ctx.lineTo(5.8, 0.75)
@@ -313,7 +315,9 @@ Rectangle {
                 ctx.closePath()
                 ctx.fill()
                 // Front flap
-                ctx.fillStyle = darkMode ? "#5c9bd8" : "#9bd0f7"
+                ctx.fillStyle = active
+                    ? (darkMode ? "#5c9bd8" : "#9bd0f7")
+                    : (darkMode ? "#5a8ca3" : "#afdcf1")
                 ctx.beginPath()
                 ctx.roundedRect(0.5, 3.35, 14.3, 9.4, 1.6, 1.6)
                 ctx.fill()
@@ -365,7 +369,7 @@ Rectangle {
         id: lockBtn
         x: 278.5; y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
-        property color ink: Theme.dark ? "#838282" : "#a8a8a8"
+        property color ink: Theme.dark ? "#7d7c7c" : "#c5c5c5"
         activeFocusOnTab: true
         KeyNavigation.backtab: whereBtn.enabled ? whereBtn : tagsInput
         KeyNavigation.tab: nameInput
