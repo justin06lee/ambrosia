@@ -6,6 +6,7 @@
 #include "prefs.h"
 #include "tags.h"
 #include "../../kit/livetext.h"
+#include "../../kit/pictureturn.h"
 
 #include <KIO/AskUserActionInterface>
 #include <KConfig>
@@ -833,63 +834,12 @@ bool runBoundedProcess(const QString &program, const QStringList &args, int time
     return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
 }
 
-// The picture at path a quarter turn to the left, in its place.
+// The picture at path a quarter turn to the left, in its place (shared
+// kit/pictureturn.h: refuses locked files, preserves symlinks + xattrs,
+// skips jpegtran on mirrored JPEGs, strips MPF/stale EXIF thumbnail, fsyncs).
 bool turnLeft(const QString &path, const QByteArray &format, QString *why)
 {
-    const QFileInfo info(path);
-    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
-        + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
-    bool ok = false;
-    if (format == "jpeg") {
-        // The compressed blocks turned as they are, nothing decoded and
-        // the camera's notes kept. A picture whose sides aren't whole
-        // blocks can't be turned so to its last pixel (jpegtran would
-        // trim up to fifteen off an edge): that one is read and written
-        // again like the other kinds, whole, at a high quality.
-        QFile::remove(made);
-        ok = runBoundedProcess(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QStringLiteral("270"), QStringLiteral("-copy"), QStringLiteral("all"),
-                                                            QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path}, 30000)
-            && QFileInfo(made).size() > 0;
-    }
-    if (!ok) {
-        QImageReader reader(path);
-        reader.setAutoTransform(true);
-        const QSize imgSize = reader.size();
-        if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
-                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
-            *why = QStringLiteral("Image dimensions are too large to rotate.");
-            return false;
-        }
-        const QImage picture = reader.read();
-        if (picture.isNull()) {
-            *why = reader.errorString();
-            return false;
-        }
-        QFile::remove(made);
-        QImageWriter writer(made, format);
-        if (format == "jpeg")
-            writer.setQuality(95);
-        if (!writer.write(picture.transformed(QTransform().rotate(-90)))) {
-            *why = writer.errorString();
-            QFile::remove(made);
-            return false;
-        }
-        if (format == "jpeg")
-            spliceJpegMetadata(path, made);
-    }
-    // In the old one's place, with its permissions and its tags.
-    const QStringList tags = Tags::read(path);
-    QFile::setPermissions(made, info.permissions());
-    if (std::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) != 0) {
-        *why = QString::fromLocal8Bit(strerror(errno));
-        QFile::remove(made);
-        return false;
-    }
-    if (!tags.isEmpty()) {
-        const QByteArray value = tags.join(QLatin1Char(',')).toUtf8();
-        setxattr(QFile::encodeName(path).constData(), "user.xdg.tags", value.constData(), value.size(), 0);
-    }
-    return true;
+    return PictureTurn::turnInPlace(path, 3, format, 95, why);
 }
 
 }
@@ -937,138 +887,9 @@ int FileOps::rotateLeft(const QList<QUrl> &urls)
     return id;
 }
 
-// Parse a JPEG byte stream and collect metadata segments (APP1 EXIF/XMP,
-// APP2 ICC_PROFILE, APP13 IPTC, COM). For any Exif\0\0 APP1 segment, normalize
-// IFD0 Orientation (tag 0x0112) to 1 because QImageReader::setAutoTransform
-// already baked camera orientation into the decoded pixels.
-void resetExifOrientation(QByteArray &payload)
-{
-    if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
-        return;
-    const int tiff = 6;
-    const auto u8 = [&](int o) -> quint8 { return static_cast<quint8>(payload.at(o)); };
-    const bool le = (payload.at(tiff) == 'I' && payload.at(tiff + 1) == 'I');
-    const bool be = (payload.at(tiff) == 'M' && payload.at(tiff + 1) == 'M');
-    if (!le && !be)
-        return;
-    const auto u16 = [&](int o) -> quint16 {
-        return le ? static_cast<quint16>(u8(o) | (u8(o + 1) << 8))
-                  : static_cast<quint16>((u8(o) << 8) | u8(o + 1));
-    };
-    const auto u32 = [&](int o) -> quint32 {
-        return le ? (quint32(u8(o)) | (quint32(u8(o + 1)) << 8) | (quint32(u8(o + 2)) << 16) | (quint32(u8(o + 3)) << 24))
-                  : ((quint32(u8(o)) << 24) | (quint32(u8(o + 1)) << 16) | (quint32(u8(o + 2)) << 8) | quint32(u8(o + 3)));
-    };
-    if (u16(tiff + 2) != 0x002A)
-        return;
-    const quint32 ifdOff = u32(tiff + 4);
-    if (ifdOff > static_cast<quint32>(payload.size() - tiff - 2))
-        return;
-    const int ifd = tiff + static_cast<int>(ifdOff);
-    const int count = u16(ifd);
-    for (int i = 0; i < count; ++i) {
-        const int entry = ifd + 2 + i * 12;
-        if (entry + 12 > payload.size())
-            break;
-        if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
-            payload[entry + 8] = le ? char(1) : char(0);
-            payload[entry + 9] = le ? char(0) : char(1);
-            break;
-        }
-    }
-}
-
 bool spliceJpegMetadata(const QString &srcPath, const QString &dstPath)
 {
-    constexpr qint64 maxJpegBytes = 128ll << 20;
-    if (!QFileInfo(srcPath).isFile())
-        return false;
-    QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
-        return false;
-    const QByteArray src = sf.read(maxJpegBytes + 1);
-    if (src.size() > maxJpegBytes || src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
-        return false;
-
-    QByteArray preserved;
-    bool hasIcc = false;
-    int pos = 2;
-    while (pos + 4 <= src.size()) {
-        if (static_cast<quint8>(src[pos]) != 0xFF)
-            break;
-        while (pos < src.size() && static_cast<quint8>(src[pos]) == 0xFF)
-            ++pos;
-        if (pos >= src.size())
-            break;
-        const quint8 marker = static_cast<quint8>(src[pos++]);
-        if (marker == 0xDA || marker == 0xD9) // SOS or EOI
-            break;
-        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
-            continue;
-        if (pos + 2 > src.size())
-            break;
-        const int segLen = (static_cast<quint8>(src[pos]) << 8) | static_cast<quint8>(src[pos + 1]);
-        if (segLen < 2 || pos + segLen > src.size())
-            break;
-        if (marker == 0xE1 || marker == 0xE2 || marker == 0xED || marker == 0xFE) {
-            QByteArray payload = src.mid(pos + 2, segLen - 2);
-            if (marker == 0xE1)
-                resetExifOrientation(payload);
-            if (marker == 0xE2 && payload.startsWith("ICC_PROFILE"))
-                hasIcc = true;
-            preserved.append(char(0xFF));
-            preserved.append(static_cast<char>(marker));
-            preserved.append(static_cast<char>((segLen >> 8) & 0xFF));
-            preserved.append(static_cast<char>(segLen & 0xFF));
-            preserved.append(payload);
-        }
-        pos += segLen;
-    }
-    if (preserved.isEmpty())
-        return true;
-
-    if (!QFileInfo(dstPath).isFile())
-        return false;
-    QFile df(dstPath);
-    if (!df.open(QIODevice::ReadOnly) || df.size() <= 0 || df.size() > maxJpegBytes)
-        return false;
-    const QByteArray dst = df.read(maxJpegBytes + 1);
-    df.close();
-    if (dst.size() > maxJpegBytes || dst.size() < 4 || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
-        return false;
-
-    QByteArray out;
-    out.reserve(dst.size() + preserved.size());
-    out.append(dst.left(2)); // SOI
-    int dpos = 2;
-    // Keep any leading APP0 (JFIF) before inserting preserved metadata.
-    if (dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE0) {
-        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
-        if (len >= 2 && dpos + 2 + len <= dst.size()) {
-            out.append(dst.mid(dpos, 2 + len));
-            dpos += 2 + len;
-        }
-    }
-    out.append(preserved);
-    // Avoid duplicating ICC_PROFILE if Qt's writer already emitted APP2 ICC_PROFILE.
-    while (hasIcc && dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE2) {
-        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
-        if (len >= 2 && dpos + 2 + len <= dst.size() && dst.mid(dpos + 4, qMin(11, len - 2)) == "ICC_PROFILE") {
-            dpos += 2 + len;
-        } else {
-            break;
-        }
-    }
-    out.append(dst.mid(dpos));
-
-    QSaveFile outFile(dstPath);
-    if (!outFile.open(QIODevice::WriteOnly))
-        return false;
-    if (outFile.write(out) != out.size()) {
-        outFile.cancelWriting();
-        return false;
-    }
-    return outFile.commit();
+    return PictureTurn::spliceJpegMetadata(srcPath, dstPath);
 }
 
 int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int longest, bool preserveMetadata)

@@ -3546,17 +3546,17 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8").includes("(!isFinite(value) || value < 0)"))
             missing.push("activity-monitor/qml/monitor.mjs missing non-finite sort/format guard");
 
-        // R2389 + R2433: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
+        // R2389 + R2433 + Round AAD: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
         const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
-        const prevEdits = readFileSync(join(ROOT, "preview-app/src/edits.cpp"), "utf8");
-        if (!prevApp.includes(".ambrosia-replace-") || !prevEdits.includes("sf.read(maxJpegBytes + 1)"))
-            missing.push("preview-app/src/{app,edits}.cpp missing atomic relocate staging or bounded 128MiB JPEG metadata read");
+        const pictureTurnH = readFileSync(join(ROOT, "kit/pictureturn.h"), "utf8");
+        if (!prevApp.includes(".ambrosia-replace-") || !pictureTurnH.includes("sf.read(maxJpegBytes + 1)"))
+            missing.push("preview-app/src/app.cpp or kit/pictureturn.h missing atomic relocate staging or bounded 128MiB JPEG metadata read");
         if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath()"))
             missing.push("textedit/src/app.cpp missing canonical same-file relocate guard");
-        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("sf.read(maxJpegBytes + 1)"))
-            missing.push("photos/src/library.cpp missing bounded 128MiB JPEG metadata read");
-        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("sf.read(maxJpegBytes + 1)"))
-            missing.push("files/src/fileops.cpp missing bounded 128MiB JPEG metadata read");
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("PictureTurn::"))
+            missing.push("photos/src/library.cpp missing shared PictureTurn delegation");
+        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("PictureTurn::"))
+            missing.push("files/src/fileops.cpp missing shared PictureTurn delegation");
         if (!readFileSync(join(ROOT, "files/src/index.cpp"), "utf8").includes("file.read(maxSnapshotBytes + 1)"))
             missing.push("files/src/index.cpp missing bounded 256MiB index snapshot read");
 
@@ -4024,10 +4024,11 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "tools/vm.sh"), "utf8").includes("shopt -s nullglob"))
             missing.push("tools/vm.sh missing nullglob ISO finder");
         const fileOps = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
-        if (!fileOps.includes("QPointer<FileOps> self(this)") || !fileOps.includes("QSaveFile outFile(dstPath)") || !fileOps.includes("runBoundedProcess"))
+        const pictureTurn = readFileSync(join(ROOT, "kit/pictureturn.h"), "utf8");
+        if (!fileOps.includes("QPointer<FileOps> self(this)") || !fileOps.includes("PictureTurn::spliceJpegMetadata") || !pictureTurn.includes("QSaveFile outFile(targetDst)") || !fileOps.includes("runBoundedProcess"))
             missing.push("files/src/fileops.cpp missing QPointer safety, atomic JPEG QSaveFile or runBoundedProcess");
         const photosLib = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
-        if (!photosLib.includes("QSaveFile outFile(dstPath)") || !photosLib.includes("runBoundedProcess") || !photosLib.includes("std::isfinite(paper.width())"))
+        if (!photosLib.includes("PictureTurn::spliceJpegMetadata") || !photosLib.includes("runBoundedProcess") || !photosLib.includes("std::isfinite(paper.width())"))
             missing.push("photos/src/library.cpp missing atomic JPEG QSaveFile, runBoundedProcess or finite print bounds");
         if (!readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8").includes("proc.kill();"))
             missing.push("files/src/iteminfo.cpp missing bounded xdg-mime timeout");
