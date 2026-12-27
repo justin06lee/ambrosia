@@ -634,4 +634,94 @@ int main(int argc, char **argv) {
         expect(duWin).toContain("const p = App.localPath(file);");
         expect(duWin).not.toContain('String(file).replace(/^file:\\/\\//, "")');
     });
+
+    test("Round SR: Disk Utility Restore hides fake new-volume option, fixes [object Object] sources, and validates FIFO/empty/oversized sources before touching target", () => {
+        const rs = readFileSync(join(ROOT, "disk-utility/qml/RestoreSheet.qml"), "utf8");
+        expect(rs).toContain("property bool showNewVolumeOption: false");
+        expect(rs).toContain('property var selectedSource: ""');
+        expect(rs).toContain("function sourceLabel(opt)");
+        expect(rs).toContain("text: sheet.sourceLabel(sheet.selectedSource)");
+
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(duWin).not.toContain('"(new volume)"');
+
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        expect(disksCpp).toContain('#include "restoreplan.h"');
+        const restoreBody = disksCpp.slice(disksCpp.indexOf("void Disks::restore("));
+        expect(restoreBody).toContain("RestorePlan::validateSource(");
+        // Pre-flight check must run before letGo() / OpenForRestore inside Disks::restore()
+        expect(restoreBody.indexOf("RestorePlan::validateSource(")).toBeLessThan(restoreBody.indexOf("QList<Step> steps = letGo(filesystems, lock);"));
+
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-sr-"));
+        try {
+            const cpp = join(dir, "test_sr.cpp");
+            const bin = join(dir, "test_sr");
+            writeFileSync(
+                cpp,
+                `#include "restoreplan.h"
+#include <QFile>
+#include <cstdio>
+#include <cstdlib>
+#include <sys/stat.h>
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    const QString root = QString::fromUtf8(argv[1]);
+    const QString target = QStringLiteral("/org/freedesktop/UDisks2/block_devices/sdb1");
+
+    // 1. Same source & target refused
+    check(!RestorePlan::validateSource(target, target, 65536, 65536).ok, "same block refused");
+
+    // 2. FIFO named pipe refused without hanging
+    const QString fifoPath = root + "/pipe.img";
+    check(::mkfifo(QFile::encodeName(fifoPath).constData(), 0600) == 0, "mkfifo");
+    const auto rFifo = RestorePlan::validateSource(fifoPath, target, 0, 1024 * 1024);
+    check(!rFifo.ok && rFifo.error.contains("regular file"), "FIFO refused safely");
+
+    // 3. Empty file refused
+    const QString emptyPath = root + "/empty.img";
+    { QFile f(emptyPath); check(f.open(QIODevice::WriteOnly), "create empty"); }
+    const auto rEmpty = RestorePlan::validateSource(emptyPath, target, 0, 1024 * 1024);
+    check(!rEmpty.ok && rEmpty.error.contains("empty"), "empty image refused");
+
+    // 4. Oversized file image refused before touching target
+    const QString bigPath = root + "/big.img";
+    { QFile f(bigPath); check(f.open(QIODevice::WriteOnly), "create big"); f.write(QByteArray(131072, 'A')); }
+    const auto rBig = RestorePlan::validateSource(bigPath, target, 0, 65536);
+    check(!rBig.ok && rBig.error.contains("larger than target"), "oversized image refused");
+
+    // 5. Valid image fits target
+    const auto rOk = RestorePlan::validateSource(bigPath, target, 0, 262144);
+    check(rOk.ok && rOk.sourceBytes == 131072, "valid image accepted");
+
+    // 6. Oversized UDisks2 source volume refused
+    const auto rBlkBig = RestorePlan::validateSource(QStringLiteral("/org/freedesktop/UDisks2/block_devices/sda1"), target, 500000, 100000);
+    check(!rBlkBig.ok && rBlkBig.error.contains("larger than target"), "oversized block source refused");
+
+    std::printf("ROUND_SR_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "disk-utility/src"), cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+            if (run.status !== 0) {
+                throw new Error(`test_sr failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            }
+            expect(run.stdout).toContain("ROUND_SR_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
 });

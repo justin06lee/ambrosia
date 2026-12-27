@@ -76,7 +76,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.variableAxes: ({ "opsz": 13 })
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, Theme.dark)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         renderType: Text.NativeRendering
@@ -90,7 +91,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.variableAxes: ({ "opsz": 13 })
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -116,9 +118,9 @@ Rectangle {
         // Visual selection highlight when requested by sheet/shot harness
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
-            x: 6; y: 4.5
-            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 1)
-            height: parent.height - 8
+            x: 7; y: 4.5
+            width: Math.min(parent.width - 14, nameMetrics.advanceWidth)
+            height: parent.height - 9.5
             radius: 0
             color: root.selFill
         }
@@ -128,7 +130,7 @@ Rectangle {
             font.pixelSize: 13
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             text: root.documentName
         }
 
@@ -145,7 +147,7 @@ Rectangle {
             font.pixelSize: 13
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -177,7 +179,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.variableAxes: ({ "opsz": 13 })
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -208,7 +211,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -242,7 +246,7 @@ Rectangle {
         font.pixelSize: 13
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(13)
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -280,9 +284,9 @@ Rectangle {
             border.color: root.focusOuter
         }
 
-        // Blue folder icon matching macOS 27.3 Where popup
+        // Blue folder icon matching macOS 27.3 Where popup (169..209, y=181..205 at 2x)
         Canvas {
-            x: 13; y: 5.5; width: 15; height: 12.5
+            x: 12.5; y: 5.0; width: 15.5; height: 13.5
             property bool darkMode: Theme.dark
             property bool active: root.canMove
             onDarkModeChanged: requestPaint()
@@ -295,29 +299,29 @@ Rectangle {
                 // Back tab
                 ctx.fillStyle = darkMode ? "#4c88c4" : "#78baf0"
                 ctx.beginPath()
-                ctx.moveTo(1.5, 1.5)
-                ctx.lineTo(5.6, 1.5)
-                ctx.lineTo(7.1, 3.0)
-                ctx.lineTo(13.5, 3.0)
-                ctx.quadraticCurveTo(14.5, 3.0, 14.5, 4.0)
-                ctx.lineTo(14.5, 10.8)
-                ctx.quadraticCurveTo(14.5, 11.8, 13.5, 11.8)
-                ctx.lineTo(1.5, 11.8)
-                ctx.quadraticCurveTo(0.5, 11.8, 0.5, 10.8)
-                ctx.lineTo(0.5, 2.5)
-                ctx.quadraticCurveTo(0.5, 1.5, 1.5, 1.5)
+                ctx.moveTo(1.5, 0.75)
+                ctx.lineTo(5.8, 0.75)
+                ctx.lineTo(7.4, 2.35)
+                ctx.lineTo(13.8, 2.35)
+                ctx.quadraticCurveTo(14.8, 2.35, 14.8, 3.35)
+                ctx.lineTo(14.8, 11.75)
+                ctx.quadraticCurveTo(14.8, 12.75, 13.8, 12.75)
+                ctx.lineTo(1.5, 12.75)
+                ctx.quadraticCurveTo(0.5, 12.75, 0.5, 11.75)
+                ctx.lineTo(0.5, 1.75)
+                ctx.quadraticCurveTo(0.5, 0.75, 1.5, 0.75)
                 ctx.closePath()
                 ctx.fill()
                 // Front flap
                 ctx.fillStyle = darkMode ? "#5c9bd8" : "#9bd0f7"
                 ctx.beginPath()
-                ctx.roundedRect(0.5, 3.8, 14.0, 8.0, 1.5, 1.5)
+                ctx.roundedRect(0.5, 3.35, 14.3, 9.4, 1.6, 1.6)
                 ctx.fill()
             }
         }
 
         Text {
-            x: 30; y: 0.5; width: parent.width - 48; height: 24
+            x: 30; y: -0.5; width: parent.width - 48; height: 24
             text: root.locationLabel
             textFormat: Text.PlainText
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
@@ -325,13 +329,13 @@ Rectangle {
             font.pixelSize: 13
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 18; y: 6.5; width: 10; height: 11
+            x: parent.width - 19; y: 5.25; width: 10; height: 14
             property color ink: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -339,14 +343,12 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.38
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.2, 4.0); ctx.lineTo(5.0, 1.4); ctx.lineTo(7.8, 4.0)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(2.2, 7.0); ctx.lineTo(5.0, 9.6); ctx.lineTo(7.8, 7.0)
+                ctx.moveTo(2.1, 5.4); ctx.lineTo(5.0, 2.5); ctx.lineTo(7.9, 5.4)
+                ctx.moveTo(2.1, 8.6); ctx.lineTo(5.0, 11.5); ctx.lineTo(7.9, 8.6)
                 ctx.stroke()
             }
         }
@@ -400,19 +402,19 @@ Rectangle {
             ctx.lineWidth = 1.45
             ctx.beginPath()
             if (isLocked) {
-                ctx.arc(8, 5.2, 2.7, Math.PI, 0, false)
-                ctx.lineTo(10.7, 7.8)
-                ctx.moveTo(5.3, 5.2)
-                ctx.lineTo(5.3, 7.8)
+                ctx.arc(7.8, 5.6, 2.7, Math.PI, 0, false)
+                ctx.lineTo(10.5, 8.2)
+                ctx.moveTo(5.1, 5.6)
+                ctx.lineTo(5.1, 8.2)
             } else {
-                ctx.arc(10.8, 4.8, 2.7, Math.PI, 0, false)
-                ctx.lineTo(13.5, 7.2)
-                ctx.moveTo(8.1, 4.8)
-                ctx.lineTo(8.1, 7.8)
+                ctx.arc(11.7, 5.4, 2.8, Math.PI, 0, false)
+                ctx.lineTo(14.5, 7.8)
+                ctx.moveTo(8.9, 5.4)
+                ctx.lineTo(8.9, 8.2)
             }
             ctx.stroke()
             ctx.beginPath()
-            ctx.roundedRect(3.2, 7.8, 8.8, 6.8, 1.5, 1.5)
+            ctx.roundedRect(3.2, 8.2, 8.8, 6.4, 1.5, 1.5)
             ctx.fill()
         }
         MouseArea {

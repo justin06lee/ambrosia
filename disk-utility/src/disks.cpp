@@ -1,6 +1,7 @@
 #include "disks.h"
 #include "eraseplan.h"
 #include "imageresize.h"
+#include "restoreplan.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -1343,22 +1344,35 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
 
 void Disks::restore(const QString &targetBlock, const QStringList &filesystems, const QStringList &lock, const QString &sourcePath)
 {
-    if (targetBlock.isEmpty() || sourcePath.isEmpty()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Both source and target must be specified."));
-        return;
-    }
-    if (sourcePath == targetBlock) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Source and target volumes cannot be the same."));
+    auto blockBytes = [&](const QString &path) -> qint64 {
+        for (const QVariant &entry : std::as_const(m_blocks)) {
+            const QVariantMap b = entry.toMap();
+            if (b.value(QStringLiteral("path")).toString() == path) {
+                const double sz = b.value(QStringLiteral("size")).toDouble();
+                if (std::isfinite(sz) && sz > 0.0)
+                    return qint64(sz);
+                break;
+            }
+        }
+        return 0;
+    };
+    const bool isBlockSource = sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"));
+    const QString resolvedSrc = isBlockSource ? sourcePath : localPathOf(sourcePath);
+    const qint64 targetBytes = blockBytes(targetBlock);
+    const qint64 sourceBlockBytes = isBlockSource ? blockBytes(sourcePath) : 0;
+    const auto pre = RestorePlan::validateSource(resolvedSrc, targetBlock, sourceBlockBytes, targetBytes);
+    if (!pre.ok) {
+        Q_EMIT imageOpDone(false, pre.error);
         return;
     }
     Q_EMIT imageOpLine(QStringLiteral("Preparing target volume for restore…"));
     QList<Step> steps = letGo(filesystems, lock);
-    run(steps, [this, targetBlock, sourcePath](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
+    run(steps, [this, targetBlock, resolvedSrc, isBlockSource, sourceBlockBytes](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
         if (!ok) {
             Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QStringLiteral("Authentication cancelled.") : detail);
             return;
         }
-        call({targetBlock, BlockI, QStringLiteral("OpenForRestore"), {none()}}, [this, sourcePath](const QDBusMessage &dstReply) {
+        call({targetBlock, BlockI, QStringLiteral("OpenForRestore"), {none()}}, [this, resolvedSrc, isBlockSource, sourceBlockBytes](const QDBusMessage &dstReply) {
             if (dstReply.type() == QDBusMessage::ErrorMessage || dstReply.arguments().isEmpty()) {
                 Q_EMIT imageOpDone(false, detailOf(dstReply));
                 return;
@@ -1368,18 +1382,8 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                 Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a writable target descriptor."));
                 return;
             }
-            if (sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"))) {
-                qint64 srcSize = 0;
-                for (const QVariant &entry : std::as_const(m_blocks)) {
-                    const QVariantMap b = entry.toMap();
-                    if (b.value(QStringLiteral("path")).toString() == sourcePath) {
-                        const double sz = b.value(QStringLiteral("size")).toDouble();
-                        if (std::isfinite(sz) && sz > 0.0)
-                            srcSize = qint64(sz);
-                        break;
-                    }
-                }
-                call({sourcePath, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, dstFd, srcSize](const QDBusMessage &srcReply) {
+            if (isBlockSource) {
+                call({resolvedSrc, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, dstFd, srcSize = sourceBlockBytes](const QDBusMessage &srcReply) {
                     if (srcReply.type() == QDBusMessage::ErrorMessage || srcReply.arguments().isEmpty()) {
                         Q_EMIT imageOpDone(false, detailOf(srcReply));
                         return;
@@ -1394,19 +1398,24 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                 });
                 return;
             }
-            const QString absSrc = localPathOf(sourcePath);
-            const QFileInfo srcInfo(absSrc);
-            if (absSrc.isEmpty() || !srcInfo.exists() || !srcInfo.isFile()) {
+            const QByteArray rawSrc = QFile::encodeName(resolvedSrc);
+            const int srcFd = ::open(rawSrc.constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (srcFd < 0) {
+                Q_EMIT imageOpDone(false, QStringLiteral("Could not open restore image: %1").arg(QString::fromLocal8Bit(std::strerror(errno))));
+                return;
+            }
+            struct stat st {};
+            if (::fstat(srcFd, &st) != 0 || !S_ISREG(st.st_mode)) {
+                ::close(srcFd);
                 Q_EMIT imageOpDone(false, QStringLiteral("Restore image must be a regular file."));
                 return;
             }
-            QFile srcFile(absSrc);
-            if (!srcFile.open(QIODevice::ReadOnly)) {
-                Q_EMIT imageOpDone(false, srcFile.errorString());
-                return;
-            }
-            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(absSrc).arg(srcFile.size()));
-            streamFds(srcFile.handle(), dstFd.fileDescriptor(), srcFile.size(), {});
+            const int fl = ::fcntl(srcFd, F_GETFL, 0);
+            if (fl >= 0)
+                ::fcntl(srcFd, F_SETFL, fl & ~O_NONBLOCK);
+            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(resolvedSrc).arg(qint64(st.st_size)));
+            streamFds(srcFd, dstFd.fileDescriptor(), qint64(st.st_size), {});
+            ::close(srcFd);
         });
     });
 }
