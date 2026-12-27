@@ -2915,9 +2915,14 @@ QtObject {
         Qt.callLater(() => editsPrepared(jid, shouldCancel ? [] : ps, [], shouldCancel));
         return jid;
     }
+    property var sendOutAsyncCalls: []
+    property bool failNextExport: false
     function sendOutAsync(ps, folder, opts) {
         const jid = ++nextPrepareJobId;
-        Qt.callLater(() => exportFinished(jid, ps.length, ps.length, [], false));
+        sendOutAsyncCalls = sendOutAsyncCalls.concat([{ paths: ps, folder: String(folder), unmodified: Boolean(opts && opts.unmodified) }]);
+        const fail = failNextExport;
+        failNextExport = false;
+        Qt.callLater(() => exportFinished(jid, fail ? 0 : ps.length, ps.length, fail ? ps.map(p => String(p).split("/").pop()) : [], false));
         return jid;
     }
     function cancelPrepareEdits() {}
@@ -3486,6 +3491,18 @@ Item {
                 Library.cancelNextPrepare = true;
                 photosWin.sharePicked("Mail");
                 tryCompare(photosAlert, "title", "Sharing canceled.", 500);
+                compare(photosAlert.visible, true);
+                keyClick(Qt.Key_Escape);
+                tryCompare(photosAlert, "visible", false, 500);
+
+                // Round YL: dropOnFolder uses sendOutAsync({ unmodified: true }) and surfaces failures via alert
+                photosWin.dragPaths = ["/tmp/Pictures/beach.jpg"];
+                Library.failNextExport = true;
+                photosWin.dropOnFolder("/tmp/ReadOnlyFolder");
+                compare(Library.sendOutAsyncCalls.length, 1);
+                compare(Library.sendOutAsyncCalls[0].folder, "file:///tmp/ReadOnlyFolder");
+                compare(Library.sendOutAsyncCalls[0].unmodified, true);
+                tryCompare(photosAlert, "title", "1 photo couldn’t be exported.", 500);
                 compare(photosAlert.visible, true);
                 keyClick(Qt.Key_Escape);
                 tryCompare(photosAlert, "visible", false, 500);

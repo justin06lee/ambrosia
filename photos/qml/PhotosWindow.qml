@@ -1154,10 +1154,15 @@ Window {
         if (dragPaths.length > 0)
             Library.addToAlbum(id, dragPaths);
     }
-    // Dropped on a sidebar folder row: copies unmodified files into that folder.
+    // Dropped on a sidebar folder row: copies unmodified files into that folder off-thread.
     function dropOnFolder(folderPath) {
-        if (dragPaths.length > 0 && folderPath)
-            Library.sendOut(dragPaths, "file://" + String(folderPath).split("/").map(encodeURIComponent).join("/"), { unmodified: true });
+        if (dragPaths.length > 0 && folderPath) {
+            const url = "file://" + String(folderPath).split("/").map(encodeURIComponent).join("/");
+            if (typeof Library.sendOutAsync === "function")
+                Library.sendOutAsync(dragPaths, url, { unmodified: true });
+            else
+                Library.sendOut(dragPaths, url, { unmodified: true });
+        }
     }
 
     function menuAt(row) {
