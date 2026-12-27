@@ -423,7 +423,7 @@ Window {
             const applied = Logic.reminderApplySnapshot(curText, entry.listId, entry.uid, entry.afterSnap, entry.beforeSnap, Date.now());
             if (applied.status === "conflict") {
                 reportSaveError(qsTr("Couldn’t undo: this reminder was changed elsewhere."));
-                return { kind: "drop" };
+                return { kind: "conflict" };
             }
             if (!App.writeReminders(entry.listId, applied.text)) {
                 reportSaveError(qsTr("Couldn’t restore reminder. Check disk space and permissions."));
@@ -456,7 +456,7 @@ Window {
                 const diff = Logic.calendarApplyDiff(inverse[id], id, entry.before[id], entry.after[id], now);
                 if (diff.status === "conflict") {
                     reportSaveError(qsTr("Couldn’t undo: this event or calendar was changed elsewhere."));
-                    return { kind: "drop" };
+                    return { kind: "conflict" };
                 }
                 targets[id] = diff.text;
             } else {
@@ -521,6 +521,8 @@ Window {
             if (inv === null)
                 return;
             undone = undone.slice(0, -1);
+            if (inv.kind === "conflict")
+                return;
             if (inv.kind === "drop")
                 continue;
             redone = redone.concat([inv]);
@@ -534,6 +536,8 @@ Window {
             if (inv === null)
                 return;
             redone = redone.slice(0, -1);
+            if (inv.kind === "conflict")
+                return;
             if (inv.kind === "drop")
                 continue;
             undone = undone.concat([inv]);

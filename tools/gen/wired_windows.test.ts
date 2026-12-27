@@ -4776,15 +4776,16 @@ Item {
                 verify(Store.diskMap["reminders"].indexOf("20270115") >= 0);
                 verify(Store.diskMap["reminders"].indexOf("Added From Calendar") >= 0);
 
-                // (b) External edit to the SAME reminder r2 -> Undo reports conflict, drops stale entry, keeps external edit!
+                // (b) External edit to the SAME reminder r2 -> Undo reports conflict, drops ONLY that entry, and STOPS (Round WY)!
                 const extEditedR2 = Store.diskMap["reminders"].replace("Unsaved Grocery List", "Grocery List (Edited in Calendar)");
                 Store.write("reminders", extEditedR2);
                 remWin.load();
                 wait(20);
                 const undoneBeforeRemConflict = remWin.undone.length;
+                verify(undoneBeforeRemConflict >= 2);
                 remWin.undo();
                 verify(Store.diskMap["reminders"].indexOf("Grocery List (Edited in Calendar)") >= 0);
-                verify(remWin.undone.length < undoneBeforeRemConflict);
+                compare(remWin.undone.length, undoneBeforeRemConflict - 1);
 
                 // (c) Refused deleteList() MUST NOT clear Prefs.defaultList or remove "work"!
                 Prefs.defaultList = "work";
@@ -6523,15 +6524,16 @@ Item {
                 calWin.undo();
                 verify(App.reminderStore["rem-1"].indexOf("20261229") >= 0);
                 verify(App.reminderStore["rem-1"].indexOf("External Sync Task") >= 0);
-                // 2) Same reminder changed externally -> Undo leaves external edit alone, reports conflict, and drops stale entry!
+                // 2) Same reminder changed externally -> Undo leaves external edit alone, reports conflict, drops ONLY that entry, and STOPS (Round WY)!
                 calWin.moveReminder(remKey, 1, 0); // 20261230
                 const uBeforeConflict = calWin.undone.length;
+                verify(uBeforeConflict >= 2);
                 App.reminderStore = Object.assign({}, App.reminderStore, {
                     "rem-1": App.reminderStore["rem-1"].replace("Pay Electric Bill", "Pay Electric Bill (Paid)")
                 });
                 calWin.undo();
                 verify(App.reminderStore["rem-1"].indexOf("Pay Electric Bill (Paid)") >= 0);
-                verify(calWin.undone.length < uBeforeConflict);
+                compare(calWin.undone.length, uBeforeConflict - 1);
                 // 3) First reminder ever created (brand-new list) -> Undo writes valid empty VCALENDAR (not "") and succeeds!
                 App.reminderStore = ({});
                 calWin.loadReminders();
@@ -6579,15 +6581,16 @@ Item {
                 verify(Store.diskMap["work-1"].indexOf("Local Standup") >= 0);
                 verify(Store.diskMap["work-1"].indexOf("External Sync Meeting") >= 0);
 
-                // (b) External edit to the SAME event wq-ev-a -> Undo refuses conflict, drops stale entry, keeps external edit!
+                // (b) External edit to the SAME event wq-ev-a -> Undo refuses conflict, drops ONLY that entry, and STOPS (Round WY)!
                 const extEditedA = Store.diskMap["work-1"].replace("Local Standup", "Local Standup (Moved by Phone)");
                 Store.write("work-1", extEditedA);
                 calWin.load();
                 wait(20);
                 const undoneBeforeEvConflict = calWin.undone.length;
+                verify(undoneBeforeEvConflict >= 2);
                 calWin.undo();
                 verify(Store.diskMap["work-1"].indexOf("Local Standup (Moved by Phone)") >= 0);
-                verify(calWin.undone.length < undoneBeforeEvConflict);
+                compare(calWin.undone.length, undoneBeforeEvConflict - 1);
 
                 // (c) Refused deleteCalendar MUST NOT clear Prefs.defaultCalendar or remove the calendar!
                 Prefs.defaultCalendar = "work-1";

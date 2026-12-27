@@ -641,7 +641,7 @@ Window {
         }
         if (entry.kind === "deletePlaylist") {
             if (reverse) {
-                if (playlistExists(entry.id)) return "gone";
+                if (playlistExists(entry.id)) return "conflict";
                 return Library.restorePlaylist(entry.id, entry.name, entry.paths, entry.index) ? "ok" : "refused";
             }
             if (!playlistExists(entry.id)) return "gone";

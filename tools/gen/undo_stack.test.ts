@@ -86,4 +86,32 @@ describe("kit/undo.mjs shared Undo/Redo stack", () => {
         expect(Undo.redoLabel(s)).toBe("Top");
         expect((s.redo[0] as any).key).toBe("notes/1");
     });
+
+    test("drops a 'conflict' entry and STOPS without cascading to unrelated earlier actions (Round WY)", () => {
+        let s = Undo.createState(50);
+        s = Undo.push(s, { id: "earlier-ok", label: "Earlier" });
+        s = Undo.push(s, { id: "conflicted", label: "Conflicted" });
+
+        const seen: string[] = [];
+        const res = Undo.undo(s, (entry: any) => {
+            seen.push(entry.id);
+            return entry.id === "conflicted" ? "conflict" : "ok";
+        });
+        expect(res.applied).toBe(false);
+        expect(res.status).toBe("conflict");
+        expect(res.dropped).toBe(1);
+        // MUST NOT have touched "earlier-ok"!
+        expect(seen).toEqual(["conflicted"]);
+        expect(Undo.canUndo(res.state)).toBe(true);
+        expect(Undo.undoLabel(res.state)).toBe("Earlier");
+        expect(Undo.canRedo(res.state)).toBe(false);
+
+        // Next explicit Cmd+Z now undoes "earlier-ok" cleanly!
+        const r2 = Undo.undo(res.state, (entry: any) => {
+            seen.push(entry.id);
+            return "ok";
+        });
+        expect(r2.applied).toBe(true);
+        expect(seen).toEqual(["conflicted", "earlier-ok"]);
+    });
 });
