@@ -72,6 +72,7 @@ public:
     // Replaces a saved profile whose security changed (after user confirmation
     // in WifiSecurityMismatchSheet) and reconnects with the advertised security.
     Q_INVOKABLE void replaceAndJoin(const QString &ssid, const QString &password = {}, const QString &user = {});
+    Q_INVOKABLE bool isEnterpriseNetwork(const QString &ssid) const;
     // A network by its name (one that doesn't say it, or isn't in range),
     // saved as a Mac adds a Wi-Fi profile, then joined; kept if joining
     // fails. security is one of saved's.
@@ -109,6 +110,7 @@ private:
     void watchNetwork(const QString &ssid);
     void refresh();
     void deviceStateChanged(int state, int reason);
+    void abortInFlightJoin();
     void activate(const NMVariantMapMap &settings, const QString &ssid, const QString &accessPoint);
 
     NetworkManager::WirelessDevice::Ptr m_device;
@@ -126,6 +128,7 @@ private:
     QString m_joining;
     QString m_madePath;
     // When replacing a profile after a security mismatch, keep the old profile
-    // intact until the new connection actually activates.
+    // intact until the new connection actually activates for THAT exact SSID.
     QString m_replaceOldUuid;
+    QString m_replaceForSsid;
 };

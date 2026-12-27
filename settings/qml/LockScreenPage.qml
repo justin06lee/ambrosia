@@ -242,6 +242,7 @@ Page {
             hostedInSheet: true
             dark: Look.dark
             messageText: messageSheet.draft
+            onMessageEdited: (msg) => messageSheet.draft = msg
             onCancelled: messageSheet.close()
             onAccepted: (msg) => {
                 Preferences.set("lockMessage", msg);

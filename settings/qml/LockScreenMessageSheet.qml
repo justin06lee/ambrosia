@@ -15,6 +15,7 @@ Rectangle {
     property bool matchNib: false
 
     property string messageText: ""
+    onMessageTextChanged: if (msgEdit.text !== messageText) msgEdit.text = messageText
     property string placeholderText: matchNib ? "This is a placeholder to test things" : "Enter a lock screen message\u2026"
     function focusInput() {
         msgEdit.forceActiveFocus();
@@ -22,6 +23,7 @@ Rectangle {
     }
 
     signal cancelled()
+    signal messageEdited(string message)
     signal accepted(string message)
 
     Shortcut {
@@ -32,7 +34,7 @@ Rectangle {
     Shortcut {
         sequences: ["Ctrl+Return", "Meta+Return", "Ctrl+Enter", "Meta+Enter"]
         enabled: root.visible
-        onActivated: root.accepted(root.messageText)
+        onActivated: root.accepted(msgEdit.text)
     }
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
@@ -77,7 +79,7 @@ Rectangle {
         }
 
         Text {
-            visible: root.messageText.length === 0
+            visible: msgEdit.text.length === 0
             x: 5; y: 5; width: 290
             text: root.placeholderText
             font.family: Theme.uiFont
@@ -98,7 +100,11 @@ Rectangle {
             color: root.labelColor
             wrapMode: TextEdit.Wrap
             clip: true
-            onTextChanged: if (root.messageText !== text) root.messageText = text
+            onTextChanged: {
+                if (!root.hostedInSheet && root.messageText !== text)
+                    root.messageText = text;
+                root.messageEdited(text);
+            }
         }
     }
 
@@ -140,7 +146,7 @@ Rectangle {
         MouseArea {
             id: okMa
             anchors.fill: parent
-            onClicked: root.accepted(root.messageText)
+            onClicked: root.accepted(msgEdit.text)
         }
     }
 }

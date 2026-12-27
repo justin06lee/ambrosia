@@ -273,14 +273,25 @@ Page {
     Connections {
         target: WiFi
         function onJoinFailed(ssid, needsPassword) {
+            if (otherSheet.open)
+                return;
             if (needsPassword) {
                 wifiPasswordSheet.targetSsid = ssid;
                 wifiPasswordSheet.replacing = (wifiPasswordSheet.pendingReplaceSsid === ssid);
+                wifiPasswordSheet.enterprise = WiFi.isEnterpriseNetwork(ssid);
+                wifiPasswordSheet.submitted = false;
                 wifiPasswordSheet.open = true;
-            } else if (!otherSheet.open) {
+            } else {
                 wifiPasswordSheet.pendingReplaceSsid = "";
                 wifiErrorSheet.failedSsid = ssid;
                 wifiErrorSheet.open = true;
+            }
+        }
+        function onCurrentChanged() {
+            if (wifiPasswordSheet.pendingReplaceSsid !== ""
+                && WiFi.current.ssid === wifiPasswordSheet.pendingReplaceSsid
+                && WiFi.current.state === "connected") {
+                wifiPasswordSheet.pendingReplaceSsid = "";
             }
         }
         function onSecurityMismatch(ssid, savedSec, curSec, isDowngrade) {
@@ -298,39 +309,64 @@ Page {
         property string targetSsid: ""
         property string pendingReplaceSsid: ""
         property bool replacing: false
+        property bool enterprise: false
+        property bool submitted: false
         property bool showPassword: false
+        readonly property bool ready: wifiPwdField.text.length > 0 && (!enterprise || wifiUserField.text.trim().length > 0)
         settings: page.settings
         sheetWidth: 400
         onOpenChanged: {
             if (open) {
+                wifiUserField.text = "";
                 wifiPwdField.text = "";
                 showPassword = false;
-                wifiPwdField.forceActiveFocus();
+                submitted = false;
+                (enterprise ? wifiUserField : wifiPwdField).forceActiveFocus();
             } else {
+                wifiUserField.text = "";
                 wifiPwdField.text = "";
                 showPassword = false;
+                if (!submitted)
+                    pendingReplaceSsid = "";
             }
         }
         onAccepted: {
-            if (wifiPwdField.text.length === 0)
+            if (!ready)
                 return;
             const ssid = targetSsid;
             const pwd = wifiPwdField.text;
+            const usr = enterprise ? wifiUserField.text.trim() : "";
             const isReplace = replacing;
+            submitted = true;
             close();
             if (isReplace)
-                WiFi.replaceAndJoin(ssid, pwd);
+                WiFi.replaceAndJoin(ssid, pwd, usr);
             else
-                WiFi.join(ssid, pwd);
+                WiFi.join(ssid, pwd, usr);
         }
         Label {
             width: parent.width
-            text: qsTr("Enter the password for “%1”.").arg(wifiPasswordSheet.targetSsid)
+            text: wifiPasswordSheet.enterprise
+                ? qsTr("Enter the username and password for “%1”.").arg(wifiPasswordSheet.targetSsid)
+                : qsTr("Enter the password for “%1”.").arg(wifiPasswordSheet.targetSsid)
             style: Theme.text.headline
             wrapMode: Text.Wrap
         }
         Box {
             width: parent.width
+            FormRow {
+                visible: wifiPasswordSheet.enterprise
+                height: 36
+                label: qsTr("Username")
+                NameField {
+                    id: wifiUserField
+                    objectName: "wifiUserField"
+                    width: 248
+                    ring: false
+                    KeyNavigation.tab: wifiPwdField
+                    Accessible.name: qsTr("Username")
+                }
+            }
             FormRow {
                 height: 36
                 label: qsTr("Password")
@@ -339,6 +375,7 @@ Page {
                     objectName: "wifiPwdField"
                     width: 248
                     ring: false
+                    KeyNavigation.backtab: wifiPasswordSheet.enterprise ? wifiUserField : null
                     echoMode: wifiPasswordSheet.showPassword ? TextInput.Normal : TextInput.Password
                     Accessible.passwordEdit: echoMode === TextInput.Password
                     passwordCharacter: "•"
@@ -365,7 +402,7 @@ Page {
             PushButton {
                 text: qsTr("Join")
                 primary: true
-                enabled: wifiPwdField.text.length > 0
+                enabled: wifiPasswordSheet.ready
                 onClicked: wifiPasswordSheet.accepted()
             }
         ]

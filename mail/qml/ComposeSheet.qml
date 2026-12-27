@@ -9,6 +9,7 @@ Rectangle {
     id: sheet
     property string draftId: ""
     property string scheduledId: ""
+    property string accountId: ""
     property string initialTo: ""
     property string initialCc: ""
     property string initialBcc: ""
@@ -31,11 +32,11 @@ Rectangle {
         }
         return { family: s || fallbackFamily, size: fallbackSize };
     }
-    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments, string scheduledId)
-    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments, string scheduledId)
-    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments, string scheduledId)
+    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments, string scheduledId, string accountId)
+    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments, string scheduledId, string accountId)
+    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments, string scheduledId, string accountId)
     signal sentDirect(string scheduledId)
-    signal scheduledEdited(string scheduledId, string draftId, string to, string cc, string subject, string body, string bcc, var attachments)
+    signal scheduledEdited(string scheduledId, string draftId, string to, string cc, string subject, string body, string bcc, var attachments, string accountId)
     signal closed()
 
     function addAttachments(paths) {
@@ -111,7 +112,7 @@ Rectangle {
             return false;
         }
         sheet.customScheduleOpen = false;
-        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice(), sheet.scheduledId);
+        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice(), sheet.scheduledId, sheet.accountId);
         sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
@@ -137,9 +138,10 @@ Rectangle {
         return false;
     }
 
-    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat, schedId) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat, schedId, accId) {
         draftId = dId || "";
         scheduledId = schedId || "";
+        accountId = accId || "";
         toField.text = toAddr || "";
         ccField.text = ccAddr || "";
         bccField.text = bccAddr || "";
@@ -211,10 +213,11 @@ Rectangle {
 
     function saveDraftAndClose() {
         const atts = sheet.attachments.slice();
-        const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts) || sheet.draftId;
+        const acc = sheet.accountId || Prefs.sendFromAccount;
+        const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc) || sheet.draftId;
         sheet.draftId = savedDraft;
         if (sheet.scheduledId !== "")
-            sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+            sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, sheet.accountId);
         sheet.closeConfirmOpen = false;
         sheet.scheduledId = "";
         sheet.visible = false;
@@ -247,21 +250,22 @@ Rectangle {
         }
         const atts = sheet.attachments.slice();
         const schedId = sheet.scheduledId || "";
-        const ensuredDraft = sheet.draftId || MailStore.saveDraft("", toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        const acc = sheet.accountId || Prefs.sendFromAccount;
+        const ensuredDraft = sheet.draftId || MailStore.saveDraft("", toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc);
         sheet.draftId = ensuredDraft;
         if (Prefs.undoSendDelay > 0) {
-            sheet.sendRequested(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, schedId);
+            sheet.sendRequested(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, schedId, acc);
             sheet.scheduledId = "";
             sheet.visible = false;
             sheet.closed();
             return;
         }
-        const err = MailStore.sendMessage(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, Prefs.sendFromAccount);
+        const err = MailStore.sendMessage(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts, acc);
         if (err !== "") {
             sheet.scheduledId = "";
             sheet.visible = false;
             sheet.closed();
-            sheet.sendFailed(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err, atts, schedId);
+            sheet.sendFailed(ensuredDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err, atts, schedId, acc);
             return;
         }
         sheet.scheduledId = "";

@@ -793,30 +793,6 @@ PreferencesWindow {
         }
     }
 
-    function splitSmtpHost(rawHost, savedPort, savedTls) {
-        let host = String(rawHost || "").trim();
-        let useTls = savedTls !== false;
-        let port = Number(savedPort || 0);
-        if (host.toLowerCase().startsWith("smtps://")) {
-            useTls = true;
-            host = host.slice(8);
-        } else if (host.toLowerCase().startsWith("smtp://")) {
-            host = host.slice(7);
-        }
-        const colon = host.lastIndexOf(":");
-        if (colon > 0 && host.indexOf("]") < 0) {
-            const p = parseInt(host.slice(colon + 1), 10);
-            if (Number.isFinite(p) && p >= 1 && p <= 65535) {
-                if (!(port > 0))
-                    port = p;
-                host = host.slice(0, colon);
-            }
-        }
-        if (!(port > 0))
-            port = useTls ? 465 : 587;
-        return { host: host, port: port, useTls: useTls };
-    }
-
     function openSmtpServerList() {
         const accs = MailStore.accounts || [];
         const sendFrom = String(Prefs.sendFromAccount || "auto");
@@ -824,16 +800,17 @@ PreferencesWindow {
             ? sendFrom
             : (accs.length > 0 && accs[0] ? String(accs[0].id || "") : "");
         const list = accs.map(a => {
-            const parts = splitSmtpHost(a.smtpHost, a.smtpPort, a.smtpUseTls);
+            // Single source of truth: C++ MailStore.splitSmtpHostPort (mail/src/smtp_url.h)
+            const parts = MailStore.splitSmtpHostPort(String(a.smtpHost || ""), Number(a.smtpPort || 0), a.smtpUseTls !== false);
             const accLabel = String(a.name || a.email || "");
             const isDef = String(a.id || "") === defaultId;
             return {
                 accountId: String(a.id || ""),
                 description: String(a.name || a.email || "SMTP"),
-                host: parts.host,
-                port: parts.port,
-                portText: String(parts.port),
-                useTls: parts.useTls,
+                host: String(parts.host || ""),
+                port: Number(parts.port || 465),
+                portText: String(parts.port || 465),
+                useTls: parts.useTls !== false,
                 userName: String(a.email || ""),
                 accountName: isDef ? (accLabel + " (Default)") : accLabel,
                 dirty: false,
@@ -898,7 +875,8 @@ PreferencesWindow {
                         smtpSheet.errorText = "Port must be between 1 and 65535.";
                         return;
                     }
-                    toSave.push({ index: i, accountId: row.accountId, host: row.host, port: portNum, useTls: row.useTls });
+                    const norm = MailStore.splitSmtpHostPort(String(row.host || ""), portNum, row.useTls !== false);
+                    toSave.push({ index: i, accountId: row.accountId, host: String(norm.host || ""), port: Number(norm.port || portNum), useTls: norm.useTls !== false });
                 }
                 for (let j = 0; j < toSave.length; ++j) {
                     const item = toSave[j];
