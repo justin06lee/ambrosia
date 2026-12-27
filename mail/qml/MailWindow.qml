@@ -1799,7 +1799,7 @@ Window {
                         radius: 10
                         color: Look.dark ? "#242222" : "#ffffff"
                         border.width: 1
-                        border.color: Look.divider
+                        border.color: Look.hairline
                         clip: true
                         UnsubscribeSuggestionPopover {
                             id: unsubBanner
