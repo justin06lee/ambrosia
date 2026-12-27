@@ -7925,7 +7925,7 @@ Item {
         }
     });
 
-    test("Round VS: Mail single-UID FETCH NO skips that message, fetches newer mail, retries up to 3 times, recovers transient NO, and still aborts on LOGIN NO", () => {
+    test("Round VS + WK: Mail single-UID FETCH NO backoff (1h/24h/give up), lasting refused notice, UIDVALIDITY stale-key pruning, transient recovery & LOGIN NO abort", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
         const qtLib = "/opt/homebrew/lib";
         const qtInclude = "/opt/homebrew/include";
@@ -8002,11 +8002,17 @@ def handle_conn(raw_conn, role):
                     else:
                         conn.sendall(f"{tag} OK LOGIN\\r\\n".encode())
                 elif verb == "EXAMINE":
-                    conn.sendall(b"* OK [UIDVALIDITY 700] UIDs valid\\r\\n")
+                    uv = 900 if (role == "permno" and sync_num >= 5) else 700
+                    conn.sendall(f"* OK [UIDVALIDITY {uv}] UIDs valid\\r\\n".encode())
                     conn.sendall(f"{tag} OK [READ-ONLY] EXAMINE\\r\\n".encode())
                 elif verb == "UID" and rest.upper().startswith("SEARCH"):
                     if role == "permno":
-                        uids = "101 102 103" if sync_num == 1 else "101 102 103 104"
+                        if sync_num >= 5:
+                            uids = "501"
+                        elif sync_num == 1:
+                            uids = "101 102 103"
+                        else:
+                            uids = "101 102 103 104"
                     else:
                         uids = "201 202"
                     conn.sendall(f"* SEARCH {uids}\\r\\n".encode())
@@ -8157,11 +8163,13 @@ int main(int argc, char **argv) {
         af.write(QJsonDocument(accs).toJson());
     }
 
+    const qint64 t0 = 1750000000LL;
     MailStore store(dataDir);
+    store.setTestNowSecs(t0);
     QString lastErr;
     QObject::connect(&store, &MailStore::syncError, [&](const QString &e) { lastErr = e; });
 
-    // Sync 1: 101 returns NO -> 102 & 103 MUST arrive! 201 returns NO -> 202 arrives! BadLogin fails!
+    // Sync 1 (t0): 101 returns NO (attempt 1 -> next retry at t0 + 3600) -> 102 & 103 MUST arrive! 201 returns NO -> 202 arrives! BadLogin fails!
     setSyncNum(stateFile, 1);
     lastErr.clear();
     store.syncAll();
@@ -8173,28 +8181,105 @@ int main(int argc, char **argv) {
     assert(hasSubj(store, "Msg transient-202"));
     assert(lastErr.contains("refused by server (will retry)"));
     assert(lastErr.contains("Invalid credentials"));
+    assert(store.skippedLargeNotice().isEmpty()); // not yet given up!
 
-    // Sync 2: 101 retried (2/3) + new 104 arrives! 201 now succeeds and arrives!
+    // Sync 1b (t0 + 600s, only 10 min later < 1h backoff!): MUST NOT retry 101 or 201 yet, while new 104 still arrives!
     setSyncNum(stateFile, 2);
+    store.setTestNowSecs(t0 + 600);
     lastErr.clear();
     store.syncAll();
     waitDone(store);
     assert(hasSubj(store, "Msg permno-104"));
-    assert(hasSubj(store, "Msg transient-201"));
+    assert(!hasSubj(store, "Msg transient-201")); // still inside 1h backoff!
+    assert(!lastErr.contains("PermNo"));
 
-    // Sync 3: 101 retried (3/3, exhausted!)
-    setSyncNum(stateFile, 3);
+    // Sync 2 (t0 + 3600s, 1h elapsed): 101 retried (2/3 -> next retry at +24h), 201 retried & succeeds!
+    store.setTestNowSecs(t0 + 3600);
     lastErr.clear();
     store.syncAll();
     waitDone(store);
-    assert(lastErr.contains("after 3 attempts"));
+    assert(hasSubj(store, "Msg transient-201"));
+    assert(lastErr.contains("PermNo"));
+    assert(store.skippedLargeNotice().isEmpty()); // still 2/3, not yet given up!
 
-    // Sync 4: 101 is exhausted and MUST NOT be retried again (checked in audit.json)
-    setSyncNum(stateFile, 4);
+    // Sync 2b (t0 + 7200s, only +1h after attempt 2 < 24h backoff!): MUST NOT retry 101 yet!
+    store.setTestNowSecs(t0 + 7200);
     lastErr.clear();
     store.syncAll();
     waitDone(store);
     assert(!lastErr.contains("PermNo"));
+
+    // Sync 3 (t0 + 3600 + 86400s, 24h after attempt 2): 101 retried (3/3, exhausted!) -> lasting notice lists UID 101!
+    setSyncNum(stateFile, 3);
+    store.setTestNowSecs(t0 + 3600 + 86400);
+    lastErr.clear();
+    store.syncAll();
+    waitDone(store);
+    assert(lastErr.contains("after 3 attempts"));
+    assert(store.skippedLargeNotice().contains("101"));
+    assert(store.skippedLargeNotice().contains("refused by server after 3 attempts"));
+
+    // Restart MailStore: lasting refused notice MUST survive restart AND Sync 4 (+48h) MUST NOT retry 101!
+    {
+        MailStore reopened(dataDir);
+        reopened.setTestNowSecs(t0 + 3600 + 86400 * 3);
+        assert(reopened.skippedLargeNotice().contains("101"));
+        assert(reopened.skippedLargeNotice().contains("refused by server after 3 attempts"));
+
+        QString err4;
+        QObject::connect(&reopened, &MailStore::syncError, [&](const QString &e) { err4 = e; });
+        setSyncNum(stateFile, 4);
+        reopened.syncAll();
+        waitDone(reopened);
+        assert(!err4.contains("PermNo"));
+    }
+
+    // Seed stale omittedOlder + skippedLarge + erasedUids under old UIDVALIDITY acc-perm:700,
+    // then run Sync 5 where server reports NEW UIDVALIDITY 900 with UID 501:
+    // ALL stale acc-perm:700 entries MUST be pruned and both notices cleared!
+    {
+        const QString stPath = dataDir + QStringLiteral("/sync-state.json");
+        QFile sf(stPath);
+        assert(sf.open(QIODevice::ReadOnly));
+        QJsonObject root = QJsonDocument::fromJson(sf.readAll()).object();
+        sf.close();
+        QJsonObject om = root.value("omittedOlder").toObject();
+        om.insert("acc-perm:700", 42);
+        root.insert("omittedOlder", om);
+        QJsonObject sk = root.value("skippedLarge").toObject();
+        sk.insert("acc-perm:700", QJsonArray{QJsonObject{{"uid", "99"}, {"from", "old@example.com"}, {"subject", "Old Huge"}, {"bytes", 40000000}}});
+        root.insert("skippedLarge", sk);
+        QJsonObject er = root.value("erasedUids").toObject();
+        er.insert("acc-perm:700", QJsonArray{"102"});
+        root.insert("erasedUids", er);
+        assert(sf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        sf.write(QJsonDocument(root).toJson());
+        sf.close();
+
+        MailStore uvStore(dataDir);
+        uvStore.setTestNowSecs(t0 + 3600 + 86400 * 4);
+        // Before UV rollover: BOTH olderMailNotice and combined large+refused skippedLargeNotice are shown!
+        assert(uvStore.olderMailNotice().contains("42 older messages"));
+        assert(uvStore.skippedLargeNotice().contains("Old Huge"));
+        assert(uvStore.skippedLargeNotice().contains("101"));
+
+        setSyncNum(stateFile, 5);
+        uvStore.syncAll();
+        waitDone(uvStore);
+        assert(hasSubj(uvStore, "Msg permno-501"));
+        assert(uvStore.olderMailNotice().isEmpty());
+        assert(uvStore.skippedLargeNotice().isEmpty());
+
+        // Inspect persisted sync-state.json directly: ZERO acc-perm:700 keys may remain!
+        QFile sf2(stPath);
+        assert(sf2.open(QIODevice::ReadOnly));
+        const QJsonObject root2 = QJsonDocument::fromJson(sf2.readAll()).object();
+        for (const QString &section : {"highestUid", "lowestUid", "erasedUids", "omittedOlder", "refusedUids", "skippedLarge"}) {
+            const QJsonObject obj = root2.value(section).toObject();
+            assert(!obj.contains("acc-perm:700"));
+        }
+        assert(root2.value("highestUid").toObject().value("acc-perm:900").toString() == "501");
+    }
 
     std::cout << "VS_MAILNO_OK\\n";
     return 0;

@@ -64,6 +64,14 @@ public:
     Q_INVOKABLE int importMboxFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE QString exportMailboxMbox(const QString &mailbox) const;
     Q_INVOKABLE void publishDockBadge(const QString &mode = QString()) const;
+    Q_INVOKABLE void setTestNowSecs(qint64 secs) { m_testNowSecs = secs; }
+
+    struct RefusedUidState {
+        int attempts = 0;
+        qint64 nextRetryAt = 0;
+        QString reason;
+        bool operator==(const RefusedUidState &other) const = default;
+    };
 
 Q_SIGNALS:
     void changed();
@@ -85,6 +93,7 @@ private:
     bool saveSyncState();
     void rebuildOlderMailNotice();
     void rebuildSkippedLargeNotice();
+    qint64 currentEpochSecs() const;
     void runSync(bool loadOlder);
     bool recordErasedMessage(const QVariantMap &m);
     static QString normalizeVipKey(const QString &sender);
@@ -108,9 +117,10 @@ private:
     QHash<QString, quint64> m_lowestUid;
     QHash<QString, QSet<quint64>> m_erasedUids;
     QHash<QString, int> m_omittedOlder;
-    QHash<QString, QHash<quint64, int>> m_refusedUids;
+    QHash<QString, QHash<quint64, RefusedUidState>> m_refusedUids;
     QHash<QString, QVariantList> m_skippedLargeByKey;
     QHash<QString, QString> m_migratedIds;
+    qint64 m_testNowSecs = 0;
     bool m_syncing = false;
     QString m_statusText;
     QString m_olderMailNotice;
