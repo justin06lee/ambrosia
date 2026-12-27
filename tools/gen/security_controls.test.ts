@@ -14263,6 +14263,30 @@ int main(int argc, char **argv) {
             assert(!FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirB")}, false, 50));
             assert(lockTimer.elapsed() < 500);
             busyLock.unlock();
+
+            // 4f) Round YW: Process B writes a folder view, then BEFORE A's event loop runs,
+            //     A commits recentFolders with CommitHashSync -> commitKey MUST detect that the bytes
+            //     read under the lock already differed from A's lastHash (externalChanged == true),
+            //     update lastHash from A's written bytes, and expose B's folder view immediately!
+            {
+                // Ensure A's lastHash matches current disk
+                lastHash = FolderViewPrefs::fileContentHash(yqIni, &hashOk);
+                assert(hashOk);
+                // Process B writes folderViewsJson externally
+                QProcess pB;
+                pB.start(QCoreApplication::applicationFilePath(),
+                         {QStringLiteral("--worker-key"), yqIni, QStringLiteral("folderViewsJson"), QStringLiteral("{\\"/tmp/b\\":{\\"view\\":\\"list\\",\\"browseIn\\":true}}")});
+                assert(pB.waitForFinished(10000) && pB.exitStatus() == QProcess::NormalExit && pB.exitCode() == 0);
+                // Do NOT run the Qt event loop! Process A immediately writes recentFolders:
+                FolderViewPrefs::CommitHashSync hs{&lastHash, false};
+                assert(FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirC")}, false, 50, &hs));
+                assert(hs.externalChanged == true);
+                assert(yqS.value(QStringLiteral("folderViewsJson")).toString().contains(QStringLiteral("/tmp/b")));
+                // A second own write with NO intervening external change MUST report externalChanged == false!
+                FolderViewPrefs::CommitHashSync hs2{&lastHash, false};
+                assert(FolderViewPrefs::commitKey(yqS, QStringLiteral("recentFolders"), QStringList{QStringLiteral("file:///tmp/dirD")}, false, 50, &hs2));
+                assert(hs2.externalChanged == false);
+            }
         }
     }
 
