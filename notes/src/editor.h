@@ -216,6 +216,9 @@ public:
     // Pictures put in where the cursor is, from files (paths or file:
     // addresses). How many of them were pictures.
     Q_INVOKABLE int insertPictures(const QStringList &files);
+    // Inline Markup / Sketch drawing: renders freehand vector strokes at 2x
+    // into .attachments/<sha1>.png and inserts it at the cursor inside an undo block.
+    Q_INVOKABLE bool insertSketch(int width, int height, const QVariantList &strokes, const QColor &background = QColor());
     // The file of the picture a character is ("" when it is none); one
     // written out as a file elsewhere; words put on the clipboard.
     Q_INVOKABLE QString pictureAt(int at) const;

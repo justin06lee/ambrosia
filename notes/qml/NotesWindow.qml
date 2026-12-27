@@ -1321,6 +1321,7 @@ Window {
             Qt.openUrlExternally(link);
     }
     function attach() { deeds.attach(); }
+    function toggleSketch() { pane.toggleSketch(); }
     function addPictures(files) { deeds.addPictures(files); }
     function format(what, stay) { deeds.format(what, stay); }
     function clip(what) { deeds.clip(what); }

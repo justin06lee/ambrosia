@@ -156,6 +156,7 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Attach File…"; shortcut: "Ctrl+Shift+A"; enabled: bar.can; onTriggered: bar.notes.act("attach", bar.notes.attach) }
+        Platform.MenuItem { text: "Insert Sketch…"; enabled: bar.can; onTriggered: bar.notes.act("sketch", bar.notes.toggleSketch) }
         Platform.MenuItem { text: bar.notes.currentLink !== "" ? "Edit Link…" : "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.can; onTriggered: bar.notes.act("link", bar.notes.addLink) }
         Platform.MenuSeparator {}
         Menu {

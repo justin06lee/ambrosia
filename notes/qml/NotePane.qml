@@ -32,6 +32,30 @@ Item {
     property int laid: 0
     // Live inline Math Results suggestion (Format ▸ Math Results).
     property string mathSuggestion: ""
+    // Inline Markup / Sketch drawing sheet (A11).
+    property bool sketchOpen: false
+    function openSketch() {
+        if (!pane.window.editable)
+            return;
+        sketchSheet.resetCanvas();
+        sketchOpen = true;
+        sketchSheet.forceActiveFocus();
+    }
+    function closeSketch() {
+        sketchOpen = false;
+        edit.forceActiveFocus();
+    }
+    function toggleSketch() {
+        if (sketchOpen) closeSketch();
+        else openSketch();
+    }
+    Connections {
+        target: pane.window
+        function onEditableChanged() {
+            if (!pane.window.editable && pane.sketchOpen)
+                pane.sketchOpen = false;
+        }
+    }
     function refreshMathSuggestion() {
         if (Prefs.mathResults === "off" || !pane.window.editable || !edit || edit.selectionStart !== edit.selectionEnd) {
             mathSuggestion = "";
@@ -957,6 +981,307 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: pane.acceptMathSuggestion()
+        }
+    }
+
+    // Inline Markup / Sketch drawing overlay (Toolbar Markup button & Edit ▸ Insert Sketch…).
+    Item {
+        id: sketchSheet
+        objectName: "notesSketchSheet"
+        visible: pane.sketchOpen && pane.window.editable
+        anchors.fill: parent
+        z: 28
+
+        property string activeTool: "pen" // "pen" | "marker" | "eraser"
+        property string activeColor: Look.dark ? "#f5f5f5" : "#1c1c1e"
+        property real activeWidth: 4
+        property var strokes: []
+        property var currentStroke: null
+        property string errorText: ""
+        readonly property color canvasBg: Look.dark ? "#1e1e1e" : "#ffffff"
+
+        function resetCanvas() {
+            strokes = [];
+            currentStroke = null;
+            errorText = "";
+            activeTool = "pen";
+            activeColor = Look.dark ? "#f5f5f5" : "#1c1c1e";
+            activeWidth = 4;
+            sketchCanvas.requestPaint();
+        }
+        function undoStroke() {
+            if (strokes.length === 0)
+                return;
+            strokes = strokes.slice(0, strokes.length - 1);
+            errorText = "";
+            sketchCanvas.requestPaint();
+        }
+        function clearAll() {
+            strokes = [];
+            currentStroke = null;
+            errorText = "";
+            sketchCanvas.requestPaint();
+        }
+        function commitSketch() {
+            if (strokes.length === 0) {
+                errorText = "Draw something before inserting the sketch.";
+                return;
+            }
+            const w = Math.max(200, Math.round(sketchCanvas.width));
+            const h = Math.max(160, Math.round(sketchCanvas.height));
+            const ok = pane.hands.insertSketch(w, h, strokes, canvasBg);
+            if (!ok) {
+                errorText = "Couldn’t save sketch. Check that the Notes folder is writable.";
+                return;
+            }
+            pane.redraw();
+            Qt.callLater(pane.reveal, true);
+            pane.closeSketch();
+        }
+
+        Shortcut {
+            sequences: ["Escape", "Ctrl+.", "Meta+."]
+            enabled: sketchSheet.visible
+            onActivated: pane.closeSketch()
+        }
+        Keys.onEscapePressed: (event) => {
+            pane.closeSketch();
+            event.accepted = true;
+        }
+        Shortcut {
+            sequences: ["Ctrl+Z", "Meta+Z"]
+            enabled: sketchSheet.visible
+            onActivated: sketchSheet.undoStroke()
+        }
+        Shortcut {
+            sequences: ["Return", "Enter"]
+            enabled: sketchSheet.visible
+            onActivated: sketchSheet.commitSketch()
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Look.dark ? "#aa000000" : "#55000000"
+            MouseArea { anchors.fill: parent }
+        }
+
+        Rectangle {
+            id: sketchCard
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 36, 560)
+            height: Math.min(parent.height - 36, 420)
+            radius: 14
+            color: Look.dark ? "#282726" : "#f7f7f7"
+            border.width: 1
+            border.color: Look.dark ? "#474645" : "#dcdcdc"
+
+            // Tool strip
+            Row {
+                id: toolRow
+                x: 14; y: 10
+                spacing: 6
+                Repeater {
+                    model: [
+                        { id: "pen", label: "Pen" },
+                        { id: "marker", label: "Marker" },
+                        { id: "eraser", label: "Eraser" }
+                    ]
+                    delegate: Rectangle {
+                        required property var modelData
+                        objectName: "notesSketchTool_" + modelData.id
+                        width: 58; height: 24; radius: 6
+                        color: sketchSheet.activeTool === modelData.id
+                            ? Theme.accent.bg
+                            : (Look.dark ? "#3a3938" : "#e9e9e9")
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            font.weight: sketchSheet.activeTool === modelData.id ? Font.Medium : Font.Normal
+                            color: sketchSheet.activeTool === modelData.id ? "#ffffff" : (Look.dark ? "#e8e8e8" : "#222222")
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                sketchSheet.activeTool = modelData.id;
+                                if (modelData.id === "marker" && sketchSheet.activeWidth < 10)
+                                    sketchSheet.activeWidth = 14;
+                                else if (modelData.id === "pen" && sketchSheet.activeWidth > 8)
+                                    sketchSheet.activeWidth = 4;
+                                else if (modelData.id === "eraser" && sketchSheet.activeWidth < 10)
+                                    sketchSheet.activeWidth = 14;
+                            }
+                        }
+                    }
+                }
+                Item { width: 8; height: 1 }
+                // Color swatches
+                Repeater {
+                    model: [Look.dark ? "#f5f5f5" : "#1c1c1e", "#007aff", "#ff3b30", "#34c759", "#ffcc00", "#ff9500"]
+                    delegate: Rectangle {
+                        required property string modelData
+                        required property int index
+                        objectName: "notesSketchColor_" + index
+                        width: 18; height: 18; radius: 9
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: modelData
+                        border.width: sketchSheet.activeColor === modelData ? 2 : 1
+                        border.color: sketchSheet.activeColor === modelData ? Theme.accent.bg : (Look.dark ? "#666" : "#bbb")
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                sketchSheet.activeColor = modelData;
+                                if (sketchSheet.activeTool === "eraser")
+                                    sketchSheet.activeTool = "pen";
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Drawing surface
+            Rectangle {
+                id: canvasFrame
+                x: 14; y: 44
+                width: parent.width - 28
+                height: parent.height - 96
+                radius: 8
+                color: sketchSheet.canvasBg
+                border.width: 1
+                border.color: Look.dark ? "#444342" : "#dddddd"
+                clip: true
+
+                Canvas {
+                    id: sketchCanvas
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        if (!ctx) return;
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.fillStyle = sketchSheet.canvasBg;
+                        ctx.fillRect(0, 0, width, height);
+                        const all = sketchSheet.currentStroke
+                            ? sketchSheet.strokes.concat([sketchSheet.currentStroke])
+                            : sketchSheet.strokes;
+                        for (let i = 0; i < all.length; ++i) {
+                            const s = all[i];
+                            const pts = s.points || [];
+                            if (pts.length === 0) continue;
+                            ctx.save();
+                            ctx.lineCap = "round";
+                            ctx.lineJoin = "round";
+                            ctx.lineWidth = s.width || 4;
+                            ctx.strokeStyle = s.tool === "eraser" ? sketchSheet.canvasBg : s.color;
+                            ctx.fillStyle = ctx.strokeStyle;
+                            ctx.globalAlpha = s.tool === "marker" ? 0.38 : 1.0;
+                            if (pts.length === 1) {
+                                ctx.beginPath();
+                                ctx.arc(pts[0].x, pts[0].y, (s.width || 4) / 2, 0, Math.PI * 2);
+                                ctx.fill();
+                            } else {
+                                ctx.beginPath();
+                                ctx.moveTo(pts[0].x, pts[0].y);
+                                for (let j = 1; j < pts.length; ++j)
+                                    ctx.lineTo(pts[j].x, pts[j].y);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: sketchArea
+                    objectName: "notesSketchCanvas"
+                    anchors.fill: parent
+                    cursorShape: Qt.CrossCursor
+                    onPressed: (mouse) => {
+                        sketchSheet.errorText = "";
+                        sketchSheet.currentStroke = {
+                            tool: sketchSheet.activeTool,
+                            color: sketchSheet.activeColor,
+                            width: sketchSheet.activeWidth,
+                            points: [{ x: mouse.x, y: mouse.y }]
+                        };
+                        sketchCanvas.requestPaint();
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed || !sketchSheet.currentStroke)
+                            return;
+                        const pts = sketchSheet.currentStroke.points.concat([{ x: mouse.x, y: mouse.y }]);
+                        sketchSheet.currentStroke = Object.assign({}, sketchSheet.currentStroke, { points: pts });
+                        sketchCanvas.requestPaint();
+                    }
+                    onReleased: {
+                        if (sketchSheet.currentStroke) {
+                            sketchSheet.strokes = sketchSheet.strokes.concat([sketchSheet.currentStroke]);
+                            sketchSheet.currentStroke = null;
+                            sketchCanvas.requestPaint();
+                        }
+                    }
+                }
+            }
+
+            // Footer: Undo / Clear / inline error / Cancel / Done
+            Row {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 12
+                spacing: 8
+                Rectangle {
+                    objectName: "notesSketchUndoBtn"
+                    width: 54; height: 24; radius: 6
+                    color: Look.dark ? "#3a3938" : "#e9e9e9"
+                    opacity: sketchSheet.strokes.length > 0 ? 1.0 : 0.45
+                    Text { anchors.centerIn: parent; text: "Undo"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    MouseArea { anchors.fill: parent; enabled: sketchSheet.strokes.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.undoStroke() }
+                }
+                Rectangle {
+                    objectName: "notesSketchClearBtn"
+                    width: 54; height: 24; radius: 6
+                    color: Look.dark ? "#3a3938" : "#e9e9e9"
+                    opacity: sketchSheet.strokes.length > 0 ? 1.0 : 0.45
+                    Text { anchors.centerIn: parent; text: "Clear"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    MouseArea { anchors.fill: parent; enabled: sketchSheet.strokes.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.clearAll() }
+                }
+                Text {
+                    objectName: "notesSketchErrorLabel"
+                    visible: sketchSheet.errorText !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: sketchSheet.errorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    color: Look.dark ? "#ff6961" : "#c62828"
+                    renderType: Text.NativeRendering
+                }
+            }
+
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 14
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 12
+                spacing: 8
+                Rectangle {
+                    objectName: "notesSketchCancelBtn"
+                    width: 64; height: 24; radius: 6
+                    color: Look.dark ? "#3a3938" : "#e9e9e9"
+                    Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pane.closeSketch() }
+                }
+                Rectangle {
+                    objectName: "notesSketchDoneBtn"
+                    width: 64; height: 24; radius: 6
+                    color: Theme.accent.bg
+                    Text { anchors.centerIn: parent; text: "Done"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.commitSketch() }
+                }
+            }
         }
     }
 

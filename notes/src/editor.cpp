@@ -11,6 +11,7 @@
 #include <QFont>
 #include <QGuiApplication>
 #include <QImageReader>
+#include <QImageWriter>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -2599,6 +2600,119 @@ int Editor::insertPictures(const QStringList &files)
         cursor.insertText(QString(pictureChar), picture(kind, name));
     cursor.endEditBlock();
     return names.size();
+}
+
+bool Editor::insertSketch(int width, int height, const QVariantList &strokes, const QColor &background)
+{
+    QTextDocument *document = text_();
+    if (!document || m_attachments.isEmpty())
+        return false;
+    if (width < 64 || width > 2048 || height < 64 || height > 2048 || strokes.isEmpty())
+        return false;
+
+    const QColor bg = background.isValid() ? background : QColor(Qt::white);
+    QImage img(width * 2, height * 2, QImage::Format_ARGB32_Premultiplied);
+    if (img.isNull())
+        return false;
+    img.fill(bg);
+
+    int drawnStrokes = 0;
+    {
+        QPainter painter(&img);
+        if (!painter.isActive())
+            return false;
+        painter.setRenderHint(QPainter::Antialiasing, true);
+        painter.scale(2.0, 2.0);
+
+        for (const QVariant &sv : strokes) {
+            const QVariantMap sm = sv.toMap();
+            const QVariantList pts = sm.value(QStringLiteral("points")).toList();
+            if (pts.isEmpty())
+                continue;
+            const QString tool = sm.value(QStringLiteral("tool"), QStringLiteral("pen")).toString();
+            const qreal rawW = sm.value(QStringLiteral("width"), 3.0).toReal();
+            const qreal strokeW = std::isfinite(rawW) ? qBound<qreal>(1.0, rawW, 48.0) : 3.0;
+            QColor col(sm.value(QStringLiteral("color"), QStringLiteral("#1c1c1e")).toString());
+            if (!col.isValid())
+                col = QColor(0x1c, 0x1c, 0x1e);
+            if (tool == QLatin1String("eraser")) {
+                col = bg;
+            } else if (tool == QLatin1String("marker")) {
+                col.setAlphaF(0.38f);
+            }
+
+            QList<QPointF> cleanPts;
+            cleanPts.reserve(pts.size());
+            for (const QVariant &pv : pts) {
+                const QVariantMap pm = pv.toMap();
+                const qreal px = pm.value(QStringLiteral("x")).toReal();
+                const qreal py = pm.value(QStringLiteral("y")).toReal();
+                if (std::isfinite(px) && std::isfinite(py))
+                    cleanPts.append(QPointF(qBound<qreal>(0.0, px, width), qBound<qreal>(0.0, py, height)));
+            }
+            if (cleanPts.isEmpty())
+                continue;
+
+            ++drawnStrokes;
+            if (cleanPts.size() == 1) {
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(col);
+                const qreal r = strokeW * 0.5;
+                painter.drawEllipse(cleanPts.first(), r, r);
+            } else {
+                QPen pen(col, strokeW, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+                painter.setPen(pen);
+                painter.setBrush(Qt::NoBrush);
+                QPainterPath path(cleanPts.first());
+                for (int i = 1; i < cleanPts.size(); ++i)
+                    path.lineTo(cleanPts.at(i));
+                painter.drawPath(path);
+            }
+        }
+        painter.end();
+    }
+    if (drawnStrokes == 0)
+        return false;
+
+    QByteArray pngBytes;
+    {
+        QBuffer buf(&pngBytes);
+        if (!buf.open(QIODevice::WriteOnly))
+            return false;
+        QImageWriter writer(&buf, "png");
+        if (!writer.write(img))
+            return false;
+    }
+    if (pngBytes.isEmpty())
+        return false;
+
+    const QString name = QString::fromLatin1(QCryptographicHash::hash(pngBytes, QCryptographicHash::Sha1).toHex()) + QStringLiteral(".png");
+    if (!QDir().mkpath(m_attachments))
+        return false;
+    const QString dest = m_attachments + QLatin1Char('/') + name;
+    if (!QFileInfo::exists(dest)) {
+        const QString tmp = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        QFile out(tmp);
+        if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return false;
+        const qint64 written = out.write(pngBytes);
+        const bool ok = (written == pngBytes.size()) && out.flush();
+        out.close();
+        if (!ok || std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) != 0) {
+            QFile::remove(tmp);
+            return false;
+        }
+    }
+
+    QTextCursor cursor(document);
+    cursor.setPosition(m_start);
+    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    cursor.beginEditBlock();
+    cursor.removeSelectedText();
+    const int kind = kindOf(cursor.blockFormat());
+    cursor.insertText(QString(pictureChar), picture(kind, name));
+    cursor.endEditBlock();
+    return true;
 }
 
 bool Editor::savePicture(const QString &file, const QUrl &to) const
