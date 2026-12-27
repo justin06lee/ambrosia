@@ -231,6 +231,7 @@ private:
 
     void load();
     void reconcileEditFiles();
+    void ensureEditRenderedAsync(const QString &path) const;
     bool save() const;
     bool commitSave(const QString &what);
     void loadIndex();
@@ -267,6 +268,7 @@ private:
     QHash<QString, qint64> m_adjustedDates;
     QHash<QString, QVariantMap> m_edits;
     QHash<QString, QString> m_editFiles;
+    mutable QSet<QString> m_renderingEdits;
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;

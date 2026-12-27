@@ -12263,14 +12263,84 @@ int main(int argc, char **argv) {
     { QFile f(staleTmp); assert(f.open(QIODevice::WriteOnly)); f.write("partial"); }
     { QFile f(orphanRendered); assert(f.open(QIODevice::WriteOnly)); f.write("orphan"); }
 
-    // Restart Photos: Library::load() MUST re-render missing editFile AND clean both stale temp & orphan!
+    // Restart Photos: Library::load() cleans stale temp & orphan immediately without
+    // blocking startup on re-rendering; requesting editedUrl() renders lazily off-thread
+    // and bumps revision when ready!
     {
         Library lib2(root, true);
+        assert(!QFileInfo::exists(staleTmp));
+        assert(!QFileInfo::exists(orphanRendered));
+        // Startup load() MUST NOT have rendered synchronously!
+        assert(!QFileInfo::exists(editFile));
+        const QUrl firstAsk = lib2.editedUrl(photoPath);
+        assert(!firstAsk.isValid());
+        QEventLoop loop;
+        QObject::connect(&lib2, &Library::changed, &loop, [&]() {
+            if (lib2.editedUrl(photoPath).isValid())
+                loop.quit();
+        });
+        QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+        if (!lib2.editedUrl(photoPath).isValid())
+            loop.exec();
         const QUrl u2 = lib2.editedUrl(photoPath);
         assert(u2.isValid());
         assert(QFileInfo(u2.toLocalFile()).isFile());
-        assert(!QFileInfo::exists(staleTmp));
-        assert(!QFileInfo::exists(orphanRendered));
+    }
+
+    // Round XP: Re-editing an already-edited photo with a simulated crash between
+    // commitSave() and std::rename() MUST NOT bind the old-params picture as current!
+    const QString photo2 = root + "/shot2.png";
+    {
+        QImage img2(24, 24, QImage::Format_RGB32);
+        img2.fill(QColor(220, 40, 40)); // bright red
+        assert(img2.save(photo2, "PNG"));
+    }
+    QString edit1File;
+    QString edit2File;
+    {
+        Library lib3(root, true);
+        QVariantMap p1{{"bw", true}, {"exposure", 0.0}, {"saturation", 1.0}};
+        assert(lib3.applyEdits(photo2, p1));
+        edit1File = lib3.editedUrl(photo2).toLocalFile();
+        assert(QFileInfo(edit1File).isFile());
+        // Keep a backup of the OLD params1 render
+        const QByteArray oldRenderBytes = [&]() {
+            QFile f(edit1File); assert(f.open(QIODevice::ReadOnly)); return f.readAll();
+        }();
+        // Apply params2 (color, NOT bw!)
+        QVariantMap p2{{"bw", false}, {"exposure", 0.0}, {"saturation", 1.5}};
+        assert(lib3.applyEdits(photo2, p2));
+        edit2File = lib3.editedUrl(photo2).toLocalFile();
+        assert(edit2File != edit1File); // params hash in filename MUST differ!
+        // Simulate crash between commitSave(p2) and std::rename(staged2 -> edit2File):
+        // remove edit2File, put back OLD edit1File + a staged tmp file.
+        assert(QFile::remove(edit2File));
+        { QFile f(edit1File); assert(f.open(QIODevice::WriteOnly)); f.write(oldRenderBytes); }
+        { QFile f(edit2File + ".ambrosia-tmp-crashed"); assert(f.open(QIODevice::WriteOnly)); f.write("partial"); }
+    }
+    {
+        // Restart: old edit1File MUST be purged (NEVER bound!), edit2File NOT rendered during load()!
+        Library lib4(root, true);
+        assert(!QFileInfo::exists(edit1File));
+        assert(!QFileInfo::exists(edit2File + ".ambrosia-tmp-crashed"));
+        assert(!QFileInfo::exists(edit2File));
+        // Requesting editedUrl(photo2) renders p2 lazily off-thread -> color pixel (R >> B), NOT bw!
+        assert(!lib4.editedUrl(photo2).isValid());
+        QEventLoop loop;
+        QObject::connect(&lib4, &Library::changed, &loop, [&]() {
+            if (lib4.editedUrl(photo2).isValid())
+                loop.quit();
+        });
+        QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+        if (!lib4.editedUrl(photo2).isValid())
+            loop.exec();
+        const QUrl u4 = lib4.editedUrl(photo2);
+        assert(u4.isValid());
+        assert(u4.toLocalFile() == edit2File);
+        QImage rendered(u4.toLocalFile());
+        assert(!rendered.isNull());
+        const QColor px = rendered.pixelColor(12, 12);
+        assert(px.red() > px.blue() + 50); // saturated red from p2, NOT greyscale from p1!
     }
 
     std::cout << "XK_PHOTOS_OK\\n";
