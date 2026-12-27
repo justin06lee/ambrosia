@@ -11023,7 +11023,7 @@ QtObject {
 }
 `,
                 },
-                { name: "Editor", source: `import QtQuick\nQtObject { property var document: null; property bool dark: false; property color accent: "#007aff"; property bool readOnly: false; property int cursorPosition: 0; property int selectionStart: 0; property int selectionEnd: 0; property bool modified: false; property bool attachments: false; property bool canUndo: false; property bool canRedo: false; property string family: "Helvetica"; property string style: "Regular"; property real fontSize: 13; property bool bold: false; property bool italic: false; property bool underline: false; property bool strike: false; property color textColor: "#000000"; property color highlightColor: "transparent"; property int alignment: 0; property real lineSpacing: 1.0; property int listStyle: 0; property real firstIndent: 0; property real leftIndent: 0; property real rightIndent: 0; property var tabStops: []; property var tabs: []; property string listMarker: ""; property int matchCount: 0; property int currentMatch: -1; property bool hasSelection: false; property string selectedText: ""; property string plain: "hello"; signal formatChanged(); signal tablesChanged(); function text() { return plain; } function setText(t) { plain = t; } function loadPlain(t) { plain = t; modified = false; } function loadText(t) { plain = t; modified = false; } function model() { return ({ paragraphs: [] }); } function loadModel(m) { modified = false; } function undo() {} function redo() {} function clearUndo() {} function writeDocx(t, b) { return ""; } function writePackage(t, r) { return ""; } function wordCount() { return 1; } function charCount() { return 5; } function selectionText() { return ""; } function measure(w) {} function font() { return ({ family: "Helvetica", size: 12 }); } function setFont(f) {} function color() { return "#000000"; } function setColor(c) {} function setTabWidth(w) {} }` },
+                { name: "Editor", source: `import QtQuick\nQtObject { property var document: null; property bool dark: false; property color accent: "#007aff"; property bool readOnly: false; property int cursorPosition: 0; property int selectionStart: 0; property int selectionEnd: 0; property bool modified: false; property bool attachments: false; property bool canUndo: false; property bool canRedo: false; property string family: "Helvetica"; property string style: "Regular"; property real fontSize: 13; property bool bold: false; property bool italic: false; property bool underline: false; property bool strike: false; property color textColor: "#000000"; property color highlightColor: "transparent"; property int alignment: 0; property real lineSpacing: 1.0; property int listStyle: 0; property real firstIndent: 0; property real leftIndent: 0; property real rightIndent: 0; property var tabStops: []; property var tabs: []; property string listMarker: ""; property int matchCount: 0; property int currentMatch: -1; property bool hasSelection: false; property string selectedText: ""; property string plain: "hello"; signal formatChanged(); signal tablesChanged(); function text() { return plain; } function setText(t) { plain = t; } function loadPlain(t) { plain = t; modified = false; } function loadText(t) { plain = t; modified = false; } function model() { return ({ paragraphs: [] }); } function loadModel(m) { modified = false; } function undo() {} function redo() {} function clearUndo() {} function writeDocx(t, b) { return ""; } function writePackage(t, r) { return ""; } function wordCount() { return 1; } function charCount() { return 5; } function selectionText() { return ""; } function measure(w) {} function font() { return ({ family: "Helvetica", size: 12 }); } function setFont(f) {} function color() { return "#000000"; } function setColor(c) {} function setTabWidth(w) {} function setPaging(p) {} function startRich() {} function marks() { return []; } }` },
                 { name: "Shadow", source: `import QtQuick\nItem {}` },
                 { name: "Typing", source: `import QtQuick\nQtObject { function transform(e, d, h) {} function applySubstitutions(e, d, s, q, da, r) {} }` },
                 { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property bool enabled: false; property bool checkGrammar: false; property bool autoCorrect: false; property bool available: false; property var languages: []; property string language: ""; property var underlines: []; function next(p) { return ({}); } function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} function recheck() {} }` },
@@ -11034,7 +11034,7 @@ QtObject {
                 { name: "Fonts", singleton: true, source: `import QtQuick\nQtObject { property bool shown: false; function follow(f, cb) {} function open(f, cb) {} }` },
                 { name: "Colors", singleton: true, source: `import QtQuick\nQtObject { property bool shown: false; function follow(c, cb) {} function open(c, cb) {} }` },
                 { name: "Places", singleton: true, source: `import QtQuick\nQtObject { function url(p) { return "file://" + p; } }` },
-                { name: "Saving", singleton: true, source: `import QtQuick\nQtObject { function show(opts, w) {} }` },
+                { name: "Saving", singleton: true, source: `import QtQuick\nQtObject { property var lastJob: null; property int showCalls: 0; function show(opts, w) { showCalls += 1; lastJob = opts; } }` },
             ], join(tmp, "teqml"));
 
             const teTst = join(tmp, "tst_xd_te.qml");
@@ -11057,6 +11057,16 @@ Item {
             const ch = node.children || [];
             for (let i = 0; i < ch.length; ++i) collectText(ch[i], out);
         }
+        function findAlert(node) {
+            if (!node) return null;
+            if (typeof node.ask === "function" && typeof node.answer === "function" && node.buttons !== undefined) return node;
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) {
+                const hit = findAlert(ch[i]);
+                if (hit) return hit;
+            }
+            return null;
+        }
         function test_refuses_silent_overwrite_on_external_edit_and_delete() {
             wait(20);
             App.stampValue = "1000:5:abc";
@@ -11065,21 +11075,42 @@ Item {
 
             // 1) External modification on disk -> save() MUST NOT overwrite silently!
             App.stampValue = "2000:9:def";
-            win.save();
+            let closeThenCalled = 0;
+            win.save(() => { closeThenCalled += 1; });
             wait(20);
             compare(App.writeCalls, 0);
             let texts = [];
             collectText(win.contentItem, texts);
             verify(texts.join(" | ").indexOf("changed by another application") >= 0, "got: " + texts.join(" | "));
 
-            // 2) External deletion on disk -> save() MUST NOT recreate silently!
+            // Round XH: Clicking "Revert to Disk" on close-with-Save path reloads disk & runs 'then'!
+            const al = findAlert(win.contentItem);
+            verify(al !== null);
+            al.answer("revert");
+            wait(15);
+            compare(closeThenCalled, 1);
+            compare(win.diskStamp, "2000:9:def");
+
+            // 2) External deletion on disk -> choosing "Save As…" then cancelling MUST keep file AND diskStamp!
             App.stampValue = "missing";
+            Saving.showCalls = 0;
             win.save();
             wait(20);
             compare(App.writeCalls, 0);
             texts = [];
             collectText(win.contentItem, texts);
             verify(texts.join(" | ").indexOf("moved or deleted") >= 0, "got: " + texts.join(" | "));
+            al.answer("saveas");
+            wait(15);
+            compare(Saving.showCalls, 1);
+            // User cancels Save As panel (never calls Saving.lastJob.save) -> file AND diskStamp MUST stay intact!
+            compare(win.file, "file:///tmp/note.txt");
+            compare(win.diskStamp, "2000:9:def");
+            // Next Save STILL detects "missing" and refuses silent overwrite!
+            win.save();
+            wait(15);
+            compare(App.writeCalls, 0);
+            al.answer("cancel");
 
             // 3) Explicit forceOverwrite (after user confirms) DOES write and refreshes diskStamp
             App.stampValue = "3000:7:ghi";
