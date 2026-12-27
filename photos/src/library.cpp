@@ -1723,7 +1723,10 @@ QStringList Library::rotatePaths(const QStringList &paths, bool left)
     for (const QString &path : paths) {
         const QDateTime was = QFileInfo(path).lastModified();
         QString why;
-        const bool ok = Video::is(path) ? Video::rotate(path, left) : (Shot::turn(path, left) || turnWhole(path, left, &why));
+        const QString resolved = PictureTurn::resolveTargetPath(path);
+        const bool ok = Video::is(path)
+            ? Video::rotate(path, left)
+            : ((!PictureTurn::jpegHasGainMap(resolved) && Shot::turn(path, left)) || turnWhole(path, left, &why));
         if (!ok) {
             if (m_lastRotateError.isEmpty() && !why.isEmpty())
                 m_lastRotateError = why;
