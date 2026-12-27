@@ -869,29 +869,39 @@ Window {
         if (!forceOverwrite && diskStamp !== "" && typeof App.fileStamp === "function") {
             const curStamp = String(App.fileStamp(file) || "");
             if (curStamp === "missing") {
+                addSaveContinuation("diskMissing", then);
                 alert.ask("The document “" + name + "” was moved or deleted.",
                           "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
                           [{ text: "Save Again", role: "overwrite", primary: true },
                            { text: "Save As…", role: "saveas" },
                            { text: "Cancel", role: "cancel", cancel: true }],
                           (role) => {
-                              if (role === "overwrite")
-                                  win.save(then, true);
-                              else if (role === "saveas")
-                                  win.save(then, true, true);
+                              if (role === "overwrite") {
+                                  const run = takeSaveContinuations("diskMissing");
+                                  win.save(run, true);
+                              } else if (role === "saveas") {
+                                  const run = takeSaveContinuations("diskMissing");
+                                  win.save(run, true, true);
+                              } else {
+                                  clearSaveContinuations("diskMissing");
+                              }
                           },
                           "diskMissing",
                           () => {
-                              if (win.file === "" || typeof App.fileStamp !== "function")
+                              if (win.file === "" || typeof App.fileStamp !== "function") {
+                                  clearSaveContinuations("diskMissing");
                                   return false;
+                              }
                               if (String(App.fileStamp(win.file) || "") === "missing")
                                   return true;
-                              Qt.callLater(() => win.save(then, false));
+                              const run = takeSaveContinuations("diskMissing");
+                              Qt.callLater(() => win.save(run, false));
                               return false;
                           });
                 return;
             }
             if (curStamp !== "" && curStamp !== diskStamp) {
+                addSaveContinuation("diskChanged", then);
                 alert.ask("The document “" + name + "” has been changed by another application.",
                           "Saving will overwrite the changes made on disk since you opened or last saved it.",
                           [{ text: "Overwrite", role: "overwrite", primary: true },
@@ -899,25 +909,32 @@ Window {
                            { text: "Cancel", role: "cancel", cancel: true }],
                           (role) => {
                               if (role === "overwrite") {
-                                  win.save(then, true);
+                                  const run = takeSaveContinuations("diskChanged");
+                                  win.save(run, true);
                               } else if (role === "revert") {
+                                  const run = takeSaveContinuations("diskChanged");
                                   const err = win.load(win.file);
                                   if (err !== "") {
                                       alert.ask("The document “" + name + "” could not be reverted.", err,
                                                 [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
-                                  } else if (then) {
-                                      then();
+                                  } else {
+                                      run();
                                   }
+                              } else {
+                                  clearSaveContinuations("diskChanged");
                               }
                           },
                           "diskChanged",
                           () => {
-                              if (win.file === "" || typeof App.fileStamp !== "function")
+                              if (win.file === "" || typeof App.fileStamp !== "function") {
+                                  clearSaveContinuations("diskChanged");
                                   return false;
+                              }
                               const live = String(App.fileStamp(win.file) || "");
                               if (live !== "" && live !== "missing" && live !== win.diskStamp)
                                   return true;
-                              Qt.callLater(() => win.save(then, false));
+                              const run = takeSaveContinuations("diskChanged");
+                              Qt.callLater(() => win.save(run, false));
                               return false;
                           });
                 return;
@@ -1049,7 +1066,61 @@ Window {
     }
 
     // Closing a document with changes asks first; `then` once it is gone.
+    // Pending continuations combine repeat calls (e.g. Close followed by Quit)
+    // so each runs at most once on Save/Discard and Cancel cancels all of them.
     property bool closingForSure: false
+    property var closeContinuations: []
+    property var saveContinuationsByTag: ({})
+    function addCloseContinuation(fn) {
+        if (typeof fn === "function" && closeContinuations.indexOf(fn) < 0)
+            closeContinuations = closeContinuations.concat([fn]);
+    }
+    function clearCloseContinuations() {
+        closeContinuations = [];
+    }
+    function takeCloseContinuations() {
+        const list = closeContinuations.slice();
+        closeContinuations = [];
+        let ran = false;
+        return () => {
+            if (ran)
+                return;
+            ran = true;
+            for (let i = 0; i < list.length; ++i)
+                list[i]();
+        };
+    }
+    function addSaveContinuation(tag, fn) {
+        if (typeof fn !== "function")
+            return;
+        const next = Object.assign({}, saveContinuationsByTag);
+        const cur = Array.isArray(next[tag]) ? next[tag].slice() : [];
+        if (cur.indexOf(fn) < 0)
+            cur.push(fn);
+        next[tag] = cur;
+        saveContinuationsByTag = next;
+    }
+    function clearSaveContinuations(tag) {
+        if (!tag) {
+            saveContinuationsByTag = ({});
+            return;
+        }
+        const next = Object.assign({}, saveContinuationsByTag);
+        delete next[tag];
+        saveContinuationsByTag = next;
+    }
+    function takeSaveContinuations(tag) {
+        const cur = Array.isArray(saveContinuationsByTag[tag]) ? saveContinuationsByTag[tag].slice() : [];
+        clearSaveContinuations(tag);
+        let ran = false;
+        return () => {
+            if (ran)
+                return;
+            ran = true;
+            for (let i = 0; i < cur.length; ++i)
+                cur[i]();
+        };
+    }
     onClosing: (close) => {
         if (edited && !closingForSure) {
             close.accepted = false;
@@ -1059,6 +1130,7 @@ Window {
         app.closed(win);
     }
     function askClose(then) {
+        addCloseContinuation(then);
         const fresh = file === "";
         alert.ask(fresh ? "Do you want to keep this new document “" + name + "”?"
                         : "Do you want to save the changes made to the document “" + name + "”?",
@@ -1068,19 +1140,27 @@ Window {
                    { text: fresh ? "Delete" : "Revert Changes", role: "discard", discard: true },
                    { text: "Cancel", role: "cancel", cancel: true }],
                   (role) => {
-                      if (role === "save")
-                          win.save(() => win.finish(then));
-                      else if (role === "discard")
-                          win.finish(then);
+                      if (role === "save") {
+                          const run = takeCloseContinuations();
+                          win.save(() => win.finish(run));
+                      } else if (role === "discard") {
+                          const run = takeCloseContinuations();
+                          win.finish(run);
+                      } else {
+                          clearCloseContinuations();
+                      }
                   },
                   "close");
     }
     function finish(then) {
+        const extra = takeCloseContinuations();
+        clearSaveContinuations();
         alert.clearQueue();
         closingForSure = true;
         close();
         if (then)
             then();
+        extra();
     }
 
     // Format > Make Plain Text and Make Rich Text. The document is then a

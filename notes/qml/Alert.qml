@@ -42,10 +42,29 @@ Rectangle {
         if (!visible)
             window.takeKeys();
     }
-    function ask(title, detail, buttons, then, tag, stillNeeded) {
+    function ask(title, detail, buttons, then, tag, stillNeeded, combine) {
         const t = tag || "";
-        if (t !== "" && ((visible && currentTag === t) || queue.some(item => item.tag === t)))
-            return;
+        if (t !== "") {
+            if (visible && currentTag === t) {
+                if (typeof combine === "function")
+                    alert.then = combine(alert.then, then);
+                else if (!alert.then && typeof then === "function")
+                    alert.then = then;
+                return;
+            }
+            const idx = queue.findIndex(item => item.tag === t);
+            if (idx >= 0) {
+                const updated = queue.slice();
+                const existing = Object.assign({}, updated[idx]);
+                if (typeof combine === "function")
+                    existing.then = combine(existing.then, then);
+                else if (!existing.then && typeof then === "function")
+                    existing.then = then;
+                updated[idx] = existing;
+                queue = updated;
+                return;
+            }
+        }
         if (visible) {
             queue = queue.concat([{ title: title, detail: detail, buttons: buttons, then: then, tag: t, stillNeeded: stillNeeded || null }]);
             return;
