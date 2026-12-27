@@ -2674,11 +2674,21 @@ QtObject {
     function newSmartAlbum(n, m, r) { return "s1"; }
     function updateSmartAlbum(id, n, m, r) {}
     function renameSmartAlbum(id, n) {}
-    function deleteSmartAlbum(id) {}
+    property var trashedPaths: ({})
+    property bool failNextDeleteSmartAlbum: false
+    function deleteSmartAlbum(id) {
+        if (failNextDeleteSmartAlbum) { failNextDeleteSmartAlbum = false; return; }
+        smartAlbums = smartAlbums.filter(s => String(s.id || "") !== String(id || ""));
+    }
     function smartAlbumName(id) { return ""; }
     function mergeDuplicateGroup(k) { return 0; }
     function mergeAllDuplicates() { return 0; }
-    function trash(ps) { return 0; }
+    function trash(ps) {
+        const copy = Object.assign({}, trashedPaths);
+        for (let i = 0; i < ps.length; ++i) copy[ps[i]] = true;
+        trashedPaths = copy;
+        return ps.length;
+    }
     function rotate(ps, l) {
         return rotatePaths(ps, l).length;
     }
@@ -2706,13 +2716,17 @@ QtObject {
         exportSlideshowCalls = exportSlideshowCalls.concat([{ paths: ps, output: o, sec: s, audio: a, fit: Boolean(fit) }]);
         return true;
     }
-    function info(p) { return ({ name: "beach.jpg", folder: "/tmp/Pictures", title: "Beach", keywords: kwMap[p] || [] }); }
+    function info(p) {
+        if (trashedPaths[p]) return ({});
+        return ({ path: p, name: String(p).split("/").pop() || "beach.jpg", folder: "/tmp/Pictures", title: "Beach", keywords: kwMap[p] || [] });
+    }
 }`,
             },
             {
                 name: "Shelf",
                 source: `import QtQuick
 ListModel {
+    objectName: "photosShelf"
     property string source: "library"
     property string query: ""
     property int videos: 0
@@ -2723,13 +2737,28 @@ ListModel {
         append({ path: "/tmp/Pictures/mountain.jpg", key: "k2", stamp: 1700000001000, ratio: 1.5, favorite: false, name: "mountain.jpg", duration: 0 });
     }
     function get(row) {
+        if (row < 0 || row >= count) return ({});
         if (row === 0) return { path: "/tmp/Pictures/beach.jpg", key: "k1", stamp: 1700000000000, ratio: 1.5, favorite: false, name: "beach.jpg", width: 1200, height: 800, duration: 0 };
         if (row === 1) return { path: "/tmp/Pictures/mountain.jpg", key: "k2", stamp: 1700000001000, ratio: 1.5, favorite: false, name: "mountain.jpg", width: 1200, height: 800, duration: 0 };
-        return ({});
+        return { path: "/tmp/Pictures/bulk_" + row + ".jpg", key: "kb_" + row, stamp: 1700000000000 + row * 1000, ratio: 1.5, favorite: false, name: "bulk_" + row + ".jpg", width: 1200, height: 800, duration: 0 };
     }
-    function pathAt(row) { return row === 0 ? "/tmp/Pictures/beach.jpg" : (row === 1 ? "/tmp/Pictures/mountain.jpg" : ""); }
-    function stampAt(row) { return 1700000000000; }
-    function rowOf(p) { return p === "/tmp/Pictures/beach.jpg" ? 0 : (p === "/tmp/Pictures/mountain.jpg" ? 1 : -1); }
+    function pathAt(row) {
+        if (row < 0 || row >= count) return "";
+        if (row === 0) return "/tmp/Pictures/beach.jpg";
+        if (row === 1) return "/tmp/Pictures/mountain.jpg";
+        return "/tmp/Pictures/bulk_" + row + ".jpg";
+    }
+    function stampAt(row) { return 1700000000000 + Math.max(0, row) * 1000; }
+    function rowOf(p) {
+        if (p === "/tmp/Pictures/beach.jpg") return count > 0 ? 0 : -1;
+        if (p === "/tmp/Pictures/mountain.jpg") return count > 1 ? 1 : -1;
+        const s = String(p || "");
+        if (s.startsWith("/tmp/Pictures/bulk_") && s.endsWith(".jpg")) {
+            const idx = Number(s.slice("/tmp/Pictures/bulk_".length, -4));
+            return idx >= 2 && idx < count ? idx : -1;
+        }
+        return -1;
+    }
     function indexOfPath(p) { return rowOf(p); }
     function rowFrom(s) { return 0; }
     function paths(a, b) { return ["/tmp/Pictures/beach.jpg"]; }
@@ -3165,6 +3194,58 @@ Item {
                 // Single Undo skips the deleted-album entry and undoes the earlier Favorite instead of jamming!
                 verify(photosWin.undoPhotoAction());
                 compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
+
+                // 8) Round WR: Deep multi-step Photos walkthrough!
+                // (a) Trashed photo on top of undo stack MUST drop as "gone" and cascade to earlier valid Favorite on beach.jpg!
+                photosWin.go("library");
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                photosWin.toggleFavorite();
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), true);
+                photosWin.picked = ({ "/tmp/Pictures/mountain.jpg": true });
+                photosWin.rotate(true);
+                // Trash mountain.jpg -> rotate entry for mountain.jpg is now "gone"!
+                Library.trash(["/tmp/Pictures/mountain.jpg"]);
+                verify(photosWin.undoPhotoAction());
+                compare(Library.isFavorite("/tmp/Pictures/beach.jpg"), false);
+
+                // (b) Refused newAlbum() MUST NOT navigate to broken "album:" view or start renaming ""!
+                photosWin.go("library");
+                Library.failNextNewAlbum = true;
+                photosWin.newAlbum();
+                compare(photosWin.source, "library");
+                compare(photosWin.renaming, "");
+
+                // (c) Refused deleteSmartAlbum() MUST NOT kick user out of "smart:s1"!
+                Library.smartAlbums = [{ id: "s1", name: "Favorites", match: "all", rules: [] }];
+                photosWin.go("smart:s1");
+                Library.failNextDeleteSmartAlbum = true;
+                photosWin.deleteSmartAlbum("s1");
+                compare(photosWin.source, "smart:s1");
+                // Writable deleteSmartAlbum removes s1 and returns to "library"
+                photosWin.deleteSmartAlbum("s1");
+                compare(photosWin.source, "library");
+
+                // (d) 0, 1, and 500 photos: targets() & selectAll() stay clean!
+                photosWin.clearPicked();
+                compare(photosWin.targets().length, 0);
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                compare(photosWin.targets().length, 1);
+                // Add 498 more photos into shelf -> 500 total -> pick all 500 -> targets().length === 500!
+                const shelfObj = findByName(photosWin, "photosShelf");
+                verify(shelfObj);
+                const bulkPicked = {};
+                bulkPicked["/tmp/Pictures/beach.jpg"] = true;
+                bulkPicked["/tmp/Pictures/mountain.jpg"] = true;
+                for (let i = 2; i < 500; ++i) {
+                    const p = "/tmp/Pictures/bulk_" + i + ".jpg";
+                    shelfObj.append({ path: p, key: "kb_" + i, stamp: 1700000000000 + i * 1000, ratio: 1.5, favorite: false, name: "bulk_" + i + ".jpg", duration: 0 });
+                    bulkPicked[p] = true;
+                }
+                compare(shelfObj.count, 500);
+                photosWin.picked = bulkPicked;
+                compare(photosWin.targets().length, 500);
+                photosWin.clearPicked();
+                compare(photosWin.targets().length, 0);
 
                 photosWin.close();
             }
