@@ -13,6 +13,7 @@
 #include <QMutexLocker>
 #include <QProcess>
 #include <QSaveFile>
+#include <QSet>
 #include <QTransform>
 #include <QUrl>
 #include <QUuid>
@@ -107,6 +108,7 @@ void sanitizeExifForReencode(QByteArray &payload)
     payload[nextIfdPos + 3] = 0;
 
     QList<QPair<int, int>> keptRanges;
+    QSet<quint32> visited;
     int keepEnd = tiff + 8;
     bool walkOk = true;
     auto recordRange = [&](int start, int end) {
@@ -119,10 +121,15 @@ void sanitizeExifForReencode(QByteArray &payload)
             keepEnd = end;
     };
     auto walkIfd = [&](auto &&self, quint32 relOff, int depth) -> void {
-        if (!walkOk || depth > 3 || relOff < 8 || qint64(tiff) + qint64(relOff) + 2 > payload.size()) {
+        if (!walkOk)
+            return;
+        if (visited.contains(relOff))
+            return;
+        if (depth > 3 || relOff < 8 || qint64(tiff) + qint64(relOff) + 2 > payload.size()) {
             walkOk = false;
             return;
         }
+        visited.insert(relOff);
         const int base = tiff + static_cast<int>(relOff);
         const int n = u16(base);
         const qint64 tableEnd = qint64(base) + 2 + qint64(n) * 12 + 4;
@@ -131,7 +138,7 @@ void sanitizeExifForReencode(QByteArray &payload)
             return;
         }
         recordRange(base, static_cast<int>(tableEnd));
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < n && walkOk; ++i) {
             const int entry = base + 2 + i * 12;
             const quint16 tag = u16(entry);
             const quint16 type = u16(entry + 2);
@@ -139,15 +146,17 @@ void sanitizeExifForReencode(QByteArray &payload)
             const int width = typeSize(type);
             if (width == 0) {
                 walkOk = false;
-                continue;
+                break;
             }
             const qint64 totalBytes = qint64(cnt) * width;
             if (totalBytes > 4) {
                 const quint32 valOff = u32(entry + 8);
                 if (qint64(tiff) + qint64(valOff) + totalBytes <= payload.size())
                     recordRange(tiff + static_cast<int>(valOff), static_cast<int>(tiff + qint64(valOff) + totalBytes));
-                else
+                else {
                     walkOk = false;
+                    break;
+                }
             }
             if ((tag == 0x8769 || tag == 0x8825 || tag == 0xA005)
                 && (type == 4 || type == 13) && cnt == 1) {
@@ -158,6 +167,12 @@ void sanitizeExifForReencode(QByteArray &payload)
         }
     };
     walkIfd(walkIfd, ifd0Off, 0);
+
+    // If the IFD walk bailed out partway, keptRanges is incomplete: keep IFD1
+    // unlinked (nextIFDOffset already zeroed) and leave the remaining bytes
+    // untouched so unwalked camera notes can never be wiped.
+    if (!walkOk)
+        return;
 
     // Inspect IFD1 for a JPEG thumbnail range (0x0201 offset + 0x0202 length)
     quint32 thumbOff = 0;
@@ -181,7 +196,7 @@ void sanitizeExifForReencode(QByteArray &payload)
 
     const bool ifd1AfterKept = (qint64(tiff) + qint64(ifd1Off) >= keepEnd);
     const bool thumbAfterKept = (thumbLen == 0 || qint64(tiff) + qint64(thumbOff) >= keepEnd);
-    if (walkOk && keepEnd >= tiff + 8 && keepEnd < payload.size() && ifd1AfterKept && thumbAfterKept) {
+    if (keepEnd >= tiff + 8 && keepEnd < payload.size() && ifd1AfterKept && thumbAfterKept) {
         payload.truncate(keepEnd);
     } else if (thumbOff >= 8 && thumbLen > 0
                && qint64(tiff) + qint64(thumbOff) + qint64(thumbLen) <= payload.size()) {
