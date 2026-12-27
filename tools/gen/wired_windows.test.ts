@@ -1749,7 +1749,7 @@ Item {
                 tryCompare(utilSheet, "open", false);
                 compare(App.runCalls.length, 1);
                 compare(App.runCalls[0].program, "xdg-open");
-                compare(App.runCalls[0].args[0], "http://localhost:631/printers/LaserJet");
+                compare(App.runCalls[0].args[0], "http://10.0.0.5/");
                 wait(30);
                 mouseClick(prUtilBtn, prUtilBtn.width / 2, prUtilBtn.height / 2, Qt.LeftButton);
                 tryCompare(utilSheet, "opacity", 1.0);

@@ -222,10 +222,6 @@ const GROUP_C: Record<string, { working: string; diff: string }> = {
         working: "settings/qml/BluetoothPasskeyEntrySheet.qml (group a)",
         diff: "Older IOBluetoothUI passkey prompt variant; overlaps with BluetoothPasskeyEntrySheet.",
     },
-    "BluetoothPasskeyTypeSheet.qml": {
-        working: "settings/qml/BluetoothPasskeyDigitsView.qml",
-        diff: "Type-on-keyboard passkey display sheet; overlaps with BluetoothPasskeyPairSheet.",
-    },
     "BluetoothPasskeyDigitsView.qml": {
         working: "settings/qml/BluetoothNumericCompareSheet.qml (group a)",
         diff: "Standalone 6-digit display strip; BluetoothNumericCompareSheet includes digits + Confirm/Cancel.",
