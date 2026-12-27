@@ -11679,3 +11679,430 @@ Item {
         }
     });
 });
+
+describe("Round XJ: every read-change-write refuses corrupt/oversized files and leaves bytes untouched", () => {
+    test("real compiled MailStore, MessagesClient, Notes Store, Calendar/Reminders Store, and real icloud helper leave broken files byte-identical", () => {
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(mocBin) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xj-"));
+        try {
+            const shimH = join(tmp, "bzero_shim.h");
+            writeFileSync(
+                shimH,
+                `#pragma once
+#include <cstddef>
+inline void explicit_bzero(void *p, size_t n) {
+    volatile unsigned char *vp = static_cast<volatile unsigned char *>(p);
+    while (n-- > 0) *vp++ = 0;
+}
+`,
+            );
+
+            // 1) Real compiled MailStore: corrupt messages.json, accounts.json, vips.json, sync-state.json
+            {
+                const mocStore = join(tmp, "moc_mail_store.cpp");
+                const mocImap = join(tmp, "moc_mail_imap.cpp");
+                for (const [hdr, out] of [
+                    [join(ROOT, "mail/src/store.h"), mocStore],
+                    [join(ROOT, "mail/src/imap_client.h"), mocImap],
+                ] as const) {
+                    const m = spawnSync(
+                        mocBin,
+                        [`-F${qtLib}`, `-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`, `-I${qtLib}/QtNetwork.framework/Headers`, hdr, "-o", out],
+                        { encoding: "utf8", timeout: 15000 },
+                    );
+                    if (m.status !== 0) throw new Error(`moc ${hdr} failed: ${m.stderr}`);
+                }
+                const hCpp = join(tmp, "test_xj_mail.cpp");
+                const bin = join(tmp, "bin_xj_mail");
+                writeFileSync(
+                    hCpp,
+                    `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <cstdio>
+#include "store.h"
+
+static QByteArray slurp(const QString &p) { QFile f(p); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }
+static void spit(const QString &p, const QByteArray &b) { QDir().mkpath(QFileInfo(p).absolutePath()); QFile f(p); f.open(QIODevice::WriteOnly); f.write(b); }
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromUtf8(argv[1]);
+    const QString cfgDir = QString::fromUtf8(argv[2]) + QStringLiteral("/ambrosia");
+    const QByteArray brokenMsg = "[{corrupt-messages";
+    const QByteArray brokenAcc = "{\\"not\\":\\"an array\\"}";
+    const QByteArray brokenVip = "corrupt-vips";
+    const QByteArray brokenSync = "[1,2,3]";
+    spit(dataDir + QStringLiteral("/messages.json"), brokenMsg);
+    spit(cfgDir + QStringLiteral("/mail-accounts.json"), brokenAcc);
+    spit(dataDir + QStringLiteral("/vips.json"), brokenVip);
+    spit(dataDir + QStringLiteral("/sync-state.json"), brokenSync);
+
+    MailStore store(dataDir);
+    // seedWelcomeIfEmpty ran in ctor -> MUST NOT have wiped corrupt messages.json!
+    if (slurp(dataDir + QStringLiteral("/messages.json")) != brokenMsg) return 10;
+
+    QStringList errs;
+    QObject::connect(&store, &MailStore::saveError, &store, [&](const QString &m) { errs.append(m); });
+
+    store.saveDraft(QString(), QStringLiteral("a@b.c"), QString(), QStringLiteral("Hi"), QStringLiteral("Body"));
+    if (slurp(dataDir + QStringLiteral("/messages.json")) != brokenMsg) return 11;
+    if (errs.isEmpty()) return 12;
+
+    errs.clear();
+    store.addAccount(QStringLiteral("Work"), QStringLiteral("me@work.test"), QStringLiteral("imap.work.test"), QStringLiteral("smtp.work.test"), QStringLiteral("pw"));
+    if (slurp(cfgDir + QStringLiteral("/mail-accounts.json")) != brokenAcc) return 13;
+    if (errs.isEmpty()) return 14;
+
+    errs.clear();
+    store.toggleVip(QStringLiteral("boss@work.test"));
+    if (slurp(dataDir + QStringLiteral("/vips.json")) != brokenVip) return 15;
+    if (errs.isEmpty()) return 16;
+
+    if (slurp(dataDir + QStringLiteral("/sync-state.json")) != brokenSync) return 17;
+
+    std::printf("XJ_MAIL_OK\\n");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", "-include", shimH, `-F${qtLib}`,
+                        `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtGui.framework/Headers`,
+                        `-I${qtLib}/QtQml.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtInclude}`, `-I${ROOT}`, `-I${join(ROOT, "mail/src")}`,
+                        hCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"), mocStore, mocImap,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml", "-framework", "QtDBus", "-framework", "QtNetwork",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0) throw new Error(`clang++ xj_mail failed: ${comp.stderr}`);
+                const fakeHome = join(tmp, "home_mail");
+                const cfgHome = join(fakeHome, ".config");
+                const mailData = join(tmp, "mail_data");
+                mkdirSync(cfgHome, { recursive: true });
+                mkdirSync(mailData, { recursive: true });
+                const run = spawnSync(bin, [mailData, cfgHome], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                    env: { ...process.env, HOME: fakeHome, XDG_CONFIG_HOME: cfgHome, XDG_DATA_HOME: join(fakeHome, ".local/share") },
+                });
+                if (run.status !== 0) throw new Error(`xj_mail failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain("XJ_MAIL_OK");
+            }
+
+            // 2) Real compiled MessagesClient: corrupt messages.json config stays byte-identical on togglePin
+            {
+                const mocClient = join(tmp, "moc_msg_client.cpp");
+                const m = spawnSync(
+                    mocBin,
+                    [`-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, join(ROOT, "messages/src/client.h"), "-o", mocClient],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (m.status !== 0) throw new Error(`moc messages failed: ${m.stderr}`);
+                const hCpp = join(tmp, "test_xj_msg.cpp");
+                const bin = join(tmp, "bin_xj_msg");
+                writeFileSync(
+                    hCpp,
+                    `#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
+#include <cstdio>
+#include "client.h"
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    const QString cfgPath = qEnvironmentVariable("XDG_CONFIG_HOME") + QStringLiteral("/ambrosia/messages.json");
+    QDir().mkpath(QFileInfo(cfgPath).absolutePath());
+    const QByteArray broken = "{corrupt-messages-config";
+    { QFile f(cfgPath); f.open(QIODevice::WriteOnly); f.write(broken); }
+
+    MessagesClient client;
+    QStringList errs;
+    QObject::connect(&client, &MessagesClient::saveError, &client, [&](const QString &e) { errs.append(e); });
+    client.togglePin(QStringLiteral("c1"));
+    if (errs.isEmpty()) return 20;
+    QFile check(cfgPath);
+    check.open(QIODevice::ReadOnly);
+    if (check.readAll() != broken) return 21;
+    std::printf("XJ_MESSAGES_OK\\n");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", `-F${qtLib}`,
+                        `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtGui.framework/Headers`,
+                        `-I${qtLib}/QtWidgets.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtLib}/QtQuick.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
+                        `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtInclude}`, `-I${ROOT}`, `-I${join(ROOT, "messages/src")}`,
+                        hCpp, join(ROOT, "messages/src/client.cpp"), mocClient,
+                        "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtWidgets",
+                        "-framework", "QtQml", "-framework", "QtQuick", "-framework", "QtDBus", "-framework", "QtNetwork",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0) throw new Error(`clang++ xj_msg failed: ${comp.stderr}`);
+                const fakeHome = join(tmp, "home_msg");
+                mkdirSync(fakeHome, { recursive: true });
+                const run = spawnSync(bin, [], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen", HOME: fakeHome, XDG_CONFIG_HOME: join(fakeHome, ".config") },
+                });
+                if (run.status !== 0) throw new Error(`xj_msg failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain("XJ_MESSAGES_OK");
+            }
+
+            // 3) Real compiled Calendar & Reminders Store: oversized (>16MB) .ics is refused & left byte-identical
+            for (const [tag, dir] of [["cal", "calendar"], ["rem", "reminders"]] as const) {
+                const mocOut = join(tmp, `moc_xj_${tag}.cpp`);
+                const m = spawnSync(
+                    mocBin,
+                    [`-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, join(ROOT, dir, "src/store.h"), "-o", mocOut],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (m.status !== 0) throw new Error(`moc ${tag} failed: ${m.stderr}`);
+                const hCpp = join(tmp, `test_xj_${tag}.cpp`);
+                const bin = join(tmp, `bin_xj_${tag}`);
+                writeFileSync(
+                    hCpp,
+                    `#include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
+#include <cstdio>
+#include "store.h"
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+    Store s(root);
+    const QString bigPath = root + QStringLiteral("/big.ics");
+    const qint64 bigSz = (16ll << 20) + 64;
+    { QFile f(bigPath); f.open(QIODevice::WriteOnly); f.resize(bigSz); }
+    if (s.write(QStringLiteral("big"), QStringLiteral("BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n"))) return 30;
+    if (QFileInfo(bigPath).size() != bigSz) return 31;
+    std::printf("XJ_ICS_%s_OK\\n", "${tag}");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", `-F${qtLib}`,
+                        `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtInclude}`, `-I${join(ROOT, dir, "src")}`,
+                        hCpp, join(ROOT, dir, "src/store.cpp"), mocOut,
+                        "-framework", "QtCore", "-framework", "QtQml",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0) throw new Error(`clang++ xj_${tag} failed: ${comp.stderr}`);
+                const sd = join(tmp, `ics_${tag}`);
+                mkdirSync(sd, { recursive: true });
+                const run = spawnSync(bin, [sd], { encoding: "utf8", timeout: 15000 });
+                if (run.status !== 0) throw new Error(`xj_${tag} failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain(`XJ_ICS_${tag}_OK`);
+            }
+
+            // 4) Real Python icloud/ambrosia-icloud: corrupt icloud.json, tier2-state.json, secrets.json ALL refused & untouched!
+            const pyTest = join(tmp, "test_xj_icloud.py");
+            writeFileSync(
+                pyTest,
+                `import importlib.machinery, importlib.util, os, sys
+from pathlib import Path
+
+mod_path = sys.argv[1]
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud", mod_path)
+spec = importlib.util.spec_from_loader("ambrosia_icloud", loader)
+ic = importlib.util.module_from_spec(spec)
+loader.exec_module(ic)
+
+os.environ["AMBROSIA_ICLOUD_NO_KEYRING"] = "1"
+
+# 1) Corrupt icloud.json
+cf = ic.config_file()
+cf.parent.mkdir(parents=True, exist_ok=True)
+broken_cf = b"{corrupt icloud state"
+cf.write_bytes(broken_cf)
+try:
+    ic.load_state()
+    sys.exit(40)
+except RuntimeError:
+    pass
+assert cf.read_bytes() == broken_cf
+
+# 2) Corrupt tier2-state.json
+tf = ic._tier2_state_path()
+tf.parent.mkdir(parents=True, exist_ok=True)
+broken_tf = b"[not-an-object]"
+tf.write_bytes(broken_tf)
+try:
+    ic._load_tier2_state()
+    sys.exit(41)
+except RuntimeError:
+    pass
+assert tf.read_bytes() == broken_tf
+
+# 3) Corrupt secrets.json (secret_set AND secret_clear must both refuse and NOT unlink/overwrite!)
+sf = ic._secrets_file()
+sf.parent.mkdir(parents=True, exist_ok=True)
+broken_sf = b"{corrupt secrets"
+sf.write_bytes(broken_sf)
+try:
+    ic.secret_set("a@b.c", "app_password", "pw")
+    sys.exit(42)
+except RuntimeError:
+    pass
+assert sf.read_bytes() == broken_sf
+try:
+    ic.secret_clear("a@b.c")
+    sys.exit(43)
+except RuntimeError:
+    pass
+assert sf.exists() and sf.read_bytes() == broken_sf
+
+# 4) Corrupt mail/accounts.json (configure_mail AND remove_mail_account must refuse!)
+af = ic.mail_accounts_file()
+af.parent.mkdir(parents=True, exist_ok=True)
+broken_af = b'{"not": "an array"}'
+af.write_bytes(broken_af)
+try:
+    ic.configure_mail({"appleId": "a@b.c", "displayName": "A", "lastSync": {}}, "pw")
+    sys.exit(44)
+except RuntimeError:
+    pass
+assert af.read_bytes() == broken_af
+try:
+    ic.remove_mail_account("a@b.c")
+    sys.exit(45)
+except RuntimeError:
+    pass
+assert af.read_bytes() == broken_af
+
+# 5) Corrupt caldav-state.json
+csf = ic.icloud_state_dir() / "caldav-state.json"
+csf.parent.mkdir(parents=True, exist_ok=True)
+broken_cs = b"{corrupt caldav"
+csf.write_bytes(broken_cs)
+try:
+    ic.sync_calendar({"appleId": "a@b.c", "lastSync": {}}, "pw")
+    sys.exit(46)
+except RuntimeError:
+    pass
+assert csf.read_bytes() == broken_cs
+
+print("XJ_ICLOUD_OK")
+`,
+            );
+            const icHome = join(tmp, "home_ic");
+            mkdirSync(icHome, { recursive: true });
+            const rPy = spawnSync("python3", [pyTest, join(ROOT, "icloud/ambrosia-icloud")], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    HOME: icHome,
+                    XDG_CONFIG_HOME: join(icHome, ".config"),
+                    XDG_DATA_HOME: join(icHome, ".local/share"),
+                },
+            });
+            if (rPy.status !== 0) throw new Error(`xj_icloud failed (${rPy.status}): ${rPy.stdout} ${rPy.stderr}`);
+            expect(rPy.stdout).toContain("XJ_ICLOUD_OK");
+
+            // 5) Real compiled kit/recents.h + files/src/folderview.h broken-data byte-identity test
+            const hdrCpp = join(tmp, "test_xj_hdrs.cpp");
+            const hdrBin = join(tmp, "test_xj_hdrs");
+            writeFileSync(
+                hdrCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QSettings>
+#include <QUrl>
+#include <cstdio>
+#include "kit/recents.h"
+#include "files/src/folderview.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString tmpDir = QString::fromLocal8Bit(argv[1]);
+    // 1) kit/recents.h: corrupt recents JSON must stay byte-identical on kitNoteRecent
+    const QString recPath = kitRecentsFile(QStringLiteral("testapp"));
+    QDir().mkpath(QFileInfo(recPath).absolutePath());
+    const QByteArray brokenRec = "{corrupt recents";
+    { QFile f(recPath); f.open(QIODevice::WriteOnly); f.write(brokenRec); }
+    const QString sampleFile = tmpDir + QStringLiteral("/sample.txt");
+    { QFile f(sampleFile); f.open(QIODevice::WriteOnly); f.write("hi"); }
+    kitNoteRecent(QStringLiteral("testapp"), QUrl::fromLocalFile(sampleFile));
+    {
+        QFile f(recPath); f.open(QIODevice::ReadOnly);
+        if (f.readAll() != brokenRec) return 50;
+    }
+
+    // 2) files/src/folderview.h: corrupt folderViewsJson & folderOptionsJson must stay untouched
+    const QString iniPath = tmpDir + QStringLiteral("/files.ini");
+    QSettings settings(iniPath, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("folderViewsJson"), QStringLiteral("{broken views"));
+    settings.setValue(QStringLiteral("folderOptionsJson"), QStringLiteral("[not-an-object]"));
+    settings.sync();
+    FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("list"), true);
+    FolderViewPrefs::setOption(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("iconSize"), 64);
+    if (settings.value(QStringLiteral("folderViewsJson")).toString() != QStringLiteral("{broken views")) return 51;
+    if (settings.value(QStringLiteral("folderOptionsJson")).toString() != QStringLiteral("[not-an-object]")) return 52;
+
+    std::puts("XJ_HDRS_OK");
+    return 0;
+}
+`,
+            );
+            const cHdr = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-fPIC",
+                    `-I${ROOT}`,
+                    `-I${qtInclude}`,
+                    `-I${qtInclude}/QtCore`,
+                    `-F${qtLib}`,
+                    `-Wl,-rpath,${qtLib}`,
+                    hdrCpp,
+                    "-framework",
+                    "QtCore",
+                    "-o",
+                    hdrBin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (cHdr.status !== 0) throw new Error(`compile test_xj_hdrs failed: ${cHdr.stderr}`);
+            const hdrHome = join(tmp, "home_hdrs");
+            mkdirSync(hdrHome, { recursive: true });
+            const rHdr = spawnSync(hdrBin, [hdrHome], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: {
+                    ...process.env,
+                    HOME: hdrHome,
+                    XDG_CONFIG_HOME: join(hdrHome, ".config"),
+                    XDG_DATA_HOME: join(hdrHome, ".local/share"),
+                },
+            });
+            if (rHdr.status !== 0) throw new Error(`test_xj_hdrs failed (${rHdr.status}): ${rHdr.stdout} ${rHdr.stderr}`);
+            expect(rHdr.stdout).toContain("XJ_HDRS_OK");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

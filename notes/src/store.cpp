@@ -297,7 +297,22 @@ QVariantList Store::smartFolders() const
 
 bool Store::saveSmartFolders(const QVariantList &list)
 {
-    QSaveFile target(m_root + QStringLiteral("/.smart-folders.json"));
+    const QString path = m_root + QStringLiteral("/.smart-folders.json");
+    const QFileInfo fi(path);
+    if (fi.exists()) {
+        constexpr qint64 kMaxBytes = 4 << 20;
+        QFile in(path);
+        if (!fi.isFile() || fi.size() > kMaxBytes || !in.open(QIODevice::ReadOnly))
+            return false;
+        const QByteArray raw = in.read(kMaxBytes + 1);
+        if (raw.size() > kMaxBytes)
+            return false;
+        QJsonParseError err{};
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isArray())
+            return false;
+    }
+    QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
     target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);

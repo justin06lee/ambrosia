@@ -676,13 +676,29 @@ Window {
     }
     readonly property bool remembers: App.view === "" && App.family === ""
     property bool ready: false
+    property bool collectionsCorrupt: false
+    property bool smartCollectionsCorrupt: false
     onViewChanged: if (remembers && ready) kept.view = view
     onSizesChanged: if (remembers && ready) kept.sizes = JSON.stringify(sizes)
     onInfoShownChanged: if (remembers && ready) kept.info = infoShown
     onSidebarShownChanged: if (remembers && ready) kept.sidebar = sidebarShown
     onSectionChanged: if (remembers && ready) kept.section = section
-    onCollectionsChanged: if (ready) kept.collections = JSON.stringify(collections)
-    onSmartCollectionsChanged: if (ready) kept.smartCollections = JSON.stringify(smartCollections)
+    onCollectionsChanged: {
+        if (!ready) return;
+        if (collectionsCorrupt) {
+            win.say("Couldn’t save collections.", "Saved font collections data could not be read and was left unchanged.");
+            return;
+        }
+        kept.collections = JSON.stringify(collections);
+    }
+    onSmartCollectionsChanged: {
+        if (!ready) return;
+        if (smartCollectionsCorrupt) {
+            win.say("Couldn’t save smart collections.", "Saved smart collections data could not be read and was left unchanged.");
+            return;
+        }
+        kept.smartCollections = JSON.stringify(smartCollections);
+    }
     onCustomSampleChanged: if (ready) kept.customSample = customSample
 
     Connections {
@@ -710,6 +726,24 @@ Window {
     }
 
     Component.onCompleted: {
+        const rawCols = String(kept.collections || "").trim();
+        if (rawCols !== "") {
+            try {
+                const parsed = JSON.parse(rawCols);
+                collectionsCorrupt = !(parsed && typeof parsed === "object" && !Array.isArray(parsed));
+            } catch (e) {
+                collectionsCorrupt = true;
+            }
+        }
+        const rawSmart = String(kept.smartCollections || "").trim();
+        if (rawSmart !== "") {
+            try {
+                const parsed = JSON.parse(rawSmart);
+                smartCollectionsCorrupt = !Array.isArray(parsed);
+            } catch (e) {
+                smartCollectionsCorrupt = true;
+            }
+        }
         collections = Book.parseCollections(kept.collections);
         smartCollections = Book.parseSmartCollections(kept.smartCollections);
         customSample = kept.customSample || "";

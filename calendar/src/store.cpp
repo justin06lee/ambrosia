@@ -117,6 +117,9 @@ bool Store::write(const QString &id, const QString &text)
     const QString path = file(id);
     if (path.isEmpty() || !QDir().mkpath(m_root))
         return false;
+    const QFileInfo existing(path);
+    if (existing.exists() && (!existing.isFile() || existing.size() > largest))
+        return false;
     // Whole or not at all: a calendar is never left half written.
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))

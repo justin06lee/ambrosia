@@ -860,13 +860,29 @@ QVariantList Library::searchTracks(const QString &query) const
 
 void Library::loadPlaylists()
 {
+    const QFileInfo fi(m_playlistFile);
+    if (!fi.exists()) {
+        m_playlistsCorrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxBytes = 8 << 20;
     QFile f(m_playlistFile);
-    if (!QFileInfo(m_playlistFile).isFile() || !f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
+    if (!fi.isFile() || fi.size() > kMaxBytes || !f.open(QIODevice::ReadOnly)) {
+        m_playlistsCorrupt = true;
         return;
+    }
+    const QByteArray raw = f.read(kMaxBytes + 1);
+    if (raw.size() > kMaxBytes) {
+        m_playlistsCorrupt = true;
+        return;
+    }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isArray())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        m_playlistsCorrupt = true;
         return;
+    }
+    m_playlistsCorrupt = false;
     m_playlists.clear();
     for (const QJsonValue &v : doc.array()) {
         if (v.isObject())
@@ -876,6 +892,10 @@ void Library::loadPlaylists()
 
 bool Library::savePlaylists()
 {
+    if (m_playlistsCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists: playlists.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonArray arr;
     for (const QVariant &v : m_playlists)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
@@ -1219,15 +1239,29 @@ void Library::clearQueue()
 
 void Library::loadFavorites()
 {
-    if (!QFileInfo(m_favoritesFile).isFile())
+    const QFileInfo fi(m_favoritesFile);
+    if (!fi.exists()) {
+        m_favoritesCorrupt = false;
         return;
+    }
+    constexpr qint64 kMaxBytes = 8 << 20;
     QFile f(m_favoritesFile);
-    if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
+    if (!fi.isFile() || fi.size() > kMaxBytes || !f.open(QIODevice::ReadOnly)) {
+        m_favoritesCorrupt = true;
         return;
+    }
+    const QByteArray raw = f.read(kMaxBytes + 1);
+    if (raw.size() > kMaxBytes) {
+        m_favoritesCorrupt = true;
+        return;
+    }
     QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isArray())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        m_favoritesCorrupt = true;
         return;
+    }
+    m_favoritesCorrupt = false;
     m_favorites.clear();
     for (const QJsonValue &v : doc.array()) {
         const QString s = v.toString();
@@ -1238,6 +1272,10 @@ void Library::loadFavorites()
 
 bool Library::saveFavorites()
 {
+    if (m_favoritesCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites: favorites.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonArray arr;
     for (const QString &s : m_favorites)
         arr.append(s);

@@ -122,6 +122,10 @@ private:
     QHash<QString, QVariantList> m_skippedLargeByKey;
     QHash<QString, QString> m_migratedIds;
     qint64 m_testNowSecs = 0;
+    bool m_messagesCorrupt = false;
+    bool m_accountsCorrupt = false;
+    bool m_vipsCorrupt = false;
+    bool m_syncStateCorrupt = false;
     bool m_syncing = false;
     QString m_statusText;
     QString m_olderMailNotice;

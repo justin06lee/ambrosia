@@ -168,13 +168,29 @@ QString MailStore::normalizeVipKey(const QString &sender)
 void MailStore::loadVips()
 {
     m_vips.clear();
+    const QFileInfo fi(m_vipsFile);
+    if (!fi.exists()) {
+        m_vipsCorrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxVips = 4 << 20;
     QFile f(m_vipsFile);
-    if (!QFileInfo(m_vipsFile).isFile() || !f.open(QIODevice::ReadOnly))
+    if (!fi.isFile() || fi.size() > kMaxVips || !f.open(QIODevice::ReadOnly)) {
+        m_vipsCorrupt = true;
         return;
+    }
+    const QByteArray raw = f.read(kMaxVips + 1);
+    if (raw.size() > kMaxVips) {
+        m_vipsCorrupt = true;
+        return;
+    }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isArray())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        m_vipsCorrupt = true;
         return;
+    }
+    m_vipsCorrupt = false;
     const QJsonArray arr = doc.array();
     for (const QJsonValue &v : arr) {
         const QString k = normalizeVipKey(v.toString());
@@ -185,6 +201,10 @@ void MailStore::loadVips()
 
 bool MailStore::saveVips()
 {
+    if (m_vipsCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders: vips.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonArray arr;
     for (const QString &k : m_vips)
         arr.append(k);
@@ -228,16 +248,33 @@ void MailStore::toggleVip(const QString &sender)
 
 void MailStore::load()
 {
+    const QFileInfo fi(m_msgFile);
+    if (!fi.exists()) {
+        m_messagesCorrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxMsgs = 64ll << 20;
     QFile f(m_msgFile);
-    if (!QFileInfo(m_msgFile).isFile() || !f.open(QIODevice::ReadOnly))
+    if (!fi.isFile() || fi.size() > kMaxMsgs || !f.open(QIODevice::ReadOnly)) {
+        m_messagesCorrupt = true;
         return;
-    const QByteArray raw = f.read(64 << 20);
-    if (raw == m_lastMsgBytes && !m_messages.isEmpty())
+    }
+    const QByteArray raw = f.read(kMaxMsgs + 1);
+    if (raw.size() > kMaxMsgs) {
+        m_messagesCorrupt = true;
         return;
+    }
+    if (raw == m_lastMsgBytes && !m_messages.isEmpty()) {
+        m_messagesCorrupt = false;
+        return;
+    }
     QJsonParseError err{};
     const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isArray())
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        m_messagesCorrupt = true;
         return;
+    }
+    m_messagesCorrupt = false;
     m_lastMsgBytes = raw;
     m_messages.clear();
     for (const QJsonValue &v : doc.array()) {
@@ -248,6 +285,10 @@ void MailStore::load()
 
 bool MailStore::save()
 {
+    if (m_messagesCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonArray arr;
     for (const QVariant &v : m_messages)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
@@ -269,13 +310,29 @@ bool MailStore::save()
 
 void MailStore::loadAccounts()
 {
+    const QFileInfo fi(m_accFile);
+    if (!fi.exists()) {
+        m_accountsCorrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxAcc = 4 << 20;
     QFile f(m_accFile);
-    if (!QFileInfo(m_accFile).isFile() || !f.open(QIODevice::ReadOnly))
+    if (!fi.isFile() || fi.size() > kMaxAcc || !f.open(QIODevice::ReadOnly)) {
+        m_accountsCorrupt = true;
         return;
+    }
+    const QByteArray raw = f.read(kMaxAcc + 1);
+    if (raw.size() > kMaxAcc) {
+        m_accountsCorrupt = true;
+        return;
+    }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isArray())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray()) {
+        m_accountsCorrupt = true;
         return;
+    }
+    m_accountsCorrupt = false;
     m_accounts.clear();
     for (const QJsonValue &v : doc.array()) {
         if (v.isObject())
@@ -285,6 +342,10 @@ void MailStore::loadAccounts()
 
 bool MailStore::saveAccounts()
 {
+    if (m_accountsCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts: accounts.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonArray arr;
     for (const QVariant &v : m_accounts)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
@@ -435,7 +496,7 @@ bool MailStore::addContact(const QString &name, const QString &email)
 
 void MailStore::seedWelcomeIfEmpty()
 {
-    if (!m_messages.isEmpty())
+    if (!m_messages.isEmpty() || m_messagesCorrupt)
         return;
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     auto make = [&](const QString &sender, const QString &email, const QString &subject,
@@ -815,24 +876,37 @@ void MailStore::loadSyncState()
     m_omittedOlder.clear();
     m_refusedUids.clear();
     m_skippedLargeByKey.clear();
-    if (!QFileInfo(m_syncStateFile).isFile()) {
+    const QFileInfo sfi(m_syncStateFile);
+    if (!sfi.exists()) {
+        m_syncStateCorrupt = false;
         rebuildOlderMailNotice();
         rebuildSkippedLargeNotice();
         return;
     }
+    constexpr qint64 kMaxSync = 4 << 20;
     QFile f(m_syncStateFile);
-    if (!f.open(QIODevice::ReadOnly)) {
+    if (!sfi.isFile() || sfi.size() > kMaxSync || !f.open(QIODevice::ReadOnly)) {
+        m_syncStateCorrupt = true;
+        rebuildOlderMailNotice();
+        rebuildSkippedLargeNotice();
+        return;
+    }
+    const QByteArray raw = f.read(kMaxSync + 1);
+    if (raw.size() > kMaxSync) {
+        m_syncStateCorrupt = true;
         rebuildOlderMailNotice();
         rebuildSkippedLargeNotice();
         return;
     }
     QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_syncStateCorrupt = true;
         rebuildOlderMailNotice();
         rebuildSkippedLargeNotice();
         return;
     }
+    m_syncStateCorrupt = false;
     const QJsonObject root = doc.object();
     const QJsonObject hiObj = root.value(QStringLiteral("highestUid")).toObject();
     for (auto it = hiObj.begin(); it != hiObj.end(); ++it) {
@@ -931,6 +1005,10 @@ void MailStore::loadSyncState()
 
 bool MailStore::saveSyncState()
 {
+    if (m_syncStateCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail sync state: sync-state.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonObject hiObj;
     for (auto it = m_highestUid.cbegin(); it != m_highestUid.cend(); ++it)
         hiObj.insert(it.key(), QString::number(it.value()));

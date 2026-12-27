@@ -103,6 +103,7 @@ private:
     bool write();
 
     QString m_path;
+    bool m_corrupt = false;
     QJsonObject m_settings;
     QJsonObject m_committedSettings;
     QFileSystemWatcher m_watcher;
