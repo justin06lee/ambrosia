@@ -49,7 +49,10 @@ App::App(const Options &options, QObject *parent)
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
     kitWatchPalette(this, [this] { emit accentChanged(); });
-    kitWatchHighlight(this, [this] { emit accentChanged(); });
+    kitWatchHighlight(this, [this] {
+        emit accentChanged();
+        emit focusModeChanged();
+    });
 }
 
 QColor App::accent() const
@@ -110,7 +113,7 @@ QString App::focusMode() const
 
 bool App::openExternalUrl(const QString &url) const
 {
-    const QUrl u(url.trimmed());
+    const QUrl u = QUrl::fromEncoded(url.trimmed().toUtf8(), QUrl::StrictMode);
     const QString scheme = u.scheme().toLower();
     if (!u.isValid() || (scheme != QLatin1String("https") && scheme != QLatin1String("http")) || u.host().isEmpty())
         return false;

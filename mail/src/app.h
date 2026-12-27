@@ -27,7 +27,7 @@ class App : public QObject {
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY accentChanged)
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
-    Q_PROPERTY(QString focusMode READ focusMode NOTIFY accentChanged)
+    Q_PROPERTY(QString focusMode READ focusMode NOTIFY focusModeChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
@@ -101,6 +101,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void darkChanged();
+    void focusModeChanged();
     void accentChanged();
     void raiseRequested();
     void composeMailto(const QString &mailto);
