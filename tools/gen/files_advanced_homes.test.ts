@@ -227,6 +227,7 @@ int main(int argc, char **argv) {
         FolderViewPrefs::setOption(s, uPhotos, "listLargeIcon", true);
         FolderViewPrefs::setOption(s, uPhotos, "groupBy", "kind");
         FolderViewPrefs::setOption(s, uPhotos, "sortColumn", "size");
+        FolderViewPrefs::setOption(s, uPhotos, "sortAscending", true);
         s.sync();
     }
     {
@@ -238,6 +239,7 @@ int main(int argc, char **argv) {
         check(pOpts.value("listLargeIcon").toBool() == true, "Photos keeps listLargeIcon true");
         check(pOpts.value("groupBy").toString() == "kind", "Photos keeps groupBy kind");
         check(pOpts.value("sortColumn").toString() == "size", "Photos keeps sortColumn size");
+        check(pOpts.value("sortAscending").toBool() == true, "Photos keeps reversed sortAscending true");
         check(dOpts.isEmpty(), "Docs remains unaffected by Photos icon/list/group/sort options");
     }
 
@@ -358,12 +360,32 @@ int main(int argc, char **argv) {
         expect(loadDefBody).toContain("listTextSize = 13;");
         expect(loadDefBody).toContain("listLargeIcon = false;");
         expect(loadDefBody).toContain('applyGroupBy("none", false);');
-        expect(loadDefBody).toContain('applySortBy("name", false);');
+        expect(loadDefBody).toContain('applySortBy("name", false, true);');
 
         const sb = readFileSync("files/qml/StatusBar.qml", "utf8");
         expect(sb).toContain('bar.finder.setFolderOption("iconSize"');
         expect(sb).not.toMatch(/setFromX[\s\S]{0,200}bar\.finder\.iconSize\s*=/);
         expect(sb).not.toMatch(/nudgeSize[\s\S]{0,200}bar\.finder\.iconSize\s*=/);
         expect(sb).not.toMatch(/Qt\.Key_Home[\s\S]{0,120}bar\.finder\.iconSize\s*=/);
+    });
+
+    test("ListPane headers route through finder.sortBy, sortAscending persists per folder and in defaults, and Sort By omits unbacked None", () => {
+        const lp = readFileSync("files/qml/ListPane.qml", "utf8");
+        expect(lp).toContain("pane.finder.sortBy(col, asc)");
+        // Both Keys.onPressed and TapHandler route through pane.finder.sortBy
+        expect((lp.match(/pane\.finder\.sortBy\(col, asc\)/g) ?? []).length).toBe(2);
+
+        const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
+        expect(fw).toContain('Prefs.setFolderOption(url, "sortAscending", asc)');
+        expect(fw).toContain('typeof d.sortAscending === "boolean"');
+        expect(fw).toContain('applySortBy("name", false, true);');
+
+        const vo = readFileSync("files/qml/ViewOptionsCard.qml", "utf8");
+        expect(vo).toContain("sortAscending: finder.model ? finder.model.ascending : true");
+        const sortPopIdx = vo.indexOf('popupId: "sortBy"');
+        expect(sortPopIdx).toBeGreaterThan(-1);
+        const sortPopSlice = vo.slice(sortPopIdx, sortPopIdx + 220);
+        expect(sortPopSlice).toContain('items: ["Name", "Kind", "Date Modified", "Size"]');
+        expect(sortPopSlice).not.toContain('"None"');
     });
 });
