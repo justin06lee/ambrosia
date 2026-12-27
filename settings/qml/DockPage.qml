@@ -447,12 +447,15 @@ Page {
     SectionHeading { text: qsTr("Windows") }
     Box {
         Item {
+            objectName: "dockCloseWindowsRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10
-                width: closeWinSwitch.x - x - 12
+                width: closeWinUnavailable.x - x - 12
                 spacing: 2
                 Label { text: qsTr("Close windows when quitting an application") }
                 Label {
@@ -465,17 +468,18 @@ Page {
                     text: qsTr("When enabled, open documents and windows will not be restored when you re-open an application.")
                 }
             }
-            Switch {
-                id: closeWinSwitch
+            Label {
+                id: closeWinUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 10.5
-                checked: Preferences.all.closeWindowsOnQuit ?? true
-                onToggled: Preferences.set("closeWindowsOnQuit", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
     Box {
         FormRow {
+            objectName: "dockTileAtEdgesRow"
             height: 36.5
             label: qsTr("Drag windows to left or right edge of screen to tile")
             Switch {
@@ -492,14 +496,18 @@ Page {
             }
         }
         FormRow {
+            objectName: "dockHoldOptionToTileRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Hold \u2325 key while dragging windows to tile")
-            Switch {
-                checked: Preferences.all.holdOptionToTile ?? true
-                onToggled: Preferences.set("holdOptionToTile", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
+            objectName: "dockTileMarginsRow"
             height: 36.5
             label: qsTr("Tiled windows have margins")
             Switch {
@@ -533,55 +541,70 @@ Page {
     }
     Box {
         FormRow {
+            objectName: "dockMcAutoRearrangeRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Automatically rearrange Spaces based on most recent use")
-            Switch {
-                checked: Preferences.all.mcAutoRearrangeSpaces ?? true
-                onToggled: Preferences.set("mcAutoRearrangeSpaces", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
+            objectName: "dockMcSwitchSpaceRow"
             width: parent.width
             height: 52
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 y: 10
-                width: mcSwitchSpace.x - x - 12
+                width: mcSwitchSpaceUnavailable.x - x - 12
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
                 text: qsTr("When switching to an application, switch to a Space with open windows for the application")
             }
-            Switch {
-                id: mcSwitchSpace
+            Label {
+                id: mcSwitchSpaceUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 10.5
-                checked: Preferences.all.mcSwitchToOpenSpace ?? true
-                onToggled: Preferences.set("mcSwitchToOpenSpace", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
+            objectName: "dockMcGroupByAppRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Group windows by application")
-            Switch {
-                checked: Preferences.all.mcGroupByApp ?? false
-                onToggled: Preferences.set("mcGroupByApp", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
+            objectName: "dockMcSeparateSpacesRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Displays have separate Spaces")
-            Switch {
-                checked: Preferences.all.mcSeparateSpaces ?? true
-                onToggled: Preferences.set("mcSeparateSpaces", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         FormRow {
+            objectName: "dockMcDragToTopRow"
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Drag windows to top of screen to enter Mission Control")
-            Switch {
-                checked: Preferences.all.mcDragToTop ?? true
-                onToggled: Preferences.set("mcDragToTop", !checked)
+            Label {
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
