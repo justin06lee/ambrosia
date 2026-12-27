@@ -72,6 +72,10 @@ Window {
     function dropFamilyOnCollection(family, name) {
         if (!family || !name)
             return;
+        if (collectionsCorrupt) {
+            promptCorruptKey(false);
+            return;
+        }
         collections = Book.withMember(collections, name, family);
     }
 
@@ -330,6 +334,10 @@ Window {
             return "ok";
         }
         if (entry.kind === "collection") {
+            if (collectionsCorrupt) {
+                promptCorruptKey(false);
+                return "conflict";
+            }
             if (reverse) {
                 if (Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
                     say("Couldn’t undo deleting “" + entry.name + "”.", "A collection with that name already exists.");
@@ -347,6 +355,10 @@ Window {
             return "ok";
         }
         if (entry.kind === "smartCollection") {
+            if (smartCollectionsCorrupt) {
+                promptCorruptKey(true);
+                return "conflict";
+            }
             if (reverse) {
                 if ((smartCollections || []).some(sc => sc.id === entry.id))
                     return "conflict";
@@ -396,8 +408,47 @@ Window {
         familyMenu.open();
     }
 
+    function promptCorruptKey(isSmart) {
+        const keyName = isSmart ? "window/smartCollections" : "window/collections";
+        const heading = isSmart ? "Couldn’t save smart collections." : "Couldn’t save collections.";
+        const detail = isSmart
+            ? "Saved smart collections (key “window/smartCollections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings."
+            : "Saved font collections (key “window/collections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.";
+        alert.ask(
+            heading,
+            detail,
+            [
+                { text: "Leave As Is", role: "cancel", primary: true, cancel: true },
+                { text: "Reset Key", role: "reset" },
+            ],
+            function (role) {
+                if (role !== "reset")
+                    return;
+                const rawVal = isSmart ? String(kept.smartCollections || "") : String(kept.collections || "");
+                const bak = typeof App.backupCorruptKey === "function" ? App.backupCorruptKey(keyName, rawVal) : "";
+                if (!bak || bak === "") {
+                    win.say("Couldn’t back up corrupt key.", "The backup file couldn’t be written beside Font Book’s settings file, so key “" + keyName + "” was left unchanged.");
+                    return;
+                }
+                if (isSmart) {
+                    smartCollectionsCorrupt = false;
+                    kept.smartCollections = "[]";
+                    smartCollections = [];
+                } else {
+                    collectionsCorrupt = false;
+                    kept.collections = "{}";
+                    collections = ({});
+                }
+            }
+        );
+    }
+
     // Collections.
     function newCollection(member) {
+        if (collectionsCorrupt) {
+            promptCorruptKey(false);
+            return;
+        }
         const name = Book.freshName(collections, "");
         let made = Book.withCollection(collections, name);
         if (typeof member === "string" && member !== "")
@@ -415,6 +466,11 @@ Window {
         if (renaming !== from)
             return;
         renaming = "";
+        if (collectionsCorrupt) {
+            promptCorruptKey(false);
+            takeKeys();
+            return;
+        }
         const made = Book.renamed(collections, from, to);
         if (made !== collections) {
             collections = made;
@@ -424,6 +480,10 @@ Window {
         takeKeys();
     }
     function deleteCollection(name) {
+        if (collectionsCorrupt) {
+            promptCorruptKey(false);
+            return;
+        }
         if (!Object.prototype.hasOwnProperty.call(collections || {}, name))
             return;
         const members = Array.isArray(collections[name]) ? collections[name].slice() : [];
@@ -441,14 +501,24 @@ Window {
             smartSheet.openEdit(found);
     }
     function saveSmartCollection(id, name, match, rules) {
+        if (smartCollectionsCorrupt) {
+            promptCorruptKey(true);
+            return false;
+        }
         const res = Book.saveSmartCollection(smartCollections, id, name, match, rules);
         smartCollections = res.list;
+        smartSheet.dismiss();
         sidebarShown = true;
         opened = "";
         section = "smart:" + res.saved.id;
         selected = "";
+        return true;
     }
     function deleteSmartCollection(id) {
+        if (smartCollectionsCorrupt) {
+            promptCorruptKey(true);
+            return;
+        }
         const list = smartCollections || [];
         const idx = list.findIndex(sc => sc.id === id);
         if (idx < 0) return;
@@ -678,8 +748,6 @@ Window {
     property bool ready: false
     property bool collectionsCorrupt: false
     property bool smartCollectionsCorrupt: false
-    property bool collectionsCorruptWarned: false
-    property bool smartCollectionsCorruptWarned: false
     onViewChanged: if (remembers && ready) kept.view = view
     onSizesChanged: if (remembers && ready) kept.sizes = JSON.stringify(sizes)
     onInfoShownChanged: if (remembers && ready) kept.info = infoShown
@@ -688,10 +756,7 @@ Window {
     onCollectionsChanged: {
         if (!ready) return;
         if (collectionsCorrupt) {
-            if (!collectionsCorruptWarned) {
-                collectionsCorruptWarned = true;
-                win.say("Couldn’t save collections.", "Saved font collections data could not be read and was left unchanged. Fix or move fontbook.conf aside to recover.");
-            }
+            promptCorruptKey(false);
             return;
         }
         kept.collections = JSON.stringify(collections);
@@ -699,10 +764,7 @@ Window {
     onSmartCollectionsChanged: {
         if (!ready) return;
         if (smartCollectionsCorrupt) {
-            if (!smartCollectionsCorruptWarned) {
-                smartCollectionsCorruptWarned = true;
-                win.say("Couldn’t save smart collections.", "Saved smart collections data could not be read and was left unchanged. Fix or move fontbook.conf aside to recover.");
-            }
+            promptCorruptKey(true);
             return;
         }
         kept.smartCollections = JSON.stringify(smartCollections);
@@ -1141,6 +1203,7 @@ Window {
 
         Alert {
             id: alert
+            z: 80
             anchors.fill: parent
             window: win
         }
@@ -1254,7 +1317,10 @@ Window {
                 delegate: Platform.MenuItem {
                     required property string modelData
                     text: modelData.replace(/&/g, "&&")
-                    onTriggered: win.collections = Book.withMember(win.collections, modelData, familyMenu.family)
+                    onTriggered: {
+                        if (win.collectionsCorrupt) { win.promptCorruptKey(false); return; }
+                        win.collections = Book.withMember(win.collections, modelData, familyMenu.family);
+                    }
                 }
                 onObjectAdded: (index, object) => addTo.insertItem(index + 2, object)
                 onObjectRemoved: (index, object) => addTo.removeItem(object)
@@ -1263,7 +1329,10 @@ Window {
         Platform.MenuItem {
             visible: familyMenu.inCollection !== ""
             text: "Remove from “" + String(familyMenu.inCollection ?? "").replace(/&/g, "&&") + "”"
-            onTriggered: win.collections = Book.withoutMember(win.collections, familyMenu.inCollection, familyMenu.family)
+            onTriggered: {
+                if (win.collectionsCorrupt) { win.promptCorruptKey(false); return; }
+                win.collections = Book.withoutMember(win.collections, familyMenu.inCollection, familyMenu.family);
+            }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {

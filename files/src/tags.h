@@ -94,7 +94,6 @@ private:
     };
     QList<Tag> m_tags;
     bool m_corrupt = false;
-    mutable bool m_corruptWarned = false;
     // Names; a name that is no tag's any more is passed over.
     QStringList m_favorites;
 };

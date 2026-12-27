@@ -625,12 +625,16 @@ Window {
         const savedUrl = Qt.url(cleaned + sep + "title=" + encodeURIComponent(clean));
         const prevUrl = editingSmartUrl;
         const wasRenameOnly = editingSmartBaseUrl !== "";
+        if (prevUrl !== "" && prevUrl !== savedUrl.toString()) {
+            if (Prefs.removeSmartFolder(Qt.url(prevUrl)) === false)
+                return;
+        }
+        if (saveSearchAcc.addToSidebar || prevUrl !== "") {
+            if (Prefs.addSmartFolder(clean, savedUrl) === false)
+                return;
+        }
         editingSmartUrl = "";
         editingSmartBaseUrl = "";
-        if (prevUrl !== "" && prevUrl !== savedUrl.toString())
-            Prefs.removeSmartFolder(Qt.url(prevUrl));
-        if (saveSearchAcc.addToSidebar || prevUrl !== "")
-            Prefs.addSmartFolder(clean, savedUrl);
         saveSearchOpen = false;
         if (!wasRenameOnly || url.toString() === prevUrl) {
             keepSearch = true;

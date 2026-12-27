@@ -4309,19 +4309,25 @@ Item {
                 compare(notesWin.order[0], "Notes/bulk_333");
                 notesWin.endSearch();
 
-                // Round XR: refused saveSmartFolders MUST revert smartFolders and warn ONCE per launch!
+                // Round XW: explicit Smart Folder Save MUST keep the sheet open with what the user typed
+                // and report the error on EVERY Save click (never silenced after 1st click)!
                 Store.failSmartFolders = true;
+                notesWin.newSmartFolder();
+                compare(notesWin.smartSheetOpen, true);
                 errBanner.message = "";
-                notesWin.smartFoldersCorruptWarned = false;
                 notesWin.saveSmartFolder("", "Work", true, "all", [{ kind: "tags", value: "work" }]);
                 compare(notesWin.smartFolders.length, 0);
+                compare(notesWin.smartSheetOpen, true); // sheet stays open with typed values!
                 verify(errBanner.message.indexOf(".smart-folders.json") >= 0);
-                compare(notesWin.smartFoldersCorruptWarned, true);
                 errBanner.message = "";
-                notesWin.saveSmartFolder("", "Personal", true, "all", [{ kind: "tags", value: "personal" }]);
+                notesWin.saveSmartFolder("", "Work", true, "all", [{ kind: "tags", value: "work" }]);
                 compare(notesWin.smartFolders.length, 0);
-                compare(errBanner.message, ""); // once per launch — no banner spam on 2nd click!
+                compare(notesWin.smartSheetOpen, true);
+                verify(errBanner.message.indexOf(".smart-folders.json") >= 0); // 2nd explicit Save answers too!
                 Store.failSmartFolders = false;
+                notesWin.saveSmartFolder("", "Work", true, "all", [{ kind: "tags", value: "work" }]);
+                compare(notesWin.smartSheetOpen, false);
+                compare(notesWin.smartFolders.length, 1);
 
                 notesWin.close();
             }

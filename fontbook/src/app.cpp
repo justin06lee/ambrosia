@@ -27,7 +27,9 @@
 #include <QPalette>
 #include <QPdfWriter>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QSet>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
@@ -466,4 +468,46 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         return false;
     }
     return true;
+}
+
+QString App::backupCorruptKey(const QString &keyName, const QString &rawValue) const
+{
+    if (keyName.isEmpty())
+        return {};
+    const QSettings settings;
+    const QFileInfo confInfo(settings.fileName());
+    QString dir = confInfo.absolutePath();
+    if (dir.isEmpty()) {
+        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        dir = (cfg.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfg) + QStringLiteral("/ambrosia");
+    }
+    const QString confName = confInfo.fileName().isEmpty() ? QStringLiteral("ambrosia-fontbook.conf") : confInfo.fileName();
+    if (!QDir().mkpath(dir))
+        return {};
+    QString safeKey = keyName;
+    for (QChar &ch : safeKey) {
+        if (!ch.isLetterOrNumber() && ch != QLatin1Char('-') && ch != QLatin1Char('_'))
+            ch = QLatin1Char('-');
+    }
+    const QString stamp = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"));
+    QString bakPath = dir + QLatin1Char('/') + confName
+        + QStringLiteral(".corrupt-") + safeKey + QLatin1Char('-') + stamp + QStringLiteral(".txt");
+    for (int n = 2; QFileInfo::exists(bakPath); ++n) {
+        bakPath = dir + QLatin1Char('/') + confName
+            + QStringLiteral(".corrupt-") + safeKey + QLatin1Char('-') + stamp
+            + QLatin1Char('-') + QString::number(n) + QStringLiteral(".txt");
+    }
+    const QByteArray raw = rawValue.toUtf8();
+    QSaveFile out(bakPath);
+    if (!out.open(QIODevice::WriteOnly))
+        return {};
+    out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (out.write(raw) != raw.size() || !out.commit()) {
+        out.cancelWriting();
+        return {};
+    }
+    QFile verify(bakPath);
+    if (!verify.open(QIODevice::ReadOnly) || verify.read(raw.size() + 1) != raw)
+        return {};
+    return bakPath;
 }

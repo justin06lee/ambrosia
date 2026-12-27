@@ -67,9 +67,6 @@ Item {
         const payload = rules.map(r => ({ field: r.field, op: r.op, value: String(r.value ?? "").trim() }));
         const id = editingId;
         const mode = matchMode;
-        visible = false;
-        if (window && window.takeKeys)
-            window.takeKeys();
         saved(id, clean, mode, payload);
     }
 

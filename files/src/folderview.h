@@ -1,9 +1,12 @@
 #pragma once
 
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <QSettings>
 #include <QString>
 #include <QUrl>
@@ -54,6 +57,55 @@ inline void saveJsonObject(QSettings &settings, const QString &settingsKey, cons
         settings.setValue(settingsKey,
                           QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)));
     settings.sync();
+}
+
+// Back up a single corrupt key's raw value beside `settings.fileName()` before
+// removing ONLY that key, leaving every other setting in the .conf file intact.
+// Returns false (and leaves `settings` completely untouched) if the backup
+// cannot be written and verified.
+inline bool backupAndResetKey(QSettings &settings, const QString &settingsKey, QString *backupPathOut = nullptr)
+{
+    if (backupPathOut)
+        backupPathOut->clear();
+    const QString confPath = settings.fileName();
+    if (confPath.isEmpty() || settingsKey.isEmpty())
+        return false;
+    const QByteArray raw = settings.value(settingsKey).toString().toUtf8();
+    QString safeKey = settingsKey;
+    for (QChar &ch : safeKey) {
+        if (!ch.isLetterOrNumber() && ch != QLatin1Char('-') && ch != QLatin1Char('_'))
+            ch = QLatin1Char('-');
+    }
+    const QFileInfo confInfo(confPath);
+    const QString dir = confInfo.absolutePath();
+    if (!QDir().mkpath(dir))
+        return false;
+    const QString stamp = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"));
+    QString bakPath = dir + QLatin1Char('/') + confInfo.fileName()
+        + QStringLiteral(".corrupt-") + safeKey + QLatin1Char('-') + stamp + QStringLiteral(".txt");
+    for (int n = 2; QFileInfo::exists(bakPath); ++n) {
+        bakPath = dir + QLatin1Char('/') + confInfo.fileName()
+            + QStringLiteral(".corrupt-") + safeKey + QLatin1Char('-') + stamp
+            + QLatin1Char('-') + QString::number(n) + QStringLiteral(".txt");
+    }
+    QSaveFile out(bakPath);
+    if (!out.open(QIODevice::WriteOnly))
+        return false;
+    out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (out.write(raw) != raw.size() || !out.commit()) {
+        out.cancelWriting();
+        return false;
+    }
+    QFile verify(bakPath);
+    if (!verify.open(QIODevice::ReadOnly) || verify.read(raw.size() + 1) != raw)
+        return false;
+    settings.remove(settingsKey);
+    settings.sync();
+    if (settings.status() != QSettings::NoError)
+        return false;
+    if (backupPathOut)
+        *backupPathOut = bakPath;
+    return true;
 }
 
 inline QJsonObject loadMap(QSettings &settings, bool *okOut = nullptr)
