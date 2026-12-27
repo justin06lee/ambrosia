@@ -87,6 +87,7 @@ int main(int argc, char **argv)
     }
     registerStubs(shellDir, iconsDir, wallpapersDir);
     QQuickView view;
+    bool uiFontSet = false;
     for (qsizetype i = 3; i < args.size(); ++i) {
         if (args.at(i) == QLatin1String("--import") && i + 1 < args.size()) {
             view.engine()->addImportPath(args.at(++i));
@@ -104,12 +105,30 @@ int main(int argc, char **argv)
                 const QStringList fams = QFontDatabase::applicationFontFamilies(id);
                 if (!fams.isEmpty()) {
                     QFont::insertSubstitution(QStringLiteral("Ambrosia UI"), fams.first());
+                    uiFontSet = true;
                 }
             }
         } else if (args.at(i) == QLatin1String("--wait") && i + 1 < args.size()) {
             wait = args.at(++i).toInt();
         }
     }
+#ifdef Q_OS_MACOS
+    // Under -platform cocoa:fontengine=freetype without --ui-font, Qt on macOS
+    // resolves missing "Ambrosia UI" to ".SF Georgian Ultralight", making ASCII
+    // punctuation (: / . ( ) ...) hairline thin. Substitute SFNS.ttf cleanly.
+    if (!uiFontSet && !QFontDatabase::hasFamily(QStringLiteral("Ambrosia UI"))) {
+        const QString sfns = QStringLiteral("/System/Library/Fonts/SFNS.ttf");
+        if (QFile::exists(sfns)) {
+            const int id = QFontDatabase::addApplicationFont(sfns);
+            if (id >= 0) {
+                const QStringList fams = QFontDatabase::applicationFontFamilies(id);
+                if (!fams.isEmpty()) {
+                    QFont::insertSubstitution(QStringLiteral("Ambrosia UI"), fams.first());
+                }
+            }
+        }
+    }
+#endif
     view.rootContext()->setContextProperty(QStringLiteral("shotDark"), args.contains(QLatin1String("--dark")));
     view.rootContext()->setContextProperty(QStringLiteral("shotPointer"), new ShotPointer(&view));
     view.setResizeMode(QQuickView::SizeViewToRootObject);

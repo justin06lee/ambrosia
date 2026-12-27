@@ -190,6 +190,8 @@ Rectangle {
         x: 72; y: 22; height: 16
         text: "Set date and time automatically:"
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: Theme.axesFor(13, root.dark, 400)
+        renderType: Text.NativeRendering
         color: root.matchNib ? root.disInk : root.ctrlInk
         verticalAlignment: Text.AlignVCenter
     }
@@ -198,12 +200,13 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
-        opacity: root.matchNib ? 0.45 : 1.0
 
         Text {
             x: 8; y: 0; width: parent.width - 36; height: parent.height
             text: root.timeServer
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: Theme.axesFor(13, root.dark, 400)
+            renderType: Text.NativeRendering
             color: root.matchNib ? root.disInk : root.labelInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -211,6 +214,7 @@ Rectangle {
         Rectangle {
             x: parent.width - 28.5; y: 4; width: 23.5; height: 17.5; radius: 4.5
             color: root.comboBtnFill
+            opacity: root.matchNib ? 0.45 : 1.0
             Canvas {
                 id: ntpChev
                 anchors.fill: parent
@@ -235,6 +239,8 @@ Rectangle {
         x: 160; y: 53; width: 92; height: 16
         text: "Today's Date"
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.variableAxes: Theme.axesFor(13, root.dark, 700)
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -244,6 +250,8 @@ Rectangle {
         x: 380; y: 53; width: 93; height: 16
         text: "Current Time"
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.variableAxes: Theme.axesFor(13, root.dark, 700)
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -257,6 +265,8 @@ Rectangle {
             anchors.centerIn: parent
             text: root.month + "/" + root.day + "/" + root.year
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: Theme.axesFor(13, root.dark, 400)
+            renderType: Text.NativeRendering
             color: root.activeDateInk
         }
     }
@@ -297,13 +307,14 @@ Rectangle {
     }
 
     // Month calendar grid (x: 137, y: 107, 136.5x146)
+    // macOS keeps in-month digits, weekday headers, and out-of-month digits at full
+    // contrast when automatic is on; only the month/year header & nav arrows dim.
     Rectangle {
         x: 137; y: 107; width: 136.5; height: 146
         color: root.calBg
         border.width: 0.5
         border.color: root.calBorder
         enabled: root.manualEnabled
-        opacity: root.manualEnabled ? 1.0 : 0.72
 
         Rectangle {
             x: 0; y: 0; width: parent.width; height: 0.5
@@ -319,7 +330,9 @@ Rectangle {
             x: 3; y: 4; height: 15
             text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || "Jan") + " " + root.year
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-            color: root.automatic ? root.calHdrInk : root.calTitleInk
+            font.variableAxes: Theme.axesFor(13, root.dark, 700)
+            renderType: Text.NativeRendering
+            color: root.automatic ? root.calOutInk : root.calTitleInk
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -331,7 +344,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.fillStyle = root.calHdrInk
+                ctx.fillStyle = root.automatic ? root.calOutInk : root.calHdrInk
                 // Left triangle
                 ctx.beginPath()
                 ctx.moveTo(1, 6); ctx.lineTo(7, 2.5); ctx.lineTo(7, 9.5); ctx.closePath(); ctx.fill()
@@ -357,6 +370,8 @@ Rectangle {
                 x: 4 + index * 18.6; y: 23; width: 18; height: 12
                 text: modelData
                 font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold
+                font.variableAxes: Theme.axesFor(10, root.dark, 700)
+                renderType: Text.NativeRendering
                 color: root.calHdrInk
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -400,6 +415,8 @@ Rectangle {
                     anchors.centerIn: parent
                     text: modelData.d
                     font.family: Theme.uiFont; font.pixelSize: 10
+                    font.variableAxes: Theme.axesFor(10, root.dark, 400)
+                    renderType: Text.NativeRendering
                     color: modelData.cur ? root.calDayInk : root.calOutInk
                 }
                 MouseArea {
@@ -418,6 +435,8 @@ Rectangle {
             anchors.centerIn: parent
             text: root.hour + ":" + (root.minute < 10 ? "0" : "") + root.minute + ":" + (root.second < 10 ? "0" : "") + root.second + (root.pm ? " PM" : " AM")
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: Theme.axesFor(13, root.dark, 400)
+            renderType: Text.NativeRendering
             color: root.activeDateInk
         }
     }
@@ -575,6 +594,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Revert"
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+            font.variableAxes: Theme.axesFor(13, root.dark, 400)
+            renderType: Text.NativeRendering
         }
         MouseArea { id: revertMa; objectName: "dtManualRevertBtn"; anchors.fill: parent; onClicked: root.revertClicked() }
     }
@@ -588,6 +609,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Save"
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+            font.variableAxes: Theme.axesFor(13, root.dark, 400)
+            renderType: Text.NativeRendering
         }
         MouseArea { id: saveMa; objectName: "dtManualSaveBtn"; anchors.fill: parent; enabled: root.canSave; onClicked: root.saveClicked() }
     }
@@ -597,6 +620,8 @@ Rectangle {
         x: 30; y: 331; height: 15
         text: "To set date and time formats, use Language & Region preferences."
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.variableAxes: Theme.axesFor(11, root.dark, 500)
+        renderType: Text.NativeRendering
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
     }
@@ -608,6 +633,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Open Language & Region..."
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlInk
+            font.variableAxes: Theme.axesFor(11, root.dark, 400)
+            renderType: Text.NativeRendering
         }
         MouseArea { id: langMa; objectName: "dtManualLangBtn"; anchors.fill: parent; onClicked: root.openLanguageRegionClicked() }
     }

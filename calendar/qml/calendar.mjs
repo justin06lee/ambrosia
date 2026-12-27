@@ -1293,6 +1293,99 @@ export function synthesizeVtimezone(tzid, year = new Date().getUTCFullYear()) {
     return Cal.component("VTIMEZONE", [Cal.prop("TZID", tzid)], parts);
 }
 
+// Identity key for matching an imported VEVENT against an existing one in the
+// same calendar: (UID, RECURRENCE-ID) so a repeating master and its detached
+// exception stay paired under one UID, and re-importing the same file updates
+// in place instead of making duplicates (matching macOS Calendar / RFC 5545).
+function importEventKey(ev) {
+    const rec = ev && ev.recurrence
+        ? (String(ev.recurrence.date || "") + "T" + String(ev.recurrence.time || ""))
+        : "";
+    return String(ev && ev.uid ? ev.uid : "") + "\u0000" + rec;
+}
+
+function componentPropValue(part, propName) {
+    if (!part || !Array.isArray(part.props))
+        return "";
+    const found = part.props.find(p => p && p.name === propName);
+    return found ? String(found.value || "") : "";
+}
+
+// Merges a parsed .ics (`incoming`) into an existing writable calendar (`target`):
+// - Keeps repeating series UIDs and their RECURRENCE-ID overrides linked together.
+// - Upserts events by (UID, RECURRENCE-ID) so importing the same file twice does
+//   not create duplicates and updated occurrences replace old ones in place.
+// - Preserves custom VTIMEZONE and non-event components (e.g., VTODO) from
+//   `incoming.others`, deduplicated by TZID / (component name + UID).
+export function mergeImportedCalendar(target, incoming) {
+    if (!target || !incoming)
+        return { added: 0, updated: 0, othersAdded: 0, othersUpdated: 0 };
+    if (!Array.isArray(target.events))
+        target.events = [];
+    if (!Array.isArray(target.others))
+        target.others = [];
+
+    const byKey = new Map();
+    for (let i = 0; i < target.events.length; i++)
+        byKey.set(importEventKey(target.events[i]), i);
+
+    let added = 0;
+    let updated = 0;
+    let anonSeq = 0;
+    for (const ev of (incoming.events || [])) {
+        const copy = Object.assign({}, ev);
+        if (!copy.uid) {
+            anonSeq += 1;
+            copy.uid = "imp-" + Date.now() + "-" + anonSeq + "-" + Math.random().toString(36).slice(2, 8);
+        }
+        const key = importEventKey(copy);
+        if (byKey.has(key)) {
+            target.events[byKey.get(key)] = copy;
+            updated += 1;
+        } else {
+            byKey.set(key, target.events.length);
+            target.events.push(copy);
+            added += 1;
+        }
+    }
+
+    let othersAdded = 0;
+    let othersUpdated = 0;
+    for (const part of (incoming.others || [])) {
+        if (!part || !part.name)
+            continue;
+        if (part.name === "VTIMEZONE") {
+            const tzid = componentPropValue(part, "TZID");
+            if (tzid !== "") {
+                const idx = target.others.findIndex(o => o && o.name === "VTIMEZONE" && componentPropValue(o, "TZID") === tzid);
+                if (idx >= 0) {
+                    target.others[idx] = part;
+                    othersUpdated += 1;
+                    continue;
+                }
+            }
+        } else {
+            const uid = componentPropValue(part, "UID");
+            if (uid !== "") {
+                const idx = target.others.findIndex(o => o && o.name === part.name && componentPropValue(o, "UID") === uid);
+                if (idx >= 0) {
+                    target.others[idx] = part;
+                    othersUpdated += 1;
+                    continue;
+                }
+            } else {
+                const serialized = Cal.write([part]);
+                if (target.others.some(o => o && o.name === part.name && Cal.write([o]) === serialized))
+                    continue;
+            }
+        }
+        target.others.push(part);
+        othersAdded += 1;
+    }
+
+    return { added, updated, othersAdded, othersUpdated };
+}
+
 export function writeCalendar(calendar) {
     const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Calendar//EN")].concat(calendar.extra);
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(calendar.name)));
