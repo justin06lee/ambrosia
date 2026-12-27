@@ -9,6 +9,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool cleanPrintHeadsEnabled: true
     signal openUtilityClicked()
     signal printTestPageClicked()
     signal cleanPrintHeadsClicked()
@@ -23,6 +24,7 @@ Item {
         signal triggered()
         x: 175; width: 150; height: 24; radius: 6
         color: root.dark ? "#363636" : "#efefef"
+        opacity: enabled ? 1.0 : 0.45
 
         Text {
             anchors.centerIn: parent
@@ -37,12 +39,13 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: parent.enabled
+            cursorShape: parent.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: parent.triggered()
         }
     }
 
-    UtilityButton { y: 16; label: "Open Printer Utility"; onTriggered: root.openUtilityClicked() }
-    UtilityButton { y: 52; label: "Print Test Page"; onTriggered: root.printTestPageClicked() }
-    UtilityButton { y: 88; label: "Clean Print Heads"; onTriggered: root.cleanPrintHeadsClicked() }
+    UtilityButton { objectName: "printerUtilityOpenBtn"; y: 16; label: "Open Printer Utility"; onTriggered: root.openUtilityClicked() }
+    UtilityButton { objectName: "printerUtilityTestPageBtn"; y: 52; label: "Print Test Page"; onTriggered: root.printTestPageClicked() }
+    UtilityButton { objectName: "printerUtilityCleanBtn"; y: 88; label: "Clean Print Heads"; enabled: root.cleanPrintHeadsEnabled; onTriggered: root.cleanPrintHeadsClicked() }
 }

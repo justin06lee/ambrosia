@@ -10,6 +10,16 @@ Page {
     id: page
 
     property var activeToggleRow: null
+    readonly property var shortcutFeatures: [
+        qsTr("VoiceOver"),
+        qsTr("Zoom"),
+        qsTr("Invert Colors"),
+        qsTr("Increase Contrast"),
+        qsTr("Reduce Transparency"),
+        qsTr("Color Filters"),
+        qsTr("Reduce Motion"),
+        qsTr("Voice Control"),
+    ]
 
     readonly property var sections: [
         { name: qsTr("Vision"), rows: [
@@ -98,6 +108,7 @@ Page {
                     Item {
                         id: row
                         required property var modelData
+                        objectName: "a11yRow_" + row.modelData.id
                         width: parent ? parent.width : Look.boxWidth
                         height: 42
                         activeFocusOnTab: true
@@ -106,6 +117,9 @@ Page {
                         function activate() {
                             if (row.modelData.subpage) {
                                 page.settings.choose("accessibility-options?" + row.modelData.id);
+                            } else if (row.modelData.id === "shortcut") {
+                                shortcutPicker.selectedIndex = Number(Preferences.all.a11yShortcutFeature ?? 0);
+                                shortcutSheet.open = true;
                             } else {
                                 page.activeToggleRow = row.modelData;
                                 featureSheet.open = true;
@@ -209,5 +223,27 @@ Page {
                 onClicked: featureSheet.accepted()
             }
         ]
+    }
+
+    Sheet {
+        id: shortcutSheet
+        objectName: "a11yShortcutSheet"
+        settings: page.settings
+        chromeless: true
+        sheetWidth: 500
+        onAccepted: close()
+        AccessibilityShortcutPickerSheet {
+            id: shortcutPicker
+            objectName: "a11yShortcutPicker"
+            shortcuts: page.shortcutFeatures
+            onCancelled: shortcutSheet.close()
+            onAccepted: (idx) => {
+                if (idx >= 0 && idx < page.shortcutFeatures.length) {
+                    Preferences.set("a11yShortcutFeature", idx);
+                    Preferences.set("a11yShortcut", true);
+                }
+                shortcutSheet.close();
+            }
+        }
     }
 }

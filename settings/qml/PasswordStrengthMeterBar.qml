@@ -5,9 +5,27 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property bool matchNib: false
     property real strength: 1.0
     property string strengthLabel: ""
+
+    function scorePassword(pw) {
+        if (!pw || pw.length === 0)
+            return { strength: 0.0, label: "" };
+        let pool = 0;
+        if (/[a-z]/.test(pw)) pool += 26;
+        if (/[A-Z]/.test(pw)) pool += 26;
+        if (/[0-9]/.test(pw)) pool += 10;
+        if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
+        const unique = new Set(pw.split("")).size;
+        const entropy = pw.length * Math.log2(Math.max(2, pool)) * (unique / pw.length);
+        const s = Math.max(0.08, Math.min(1.0, entropy / 72.0));
+        const label = s < 0.35 ? qsTr("Weak")
+            : s < 0.65 ? qsTr("Fair")
+            : s < 0.85 ? qsTr("Good") : qsTr("Strong");
+        return { strength: s, label: label };
+    }
 
     implicitWidth: 279
     implicitHeight: 32
@@ -17,22 +35,23 @@ Item {
     readonly property color groundColor: root.dark ? "#242222" : "#ffffff"
     readonly property color primaryText: root.dark ? "#fafafa" : "#060606"
 
-    Rectangle { anchors.fill: parent; color: root.groundColor }
+    Rectangle { anchors.fill: parent; visible: !root.embedded; color: root.groundColor }
 
     Canvas {
         id: barCanvas
-        x: 0; y: 0; width: 279; height: 16
+        x: 0; y: 0; width: root.width; height: 16
         property real sVal: root.strength
         property bool isDark: root.dark
         onSValChanged: requestPaint()
         onIsDarkChanged: requestPaint()
+        onWidthChanged: requestPaint()
         Component.onCompleted: requestPaint()
 
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
             ctx.reset()
-            var bx = 1.0, by = 1.0, bw = 277.0, bh = 14.0, br = 3.5
+            var bx = 1.0, by = 1.0, bw = Math.max(40.0, width - 2.0), bh = 14.0, br = 3.5
 
             ctx.save()
             ctx.beginPath()

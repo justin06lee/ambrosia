@@ -24,12 +24,15 @@ Rectangle {
         color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.variableAxes: ({ opsz: 13 })
+        font.weight: 500
+        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, root.dk)
         renderType: Text.NativeRendering
     }
 
     // Mirror Displays button (33, 56, 131×24, r=6)
     Rectangle {
+        objectName: "displayMirrorBtn"
         x: 33
         y: 56
         width: 131
@@ -55,6 +58,7 @@ Rectangle {
 
     // Extend Desktop button (33, 89, 136×24, r=6)
     Rectangle {
+        objectName: "displayExtendBtn"
         x: 33
         y: 89
         width: 136

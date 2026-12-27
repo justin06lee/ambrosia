@@ -8,6 +8,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool embedded: false
     property bool statusOnly: false
     property string supplyName: "<Supply Name>"
     property string statusText: "OK"
@@ -19,21 +20,22 @@ Rectangle {
     implicitHeight: statusOnly ? 24 : 20
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: embedded ? "transparent" : (dark ? "#242222" : "#ffffff")
 
     readonly property color labelInk: dark ? "#ffffff" : "#000000"
 
     Text {
-        x: 16; y: root.statusOnly ? 4 : 2; width: 260; height: 16
+        x: 16; y: root.statusOnly ? 4 : 2; width: Math.max(80, root.width - 218); height: 16
         text: root.supplyName
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+        elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Low-supply warning triangle (17×15 at 283.5,2.5)
+    // Low-supply warning triangle (17×15 at 283.5,2.5 when width=478)
     Canvas {
         id: warnCanvas
-        x: 283.5; y: 2.5; width: 17; height: 15
+        x: root.width - 194.5; y: 2.5; width: 17; height: 15
         visible: !root.statusOnly && root.warning
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
@@ -51,7 +53,7 @@ Rectangle {
             ctx.closePath()
             ctx.fill()
 
-            ctx.fillStyle = root.dark ? "#222222" : "#1c1c1c"
+            ctx.fillStyle = "#ffffff"
             ctx.fillRect(7.8, 4.8, 1.4, 5.2)
             ctx.beginPath()
             ctx.arc(8.5, 11.9, 0.9, 0, Math.PI * 2)
@@ -63,9 +65,9 @@ Rectangle {
         }
     }
 
-    // Optional filled ink/toner gauge bar (302,2 160×16)
+    // Optional filled ink/toner gauge bar (302,2 160×16 when width=478)
     Rectangle {
-        x: 302; y: 2; width: 160; height: 16; radius: 4
+        x: root.width - 176; y: 2; width: 160; height: 16; radius: 4
         visible: !root.statusOnly && root.level >= 0
         color: root.dark ? "#2c2c2e" : "#e5e5ea"
         border.width: 0.5
@@ -78,9 +80,9 @@ Rectangle {
         }
     }
 
-    // Right-aligned status text for OK / Unknown rows (404.5,4 59.5×16)
+    // Right-aligned status text for OK / Unknown rows (300,4 162×16 when width=478)
     Text {
-        x: 300; y: 4; width: 162; height: 16
+        x: root.width - 178; y: 4; width: 162; height: 16
         visible: root.statusOnly
         text: root.statusText
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13

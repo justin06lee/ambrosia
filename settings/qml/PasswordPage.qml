@@ -101,6 +101,7 @@ Page {
                 label: qsTr("New Password")
                 NameField {
                     id: newField
+                    objectName: "changeNewPasswordField"
                     width: 240
                     ring: false
                     activeFocusOnTab: true
@@ -110,6 +111,29 @@ Page {
                     Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("New password")
+                }
+            }
+            Item {
+                visible: newField.text.length > 0
+                width: parent.width
+                height: 40
+                Label {
+                    x: Look.boxPadding
+                    y: 4
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: qsTr("Strength")
+                }
+                PasswordStrengthMeterBar {
+                    objectName: "changePasswordStrength"
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
+                    y: 4
+                    width: 240
+                    embedded: true
+                    readonly property var evalResult: scorePassword(newField.text)
+                    strength: evalResult.strength
+                    strengthLabel: evalResult.label
                 }
             }
             FormRow {
