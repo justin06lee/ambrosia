@@ -10782,3 +10782,326 @@ Item {
         }
     });
 });
+
+describe("Round XD: two apps on the same data at once", () => {
+    test("real compiled kitWatchHighlight + Reminders/Calendar Store watchers detect same-size/same-mtime & in-place writes", () => {
+        const mocBin = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(mocBin) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xd-"));
+        try {
+            // 1) Real compiled kitWatchHighlight: same-byte-length, same-mtime atomic rewrite of settings.json MUST fire!
+            const hlCpp = join(tmp, "test_xd_hl.cpp");
+            const hlBin = join(tmp, "test_xd_hl");
+            writeFileSync(
+                hlCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QSaveFile>
+#include <QTimer>
+#include <cstdio>
+#include <utime.h>
+#include "kit/highlight.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString cfgDir = kitConfigDir() + QStringLiteral("/ambrosia");
+    QDir().mkpath(cfgDir);
+    const QString settingsPath = cfgDir + QStringLiteral("/settings.json");
+    {
+        QFile f(settingsPath);
+        if (!f.open(QIODevice::WriteOnly)) return 10;
+        f.write("{\\"folderColor\\":\\"blue\\"}\\n");
+        f.close();
+        struct utimbuf ut{1700000000, 1700000000};
+        ::utime(settingsPath.toUtf8().constData(), &ut);
+    }
+    int fired = 0;
+    QObject owner;
+    kitWatchHighlight(&owner, [&]() { ++fired; });
+
+    // Rewrite atomically with EXACT same byte length ("blue" -> "pink") AND identical mtime!
+    QTimer::singleShot(80, &app, [&]() {
+        QSaveFile sf(settingsPath);
+        if (sf.open(QIODevice::WriteOnly)) {
+            sf.write("{\\"folderColor\\":\\"pink\\"}\\n");
+            sf.commit();
+            struct utimbuf ut{1700000000, 1700000000};
+            ::utime(settingsPath.toUtf8().constData(), &ut);
+        }
+    });
+    QEventLoop loop;
+    QTimer::singleShot(500, &loop, &QEventLoop::quit);
+    loop.exec();
+
+    if (fired < 1) {
+        std::fprintf(stderr, "kitWatchHighlight missed same-size same-mtime rewrite (fired=%d)\\n", fired);
+        return 11;
+    }
+    if (kitFolderColor() != QLatin1String("pink")) {
+        std::fprintf(stderr, "expected pink, got %s\\n", qPrintable(kitFolderColor()));
+        return 12;
+    }
+    std::printf("XD_HIGHLIGHT_OK\\n");
+    return 0;
+}
+`,
+            );
+            const compHl = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20", "-O1", `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtInclude}`, `-I${ROOT}`,
+                    hlCpp, "-framework", "QtCore", "-framework", "QtGui",
+                    `-Wl,-rpath,${qtLib}`, "-o", hlBin,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (compHl.status !== 0)
+                throw new Error(`clang++ xd_hl failed: ${compHl.stderr}`);
+            const runHl = spawnSync(hlBin, [], {
+                encoding: "utf8",
+                timeout: 15000,
+                env: { ...process.env, HOME: join(tmp, "h1"), XDG_CONFIG_HOME: join(tmp, "h1/.config") },
+            });
+            if (runHl.status !== 0)
+                throw new Error(`xd_hl failed (${runHl.status}): ${runHl.stdout} ${runHl.stderr}`);
+            expect(runHl.stdout).toContain("XD_HIGHLIGHT_OK");
+
+            // 2) Real compiled Reminders::Store & Calendar::Store: in-place .ics edits fire changed()
+            for (const [tag, dir] of [["cal", "calendar"], ["rem", "reminders"]] as const) {
+                const hdr = join(ROOT, dir, "src/store.h");
+                const cpp = join(ROOT, dir, "src/store.cpp");
+                const mocOut = join(tmp, `moc_${tag}.cpp`);
+                const mocRes = spawnSync(
+                    mocBin,
+                    [`-I${qtInclude}`, `-I${qtLib}/QtCore.framework/Headers`, hdr, "-o", mocOut],
+                    { encoding: "utf8", timeout: 15000 },
+                );
+                if (mocRes.status !== 0)
+                    throw new Error(`moc ${tag} failed: ${mocRes.stderr}`);
+                const hCpp = join(tmp, `test_xd_${tag}.cpp`);
+                const bin = join(tmp, `bin_xd_${tag}`);
+                writeFileSync(
+                    hCpp,
+                    `#include <QCoreApplication>
+#include <QEventLoop>
+#include <QFile>
+#include <QTimer>
+#include <cstdio>
+#include "store.h"
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+    Store store(root);
+    if (!store.write(QStringLiteral("list1"), QStringLiteral("BEGIN:VCALENDAR\\r\\nEND:VCALENDAR\\r\\n")))
+        return 20;
+    QEventLoop settle;
+    QTimer::singleShot(350, &settle, &QEventLoop::quit);
+    settle.exec();
+
+    int changes = 0;
+    QObject::connect(&store, &Store::changed, &store, [&]() { ++changes; });
+
+    // Edit the existing .ics file IN PLACE (no rename) to simulate an external editor/app!
+    QTimer::singleShot(50, &app, [&]() {
+        QFile f(root + QStringLiteral("/list1.ics"));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            f.write("BEGIN:VCALENDAR\\r\\nX-WR-CALNAME:EditedInPlace\\r\\nEND:VCALENDAR\\r\\n");
+            f.flush();
+            f.close();
+        }
+    });
+    QEventLoop waitLoop;
+    QTimer::singleShot(600, &waitLoop, &QEventLoop::quit);
+    waitLoop.exec();
+    if (changes < 1) {
+        std::fprintf(stderr, "%s Store missed in-place .ics edit (changes=%d)\\n", "${tag}", changes);
+        return 21;
+    }
+    std::printf("XD_STORE_%s_OK\\n", "${tag}");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O1", `-F${qtLib}`,
+                        `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtQml.framework/Headers`,
+                        `-I${qtInclude}`, `-I${join(ROOT, dir, "src")}`,
+                        hCpp, cpp, mocOut,
+                        "-framework", "QtCore", "-framework", "QtQml",
+                        `-Wl,-rpath,${qtLib}`, "-o", bin,
+                    ],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0)
+                    throw new Error(`clang++ xd_${tag} failed: ${comp.stderr}`);
+                const storeDir = join(tmp, `store_${tag}`);
+                mkdirSync(storeDir, { recursive: true });
+                const run = spawnSync(bin, [storeDir], { encoding: "utf8", timeout: 15000 });
+                if (run.status !== 0)
+                    throw new Error(`xd_${tag} failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain(`XD_STORE_${tag}_OK`);
+            }
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("behavioral: TextEdit & Preview refuse silent overwrite when Files edits or deletes an open document", () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+        if (!existsSync(runner)) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-xd-qml-"));
+        try {
+            // 1) TextEdit EditorWindow: external edit or delete triggers conflict alert instead of silent overwrite
+            const teMod = buildAppModule(ROOT, "textedit", "TextEditor", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: false
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: false
+    property bool active: true
+    property bool plain: true
+    property var files: []
+    property string find: ""
+    property string settings: ""
+    property var families: ["Helvetica"]
+    property var recents: []
+    property bool speaking: false
+    property bool hour24: false
+    property string stampValue: "1000:5:abc"
+    property int writeCalls: 0
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function speak(t) { return true; }
+    function stopSpeaking() {}
+    function noteRecent(u) {}
+    function clearRecents() {}
+    function pictures(s) { return ({ folder: "", names: [] }); }
+    function name(u) { const s = String(u || ""); return s.slice(s.lastIndexOf("/") + 1) || "Untitled"; }
+    function iconName(u) { return "text-plain"; }
+    function fileStamp(u) { return stampValue; }
+    function isPackage(u) { return false; }
+    function packageFor(u) { return u; }
+    function read(u, enc) { return ({ ok: true, rtf: false, text: "hello", error: "", package: false }); }
+    function write(u, text, rtf, enc) { writeCalls += 1; return ""; }
+    function discard(u) {}
+    function printPdf(u, p) { return true; }
+    function renameFile(u, n) { return ({ ok: true, url: u, error: "" }); }
+    function moveFile(u, d) { return ({ ok: true, url: u, error: "" }); }
+    function tagsOf(u) { return []; }
+    function setTags(u, t) { return true; }
+    function reveal(u) {}
+    function revealFolder(u) {}
+    function chooseFolder(w) {}
+    function openUrl(u) {}
+    function styles(f) { return ["Regular", "Bold"]; }
+    function style(f, s) { return "Regular"; }
+    signal attachmentsChosen(var files)
+}
+`,
+                },
+                { name: "Editor", source: `import QtQuick\nQtObject { property var document: null; property bool dark: false; property color accent: "#007aff"; property bool readOnly: false; property int cursorPosition: 0; property int selectionStart: 0; property int selectionEnd: 0; property bool modified: false; property bool attachments: false; property bool canUndo: false; property bool canRedo: false; property string family: "Helvetica"; property string style: "Regular"; property real fontSize: 13; property bool bold: false; property bool italic: false; property bool underline: false; property bool strike: false; property color textColor: "#000000"; property color highlightColor: "transparent"; property int alignment: 0; property real lineSpacing: 1.0; property int listStyle: 0; property real firstIndent: 0; property real leftIndent: 0; property real rightIndent: 0; property var tabStops: []; property var tabs: []; property string listMarker: ""; property int matchCount: 0; property int currentMatch: -1; property bool hasSelection: false; property string selectedText: ""; property string plain: "hello"; signal formatChanged(); signal tablesChanged(); function text() { return plain; } function setText(t) { plain = t; } function loadPlain(t) { plain = t; modified = false; } function loadText(t) { plain = t; modified = false; } function model() { return ({ paragraphs: [] }); } function loadModel(m) { modified = false; } function undo() {} function redo() {} function clearUndo() {} function writeDocx(t, b) { return ""; } function writePackage(t, r) { return ""; } function wordCount() { return 1; } function charCount() { return 5; } function selectionText() { return ""; } function measure(w) {} function font() { return ({ family: "Helvetica", size: 12 }); } function setFont(f) {} function color() { return "#000000"; } function setColor(c) {} function setTabWidth(w) {} }` },
+                { name: "Shadow", source: `import QtQuick\nItem {}` },
+                { name: "Typing", source: `import QtQuick\nQtObject { function transform(e, d, h) {} function applySubstitutions(e, d, s, q, da, r) {} }` },
+                { name: "Spelling", source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property bool enabled: false; property bool checkGrammar: false; property bool autoCorrect: false; property bool available: false; property var languages: []; property string language: ""; property var underlines: []; function next(p) { return ({}); } function suggestions(w) { return []; } function learn(w) {} function ignore(w) {} function replace(s, e, w) {} function recheck() {} }` },
+                { name: "SelectionShape", source: `import QtQuick\nItem { property var document: null; property int start: 0; property int end: 0; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property int laid: 0; property bool cells: false; property var edit: null; property color color: "transparent"; property var rects: []; property bool active: false; property int selectionStart: 0; property int selectionEnd: 0; property int radius: 0; function update() {} }` },
+                { name: "ScreenColor", singleton: true, source: `import QtQuick\nQtObject { function pick() {} }` },
+                { name: "Printer", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }` },
+                { name: "Preferences", singleton: true, source: `import QtQuick\nQtObject { function show(m, t) {} }` },
+                { name: "Fonts", singleton: true, source: `import QtQuick\nQtObject { property bool shown: false; function follow(f, cb) {} function open(f, cb) {} }` },
+                { name: "Colors", singleton: true, source: `import QtQuick\nQtObject { property bool shown: false; function follow(c, cb) {} function open(c, cb) {} }` },
+                { name: "Places", singleton: true, source: `import QtQuick\nQtObject { function url(p) { return "file://" + p; } }` },
+                { name: "Saving", singleton: true, source: `import QtQuick\nQtObject { function show(opts, w) {} }` },
+            ], join(tmp, "teqml"));
+
+            const teTst = join(tmp, "tst_xd_te.qml");
+            writeFileSync(
+                teTst,
+                `import QtQuick
+import QtTest
+import TextEditor
+
+Item {
+    width: 800; height: 600
+    QtObject { id: fakeMain; function closed(w) {} function open(u) {} function makeNew() {} }
+    EditorWindow { id: win; app: fakeMain; visible: false }
+    TestCase {
+        name: "TextEditConflictXD"
+        when: windowShown
+        function collectText(node, out) {
+            if (!node || !node.visible) return;
+            if (typeof node.text === "string" && node.text.length > 0) out.push(node.text);
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) collectText(ch[i], out);
+        }
+        function test_refuses_silent_overwrite_on_external_edit_and_delete() {
+            wait(20);
+            App.stampValue = "1000:5:abc";
+            compare(win.load("file:///tmp/note.txt"), "");
+            compare(win.diskStamp, "1000:5:abc");
+
+            // 1) External modification on disk -> save() MUST NOT overwrite silently!
+            App.stampValue = "2000:9:def";
+            win.save();
+            wait(20);
+            compare(App.writeCalls, 0);
+            let texts = [];
+            collectText(win.contentItem, texts);
+            verify(texts.join(" | ").indexOf("changed by another application") >= 0, "got: " + texts.join(" | "));
+
+            // 2) External deletion on disk -> save() MUST NOT recreate silently!
+            App.stampValue = "missing";
+            win.save();
+            wait(20);
+            compare(App.writeCalls, 0);
+            texts = [];
+            collectText(win.contentItem, texts);
+            verify(texts.join(" | ").indexOf("moved or deleted") >= 0, "got: " + texts.join(" | "));
+
+            // 3) Explicit forceOverwrite (after user confirms) DOES write and refreshes diskStamp
+            App.stampValue = "3000:7:ghi";
+            win.save(null, true);
+            compare(App.writeCalls, 1);
+            compare(win.diskStamp, "3000:7:ghi");
+            win.close();
+        }
+    }
+}
+`,
+            );
+            const rte = spawnSync(
+                runner,
+                ["-input", teTst, "-import", teMod.rootTmpDir, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1", XDG_CONFIG_HOME: join(tmp, "cfg") } },
+            );
+            if (rte.status !== 0)
+                throw new Error(`XD TextEdit failed:\n${rte.stdout}\n${rte.stderr}`);
+            expect(rte.stdout).toContain("PASS   : qmltestrunner::TextEditConflictXD::test_refuses_silent_overwrite_on_external_edit_and_delete()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

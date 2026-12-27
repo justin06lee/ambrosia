@@ -63,9 +63,44 @@ App::App(const Options &options)
     m_settled.setSingleShot(true);
     m_settled.setInterval(250);
     connect(&m_settled, &QTimer::timeout, this, &App::remindersChanged);
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_settled.start(); });
-    if (!m_reminders.isEmpty() && QDir(m_reminders).exists())
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        watchReminders();
+        m_settled.start();
+    });
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this] {
+        watchReminders();
+        m_settled.start();
+    });
+    watchReminders();
+}
+
+void App::watchReminders()
+{
+    if (m_reminders.isEmpty())
+        return;
+    const QString parentDir = QFileInfo(m_reminders).absolutePath();
+    if (!parentDir.isEmpty() && QDir(parentDir).exists() && !m_watcher.directories().contains(parentDir))
+        m_watcher.addPath(parentDir);
+    if (!QDir(m_reminders).exists())
+        return;
+    if (!m_watcher.directories().contains(m_reminders))
         m_watcher.addPath(m_reminders);
+    const QFileInfoList files = QDir(m_reminders).entryInfoList({QStringLiteral("*.ics")}, QDir::Files | QDir::Readable, QDir::Name);
+    QStringList wanted;
+    wanted.reserve(files.size());
+    for (const QFileInfo &info : files) {
+        if (info.isFile() && !info.fileName().startsWith(QLatin1Char('.')))
+            wanted.append(info.absoluteFilePath());
+    }
+    const QStringList current = m_watcher.files();
+    for (const QString &p : current) {
+        if (!wanted.contains(p))
+            m_watcher.removePath(p);
+    }
+    for (const QString &p : wanted) {
+        if (!current.contains(p))
+            m_watcher.addPath(p);
+    }
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)

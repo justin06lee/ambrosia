@@ -112,6 +112,9 @@ public:
     // The name a window shows for the file, and its kind's icon.
     Q_INVOKABLE QString name(const QUrl &file) const;
     Q_INVOKABLE QString iconName(const QUrl &file) const;
+    // Content/mtime fingerprint of `file` on disk ("missing" if absent) so
+    // EditorWindow detects external edits or deletions before overwriting.
+    Q_INVOKABLE QString fileStamp(const QUrl &file) const;
     // A file's contents: { ok, rtf, text, error, package }. An RTF file's
     // text is its bytes, one to a character (rtf.mjs reads them); any
     // other file is read as UTF-8 (or UTF-16 by its mark), as Latin-1 when

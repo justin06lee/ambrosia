@@ -46,6 +46,7 @@ Q_SIGNALS:
 private:
     QString file(const QString &id) const;
     QString templateFile(const QString &id) const;
+    void watchFiles();
 
     static Store *s_instance;
     QString m_root;

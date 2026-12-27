@@ -18,6 +18,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -214,6 +215,40 @@ QString App::iconName(const QUrl &file) const
     if (isPackage(file))
         return QMimeDatabase().mimeTypeForName(QStringLiteral("application/rtf")).iconName();
     return QMimeDatabase().mimeTypeForFile(file.toLocalFile()).iconName();
+}
+
+QString App::fileStamp(const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (path.isEmpty())
+        return {};
+    const QFileInfo fi(path);
+    if (!fi.exists())
+        return QStringLiteral("missing");
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (fi.isDir()) {
+        const QFileInfoList entries = QDir(path).entryInfoList(QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
+        for (const QFileInfo &child : entries) {
+            hash.addData(child.fileName().toUtf8());
+            hash.addData(QByteArray::number(child.size()));
+            hash.addData(QByteArray::number(child.lastModified().toMSecsSinceEpoch()));
+            if (child.fileName().compare(QLatin1String("TXT.rtf"), Qt::CaseInsensitive) == 0 && child.size() <= (16 << 20)) {
+                QFile f(child.absoluteFilePath());
+                if (f.open(QIODevice::ReadOnly))
+                    hash.addData(f.read(16 << 20));
+            }
+        }
+        return QStringLiteral("dir:%1:%2").arg(fi.lastModified().toMSecsSinceEpoch()).arg(QString::fromLatin1(hash.result().toHex().left(16)));
+    }
+    if (fi.isFile() && fi.size() <= (16 << 20)) {
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly))
+            hash.addData(f.read(16 << 20));
+    }
+    return QStringLiteral("%1:%2:%3")
+        .arg(fi.lastModified().toMSecsSinceEpoch())
+        .arg(fi.size())
+        .arg(QString::fromLatin1(hash.result().toHex().left(16)));
 }
 
 bool App::isPackage(const QUrl &file) const

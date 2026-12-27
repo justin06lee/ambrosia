@@ -273,14 +273,19 @@ Window {
         ++pickRevision;
         if (viewing) {
             // The picture open large: itself where it still is, else the
-            // one that took its place, else the grid.
+            // one that took its place, else the grid. If the edited photo
+            // was deleted externally, exit Edit mode before switching.
             const row = shelf.rowOf(showingPath);
-            if (row >= 0)
+            if (row >= 0) {
                 showing = row;
-            else if (shelf.count === 0)
-                showing = -1;
-            else
-                showing = Math.min(showing, shelf.count - 1);
+            } else {
+                if (viewer && viewer.editing)
+                    viewer.editing = false;
+                if (shelf.count === 0)
+                    showing = -1;
+                else
+                    showing = Math.min(showing, shelf.count - 1);
+            }
             showingPath = shelf.pathAt(showing);
         }
     }

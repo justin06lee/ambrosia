@@ -22,6 +22,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -472,6 +473,26 @@ qint64 App::fileSize(const QUrl &file) const
         return 0;
     const QFileInfo fi(file.toLocalFile());
     return fi.exists() ? fi.size() : 0;
+}
+
+QString App::fileStamp(const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (path.isEmpty())
+        return {};
+    const QFileInfo fi(path);
+    if (!fi.exists())
+        return QStringLiteral("missing");
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (fi.isFile() && fi.size() <= (32 << 20)) {
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly))
+            hash.addData(f.read(32 << 20));
+    }
+    return QStringLiteral("%1:%2:%3")
+        .arg(fi.lastModified().toMSecsSinceEpoch())
+        .arg(fi.size())
+        .arg(QString::fromLatin1(hash.result().toHex().left(16)));
 }
 
 bool App::flip(const QUrl &file, int quarterTurns, bool sideways)

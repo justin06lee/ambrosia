@@ -651,9 +651,11 @@ Window {
         }
         pageScale = 100;
         file = target;
+        diskStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(target) || "") : "";
         App.noteRecent(target);
         return "";
     }
+    property string diskStamp: ""
     // File ▸ Revert To ▸ Last Saved: the file read again into this window
     // as it stands, asked first when there are changes to lose.
     property bool reverting: false
@@ -831,7 +833,7 @@ Window {
     // Saves, asking where first when it has no file (the Save panel over
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
-    function save(then) {
+    function save(then, forceOverwrite) {
         // With files in its text it is an .rtfd, a folder; a Word
         // document has room for pictures, but for no other file.
         const holds = rich && hands.attachments;
@@ -861,6 +863,44 @@ Window {
                 },
             }, win);
             return;
+        }
+        // Check whether Files or another app moved, deleted, or modified this file on disk.
+        if (!forceOverwrite && diskStamp !== "" && typeof App.fileStamp === "function") {
+            const curStamp = String(App.fileStamp(file) || "");
+            if (curStamp === "missing") {
+                alert.ask("The document “" + name + "” was moved or deleted.",
+                          "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
+                          [{ text: "Save Again", role: "overwrite", primary: true },
+                           { text: "Save As…", role: "saveas" },
+                           { text: "Cancel", role: "cancel", cancel: true }],
+                          (role) => {
+                              if (role === "overwrite")
+                                  win.save(then, true);
+                              else if (role === "saveas") {
+                                  const prev = win.file;
+                                  win.file = "";
+                                  win.diskStamp = "";
+                                  win.save(then, true);
+                                  if (win.file === "")
+                                      win.file = prev;
+                              }
+                          });
+                return;
+            }
+            if (curStamp !== "" && curStamp !== diskStamp) {
+                alert.ask("The document “" + name + "” has been changed by another application.",
+                          "Saving will overwrite the changes made on disk since you opened or last saved it.",
+                          [{ text: "Overwrite", role: "overwrite", primary: true },
+                           { text: "Revert to Disk", role: "revert" },
+                           { text: "Cancel", role: "cancel", cancel: true }],
+                          (role) => {
+                              if (role === "overwrite")
+                                  win.save(then, true);
+                              else if (role === "revert")
+                                  win.load(win.file);
+                          });
+                return;
+            }
         }
         // An .rtf that now holds files becomes an .rtfd beside it, as a
         // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
@@ -924,6 +964,7 @@ Window {
         }
         file = target;
         format = word;
+        diskStamp = (typeof App.fileStamp === "function") ? String(App.fileStamp(target) || "") : "";
         App.noteRecent(target);
         // (Saved from here, it holds what this window shows and no more.)
         lossy = false;

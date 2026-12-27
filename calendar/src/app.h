@@ -165,6 +165,7 @@ Q_SIGNALS:
 private:
     QVariantList read(const QStringList &paths) const;
     bool writeFile(const QString &path, const QString &text) const;
+    void watchReminders();
 
     static App *s_instance;
     Options m_options;
