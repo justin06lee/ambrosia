@@ -6640,6 +6640,7 @@ QtObject {
     property var sentCalls: []
     signal changed()
     signal saveError(string message)
+    signal syncError(string message)
     function isVip(s) { return false; }
     function countFor(mb, u) { return mb === "inbox" ? messages.length : 0; }
     function filtered(mb, cat, q, u) { return messages; }
@@ -6918,6 +6919,11 @@ Item {
             verify(mailErrLbl.text.indexOf("Permission denied") >= 0);
             mailWin.saveErrorText = "";
             compare(mailErrBanner.visible, false);
+            MailStore.syncError("BrokenAccount: " + "LongServerErrorMessage".repeat(12));
+            wait(20);
+            compare(mailErrBanner.visible, true);
+            verify(mailErrBanner.width <= mailWin.width - 32);
+            mailWin.saveErrorText = "";
 
             // Empty mailbox state stays clean without crashes
             mailWin.mailbox = "trash";

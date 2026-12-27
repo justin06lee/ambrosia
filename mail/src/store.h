@@ -61,6 +61,7 @@ Q_SIGNALS:
     void accountsChanged();
     void syncingChanged();
     void saveError(const QString &message);
+    void syncError(const QString &message);
 
 private:
     void load();

@@ -3997,15 +3997,31 @@ int main(int argc, char **argv) {
     store.removeAccount(accId);
     assert(store.accounts().size() == 1);
 
-    // Restore config dir perms; make dataDir read-only -> saveDraft/toggleVip emit saveError!
+    // Restore config dir perms; make dataDir read-only -> ALL mutators emit saveError AND roll back in-memory state!
     assert(chmod(cfgDir.toLocal8Bit().constData(), 0700) == 0);
+    const QString draftId = store.saveDraft("", "bob@example.com", "", "Writable Draft", "Body");
+    assert(!draftId.isEmpty());
+    assert(!store.messageById(draftId).isEmpty());
     assert(chmod(dataDir.toLocal8Bit().constData(), 0500) == 0);
+
     const int errCountBeforeDraft = errors.size();
-    store.saveDraft("", "bob@example.com", "", "Subj", "Body");
+    const QString failedDraft = store.saveDraft("", "bob@example.com", "", "Blocked Draft", "Body");
+    assert(failedDraft.isEmpty());
     assert(errors.size() > errCountBeforeDraft);
+
+    // markRead, toggleFlag, moveMessage, deleteMessage, toggleVip MUST roll back when save() fails!
+    store.markRead(draftId, false);
+    assert(store.messageById(draftId).value("read").toBool() == true);
+    store.toggleFlag(draftId);
+    assert(store.messageById(draftId).value("flagged").toBool() == false);
+    store.moveMessage(draftId, "archive");
+    assert(store.messageById(draftId).value("mailbox").toString() == "drafts");
+    store.deleteMessage(draftId);
+    assert(store.messageById(draftId).value("mailbox").toString() == "drafts");
     const int errCountBeforeVip = errors.size();
     store.toggleVip("bob@example.com");
     assert(errors.size() > errCountBeforeVip);
+    assert(!store.isVip("bob@example.com"));
     assert(chmod(dataDir.toLocal8Bit().constData(), 0700) == 0);
 
     std::cout << "ROUND_UL_MAILSTORE_OK\\n";
@@ -4063,6 +4079,305 @@ int main(int argc, char **argv) {
             if (run.status !== 0)
                 throw new Error(`test_ul_mail failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
             expect(run.stdout).toContain("ROUND_UL_MAILSTORE_OK");
+        } finally {
+            spawnSync("chmod", ["-R", "u+rwx", tmp]);
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round UQ: real compiled MailStore::syncAll async UID+UIDVALIDITY fetch with fake curl on PATH", () => {
+        const moc = "/opt/homebrew/share/qt/libexec/moc";
+        const qtLib = "/opt/homebrew/lib";
+        const qtInclude = "/opt/homebrew/include";
+        if (!existsSync(moc) || !existsSync(join(qtLib, "QtCore.framework")))
+            return;
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uq-mailsync-"));
+        try {
+            const fakeBin = join(tmp, "bin");
+            const stateFile = join(tmp, "imap-phase.txt");
+            mkdirSync(fakeBin, { recursive: true });
+            writeFileSync(stateFile, "phase1");
+            const fakeCurl = join(fakeBin, "curl");
+            writeFileSync(
+                fakeCurl,
+                `#!/usr/bin/env python3
+import sys, time, os
+
+args = sys.argv[1:]
+url = ""
+cmd = ""
+for i, a in enumerate(args):
+    if a == "--url" and i + 1 < len(args):
+        url = args[i + 1]
+    elif a == "-X" and i + 1 < len(args):
+        cmd = args[i + 1]
+_ = sys.stdin.read()
+
+phase = open(${JSON.stringify(stateFile)}).read().strip()
+
+if "broken.test" in url:
+    sys.stderr.write("curl: (67) Login denied with password S3cr3t!Pass\\n")
+    sys.exit(67)
+
+if "slow.test" in url:
+    if cmd.startswith("STATUS"):
+        time.sleep(0.30)
+        print("* STATUS INBOX (UIDVALIDITY 777)")
+        sys.exit(0)
+    if cmd == "UID SEARCH ALL":
+        if phase == "phase1":
+            print("* SEARCH 101 102")
+        else:
+            # UID 101 deleted on server, UID 103 arrived -> sequence numbers would still be 1 2!
+            print("* SEARCH 102 103")
+        sys.exit(0)
+    if ";UIDVALIDITY=777/;UID=101" in url:
+        print("From: Alice <alice@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Existing Legacy Mail\\r\\nDate: Mon, 01 Dec 2026 10:00:00 +0000\\r\\nMessage-ID: <uid-101@slow.test>\\r\\n\\r\\nLegacy body.")
+        sys.exit(0)
+    if ";UIDVALIDITY=777/;UID=102" in url:
+        print("From: Bob <bob@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: Second Mail\\r\\nDate: Mon, 01 Dec 2026 11:00:00 +0000\\r\\nMessage-ID: <uid-102@slow.test>\\r\\n\\r\\nSecond body.")
+        sys.exit(0)
+    if ";UIDVALIDITY=777/;UID=103" in url:
+        print("From: Carol <carol@slow.test>\\r\\nTo: u1@slow.test\\r\\nSubject: New Mail After Delete\\r\\nDate: Mon, 01 Dec 2026 12:00:00 +0000\\r\\nMessage-ID: <uid-103@slow.test>\\r\\n\\r\\nAfter delete body.")
+        sys.exit(0)
+
+if "work2.test" in url:
+    if cmd.startswith("STATUS"):
+        print("* STATUS INBOX (UIDVALIDITY 888)")
+        sys.exit(0)
+    if cmd == "UID SEARCH ALL":
+        print("* SEARCH 1")
+        sys.exit(0)
+    if ";UIDVALIDITY=888/;UID=1" in url:
+        print("From: Dave <dave@work2.test>\\r\\nTo: u2@work2.test\\r\\nSubject: Second Same-Name Account Mail\\r\\nDate: Mon, 01 Dec 2026 13:00:00 +0000\\r\\nMessage-ID: <uid-1@work2.test>\\r\\n\\r\\nWork2 body.")
+        sys.exit(0)
+
+sys.stderr.write("unexpected fake curl call: " + repr(args) + "\\n")
+sys.exit(2)
+`,
+                { mode: 0o755 },
+            );
+
+            const mocOut = join(tmp, "moc_store.cpp");
+            const mocRun = spawnSync(
+                moc,
+                [
+                    `-F${qtLib}`,
+                    `-I${qtInclude}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    join(ROOT, "mail/src/store.h"),
+                    "-o",
+                    mocOut,
+                ],
+                { encoding: "utf8", timeout: 15000 },
+            );
+            if (mocRun.status !== 0)
+                throw new Error(`moc mail/src/store.h failed: ${mocRun.stderr}`);
+
+            const harnessCpp = join(tmp, "test_uq_mailsync.cpp");
+            const binPath = join(tmp, "test_uq_mailsync");
+            writeFileSync(
+                harnessCpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTimer>
+#include <cassert>
+#include <iostream>
+#include "mail/src/store.h"
+
+static void waitSyncDone(MailStore &store) {
+    if (!store.syncing()) return;
+    QEventLoop loop;
+    QObject::connect(&store, &MailStore::syncingChanged, &loop, [&]() {
+        if (!store.syncing()) loop.quit();
+    });
+    QTimer::singleShot(10000, &loop, &QEventLoop::quit);
+    loop.exec();
+    assert(!store.syncing());
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromLocal8Bit(argv[1]);
+    const QString stateFile = QString::fromLocal8Bit(argv[2]);
+
+    // Pre-seed a legacy message (old seq-based id "Work:1", no accountId, Message-ID <uid-101@slow.test>)
+    // to verify upgrading to UIDs NEVER duplicates existing messages AND two same-named "Work" accounts
+    // don't hide each other!
+    QDir().mkpath(dataDir);
+    {
+        QJsonArray msgs;
+        msgs.append(QJsonObject{
+            {"id", "Work:1"},
+            {"mailbox", "inbox"},
+            {"category", "primary"},
+            {"sender", "Alice"},
+            {"from", "alice@slow.test"},
+            {"to", "u1@slow.test"},
+            {"subject", "Existing Legacy Mail"},
+            {"body", "Legacy body."},
+            {"preview", "Legacy body."},
+            {"timestamp", 1764583200},
+            {"dateLabel", "12/1/26"},
+            {"read", true},
+            {"flagged", false},
+            {"account", "Work"},
+            {"headers", QJsonObject{{"message-id", "<uid-101@slow.test>"}}},
+        });
+        QFile mf(dataDir + "/messages.json");
+        assert(mf.open(QIODevice::WriteOnly));
+        mf.write(QJsonDocument(msgs).toJson());
+    }
+
+    // Pre-seed 3 accounts: "Work" (slow.test), second "Work" (work2.test, SAME NAME!), and "Broken" (broken.test)
+    const QString cfgDir = qEnvironmentVariable("XDG_CONFIG_HOME") + "/ambrosia";
+    QDir().mkpath(cfgDir);
+    {
+        QJsonArray accs;
+        accs.append(QJsonObject{
+            {"id", "acc-slow"}, {"name", "Work"}, {"email", "u1@slow.test"},
+            {"imapHost", "imaps://slow.test"}, {"smtpHost", "smtp.slow.test"}, {"password", "pw1"}
+        });
+        accs.append(QJsonObject{
+            {"id", "acc-work2"}, {"name", "Work"}, {"email", "u2@work2.test"},
+            {"imapHost", "imaps://work2.test"}, {"smtpHost", "smtp.work2.test"}, {"password", "pw2"}
+        });
+        accs.append(QJsonObject{
+            {"id", "acc-broken"}, {"name", "Broken"}, {"email", "bad@broken.test"},
+            {"imapHost", "imaps://broken.test"}, {"smtpHost", "smtp.broken.test"}, {"password", "S3cr3t!Pass"}
+        });
+        QFile af(cfgDir + "/mail-accounts.json");
+        assert(af.open(QIODevice::WriteOnly));
+        af.write(QJsonDocument(accs).toJson());
+    }
+
+    MailStore store(dataDir);
+    QStringList syncErrors;
+    QObject::connect(&store, &MailStore::syncError, &store, [&](const QString &msg) {
+        syncErrors.append(msg);
+    });
+
+    // Fetch 1: MUST return immediately (async, non-blocking even though slow.test sleeps 300ms!)
+    QElapsedTimer t;
+    t.start();
+    store.syncAll();
+    const qint64 callMs = t.elapsed();
+    assert(callMs < 200); // Non-blocking!
+    assert(store.syncing());
+    waitSyncDone(store);
+
+    // Verify failing account reported WITHOUT leaking password!
+    assert(!syncErrors.isEmpty());
+    assert(syncErrors.last().contains("Broken"));
+    assert(!syncErrors.last().contains("S3cr3t!Pass"));
+    assert(syncErrors.last().contains("[redacted]"));
+
+    // Verify UIDs fetched & legacy <uid-101@slow.test> migrated WITHOUT duplication,
+    // AND second same-name "Work" account's UID 1 was NOT hidden by legacy "Work:1"!
+    int count101 = 0, count102 = 0, countWork2 = 0;
+    for (const QVariant &v : store.messages()) {
+        const QVariantMap m = v.toMap();
+        const QString subj = m.value("subject").toString();
+        if (subj == "Existing Legacy Mail") ++count101;
+        if (subj == "Second Mail") ++count102;
+        if (subj == "Second Same-Name Account Mail") ++countWork2;
+    }
+    assert(count101 == 1);
+    assert(count102 == 1);
+    assert(countWork2 == 1);
+    assert(!store.messageById("acc-slow:uid:777:101").isEmpty());
+    assert(!store.messageById("acc-slow:uid:777:102").isEmpty());
+    assert(!store.messageById("acc-work2:uid:888:1").isEmpty());
+
+    // UIDVALIDITY saved per account!
+    bool foundUv777 = false;
+    for (const QVariant &av : store.accounts()) {
+        const QVariantMap a = av.toMap();
+        if (a.value("id").toString() == "acc-slow" && a.value("uidValidity").toString() == "777")
+            foundUv777 = true;
+    }
+    assert(foundUv777);
+
+    // Fetch 2: Server deleted UID 101 and added UID 103 (sequence numbers shifted!).
+    // With UIDs, UID 103 MUST be fetched cleanly!
+    {
+        QFile sf(stateFile);
+        assert(sf.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        sf.write("phase2");
+    }
+    store.syncAll();
+    waitSyncDone(store);
+    assert(!store.messageById("acc-slow:uid:777:103").isEmpty());
+    assert(store.messageById("acc-slow:uid:777:103").value("subject").toString() == "New Mail After Delete");
+
+    std::cout << "ROUND_UQ_MAILSYNC_OK\\n";
+    return 0;
+}
+`,
+            );
+
+            const comp = spawnSync(
+                "clang++",
+                [
+                    "-std=c++20",
+                    "-O1",
+                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
+                    `-F${qtLib}`,
+                    `-I${qtLib}/QtCore.framework/Headers`,
+                    `-I${qtLib}/QtGui.framework/Headers`,
+                    `-I${qtLib}/QtQml.framework/Headers`,
+                    `-I${qtLib}/QtDBus.framework/Headers`,
+                    `-I${qtLib}/QtNetwork.framework/Headers`,
+                    `-I${qtInclude}`,
+                    `-I${ROOT}`,
+                    `-I${join(ROOT, "mail/src")}`,
+                    harnessCpp,
+                    join(ROOT, "mail/src/store.cpp"),
+                    mocOut,
+                    "-framework",
+                    "QtCore",
+                    "-framework",
+                    "QtGui",
+                    "-framework",
+                    "QtQml",
+                    "-framework",
+                    "QtDBus",
+                    "-framework",
+                    "QtNetwork",
+                    `-Wl,-rpath,${qtLib}`,
+                    "-o",
+                    binPath,
+                ],
+                { encoding: "utf8", timeout: 30000 },
+            );
+            if (comp.status !== 0)
+                throw new Error(`clang++ test_uq_mailsync failed (${comp.status}): ${comp.stderr}`);
+
+            const fakeHome = join(tmp, "home");
+            const dataDir = join(tmp, "maildata");
+            mkdirSync(fakeHome, { recursive: true });
+            mkdirSync(dataDir, { recursive: true });
+            const run = spawnSync(binPath, [dataDir, stateFile], {
+                encoding: "utf8",
+                timeout: 20000,
+                env: {
+                    ...process.env,
+                    HOME: fakeHome,
+                    XDG_CONFIG_HOME: join(fakeHome, ".config"),
+                    PATH: `${fakeBin}:${process.env.PATH || "/usr/bin:/bin"}`,
+                },
+            });
+            if (run.status !== 0)
+                throw new Error(`test_uq_mailsync failed (${run.status}): stdout=${run.stdout} stderr=${run.stderr}`);
+            expect(run.stdout).toContain("ROUND_UQ_MAILSYNC_OK");
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
