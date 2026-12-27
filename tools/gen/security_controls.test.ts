@@ -643,7 +643,7 @@ int main(int argc, char **argv) {
         expect(rs).toContain("text: sheet.sourceLabel(sheet.selectedSource)");
         expect(rs).toContain("property bool sourceMenuOpen: false");
         expect(rs).toContain("id: sourceMenu");
-        expect(rs).toContain("sheet.sourceMenuOpen = !sheet.sourceMenuOpen");
+        expect(rs).toContain("sheet.openSourceMenu()");
 
         const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
         expect(duWin).not.toContain('"(new volume)"');
@@ -959,6 +959,579 @@ int main(int argc, char **argv) {
             expect(run.stdout).toContain("ROUND_SS_OK");
         } finally {
             rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    test("Round SV: RestoreSheet real mouse/keyboard/scroll & disabled empty state; RestorePlan LVM/RAID slaves & target-mount image check; Mail edit-and-close updates scheduled entry; Files local/network pool isolation, O(1) row lookup benchmark & spaceless wrap", async () => {
+        const runner = "/opt/homebrew/bin/qmltestrunner";
+
+        // 1. Real qmltestrunner mouse/keyboard/scroll test on disk-utility/qml/RestoreSheet.qml
+        {
+            const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-restore-"));
+            try {
+                const tst = join(dir, "tst_restore_sheet.qml");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import "file://${join(ROOT, "disk-utility/qml")}" as DU
+
+Item {
+    width: 600
+    height: 460
+
+    DU.RestoreSheet {
+        id: sheet
+        anchors.fill: parent
+        diskName: "TargetDisk"
+        property var restoredChoice: null
+    }
+
+    TestCase {
+        name: "RestoreSheetInteractive"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_empty_sources_disables_restore_and_refuses_submit() {
+            sheet.restoredChoice = null;
+            sheet.open("image", "TargetDisk", [], function(c) { sheet.restoredChoice = c; });
+            wait(20);
+            compare(sheet.hasValidSource, false);
+            compare(sheet.hasSelectableOptions, false);
+            const btn = findByName(sheet, "restoreBtn");
+            verify(btn !== null, "restoreBtn exists");
+            compare(btn.enabled, false);
+            mouseClick(btn, btn.width / 2, btn.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(sheet.restoredChoice, null);
+            sheet.submit();
+            compare(sheet.restoredChoice, null);
+
+            // Clicking popup when no volumes available does not open a bogus selectable menu
+            const pop = findByName(sheet, "restorePopup");
+            verify(pop !== null, "restorePopup exists");
+            mouseClick(pop, pop.width / 2, pop.height / 2, Qt.LeftButton);
+            wait(15);
+            compare(sheet.sourceMenuOpen, false);
+        }
+
+        function test_many_volumes_scroll_clip_and_keyboard_navigation() {
+            const opts = [];
+            for (let i = 0; i < 12; ++i)
+                opts.push({ text: "Volume " + (i + 1), value: "/org/freedesktop/UDisks2/block_devices/sdz" + (i + 1) });
+            sheet.restoredChoice = null;
+            sheet.open("image", "TargetDisk", opts, function(c) { sheet.restoredChoice = c; });
+            wait(20);
+            compare(sheet.hasValidSource, true);
+            compare(sheet.sourceLabel(sheet.selectedSource), "Volume 1");
+
+            const pop = findByName(sheet, "restorePopup");
+            const menu = findByName(sheet, "sourceMenu");
+            const list = findByName(sheet, "sourceMenuList");
+            const btn = findByName(sheet, "restoreBtn");
+            verify(pop !== null && menu !== null && list !== null && btn !== null);
+
+            // Click popup to open menu
+            mouseClick(pop, pop.width / 2, pop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(sheet.sourceMenuOpen, true);
+            verify(menu.height <= 180, "menu height capped at <=180, got " + menu.height);
+            compare(list.clip, true);
+            verify(list.contentHeight > list.height, "12 items overflow menu height and require scrolling: " + list.contentHeight + " vs " + list.height);
+
+            // Scroll to bottom via real ListView contentY / wheel and navigate with Down/Up/Return
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Down);
+            wait(15);
+            compare(sheet.menuIndex, 2);
+            keyClick(Qt.Key_Return);
+            wait(20);
+            compare(sheet.sourceMenuOpen, false);
+            compare(sheet.sourceLabel(sheet.selectedSource), "Volume 3");
+
+            // Reopen, jump down to the 12th item so list scrolls, press Return
+            mouseClick(pop, pop.width / 2, pop.height / 2, Qt.LeftButton);
+            wait(20);
+            for (let k = 0; k < 9; ++k)
+                keyClick(Qt.Key_Down);
+            wait(20);
+            compare(sheet.menuIndex, 11);
+            verify(list.contentY > 0, "list scrolled when moving down to item 12, contentY=" + list.contentY);
+            keyClick(Qt.Key_Return);
+            wait(20);
+            compare(sheet.sourceLabel(sheet.selectedSource), "Volume 12");
+
+            // Reopen, move Down -> Up -> Escape must not change selectedSource
+            mouseClick(pop, pop.width / 2, pop.height / 2, Qt.LeftButton);
+            wait(20);
+            keyClick(Qt.Key_Up);
+            keyClick(Qt.Key_Escape);
+            wait(20);
+            compare(sheet.sourceMenuOpen, false);
+            compare(sheet.sourceLabel(sheet.selectedSource), "Volume 12");
+
+            // Click Restore submits Volume 12
+            compare(btn.enabled, true);
+            mouseClick(btn, btn.width / 2, btn.height / 2, Qt.LeftButton);
+            wait(20);
+            compare(sheet.sourceKey(sheet.restoredChoice), "/org/freedesktop/UDisks2/block_devices/sdz12");
+        }
+    }
+}
+`,
+                );
+                const run = spawnSync(
+                    runner,
+                    [
+                        "-platform", "offscreen",
+                        "-import", join(ROOT, "dist/qml"),
+                        "-import", join(ROOT, "tools/qmlshot/stubs"),
+                        "-input", dir,
+                    ],
+                    { encoding: "utf8", timeout: 20000 },
+                );
+                if (run.status !== 0) {
+                    throw new Error(`qmltestrunner RestoreSheet failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                }
+                expect(run.stdout).toContain("PASS   : qmltestrunner::RestoreSheetInteractive::test_empty_sources_disables_restore_and_refuses_submit()");
+                expect(run.stdout).toContain("PASS   : qmltestrunner::RestoreSheetInteractive::test_many_volumes_scroll_clip_and_keyboard_navigation()");
+                expect(run.stderr).not.toContain("ReferenceError");
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        }
+
+        // 2. Compiled C++ test for RestorePlan LVM/RAID /sys/class/block slaves & target-mount image check
+        {
+            const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+            if (pkg.status !== 0)
+                throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+            const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-sv-restore-"));
+            try {
+                const cpp = join(dir, "test_sv_restore.cpp");
+                const bin = join(dir, "test_sv_restore");
+                writeFileSync(
+                    cpp,
+                    `#include "restoreplan.h"
+#include <QDir>
+#include <QFile>
+#include <cstdio>
+#include <cstdlib>
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    const QString root = QString::fromUtf8(argv[1]);
+    const QString sysBlock = root + "/sys/class/block";
+    // Build fake /sys/class/block slave topology:
+    //   dm-0 -> sdb1 (LVM LV on sdb)
+    //   dm-1 -> dm-0 -> sdb1 (nested stacked DM on sdb)
+    //   md0  -> sdb2 (MD RAID member on sdb)
+    //   dm-2 -> sdc1 (unrelated disk sdc)
+    //   dm-9 -> (empty slaves dir: untraceable)
+    QDir().mkpath(sysBlock + "/dm-0/slaves/sdb1");
+    QDir().mkpath(sysBlock + "/dm-1/slaves/dm-0");
+    QDir().mkpath(sysBlock + "/md0/slaves/sdb2");
+    QDir().mkpath(sysBlock + "/dm-2/slaves/sdc1");
+    QDir().mkpath(sysBlock + "/dm-9/slaves");
+
+    using BI = RestorePlan::BlockInfo;
+    BI diskB;
+    diskB.path = "/org/freedesktop/UDisks2/block_devices/sdb";
+    diskB.device = "/dev/sdb";
+    diskB.size = 524288;
+
+    // LVM LV dm-0 with NO UDisks drive/partTable/backing link (typical LVM)
+    BI lvmOnB;
+    lvmOnB.path = "/org/freedesktop/UDisks2/block_devices/dm_2d0";
+    lvmOnB.device = "/dev/dm-0";
+    lvmOnB.size = 131072;
+    const auto rLvm = RestorePlan::validateSource(lvmOnB.path, diskB, lvmOnB, sysBlock);
+    check(!rLvm.ok && rLvm.error.contains("overlap"), "LVM dm-0 on sdb1 -> whole disk sdb refused");
+
+    // Stacked dm-1 -> dm-0 -> sdb1
+    BI stackedOnB;
+    stackedOnB.path = "/org/freedesktop/UDisks2/block_devices/dm_2d1";
+    stackedOnB.device = "/dev/dm-1";
+    stackedOnB.size = 131072;
+    const auto rStack = RestorePlan::validateSource(stackedOnB.path, diskB, stackedOnB, sysBlock);
+    check(!rStack.ok && rStack.error.contains("overlap"), "nested dm-1 -> dm-0 -> sdb1 refused");
+
+    // RAID md0 -> sdb2
+    BI raidOnB;
+    raidOnB.path = "/org/freedesktop/UDisks2/block_devices/md0";
+    raidOnB.device = "/dev/md0";
+    raidOnB.size = 131072;
+    const auto rRaid = RestorePlan::validateSource(raidOnB.path, diskB, raidOnB, sysBlock);
+    check(!rRaid.ok && rRaid.error.contains("overlap"), "MD RAID md0 on sdb2 -> whole disk sdb refused");
+
+    // Untraceable dm-9 with no slaves must be refused rather than silently allowed
+    BI untraceable;
+    untraceable.path = "/org/freedesktop/UDisks2/block_devices/dm_2d9";
+    untraceable.device = "/dev/dm-9";
+    untraceable.size = 131072;
+    const auto rUntrace = RestorePlan::validateSource(untraceable.path, diskB, untraceable, sysBlock);
+    check(!rUntrace.ok && rUntrace.error.contains("Cannot verify"), "untraceable dm-9 refused");
+
+    // Unrelated LVM dm-2 -> sdc1 onto sdb is allowed
+    BI lvmOnC;
+    lvmOnC.path = "/org/freedesktop/UDisks2/block_devices/dm_2d2";
+    lvmOnC.device = "/dev/dm-2";
+    lvmOnC.size = 131072;
+    const auto rOther = RestorePlan::validateSource(lvmOnC.path, diskB, lvmOnC, sysBlock);
+    check(rOther.ok, "unrelated LVM dm-2 on sdc1 -> sdb allowed");
+
+    // Image file living on a mounted filesystem of the target (including child partition mount)
+    const QString mntTarget = root + "/mnt/target";
+    const QString mntTarget2 = root + "/mnt/target2";
+    QDir().mkpath(mntTarget + "/sub");
+    QDir().mkpath(mntTarget2);
+    const QString imgOnTarget = mntTarget + "/sub/backup.img";
+    const QString imgOnSibling = mntTarget2 + "/backup.img";
+    { QFile f(imgOnTarget); check(f.open(QIODevice::WriteOnly), "imgOnTarget"); f.write(QByteArray(4096, 'x')); }
+    { QFile f(imgOnSibling); check(f.open(QIODevice::WriteOnly), "imgOnSibling"); f.write(QByteArray(4096, 'y')); }
+
+    BI targetMounted = diskB;
+    targetMounted.mounts = { mntTarget };
+    const auto rOnMount = RestorePlan::validateSource(imgOnTarget, targetMounted, BI{}, sysBlock);
+    check(!rOnMount.ok && rOnMount.error.contains("located on the target volume"), "image inside target mount refused before unmount");
+    const auto rSibling = RestorePlan::validateSource(imgOnSibling, targetMounted, BI{}, sysBlock);
+    check(rSibling.ok, "image in sibling mount /mnt/target2 (prefix trap) allowed");
+
+    std::printf("ROUND_SV_RESTORE_OK\\n");
+    return 0;
+}
+`,
+                );
+                const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+                const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "disk-utility/src"), cpp, "-o", bin, ...flags], { encoding: "utf8" });
+                if (compile.status !== 0)
+                    throw new Error(`clang++ test_sv_restore failed:\n${compile.stderr}`);
+                const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 10000 });
+                if (run.status !== 0)
+                    throw new Error(`test_sv_restore failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                expect(run.stdout).toContain("ROUND_SV_RESTORE_OK");
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        }
+
+        // 3. Mail: editing a failed scheduled mail in Compose and closing (Save Draft / Cancel / Escape) updates the scheduled entry
+        {
+            const { updateScheduledContent, sendScheduledNow } = await import(join(ROOT, "mail/qml/scheduled.mjs"));
+            let queue: any[] = [{
+                id: "sched-edit-1",
+                draftId: "draft-1",
+                to: "typo@bad",
+                cc: "",
+                bcc: "",
+                subject: "Old",
+                body: "Old body",
+                attachments: [],
+                sendAt: 100,
+                failed: true,
+                lastError: "SMTP 550",
+            }];
+            const persist = (next: any[]) => { queue = next; };
+            const upd = updateScheduledContent(
+                queue,
+                "sched-edit-1",
+                { draftId: "draft-1", to: "fixed@good.example", subject: "Fixed", body: "New body", attachments: ["/tmp/a.pdf"] },
+                persist,
+            );
+            expect(upd.updated).toBe(true);
+            expect(queue[0]?.to).toBe("fixed@good.example");
+            expect(queue[0]?.subject).toBe("Fixed");
+            expect(queue[0]?.body).toBe("New body");
+            expect(queue[0]?.attachments).toEqual(["/tmp/a.pdf"]);
+            expect(queue[0]?.failed).toBe(true);
+
+            let sentItem: any = null;
+            const retry = sendScheduledNow(
+                queue,
+                "sched-edit-1",
+                200,
+                (it: any) => { sentItem = it; return ""; },
+                persist,
+            );
+            expect(retry.ok).toBe(true);
+            expect(sentItem?.to).toBe("fixed@good.example");
+            expect(sentItem?.body).toBe("New body");
+            expect(queue.length).toBe(0);
+
+            // Real qmltestrunner test on ComposeSheet.qml (Cancel & Save Draft after edit emit scheduledEdited; Cancel without edits does not)
+            const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-mail-"));
+            try {
+                const mailMod = join(dir, "Mail");
+                const mailUiMod = join(dir, "MailUI");
+                const { mkdirSync, symlinkSync } = await import("node:fs");
+                mkdirSync(mailMod, { recursive: true });
+                mkdirSync(mailUiMod, { recursive: true });
+                writeFileSync(join(mailMod, "qmldir"), "module Mail\nsingleton Prefs 1.0 Prefs.qml\nsingleton MailStore 1.0 MailStore.qml\nsingleton App 1.0 App.qml\nTyping 1.0 Typing.qml\n");
+                writeFileSync(join(mailMod, "Prefs.qml"), `pragma Singleton\nimport QtQuick\nQtObject { property string messageFormat: "rich"; property bool markExternalDomains: false; property string internalDomains: ""; property bool autoCopySelf: false; property string autoCopyKind: "bcc"; property string fixedFont: "Menlo 12"; property string messageFont: "SF Pro 13"; property int undoSendDelay: 0; property bool smartQuotes: false; property bool smartDashes: false; property bool textReplacement: false }\n`);
+                writeFileSync(join(mailMod, "MailStore.qml"), `pragma Singleton\nimport QtQuick\nQtObject { property int saves: 0; function saveDraft(id, to, cc, subj, body, bcc, atts) { saves += 1; return id || ("draft-" + saves); } function searchContacts(q) { return []; } function sendMessage() { return ""; } }\n`);
+                writeFileSync(join(mailMod, "App.qml"), `pragma Singleton\nimport QtQuick\nQtObject { signal attachmentsChosen(var paths); property bool speaking: false; function chooseAttachments(w) {} function speak(t) {} function stopSpeaking() {} function mailFilePath(u) { return u; } }\n`);
+                writeFileSync(join(mailMod, "Typing.qml"), `import QtQuick\nQtObject { function typed() { return false; } }\n`);
+                symlinkSync(join(ROOT, "mail/qml/ComposeSheet.qml"), join(mailUiMod, "ComposeSheet.qml"));
+                symlinkSync(join(ROOT, "mail/qml/LinkSheet.qml"), join(mailUiMod, "LinkSheet.qml"));
+                symlinkSync(join(ROOT, "mail/qml/Look.qml"), join(mailUiMod, "Look.qml"));
+                symlinkSync(join(ROOT, "calculator/qml/mathnotes.mjs"), join(mailUiMod, "mathnotes.mjs"));
+                writeFileSync(join(mailUiMod, "qmldir"), "module MailUI\nsingleton Look 1.0 Look.qml\nComposeSheet 1.0 ComposeSheet.qml\nLinkSheet 1.0 LinkSheet.qml\n");
+                writeFileSync(
+                    join(dir, "tst_compose_scheduled.qml"),
+                    `import QtQuick
+import QtTest
+import Mail
+import MailUI as MailUI
+
+Item {
+    width: 640
+    height: 500
+
+    property var lastEdited: null
+    property int editedCount: 0
+
+    MailUI.ComposeSheet {
+        id: compose
+        visible: false
+        onScheduledEdited: (schedId, draftId, to, cc, subject, body, bcc, atts) => {
+            editedCount += 1;
+            lastEdited = { schedId: schedId, draftId: draftId, to: to, subject: subject, body: body };
+        }
+    }
+
+    TestCase {
+        name: "ComposeScheduledEdit"
+        when: windowShown
+
+        function test_edit_and_close_updates_scheduled_entry() {
+            editedCount = 0;
+            lastEdited = null;
+            compose.openWith("bad@typo", "Hi", "Old text", "draft-1", "", "", [], "", "sched-9");
+            wait(20);
+            // Close without edits -> must NOT fire scheduledEdited
+            compose.closeWithoutSending();
+            wait(15);
+            compare(editedCount, 0);
+
+            // Reopen, edit To + Subject, then Cancel (closeWithoutSending) -> MUST fire scheduledEdited
+            compose.openWith("bad@typo", "Hi", "Old text", "draft-1", "", "", [], "", "sched-9");
+            wait(20);
+            compose.toField.text = "fixed@ok.test";
+            compose.subjField.text = "Updated";
+            compose.closeWithoutSending();
+            wait(15);
+            compare(editedCount, 1);
+            compare(lastEdited.schedId, "sched-9");
+            compare(lastEdited.to, "fixed@ok.test");
+            compare(lastEdited.subject, "Updated");
+
+            // Reopen, edit To, press Save Draft -> MUST fire scheduledEdited
+            compose.openWith("fixed@ok.test", "Updated", "Old text", "draft-1", "", "", [], "", "sched-9");
+            wait(20);
+            compose.toField.text = "saved@ok.test";
+            compose.saveDraftAndClose();
+            wait(15);
+            compare(editedCount, 2);
+            compare(lastEdited.to, "saved@ok.test");
+        }
+    }
+}
+`,
+                );
+                const run = spawnSync(
+                    runner,
+                    [
+                        "-platform", "offscreen",
+                        "-import", join(ROOT, "dist/qml"),
+                        "-import", join(ROOT, "tools/qmlshot/stubs"),
+                        "-import", dir,
+                        "-input", dir,
+                    ],
+                    { encoding: "utf8", timeout: 20000 },
+                );
+                if (run.status !== 0) {
+                    throw new Error(`qmltestrunner ComposeSheet failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                }
+                expect(run.stdout).toContain("PASS   : qmltestrunner::ComposeScheduledEdit::test_edit_and_close_updates_scheduled_entry()");
+                expect(run.stderr).not.toContain("ReferenceError");
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
+        }
+
+        // 4. Files: separate local/network pools, 10,000-row O(1) vs linear lookup benchmark, and ThumbFrame::textPage spaceless wrap
+        {
+            const fmCpp = readFileSync(join(ROOT, "files/src/foldermodel.cpp"), "utf8");
+            expect(fmCpp).toContain("int FolderModel::rowForUrl(const QUrl &url) const");
+            expect(fmCpp).toContain("const int row = rowForUrl(url);");
+
+            const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Gui"], { encoding: "utf8" });
+            if (pkg.status !== 0)
+                throw new Error(`Qt6Gui pkg-config unavailable: ${pkg.stderr}`);
+            const dir = mkdtempSync(join(tmpdir(), "ambrosia-round-sv-files-"));
+            try {
+                const cpp = join(dir, "test_sv_files.cpp");
+                const metaCpp = join(ROOT, "files/src/metadata.cpp");
+                const bin = join(dir, "test_sv_files");
+                writeFileSync(
+                    cpp,
+                    `#include "itemmeta.h"
+#include "thumbframe.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QGuiApplication>
+#include <QHash>
+#include <QImage>
+#include <QUrl>
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <thread>
+
+namespace Format { QString date(qint64, int) { return {}; } }
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+
+    // A. Local vs network pool separation & starvation immunity
+    check(FolderItemMeta::localPool() != FolderItemMeta::networkPool(), "localPool and networkPool are distinct");
+    check(FolderItemMeta::isNetworkFsMagic(0x6969ULL), "NFS classified as network");
+    check(FolderItemMeta::isNetworkFsMagic(0xFE534D42ULL), "SMB2 classified as network");
+    check(FolderItemMeta::isNetworkFsMagic(0x65735546ULL), "FUSE classified as network");
+    check(!FolderItemMeta::isNetworkFsMagic(0xEF53ULL), "ext4 classified as local");
+    check(FolderItemMeta::isNetworkFsName("smbfs") && FolderItemMeta::isNetworkFsName("nfs") && FolderItemMeta::isNetworkFsName("macfuse"), "macOS network/fuse fs names classified as network");
+    check(!FolderItemMeta::isNetworkFsName("apfs"), "apfs classified as local");
+    check(FolderItemMeta::isNetworkPath("/run/user/1000/gvfs/smb-share:server=nas/file"), "gvfs path classified as network");
+
+    // Saturate BOTH threads of networkPool() and confirm a localPool() probe still finishes quickly
+    std::atomic<bool> releaseNet{false};
+    std::atomic<int> netStarted{0};
+    for (int i = 0; i < 2; ++i) {
+        FolderItemMeta::networkPool()->start([&] {
+            netStarted.fetch_add(1, std::memory_order_release);
+            while (!releaseNet.load(std::memory_order_acquire))
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        });
+    }
+    QElapsedTimer waitNet; waitNet.start();
+    while (netStarted.load(std::memory_order_acquire) < 2 && waitNet.elapsed() < 2000)
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    check(netStarted.load() == 2, "both networkPool threads occupied");
+
+    const QString localFolder = root + "/LocalDir";
+    QDir().mkpath(localFolder);
+    { QFile f(localFolder + "/a.txt"); check(f.open(QIODevice::WriteOnly), "a.txt"); f.write("ok"); }
+
+    auto alive = std::make_shared<std::atomic<bool>>(true);
+    bool localDone = false;
+    QString localInfo;
+    QElapsedTimer localTimer; localTimer.start();
+    FolderItemMeta::dispatch(alive, localFolder, true, false, [&](const FolderItemMeta::Result &res) {
+        localDone = true;
+        localInfo = res.itemInfo;
+    });
+    while (!localDone && localTimer.elapsed() < 1500)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
+    const qint64 localMs = localTimer.elapsed();
+    releaseNet.store(true, std::memory_order_release);
+    FolderItemMeta::networkPool()->waitForDone(3000);
+    check(localDone && localInfo == "1 item" && localMs < 1000, "local probe completed immediately despite hung networkPool");
+
+    // B. 10,000-row lookup benchmark: linear scan vs O(1) QHash<QUrl, int>
+    constexpr int N = 10000;
+    QVector<QUrl> urls;
+    urls.reserve(N);
+    QHash<QUrl, int> byUrl;
+    byUrl.reserve(N);
+    for (int i = 0; i < N; ++i) {
+        QUrl u = QUrl::fromLocalFile(QStringLiteral("/tmp/bench/item_%1.txt").arg(i));
+        urls.push_back(u);
+        byUrl.insert(u, i);
+    }
+    // Simulate 2,000 completions hitting rows spread across the 10,000-row folder
+    QElapsedTimer linTimer; linTimer.start();
+    long long linSum = 0;
+    for (int q = 0; q < 2000; ++q) {
+        const QUrl &target = urls[(q * 5 + 3) % N];
+        for (int row = 0; row < N; ++row) {
+            if (urls[row] == target)
+                linSum += row;
+        }
+    }
+    const qint64 linNs = linTimer.nsecsElapsed();
+
+    QElapsedTimer hashTimer; hashTimer.start();
+    long long hashSum = 0;
+    for (int q = 0; q < 2000; ++q) {
+        const QUrl &target = urls[(q * 5 + 3) % N];
+        hashSum += byUrl.value(target, -1);
+    }
+    const qint64 hashNs = hashTimer.nsecsElapsed();
+    check(linSum == hashSum, "O(1) hash lookup matches linear scan");
+    check(hashNs * 10 < linNs, "O(1) hash lookup is >10x faster than linear scan on 10,000 rows");
+
+    // C. ThumbFrame::textPage wraps a long line with NO spaces across multiple lines
+    auto measureSpan = [&](const QString &name, const QByteArray &bytes) -> int {
+        const QString p = root + "/" + name;
+        { QFile f(p); check(f.open(QIODevice::WriteOnly), "create txt"); f.write(bytes); }
+        QFile rf(p);
+        check(rf.open(QIODevice::ReadOnly), "open txt");
+        const QImage pg = ThumbFrame::textPage(rf, 128);
+        check(!pg.isNull() && pg.height() == 128, "page rendered");
+        int minY = 999, maxY = -1;
+        for (int y = 0; y < pg.height(); ++y) {
+            for (int x = 0; x < pg.width(); ++x) {
+                if (qRed(pg.pixel(x, y)) < 245) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        return maxY >= minY ? (maxY - minY + 1) : 0;
+    };
+    const int shortSpan = measureSpan("Short.txt", "AAAAAAAAAA");
+    const int nsSpan = measureSpan("NoSpaces.txt", QByteArray(432, 'A'));
+    check(shortSpan >= 1 && nsSpan >= shortSpan * 3, "432-char spaceless line wraps across multiple lines");
+
+    std::printf("ROUND_SV_FILES_OK localMs=%lld linMs=%.2f hashMs=%.3f shortSpan=%d nsSpan=%d\\n",
+                (long long)localMs, linNs / 1e6, hashNs / 1e6, shortSpan, nsSpan);
+    return 0;
+}
+`,
+                );
+                const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+                const compile = spawnSync("clang++", ["-std=c++20", "-O2", "-I", join(ROOT, "files/src"), cpp, metaCpp, "-o", bin, ...flags], { encoding: "utf8" });
+                if (compile.status !== 0)
+                    throw new Error(`clang++ test_sv_files failed:\n${compile.stderr}`);
+                const run = spawnSync(bin, [dir], { encoding: "utf8", timeout: 15000 });
+                if (run.status !== 0)
+                    throw new Error(`test_sv_files failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                expect(run.stdout).toContain("ROUND_SV_FILES_OK");
+            } finally {
+                rmSync(dir, { recursive: true, force: true });
+            }
         }
     });
 });

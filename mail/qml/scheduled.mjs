@@ -29,6 +29,34 @@ export function upsertScheduled(list, entry, persistFn) {
     return next;
 }
 
+export function updateScheduledContent(list, id, patch, persistFn) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    if (!id || !patch || typeof patch !== "object")
+        return { list: items, updated: false, item: null };
+    let updated = false;
+    let updatedItem = null;
+    const next = items.map(x => {
+        if (!x || x.id !== id)
+            return x;
+        updated = true;
+        updatedItem = Object.assign({}, x, {
+            draftId: (patch.draftId !== undefined && String(patch.draftId).trim() !== "")
+                ? String(patch.draftId)
+                : (x.draftId || ""),
+            to: patch.to !== undefined ? String(patch.to) : (x.to || ""),
+            cc: patch.cc !== undefined ? String(patch.cc) : (x.cc || ""),
+            bcc: patch.bcc !== undefined ? String(patch.bcc) : (x.bcc || ""),
+            subject: patch.subject !== undefined ? String(patch.subject) : (x.subject || ""),
+            body: patch.body !== undefined ? String(patch.body) : (x.body || ""),
+            attachments: Array.isArray(patch.attachments) ? patch.attachments.slice() : (Array.isArray(x.attachments) ? x.attachments.slice() : [])
+        });
+        return updatedItem;
+    });
+    if (updated && persistFn)
+        persistFn(next);
+    return { list: next, updated, item: updatedItem };
+}
+
 export function processDueScheduled(list, now, sendFn, persistFn, ensureDraftFn) {
     const items = Array.isArray(list) ? list.slice() : [];
     const due = items.filter(x => x && !x.failed && Number(x.sendAt) <= now);

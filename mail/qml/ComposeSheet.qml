@@ -10,8 +10,11 @@ Rectangle {
     property string draftId: ""
     property string scheduledId: ""
     property string initialTo: ""
+    property string initialCc: ""
+    property string initialBcc: ""
     property string initialSubject: ""
     property string initialBody: ""
+    property var initialAttachments: []
     property string errorText: ""
     property bool sendLaterMenuOpen: false
     property bool plainFormat: Prefs.messageFormat === "plain"
@@ -30,6 +33,7 @@ Rectangle {
     signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments, string scheduledId)
     signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments, string scheduledId)
     signal sentDirect(string scheduledId)
+    signal scheduledEdited(string scheduledId, string draftId, string to, string cc, string subject, string body, string bcc, var attachments)
     signal closed()
 
     function addAttachments(paths) {
@@ -115,10 +119,31 @@ Rectangle {
         attachments = Array.isArray(attPaths)
             ? attPaths.map(a => (a && typeof a === "object") ? String(a.path || "") : String(a || "")).filter(Boolean)
             : [];
+        initialTo = toField.text;
+        initialCc = ccField.text;
+        initialBcc = bccField.text;
+        initialSubject = subjField.text;
+        initialBody = bodyEdit.text;
+        initialAttachments = attachments.slice();
         errorText = "";
         sendLaterMenuOpen = false;
         visible = true;
         Qt.callLater(() => (toAddr ? bodyEdit : toField).forceActiveFocus());
+    }
+
+    function hasEdits() {
+        if (toField.text !== initialTo || ccField.text !== initialCc || bccField.text !== initialBcc
+            || subjField.text !== initialSubject || bodyEdit.text !== initialBody)
+            return true;
+        const orig = Array.isArray(initialAttachments) ? initialAttachments : [];
+        const cur = Array.isArray(attachments) ? attachments : [];
+        if (orig.length !== cur.length)
+            return true;
+        for (let i = 0; i < cur.length; ++i) {
+            if (cur[i] !== orig[i])
+                return true;
+        }
+        return false;
     }
 
     function openAddLink() {
@@ -152,7 +177,24 @@ Rectangle {
     }
 
     function saveDraftAndClose() {
-        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, sheet.attachments);
+        const atts = sheet.attachments.slice();
+        const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts) || sheet.draftId;
+        sheet.draftId = savedDraft;
+        if (sheet.scheduledId !== "")
+            sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        sheet.scheduledId = "";
+        sheet.visible = false;
+        sheet.closed();
+    }
+
+    function closeWithoutSending() {
+        if (sheet.scheduledId !== "" && sheet.hasEdits()) {
+            const atts = sheet.attachments.slice();
+            const savedDraft = MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts) || sheet.draftId;
+            sheet.draftId = savedDraft;
+            sheet.scheduledEdited(sheet.scheduledId, savedDraft, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
+        }
+        sheet.scheduledId = "";
         sheet.visible = false;
         sheet.closed();
     }
@@ -215,7 +257,7 @@ Rectangle {
         enabled: sheet.visible && !linkSheet.visible
         onActivated: {
             if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
-            else { sheet.visible = false; sheet.closed(); }
+            else sheet.closeWithoutSending();
         }
     }
 
@@ -262,7 +304,7 @@ Rectangle {
                         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                         border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                        MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.closeWithoutSending() }
                     }
                     Rectangle {
                         width: 86; height: 24; radius: 12
@@ -684,6 +726,7 @@ Rectangle {
     }
     property alias toField: toRow.input
     property alias ccField: ccRow.input
+    property alias bccField: bccRow.input
     property alias subjField: subjRow.input
 
     DropArea {

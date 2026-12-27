@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-ignore: a plain module, shared with the QML
 import * as View from "./qml/view.mjs";
@@ -190,4 +192,129 @@ test("AdjustColorCard: real histogram Auto Levels, clamped levels drag, and hone
     expect(card).toContain("Adjust.clampLevels(");
     expect(card).toContain("White balance eyedropper (not available)");
     expect(card).not.toContain("onClicked: { sheet.temperature = 5000.0; sheet.tint = 0.0; }");
+});
+
+test("AdjustColorCard Levels handles drag smoothly with real mouse events, preserve grab offset, and never rebuild delegates", () => {
+    const root = join(import.meta.dir, "..");
+    const runner = "/opt/homebrew/bin/qmltestrunner";
+    const dir = mkdtempSync(join(tmpdir(), "ambrosia-qmltest-adjust-"));
+    try {
+        const tst = join(dir, "tst_adjust_color.qml");
+        writeFileSync(
+            tst,
+            `import QtQuick
+import QtTest
+import "file://${join(root, "preview-app/qml")}" as Prev
+
+Item {
+    width: 400
+    height: 600
+
+    QtObject {
+        id: fakeWin
+        property QtObject view: QtObject {
+            property int applyCalls: 0
+            function applyColor(p, first) { applyCalls += 1; return true; }
+        }
+    }
+
+    Prev.AdjustColorCard {
+        id: card
+        width: 328
+        height: 540
+        window: fakeWin
+        cardShadow: false
+    }
+
+    TestCase {
+        name: "AdjustColorLevelsDrag"
+        when: windowShown
+
+        function findByName(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_mid_drag_preserves_grab_offset_and_does_not_rebuild() {
+            card.open();
+            wait(20);
+            const mid = findByName(card, "levelHandle_mid");
+            verify(mid !== null, "levelHandle_mid exists");
+            compare(card.levelLow, 0.0);
+            compare(card.levelMid, 0.5);
+            compare(card.levelHigh, 1.0);
+
+            // Press 3 px off-centre to the right in card coordinates: value must NOT jump on press.
+            const p0 = mid.mapToItem(card, mid.width / 2 + 3, mid.height / 2);
+            mousePress(card, p0.x, p0.y, Qt.LeftButton);
+            wait(20);
+            verify(Math.abs(card.levelMid - 0.5) < 1e-6, "off-centre press must not move levelMid: " + card.levelMid);
+
+            // Drag +50 px right in fixed card coordinates; handle must survive (no Repeater rebuild).
+            for (let dx = 10; dx <= 50; dx += 10) {
+                mouseMove(card, p0.x + dx, p0.y);
+                wait(10);
+            }
+            mouseRelease(card, p0.x + 50, p0.y, Qt.LeftButton);
+            wait(60);
+
+            // Track width is 268 px -> +50 px = +0.1866 => ~0.6866
+            verify(Math.abs(card.levelMid - (0.5 + 50.0 / 268.0)) < 0.015, "levelMid dragged to ~0.687, got " + card.levelMid);
+            verify(findByName(card, "levelHandle_mid") === mid, "mid handle delegate was not recreated during drag");
+            verify(fakeWin.view.applyCalls > 0, "applyColor called after drag");
+        }
+
+        function test_low_and_high_clamping() {
+            card.open();
+            wait(20);
+
+            const low = findByName(card, "levelHandle_low");
+            const high = findByName(card, "levelHandle_high");
+            verify(low !== null && high !== null);
+
+            // Drag low handle past mid (+220 px): must clamp to levelMid - 0.05 = 0.45
+            const pLow = low.mapToItem(card, low.width / 2, low.height / 2);
+            mousePress(card, pLow.x, pLow.y, Qt.LeftButton);
+            mouseMove(card, pLow.x + 220, pLow.y);
+            mouseRelease(card, pLow.x + 220, pLow.y, Qt.LeftButton);
+            wait(20);
+            verify(Math.abs(card.levelLow - 0.45) < 0.01, "low clamped to 0.45, got " + card.levelLow);
+
+            // Drag high handle past mid (-220 px): must clamp to levelMid + 0.05 = 0.55
+            const pHigh = high.mapToItem(card, high.width / 2, high.height / 2);
+            mousePress(card, pHigh.x, pHigh.y, Qt.LeftButton);
+            mouseMove(card, pHigh.x - 220, pHigh.y);
+            mouseRelease(card, pHigh.x - 220, pHigh.y, Qt.LeftButton);
+            wait(20);
+            verify(Math.abs(card.levelHigh - 0.55) < 0.01, "high clamped to 0.55, got " + card.levelHigh);
+        }
+    }
+}
+`,
+        );
+        const run = spawnSync(
+            runner,
+            [
+                "-platform", "offscreen",
+                "-import", join(root, "dist/qml"),
+                "-import", join(root, "tools/qmlshot/stubs"),
+                "-input", dir,
+            ],
+            { encoding: "utf8", timeout: 20000 },
+        );
+        if (run.status !== 0) {
+            throw new Error(`qmltestrunner AdjustColorCard failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+        }
+        expect(run.stdout).toContain("PASS   : qmltestrunner::AdjustColorLevelsDrag::test_mid_drag_preserves_grab_offset_and_does_not_rebuild()");
+        expect(run.stdout).toContain("PASS   : qmltestrunner::AdjustColorLevelsDrag::test_low_and_high_clamping()");
+        expect(run.stderr).not.toContain("ReferenceError");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });

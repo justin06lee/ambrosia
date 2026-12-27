@@ -777,6 +777,12 @@ FolderModel::FolderModel(QObject *parent)
     // settle.
     m_reload->setSingleShot(true);
     m_reload->setInterval(150);
+    auto invalidateRowIndex = [this] { m_rowByUrlDirty = true; };
+    connect(this, &QAbstractItemModel::modelReset, this, invalidateRowIndex);
+    connect(this, &QAbstractItemModel::rowsInserted, this, invalidateRowIndex);
+    connect(this, &QAbstractItemModel::rowsRemoved, this, invalidateRowIndex);
+    connect(this, &QAbstractItemModel::rowsMoved, this, invalidateRowIndex);
+    connect(this, &QAbstractItemModel::layoutChanged, this, invalidateRowIndex);
     foldersOnTop = Prefs::instance()->foldersFirst();
     connect(Prefs::instance(), &Prefs::foldersFirstChanged, this, [this] {
         foldersOnTop = Prefs::instance()->foldersFirst();
@@ -1434,17 +1440,28 @@ const FolderModel::CachedItemMeta &FolderModel::itemMetaFor(const QUrl &url, con
     return *it;
 }
 
+int FolderModel::rowForUrl(const QUrl &url) const
+{
+    if (m_rowByUrlDirty) {
+        m_rowByUrl.clear();
+        const int n = rowCount();
+        m_rowByUrl.reserve(n);
+        for (int row = 0; row < n; ++row)
+            m_rowByUrl.insert(urlAt(row), row);
+        m_rowByUrlDirty = false;
+    }
+    return m_rowByUrl.value(url, -1);
+}
+
 void FolderModel::finishItemMeta(const QString &key, const QUrl &url, bool emptyDir, const QString &itemInfo)
 {
     m_metaCache.insert(key, CachedItemMeta{false, emptyDir, itemInfo});
-    // Notify whichever row currently holds `url` even if the folder reloaded
-    // or re-sorted while the probe was in flight (m_generation changed).
-    const int n = rowCount();
-    for (int row = 0; row < n; ++row) {
-        if (urlAt(row) == url) {
-            const QModelIndex idx = index(row, 0);
-            Q_EMIT dataChanged(idx, idx, {EmptyDirRole, ItemInfoRole});
-        }
+    // Notify whichever row currently holds `url` in O(1) via lazy m_rowByUrl,
+    // even if the folder reloaded or re-sorted while the probe was in flight.
+    const int row = rowForUrl(url);
+    if (row >= 0 && row < rowCount()) {
+        const QModelIndex idx = index(row, 0);
+        Q_EMIT dataChanged(idx, idx, {EmptyDirRole, ItemInfoRole});
     }
 }
 
@@ -2001,6 +2018,7 @@ void FolderModel::replace(Node *node, std::shared_ptr<const Listing> next, const
         m_rows.clear();
         m_outline = false;
     }
+    m_rowByUrlDirty = true;
     if (rowCount() > 0)
         Q_EMIT dataChanged(index(0), index(rowCount() - 1));
     if (count != rowCount())

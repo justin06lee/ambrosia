@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as Controls
 import QtQuick.Effects
 import Ambrosia
 
@@ -20,6 +21,7 @@ Item {
     property var sourceOptions: []
     property var selectedSource: ""
     property bool sourceMenuOpen: false
+    property int menuIndex: 0
     property bool restoreToNewVolume: false
     property string iconKind: "image"
     property var onRestore: null
@@ -37,6 +39,23 @@ Item {
         return String(opt || "");
     }
 
+    function isValidOption(opt) {
+        const lbl = sourceLabel(opt).trim();
+        const key = sourceKey(opt).trim();
+        return lbl !== "" && key !== "" && lbl !== "No volumes available" && key !== "No volumes available";
+    }
+
+    readonly property bool hasValidSource: isValidOption(selectedSource)
+    readonly property bool hasSelectableOptions: {
+        if (!Array.isArray(sourceOptions))
+            return false;
+        for (let i = 0; i < sourceOptions.length; ++i) {
+            if (isValidOption(sourceOptions[i]))
+                return true;
+        }
+        return false;
+    }
+
     readonly property color ground: dark ? "#2b2828" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3e3b3b" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4c4949" : "#dcdcdc"
@@ -45,7 +64,50 @@ Item {
     readonly property color headingInk: dark ? "#e2e2e2" : "#262626"
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#7a7878" : "#a8a8a8"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+
+    function openSourceMenu() {
+        if (!hasSelectableOptions)
+            return;
+        const curKey = sourceKey(selectedSource);
+        let found = 0;
+        for (let i = 0; i < sourceOptions.length; ++i) {
+            if (sourceKey(sourceOptions[i]) === curKey) {
+                found = i;
+                break;
+            }
+        }
+        menuIndex = found;
+        sourceMenuOpen = true;
+        sheet.forceActiveFocus();
+        sourceMenuList.positionViewAtIndex(menuIndex, ListView.Contain);
+    }
+
+    function moveMenu(delta) {
+        if (!sourceMenuOpen || !Array.isArray(sourceOptions) || sourceOptions.length === 0)
+            return;
+        const n = sourceOptions.length;
+        let idx = menuIndex;
+        for (let step = 0; step < n; ++step) {
+            idx = Math.max(0, Math.min(n - 1, idx + delta));
+            if (isValidOption(sourceOptions[idx])) {
+                menuIndex = idx;
+                sourceMenuList.positionViewAtIndex(menuIndex, ListView.Contain);
+                return;
+            }
+            if ((delta < 0 && idx === 0) || (delta > 0 && idx === n - 1))
+                return;
+        }
+    }
+
+    function acceptMenuSelection() {
+        if (!sourceMenuOpen || !Array.isArray(sourceOptions))
+            return;
+        if (menuIndex >= 0 && menuIndex < sourceOptions.length && isValidOption(sourceOptions[menuIndex]))
+            selectedSource = sourceOptions[menuIndex];
+        sourceMenuOpen = false;
+    }
 
     function open(icon, name, sources, cb) {
         iconKind = icon || "image";
@@ -55,9 +117,11 @@ Item {
         sourceOptions = (sources && sources.length > 0) ? sources : ["No volumes available"];
         selectedSource = sourceOptions[0] || "";
         sourceMenuOpen = false;
+        menuIndex = 0;
         restoreToNewVolume = false;
         onRestore = cb || null;
         visible = true;
+        sheet.forceActiveFocus();
     }
 
     function dismiss() {
@@ -67,6 +131,8 @@ Item {
     }
 
     function submit() {
+        if (!hasValidSource)
+            return;
         const cb = onRestore;
         const src = selectedSource;
         const toNew = restoreToNewVolume;
@@ -182,13 +248,14 @@ Item {
 
         // Source popup (x=110, y=95, w=270.5, h=24)
         Rectangle {
+            objectName: "restorePopup"
             x: 110
             y: 95
             width: 270.5
             height: 24
             z: sheet.sourceMenuOpen ? 30 : 0
             radius: 6
-            color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: (sheet.hasSelectableOptions && popArea.pressed) ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.a11yRim
 
@@ -219,7 +286,7 @@ Item {
                 width: parent.width - 50
                 height: parent.height
                 text: sheet.sourceLabel(sheet.selectedSource)
-                color: sheet.btnInk
+                color: sheet.hasValidSource ? sheet.btnInk : sheet.disabledInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -259,75 +326,91 @@ Item {
             MouseArea {
                 id: popArea
                 anchors.fill: parent
+                enabled: sheet.hasSelectableOptions
                 onClicked: {
-                    if (sheet.sourceOptions.length > 0)
-                        sheet.sourceMenuOpen = !sheet.sourceMenuOpen;
+                    if (sheet.sourceMenuOpen)
+                        sheet.sourceMenuOpen = false;
+                    else
+                        sheet.openSourceMenu();
                 }
             }
 
-            // macOS-style pop-up menu so clicking never silently switches a destructive source
+            // macOS-style scrollable pop-up menu with keyboard navigation
             Rectangle {
                 id: sourceMenu
-                visible: sheet.sourceMenuOpen && sheet.sourceOptions.length > 0
+                objectName: "sourceMenu"
+                visible: sheet.sourceMenuOpen && sheet.hasSelectableOptions
                 z: 40
                 x: 0
                 y: parent.height + 3
                 width: parent.width
-                height: Math.min(180, menuCol.implicitHeight + 8)
+                height: Math.min(180, Math.max(30, sourceMenuList.contentHeight + 8))
                 radius: 8
+                clip: true
                 color: sheet.dark ? "#2e2c2c" : "#f8f8f8"
                 border.width: 1
                 border.color: sheet.dark ? "#4c4a4a" : "#d8d8d8"
 
-                Column {
-                    id: menuCol
-                    x: 4; y: 4
-                    width: parent.width - 8
-                    Repeater {
-                        model: sheet.sourceOptions
-                        delegate: Rectangle {
-                            required property var modelData
-                            readonly property bool chosen: sheet.sourceKey(modelData) === sheet.sourceKey(sheet.selectedSource)
-                            width: parent.width
-                            height: 22
-                            radius: 5
-                            color: optMa.containsMouse ? sheet.accentBlue : "transparent"
+                ListView {
+                    id: sourceMenuList
+                    objectName: "sourceMenuList"
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    interactive: contentHeight > height
+                    model: sheet.sourceOptions
+                    Controls.ScrollBar.vertical: Controls.ScrollBar {
+                        policy: sourceMenuList.contentHeight > sourceMenuList.height ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AsNeeded
+                    }
+                    delegate: Rectangle {
+                        id: optRow
+                        required property int index
+                        required property var modelData
+                        readonly property bool validOpt: sheet.isValidOption(modelData)
+                        readonly property bool chosen: validOpt && sheet.sourceKey(modelData) === sheet.sourceKey(sheet.selectedSource)
+                        readonly property bool highlighted: validOpt && (optMa.containsMouse || sheet.menuIndex === index)
+                        width: sourceMenuList.width
+                        height: 22
+                        radius: 5
+                        color: highlighted ? sheet.accentBlue : "transparent"
 
-                            Text {
-                                visible: chosen
-                                x: 7
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "✓"
-                                font.family: Theme.uiFont
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: optMa.containsMouse ? "#ffffff" : sheet.btnInk
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            visible: optRow.chosen
+                            x: 7
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "✓"
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: optRow.highlighted ? "#ffffff" : sheet.btnInk
+                            renderType: Text.NativeRendering
+                        }
 
-                            Text {
-                                x: 24
-                                width: parent.width - 30
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: sheet.sourceLabel(modelData)
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                font.family: Theme.uiFont
-                                font.pixelSize: 13
-                                font.letterSpacing: Theme.trackingFor(13)
-                                font.variableAxes: Theme.axesFor(13, sheet.dark)
-                                color: optMa.containsMouse ? "#ffffff" : sheet.btnInk
-                                renderType: Text.NativeRendering
-                            }
+                        Text {
+                            x: 24
+                            width: parent.width - 30
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: sheet.sourceLabel(optRow.modelData)
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            font.letterSpacing: Theme.trackingFor(13)
+                            font.variableAxes: Theme.axesFor(13, sheet.dark)
+                            color: !optRow.validOpt ? sheet.disabledInk : (optRow.highlighted ? "#ffffff" : sheet.btnInk)
+                            renderType: Text.NativeRendering
+                        }
 
-                            MouseArea {
-                                id: optMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: {
-                                    sheet.selectedSource = modelData;
-                                    sheet.sourceMenuOpen = false;
-                                }
+                        MouseArea {
+                            id: optMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: optRow.validOpt
+                            onEntered: sheet.menuIndex = optRow.index
+                            onClicked: {
+                                sheet.selectedSource = optRow.modelData;
+                                sheet.sourceMenuOpen = false;
                             }
                         }
                     }
@@ -457,12 +540,15 @@ Item {
 
         // "Restore" button (x=388.5, y=131, w=71.5, h=24)
         Rectangle {
+            objectName: "restoreBtn"
+            enabled: sheet.hasValidSource
             x: 388.5
             y: 131
             width: 71.5
             height: 24
             radius: 6
-            color: restoreArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: (sheet.hasValidSource && restoreArea.pressed) ? sheet.ctrlPressed : sheet.ctrlFill
+            opacity: sheet.hasValidSource ? 1.0 : 0.55
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.a11yRim
 
@@ -471,7 +557,7 @@ Item {
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
                 text: "Restore"
-                color: sheet.btnInk
+                color: sheet.hasValidSource ? sheet.btnInk : sheet.disabledInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -483,20 +569,39 @@ Item {
             MouseArea {
                 id: restoreArea
                 anchors.fill: parent
+                enabled: sheet.hasValidSource
                 onClicked: sheet.submit()
             }
         }
     }
 
-    Keys.onEscapePressed: {
+    focus: visible
+    Keys.onUpPressed: (event) => {
+        if (sourceMenuOpen) {
+            moveMenu(-1);
+            event.accepted = true;
+        }
+    }
+    Keys.onDownPressed: (event) => {
+        if (sourceMenuOpen) {
+            moveMenu(1);
+            event.accepted = true;
+        }
+    }
+    Keys.onEscapePressed: (event) => {
         if (sourceMenuOpen) sourceMenuOpen = false;
         else dismiss();
+        event.accepted = true;
     }
-    Keys.onReturnPressed: {
-        if (!sourceMenuOpen) submit();
+    Keys.onReturnPressed: (event) => {
+        if (sourceMenuOpen) acceptMenuSelection();
+        else if (hasValidSource) submit();
+        event.accepted = true;
     }
-    Keys.onEnterPressed: {
-        if (!sourceMenuOpen) submit();
+    Keys.onEnterPressed: (event) => {
+        if (sourceMenuOpen) acceptMenuSelection();
+        else if (hasValidSource) submit();
+        event.accepted = true;
     }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

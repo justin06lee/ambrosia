@@ -1,8 +1,11 @@
 #pragma once
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include <cerrno>
 #include <cstring>
@@ -14,11 +17,13 @@ namespace RestorePlan {
 
 struct BlockInfo {
     QString path;
+    QString device; // e.g. /dev/sdb1, /dev/dm-0, /dev/md0
     QString drive;
     QString partTable;
     QString backing;
     QString backingPartTable;
     QString backingFile;
+    QStringList mounts;
     bool partition = false;
     qint64 offset = 0;
     qint64 size = 0;
@@ -35,10 +40,107 @@ inline bool isRealPath(const QString &p)
     return !p.isEmpty() && p != QLatin1String("/");
 }
 
+inline QString devShortName(const QString &device)
+{
+    if (device.isEmpty())
+        return {};
+    const int slash = device.lastIndexOf(QLatin1Char('/'));
+    return slash >= 0 ? device.mid(slash + 1) : device;
+}
+
+inline bool isStackedDev(const QString &shortName)
+{
+    return shortName.startsWith(QLatin1String("dm-"))
+        || shortName.startsWith(QLatin1String("md"));
+}
+
+// Strips trailing Linux partition suffix (sdb1 -> sdb, nvme0n1p1 -> nvme0n1,
+// mmcblk0p2 -> mmcblk0, loop0p1 -> loop0) to get the parent whole-disk name.
+inline QString baseDiskName(const QString &shortName)
+{
+    if (shortName.isEmpty())
+        return {};
+    int pIdx = shortName.lastIndexOf(QLatin1Char('p'));
+    if (pIdx > 0 && pIdx + 1 < shortName.size()) {
+        bool allDigits = true;
+        for (int i = pIdx + 1; i < shortName.size(); ++i)
+            if (!shortName.at(i).isDigit()) { allDigits = false; break; }
+        if (allDigits && shortName.at(pIdx - 1).isDigit()
+            && (shortName.startsWith(QLatin1String("nvme"))
+                || shortName.startsWith(QLatin1String("mmcblk"))
+                || shortName.startsWith(QLatin1String("loop"))
+                || shortName.startsWith(QLatin1String("md")))) {
+            return shortName.left(pIdx);
+        }
+    }
+    int end = shortName.size();
+    while (end > 0 && shortName.at(end - 1).isDigit())
+        --end;
+    if (end > 0 && end < shortName.size()
+        && (shortName.startsWith(QLatin1String("sd"))
+            || shortName.startsWith(QLatin1String("vd"))
+            || shortName.startsWith(QLatin1String("hd"))
+            || shortName.startsWith(QLatin1String("xvd")))) {
+        return shortName.left(end);
+    }
+    return shortName;
+}
+
+// Recursively collects underlying block device names from <sysBlockRoot>/<dev>/slaves.
+// Sets *untraceable = true if a dm-*/md* stacked device has no readable slaves.
+inline void collectSlaves(const QString &sysBlockRoot, const QString &shortName, QSet<QString> &out, bool *untraceable = nullptr, int depth = 0)
+{
+    if (shortName.isEmpty() || depth > 16 || out.contains(shortName))
+        return;
+    out.insert(shortName);
+    if (sysBlockRoot.isEmpty()) {
+        if (isStackedDev(shortName) && untraceable)
+            *untraceable = true;
+        return;
+    }
+    const QDir slavesDir(sysBlockRoot + QLatin1Char('/') + shortName + QLatin1String("/slaves"));
+    const QStringList entries = slavesDir.exists() ? slavesDir.entryList(QDir::NoDotAndDotDot | QDir::AllEntries | QDir::System) : QStringList{};
+    if (entries.isEmpty()) {
+        if (isStackedDev(shortName) && untraceable)
+            *untraceable = true;
+        return;
+    }
+    for (const QString &slave : entries)
+        collectSlaves(sysBlockRoot, slave, out, untraceable, depth + 1);
+}
+
+inline QString canonicalDirOrFile(const QString &path)
+{
+    if (path.isEmpty())
+        return {};
+    const QFileInfo fi(path);
+    const QString canon = fi.canonicalFilePath();
+    if (!canon.isEmpty())
+        return canon;
+    const QString parentCanon = QFileInfo(fi.absolutePath()).canonicalFilePath();
+    if (!parentCanon.isEmpty())
+        return parentCanon + QLatin1Char('/') + fi.fileName();
+    return fi.absoluteFilePath();
+}
+
+inline bool pathLivesOnMount(const QString &filePath, const QString &mountPoint)
+{
+    if (filePath.isEmpty() || mountPoint.isEmpty())
+        return false;
+    const QString cf = canonicalDirOrFile(filePath);
+    const QString cm = canonicalDirOrFile(mountPoint);
+    if (cf.isEmpty() || cm.isEmpty())
+        return false;
+    if (cm == QLatin1String("/"))
+        return cf.startsWith(QLatin1Char('/'));
+    return cf == cm || cf.startsWith(cm + QLatin1Char('/'));
+}
+
 // True when restoring `src` onto `dst` would overwrite bytes being read from
 // `src` (same block, whole disk <-> partition, LUKS backing <-> cleartext,
-// overlapping byte range on the same partition table, or same loop image).
-inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst)
+// LVM/RAID slave lineage via /sys/class/block, overlapping byte range on the
+// same partition table, or same loop image).
+inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst, const QString &sysBlockRoot = QStringLiteral("/sys/class/block"), bool *untraceable = nullptr)
 {
     if (isRealPath(src.path) && src.path == dst.path)
         return true;
@@ -73,15 +175,41 @@ inline bool blocksOverlap(const BlockInfo &src, const BlockInfo &dst)
         if (src.offset < dstEnd && dst.offset < srcEnd)
             return true;
     }
+    // Follow Linux /sys/class/block/<dev>/slaves for LVM/dm/MD RAID stacks
+    const QString srcDev = devShortName(src.device);
+    const QString dstDev = devShortName(dst.device);
+    if (!srcDev.isEmpty() && !dstDev.isEmpty()) {
+        QSet<QString> srcLineage, dstLineage;
+        bool srcUntraceable = false, dstUntraceable = false;
+        collectSlaves(sysBlockRoot, srcDev, srcLineage, &srcUntraceable);
+        collectSlaves(sysBlockRoot, dstDev, dstLineage, &dstUntraceable);
+        if ((srcUntraceable || dstUntraceable) && untraceable)
+            *untraceable = true;
+        // Expand partition members with their parent whole-disk name when the
+        // other side is a whole disk (e.g. dm-0 -> sdb1 overlaps whole disk sdb).
+        const auto matchesAny = [](const QSet<QString> &a, const QSet<QString> &b) {
+            for (const QString &x : a) {
+                if (b.contains(x))
+                    return true;
+                const QString xb = baseDiskName(x);
+                if (xb != x && b.contains(xb))
+                    return true;
+            }
+            return false;
+        };
+        if (matchesAny(srcLineage, dstLineage) || matchesAny(dstLineage, srcLineage))
+            return true;
+    }
     return false;
 }
 
 // Pre-flight validation run BEFORE unmounting, unlocking, or opening the target
-// volume writable in Disks::restore(). Refuses overlapping source/target blocks,
-// unknown target size (<= 0), non-regular files (FIFOs/dirs/devices via
-// O_NONBLOCK + fstat(S_ISREG)), empty images, self-backing loop images, and any
-// source larger than the target.
-inline Result validateSource(const QString &sourcePath, const BlockInfo &target, const BlockInfo &source)
+// volume writable in Disks::restore(). Refuses overlapping source/target blocks
+// (including LVM/RAID slaves), untraceable dm/md sources, unknown target/source
+// sizes (<= 0), images living on the target's mount points, non-regular files
+// (FIFOs/dirs/devices via O_NONBLOCK + fstat(S_ISREG)), empty images, self-backing
+// loop images, and any source larger than the target.
+inline Result validateSource(const QString &sourcePath, const BlockInfo &target, const BlockInfo &source, const QString &sysBlockRoot = QStringLiteral("/sys/class/block"))
 {
     if (target.path.isEmpty() || sourcePath.isEmpty())
         return {false, 0, QStringLiteral("Both source and target must be specified.")};
@@ -91,8 +219,11 @@ inline Result validateSource(const QString &sourcePath, const BlockInfo &target,
         return {false, 0, QStringLiteral("Could not determine target volume size.")};
 
     if (sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"))) {
-        if (blocksOverlap(source, target))
+        bool untraceable = false;
+        if (blocksOverlap(source, target, sysBlockRoot, &untraceable))
             return {false, 0, QStringLiteral("Source and target overlap on the same disk.")};
+        if (untraceable)
+            return {false, 0, QStringLiteral("Cannot verify whether source device overlaps target.")};
         if (source.size <= 0)
             return {false, 0, QStringLiteral("Could not determine source volume size.")};
         if (source.size > target.size) {
@@ -102,6 +233,11 @@ inline Result validateSource(const QString &sourcePath, const BlockInfo &target,
                         .arg(target.size)};
         }
         return {true, source.size, {}};
+    }
+
+    for (const QString &mnt : target.mounts) {
+        if (pathLivesOnMount(sourcePath, mnt))
+            return {false, 0, QStringLiteral("Restore image is located on the target volume.")};
     }
 
     if (!target.backingFile.isEmpty()) {
