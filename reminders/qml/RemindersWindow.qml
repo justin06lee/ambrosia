@@ -397,6 +397,7 @@ Window {
             return l === null ? -1 : (l.reminders ? l.reminders.length : 0);
         });
         let ok = true;
+        const written = [];
         for (const id of ordered) {
             const list = listOf(id);
             if (list !== null) {
@@ -404,13 +405,24 @@ Window {
                     ok = false;
                     break;
                 }
+                written.push(id);
             } else {
+                const diskEntry = Array.from(Store.read()).find(each => each.id === id);
+                const diskText = diskEntry ? diskEntry.text : null;
+                if (diskText !== null && diskText !== before[id]) {
+                    reportSaveError(qsTr("Couldn’t remove list “%1”: it was changed elsewhere.").arg(id));
+                    known[id] = diskText;
+                    before[id] = diskText;
+                    ok = false;
+                    break;
+                }
                 if (!Store.remove(id)) {
                     reportSaveError(qsTr("Couldn’t remove list “%1”. Check permissions.").arg(id));
                     ok = false;
                     break;
                 }
                 delete known[id];
+                written.push(id);
             }
         }
         if (!ok) {
@@ -419,12 +431,12 @@ Window {
                 const prev = before[id];
                 next = next.filter(each => each.id !== id);
                 if (prev === null) {
-                    if (known[id] !== undefined) {
+                    if (written.includes(id) && known[id] !== undefined) {
                         Store.remove(id);
                         delete known[id];
                     }
                 } else {
-                    if (known[id] !== prev && Store.write(id, prev))
+                    if (written.includes(id) && known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
                     next.push(Logic.parseList(prev, id, Date.now()));
                 }
@@ -440,9 +452,12 @@ Window {
     // given back, to undo that in turn. Atomic across multiple lists.
     function restore(entry) {
         const ids = Object.keys(entry.before);
+        const diskById = {};
+        for (const file of Array.from(Store.read()))
+            diskById[file.id] = file.text;
         const inverse = {};
         for (const id of ids)
-            inverse[id] = known[id] === undefined ? null : known[id];
+            inverse[id] = Object.prototype.hasOwnProperty.call(diskById, id) ? diskById[id] : null;
         const targets = {};
         const nowTs = Date.now();
         for (const id of ids) {
@@ -454,6 +469,11 @@ Window {
                 }
                 targets[id] = diff.text;
             } else {
+                const memBase = known[id] === undefined ? null : known[id];
+                if (inverse[id] !== memBase) {
+                    reportSaveError(qsTr("Couldn’t undo: this reminder or list was changed elsewhere."));
+                    return { kind: "conflict" };
+                }
                 targets[id] = entry.before[id];
             }
         }
@@ -464,6 +484,7 @@ Window {
             return m ? m.length : 0;
         });
         let ok = true;
+        const written = [];
         for (const id of ordered) {
             const text = targets[id];
             if (text === null) {
@@ -473,6 +494,7 @@ Window {
                     break;
                 }
                 delete known[id];
+                written.push(id);
             } else {
                 if (!Store.write(id, text)) {
                     reportSaveError(qsTr("Couldn’t restore list “%1”. Check disk space and permissions.").arg(id));
@@ -480,6 +502,7 @@ Window {
                     break;
                 }
                 known[id] = text;
+                written.push(id);
             }
         }
         let next = lists.slice();
@@ -488,12 +511,12 @@ Window {
                 const prev = inverse[id];
                 next = next.filter(each => each.id !== id);
                 if (prev === null) {
-                    if (known[id] !== undefined) {
+                    if (written.includes(id) && known[id] !== undefined) {
                         Store.remove(id);
                         delete known[id];
                     }
                 } else {
-                    if (known[id] !== prev && Store.write(id, prev))
+                    if (written.includes(id) && known[id] !== prev && Store.write(id, prev))
                         known[id] = prev;
                     next.push(Logic.parseList(prev, id, nowTs));
                 }
