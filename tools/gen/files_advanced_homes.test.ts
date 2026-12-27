@@ -356,9 +356,13 @@ int main(int argc, char **argv) {
         expect(takeTabBody).toContain("loadFolderOptions(tab.url);");
 
         const loadDefStart = fw.indexOf("function loadViewDefaults()");
-        const loadDefBody = fw.slice(loadDefStart, loadDefStart + 650);
+        const loadDefBody = fw.slice(loadDefStart, loadDefStart + 900);
         expect(loadDefBody).toContain("listTextSize = 13;");
         expect(loadDefBody).toContain("listLargeIcon = false;");
+        expect(loadDefBody).toContain("colTextSize = 13;");
+        expect(loadDefBody).toContain("colShowIcons = true;");
+        expect(loadDefBody).toContain("galleryThumbSize = 1;");
+        expect(loadDefBody).toContain("galleryShowFilename = false;");
         expect(loadDefBody).toContain('applyGroupBy("none", false);');
         expect(loadDefBody).toContain('applySortBy("name", false, true);');
 

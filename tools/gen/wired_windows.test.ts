@@ -6068,6 +6068,9 @@ QtObject {
     signal showSettingsRequested()
     function openWindow(u) {}
     function openPanel(p) {}
+    function remember() {}
+    property string view: ""
+    property bool full: false
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -6097,6 +6100,9 @@ QtObject {
     property string undoLabel: ""
     property string redoLabel: ""
     property var namedFolderCalls: []
+    property var trashCalls: []
+    property int undoCalls: 0
+    property int redoCalls: 0
     signal finished(int id, var urls, bool ok)
     signal progressChanged()
     function newFolder(dir) { return 1; }
@@ -6108,7 +6114,7 @@ QtObject {
     function rename(u, n) { return 3; }
     function duplicate(u) { return 4; }
     function makeAlias(u) { return 5; }
-    function trash(u) { return 6; }
+    function trash(u) { trashCalls = trashCalls.concat([Array.from(u || []).map(String)]); return 6; }
     function deletePermanently(u) { return 7; }
     function copy(u) {}
     function cut(u) {}
@@ -6116,8 +6122,8 @@ QtObject {
     function canPaste() { return false; }
     function copyText(t) {}
     function copyPathnames(u) {}
-    function undo() {}
-    function redo() {}
+    function undo() { undoCalls += 1; }
+    function redo() { redoCalls += 1; }
     function compress(u) { return 9; }
     function compressWithOptions(u, f, p) { return 10; }
     function expand(u) { return 11; }
@@ -6172,10 +6178,42 @@ QtObject {
     property bool listShowSize: true
     property bool listShowKind: true
     property var sidebarHidden: []
-    property var folderOptions: ({})
-    function folderOptionsFor(u) { return ({}); }
-    function setFolderOption(u, k, v) {}
-    function clearFolderOptions(u) {}
+    property var folderOptionsMap: ({})
+    property var folderViewsMap: ({})
+    property var viewDefaultsMap: ({})
+    property url newWindowUrl: "file:///tmp/home/Documents"
+    signal folderViewsChanged()
+    function viewDefaults() { return Object.assign({}, viewDefaultsMap); }
+    function saveViewDefaults(d) { viewDefaultsMap = Object.assign({}, d || {}); folderViewsChanged(); }
+    function folderOptions(u) { return Object.assign({}, folderOptionsMap[String(u)] || {}); }
+    function folderOptionsFor(u) { return folderOptions(u); }
+    function setFolderOption(u, k, v) {
+        const key = String(u);
+        const cur = Object.assign({}, folderOptionsMap[key] || {});
+        cur[k] = v;
+        const copy = Object.assign({}, folderOptionsMap);
+        copy[key] = cur;
+        folderOptionsMap = copy;
+        folderViewsChanged();
+    }
+    function clearFolderOptions(u) {
+        const copy = Object.assign({}, folderOptionsMap);
+        delete copy[String(u)];
+        folderOptionsMap = copy;
+        folderViewsChanged();
+    }
+    function resolveFolderView(u) {
+        const e = folderViewsMap[String(u)];
+        return e ? e : ({ view: "", browseIn: false });
+    }
+    function effectiveViewFor(u) { return resolveFolderView(u).view; }
+    function setFolderView(u, v, b) {
+        const copy = Object.assign({}, folderViewsMap);
+        copy[String(u)] = { view: v, browseIn: Boolean(b) };
+        folderViewsMap = copy;
+        folderViewsChanged();
+    }
+    function recordRecentFolder(u) {}
     function setDefaultsFromFolder(u) {}
     function usedScope(s) {}
     function startScope() { return "computer"; }
@@ -6200,7 +6238,9 @@ QtObject {
     property var favorites: [{ name: "Documents", url: "file:///tmp/home/Documents", icon: "folder-documents", id: "documents" }]
     property var locations: [{ name: "Ambrosia", url: "file:///", icon: "computer", id: "computer", ejectable: false }]
     property var icloudItems: []
+    property var sections: []
     signal ejected(url u)
+    function volumeOf(u) { return ({}); }
     function titleOf(u) { return "Documents"; }
     function crumbs(u) { return [{ name: "Documents", url: u }]; }
     function place(u) { return "documents"; }
@@ -6263,9 +6303,26 @@ ListModel {
     function reload() {}
     function indexOf(u) { return -1; }
     function rowOf(u) { return -1; }
-    function urlAt(r) { return ""; }
-    function isDirAt(r) { return false; }
-    function nameAt(r) { return ""; }
+    function urlAt(r) {
+        if (r < 0 || r >= count) return "";
+        const it = get(r);
+        return it && it.url ? it.url : ("file:///tmp/home/item_" + r + ".txt");
+    }
+    function isDirAt(r) {
+        if (r < 0 || r >= count) return false;
+        const it = get(r);
+        return Boolean(it && it.isDir);
+    }
+    function nameAt(r) {
+        if (r < 0 || r >= count) return "";
+        const it = get(r);
+        return it && it.name ? it.name : ("item_" + r + ".txt");
+    }
+    function infoAt(r) {
+        if (r < 0 || r >= count) return ({});
+        return { name: nameAt(r), url: urlAt(r), isDir: isDirAt(r), kind: "Plain Text", sizeText: "1 KB" };
+    }
+    function rowsOf(urls) { return []; }
     function isExpanded(r) { return false; }
     function setExpanded(r, e, rec) {}
     function parentRow(r) { return -1; }
@@ -6528,6 +6585,117 @@ Item {
                 compare(sugChk.enabled, false);
                 compare(sugChk.checked, false);
                 filesSet.close();
+
+                // 7. Round WM: Deep multi-step Files walkthrough (two windows, tabs, Column/Gallery per-folder options,
+                //    Always-open-in-list newTab, Columns browse(), close/reopen takeKept(), undo/redo, and 0/1/500 items!)
+                Prefs.setFolderView("file:///tmp/home/AlwaysList", "list", false);
+                Prefs.setFolderOption("file:///tmp/home/SubC", "sortColumn", "size");
+                Prefs.setFolderOption("file:///tmp/home/SubC", "sortAscending", false);
+                Prefs.setFolderOption("file:///tmp/home/SubC", "colTextSize", 16);
+
+                const w1 = Qt.createQmlObject('import Files; FinderWindow { visible: true; startUrl: "file:///tmp/home/FolderA"; view: "icon" }', finderWin);
+                const w2 = Qt.createQmlObject('import Files; FinderWindow { visible: true; startUrl: "file:///tmp/home/FolderA"; view: "icon" }', finderWin);
+                verify(w1 && w2);
+                wait(40);
+
+                // (a) Per-folder Column & Gallery options save in FolderA, sync LIVE to Window 2 on same folder,
+                //     and DO NOT leak into plain FolderB (then restore cleanly on Back to FolderA)!
+                w1.setFolderOption("colTextSize", 15);
+                w1.setFolderOption("colShowIcons", false);
+                w1.setFolderOption("galleryThumbSize", 2);
+                w1.setFolderOption("galleryShowFilename", true);
+                w1.sortBy("date", false);
+                wait(20);
+                compare(w2.colTextSize, 15);
+                compare(w2.colShowIcons, false);
+                compare(w2.galleryThumbSize, 2);
+                compare(w2.galleryShowFilename, true);
+                compare(w2.model.sortColumn, "date");
+                compare(w2.model.ascending, false);
+
+                w1.go("file:///tmp/home/FolderB");
+                wait(20);
+                compare(w1.colTextSize, 13);
+                compare(w1.colShowIcons, true);
+                compare(w1.galleryThumbSize, 1);
+                compare(w1.galleryShowFilename, false);
+                compare(w1.model.sortColumn, "name");
+                compare(w1.model.ascending, true);
+
+                w1.back();
+                wait(20);
+                compare(String(w1.url), "file:///tmp/home/FolderA");
+                compare(w1.colTextSize, 15);
+                compare(w1.colShowIcons, false);
+                compare(w1.galleryThumbSize, 2);
+                compare(w1.galleryShowFilename, true);
+                compare(w1.model.sortColumn, "date");
+                compare(w1.model.ascending, false);
+
+                // (b) newTab(AlwaysList) respects "Always open in list view" while keeping browseView === "icon"!
+                w1.newTab("file:///tmp/home/AlwaysList");
+                wait(20);
+                compare(w1.view, "list");
+                compare(w1.browseView, "icon");
+
+                // (c) Close & reopen (kept() -> takeKept()) preserves browseView AND reloads per-folder options!
+                const savedJson = w1.kept();
+                const wReopen = Qt.createQmlObject('import Files; FinderWindow { visible: true; startUrl: "file:///tmp/home/AlwaysList"; view: "list" }', finderWin);
+                verify(wReopen);
+                wait(20);
+                wReopen.takeKept(savedJson);
+                wait(20);
+                compare(wReopen.view, "list");
+                compare(wReopen.browseView, "icon");
+                // Navigating from restored AlwaysList to plain FolderB MUST revert to icon (not stay stuck in list)!
+                wReopen.go("file:///tmp/home/FolderB");
+                wait(20);
+                compare(wReopen.view, "icon");
+
+                // (d) Columns view browse() into SubC loads SubC's own sort & colTextSize instead of keeping FolderA's!
+                w1.showTab(0);
+                wait(20);
+                w1.view = "column";
+                wait(15);
+                w1.browse("file:///tmp/home/SubC", null, false);
+                wait(20);
+                compare(w1.model.sortColumn, "size");
+                compare(w1.model.ascending, false);
+                compare(w1.colTextSize, 16);
+
+                // (e) 0, 1, and 500 items + trash/undo/redo wiring!
+                w2.model.clear();
+                w2.selectAll();
+                compare(w2.selectedCount, 0);
+                compare(w2.current, -1);
+                compare(w2.hasSelection, false);
+                const trashBefore = FileOps.trashCalls.length;
+                w2.trashSelection();
+                compare(FileOps.trashCalls.length, trashBefore); // 0-item trash is a clean no-op
+
+                w2.model.append({ name: "solo.txt", url: "file:///tmp/home/FolderA/solo.txt", isDir: false });
+                w2.select(0, false, false);
+                compare(w2.selectedCount, 1);
+                w2.trashSelection();
+                compare(FileOps.trashCalls.length, trashBefore + 1);
+                FileOps.undo();
+                FileOps.redo();
+                compare(FileOps.undoCalls, 1);
+                compare(FileOps.redoCalls, 1);
+
+                w2.model.clear();
+                for (let i = 0; i < 500; ++i)
+                    w2.model.append({ name: "doc_" + i + ".txt", url: "file:///tmp/home/FolderA/doc_" + i + ".txt", isDir: false });
+                compare(w2.model.count, 500);
+                w2.selectAll();
+                compare(w2.selectedCount, 500);
+                compare(w2.selectedUrls().length, 500);
+                w2.clearSelection();
+                compare(w2.selectedCount, 0);
+
+                wReopen.close();
+                w2.close();
+                w1.close();
                 filesSet.destroy();
 
                 finderWin.close();
