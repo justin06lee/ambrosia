@@ -93,6 +93,7 @@ private:
         bool hidden = false;
     };
     QList<Tag> m_tags;
+    bool m_corrupt = false;
     // Names; a name that is no tag's any more is passed over.
     QStringList m_favorites;
 };

@@ -79,20 +79,42 @@ Preferences::Preferences(QObject *parent)
 void Preferences::read()
 {
     const QFileInfo fi(m_path);
-    if (!fi.isFile())
+    if (!fi.exists()) {
+        m_corrupt = false;
         return;
+    }
+    if (!fi.isFile()) {
+        m_corrupt = true;
+        return;
+    }
     if (!m_watcher.files().contains(m_path))
         m_watcher.addPath(m_path);
+    constexpr qint64 kMaxBytes = 1 << 20;
+    if (fi.size() > kMaxBytes) {
+        m_corrupt = true;
+        return;
+    }
     QFile file(m_path);
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly)) {
+        m_corrupt = true;
         return;
-    const QByteArray raw = file.read(1 << 20);
-    if (raw == m_lastBytes && !m_settings.isEmpty())
+    }
+    const QByteArray raw = file.read(kMaxBytes + 1);
+    if (raw.size() > kMaxBytes) {
+        m_corrupt = true;
         return;
+    }
+    if (raw == m_lastBytes && !m_settings.isEmpty()) {
+        m_corrupt = false;
+        return;
+    }
     QJsonParseError err{};
     const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_corrupt = true;
         return;
+    }
+    m_corrupt = false;
     m_lastBytes = raw;
     const QJsonObject settings = doc.object();
     if (settings.isEmpty() || settings == m_settings) {
@@ -107,6 +129,12 @@ void Preferences::read()
 
 bool Preferences::write()
 {
+    if (m_corrupt) {
+        m_settings = m_committedSettings;
+        Q_EMIT saveError(QStringLiteral("Couldn’t save settings: settings.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT changed();
+        return false;
+    }
     QDir().mkpath(QFileInfo(m_path).absolutePath());
     QSaveFile file(m_path);
     const QByteArray payload = QJsonDocument(m_settings).toJson();

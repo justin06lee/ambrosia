@@ -280,6 +280,7 @@ private:
     bool m_again = false;
     bool m_indexStale = false;
     bool m_swept = false;
+    bool m_corrupt = false;
     // The walk's number: one that was overtaken says nothing.
     std::shared_ptr<std::atomic<int>> m_walk = std::make_shared<std::atomic<int>>(0);
     QFileSystemWatcher m_watcher;

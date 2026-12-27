@@ -58,20 +58,34 @@ inline int kitRecentItemsLimit()
     return std::isfinite(raw) ? qBound(0, int(raw), 50) : 10;
 }
 
-inline QStringList kitRecents(const QString &app)
+inline QStringList kitRecents(const QString &app, bool *okOut = nullptr)
 {
+    if (okOut) *okOut = true;
     const int limit = kitRecentItemsLimit();
     const QString path = kitRecentsFile(app);
-    if (limit <= 0 || path.isEmpty() || !QFileInfo(path).isFile())
+    if (limit <= 0 || path.isEmpty() || !QFileInfo::exists(path))
         return {};
+    if (!QFileInfo(path).isFile()) {
+        if (okOut) *okOut = false;
+        return {};
+    }
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20)) {
+        if (okOut) *okOut = false;
         return {};
+    }
+    const QByteArray raw = file.read((4 << 20) + 1);
+    if (raw.size() > (4 << 20)) {
+        if (okOut) *okOut = false;
+        return {};
+    }
     QStringList out;
     QJsonParseError err;
-    const QJsonDocument doc = QJsonDocument::fromJson(file.read(4 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        if (okOut) *okOut = false;
         return {};
+    }
     const QJsonArray files = doc.object().value(QStringLiteral("files")).toArray();
     for (const QJsonValue &one : files) {
         const QUrl url(one.toString());
@@ -127,7 +141,10 @@ inline void kitNoteRecent(const QString &app, const QUrl &file)
     const int limit = kitRecentItemsLimit();
     if (limit <= 0)
         return;
-    QStringList files = kitRecents(app);
+    bool ok = true;
+    QStringList files = kitRecents(app, &ok);
+    if (!ok)
+        return;
     files.removeAll(file.toString());
     files.prepend(file.toString());
     while (files.size() > limit)

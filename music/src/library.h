@@ -125,6 +125,8 @@ private:
     QVariantList m_artists;
     QVariantList m_playlists;
     QStringList m_favorites;
+    bool m_playlistsCorrupt = false;
+    bool m_favoritesCorrupt = false;
     QVariantList m_queue;
     int m_queueIndex = -1;
     bool m_shuffle = false;

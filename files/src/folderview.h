@@ -31,14 +31,19 @@ inline QString normalizeKey(const QUrl &url)
     return url.toString();
 }
 
-inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKey)
+inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKey, bool *okOut = nullptr)
 {
+    if (okOut) *okOut = true;
     const QByteArray raw = settings.value(settingsKey).toString().toUtf8();
-    if (raw.isEmpty())
+    if (raw.trimmed().isEmpty())
         return {};
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    return (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        if (okOut) *okOut = false;
+        return {};
+    }
+    return doc.object();
 }
 
 inline void saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
@@ -51,9 +56,9 @@ inline void saveJsonObject(QSettings &settings, const QString &settingsKey, cons
     settings.sync();
 }
 
-inline QJsonObject loadMap(QSettings &settings)
+inline QJsonObject loadMap(QSettings &settings, bool *okOut = nullptr)
 {
-    return loadJsonObject(settings, QStringLiteral("folderViewsJson"));
+    return loadJsonObject(settings, QStringLiteral("folderViewsJson"), okOut);
 }
 
 inline void saveMap(QSettings &settings, const QJsonObject &map)
@@ -78,7 +83,10 @@ inline void set(QSettings &settings, const QUrl &url, const QString &view, bool 
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return;
-    QJsonObject map = loadMap(settings);
+    bool ok = true;
+    QJsonObject map = loadMap(settings, &ok);
+    if (!ok)
+        return;
     if (!isValidView(view)) {
         map.remove(key);
     } else {
@@ -92,8 +100,9 @@ inline void clear(QSettings &settings, const QUrl &url)
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return;
-    QJsonObject map = loadMap(settings);
-    if (!map.contains(key))
+    bool ok = true;
+    QJsonObject map = loadMap(settings, &ok);
+    if (!ok || !map.contains(key))
         return;
     map.remove(key);
     saveMap(settings, map);
@@ -159,7 +168,10 @@ inline void setOption(QSettings &settings, const QUrl &url, const QString &optKe
     const QString key = normalizeKey(url);
     if (key.isEmpty() || optKey.isEmpty())
         return;
-    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"));
+    bool ok = true;
+    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
+    if (!ok)
+        return;
     QJsonObject entry = map.value(key).toObject();
     entry.insert(optKey, QJsonValue::fromVariant(value));
     map.insert(key, entry);
@@ -171,8 +183,9 @@ inline void clearOptions(QSettings &settings, const QUrl &url)
     const QString key = normalizeKey(url);
     if (key.isEmpty())
         return;
-    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"));
-    if (!map.contains(key))
+    bool ok = true;
+    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"), &ok);
+    if (!ok || !map.contains(key))
         return;
     map.remove(key);
     saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);

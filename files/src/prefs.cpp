@@ -532,6 +532,13 @@ void Prefs::addSmartFolder(const QString &name, const QUrl &url)
     const QString urlStr = url.toString().trimmed();
     if (clean.isEmpty() || !urlStr.startsWith(u"search:"_s))
         return;
+    const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
+    if (!raw.trimmed().isEmpty()) {
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isArray())
+            return;
+    }
     QJsonArray arr;
     bool updated = false;
     for (const QVariant &item : smartFolders()) {
@@ -552,6 +559,13 @@ void Prefs::addSmartFolder(const QString &name, const QUrl &url)
 
 void Prefs::removeSmartFolder(const QUrl &url)
 {
+    const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
+    if (!raw.trimmed().isEmpty()) {
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isArray())
+            return;
+    }
     const QString urlStr = url.toString().trimmed();
     const QVariantList cur = smartFolders();
     QJsonArray arr;

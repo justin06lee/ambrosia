@@ -146,13 +146,28 @@ void MessagesClient::publishBadge() const
 
 void MessagesClient::loadConfig()
 {
+    if (!QFileInfo::exists(m_cfgFile)) {
+        m_configCorrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxCfg = 4 << 20;
     QFile f(m_cfgFile);
-    if (!QFileInfo(m_cfgFile).isFile() || !f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_cfgFile).isFile() || QFileInfo(m_cfgFile).size() > kMaxCfg || !f.open(QIODevice::ReadOnly)) {
+        m_configCorrupt = true;
         return;
+    }
+    const QByteArray raw = f.read(kMaxCfg + 1);
+    if (raw.size() > kMaxCfg) {
+        m_configCorrupt = true;
+        return;
+    }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_configCorrupt = true;
         return;
+    }
+    m_configCorrupt = false;
     const QJsonObject obj = doc.object();
     m_serverUrl = obj.value(QStringLiteral("serverUrl")).toString().trimmed();
     m_password = obj.value(QStringLiteral("password")).toString();
@@ -172,6 +187,10 @@ void MessagesClient::loadConfig()
 
 bool MessagesClient::saveConfig()
 {
+    if (m_configCorrupt) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings: config file is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonObject obj;
     obj[QStringLiteral("serverUrl")] = m_serverUrl;
     obj[QStringLiteral("password")] = m_password;

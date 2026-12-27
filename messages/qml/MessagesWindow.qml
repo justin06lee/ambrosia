@@ -65,7 +65,21 @@ Window {
     property string scheduleErrorText: ""
     property var inFlightScheduled: ({})
     function saveScheduled(list) {
+        const raw = String(Prefs.scheduledMessagesJson || "").trim();
+        if (raw !== "") {
+            try {
+                const cur = JSON.parse(raw);
+                if (!Array.isArray(cur)) {
+                    scheduleErrorText = qsTr("Couldn’t save scheduled messages: stored schedule is corrupt and was left unchanged.");
+                    return false;
+                }
+            } catch (e) {
+                scheduleErrorText = qsTr("Couldn’t save scheduled messages: stored schedule is corrupt and was left unchanged.");
+                return false;
+            }
+        }
         Prefs.scheduledMessagesJson = JSON.stringify(list);
+        return true;
     }
     function setScheduledInFlight(id, active) {
         const next = Object.assign({}, inFlightScheduled || {});

@@ -306,13 +306,29 @@ QString Library::keyOf(const Photo &photo)
 
 void Library::load()
 {
+    const QFileInfo fi(m_kept);
+    if (!fi.exists()) {
+        m_corrupt = false;
+        return;
+    }
+    constexpr qint64 kMaxBytes = 32ll << 20;
     QFile file(m_kept);
-    if (!QFileInfo(m_kept).isFile() || !file.open(QIODevice::ReadOnly) || file.size() > (32 << 20))
+    if (!fi.isFile() || fi.size() > kMaxBytes || !file.open(QIODevice::ReadOnly)) {
+        m_corrupt = true;
         return;
+    }
+    const QByteArray raw = file.read(kMaxBytes + 1);
+    if (raw.size() > kMaxBytes) {
+        m_corrupt = true;
+        return;
+    }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(file.read(32 << 20), &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_corrupt = true;
         return;
+    }
+    m_corrupt = false;
     const QJsonObject kept = doc.object();
     for (const QJsonValue each : kept.value(QLatin1String("favorites")).toArray())
         m_favorites.insert(each.toString());
@@ -384,6 +400,11 @@ void Library::load()
 
 bool Library::save() const
 {
+    if (m_corrupt) {
+        Q_EMIT const_cast<Library *>(this)->saveError(
+            QStringLiteral("Couldn’t save Photos library: library.json is unreadable or corrupt and was left unchanged."));
+        return false;
+    }
     QJsonObject kept;
     QStringList favorites(m_favorites.begin(), m_favorites.end()), hidden(m_hidden.begin(), m_hidden.end());
     favorites.sort();

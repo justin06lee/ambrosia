@@ -113,6 +113,7 @@ private:
     bool m_busy = false;
     bool m_chatsSyncFailed = false;
     bool m_messagesSyncFailed = false;
+    bool m_configCorrupt = false;
     QString m_statusText;
     QString m_serverInfo;
     QVariantList m_chats;

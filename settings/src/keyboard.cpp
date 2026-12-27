@@ -281,18 +281,30 @@ QString replacementsFilePath()
     return cfg + QStringLiteral("/ambrosia/text-replacements.json");
 }
 
-QJsonObject loadReplacementsObject()
+QJsonObject loadReplacementsObject(bool *okOut = nullptr)
 {
+    if (okOut) *okOut = true;
     const QString path = replacementsFilePath();
     QFile f(path);
     if (f.exists()) {
-        if (QFileInfo(path).isFile() && f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
-            QJsonParseError err;
-            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
-            if (err.error == QJsonParseError::NoError && doc.isObject())
-                return doc.object();
+        constexpr qint64 kMaxBytes = 1 << 20;
+        const QFileInfo fi(path);
+        if (!fi.isFile() || fi.size() > kMaxBytes || !f.open(QIODevice::ReadOnly)) {
+            if (okOut) *okOut = false;
+            return {};
         }
-        return {};
+        const QByteArray raw = f.read(kMaxBytes + 1);
+        if (raw.size() > kMaxBytes) {
+            if (okOut) *okOut = false;
+            return {};
+        }
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+            if (okOut) *okOut = false;
+            return {};
+        }
+        return doc.object();
     }
     return QJsonObject{{QStringLiteral("omw"), QStringLiteral("On my way!")}};
 }
@@ -337,7 +349,12 @@ void Keyboard::addTextReplacement(const QString &replace, const QString &with)
     if (key.isEmpty() || phrase.isEmpty())
         return;
     if (!dryRun("add keyboard text replacement")) {
-        QJsonObject obj = loadReplacementsObject();
+        bool readOk = false;
+        QJsonObject obj = loadReplacementsObject(&readOk);
+        if (!readOk) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
+            return;
+        }
         obj.insert(key, phrase);
         QString err;
         if (!saveReplacementsObject(obj, &err))
@@ -352,7 +369,12 @@ void Keyboard::removeTextReplacement(const QString &replace)
     if (key.isEmpty())
         return;
     if (!dryRun("remove keyboard text replacement")) {
-        QJsonObject obj = loadReplacementsObject();
+        bool readOk = false;
+        QJsonObject obj = loadReplacementsObject(&readOk);
+        if (!readOk) {
+            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
+            return;
+        }
         obj.remove(key);
         QString err;
         if (!saveReplacementsObject(obj, &err))

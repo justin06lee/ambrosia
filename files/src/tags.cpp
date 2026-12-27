@@ -63,18 +63,32 @@ void Tags::load()
         m_favorites << tag.name;
     static constexpr qint64 kMaxTagsBytes = 4 << 20;
     const QString sp = storePath();
-    if (!QFileInfo(sp).isFile())
+    const QFileInfo fi(sp);
+    if (!fi.exists()) {
+        m_corrupt = false;
         return;
+    }
+    if (!fi.isFile() || fi.size() > kMaxTagsBytes) {
+        m_corrupt = true;
+        return;
+    }
     QFile file(sp);
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly)) {
+        m_corrupt = true;
         return;
+    }
     const QByteArray raw = file.read(kMaxTagsBytes + 1);
-    if (raw.size() > kMaxTagsBytes)
+    if (raw.size() > kMaxTagsBytes) {
+        m_corrupt = true;
         return;
+    }
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_corrupt = true;
         return;
+    }
+    m_corrupt = false;
     const QJsonObject store = doc.object();
     const QJsonArray list = store.value(QStringLiteral("tags")).toArray();
     if (list.isEmpty())
@@ -101,6 +115,8 @@ void Tags::load()
 
 void Tags::save() const
 {
+    if (m_corrupt)
+        return;
     QJsonArray list;
     for (const Tag &tag : m_tags) {
         QJsonObject each{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}};

@@ -631,19 +631,30 @@ void Library::loadDisabled()
     static constexpr qint64 kMaxDisabledStoreBytes = 4 << 20;
     m_disabledFiles.clear();
     m_disabledPaths.clear();
+    m_disabledCorrupt = false;
     const QString dp = disabledStorePath();
-    if (!QFileInfo(dp).isFile())
+    if (!QFileInfo::exists(dp))
         return;
+    if (!QFileInfo(dp).isFile()) {
+        m_disabledCorrupt = true;
+        return;
+    }
     QFile f(dp);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly)) {
+        m_disabledCorrupt = true;
         return;
+    }
     const QByteArray raw = f.read(kMaxDisabledStoreBytes + 1);
-    if (raw.size() > kMaxDisabledStoreBytes)
+    if (raw.size() > kMaxDisabledStoreBytes) {
+        m_disabledCorrupt = true;
         return;
+    }
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject())
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        m_disabledCorrupt = true;
         return;
+    }
     const QJsonObject obj = doc.object();
     for (auto it = obj.constBegin(); it != obj.constEnd(); ++it) {
         QStringList files;
@@ -669,6 +680,8 @@ void Library::loadDisabled()
 
 bool Library::saveDisabled() const
 {
+    if (m_disabledCorrupt)
+        return false;
     const QString confPath = disabledConfigPath();
     const bool hadConf = QFile::exists(confPath);
     QByteArray prevConf;

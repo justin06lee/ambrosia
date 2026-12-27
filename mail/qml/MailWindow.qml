@@ -519,7 +519,21 @@ Window {
         }
     }
     function saveScheduledEmails(list) {
+        const raw = String(Prefs.scheduledEmailsJson || "").trim();
+        if (raw !== "") {
+            try {
+                const cur = JSON.parse(raw);
+                if (!Array.isArray(cur)) {
+                    reportSaveError(qsTr("Couldn’t save scheduled emails: stored schedule is corrupt and was left unchanged."));
+                    return false;
+                }
+            } catch (e) {
+                reportSaveError(qsTr("Couldn’t save scheduled emails: stored schedule is corrupt and was left unchanged."));
+                return false;
+            }
+        }
         Prefs.scheduledEmailsJson = JSON.stringify(list);
+        return true;
     }
     function reconcileSendFromAccount() {
         const pref = String(Prefs.sendFromAccount || "auto").trim();

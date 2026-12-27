@@ -309,18 +309,22 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 def load_state() -> dict[str, Any]:
     state = json.loads(json.dumps(DEFAULT_STATE))
-    raw_text = _read_regular_text(config_file(), 2 << 20)
-    if raw_text is not None:
+    cf = config_file()
+    if cf.exists() or cf.is_symlink():
+        raw_text = _read_regular_text(cf, 2 << 20)
+        if raw_text is None:
+            raise RuntimeError(f"iCloud state file {cf} is unreadable or exceeds 2 MB and was left unchanged")
         try:
             raw = json.loads(raw_text)
-            if isinstance(raw, dict):
-                for k, v in raw.items():
-                    if k in ("services", "lastSync", "partial", "counts", "webservices") and isinstance(v, dict):
-                        state[k].update(v)
-                    else:
-                        state[k] = v
-        except Exception:
-            pass
+        except Exception as exc:
+            raise RuntimeError(f"iCloud state file {cf} is corrupt JSON ({exc}) and was left unchanged") from exc
+        if not isinstance(raw, dict):
+            raise RuntimeError(f"iCloud state file {cf} is not a JSON object and was left unchanged")
+        for k, v in raw.items():
+            if k in ("services", "lastSync", "partial", "counts", "webservices") and isinstance(v, dict):
+                state[k].update(v)
+            else:
+                state[k] = v
     return state
 
 def save_state(state: dict[str, Any]) -> None:
@@ -370,14 +374,17 @@ def secret_set(account: str, kind: str, value: str) -> None:
             pass
     sf = _secrets_file()
     data: dict[str, str] = {}
-    sf_text = _read_regular_text(sf, 1 << 20)
-    if sf_text is not None:
+    if sf.exists() or sf.is_symlink():
+        sf_text = _read_regular_text(sf, 1 << 20)
+        if sf_text is None:
+            raise RuntimeError(f"iCloud secrets file {sf} is unreadable or exceeds 1 MB and was left unchanged")
         try:
             loaded = json.loads(sf_text)
-            if isinstance(loaded, dict):
-                data = loaded
-        except Exception:
-            data = {}
+        except Exception as exc:
+            raise RuntimeError(f"iCloud secrets file {sf} is corrupt JSON ({exc}) and was left unchanged") from exc
+        if not isinstance(loaded, dict):
+            raise RuntimeError(f"iCloud secrets file {sf} is not a JSON object and was left unchanged")
+        data = loaded
     data[f"{account}:{kind}"] = value
     atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
 
@@ -427,18 +434,20 @@ def secret_clear(account: str) -> None:
             except Exception:
                 pass
     sf = _secrets_file()
-    sf_text = _read_regular_text(sf, 1 << 20)
-    if sf_text is not None:
+    if sf.exists() or sf.is_symlink():
+        sf_text = _read_regular_text(sf, 1 << 20)
+        if sf_text is None:
+            raise RuntimeError(f"Refused to overwrite unreadable or oversized secrets file: {sf}")
         try:
             data = json.loads(sf_text)
-            if not isinstance(data, dict):
-                data = {}
-            for k in list(data.keys()):
-                if k.startswith(f"{account}:"):
-                    data.pop(k, None)
-            atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
-        except Exception:
-            sf.unlink(missing_ok=True)
+        except Exception as err:
+            raise RuntimeError(f"Refused to overwrite corrupt secrets file {sf}: {err}") from err
+        if not isinstance(data, dict):
+            raise RuntimeError(f"Refused to overwrite secrets file {sf}: root must be a JSON object")
+        for k in list(data.keys()):
+            if k.startswith(f"{account}:"):
+                data.pop(k, None)
+        atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
 
 # ---------------------------------------------------------------------------
 # HTTP / WebDAV Helpers
@@ -525,14 +534,17 @@ def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     display = state.get("displayName") or "iCloud"
     acc_path = mail_accounts_file()
     accounts: list[dict[str, Any]] = []
-    acc_text = _read_regular_text(acc_path, 4 << 20)
-    if acc_text is not None:
+    if acc_path.exists() or acc_path.is_symlink():
+        acc_text = _read_regular_text(acc_path, 4 << 20)
+        if acc_text is None:
+            raise RuntimeError(f"Refused to overwrite unreadable or oversized mail accounts file: {acc_path}")
         try:
             raw = json.loads(acc_text)
-            if isinstance(raw, list):
-                accounts = [a for a in raw if isinstance(a, dict)]
-        except Exception:
-            accounts = []
+        except Exception as err:
+            raise RuntimeError(f"Refused to overwrite corrupt mail accounts file {acc_path}: {err}") from err
+        if not isinstance(raw, list):
+            raise RuntimeError(f"Refused to overwrite mail accounts file {acc_path}: root must be a JSON array")
+        accounts = [a for a in raw if isinstance(a, dict)]
 
     icloud_entry = {
         "id": "icloud",
@@ -560,16 +572,19 @@ def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
 
 def remove_mail_account(apple_id: str) -> None:
     acc_path = mail_accounts_file()
+    if not (acc_path.exists() or acc_path.is_symlink()):
+        return
     acc_text = _read_regular_text(acc_path, 4 << 20)
     if acc_text is None:
-        return
+        raise RuntimeError(f"Refused to overwrite unreadable or oversized mail accounts file: {acc_path}")
     try:
         raw = json.loads(acc_text)
-        if isinstance(raw, list):
-            kept = [a for a in raw if isinstance(a, dict) and a.get("id") != "icloud" and a.get("email") != apple_id]
-            atomic_write_text(acc_path, json.dumps(kept, indent=2) + "\n", mode=0o600)
-    except Exception:
-        pass
+    except Exception as err:
+        raise RuntimeError(f"Refused to overwrite corrupt mail accounts file {acc_path}: {err}") from err
+    if not isinstance(raw, list):
+        raise RuntimeError(f"Refused to overwrite mail accounts file {acc_path}: root must be a JSON array")
+    kept = [a for a in raw if isinstance(a, dict) and a.get("id") != "icloud" and a.get("email") != apple_id]
+    atomic_write_text(acc_path, json.dumps(kept, indent=2) + "\n", mode=0o600)
 
 # ---------------------------------------------------------------------------
 # Tier 1B: iCloud Calendar (2-Way RFC 4791 CalDAV Sync)
@@ -723,14 +738,17 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     user = state["appleId"]
     cal_state_path = icloud_state_dir() / "caldav-state.json"
     cal_state: dict[str, Any] = {}
-    cs_text = _read_regular_text(cal_state_path, 8 << 20)
-    if cs_text is not None:
+    if cal_state_path.exists() or cal_state_path.is_symlink():
+        cs_text = _read_regular_text(cal_state_path, 8 << 20)
+        if cs_text is None:
+            raise RuntimeError(f"Refused to overwrite unreadable or oversized CalDAV state file: {cal_state_path}")
         try:
             loaded = json.loads(cs_text)
-            if isinstance(loaded, dict):
-                cal_state = loaded
-        except Exception:
-            cal_state = {}
+        except Exception as err:
+            raise RuntimeError(f"Refused to overwrite corrupt CalDAV state file {cal_state_path}: {err}") from err
+        if not isinstance(loaded, dict):
+            raise RuntimeError(f"Refused to overwrite CalDAV state file {cal_state_path}: root must be a JSON object")
+        cal_state = loaded
 
     calendars = _discover_caldav_calendars(user, app_password)
     total_events = 0
@@ -1182,16 +1200,20 @@ def _tier2_state_path() -> Path:
 
 def _load_tier2_state() -> dict[str, dict[str, Any]]:
     base: dict[str, dict[str, Any]] = {"drive": {}, "photos": {}, "notes": {}, "reminders": {}}
-    raw_text = _read_regular_text(_tier2_state_path(), 8 << 20)
-    if raw_text is not None:
+    tp = _tier2_state_path()
+    if tp.exists() or tp.is_symlink():
+        raw_text = _read_regular_text(tp, 8 << 20)
+        if raw_text is None:
+            raise RuntimeError(f"iCloud sync state {tp} is unreadable or exceeds 8 MB and was left unchanged")
         try:
             loaded = json.loads(raw_text)
-            if isinstance(loaded, dict):
-                for k in base:
-                    if isinstance(loaded.get(k), dict):
-                        base[k] = loaded[k]
-        except Exception:
-            pass
+        except Exception as exc:
+            raise RuntimeError(f"iCloud sync state {tp} is corrupt JSON ({exc}) and was left unchanged") from exc
+        if not isinstance(loaded, dict):
+            raise RuntimeError(f"iCloud sync state {tp} is not a JSON object and was left unchanged")
+        for k in base:
+            if isinstance(loaded.get(k), dict):
+                base[k] = loaded[k]
     return base
 
 def _save_tier2_state(t2: dict[str, dict[str, Any]]) -> None:
