@@ -2457,6 +2457,25 @@ Item {
             compare(App.activatedWindows.length, 1);
             compare(App.activatedWindows[0], zrW1);
 
+            // Round ZU: Re-opening the SAME whole group [zr-a.png, zr-b.png] while on index 0
+            // MUST NOT jump zrW1.index to the last picture (1) — only brings zrW1 forward!
+            App.activatedWindows = [];
+            previewMain.open(["file:///tmp/zr-a.png", "file:///tmp/zr-b.png"]);
+            compare(previewMain.windows.length, 1);
+            compare(zrW1.index, 0);
+            compare(App.activatedWindows.length, 1);
+            compare(App.activatedWindows[0], zrW1);
+
+            // And while on index 1, re-opening the same group keeps index 1!
+            zrW1.index = 1;
+            App.activatedWindows = [];
+            previewMain.open(["file:///tmp/zr-a.png", "file:///tmp/zr-b.png"]);
+            compare(previewMain.windows.length, 1);
+            compare(zrW1.index, 1);
+            compare(App.activatedWindows.length, 1);
+            compare(App.activatedWindows[0], zrW1);
+            zrW1.index = 0;
+
             // (2) Opening an overlapping group [zr-b.png, zr-c.png] activates zrW1 on zr-b.png
             //     and opens ONLY the fresh picture [zr-c.png] in a second window!
             App.activatedWindows = [];
