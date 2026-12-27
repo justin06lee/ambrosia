@@ -199,6 +199,8 @@ void App::chooseImage()
         m_choosing = false;
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty())
             Q_EMIT imageChosen(dialog->selectedUrls().constFirst());
+        else
+            Q_EMIT imageChosen(QUrl());
     });
     dialog->winId();
     if (QWindow *handle = dialog->windowHandle()) {
@@ -264,6 +266,8 @@ void App::chooseFolder(const QString &from)
         m_choosing = false;
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty() && dialog->selectedUrls().constFirst().isLocalFile())
             Q_EMIT folderChosen(dialog->selectedUrls().constFirst().toLocalFile());
+        else
+            Q_EMIT folderChosen(QString());
     });
     dialog->winId();
     if (QWindow *handle = dialog->windowHandle()) {

@@ -4389,6 +4389,43 @@ Item {
             verify(amMain.gpuHistoryWin !== null);
             compare(amMain.gpuHistoryWin.title, "GPU History");
 
+            // 3. Round WV deep walkthrough: 0, 1, and 500 processes + hierarchy Key_Left row-index reveal
+            Sampler.processes = [];
+            Sampler.sample();
+            wait(15);
+            compare(amMain.window.rows.length, 0);
+            compare(amMain.window.canQuit, false);
+
+            const bulk = [
+                { pid: 1, ppid: 0, pgid: 1, uid: 0, user: "root", name: "systemd", icon: "", threads: 1, cpu: 0.1, cpuTime: 10, active: false, memory: 8000000, wakeups: 1, read: 0, written: 0, sent: 0, received: 0, sentPackets: 0, receivedPackets: 0, sleep: false, gpu: 0 },
+                { pid: 4242, ppid: 1, pgid: 4242, uid: 1000, user: "justin", name: "ambrosia-shell", icon: "", threads: 8, cpu: 12.5, cpuTime: 45, active: true, memory: 67108864, wakeups: 14, read: 1024, written: 512, sent: 0, received: 0, sentPackets: 0, receivedPackets: 0, sleep: false, gpu: 8.5 },
+                { pid: 8888, ppid: 4242, pgid: 4242, uid: 1000, user: "justin", name: "child-worker", icon: "", threads: 2, cpu: 2.0, cpuTime: 5, active: true, memory: 12000000, wakeups: 2, read: 0, written: 0, sent: 0, received: 0, sentPackets: 0, receivedPackets: 0, sleep: false, gpu: 0 }
+            ];
+            for (let pi = 0; pi < 497; ++pi) {
+                bulk.push({ pid: 9000 + pi, ppid: 1, pgid: 9000 + pi, uid: 1000, user: "justin", name: "worker-" + pi, icon: "", threads: 1, cpu: 0.1, cpuTime: 1, active: false, memory: 4096000, wakeups: 0, read: 0, written: 0, sent: 0, received: 0, sentPackets: 0, receivedPackets: 0, sleep: false, gpu: 0 });
+            }
+            Sampler.processes = bulk;
+            amMain.window.view("all");
+            Sampler.sample();
+            wait(25);
+            compare(amMain.window.rows.length, 500);
+
+            // PID 1 cannot be quit; user PID 4242 can
+            amMain.window.selectRow(1, Qt.NoModifier);
+            compare(amMain.window.canQuit, false);
+            amMain.window.selectRow(4242, Qt.NoModifier);
+            compare(amMain.window.canQuit, true);
+
+            // Hierarchy mode: pressing Left on child PID 8888 selects parent 4242 and passes parent's ROW INDEX (not PID 4242!) to table.reveal
+            amMain.window.view("hierarchy");
+            wait(20);
+            amMain.window.selectRow(8888, Qt.NoModifier);
+            compare(amMain.window.selected, 8888);
+            const ev = ({ key: Qt.Key_Left, modifiers: Qt.NoModifier, accepted: false });
+            amMain.window.keyPressed(ev);
+            compare(ev.accepted, true);
+            compare(amMain.window.selected, 4242);
+
             // Clean up child windows
             if (amMain.cpuUsageWin) amMain.cpuUsageWin.close();
             if (amMain.gpuHistoryWin) amMain.gpuHistoryWin.close();

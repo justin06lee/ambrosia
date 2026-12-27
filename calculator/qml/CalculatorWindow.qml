@@ -295,8 +295,8 @@ Window {
     }
     // Undo/Redo stack for deleting History entries (restores kept.history too).
     property var historyUndoState: Undo.createState(30)
-    readonly property bool canUndoHistory: Undo.canUndo(historyUndoState)
-    readonly property bool canRedoHistory: Undo.canRedo(historyUndoState)
+    readonly property bool canUndoHistory: !programmer && !rpn && !mathNotes && Undo.canUndo(historyUndoState)
+    readonly property bool canRedoHistory: !programmer && !rpn && !mathNotes && Undo.canRedo(historyUndoState)
     readonly property bool hasExpression: !mathNotes && ((sidebar && chosen.length > 0) || rpn || programmer || Boolean(shown.top && String(shown.top).trim() !== ""))
 
     function applyHistoryUndoEntry(entry, direction) {
@@ -741,8 +741,8 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes && (win.activeFocusItem, win.activeTextField() === null); onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
-    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !win.activeTextField() && win.canUndoHistory; onActivated: win.act("undo", win.undoHistory); onActivatedAmbiguously: win.act("undo", win.undoHistory) }
-    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !win.activeTextField() && win.canRedoHistory; onActivated: win.act("redo", win.redoHistory); onActivatedAmbiguously: win.act("redo", win.redoHistory) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && win.canUndoHistory; onActivated: win.act("undo", win.undoHistory); onActivatedAmbiguously: win.act("undo", win.undoHistory) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && win.canRedoHistory; onActivated: win.act("redo", win.redoHistory); onActivatedAmbiguously: win.act("redo", win.redoHistory) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: win.hasExpression; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
     Shortcut {
         sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]
@@ -792,6 +792,7 @@ Window {
         Platform.MenuItem {
             text: "Copy Expression"
             visible: !win.programmer && !win.rpn
+            enabled: win.hasExpression
             onTriggered: win.copyExpression()
         }
         Platform.MenuItem { text: "Paste"; onTriggered: win.paste() }

@@ -625,7 +625,14 @@ Rectangle {
                     .concat(sheets.places.map(place => ({ text: place.name, value: place.path })))
                     .concat([{ text: "" }, { text: "Other…", value: "other:" }])
                 current: sheets.folder
-                onChosen: (value) => value === "other:" ? App.chooseFolder(sheets.folder) : sheets.folder = value
+                onChosen: (value) => {
+                    if (value === "other:") {
+                        if (sheets.window) sheets.window.pendingFolderOp = "";
+                        App.chooseFolder(sheets.folder);
+                    } else {
+                        sheets.folder = value;
+                    }
+                }
                 Shape {
                     x: 10
                     y: 5.5
@@ -661,7 +668,14 @@ Rectangle {
                     size: 13
                     weight: 2
                 }
-                MouseArea { id: more; anchors.fill: parent; onClicked: App.chooseFolder(sheets.folder) }
+                MouseArea {
+                    id: more
+                    anchors.fill: parent
+                    onClicked: {
+                        if (sheets.window) sheets.window.pendingFolderOp = "";
+                        App.chooseFolder(sheets.folder);
+                    }
+                }
             }
             Rectangle { y: 136.5; width: parent.width; height: 1; color: Look.saveRule }
             FormName { y: 162; text: "Name:" }
