@@ -306,11 +306,12 @@ void App::copyLink(const QString &url, const QString &label) const
     cb->setMimeData(mime);
 }
 
-void App::discard(const QUrl &file) const
+bool App::discard(const QUrl &file) const
 {
     const QString path = file.toLocalFile();
-    if (!path.isEmpty() && QFileInfo(path).isFile() && !QFile::moveToTrash(path))
-        QFile::remove(path);
+    if (path.isEmpty() || !QFileInfo(path).isFile())
+        return false;
+    return QFile::moveToTrash(path);
 }
 
 // TextEdit's Settings name an encoding for plain text ("utf-8", "utf-16",

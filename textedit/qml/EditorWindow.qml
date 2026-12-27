@@ -972,15 +972,23 @@ Window {
         // An .rtf that now holds files becomes an .rtfd beside it, as a
         // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
         // document that holds what it has no room for; it stays.
+        const finishConvert = (oldUrl, after) => {
+            if (!word && App.discard(oldUrl) === false) {
+                alert.ask("The original document “" + App.name(oldUrl) + "” could not be moved to the Trash.",
+                          "The converted document “" + name + "” was saved, and the original file was left in place.",
+                          [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                          () => { if (after) after(); });
+                return;
+            }
+            if (after)
+                after();
+        };
         if (holds && !App.isPackage(file) && (!word || files || word === "html")) {
             if (rtfdApproved) {
                 const old = win.file;
                 if (!win.write(String(App.packageFor(old))))
                     return;
-                if (!word)
-                    App.discard(old);
-                if (then)
-                    then();
+                finishConvert(old, then);
                 return;
             }
             const approvedBeforeConvert = approvedStamp === true
@@ -1012,9 +1020,7 @@ Window {
                           const old = win.file;
                           if (!win.write(String(App.packageFor(old))))
                               return;
-                          if (!word)
-                              App.discard(old);
-                          run();
+                          finishConvert(old, run);
                       },
                       "convertRtfd",
                       () => {

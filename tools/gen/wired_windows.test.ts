@@ -291,12 +291,17 @@ QtObject {
     function name(p) { return String(p).split("/").pop(); }
     function nameOf(p) { return String(p).split("/").pop(); }
     property var discardedPaths: []
+    property bool failDiscard: false
     function isPackage(p) { return String(p || "").toLowerCase().endsWith(".rtfd"); }
     function packageFor(p) {
         const s = String(p || "");
         return s.replace(/\.[^/.]+$/, "") + ".rtfd";
     }
-    function discard(p) { discardedPaths = discardedPaths.concat([String(p)]); }
+    function discard(p) {
+        if (failDiscard) return false;
+        discardedPaths = discardedPaths.concat([String(p)]);
+        return true;
+    }
     property var nextRead: null
     function read(p) {
         if (failRead) return { ok: false, error: "File not found." };
@@ -1557,6 +1562,33 @@ Item {
                 compare(edWin.editor.packageWrites.length, 0);
                 compare(App.discardedPaths.length, 0);
                 compare(zmCb3, 0);
+
+                // Round ZO: When App.discard() refuses (Trash failed), Convert to RTFD keeps the saved .rtfd,
+                // leaves the original .rtf untouched, tells the user, and runs continuation only after OK!
+                edWin.file = "file:///tmp/zo-doc.rtf";
+                edWin.diskStamp = "zo-1";
+                App.currentStamp = "zo-1";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                App.discardedPaths = [];
+                App.failDiscard = true;
+                let zoDone = 0;
+                edWin.save(() => { zoDone += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Convert this document to RTFD format?") >= 0);
+                teAlert.answer("ok");
+                compare(edWin.file, "file:///tmp/zo-doc.rtfd");
+                compare(edWin.editor.packageWrites.length, 1);
+                compare(App.discardedPaths.length, 0);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("could not be moved to the Trash") >= 0);
+                verify(teAlert.detail.indexOf("was saved, and the original file was left in place") >= 0);
+                compare(zoDone, 0);
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(zoDone, 1);
+                App.failDiscard = false;
                 edWin.editor.attachments = false;
             }
         }
