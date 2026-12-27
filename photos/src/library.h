@@ -295,6 +295,7 @@ private:
         int jobId = 0;
         QStringList paths;
         QString label;
+        int retryCount = 0;
     };
     QList<PrepareJob> m_prepareQueue;
     bool m_preparingEdits = false;

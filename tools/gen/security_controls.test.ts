@@ -12632,6 +12632,54 @@ int main(int argc, char **argv) {
                 assert(!lib8.preparingEdits());
             }
 
+            // Round YE: changing or reverting an edit while prepareEditedFiles() is running MUST discard
+            // the stale render file (never overwrite m_editFiles with old params!), re-render the newer
+            // edit if uncached, or use the original if reverted!
+            assert(QFile::remove(editFile));
+            assert(QFile::remove(edit2File));
+            {
+                QStringList readyYE, failedYE;
+                bool canceledYE = true;
+                QEventLoop yeLoop;
+                auto conn = QObject::connect(&lib8, &Library::editsPrepared, &yeLoop,
+                                             [&](int, const QStringList &r, const QStringList &f, bool c) {
+                    readyYE = r;
+                    failedYE = f;
+                    canceledYE = c;
+                    yeLoop.quit();
+                });
+                QTimer::singleShot(5000, &yeLoop, &QEventLoop::quit);
+                lib8.prepareEditedFiles({photoPath, photo2}, QStringLiteral("export"));
+                // Mid-flight: switch photoPath from bw=true -> saturated color AND remove its new cache file
+                // so prepareEditedFiles MUST discard the stale B&W render and re-render the newer color edit!
+                QVariantMap newerColor{{"bw", false}, {"exposure", 0.0}, {"saturation", 1.5}};
+                assert(lib8.applyEdits(photoPath, newerColor));
+                const QString newerPath = lib8.editedUrl(photoPath).toLocalFile();
+                assert(newerPath != editFile);
+                assert(QFile::remove(newerPath)); // force re-render of newerColor!
+                // Mid-flight: revert photo2 -> MUST discard stale render and deliver original!
+                lib8.revertEdits(photo2);
+                yeLoop.exec();
+                QObject::disconnect(conn);
+                assert(!canceledYE);
+                assert(failedYE.isEmpty());
+                assert(readyYE.size() == 2);
+                // photoPath MUST hold the newer color render (NOT stale B&W editFile)!
+                assert(!QFileInfo::exists(editFile));
+                assert(lib8.editedUrl(photoPath).toLocalFile() == newerPath);
+                assert(QFileInfo(newerPath).isFile());
+                QImage curImg(newerPath);
+                assert(!curImg.isNull());
+                assert(curImg.pixelColor(12, 12).red() > curImg.pixelColor(12, 12).blue() + 50);
+                // photo2 MUST be reverted (uses original, no stale editFile left behind)!
+                assert(!lib8.hasEdits(photo2));
+                assert(!lib8.editedUrl(photo2).isValid());
+                assert(!QFileInfo::exists(edit2File));
+                // Restore photoPath & photo2 edits for downstream tests
+                assert(lib8.applyEdits(photoPath, QVariantMap{{"bw", true}, {"exposure", 0.1}, {"saturation", 1.0}}));
+                assert(lib8.applyEdits(photo2, QVariantMap{{"bw", false}, {"exposure", 0.0}, {"saturation", 1.5}}));
+            }
+
             // Cancel test: remove cached edits, start prepareEditedFiles, immediately cancel!
             assert(QFile::remove(editFile));
             assert(QFile::remove(edit2File));

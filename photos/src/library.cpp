@@ -2550,11 +2550,18 @@ void Library::startNextPrepareJob()
 
     const QString cacheDir = m_cache;
     QPointer<Library> self(this);
-    m_editPool.start([self, jobId, items, cacheDir, cancelFlag]() {
-        QStringList readyPaths;
-        QStringList failedPaths;
-        QList<QPair<QString, QString>> newlyRendered;
-        readyPaths.reserve(items.size());
+    m_editPool.start([self, job, jobId, items, cacheDir, cancelFlag]() {
+        struct RenderedItem {
+            QString origPath;
+            QVariantMap params;
+            QString renderedPath;
+        };
+        struct FailedItem {
+            QString origPath;
+            QVariantMap params;
+        };
+        QList<RenderedItem> newlyRendered;
+        QList<FailedItem> failedItems;
         int done = 0;
         for (const PrepItem &it : items) {
             if (cancelFlag->load()) {
@@ -2562,10 +2569,15 @@ void Library::startNextPrepareJob()
                     QMetaObject::invokeMethod(app, [self, jobId, newlyRendered]() {
                         if (!self)
                             return;
-                        for (const auto &pair : newlyRendered) {
-                            if (self->m_edits.contains(pair.first)) {
-                                self->m_editFiles.insert(pair.first, pair.second);
-                                self->m_editRenderErrors.remove(pair.first);
+                        for (const RenderedItem &r : newlyRendered) {
+                            if (self->m_edits.contains(r.origPath) && self->m_edits.value(r.origPath) == r.params) {
+                                const QString prev = self->m_editFiles.value(r.origPath);
+                                self->m_editFiles.insert(r.origPath, r.renderedPath);
+                                self->m_editRenderErrors.remove(r.origPath);
+                                if (!prev.isEmpty() && prev != r.renderedPath)
+                                    QFile::remove(prev);
+                            } else {
+                                QFile::remove(r.renderedPath);
                             }
                         }
                         Q_EMIT self->editsPrepared(jobId, {}, {}, true);
@@ -2577,16 +2589,13 @@ void Library::startNextPrepareJob()
                 }
                 return;
             }
-            if (!it.needsRender) {
-                readyPaths.append(it.origPath);
+            if (!it.needsRender)
                 continue;
-            }
             QString renderedPath;
             if (renderEditIntoCache(cacheDir, it.origPath, it.params, &renderedPath)) {
-                newlyRendered.append({it.origPath, renderedPath});
-                readyPaths.append(it.origPath);
+                newlyRendered.append(RenderedItem{it.origPath, it.params, renderedPath});
             } else {
-                failedPaths.append(it.origPath);
+                failedItems.append(FailedItem{it.origPath, it.params});
             }
             ++done;
             if (QCoreApplication *app = QCoreApplication::instance()) {
@@ -2599,21 +2608,73 @@ void Library::startNextPrepareJob()
             }
         }
         if (QCoreApplication *app = QCoreApplication::instance()) {
-            QMetaObject::invokeMethod(app, [self, jobId, readyPaths, failedPaths, newlyRendered]() {
+            QMetaObject::invokeMethod(app, [self, job, jobId, newlyRendered, failedItems]() {
                 if (!self)
                     return;
-                for (const auto &pair : newlyRendered) {
-                    if (self->m_edits.contains(pair.first)) {
-                        self->m_editFiles.insert(pair.first, pair.second);
-                        self->m_editRenderErrors.remove(pair.first);
+                bool touched = false;
+                for (const RenderedItem &r : newlyRendered) {
+                    if (self->m_edits.contains(r.origPath) && self->m_edits.value(r.origPath) == r.params) {
+                        const QString prev = self->m_editFiles.value(r.origPath);
+                        self->m_editFiles.insert(r.origPath, r.renderedPath);
+                        self->m_editRenderErrors.remove(r.origPath);
+                        if (!prev.isEmpty() && prev != r.renderedPath)
+                            QFile::remove(prev);
+                        touched = true;
+                    } else {
+                        // Edit was changed or reverted while rendering: discard stale render file!
+                        QFile::remove(r.renderedPath);
                     }
                 }
-                for (const QString &fp : failedPaths) {
-                    if (self->m_edits.contains(fp))
-                        self->m_editRenderErrors.insert(fp, QStringLiteral("Showing original — saved edits couldn’t be rendered."));
+                QSet<QString> currentFailed;
+                for (const FailedItem &f : failedItems) {
+                    if (self->m_edits.contains(f.origPath) && self->m_edits.value(f.origPath) == f.params) {
+                        self->m_editRenderErrors.insert(f.origPath, QStringLiteral("Showing original — saved edits couldn’t be rendered."));
+                        currentFailed.insert(f.origPath);
+                        touched = true;
+                    }
                 }
-                if (!newlyRendered.isEmpty() || !failedPaths.isEmpty())
+                if (touched)
                     self->tell(false, {});
+
+                // Re-check every path in job.paths against CURRENT m_edits:
+                // - If an edit was removed meanwhile, use the original (ready!).
+                // - If an edit was changed meanwhile and its new render isn't cached yet,
+                //   re-queue this job at the front so the waiting action gets the newer render!
+                bool needsReRender = false;
+                QStringList readyPaths;
+                QStringList failedPaths;
+                for (const QString &p : job.paths) {
+                    if (currentFailed.contains(p)) {
+                        failedPaths.append(p);
+                        continue;
+                    }
+                    if (!self->m_edits.contains(p)) {
+                        readyPaths.append(p);
+                        continue;
+                    }
+                    const QString curCached = self->m_editFiles.value(p);
+                    if (!curCached.isEmpty() && QFileInfo(curCached).isFile()) {
+                        readyPaths.append(p);
+                    } else {
+                        needsReRender = true;
+                    }
+                }
+                if (needsReRender && job.retryCount < 4) {
+                    PrepareJob retryJob = job;
+                    retryJob.retryCount += 1;
+                    self->m_prepareQueue.prepend(retryJob);
+                    if (self->m_activePrepareJobId == jobId) {
+                        self->m_activePrepareJobId = 0;
+                        self->startNextPrepareJob();
+                    }
+                    return;
+                }
+                if (needsReRender) {
+                    for (const QString &p : job.paths) {
+                        if (!readyPaths.contains(p) && !failedPaths.contains(p))
+                            failedPaths.append(p);
+                    }
+                }
                 Q_EMIT self->editsPrepared(jobId, readyPaths, failedPaths, false);
                 if (self->m_activePrepareJobId == jobId) {
                     self->m_activePrepareJobId = 0;
@@ -3652,7 +3713,12 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
     m_editPool.start([self, jobs, cacheDir, outputPath, secondsPerSlide, audioPath, fitToMusic]() {
         QStringList resolved;
         resolved.reserve(jobs.size());
-        QList<QPair<QString, QString>> newlyRendered;
+        struct SlideRendered {
+            QString origPath;
+            QVariantMap params;
+            QString renderedPath;
+        };
+        QList<SlideRendered> newlyRendered;
         for (const SlideJob &j : jobs) {
             if (!j.hasEdits) {
                 resolved.append(j.origPath);
@@ -3675,7 +3741,7 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
                 }
                 return;
             }
-            newlyRendered.append({j.origPath, outPath});
+            newlyRendered.append(SlideRendered{j.origPath, j.params, outPath});
             resolved.append(outPath);
         }
         const bool ok = Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath, fitToMusic);
@@ -3683,9 +3749,15 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
             QMetaObject::invokeMethod(app, [self, ok, outputPath, newlyRendered]() {
                 if (!self)
                     return;
-                for (const auto &pair : newlyRendered) {
-                    if (self->m_edits.contains(pair.first))
-                        self->m_editFiles.insert(pair.first, pair.second);
+                for (const SlideRendered &r : newlyRendered) {
+                    if (self->m_edits.contains(r.origPath) && self->m_edits.value(r.origPath) == r.params) {
+                        const QString prev = self->m_editFiles.value(r.origPath);
+                        self->m_editFiles.insert(r.origPath, r.renderedPath);
+                        if (!prev.isEmpty() && prev != r.renderedPath)
+                            QFile::remove(prev);
+                    } else {
+                        QFile::remove(r.renderedPath);
+                    }
                 }
                 Q_EMIT self->slideshowExported(ok, outputPath);
             }, Qt::QueuedConnection);
