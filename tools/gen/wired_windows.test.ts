@@ -1471,6 +1471,93 @@ Item {
                 compare(edWin.edited, false);
                 compare(zlQuitCount, 1);
                 App.nextRead = null;
+
+                // Round ZM: Convert to RTFD re-checks disk stamp on Convert!
+                // (1) .rtf changes on disk WHILE Convert card is up -> Convert asks diskChanged first (does NOT trash newer .rtf!),
+                //     then Overwrite completes conversion directly without re-asking Convert!
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.rich = true;
+                wait(20);
+                edWin.format = "";
+                edWin.file = "file:///tmp/zm-a.rtf";
+                edWin.diskStamp = "zm-1";
+                App.currentStamp = "zm-1";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                App.discardedPaths = [];
+                let zmCb1 = 0;
+                edWin.save(() => { zmCb1 += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Convert this document to RTFD format?") >= 0);
+                // Another app changes zm-a.rtf while Convert card is up!
+                App.currentStamp = "zm-2";
+                teAlert.answer("ok");
+                // MUST NOT write .rtfd or trash zm-a.rtf yet; MUST ask diskChanged!
+                compare(edWin.editor.packageWrites.length, 0);
+                compare(App.discardedPaths.length, 0);
+                compare(zmCb1, 0);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                // Overwrite completes conversion cleanly (and does not ask Convert a second time!)
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.file, "file:///tmp/zm-a.rtfd");
+                compare(edWin.editor.packageWrites.length, 1);
+                compare(App.discardedPaths.length, 1);
+                compare(zmCb1, 1);
+
+                // (2) User ALREADY approved Overwrite for stamp zm-b2 before Convert card opened ->
+                //     clicking Convert while disk is still zm-b2 does NOT ask the disk question a second time!
+                edWin.file = "file:///tmp/zm-b.rtf";
+                edWin.diskStamp = "zm-b1";
+                App.currentStamp = "zm-b2";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                App.discardedPaths = [];
+                let zmCb2 = 0;
+                edWin.save(() => { zmCb2 += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Convert this document to RTFD format?") >= 0);
+                teAlert.answer("ok");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.file, "file:///tmp/zm-b.rtfd");
+                compare(edWin.editor.packageWrites.length, 1);
+                compare(App.discardedPaths.length, 1);
+                compare(zmCb2, 1);
+
+                // (3) User approved Overwrite for zm-c2, Convert card opened, THEN disk changed AGAIN to zm-c3 ->
+                //     clicking Convert MUST ask diskChanged for zm-c3 before trashing!
+                edWin.file = "file:///tmp/zm-c.rtf";
+                edWin.diskStamp = "zm-c1";
+                App.currentStamp = "zm-c2";
+                edWin.editor.attachments = true;
+                edWin.editor.modified = true;
+                edWin.editor.packageWrites = [];
+                App.discardedPaths = [];
+                let zmCb3 = 0;
+                edWin.save(() => { zmCb3 += 1; });
+                tryCompare(teAlert, "visible", true, 500);
+                teAlert.answer("overwrite");
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("Convert this document to RTFD format?") >= 0);
+                App.currentStamp = "zm-c3";
+                teAlert.answer("ok");
+                compare(edWin.editor.packageWrites.length, 0);
+                compare(App.discardedPaths.length, 0);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+                compare(edWin.editor.packageWrites.length, 0);
+                compare(App.discardedPaths.length, 0);
+                compare(zmCb3, 0);
+                edWin.editor.attachments = false;
             }
         }
     }

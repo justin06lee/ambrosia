@@ -859,7 +859,7 @@ Window {
     // Saves, asking where first when it has no file (the Save panel over
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
-    function save(then, approvedStamp, forceSaveAs) {
+    function save(then, approvedStamp, forceSaveAs, rtfdApproved) {
         // With files in its text it is an .rtfd, a folder; a Word
         // document has room for pictures, but for no other file.
         const holds = rich && hands.attachments;
@@ -899,6 +899,7 @@ Window {
             if (!stampApproved) {
                 if (curStamp === "missing") {
                     const stampAtPrompt = curStamp;
+                    const keepRtfdApproved = Boolean(rtfdApproved);
                     addSaveContinuation("diskMissing", then);
                     alert.ask("The document “" + name + "” was moved or deleted.",
                               "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
@@ -908,7 +909,7 @@ Window {
                               (role) => {
                                   if (role === "overwrite") {
                                       const run = takeSaveContinuations("diskMissing");
-                                      win.save(run, stampAtPrompt);
+                                      win.save(run, stampAtPrompt, false, keepRtfdApproved);
                                   } else if (role === "saveas") {
                                       const run = takeSaveContinuations("diskMissing");
                                       win.save(run, "", true);
@@ -925,13 +926,14 @@ Window {
                                   if (String(App.fileStamp(win.file) || "") === stampAtPrompt)
                                       return true;
                                   const run = takeSaveContinuations("diskMissing");
-                                  Qt.callLater(() => win.save(run, ""));
+                                  Qt.callLater(() => win.save(run, "", false, keepRtfdApproved));
                                   return false;
                               });
                     return;
                 }
                 if (curStamp !== "" && curStamp !== diskStamp) {
                     const stampAtPrompt = curStamp;
+                    const keepRtfdApproved = Boolean(rtfdApproved);
                     addSaveContinuation("diskChanged", then);
                     alert.ask("The document “" + name + "” has been changed by another application.",
                               "Saving will overwrite the changes made on disk since you opened or last saved it.",
@@ -941,7 +943,7 @@ Window {
                               (role) => {
                                   if (role === "overwrite") {
                                       const run = takeSaveContinuations("diskChanged");
-                                      win.save(run, stampAtPrompt);
+                                      win.save(run, stampAtPrompt, false, keepRtfdApproved);
                                   } else if (role === "revert") {
                                       const run = takeSaveContinuations("diskChanged");
                                       if (win.revertFromDisk())
@@ -960,7 +962,7 @@ Window {
                                   if (live === stampAtPrompt)
                                       return true;
                                   const run = takeSaveContinuations("diskChanged");
-                                  Qt.callLater(() => win.save(run, ""));
+                                  Qt.callLater(() => win.save(run, "", false, keepRtfdApproved));
                                   return false;
                               });
                     return;
@@ -971,6 +973,19 @@ Window {
         // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
         // document that holds what it has no room for; it stays.
         if (holds && !App.isPackage(file) && (!word || files || word === "html")) {
+            if (rtfdApproved) {
+                const old = win.file;
+                if (!win.write(String(App.packageFor(old))))
+                    return;
+                if (!word)
+                    App.discard(old);
+                if (then)
+                    then();
+                return;
+            }
+            const approvedBeforeConvert = approvedStamp === true
+                ? true
+                : ((typeof approvedStamp === "string" && approvedStamp !== "") ? approvedStamp : "");
             addSaveContinuation("convertRtfd", then);
             alert.ask("Convert this document to RTFD format?",
                       "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
@@ -981,6 +996,19 @@ Window {
                               return;
                           }
                           const run = takeSaveContinuations("convertRtfd");
+                          // Re-check disk stamp right before converting & trashing the old .rtf:
+                          // if another app changed or deleted it while this card was up (and the
+                          // user hadn't already approved Overwrite for this exact stamp), ask the
+                          // disk question first instead of silently trashing the newer version.
+                          if (approvedBeforeConvert !== true && win.diskStamp !== "" && typeof App.fileStamp === "function") {
+                              const liveStamp = String(App.fileStamp(win.file) || "");
+                              const matchesDisk = (liveStamp === "" || liveStamp === win.diskStamp);
+                              const alreadyApproved = (approvedBeforeConvert !== "" && liveStamp === approvedBeforeConvert);
+                              if (!matchesDisk && !alreadyApproved) {
+                                  win.save(run, "", false, true);
+                                  return;
+                              }
+                          }
                           const old = win.file;
                           if (!win.write(String(App.packageFor(old))))
                               return;
@@ -997,7 +1025,7 @@ Window {
                               return true;
                           const run = takeSaveContinuations("convertRtfd");
                           if (win.file !== "" && !win.closingForSure)
-                              Qt.callLater(() => win.save(run, ""));
+                              Qt.callLater(() => win.save(run, approvedBeforeConvert));
                           return false;
                       });
             return;
