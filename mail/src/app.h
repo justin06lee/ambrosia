@@ -28,6 +28,7 @@ class App : public QObject {
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
     Q_PROPERTY(QString focusMode READ focusMode NOTIFY focusModeChanged)
+    Q_PROPERTY(QStringList customFocusModes READ customFocusModes NOTIFY customFocusModesChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
@@ -62,6 +63,7 @@ public:
     bool showBorders() const;
     bool reduceTransparency() const;
     QString focusMode() const;
+    QStringList customFocusModes() const;
     Q_INVOKABLE bool openExternalUrl(const QString &url) const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
@@ -102,6 +104,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void darkChanged();
     void focusModeChanged();
+    void customFocusModesChanged();
     void accentChanged();
     void raiseRequested();
     void composeMailto(const QString &mailto);
@@ -117,5 +120,7 @@ private:
     static App *s_instance;
     Options m_options;
     bool m_dark = false;
+    QString m_focusMode;
+    QStringList m_customFocusModes;
     KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };

@@ -31,6 +31,7 @@ class Printers : public QObject
     // [{text, value}] of the sizes offered.
     Q_PROPERTY(QVariantList papers READ papers CONSTANT)
     Q_PROPERTY(bool adding READ adding NOTIFY addingChanged)
+    Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
 
 public:
     explicit Printers(QObject *parent = nullptr);
@@ -43,6 +44,8 @@ public:
     void setPaper(const QString &paper);
     QVariantList papers() const;
     bool adding() const { return m_adding; }
+    QString lastError() const { return m_lastError; }
+    Q_INVOKABLE void clearError();
 
     // A driverless (IPP Everywhere) printer at a host name or address, or a
     // whole ipp:// address: addDone(true, "") or addDone(false, why).
@@ -65,6 +68,8 @@ Q_SIGNALS:
     void changed();
     void addingChanged();
     void addDone(bool ok, const QString &message);
+    void lastErrorChanged();
+    void actionError(const QString &message);
 
 private:
     void run(const QString &program, const QStringList &arguments, const char *what);
@@ -79,4 +84,5 @@ private:
     QVariantList m_printers;
     QString m_default;
     QString m_paper;
+    QString m_lastError;
 };

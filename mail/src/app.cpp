@@ -44,14 +44,32 @@ App *App::s_instance = nullptr;
 App::App(const Options &options, QObject *parent)
     : QObject(parent)
     , m_options(options)
+    , m_focusMode(options.appearance.isEmpty() ? kitFocusMode() : QString())
+    , m_customFocusModes(options.appearance.isEmpty() ? kitCustomFocusModes() : QStringList())
 {
     s_instance = this;
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
     kitWatchPalette(this, [this] { emit accentChanged(); });
     kitWatchHighlight(this, [this] {
-        emit accentChanged();
-        emit focusModeChanged();
+        const QString nextFocus = m_options.appearance.isEmpty() ? kitFocusMode() : QString();
+        const QStringList nextCustoms = m_options.appearance.isEmpty() ? kitCustomFocusModes() : QStringList();
+        const bool focusChanged = (nextFocus != m_focusMode);
+        const bool customsChanged = (nextCustoms != m_customFocusModes);
+        if (focusChanged)
+            m_focusMode = nextFocus;
+        if (customsChanged)
+            m_customFocusModes = nextCustoms;
+        // Emit focusModeChanged ONLY when Focus actually changed so accent/wallpaper
+        // edits never undo the user's "Turn Off" Focus filter override.
+        if (focusChanged)
+            emit focusModeChanged();
+        if (customsChanged)
+            emit customFocusModesChanged();
+        if (!focusChanged && !customsChanged)
+            emit accentChanged();
+        else
+            emit accentChanged();
     });
 }
 
@@ -108,7 +126,14 @@ QString App::focusMode() const
 {
     if (!m_options.appearance.isEmpty())
         return {};
-    return kitFocusMode();
+    return m_focusMode;
+}
+
+QStringList App::customFocusModes() const
+{
+    if (!m_options.appearance.isEmpty())
+        return {};
+    return m_customFocusModes;
 }
 
 bool App::openExternalUrl(const QString &url) const

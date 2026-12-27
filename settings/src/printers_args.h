@@ -144,4 +144,27 @@ inline QStringList buildLpadminModifyArgs(const QString &queueName, const QStrin
     args << QStringLiteral("-L") << location.trimmed();
     return args;
 }
+
+// Formats a user-facing error from any CUPS CLI command invoked by Printers::run()
+// (lpadmin, lp, cupsenable, cupsdisable, cancel). Returns "" on clean exit 0.
+inline QString formatPrinterCommandError(
+    const QString &program,
+    const QString &what,
+    int exitCode,
+    bool normalExit,
+    const QString &stderrText)
+{
+    if (normalExit && exitCode == 0)
+        return {};
+    QString msg = stderrText.trimmed();
+    const QString prefix = program.trimmed() + QStringLiteral(": ");
+    if (!program.trimmed().isEmpty() && msg.startsWith(prefix))
+        msg.remove(0, prefix.size());
+    msg = msg.trimmed();
+    if (!msg.isEmpty())
+        return msg;
+    if (!what.trimmed().isEmpty())
+        return QStringLiteral("Couldn't %1.").arg(what.trimmed());
+    return QStringLiteral("The printer command failed.");
+}
 }

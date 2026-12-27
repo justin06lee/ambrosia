@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/speech.h"
 #include "../../kit/titlebar.h"
 
 #include <KWindowShadow>
@@ -319,6 +320,37 @@ void App::zoom(QQuickWindow *window)
 void App::offerWindowMenu(int localX, int localY) const
 {
     kitOfferWindowMenu(localX, localY);
+}
+
+void App::previewSpeech(double rate, double volume, const QString &sample)
+{
+    const QString text = sample.trimmed();
+    if (text.isEmpty())
+        return;
+    const KitSpeechCommand cmd = kitBuildSpeechCommand(
+        rate,
+        volume,
+        text,
+        QStandardPaths::findExecutable(QStringLiteral("spd-say")),
+        QStandardPaths::findExecutable(QStringLiteral("espeak-ng")),
+        QStandardPaths::findExecutable(QStringLiteral("espeak")),
+        QStandardPaths::findExecutable(QStringLiteral("say")),
+        false);
+    if (cmd.program.isEmpty())
+        return;
+    if (!cmd.useStdin) {
+        QProcess::startDetached(cmd.program, cmd.args);
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, proc, &QObject::deleteLater);
+    connect(proc, &QProcess::errorOccurred, proc, [proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            proc->deleteLater();
+    });
+    proc->start(cmd.program, cmd.args);
+    proc->write(text.left(4096).toUtf8());
+    proc->closeWriteChannel();
 }
 
 void App::Show(const QString &pane, const QString &token)

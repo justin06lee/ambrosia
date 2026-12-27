@@ -288,16 +288,7 @@ Page {
             onPlayRequested: {
                 const effRate = customRate ? speechRate : 0.5;
                 const effVol = customVolume ? speechVolume : 1.0;
-                const sample = qsTr("Hello, this is Ambrosia system speech.");
-                if (App.has("spd-say")) {
-                    const spdRate = Math.round((effRate - 0.5) * 140);
-                    const spdVol = Math.round((effVol - 0.5) * 200);
-                    App.run("spd-say", ["-r", String(spdRate), "-i", String(spdVol), "--", sample]);
-                } else if (App.has("espeak-ng")) {
-                    const wpm = Math.round(100 + effRate * 180);
-                    const amp = Math.round(effVol * 200);
-                    App.run("espeak-ng", ["-s", String(wpm), "-a", String(amp), "--", sample]);
-                }
+                App.previewSpeech(effRate, effVol, qsTr("Hello, this is Ambrosia system speech."));
             }
             onCancelled: voiceSheet.close()
             onAccepted: {

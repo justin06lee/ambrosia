@@ -290,21 +290,50 @@ QVariantList Printers::papers() const
     return list;
 }
 
-// Runs one of CUPS's own tools, then reads again.
+void Printers::clearError()
+{
+    if (!m_lastError.isEmpty()) {
+        m_lastError.clear();
+        Q_EMIT lastErrorChanged();
+    }
+}
+
+// Runs one of CUPS's own tools, reports non-zero exit / FailedToStart to UI
+// callers via actionError + lastError, then reads CUPS state again.
 void Printers::run(const QString &program, const QStringList &arguments, const char *what)
 {
     if (dryRun(what)) {
+        clearError();
         read();
         return;
     }
+    const QString whatStr = QString::fromLatin1(what);
     auto *process = new QProcess(this);
-    connect(process, &QProcess::finished, this, [this, process] {
+    connect(process, &QProcess::finished, this, [this, process, program, whatStr](int code, QProcess::ExitStatus status) {
+        process->setReadChannel(QProcess::StandardError);
+        const QString errOut = QString::fromLocal8Bit(process->read(8192));
         process->deleteLater();
+        const QString msg = ambrosia::printers::formatPrinterCommandError(
+            program, whatStr, code, status == QProcess::NormalExit, errOut);
+        if (!msg.isEmpty()) {
+            m_lastError = msg;
+            Q_EMIT lastErrorChanged();
+            Q_EMIT actionError(msg);
+        } else {
+            clearError();
+        }
         read();
     });
-    connect(process, &QProcess::errorOccurred, this, [process](QProcess::ProcessError err) {
-        if (err == QProcess::FailedToStart)
+    connect(process, &QProcess::errorOccurred, this, [this, process, program, whatStr](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
             process->deleteLater();
+            const QString msg = ambrosia::printers::formatPrinterCommandError(
+                program, whatStr, -1, false, tr("Couldn't start %1.").arg(program));
+            m_lastError = msg;
+            Q_EMIT lastErrorChanged();
+            Q_EMIT actionError(msg);
+            read();
+        }
     });
     process->start(program, arguments);
 }

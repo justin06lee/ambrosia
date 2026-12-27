@@ -200,8 +200,25 @@ NMVariantMapMap connectionFor(const QString &ssid, const QString &security, cons
             eap.insert(QStringLiteral("password"), password);
         map[QStringLiteral("802-1x")] = eap;
     }
-    map[QStringLiteral("ipv4")] = {{QStringLiteral("method"), QStringLiteral("auto")}};
-    map[QStringLiteral("ipv6")] = {{QStringLiteral("method"), QStringLiteral("auto")}};
+    QVariantMap ipv4Map{{QStringLiteral("method"), QStringLiteral("auto")}};
+    QVariantMap ipv6Map{{QStringLiteral("method"), QStringLiteral("auto")}};
+    // Inherit any user-saved Wi-Fi service-order route metric so newly joined
+    // networks stay in the chosen Service Order instead of dropping to NM's 600.
+    int savedWifiMetric = -1;
+    for (const Connection::Ptr &c : listConnections()) {
+        if (!c || !c->settings() || c->settings()->connectionType() != ConnectionSettings::Wireless)
+            continue;
+        const auto v4 = c->settings()->setting(Setting::Ipv4).dynamicCast<Ipv4Setting>();
+        const int m = (v4 && v4->routeMetric() >= 0) ? v4->routeMetric() : -1;
+        if (m >= 0 && (savedWifiMetric < 0 || m < savedWifiMetric))
+            savedWifiMetric = m;
+    }
+    if (savedWifiMetric >= 0) {
+        ipv4Map.insert(QStringLiteral("route-metric"), savedWifiMetric);
+        ipv6Map.insert(QStringLiteral("route-metric"), savedWifiMetric);
+    }
+    map[QStringLiteral("ipv4")] = ipv4Map;
+    map[QStringLiteral("ipv6")] = ipv6Map;
     return map;
 }
 }

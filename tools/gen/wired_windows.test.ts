@@ -861,6 +861,7 @@ QtObject {
     property bool hour24: false
     property bool speaking: false
     property string focusMode: ""
+    property var customFocusModes: ["Reading"]
     property bool nextReminderOk: true
     property var reminderCalls: []
     property var openedUrls: []
@@ -904,27 +905,31 @@ QtObject {
                 singleton: true,
                 source: `import QtQuick
 QtObject {
-    property var accounts: [{ id: "acc1", name: "Work", email: "user@example.com" }]
+    property var accounts: [
+        { id: "acc1", name: "Work", email: "user@work1.example" },
+        { id: "acc2", name: "Work", email: "user@work2.example" },
+        { id: "acc3", name: "Personal", email: "user@personal.example" }
+    ]
     property var mailboxes: [{ id: "inbox", name: "Inbox", icon: "inbox", unread: 1 }]
     property var messages: [
         {
-            id: "m1", mailbox: "inbox", accountId: "acc1",
-            sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@example.com",
+            id: "m1", mailbox: "inbox", account: "Work", accountId: "acc1",
+            sender: "Alex <alex@example.com>", from: "alex@example.com", to: "user@work1.example",
             subject: "Q4 Budget Review", body: "Please review.",
             date: "Today", timestamp: 1798000000000, unread: true, flagged: true,
             attachments: [], cc: "", bcc: "", threadId: "t1"
         },
         {
-            id: "m2", mailbox: "inbox", accountId: "acc1",
-            sender: "Weekly Digest <news@list.example>", from: "news@list.example", to: "user@example.com",
+            id: "m2", mailbox: "inbox", account: "Work", accountId: "acc2",
+            sender: "Weekly Digest <news@list.example>", from: "news@list.example", to: "user@work2.example",
             subject: "Weekly Newsletter", body: "Top stories.",
             date: "Today", timestamp: 1797990000000, unread: true, flagged: false,
             listUnsubscribe: "https://list.example/unsub?token=a%2Bb%3Dc%20d",
             attachments: [], cc: "", bcc: "", threadId: "t2"
         },
         {
-            id: "m3", mailbox: "inbox", accountId: "acc1",
-            sender: "Dev List <dev@list.example>", from: "dev@list.example", to: "user@example.com",
+            id: "m3", mailbox: "inbox", account: "Personal",
+            sender: "Dev List <dev@list.example>", from: "dev@list.example", to: "user@personal.example",
             subject: "Release Notes", body: "Changelog.",
             date: "Today", timestamp: 1797980000000, unread: true, flagged: false,
             listUnsubscribe: "mailto:leave@list.example?subject=unsubscribe",
@@ -1183,6 +1188,29 @@ Item {
             App.focusMode = "Work";
             wait(20);
             compare(mailWin.listed.length, 1);
+
+            // Account Focus scope distinguishes two accounts with the SAME name ("Work") by id
+            Prefs.focusFilterScope = "account:acc1";
+            wait(20);
+            compare(mailWin.listed.length, 1);
+            compare(mailWin.listed[0].id, "m1");
+            Prefs.focusFilterScope = "account:acc2";
+            wait(20);
+            compare(mailWin.listed.length, 1);
+            compare(mailWin.listed[0].id, "m2");
+            // Legacy message saved without accountId matches by account name ("Personal")
+            Prefs.focusFilterScope = "account:acc3";
+            wait(20);
+            compare(mailWin.listed.length, 1);
+            compare(mailWin.listed[0].id, "m3");
+            // Custom Focus mode ("Reading") from focusCustomList activates filter cleanly
+            App.focusMode = "Reading";
+            Prefs.focusFilterFocusMode = "Reading";
+            Prefs.focusFilterScope = "vip";
+            wait(20);
+            compare(focusBar.visible, true);
+            compare(mailWin.listed.length, 1);
+            compare(mailWin.listed[0].id, "m1");
 
             // UnsubscribeSuggestionPopover: Unsubscribe opens exact encoded URL & keeps banner visible; Ignore hides it
             const unsubBanner = findByName(mailWin, "mailUnsubscribeBanner");
@@ -1452,8 +1480,11 @@ QtObject {
     property string paper: "iso_a4_210x297mm"
     property var papers: [{ text: "A4", value: "iso_a4_210x297mm" }]
     property bool adding: false
+    property string lastError: ""
     property var testPageCalls: []
     signal addDone(bool ok, string message)
+    signal actionError(string message)
+    function clearError() { lastError = ""; }
     function read() {}
     function printTestPage(n) { testPageCalls = testPageCalls.concat([n]); }
     function setShared(n, s) {}
@@ -1709,8 +1740,11 @@ QtObject {
     property string paper: "iso_a4_210x297mm"
     property var papers: [{ text: "A4", value: "iso_a4_210x297mm" }]
     property bool adding: false
+    property string lastError: ""
     property var testPageCalls: []
     signal addDone(bool ok, string message)
+    signal actionError(string message)
+    function clearError() { lastError = ""; }
     function read() {}
     function printTestPage(n) { testPageCalls = testPageCalls.concat([n]); }
     function setShared(n, s) {}
@@ -2977,10 +3011,13 @@ QtObject {
     property string paper: "na_letter_8.5x11in"
     property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
     property bool adding: false
+    property string lastError: ""
     property bool stayAdding: false
     property var addCalls: []
     property int cancelAddCalls: 0
     signal addDone(bool ok, string msg)
+    signal actionError(string message)
+    function clearError() { lastError = ""; }
     function read() {}
     function add(addr, title, loc) {
         addCalls = addCalls.concat([{ address: addr, title: title, location: loc }]);
@@ -3590,7 +3627,7 @@ QtObject {
             { name: "Network", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Displays", singleton: true, source: `import QtQuick\nQtObject { property var displays: []; function read() {} }` },
             { name: "NightShift", singleton: true, source: `import QtQuick\nQtObject { property bool available: false; function read() {} }` },
-            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property bool adding: false; function read() {} function cancelAdd() {} }` },
+            { name: "Printers", singleton: true, source: `import QtQuick\nQtObject { property bool running: true; property var printers: []; property bool adding: false; property string lastError: ""; signal actionError(string message); function clearError() { lastError = ""; } function read() {} function cancelAdd() {} }` },
             { name: "Privacy", singleton: true, source: `import QtQuick\nQtObject { property string diskEncryption: "off"; function read() {} }` },
             { name: "DateTime", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
             { name: "Region", singleton: true, source: `import QtQuick\nQtObject { function read() {} }` },
@@ -4427,6 +4464,7 @@ QtObject {
     property string firewallBackend: "firewalld"
     property var orderCalls: []
     property bool failNextOrder: false
+    property string nextOrderNotice: ""
     property var savedOrder: [
         { id: "usb0", name: "USB LAN", kind: "ethernet", routeMetric: 100 },
         { id: "eth0", name: "Ethernet", kind: "ethernet", routeMetric: 200 },
@@ -4445,7 +4483,7 @@ QtObject {
         orderCalls = orderCalls.concat([ids]);
         if (failNextOrder) {
             failNextOrder = false;
-            serviceOrderDone(false, "Authorization cancelled.");
+            serviceOrderDone(false, "Authorization cancelled. Previous order was restored.");
             return;
         }
         const byId = {};
@@ -4454,7 +4492,9 @@ QtObject {
         for (let i = 0; i < ids.length; ++i)
             if (byId[ids[i]]) next.push(Object.assign({}, byId[ids[i]], { routeMetric: (i + 1) * 100 }));
         savedOrder = next;
-        serviceOrderDone(true, "");
+        const notice = nextOrderNotice;
+        nextOrderNotice = "";
+        serviceOrderDone(true, notice);
     }
 }`,
             },
@@ -4465,6 +4505,7 @@ QtObject {
 QtObject {
     property bool running: true
     property bool adding: false
+    property string lastError: ""
     property string defaultPrinter: "LaserJet"
     property string paper: "na_letter_8.5x11in"
     property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
@@ -4483,6 +4524,8 @@ QtObject {
         }
     ]
     signal addDone(bool ok, string message)
+    signal actionError(string message)
+    function clearError() { lastError = ""; }
     function read() {}
     function add(a, t, l) {}
     function cancelAdd() {}
@@ -4596,11 +4639,14 @@ Item {
                 wait(25);
                 compare(orderHost.open, true);
                 verify(orderDlg.errorText.indexOf("Authorization cancelled") >= 0);
-                // Retry succeeds -> sheet closes and reopening shows newly saved order!
+                // Retry succeeds with reapply-failed notice -> sheet closes & notice appears on NetworkPage
+                Network.nextOrderNotice = "Order saved; changes will take effect on reconnect.";
                 keyClick(Qt.Key_Return);
                 tryCompare(orderHost, "open", false);
                 compare(Network.orderCalls.length, 2);
                 compare(Network.orderCalls[1], ["eth0", "usb0", "wlan0"]);
+                const orderNotice = findByName(setWin, "networkServiceOrderNotice");
+                verify(orderNotice && orderNotice.text.indexOf("take effect on reconnect") >= 0);
                 moreMenu.chosen("order");
                 tryCompare(orderHost, "opacity", 1.0);
                 compare(orderDlg.services[0].id, "eth0");
@@ -4696,6 +4742,7 @@ QtObject {
     property bool wallpaperTint: false
     property string wallpaperColor: ""
     property var runCalls: []
+    property var previewSpeechCalls: []
     signal showPane(string id)
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
@@ -4706,6 +4753,7 @@ QtObject {
     function openModule(m) {}
     function has(p) { return p === "spd-say"; }
     function run(p, args) { runCalls = runCalls.concat([{ program: p, args: args }]); }
+    function previewSpeech(r, v, s) { previewSpeechCalls = previewSpeechCalls.concat([{ rate: r, volume: v, sample: s }]); }
     function openUrl(u) {}
 }`,
             },
@@ -4754,6 +4802,7 @@ QtObject {
 QtObject {
     property bool running: true
     property bool adding: false
+    property string lastError: ""
     property string defaultPrinter: "LaserJet"
     property string paper: "na_letter_8.5x11in"
     property var papers: [{ text: "US Letter", value: "na_letter_8.5x11in" }]
@@ -4764,13 +4813,18 @@ QtObject {
         { name: "InkJet", title: "Studio InkJet", model: "Epson", location: "Lab", address: "ipp://10.0.0.6", webUrl: "", state: "idle", jobs: 0, isDefault: false, added: true, shared: true, activeJobs: [], markers: [] }
     ]
     signal addDone(bool ok, string message)
+    signal actionError(string message)
+    function clearError() { lastError = ""; }
     function read() {}
     function setShared(n, s) {
         sharedCalls = sharedCalls.concat([{ name: n, shared: s }]);
         if (refuseNextShare) {
             refuseNextShare = false;
+            lastError = "Unauthorized";
+            actionError("Unauthorized");
             return;
         }
+        lastError = "";
         printers = printers.map(p => p.name === n ? Object.assign({}, p, { shared: s }) : p);
     }
     function add(a, t, l) {}
@@ -4868,12 +4922,14 @@ Item {
                 wait(30);
                 compare(psPane.visible, true);
                 compare(psPane.printers.length, 2);
-                compare(psPane.users.length, 3);
+                // Honest users list: CUPS printer-is-shared applies network-wide, never per local user
+                compare(psPane.users.length, 1);
 
-                // Refused toggle on LaserJet keeps shared=false (no optimistic UI lie)
+                // Refused toggle on LaserJet keeps shared=false AND surfaces the CUPS error inline
                 const laserRow = findByName(setWin, "sharingPrinterRow_LaserJet");
                 const inkRow = findByName(setWin, "sharingPrinterRow_InkJet");
-                verify(laserRow && inkRow);
+                const psErrLbl = findByName(setWin, "printerSharingErrorLabel");
+                verify(laserRow && inkRow && psErrLbl);
                 Printers.refuseNextShare = true;
                 mouseClick(laserRow, laserRow.width / 2, laserRow.height / 2, Qt.LeftButton);
                 wait(20);
@@ -4881,14 +4937,17 @@ Item {
                 compare(Printers.sharedCalls[0].name, "LaserJet");
                 compare(Printers.sharedCalls[0].shared, true);
                 compare(psPane.printers[0].shared, false);
+                compare(psErrLbl.visible, true);
+                compare(psErrLbl.text, "Unauthorized");
 
-                // Accepted toggle on InkJet flips shared true -> false
+                // Accepted toggle on InkJet flips shared true -> false & clears error
                 mouseClick(inkRow, inkRow.width / 2, inkRow.height / 2, Qt.LeftButton);
                 wait(20);
                 compare(Printers.sharedCalls.length, 2);
                 compare(Printers.sharedCalls[1].name, "InkJet");
                 compare(Printers.sharedCalls[1].shared, false);
                 compare(psPane.printers[1].shared, false);
+                compare(psErrLbl.visible, false);
 
                 // Clicking "Open Printers & Scanners Settings..." closes sheet and navigates to Printers pane
                 const openPrintersBtn = findByName(setWin, "sharingOpenPrintersBtn");
@@ -4931,10 +4990,9 @@ Item {
                 compare(voiceDlg.customVolume, true);
                 mouseClick(playBtn, playBtn.width / 2, playBtn.height / 2, Qt.LeftButton);
                 wait(15);
-                compare(App.runCalls.length, 1);
-                compare(App.runCalls[0].program, "spd-say");
-                verify(App.runCalls[0].args.indexOf("-r") >= 0);
-                verify(App.runCalls[0].args.indexOf("-i") >= 0);
+                compare(App.previewSpeechCalls.length, 1);
+                verify(App.previewSpeechCalls[0].rate > 0.7 && App.previewSpeechCalls[0].rate < 0.8);
+                verify(App.previewSpeechCalls[0].volume > 0.55 && App.previewSpeechCalls[0].volume < 0.65);
 
                 keyClick(Qt.Key_Return);
                 tryCompare(voiceHost, "open", false);

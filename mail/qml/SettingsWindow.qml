@@ -234,15 +234,30 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 205; topY: 168; text: "Focus filter:" }
             Popup {
+                objectName: "mailFocusFilterModePopup"
                 x: 213; y: 164; width: 220
-                items: [
-                    { text: "Off", value: "" },
-                    { text: "Do Not Disturb", value: "Do Not Disturb" },
-                    { text: "Work", value: "Work" },
-                    { text: "Personal", value: "Personal" },
-                    { text: "Sleep", value: "Sleep" },
-                    { text: "Reduce Interruptions", value: "Reduce Interruptions" },
-                ]
+                items: {
+                    const list = [
+                        { text: "Off", value: "" },
+                        { text: "Do Not Disturb", value: "Do Not Disturb" },
+                        { text: "Work", value: "Work" },
+                        { text: "Personal", value: "Personal" },
+                        { text: "Sleep", value: "Sleep" },
+                        { text: "Reduce Interruptions", value: "Reduce Interruptions" },
+                    ];
+                    const seen = new Set(list.map(x => x.value));
+                    for (const name of (App.customFocusModes || [])) {
+                        const clean = String(name || "").trim();
+                        if (clean !== "" && !seen.has(clean)) {
+                            seen.add(clean);
+                            list.push({ text: clean, value: clean });
+                        }
+                    }
+                    const cur = String(Prefs.focusFilterFocusMode || "").trim();
+                    if (cur !== "" && !seen.has(cur))
+                        list.push({ text: cur, value: cur });
+                    return list;
+                }
                 current: Prefs.focusFilterFocusMode
                 onChosen: (v) => Prefs.focusFilterFocusMode = v
             }

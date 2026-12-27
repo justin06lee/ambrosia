@@ -343,8 +343,17 @@ Window {
         if (focusFilterActive && mailbox === "inbox") {
             const scope = String(Prefs.focusFilterScope || "vip");
             if (scope.startsWith("account:")) {
-                const wantAcc = scope.slice(8);
-                arr = arr.filter(m => String(m.accountId || m.account || "") === wantAcc);
+                const wantId = scope.slice(8);
+                const accObj = (MailStore.accounts || []).find(a => a && String(a.id || "") === wantId);
+                const wantName = accObj ? String(accObj.name || "") : "";
+                arr = arr.filter(m => {
+                    const mid = String(m.accountId || "");
+                    if (mid !== "")
+                        return mid === wantId;
+                    // Legacy saved messages without accountId fall back to matching account name.
+                    const mname = String(m.account || "");
+                    return wantName !== "" ? (mname === wantName) : (mname === wantId);
+                });
             } else {
                 arr = arr.filter(m => Boolean(m.flagged) || MailStore.isVip(m.from || m.sender || ""));
             }

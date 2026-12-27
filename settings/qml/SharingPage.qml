@@ -209,17 +209,25 @@ Page {
         property bool prefOn: false
         property bool useSystem: false
         property string addressHint: ""
+        property string printerError: ""
         function openFor(t, k, on, sys, addr) {
             titleText = t;
             prefKey = k;
             prefOn = on;
             useSystem = !!sys;
             addressHint = addr || "";
+            printerError = "";
             if (k === "sharingPrinter") {
                 Printers.read();
-                Accounts.read();
             }
             open = true;
+        }
+        Connections {
+            target: Printers
+            function onActionError(message) {
+                if (infoSheet.open && infoSheet.prefKey === "sharingPrinter")
+                    infoSheet.printerError = message || "";
+            }
         }
         onAccepted: close()
         Box {
@@ -271,9 +279,14 @@ Page {
             embedded: true
             dark: Look.dark
             statusHeading: Sharing.printerSharing ? qsTr("Printer Sharing is On") : qsTr("Printer Sharing is Off")
+            errorText: infoSheet.printerError
             printers: (Printers.printers ?? []).filter(p => p.added).map(p => ({ name: p.name, title: p.title || p.name, shared: Boolean(p.shared) }))
-            users: [qsTr("Everyone (CUPS network sharing)")].concat((Accounts.users ?? []).map(u => u.fullName || u.name))
-            onPrinterShareToggled: (name, nextShared) => Printers.setShared(name, nextShared)
+            // CUPS printer-is-shared applies network-wide, not per local user.
+            users: [qsTr("Everyone — Can Print (CUPS network sharing)")]
+            onPrinterShareToggled: (name, nextShared) => {
+                infoSheet.printerError = "";
+                Printers.setShared(name, nextShared);
+            }
             onOpenPrintersSettingsRequested: {
                 infoSheet.close();
                 page.settings.choose("printers");

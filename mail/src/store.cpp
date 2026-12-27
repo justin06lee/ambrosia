@@ -675,6 +675,7 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     m[QStringLiteral("read")] = true;
     m[QStringLiteral("flagged")] = false;
     m[QStringLiteral("account")] = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+    m[QStringLiteral("accountId")] = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
     QVariantList attList;
     for (const QString &rawPath : attachments) {
         const QUrl u(rawPath);
@@ -884,7 +885,7 @@ void MailStore::removeAccount(const QString &id)
 }
 
 namespace {
-QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot);
+QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId = QString());
 }
 
 void MailStore::syncAll()
@@ -976,7 +977,8 @@ void MailStore::syncAll()
                     fp.waitForFinished(2000);
                 } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
                     const QString raw = QString::fromUtf8(fp.read(32 << 20));
-                    QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"));
+                    const QString accId = acc.value(QStringLiteral("id")).toString();
+                    QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName, m_dir + QStringLiteral("/attachments"), accId);
                     m[QStringLiteral("id")] = msgId;
                     if (m.value(QStringLiteral("to")).toString().isEmpty())
                         m[QStringLiteral("to")] = email;
@@ -1333,7 +1335,7 @@ QString formatMailDateLabel(const QDateTime &dt)
     return kitFormatShortDate(local.date());
 }
 
-QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot)
+QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName, const QString &attachmentsRoot, const QString &accountId)
 {
     QString norm = raw;
     norm.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
@@ -1389,6 +1391,8 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     msg[QStringLiteral("read")] = false;
     msg[QStringLiteral("flagged")] = false;
     msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Mac") : accountName;
+    if (!accountId.isEmpty())
+        msg[QStringLiteral("accountId")] = accountId;
     const QString unsub = ambrosia::mail::parseListUnsubscribe(headers.value(QStringLiteral("list-unsubscribe")));
     if (!unsub.isEmpty())
         msg[QStringLiteral("listUnsubscribe")] = unsub;
@@ -1414,7 +1418,8 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
         ? QStringLiteral("inbox")
         : mailbox;
     const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
-    QVariantMap msg = parseRfc5322Message(raw, targetBox, accName, m_dir + QStringLiteral("/attachments"));
+    const QString accId = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
+    QVariantMap msg = parseRfc5322Message(raw, targetBox, accName, m_dir + QStringLiteral("/attachments"), accId);
     msg[QStringLiteral("category")] = classifyCategory(msg.value(QStringLiteral("from")).toString(), msg.value(QStringLiteral("subject")).toString());
     m_messages.append(msg);
     save();
@@ -1437,6 +1442,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
         ? QStringLiteral("inbox")
         : mailbox;
     const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+    const QString accId = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
 
     QStringList chunks;
     QString cur;
@@ -1461,7 +1467,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
 
     int added = 0;
     for (const QString &chunk : chunks) {
-        QVariantMap msg = parseRfc5322Message(chunk, targetBox, accName, m_dir + QStringLiteral("/attachments"));
+        QVariantMap msg = parseRfc5322Message(chunk, targetBox, accName, m_dir + QStringLiteral("/attachments"), accId);
         msg[QStringLiteral("category")] = classifyCategory(msg.value(QStringLiteral("from")).toString(), msg.value(QStringLiteral("subject")).toString());
         m_messages.append(msg);
         added++;

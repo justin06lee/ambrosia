@@ -82,6 +82,69 @@ inline double kitSpeechVolume()
     return v;
 }
 
+struct KitSpeechCommand {
+    QString program;
+    QStringList args;
+    bool useStdin = false;
+    bool usedSpdSay = false;
+};
+
+// Single shared speech command builder used by both KitSpeech::speak() and
+// Settings › Accessibility › Read & Speak preview.
+// Default speechVolume = 1.0 preserves exact normal loudness:
+//   - spd-say: omits -i at 1.0 (default 0), scales -100..0 for volume 0.0..1.0
+//   - espeak-ng / espeak: -a 100 at 1.0 (espeak normal amplitude is 100), scales 0..100
+inline KitSpeechCommand kitBuildSpeechCommand(
+    double rate,
+    double volume,
+    const QString &text,
+    const QString &spdSayPath,
+    const QString &espeakNgPath,
+    const QString &espeakPath,
+    const QString &sayPath,
+    bool waitForSpdSay = true)
+{
+    KitSpeechCommand cmd;
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return cmd;
+    const double r = std::isfinite(rate) ? std::clamp(rate, 0.0, 1.0) : 0.5;
+    const double v = std::isfinite(volume) ? std::clamp(volume, 0.0, 1.0) : 1.0;
+    const int spdRate = std::clamp(int(std::lround((r - 0.5) * 140.0)), -70, 70);
+    const int spdVol = std::clamp(int(std::lround((v - 1.0) * 100.0)), -100, 0);
+    const int wpm = std::clamp(int(std::lround(100.0 + r * 180.0)), 100, 280);
+    const int amp = std::clamp(int(std::lround(v * 100.0)), 0, 100);
+
+    if (!spdSayPath.isEmpty()) {
+        cmd.program = spdSayPath;
+        if (waitForSpdSay)
+            cmd.args << QStringLiteral("--wait");
+        cmd.args << QStringLiteral("-r") << QString::number(spdRate);
+        if (spdVol < 0)
+            cmd.args << QStringLiteral("-i") << QString::number(spdVol);
+        cmd.args << QStringLiteral("--") << trimmed.left(16384);
+        cmd.usedSpdSay = true;
+    } else if (!espeakNgPath.isEmpty()) {
+        cmd.program = espeakNgPath;
+        cmd.args << QStringLiteral("-s") << QString::number(wpm)
+                 << QStringLiteral("-a") << QString::number(amp)
+                 << QStringLiteral("--stdin");
+        cmd.useStdin = true;
+    } else if (!espeakPath.isEmpty()) {
+        cmd.program = espeakPath;
+        cmd.args << QStringLiteral("-s") << QString::number(wpm)
+                 << QStringLiteral("-a") << QString::number(amp)
+                 << QStringLiteral("--stdin");
+        cmd.useStdin = true;
+    } else if (!sayPath.isEmpty()) {
+        cmd.program = sayPath;
+        cmd.args << QStringLiteral("-r") << QString::number(wpm)
+                 << QStringLiteral("-f") << QStringLiteral("-");
+        cmd.useStdin = true;
+    }
+    return cmd;
+}
+
 class KitSpeech
 {
 public:
@@ -105,38 +168,21 @@ public:
         if (trimmed.isEmpty())
             return false;
 
-        QString program;
-        QStringList args;
-        bool useStdin = false;
-        m_usedSpdSay = false;
         double rate = 0.5;
         double vol = 1.0;
         kitReadSpeechPrefs(rate, vol);
-        const int spdRate = std::clamp(int(std::lround((rate - 0.5) * 140.0)), -70, 70);
-        const int spdVol = std::clamp(int(std::lround((vol - 0.5) * 200.0)), -100, 100);
-        const int wpm = std::clamp(int(std::lround(100.0 + rate * 180.0)), 100, 280);
-        const int amp = std::clamp(int(std::lround(vol * 200.0)), 0, 200);
-        if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty()) {
-            program = p;
-            args << QStringLiteral("--wait") << QStringLiteral("-r") << QString::number(spdRate)
-                 << QStringLiteral("-i") << QString::number(spdVol)
-                 << QStringLiteral("--") << trimmed.left(16384);
-            m_usedSpdSay = true;
-        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak-ng")); !p.isEmpty()) {
-            program = p;
-            args << QStringLiteral("-s") << QString::number(wpm) << QStringLiteral("-a") << QString::number(amp) << QStringLiteral("--stdin");
-            useStdin = true;
-        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak")); !p.isEmpty()) {
-            program = p;
-            args << QStringLiteral("-s") << QString::number(wpm) << QStringLiteral("-a") << QString::number(amp) << QStringLiteral("--stdin");
-            useStdin = true;
-        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("say")); !p.isEmpty()) {
-            program = p;
-            args << QStringLiteral("-r") << QString::number(wpm) << QStringLiteral("-f") << QStringLiteral("-");
-            useStdin = true;
-        } else {
+        const KitSpeechCommand cmd = kitBuildSpeechCommand(
+            rate,
+            vol,
+            trimmed,
+            QStandardPaths::findExecutable(QStringLiteral("spd-say")),
+            QStandardPaths::findExecutable(QStringLiteral("espeak-ng")),
+            QStandardPaths::findExecutable(QStringLiteral("espeak")),
+            QStandardPaths::findExecutable(QStringLiteral("say")),
+            true);
+        if (cmd.program.isEmpty())
             return false;
-        }
+        m_usedSpdSay = cmd.usedSpdSay;
 
         auto *proc = new QProcess(m_owner);
         m_proc = proc;
@@ -157,8 +203,8 @@ public:
             }
             proc->deleteLater();
         });
-        proc->start(program, args);
-        if (useStdin) {
+        proc->start(cmd.program, cmd.args);
+        if (cmd.useStdin) {
             proc->write(trimmed.left(65536).toUtf8());
             proc->closeWriteChannel();
         }
