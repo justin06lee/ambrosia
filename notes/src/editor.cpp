@@ -1568,6 +1568,53 @@ void Editor::setParagraphs(const QVariantList &paragraphs)
     m_changed.start();
 }
 
+namespace {
+bool isSketchFilename(const QString &nameOrPath)
+{
+    return nameOrPath.endsWith(QLatin1String("-sketch-d.png"))
+        || nameOrPath.endsWith(QLatin1String("-sketch-l.png"));
+}
+
+// Adapt monochrome strokes in transparent Notes sketches when rendering onto a
+// surface of the opposite polarity (e.g. a dark-mode white-ink sketch onto light
+// UI, white PDF paper, or external app clipboard), leaving colored strokes intact.
+QImage adaptSketchForSurface(const QImage &src, const QString &nameOrPath, bool targetDark, bool flattenOnWhite = false)
+{
+    if (src.isNull())
+        return src;
+    const bool adaptLightToDark = targetDark && nameOrPath.endsWith(QLatin1String("-sketch-l.png"));
+    const bool adaptDarkToLight = !targetDark && nameOrPath.endsWith(QLatin1String("-sketch-d.png"));
+    QImage out = src;
+    if (adaptLightToDark || adaptDarkToLight) {
+        out = out.convertToFormat(QImage::Format_ARGB32);
+        for (int y = 0; y < out.height(); ++y) {
+            QRgb *line = reinterpret_cast<QRgb *>(out.scanLine(y));
+            for (int x = 0; x < out.width(); ++x) {
+                const int a = qAlpha(line[x]);
+                if (a == 0)
+                    continue;
+                const int r = qRed(line[x]);
+                const int g = qGreen(line[x]);
+                const int b = qBlue(line[x]);
+                const int spread = qMax(r, qMax(g, b)) - qMin(r, qMin(g, b));
+                if (spread <= 24)
+                    line[x] = qRgba(255 - r, 255 - g, 255 - b, a);
+            }
+        }
+        out = out.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    }
+    if (flattenOnWhite && isSketchFilename(nameOrPath)) {
+        QImage flat(out.size(), QImage::Format_ARGB32_Premultiplied);
+        flat.fill(Qt::white);
+        QPainter p(&flat);
+        p.drawImage(0, 0, out);
+        p.end();
+        return flat;
+    }
+    return out;
+}
+} // namespace
+
 void Editor::copy()
 {
     if (m_start == m_end)
@@ -1607,12 +1654,15 @@ void Editor::copy()
     const QString text = lines.join(QLatin1Char('\n')).remove(pictureChar);
     if (!text.isEmpty())
         data->setText(text);
-    // A picture by itself is a picture to other programs too.
+    // A picture by itself is a picture to other programs too. For sketches,
+    // adapt dark-mode white strokes to dark ink on a white backing so pasting
+    // into TextEdit, Preview, or Mail is readable in any theme (Notes-to-Notes
+    // paste uses ourMime and preserves the original transparent sketch file).
     if (m_end - m_start == 1) {
         const QString file = pictureAt(m_start);
         const QImage image = file.isEmpty() ? QImage() : QImage(file);
         if (!image.isNull())
-            data->setImageData(image);
+            data->setImageData(isSketchFilename(file) ? adaptSketchForSurface(image, file, false, true) : image);
     }
     data->setData(ourMime, QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Compact));
     if (QClipboard *cb = QGuiApplication::clipboard())
@@ -2574,24 +2624,8 @@ void Editor::drawObject(QPainter *painter, const QRectF &rect, QTextDocument *, 
     QImage drawn = m_drawn.value(cacheKey);
     if (drawn.size() != wanted) {
         drawn = full.size() == wanted ? full : full.scaled(wanted, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        if (adaptLightToDark || adaptDarkToLight) {
-            drawn = drawn.convertToFormat(QImage::Format_ARGB32);
-            for (int y = 0; y < drawn.height(); ++y) {
-                QRgb *line = reinterpret_cast<QRgb *>(drawn.scanLine(y));
-                for (int x = 0; x < drawn.width(); ++x) {
-                    const int a = qAlpha(line[x]);
-                    if (a == 0)
-                        continue;
-                    const int r = qRed(line[x]);
-                    const int g = qGreen(line[x]);
-                    const int b = qBlue(line[x]);
-                    const int spread = qMax(r, qMax(g, b)) - qMin(r, qMin(g, b));
-                    if (spread <= 24)
-                        line[x] = qRgba(255 - r, 255 - g, 255 - b, a);
-                }
-            }
-            drawn = drawn.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-        }
+        if (adaptLightToDark || adaptDarkToLight)
+            drawn = adaptSketchForSurface(drawn, name, m_dark, false);
         if (m_drawn.size() >= 32)
             m_drawn.clear();
         m_drawn.insert(cacheKey, drawn);
@@ -2998,7 +3032,8 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
             image.setName(QStringLiteral("picture:") + name);
             image.setWidth(wide);
             image.setHeight(wide * natural.height() / qMax(1, natural.width()));
-            paper.addResource(QTextDocument::ImageResource, QUrl(image.name()), self->master(name));
+            const QImage paperImg = adaptSketchForSurface(self->master(name), name, false, false);
+            paper.addResource(QTextDocument::ImageResource, QUrl(image.name()), paperImg);
             cursor.insertImage(image);
         }
     }
