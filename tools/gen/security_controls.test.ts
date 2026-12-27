@@ -14420,13 +14420,31 @@ int main(int argc, char **argv) {
                         QSettings diskCleared(yxIni, QSettings::IniFormat);
                         assert(diskCleared.value(QStringLiteral("recentFolders")).toStringList().isEmpty());
                     }
-                    // Read-only dir -> clear returns false cleanly!
+                    // Read-only dir -> clear returns false cleanly AND restarts debounce timer for pending visits (Round ZG)!
                     assert(bufClear.record(QUrl::fromLocalFile(madeDirs[1])));
                     assert(QFile::setPermissions(yxIni, QFileDevice::ReadOwner));
                     assert(QFile::setPermissions(yxDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
                     assert(!bufClear.clear(yxS, &hsClear, 5000));
+                    assert(bufClear.isDirty());
+                    assert(bufClear.timer().isActive());
                     assert(QFile::setPermissions(yxDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
                     assert(QFile::setPermissions(yxIni, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+                    // Verify the restarted timer flushes the pending visit once writable again:
+                    {
+                        QEventLoop zgFlushLoop;
+                        QObject::connect(&bufClear.timer(), &QTimer::timeout, &app, [&]() {
+                            bufClear.flush(yxS, &hsClear, 50);
+                            zgFlushLoop.quit();
+                        });
+                        QTimer::singleShot(1500, &zgFlushLoop, &QEventLoop::quit);
+                        zgFlushLoop.exec();
+                        assert(!bufClear.isDirty());
+                        QSettings diskZg(yxIni, QSettings::IniFormat);
+                        assert(diskZg.value(QStringLiteral("recentFolders")).toStringList()
+                               == (QStringList{QUrl::fromLocalFile(madeDirs[1]).toString()}));
+                        // Clear again so subsequent Round ZA test starts with empty recentFolders as expected
+                        assert(bufClear.clear(yxS, &hsClear, 5000));
+                    }
                 }
 
                 // 4i) Round ZA: Process B writes recentFolders externally; BEFORE A's watcher fires,
