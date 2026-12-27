@@ -6191,7 +6191,8 @@ int main(int argc, char **argv) {
         assert(::chmod(QFile::encodeName(cfgDir).constData(), 0500) == 0);
         errs.clear();
         c.deleteChat("welcome-ambrosia");
-        assert(!errs.isEmpty());
+        assert(!errs.isEmpty() && errs.last().contains("delete conversation"));
+        assert(c.statusText().contains("delete conversation"));
         assert(c.isPinned("welcome-ambrosia"));
         assert(c.chats().size() == chatsBefore);
         assert(::chmod(QFile::encodeName(cfgDir).constData(), 0700) == 0);
