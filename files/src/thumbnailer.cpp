@@ -282,16 +282,16 @@ QImage textPage(QFile &file, int box)
     const QByteArray head = file.read(3000);
     if (head.isEmpty() || head.contains('\0'))
         return {};
-    const int height = std::max(box, 256), width = qRound(height * 8.5 / 11);
+    const int height = std::max(box, 256), width = qRound(height * 3.0 / 4.0);
     QImage page(width, height, QImage::Format_ARGB32_Premultiplied);
     page.fill(Qt::white);
     QPainter painter(&page);
     painter.setRenderHint(QPainter::TextAntialiasing);
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    font.setPixelSize(std::max(4, height / 58));
+    font.setPixelSize(std::max(5, height / 46));
     painter.setFont(font);
-    painter.setPen(QColor(0x1d, 0x1d, 0x1f));
-    const qreal margin = width * 0.065, top = height * 0.055;
+    painter.setPen(QColor(0x3a, 0x3a, 0x3c));
+    const qreal margin = width * 0.08, top = height * 0.065;
     painter.setClipRect(QRectF(margin, top, width - 2 * margin, height - 2 * top));
     painter.drawText(QRectF(margin, top, width - 2 * margin, height * 2), Qt::TextWordWrap | Qt::AlignLeft | Qt::AlignTop,
                      QString::fromUtf8(head).replace(QLatin1Char('\t'), QLatin1String("    ")));
@@ -373,12 +373,12 @@ void blurAlpha(QImage &image, int r)
     }
 }
 
-// Finder's thumbnail as an icon, box pixels square: fitted into 9/10 of it,
-// its corners rounded (6 pt of 64 for a picture, 8.5 for a page), a lighter
-// hairline inside its edge and a soft shadow under it, and a faint dark
-// line round its edge, which is all that tells a white page from a white
-// window in Light. Art with clear corners (an alpha channel) keeps its own
-// shape, unframed.
+// Finder's thumbnail as an icon, box pixels square: fitted into 7/8 of it
+// (56×42 pt for 4:3 photos, 42×56 pt for text pages at iconSize=64, measured
+// live on macOS 27.3), its corners rounded (6 pt of 64 for a picture, 7 pt for
+// a page), a 1 pt 25% white hairline inside its edge and a soft shadow under
+// it, plus a faint dark line round its edge so white pages read in Light. Art
+// with clear corners (an alpha channel) keeps its own shape, unframed.
 QImage framed(const QImage &image, int box, bool page = false)
 {
     if (box <= 0)
@@ -387,10 +387,10 @@ QImage framed(const QImage &image, int box, bool page = false)
     out.fill(Qt::transparent);
     if (image.isNull())
         return out;
-    const int inner = box * 9 / 10;
+    const int inner = box * 7 / 8;
     const QSize size = image.width() > inner || image.height() > inner ? image.size().scaled(inner, inner, Qt::KeepAspectRatio) : image.size();
     const QImage content = image.size() == size ? image : image.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    const QRectF rect((box - size.width()) / 2, (box - size.height()) / 2, size.width(), size.height());
+    const QRectF rect((box - size.width()) / 2.0, (box - size.height()) / 2.0, size.width(), size.height());
     QPainter painter(&out);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
@@ -403,30 +403,32 @@ QImage framed(const QImage &image, int box, bool page = false)
         painter.drawImage(rect.topLeft(), content);
         return out;
     }
-    const qreal radius = std::min(box * (page ? 17 : 12) / 128.0, std::min(rect.width(), rect.height()) / 4);
-    // The shadow: the shape a point lower, blurred, at a quarter black.
+    const qreal radius = std::min(box * 10 / 128.0, std::min(rect.width(), rect.height()) / 4.0);
+    // Soft downward drop shadow matching macOS 27.3 Icon View (~16% peak at bottom edge, 5 pt fade).
     QImage shadow(box, box, QImage::Format_ARGB32_Premultiplied);
     shadow.fill(Qt::transparent);
     {
         QPainter shade(&shadow);
         shade.setRenderHint(QPainter::Antialiasing);
         shade.setPen(Qt::NoPen);
-        shade.setBrush(QColor(0, 0, 0, 72));
-        shade.drawRoundedRect(rect.translated(0, box / 64.0), radius, radius);
+        shade.setBrush(QColor(0, 0, 0, 58));
+        shade.drawRoundedRect(rect.translated(0, box / 32.0), radius, radius);
     }
-    blurAlpha(shadow, std::max(1, qRound(box / 48.0)));
+    blurAlpha(shadow, std::max(1, qRound(box / 30.0)));
     painter.drawImage(0, 0, shadow);
-    painter.setPen(QPen(QColor(0, 0, 0, 46), std::max(1.0, box / 96.0)));
+    const qreal stroke = std::max(1.0, box / 64.0);
+    painter.setPen(QPen(QColor(0, 0, 0, 16), std::max(1.0, stroke * 0.5)));
     painter.setBrush(Qt::NoBrush);
     painter.drawRoundedRect(rect.adjusted(-0.5, -0.5, 0.5, 0.5), radius + 0.5, radius + 0.5);
     QPainterPath shape;
     shape.addRoundedRect(rect, radius, radius);
     painter.setClipPath(shape);
     painter.drawImage(rect, content);
-    painter.setClipping(false);
-    painter.setPen(QPen(QColor(255, 255, 255, 120), std::max(1.0, box / 96.0)));
+    // 1 pt 25% white inner border (measured live on macOS 27.3 Photo.png: alpha 0.252)
+    painter.setPen(QPen(QColor(255, 255, 255, 64), stroke * 2.0));
     painter.setBrush(Qt::NoBrush);
-    painter.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), radius - 0.5, radius - 0.5);
+    painter.drawRoundedRect(rect, radius, radius);
+    painter.setClipping(false);
     return out;
 }
 
