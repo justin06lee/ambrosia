@@ -110,7 +110,7 @@ Singleton {
     property alias searchClipboard: adapter.searchClipboard
     property alias searchClipboardDuration: adapter.searchClipboardDuration
     property alias searchClipboardClearedAt: adapter.searchClipboardClearedAt
-    property alias searchImprove: adapter.searchImprove
+    property alias searchSaveHistory: adapter.searchSaveHistory
     // How the desktop's icons are ordered: "name", "kind" or "date", whether
     // files are grouped into macOS Desktop Stacks by kind, whether icons are
     // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
@@ -183,7 +183,7 @@ Singleton {
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsNoBadge", "notificationsMuteSound", "notificationsAlerts", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
-        "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "searchClipboard", "searchClipboardDuration", "searchClipboardClearedAt", "searchImprove", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
+        "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "searchClipboard", "searchClipboardDuration", "searchClipboardClearedAt", "searchSaveHistory", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "speechVolume", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
@@ -358,7 +358,7 @@ Singleton {
             property bool searchClipboard: false
             property string searchClipboardDuration: "8h"
             property double searchClipboardClearedAt: 0
-            property bool searchImprove: true
+            property bool searchSaveHistory: true
             property string desktopSort: "name"
             property bool desktopStacks: false
             property string desktopStackGroup: "kind"

@@ -1027,7 +1027,7 @@ PanelWindow {
     }
 
     function noteQuery(q) {
-        if (!Settings.searchImprove) return;
+        if (!Settings.searchSaveHistory) return;
         const clean = String(q ?? "").trim();
         if (!clean) return;
         const cur = Array.from(Settings.searchHistory ?? []);

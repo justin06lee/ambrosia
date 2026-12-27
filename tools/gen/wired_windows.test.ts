@@ -5077,6 +5077,20 @@ Item {
                 compare(clipDur.enabled, false);
                 compare(clipClear.enabled, false);
 
+                // Round VG: Save Recent Searches switch is explicitly named & wired; Help Improve Search is disabled Not available
+                const saveHistSw = findByName(setWin, "spotlightSaveHistorySwitch");
+                const improveRow = findByName(setWin, "spotlightImproveSearchRow");
+                verify(saveHistSw && improveRow);
+                compare(improveRow.enabled, false);
+                if (flick) {
+                    const hy = saveHistSw.mapToItem(flick.contentItem, 0, 0).y;
+                    flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, hy - flick.height / 2));
+                }
+                wait(25);
+                mouseClick(saveHistSw, saveHistSw.width / 2, saveHistSw.height / 2, Qt.LeftButton);
+                wait(20);
+                compare(Preferences.all.searchSaveHistory, false);
+
                 // Round VB: MenuBarPage Live Activities wired + unbacked Control Gallery / fastUser / timeMachine / vpn / weather disabled
                 setWin.choose("menubar");
                 wait(50);
