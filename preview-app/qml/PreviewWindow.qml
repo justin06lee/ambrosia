@@ -378,6 +378,8 @@ Window {
             win.close();
             return;
         }
+        if (view && view.removedAt)
+            view.removedAt(at);
         const next = files.slice();
         next.splice(at, 1);
         win.files = next;
@@ -409,10 +411,19 @@ Window {
     function save() {
         let all = true;
         let savedAny = false;
-        // (Markup's marks become part of their pictures first.)
-        view?.burnAll();
+        const burnFailed = {};
+        if (view && view.burn) {
+            for (const i of changedOnes()) {
+                if (!view.burn(i)) {
+                    burnFailed[i] = true;
+                    all = false;
+                }
+            }
+        }
         const turns = Object.assign({}, view?.turns ?? {});
         for (const i of changedOnes()) {
+            if (burnFailed[i])
+                continue;
             if (App.save(files[i], turns[i] ?? 0)) {
                 turns[i] = 0;
                 if (view && view.forgetAt)
@@ -676,6 +687,8 @@ Window {
     // with a little ground above and below, a PDF's first page at actual
     // size beside the sidebar, either as far as the screen has room.
     function arrange() {
+        if (!files || files.length === 0)
+            return;
         const screen = { width: Screen.width - 2 * Look.screenSide, height: Screen.height - Look.screenTop - Look.screenBottom };
         const chrome = (side) => ({ side: side, toolbar: Look.toolbar, margin: Look.pictureMargin, beside: Look.pagesBeside, minWidth: Look.minWidth, minHeight: Look.minHeight });
         if (pdf) {
@@ -1385,6 +1398,7 @@ Window {
         }
         AdjustColorCard {
             id: adjustColorCard
+            objectName: "adjustColorCard"
             anchors.fill: parent
             window: win
         }
