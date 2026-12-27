@@ -116,13 +116,10 @@ void Tags::load()
 void Tags::save() const
 {
     if (m_corrupt) {
-        if (!m_corruptWarned) {
-            m_corruptWarned = true;
-            App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Tag changes couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.").arg(storePath())},
-            });
-        }
+        App::tell({
+            {QStringLiteral("heading"), QStringLiteral("Tag changes couldn’t be saved.")},
+            {QStringLiteral("detail"), QStringLiteral("“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.").arg(storePath())},
+        });
         return;
     }
     QJsonArray list;

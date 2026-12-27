@@ -95,6 +95,9 @@ public:
     // File ▸ Print…: render a single-typeface Waterfall+Alphabet specimen or
     // multi-family Catalog PDF at 72pt 1:1 for kit/Printing.qml & CUPS.
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
+    // Back up one corrupt key's raw value beside Font Book's settings file
+    // before resetting only that key; returns the backup file path, or "" on failure.
+    Q_INVOKABLE QString backupCorruptKey(const QString &keyName, const QString &rawValue) const;
 
 public Q_SLOTS:
     // A second launch: open these font files (none: bring the window

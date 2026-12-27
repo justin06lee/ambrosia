@@ -1305,15 +1305,21 @@ Window {
         smartSheetOpen = true;
     }
     function saveSmartFolder(id, name, smart, matchMode, rules) {
-        smartSheetOpen = false;
         const cleanName = String(name || "").trim() || "New Smart Folder";
         if (!smart) {
             const fault = Logic.nameFault(cleanName, folderNames);
-            if (fault === "" && Store.createFolder(cleanName)) {
-                folderNames = Array.from(Store.folders());
-                sidebarShown = true;
-                chooseFolder(cleanName);
+            if (fault !== "") {
+                reportSaveError(fault);
+                return;
             }
+            if (!Store.createFolder(cleanName)) {
+                reportSaveError("Couldn’t create folder “" + cleanName + "”. Check that your Notes folder is writable.");
+                return;
+            }
+            smartSheetOpen = false;
+            folderNames = Array.from(Store.folders());
+            sidebarShown = true;
+            chooseFolder(cleanName);
             return;
         }
         const cleanRules = (rules || []).map(r => ({ kind: String(r.kind || "tags"), value: String(r.value ?? "") }));
@@ -1323,26 +1329,20 @@ Window {
         const prev = smartFolders;
         const next = exists ? smartFolders.map(s => s.id === finalId ? entry : s) : smartFolders.concat([entry]);
         if (!Store.saveSmartFolders(next)) {
-            if (!smartFoldersCorruptWarned) {
-                smartFoldersCorruptWarned = true;
-                reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged. Fix or move it aside to recover.");
-            }
+            reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.");
             smartFolders = prev;
             return;
         }
+        smartSheetOpen = false;
         smartFolders = next;
         sidebarShown = true;
         chooseFolder(Logic.smartPrefix + finalId);
     }
-    property bool smartFoldersCorruptWarned: false
     function deleteSmartFolder(id) {
         const prev = smartFolders;
         const next = smartFolders.filter(s => s.id !== id);
         if (!Store.saveSmartFolders(next)) {
-            if (!smartFoldersCorruptWarned) {
-                smartFoldersCorruptWarned = true;
-                reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged. Fix or move it aside to recover.");
-            }
+            reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.");
             smartFolders = prev;
             return;
         }

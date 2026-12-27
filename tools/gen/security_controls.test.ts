@@ -9164,6 +9164,13 @@ QtObject {
     function exportFonts(w, l, fs) {}
     function makePrintPdf(m, f, s) { return false; }
     function takeFiles() { return []; }
+    property var backupCalls: []
+    property bool failNextBackup: false
+    function backupCorruptKey(k, v) {
+        backupCalls = backupCalls.concat([{ key: k, raw: v }]);
+        if (failNextBackup) { failNextBackup = false; return ""; }
+        return "/tmp/ambrosia-fontbook.conf.corrupt-" + k + ".txt";
+    }
 }
 `,
             );
@@ -9315,7 +9322,60 @@ Item {
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
             compare(Boolean(Library.disabledMap["Ambrosia Mono"]), true);
 
-            // 8) Round WV: 0, 1, and 500 font families scale cleanly
+            // 8) Round XW: corrupt smartCollections answers EVERY Save click, keeps SmartCollectionSheet open
+            //    with typed name, and Reset Key backs up ONLY that key before resetting it!
+            const findByType = (root, propName) => {
+                if (!root) return null;
+                if (typeof root[propName] !== "undefined" && root !== win) return root;
+                const kids = root.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findByType(kids[i], propName);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            const smartSheet = findByType(win.contentItem, "collectionName");
+            const fbAlert = findByType(win.contentItem, "focusedIndex");
+            verify(smartSheet !== null);
+            verify(fbAlert !== null);
+            win.smartCollectionsCorrupt = true;
+            win.newSmartCollection();
+            verify(smartSheet.visible);
+            smartSheet.collectionName = "Display Faces";
+            // 1st Save click -> alert opens, sheet stays open with typed name!
+            smartSheet.submit();
+            verify(smartSheet.visible);
+            compare(smartSheet.collectionName, "Display Faces");
+            verify(fbAlert.visible);
+            compare(fbAlert.buttons.length, 2);
+            fbAlert.answer("cancel"); // Leave As Is
+            compare(fbAlert.visible, false);
+            compare(win.smartCollectionsCorrupt, true);
+            // 2nd Save click -> MUST answer AGAIN (never silenced on explicit Save!)
+            smartSheet.submit();
+            verify(smartSheet.visible);
+            compare(smartSheet.collectionName, "Display Faces");
+            verify(fbAlert.visible);
+            // If backup fails, key MUST stay corrupt & untouched!
+            App.failNextBackup = true;
+            fbAlert.answer("reset");
+            compare(win.smartCollectionsCorrupt, true);
+            verify(fbAlert.visible); // error alert shown
+            fbAlert.answer("ok");
+            // 3rd Save click -> Reset Key with working backup backs up key & resets ONLY smartCollections!
+            smartSheet.submit();
+            verify(fbAlert.visible);
+            fbAlert.answer("reset");
+            compare(win.smartCollectionsCorrupt, false);
+            verify(App.backupCalls.length >= 2);
+            compare(App.backupCalls[App.backupCalls.length - 1].key, "window/smartCollections");
+            // Now Save succeeds and closes the sheet!
+            smartSheet.submit();
+            compare(smartSheet.visible, false);
+            compare(win.smartCollections.length, 1);
+            compare(win.smartCollections[0].name, "Display Faces");
+
+            // 9) Round WV: 0, 1, and 500 font families scale cleanly
             Library.extraFamilies = [];
             compare(win.listedFamilies.length, 0);
             const bulkFams = [];
@@ -10306,6 +10366,7 @@ QtObject {
     function chooseFonts() {}
     function exportFonts(w, n, f) {}
     function makePrintPdf(m, t, p) { return true; }
+    function backupCorruptKey(k, v) { return "/tmp/fb-bak.txt"; }
 }
 `,
                 },
@@ -13211,9 +13272,14 @@ int main(int argc, char **argv) {
     assert(kitNoteRecent(QStringLiteral("xrapp"), QUrl::fromLocalFile(doc), &reportedPath));
     assert(kitRecents(QStringLiteral("xrapp")).contains(QUrl::fromLocalFile(doc).toString()));
 
-    // 2) FolderViewPrefs returns false on corrupt JSON (so Prefs can alert once per launch!)
-    const QString ini = tmpDir + "/files.ini";
+    // 2) FolderViewPrefs returns false on corrupt JSON, AND Round XW surgical single-key
+    //    backupAndResetKey() backs up ONLY the broken key beside files.ini before resetting it
+    //    (leaving every other setting untouched, and refusing if the backup cannot be written)!
+    const QString iniDir = tmpDir + "/ini-box";
+    assert(QDir().mkpath(iniDir));
+    const QString ini = iniDir + "/files.ini";
     QSettings settings(ini, QSettings::IniFormat);
+    settings.setValue(QStringLiteral("otherSetting"), QStringLiteral("keep-me"));
     settings.setValue(QStringLiteral("folderViewsJson"), QStringLiteral("{broken"));
     settings.setValue(QStringLiteral("folderOptionsJson"), QStringLiteral("[broken]"));
     settings.sync();
@@ -13223,6 +13289,26 @@ int main(int argc, char **argv) {
     assert(!FolderViewPrefs::clearOptions(settings, QUrl::fromLocalFile(tmpDir)));
     assert(settings.value(QStringLiteral("folderViewsJson")).toString() == QStringLiteral("{broken"));
     assert(settings.value(QStringLiteral("folderOptionsJson")).toString() == QStringLiteral("[broken]"));
+
+    // Read-only dir: backup cannot be written -> MUST return false and leave broken key untouched!
+    QString bakPath;
+    assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+    assert(!FolderViewPrefs::backupAndResetKey(settings, QStringLiteral("folderViewsJson"), &bakPath));
+    assert(bakPath.isEmpty());
+    assert(settings.value(QStringLiteral("folderViewsJson")).toString() == QStringLiteral("{broken"));
+    assert(settings.value(QStringLiteral("otherSetting")).toString() == QStringLiteral("keep-me"));
+    assert(QFile::setPermissions(iniDir, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+
+    // Writable dir: backs up "{broken" beside files.ini, removes ONLY folderViewsJson, keeps otherSetting + folderOptionsJson!
+    assert(FolderViewPrefs::backupAndResetKey(settings, QStringLiteral("folderViewsJson"), &bakPath));
+    assert(!bakPath.isEmpty());
+    assert(QFileInfo(bakPath).absolutePath() == iniDir);
+    { QFile bf(bakPath); assert(bf.open(QIODevice::ReadOnly)); assert(bf.readAll() == QByteArray("{broken")); }
+    assert(!settings.contains(QStringLiteral("folderViewsJson")));
+    assert(settings.value(QStringLiteral("otherSetting")).toString() == QStringLiteral("keep-me"));
+    assert(settings.value(QStringLiteral("folderOptionsJson")).toString() == QStringLiteral("[broken]"));
+    // Subsequent set() on folderViewsJson now succeeds cleanly!
+    assert(FolderViewPrefs::set(settings, QUrl::fromLocalFile(tmpDir), QStringLiteral("list"), true));
 
     std::puts("XR_GUARDS_OK");
     return 0;

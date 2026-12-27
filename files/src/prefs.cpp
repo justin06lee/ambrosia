@@ -426,15 +426,52 @@ QString Prefs::effectiveViewFor(const QUrl &url) const
     return FolderViewPrefs::effectiveView(m_settings, url);
 }
 
+bool Prefs::resetCorruptKey(const QString &settingsKey)
+{
+    QString backupPath;
+    if (!FolderViewPrefs::backupAndResetKey(m_settings, settingsKey, &backupPath))
+        return false;
+    if (settingsKey == QLatin1String("folderViewsJson") || settingsKey == QLatin1String("folderOptionsJson")) {
+        m_folderViewCorruptWarned = false;
+        Q_EMIT folderViewsChanged();
+    } else if (settingsKey == QLatin1String("sidebar/smartFolders")) {
+        Q_EMIT sidebarChanged();
+    }
+    Q_EMIT changed();
+    return true;
+}
+
+void Prefs::warnCorruptKey(const QString &settingsKey, const QString &heading, const QString &what)
+{
+    const QString confPath = m_settings.fileName();
+    const QVariantList buttons{
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Reset Key")}, {QStringLiteral("role"), QStringLiteral("reset")}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Leave As Is")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("primary"), true}, {QStringLiteral("cancel"), true}},
+    };
+    App::tell({
+        {QStringLiteral("heading"), heading},
+        {QStringLiteral("detail"), QStringLiteral("Stored %1 (key “%2”) in “%3” is corrupt and was left unchanged. You can back up that value beside the file and reset only that key without affecting your other Files settings.").arg(what, settingsKey, confPath)},
+        {QStringLiteral("buttons"), buttons},
+    }, [this, settingsKey](const QString &role, const QString &) {
+        if (role != QLatin1String("reset"))
+            return;
+        if (!resetCorruptKey(settingsKey)) {
+            App::tell({
+                {QStringLiteral("heading"), QStringLiteral("Couldn’t reset corrupt setting.")},
+                {QStringLiteral("detail"), QStringLiteral("The backup file couldn’t be written beside “%1”, so key “%2” was left unchanged.").arg(m_settings.fileName(), settingsKey)},
+            });
+        }
+    });
+}
+
 void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
 {
     if (!FolderViewPrefs::set(m_settings, url, view, browseIn)) {
         if (!m_folderViewCorruptWarned) {
             m_folderViewCorruptWarned = true;
-            App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Stored folder view data in “%1” is corrupt and was left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-            });
+            warnCorruptKey(QStringLiteral("folderViewsJson"),
+                           QStringLiteral("Folder view settings couldn’t be saved."),
+                           QStringLiteral("folder view data"));
         }
         return;
     }
@@ -447,10 +484,9 @@ void Prefs::clearFolderView(const QUrl &url)
     if (!FolderViewPrefs::clear(m_settings, url)) {
         if (!m_folderViewCorruptWarned) {
             m_folderViewCorruptWarned = true;
-            App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Stored folder view data in “%1” is corrupt and was left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-            });
+            warnCorruptKey(QStringLiteral("folderViewsJson"),
+                           QStringLiteral("Folder view settings couldn’t be saved."),
+                           QStringLiteral("folder view data"));
         }
         return;
     }
@@ -468,10 +504,9 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
     if (!FolderViewPrefs::setOption(m_settings, url, key, value)) {
         if (!m_folderViewCorruptWarned) {
             m_folderViewCorruptWarned = true;
-            App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Stored folder view options in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-            });
+            warnCorruptKey(QStringLiteral("folderOptionsJson"),
+                           QStringLiteral("Folder view options couldn’t be saved."),
+                           QStringLiteral("folder view options"));
         }
         return;
     }
@@ -484,10 +519,9 @@ void Prefs::clearFolderOptions(const QUrl &url)
     if (!FolderViewPrefs::clearOptions(m_settings, url)) {
         if (!m_folderViewCorruptWarned) {
             m_folderViewCorruptWarned = true;
-            App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Stored folder view options in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-            });
+            warnCorruptKey(QStringLiteral("folderOptionsJson"),
+                           QStringLiteral("Folder view options couldn’t be saved."),
+                           QStringLiteral("folder view options"));
         }
         return;
     }
@@ -563,25 +597,21 @@ QVariantList Prefs::smartFolders() const
     return out;
 }
 
-void Prefs::addSmartFolder(const QString &name, const QUrl &url)
+bool Prefs::addSmartFolder(const QString &name, const QUrl &url)
 {
     const QString clean = name.trimmed();
     const QString urlStr = url.toString().trimmed();
     if (clean.isEmpty() || !urlStr.startsWith(u"search:"_s))
-        return;
+        return false;
     const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
     if (!raw.trimmed().isEmpty()) {
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
         if (err.error != QJsonParseError::NoError || !doc.isArray()) {
-            if (!m_smartFoldersCorruptWarned) {
-                m_smartFoldersCorruptWarned = true;
-                App::tell({
-                    {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
-                    {QStringLiteral("detail"), QStringLiteral("Stored smart folders in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-                });
-            }
-            return;
+            warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
+                           QStringLiteral("Smart folders couldn’t be saved."),
+                           QStringLiteral("smart folders"));
+            return false;
         }
     }
     QJsonArray arr;
@@ -600,23 +630,20 @@ void Prefs::addSmartFolder(const QString &name, const QUrl &url)
     m_settings.setValue(u"sidebar/smartFolders"_s, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
     m_settings.sync();
     Q_EMIT sidebarChanged();
+    return true;
 }
 
-void Prefs::removeSmartFolder(const QUrl &url)
+bool Prefs::removeSmartFolder(const QUrl &url)
 {
     const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
     if (!raw.trimmed().isEmpty()) {
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
         if (err.error != QJsonParseError::NoError || !doc.isArray()) {
-            if (!m_smartFoldersCorruptWarned) {
-                m_smartFoldersCorruptWarned = true;
-                App::tell({
-                    {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
-                    {QStringLiteral("detail"), QStringLiteral("Stored smart folders in “%1” are corrupt and were left unchanged. Fix or move that file aside to recover.").arg(m_settings.fileName())},
-                });
-            }
-            return;
+            warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
+                           QStringLiteral("Smart folders couldn’t be saved."),
+                           QStringLiteral("smart folders"));
+            return false;
         }
     }
     const QString urlStr = url.toString().trimmed();
@@ -632,8 +659,9 @@ void Prefs::removeSmartFolder(const QUrl &url)
         arr.append(QJsonObject{{u"name"_s, m.value(u"name"_s).toString()}, {u"url"_s, m.value(u"url"_s).toString()}});
     }
     if (!removed)
-        return;
+        return true;
     m_settings.setValue(u"sidebar/smartFolders"_s, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
     m_settings.sync();
     Q_EMIT sidebarChanged();
+    return true;
 }
