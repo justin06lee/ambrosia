@@ -56,6 +56,12 @@ bool Edits::savePicture(const QString &path, int quarterTurns, QString *why)
             *why = PictureTurn::multiFrameMessage();
         return false;
     }
+    if (formatForSave(path) == "jpeg"
+        && PictureTurn::inspectMotionVideoTrailer(PictureTurn::resolveTargetPath(path)).isUnsafe()) {
+        if (why)
+            *why = PictureTurn::unsafeMotionPhotoMessage();
+        return false;
+    }
     if (!changed && losslessTurnJpeg(path, turns))
         return true;
     return writePicture(path, turns, why);
@@ -193,9 +199,14 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
             *why = PictureTurn::multiFrameMessage();
         return false;
     }
-    const PictureTurn::MotionVideoRange videoTrailer = (format == "jpeg" && QFileInfo(targetPath).isFile())
-        ? PictureTurn::findMotionVideoTrailer(targetPath)
-        : PictureTurn::MotionVideoRange{};
+    const PictureTurn::MotionTrailerResult motionTrailer = (format == "jpeg" && QFileInfo(targetPath).isFile())
+        ? PictureTurn::inspectMotionVideoTrailer(targetPath)
+        : PictureTurn::MotionTrailerResult{};
+    if (motionTrailer.isUnsafe()) {
+        if (why)
+            *why = PictureTurn::unsafeMotionPhotoMessage();
+        return false;
+    }
     const DocMeta::XattrList savedXattrs = QFileInfo(targetPath).isFile()
         ? DocMeta::snapshotXattrs(targetPath)
         : DocMeta::XattrList{};
@@ -235,7 +246,7 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
             return false;
         }
     }
-    if (videoTrailer.valid() && !PictureTurn::appendRangeFromFile(targetPath, videoTrailer, out)) {
+    if (motionTrailer.valid() && !PictureTurn::appendRangeFromFile(targetPath, motionTrailer.range, out)) {
         if (why)
             *why = QStringLiteral("Failed to preserve motion photo video trailer.");
         out.cancelWriting();

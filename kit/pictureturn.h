@@ -43,6 +43,11 @@ inline QString multiFrameMessage()
     return QStringLiteral("This file contains multiple pages or frames and can’t be changed without losing the others.");
 }
 
+inline QString unsafeMotionPhotoMessage()
+{
+    return QStringLiteral("This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.");
+}
+
 inline bool tiffHasMultiplePages(const QString &path)
 {
     QFile f(path);
@@ -249,6 +254,14 @@ struct FileCursor {
     }
 };
 
+inline quint32 readU32LE(const QByteArray &b, int off)
+{
+    return quint32(static_cast<quint8>(b[off]))
+        | (quint32(static_cast<quint8>(b[off + 1])) << 8)
+        | (quint32(static_cast<quint8>(b[off + 2])) << 16)
+        | (quint32(static_cast<quint8>(b[off + 3])) << 24);
+}
+
 inline bool isIsoBmffFtyp(const QByteArray &buf, int off, qint64 avail)
 {
     if (off < 0 || buf.size() < off + 16 || avail < 16)
@@ -268,15 +281,47 @@ inline bool isIsoBmffFtyp(const QByteArray &buf, int off, qint64 avail)
     }
     return true;
 }
+
+inline bool trailerContainsVideoSignature(QFile &f, qint64 startOff, qint64 totalSize)
+{
+    if (startOff < 0 || startOff >= totalSize || !f.seek(startOff))
+        return false;
+    constexpr qint64 chunkSize = 65536;
+    constexpr int overlap = 32;
+    QByteArray prev;
+    qint64 fileOff = startOff;
+    while (fileOff < totalSize) {
+        const qint64 want = qMin<qint64>(chunkSize, totalSize - fileOff);
+        const QByteArray chunk = f.read(want);
+        if (chunk.isEmpty())
+            break;
+        const QByteArray window = prev + chunk;
+        const qint64 windowStart = fileOff - prev.size();
+        if (window.contains("MotionPhoto_Data"))
+            return true;
+        int pos = 0;
+        while ((pos = window.indexOf("ftyp", pos)) >= 0) {
+            if (pos >= 4) {
+                const qint64 avail = totalSize - (windowStart + pos - 4);
+                if (isIsoBmffFtyp(window, pos - 4, avail))
+                    return true;
+            }
+            pos += 4;
+        }
+        prev = window.right(qMin<qsizetype>(overlap, window.size()));
+        fileOff += chunk.size();
+    }
+    return false;
+}
 } // namespace detail
 
-// Walk JPEG segments to the main image's SOS scan(s), skipping APP/EXIF
-// payloads (so an embedded EXIF thumbnail's 0xFF 0xD9 never counts), and return
-// the byte offset immediately after the main image's EOI (0xFF 0xD9), or -1 if
+// Walk JPEG segments from `startOffset` to that image's SOS scan(s), skipping
+// APP/EXIF payloads (so an embedded EXIF thumbnail's 0xFF 0xD9 never counts),
+// and return the byte offset immediately after EOI (0xFF 0xD9), or -1 if
 // invalid or truncated.
-inline qint64 jpegMainImageEndOffset(QFile &f)
+inline qint64 jpegStreamEndOffset(QFile &f, qint64 startOffset)
 {
-    if (!f.seek(0))
+    if (startOffset < 0 || !f.seek(startOffset))
         return -1;
     detail::FileCursor cur(f);
     if (cur.nextByte() != 0xFF || cur.nextByte() != 0xD8)
@@ -333,6 +378,11 @@ inline qint64 jpegMainImageEndOffset(QFile &f)
     }
 }
 
+inline qint64 jpegMainImageEndOffset(QFile &f)
+{
+    return jpegStreamEndOffset(f, 0);
+}
+
 inline bool jpegHasMainEoi(QFile &f)
 {
     return jpegMainImageEndOffset(f) > 0;
@@ -344,30 +394,176 @@ struct MotionVideoRange {
     bool valid() const { return offset > 0 && length > 0; }
 };
 
-// Detect an embedded motion-photo video clip sitting after the main JPEG EOI
-// (standard ISO BMFF MP4/MOV `ftyp` trailer or Samsung `MotionPhoto_Data` + `ftyp`).
-// Non-video trailing bytes return an invalid range so they are not copied.
-inline MotionVideoRange findMotionVideoTrailer(const QString &srcPath)
+struct MotionTrailerResult {
+    enum Status { None, Valid, UnsafeVideo };
+    Status status = None;
+    MotionVideoRange range;
+    bool valid() const { return status == Valid && range.valid(); }
+    bool isUnsafe() const { return status == UnsafeVideo; }
+};
+
+// Parse a Samsung SEFT trailer `[SEF blocks...][SEFH directory][dirLen u32 LE]["SEFT"]`
+// anchored at `totalSize`, starting at or after `minStart`. Every SEFH entry offset is
+// measured backwards from `sefhPos`, so copying `[minBlockStart .. totalSize)` verbatim
+// preserves both the video clip and the closing SEFH/SEFT directory intact.
+inline MotionTrailerResult parseSamsungSeftTrailer(QFile &f, qint64 minStart, qint64 totalSize)
+{
+    if (totalSize - minStart < 24 || !f.seek(totalSize - 8))
+        return {MotionTrailerResult::None, {}};
+    const QByteArray tail = f.read(8);
+    if (tail.size() != 8 || tail.mid(4, 4) != "SEFT")
+        return {MotionTrailerResult::None, {}};
+    const quint32 dirLen = detail::readU32LE(tail, 0);
+    // Support both conventions: dirLen including the 4-byte "SEFH" magic or excluding it.
+    qint64 sefhPos = -1;
+    for (const qint64 cand : {totalSize - 8 - qint64(dirLen), totalSize - 12 - qint64(dirLen)}) {
+        if (cand >= minStart && cand + 12 <= totalSize - 8 && f.seek(cand)) {
+            if (f.read(4) == "SEFH") {
+                sefhPos = cand;
+                break;
+            }
+        }
+    }
+    if (sefhPos < 0)
+        return {MotionTrailerResult::UnsafeVideo, {}};
+
+    if (!f.seek(sefhPos + 4))
+        return {MotionTrailerResult::UnsafeVideo, {}};
+    const QByteArray hdr = f.read(8);
+    if (hdr.size() != 8)
+        return {MotionTrailerResult::UnsafeVideo, {}};
+    const quint32 count = detail::readU32LE(hdr, 4);
+    if (count == 0 || count > 256 || sefhPos + 12 + qint64(count) * 12 > totalSize - 8)
+        return {MotionTrailerResult::UnsafeVideo, {}};
+
+    const QByteArray entries = f.read(qint64(count) * 12);
+    if (entries.size() != qint64(count) * 12)
+        return {MotionTrailerResult::UnsafeVideo, {}};
+
+    bool foundVideo = false;
+    qint64 minBlockStart = sefhPos;
+    for (quint32 i = 0; i < count; ++i) {
+        const int off = int(i) * 12;
+        const quint32 negOff = detail::readU32LE(entries, off + 4);
+        const quint32 blockLen = detail::readU32LE(entries, off + 8);
+        const qint64 blockStart = sefhPos - qint64(negOff);
+        const qint64 blockEnd = blockStart + qint64(blockLen);
+        if (blockStart < minStart || blockEnd > sefhPos || blockLen < 8)
+            return {MotionTrailerResult::UnsafeVideo, {}};
+        if (blockStart < minBlockStart)
+            minBlockStart = blockStart;
+
+        if (!f.seek(blockStart))
+            return {MotionTrailerResult::UnsafeVideo, {}};
+        const QByteArray blkHdr = f.read(8);
+        if (blkHdr.size() != 8)
+            return {MotionTrailerResult::UnsafeVideo, {}};
+        const quint32 nameLen = detail::readU32LE(blkHdr, 4);
+        if (nameLen > 256 || 8 + qint64(nameLen) > qint64(blockLen))
+            return {MotionTrailerResult::UnsafeVideo, {}};
+        const QByteArray name = f.read(qint64(nameLen));
+        if (name.size() != qint64(nameLen))
+            return {MotionTrailerResult::UnsafeVideo, {}};
+        const qint64 dataLen = qint64(blockLen) - 8 - qint64(nameLen);
+        const QByteArray dataHead = f.read(qMin<qint64>(32, dataLen));
+        if (name == "MotionPhoto_Data" || detail::isIsoBmffFtyp(dataHead, 0, dataLen))
+            foundVideo = true;
+    }
+
+    if (!foundVideo)
+        return {MotionTrailerResult::None, {}};
+    return {MotionTrailerResult::Valid, {minBlockStart, totalSize - minBlockStart}};
+}
+
+// Inspect trailing bytes after the main JPEG EOI across real motion-photo layouts:
+//   1. Direct ISO BMFF MP4/MOV (`ftyp`) trailer (Google / Android Motion Photo)
+//   2. Samsung SEFT (`[blocks...][SEFH][dirLen]["SEFT"]`, including non-video
+//      blocks before `MotionPhoto_Data`), preserving the closing SEFH/SEFT index
+//   3. Ultra HDR Motion Photo (`[Primary JPEG][Gain Map JPEG][MP4 or SEFT]`)
+// Pure non-video trailing bytes return `None`. If an unreadable/corrupt layout
+// still contains a video signature, returns `UnsafeVideo` so the caller refuses
+// the turn rather than dropping the clip.
+inline MotionTrailerResult inspectMotionVideoTrailer(const QString &srcPath)
 {
     constexpr qint64 maxTrailerBytes = 256ll << 20;
     QFile f(srcPath);
     if (!f.open(QIODevice::ReadOnly))
-        return {};
+        return {MotionTrailerResult::None, {}};
     const qint64 totalSize = f.size();
     const qint64 eoiEnd = jpegMainImageEndOffset(f);
     if (eoiEnd <= 0 || eoiEnd >= totalSize)
-        return {};
+        return {MotionTrailerResult::None, {}};
     const qint64 trailerLen = totalSize - eoiEnd;
-    if (trailerLen < 16 || trailerLen > maxTrailerBytes)
-        return {};
-    if (!f.seek(eoiEnd))
-        return {};
-    const QByteArray head = f.read(48);
-    if (detail::isIsoBmffFtyp(head, 0, trailerLen))
-        return {eoiEnd, trailerLen};
-    if (head.startsWith("MotionPhoto_Data") && detail::isIsoBmffFtyp(head, 16, trailerLen - 16))
-        return {eoiEnd, trailerLen};
-    return {};
+    if (trailerLen < 16)
+        return {MotionTrailerResult::None, {}};
+    if (trailerLen > maxTrailerBytes) {
+        // Refuse rather than drop if a >256 MiB trailer starts with a video.
+        if (f.seek(eoiEnd)) {
+            const QByteArray head = f.read(48);
+            if (detail::isIsoBmffFtyp(head, 0, trailerLen) || head.startsWith("MotionPhoto_Data"))
+                return {MotionTrailerResult::UnsafeVideo, {}};
+        }
+        return {MotionTrailerResult::None, {}};
+    }
+
+    auto matchAt = [&](qint64 start) -> MotionTrailerResult {
+        const qint64 avail = totalSize - start;
+        if (avail < 16 || !f.seek(start))
+            return {MotionTrailerResult::None, {}};
+        const QByteArray head = f.read(48);
+        if (detail::isIsoBmffFtyp(head, 0, avail))
+            return {MotionTrailerResult::Valid, {start, avail}};
+        if (head.startsWith("MotionPhoto_Data") && detail::isIsoBmffFtyp(head, 16, avail - 16))
+            return {MotionTrailerResult::Valid, {start, avail}};
+        const MotionTrailerResult seft = parseSamsungSeftTrailer(f, start, totalSize);
+        if (seft.status == MotionTrailerResult::Valid)
+            return seft;
+        return {MotionTrailerResult::None, {}};
+    };
+
+    // 1 & 2: Direct MP4 or Samsung SEFT right after the primary JPEG EOI.
+    const MotionTrailerResult direct = matchAt(eoiEnd);
+    if (direct.valid())
+        return direct;
+
+    // 3: Ultra HDR gain map (or auxiliary JPEG) between primary JPEG and video.
+    if (f.seek(eoiEnd)) {
+        const QByteArray sig = f.read(2);
+        if (sig.size() == 2 && static_cast<quint8>(sig[0]) == 0xFF && static_cast<quint8>(sig[1]) == 0xD8) {
+            qint64 cur = eoiEnd;
+            for (int aux = 0; aux < 4 && cur < totalSize; ++aux) {
+                const qint64 auxEnd = jpegStreamEndOffset(f, cur);
+                if (auxEnd <= cur)
+                    break;
+                cur = auxEnd;
+                if (cur >= totalSize)
+                    return {MotionTrailerResult::None, {}};
+                const MotionTrailerResult afterAux = matchAt(cur);
+                if (afterAux.valid())
+                    return afterAux;
+                if (!f.seek(cur))
+                    break;
+                const QByteArray nextSig = f.read(2);
+                if (nextSig.size() != 2 || static_cast<quint8>(nextSig[0]) != 0xFF
+                    || static_cast<quint8>(nextSig[1]) != 0xD8)
+                    break;
+            }
+        }
+    }
+
+    // 4: Safety net — if an unreadable/corrupt trailer still contains a video
+    //    (e.g. broken SEFT directory or truncated gain map before MP4), refuse
+    //    the turn instead of silently deleting the clip.
+    if (detail::trailerContainsVideoSignature(f, eoiEnd, totalSize))
+        return {MotionTrailerResult::UnsafeVideo, {}};
+
+    return {MotionTrailerResult::None, {}};
+}
+
+inline MotionVideoRange findMotionVideoTrailer(const QString &srcPath)
+{
+    const MotionTrailerResult res = inspectMotionVideoTrailer(srcPath);
+    return res.valid() ? res.range : MotionVideoRange{};
 }
 
 inline bool appendRangeFromFile(const QString &srcPath, const MotionVideoRange &range, QIODevice &dst)
@@ -824,6 +1020,12 @@ inline bool losslessTurnJpeg(const QString &path, int quarterTurns, QString *why
         return false;
     if (kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))
         return false;
+    const MotionTrailerResult motionTrailer = inspectMotionVideoTrailer(targetPath);
+    if (motionTrailer.isUnsafe()) {
+        if (why)
+            *why = unsafeMotionPhotoMessage();
+        return false;
+    }
 
     const QString made = targetInfo.absolutePath() + QStringLiteral("/.amb-turn-")
         + QUuid::createUuid().toString(QUuid::Id128);
@@ -845,11 +1047,10 @@ inline bool losslessTurnJpeg(const QString &path, int quarterTurns, QString *why
         QFile::remove(made);
         return false;
     }
-    const MotionVideoRange videoTrailer = findMotionVideoTrailer(targetPath);
-    if (videoTrailer.valid()) {
+    if (motionTrailer.valid()) {
         QFile mf(made);
         if (!mf.open(QIODevice::WriteOnly | QIODevice::Append)
-            || !appendRangeFromFile(targetPath, videoTrailer, mf)
+            || !appendRangeFromFile(targetPath, motionTrailer.range, mf)
             || !mf.flush()) {
             QFile::remove(made);
             return false;
@@ -926,6 +1127,14 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
             *why = QStringLiteral("Unsupported image format.");
         return false;
     }
+    const MotionTrailerResult motionTrailer = (fmt == "jpeg")
+        ? inspectMotionVideoTrailer(targetPath)
+        : MotionTrailerResult{};
+    if (motionTrailer.isUnsafe()) {
+        if (why)
+            *why = unsafeMotionPhotoMessage();
+        return false;
+    }
     if (fmt == "jpeg" && losslessTurnJpeg(targetPath, turns))
         return true;
 
@@ -952,9 +1161,6 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     const QByteArray preservedJpegMeta = (fmt == "jpeg")
         ? extractJpegMetadata(targetPath, !picture.colorSpace().isValid())
         : QByteArray();
-    const MotionVideoRange videoTrailer = (fmt == "jpeg")
-        ? findMotionVideoTrailer(targetPath)
-        : MotionVideoRange{};
     const DocMeta::XattrList savedXattrs = DocMeta::snapshotXattrs(targetPath);
 
     QSaveFile out(targetPath);
@@ -993,7 +1199,7 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
             return false;
         }
     }
-    if (videoTrailer.valid() && !appendRangeFromFile(targetPath, videoTrailer, out)) {
+    if (motionTrailer.valid() && !appendRangeFromFile(targetPath, motionTrailer.range, out)) {
         if (why)
             *why = QStringLiteral("Failed to preserve motion photo video trailer.");
         out.cancelWriting();
