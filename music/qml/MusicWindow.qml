@@ -534,14 +534,134 @@ Window {
     }
     Shortcut { sequences: ["Ctrl+Alt+E", "Meta+Alt+E"]; onActivated: win.openEQPresets(); onActivatedAmbiguously: win.openEQPresets() }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.openSongInfo(null); onActivatedAmbiguously: win.openSongInfo(null) }
+    // Undo/Redo stack for playlist track removal, playlist deletion, add-to-playlist & favorite.
+    property var musicUndoStack: []
+    property var musicRedoStack: []
+    readonly property bool canUndoMusicAction: musicUndoStack.length > 0
+    readonly property bool canRedoMusicAction: musicRedoStack.length > 0
+    readonly property string undoMusicActionLabel: musicUndoStack.length > 0 ? String(musicUndoStack[musicUndoStack.length - 1].label || "") : ""
+    readonly property string redoMusicActionLabel: musicRedoStack.length > 0 ? String(musicRedoStack[musicRedoStack.length - 1].label || "") : ""
+
+    function pushMusicUndo(entry) {
+        musicUndoStack = musicUndoStack.concat([entry]).slice(-50);
+        musicRedoStack = [];
+    }
+    function playlistHasTrack(plId, path) {
+        const list = Library.tracksForPlaylist(plId) || [];
+        for (let i = 0; i < list.length; ++i)
+            if (String(list[i]?.path || "") === path) return true;
+        return false;
+    }
+    function toggleFavoriteWithUndo(path) {
+        if (!path) return false;
+        const prev = Boolean(Library.isFavorite(path));
+        Library.toggleFavorite(path);
+        const now = Boolean(Library.isFavorite(path));
+        if (now === prev) return false;
+        pushMusicUndo({ kind: "favorite", label: now ? "Favorite" : "Undo Favorite", path: path, from: prev, to: now });
+        return true;
+    }
+    function addToPlaylistWithUndo(plId, path) {
+        if (!plId || !path) return false;
+        const had = playlistHasTrack(plId, path);
+        Library.addToPlaylist(plId, path);
+        if (had || !playlistHasTrack(plId, path)) return false;
+        pushMusicUndo({ kind: "addToPlaylist", label: "Add to Playlist", playlistId: plId, path: path });
+        return true;
+    }
+    function removeFromPlaylistWithUndo(plId, path) {
+        if (!plId || !path) return false;
+        if (!playlistHasTrack(plId, path)) return false;
+        Library.removeFromPlaylist(plId, path);
+        if (playlistHasTrack(plId, path)) return false;
+        pushMusicUndo({ kind: "removeFromPlaylist", label: "Remove from Playlist", playlistId: plId, path: path });
+        return true;
+    }
+    function deletePlaylistWithUndo(plId) {
+        if (!plId) return false;
+        const pls = Library.playlists || [];
+        let found = null;
+        for (let i = 0; i < pls.length; ++i)
+            if (String(pls[i]?.id || "") === plId) { found = pls[i]; break; }
+        if (!found) return false;
+        const plName = String(found.name || "Playlist");
+        const plPaths = (Library.tracksForPlaylist(plId) || []).map(t => String(t?.path || "")).filter(p => p !== "");
+        Library.deletePlaylist(plId);
+        const stillThere = (Library.playlists || []).some(p => String(p?.id || "") === plId);
+        if (stillThere) return false;
+        if (section === "playlist" && selectedPlaylist === plId)
+            go("playlists", "");
+        pushMusicUndo({ kind: "deletePlaylist", label: "Delete Playlist", id: plId, name: plName, paths: plPaths });
+        return true;
+    }
+    function applyMusicUndoEntry(entry, reverse) {
+        if (!entry) return false;
+        if (entry.kind === "favorite") {
+            const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
+            if (Boolean(Library.isFavorite(entry.path)) !== want)
+                Library.toggleFavorite(entry.path);
+            return Boolean(Library.isFavorite(entry.path)) === want;
+        }
+        if (entry.kind === "removeFromPlaylist") {
+            if (reverse) {
+                Library.addToPlaylist(entry.playlistId, entry.path);
+                return playlistHasTrack(entry.playlistId, entry.path);
+            }
+            Library.removeFromPlaylist(entry.playlistId, entry.path);
+            return !playlistHasTrack(entry.playlistId, entry.path);
+        }
+        if (entry.kind === "addToPlaylist") {
+            if (reverse) {
+                Library.removeFromPlaylist(entry.playlistId, entry.path);
+                return !playlistHasTrack(entry.playlistId, entry.path);
+            }
+            Library.addToPlaylist(entry.playlistId, entry.path);
+            return playlistHasTrack(entry.playlistId, entry.path);
+        }
+        if (entry.kind === "deletePlaylist") {
+            if (reverse) {
+                const newId = Library.createPlaylist(entry.name);
+                if (!newId) return false;
+                for (let i = 0; i < entry.paths.length; ++i)
+                    Library.addToPlaylist(newId, entry.paths[i]);
+                entry.id = newId;
+                return true;
+            }
+            Library.deletePlaylist(entry.id);
+            const stillThere = (Library.playlists || []).some(p => String(p?.id || "") === entry.id);
+            if (!stillThere && section === "playlist" && selectedPlaylist === entry.id)
+                go("playlists", "");
+            return !stillThere;
+        }
+        return false;
+    }
+    function undoMusicAction() {
+        if (musicUndoStack.length === 0) return false;
+        const entry = Object.assign({}, musicUndoStack[musicUndoStack.length - 1]);
+        if (!applyMusicUndoEntry(entry, true)) return false;
+        musicUndoStack = musicUndoStack.slice(0, -1);
+        musicRedoStack = musicRedoStack.concat([entry]).slice(-50);
+        return true;
+    }
+    function redoMusicAction() {
+        if (musicRedoStack.length === 0) return false;
+        const entry = Object.assign({}, musicRedoStack[musicRedoStack.length - 1]);
+        if (!applyMusicUndoEntry(entry, false)) return false;
+        musicRedoStack = musicRedoStack.slice(0, -1);
+        musicUndoStack = musicUndoStack.concat([entry]).slice(-50);
+        return true;
+    }
+
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canUndoMusicAction; onActivated: win.undoMusicAction(); onActivatedAmbiguously: win.undoMusicAction() }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canRedoMusicAction; onActivated: win.redoMusicAction(); onActivatedAmbiguously: win.redoMusicAction() }
     Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.goToCurrentSong(); onActivatedAmbiguously: win.goToCurrentSong() }
-    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: Library.toggleFavorite(Library.currentTrack.path); onActivatedAmbiguously: Library.toggleFavorite(Library.currentTrack.path) }
+    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.toggleFavoriteWithUndo(Library.currentTrack.path); onActivatedAmbiguously: win.toggleFavoriteWithUndo(Library.currentTrack.path) }
     Shortcut { sequences: ["Ctrl+Shift+M", "Meta+Shift+M"]; onActivated: win.toggleMiniPlayer(); onActivatedAmbiguously: win.toggleMiniPlayer() }
     Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; onActivated: win.toggleFullScreenPlayer(); onActivatedAmbiguously: win.toggleFullScreenPlayer() }
     Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.revealCurrentTrack(); onActivatedAmbiguously: win.revealCurrentTrack() }
     Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; onActivated: Library.muted = !Library.muted; onActivatedAmbiguously: Library.muted = !Library.muted }
-    Shortcut { sequences: ["Ctrl+Right", "Meta+Right"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.next(); onActivatedAmbiguously: Library.next() }
-    Shortcut { sequences: ["Ctrl+Left", "Meta+Left"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.previous(); onActivatedAmbiguously: Library.previous() }
+    Shortcut { sequences: ["Ctrl+Right", "Meta+Right"]; enabled: (win.activeFocusItem, !win.activeTextField()) && ((Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)); onActivated: Library.next(); onActivatedAmbiguously: Library.next() }
+    Shortcut { sequences: ["Ctrl+Left", "Meta+Left"]; enabled: (win.activeFocusItem, !win.activeTextField()) && ((Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)); onActivated: Library.previous(); onActivatedAmbiguously: Library.previous() }
     Shortcut { sequences: ["Ctrl+Up", "Meta+Up"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.volume = Math.min(1, Library.volume + 0.1); onActivatedAmbiguously: Library.volume = Math.min(1, Library.volume + 0.1) }
     Shortcut { sequences: ["Ctrl+Down", "Meta+Down"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.volume = Math.max(0, Library.volume - 0.1); onActivatedAmbiguously: Library.volume = Math.max(0, Library.volume - 0.1) }
 
@@ -1399,7 +1519,7 @@ Window {
                     Platform.MenuItem {
                         text: trackMenu.isFav ? "Undo Favorite" : "Favorite"
                         enabled: trackMenu.trackPath !== ""
-                        onTriggered: Library.toggleFavorite(trackMenu.trackPath)
+                        onTriggered: win.toggleFavoriteWithUndo(trackMenu.trackPath)
                     }
                     Platform.Menu {
                         id: addToPlaylistMenu
@@ -1410,7 +1530,7 @@ Window {
                             delegate: Platform.MenuItem {
                                 required property var modelData
                                 text: String(modelData.name ?? "").replace(/&/g, "&&")
-                                onTriggered: Library.addToPlaylist(modelData.id, trackMenu.trackPath)
+                                onTriggered: win.addToPlaylistWithUndo(modelData.id, trackMenu.trackPath)
                             }
                             onObjectAdded: (idx, item) => addToPlaylistMenu.insertItem(idx, item)
                             onObjectRemoved: (idx, item) => addToPlaylistMenu.removeItem(item)
@@ -1429,7 +1549,7 @@ Window {
                         visible: win.section === "playlist" && win.selectedPlaylist !== ""
                         text: "Remove from Playlist"
                         enabled: trackMenu.trackPath !== ""
-                        onTriggered: Library.removeFromPlaylist(win.selectedPlaylist, trackMenu.trackPath)
+                        onTriggered: win.removeFromPlaylistWithUndo(win.selectedPlaylist, trackMenu.trackPath)
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
@@ -1950,7 +2070,7 @@ Window {
                             anchors.margins: -4
                             enabled: miniView.hasTrack
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Library.toggleFavorite(miniView.track.path)
+                            onClicked: win.toggleFavoriteWithUndo(miniView.track.path)
                         }
                     }
                 }
@@ -2642,7 +2762,7 @@ Window {
                             }
                             MouseArea {
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                onClicked: if (Library.currentTrack && Library.currentTrack.path) Library.toggleFavorite(Library.currentTrack.path)
+                                onClicked: if (Library.currentTrack && Library.currentTrack.path) win.toggleFavoriteWithUndo(Library.currentTrack.path)
                             }
                         }
                     }
@@ -3316,7 +3436,7 @@ Window {
         Platform.MenuItem {
             text: "Delete Playlist"
             enabled: playlistGridMenu.targetId !== ""
-            onTriggered: Library.deletePlaylist(playlistGridMenu.targetId)
+            onTriggered: win.deletePlaylistWithUndo(playlistGridMenu.targetId)
         }
     }
 
