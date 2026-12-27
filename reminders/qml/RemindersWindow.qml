@@ -275,16 +275,40 @@ Window {
         interval: 8000
         onTriggered: win.saveErrorText = ""
     }
-    function save(list) {
+    function save(list, beforeMap) {
         const text = Logic.writeList(list);
-        if (known[list.id] === text)
+        const base = known[list.id] === undefined ? null : known[list.id];
+        if (base === text)
             return true;
-        if (!Store.write(list.id, text)) {
+        let toWrite = text;
+        let mergedFrom = null;
+        const diskEntry = Array.from(Store.read()).find(each => each.id === list.id);
+        const diskText = diskEntry ? diskEntry.text : null;
+        if (diskText !== base) {
+            if (base === null) {
+                reportSaveError(qsTr("Couldn’t save list “%1”: another list with that name already exists.").arg(list.name || list.id));
+                return false;
+            }
+            const res = Logic.listApplyDiff(diskText, list.id, text, base, Date.now());
+            if (res.status !== "ok" || typeof res.text !== "string") {
+                reportSaveError(qsTr("Couldn’t save list “%1”: it was changed elsewhere.").arg(list.name || list.id));
+                return false;
+            }
+            toWrite = res.text;
+            mergedFrom = diskText;
+        }
+        if (!Store.write(list.id, toWrite)) {
             console.warn("Reminders: couldn’t write the list", list.id);
             reportSaveError(qsTr("Couldn’t save list “%1”. Check disk space and permissions.").arg(list.name || list.id));
             return false;
         }
-        known[list.id] = text;
+        known[list.id] = toWrite;
+        if (mergedFrom !== null) {
+            if (beforeMap && list.id in beforeMap)
+                beforeMap[list.id] = mergedFrom;
+            const parsed = Logic.parseList(toWrite, list.id, Date.now());
+            lists = lists.map(each => each.id === list.id ? parsed : each);
+        }
         return true;
     }
     function refresh() {
@@ -351,7 +375,7 @@ Window {
         for (const id of ids) {
             const list = listOf(id);
             if (list !== null) {
-                if (!save(list)) {
+                if (!save(list, before)) {
                     ok = false;
                     break;
                 }

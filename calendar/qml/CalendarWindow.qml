@@ -187,16 +187,40 @@ Window {
         interval: 8000
         onTriggered: win.saveErrorText = ""
     }
-    function save(calendar) {
+    function save(calendar, beforeMap) {
         const text = Logic.writeCalendar(calendar);
-        if (known[calendar.id] === text)
+        const base = known[calendar.id] === undefined ? null : known[calendar.id];
+        if (base === text)
             return true;
-        if (!Store.write(calendar.id, text)) {
+        let toWrite = text;
+        let mergedFrom = null;
+        const diskEntry = Array.from(Store.read()).find(each => each.id === calendar.id);
+        const diskText = diskEntry ? diskEntry.text : null;
+        if (diskText !== base) {
+            if (base === null) {
+                reportSaveError(qsTr("Couldn’t save calendar “%1”: another calendar with that name already exists.").arg(calendar.name || calendar.id));
+                return false;
+            }
+            const res = Logic.calendarApplyDiff(diskText, calendar.id, text, base, Date.now());
+            if (res.status !== "ok" || typeof res.text !== "string") {
+                reportSaveError(qsTr("Couldn’t save calendar “%1”: it was changed elsewhere.").arg(calendar.name || calendar.id));
+                return false;
+            }
+            toWrite = res.text;
+            mergedFrom = diskText;
+        }
+        if (!Store.write(calendar.id, toWrite)) {
             console.warn("Calendar: couldn’t write the calendar", calendar.id);
             reportSaveError(qsTr("Couldn’t save calendar “%1”. Check disk space and permissions.").arg(calendar.name || calendar.id));
             return false;
         }
-        known[calendar.id] = text;
+        known[calendar.id] = toWrite;
+        if (mergedFrom !== null) {
+            if (beforeMap && calendar.id in beforeMap)
+                beforeMap[calendar.id] = mergedFrom;
+            const parsed = Logic.parseCalendar(toWrite, calendar.id, Date.now());
+            calendars = calendars.map(each => each.id === calendar.id ? parsed : each);
+        }
         return true;
     }
     function refresh() {
@@ -379,7 +403,7 @@ Window {
         for (const id of ids) {
             const calendar = calendarOf(id);
             if (calendar !== null) {
-                if (!save(calendar))
+                if (!save(calendar, before))
                     ok = false;
             } else {
                 if (!Store.remove(id)) {
