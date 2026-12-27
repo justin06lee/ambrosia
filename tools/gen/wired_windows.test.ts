@@ -3239,10 +3239,12 @@ QtObject {
     property var createdFolders: []
     property var writtenNotes: []
     property var removedNotes: []
+    property var folderList: ["Notes", "Work", ".deleted"]
     property bool failNextWrite: false
     property string failWriteFolder: ""
+    property string failRemoveFolder: ""
     signal changed()
-    function folders() { return ["Notes", "Work", ".deleted"]; }
+    function folders() { return folderList; }
     function read() {
         return [
             { folder: "Notes", id: "n1", text: "# Welcome\\nHello world", stamp: 1700000000000 },
@@ -3263,15 +3265,25 @@ QtObject {
     }
     function move(id, a, b) { return true; }
     function remove(f, id) {
+        if (failRemoveFolder !== "" && f === failRemoveFolder)
+            return false;
         removedNotes = removedNotes.concat([{ folder: f, id: id }]);
         return true;
     }
     function createFolder(n) {
         createdFolders = createdFolders.concat([n]);
+        if (folderList.indexOf(n) < 0)
+            folderList = folderList.concat([n]);
         return true;
     }
-    function renameFolder(a, b) { return true; }
-    function removeFolder(n) { return true; }
+    function renameFolder(a, b) {
+        folderList = folderList.map(f => f === a ? b : (f.startsWith(a + "/") ? b + f.slice(a.length) : f));
+        return true;
+    }
+    function removeFolder(n) {
+        folderList = folderList.filter(f => f !== n);
+        return true;
+    }
     function prune(u) { return 0; }
     function smartFolders() { return []; }
     function saveSmartFolders(l) { return true; }
@@ -3936,6 +3948,89 @@ Item {
                 notesWin.chooseFolder("Work");
                 wait(20);
                 compare(notesWin.chosen, "");
+
+                // Round WP: Deep multi-step Notes walkthrough!
+                // (a) Same note open in BOTH main window & secondary NoteWindow:
+                //     - refused delete (.deleted read-only) MUST keep secondary window open (not destroy it)!
+                //     - moving note rekeys secondary window AND keeps undo working!
+                notesWin.chooseFolder("Notes");
+                wait(20);
+                const wpKey = notesWin.chosen;
+                verify(wpKey.startsWith("Notes/"));
+                notesWin.openWindow(wpKey);
+                wait(30);
+                compare(notesWin.windows.length, 1);
+                Store.failWriteFolder = ".deleted";
+                compare(notesWin.drop(wpKey, false), "");
+                compare(notesWin.windows.length, 1); // secondary window NOT destroyed on refused delete!
+                verify(notesWin.rowOf(wpKey) !== null);
+                Store.failWriteFolder = "";
+
+                // (b) Refused source Store.remove halfway during moveNote MUST roll back target (no duplicate, source stays!)
+                Store.failRemoveFolder = "Notes";
+                const rowsBeforeRefusedMove = notesWin.rows.length;
+                compare(notesWin.moveNote(wpKey, "Work"), "");
+                compare(notesWin.rows.length, rowsBeforeRefusedMove);
+                verify(notesWin.rowOf(wpKey) !== null);
+                Store.failRemoveFolder = "";
+
+                // (c) Multi-step: Pin -> Move to Work -> Rename folder Work -> Projects -> Undo x2 -> Redo!
+                const wpPinBefore = Boolean(notesWin.rowOf(wpKey)?.pinned);
+                verify(notesWin.togglePin(wpKey));
+                const wpMoved = notesWin.moveNote(wpKey, "Work");
+                verify(wpMoved.startsWith("Work/"));
+                compare(notesWin.windows[0].key, wpMoved);
+                notesWin.renameFolder("Work", "Clients");
+                wait(20);
+                const wpRenamed = "Clients/" + wpMoved.slice(5);
+                compare(notesWin.windows[0].key, wpRenamed);
+                verify(notesWin.rowOf(wpRenamed) !== null);
+                // Undo x2 MUST undo Move (Clients -> Notes) AND undo Pin cleanly even after folder rename!
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                verify(notesWin.chosen.startsWith("Notes/"));
+                verify(notesWin.undoNoteAction());
+                wait(20);
+                compare(Boolean(notesWin.rowOf(notesWin.chosen)?.pinned), wpPinBefore);
+                verify(notesWin.redoNoteAction());
+                wait(20);
+                compare(Boolean(notesWin.rowOf(notesWin.chosen)?.pinned), !wpPinBefore);
+                notesWin.windows[0].gone();
+                wait(15);
+
+                // (d) 500-note scale test: rows, order, and live search filter!
+                const bulkRows = [];
+                for (let i = 0; i < 500; ++i) {
+                    const t = i === 333 ? "Quarterly Needle Plan" : ("Note Title " + i);
+                    bulkRows.push({
+                        key: "Notes/bulk_" + i,
+                        folder: "Notes",
+                        id: "bulk_" + i,
+                        title: t,
+                        snippet: "Snippet " + i,
+                        preview: "Snippet " + i,
+                        plain: (t + " snippet " + i).toLowerCase(),
+                        words: (t + " snippet " + i).toLowerCase(),
+                        tags: [],
+                        created: 1700000000000 + i * 1000,
+                        modified: 1700000000000 + i * 1000,
+                        deleted: 0,
+                        from: "",
+                        pinned: i === 0,
+                        locked: false,
+                        unsaved: false,
+                    });
+                }
+                notesWin.rows = bulkRows;
+                notesWin.chooseFolder("Notes");
+                wait(30);
+                compare(notesWin.order.length, 500);
+                notesWin.query = "Quarterly Needle";
+                notesWin.searching = true;
+                wait(20);
+                compare(notesWin.order.length, 1);
+                compare(notesWin.order[0], "Notes/bulk_333");
+                notesWin.endSearch();
 
                 notesWin.close();
             }
