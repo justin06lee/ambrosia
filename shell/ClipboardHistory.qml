@@ -14,6 +14,8 @@ QtObject {
     property var entries: []
     property string suppressedText: ""
     property string pendingText: ""
+    property int probeSeq: 0
+    property int pendingSeq: 0
     property double lastClearMark: 0
     readonly property int count: enabled ? entries.length : 0
     readonly property bool enabled: Settings.searchClipboard && !(Settings.searchOff ?? []).includes("clipboard")
@@ -37,44 +39,67 @@ QtObject {
 
     function recordFromClipboard(text) {
         const s = String(text ?? "");
-        if (!enabled || !s || s.length > 65536)
-            return;
-        if (suppressedText !== "" && s === suppressedText) {
-            suppressedText = "";
+        if (!enabled || !s || s.length > 65536) {
+            pendingText = "";
+            pendingSeq = 0;
+            hintProbe.running = false;
             return;
         }
-        if (ClipHist.isSensitiveClip(s))
+        if (suppressedText !== "" && s === suppressedText) {
+            suppressedText = "";
+            pendingText = "";
+            pendingSeq = 0;
+            hintProbe.running = false;
             return;
+        }
+        if (ClipHist.isSensitiveClip(s)) {
+            pendingText = "";
+            pendingSeq = 0;
+            hintProbe.running = false;
+            return;
+        }
+        // Advance sequence before stopping any prior probe so a late onStreamFinished
+        // from the aborted probe can never match pendingSeq or clobber pendingText.
+        probeSeq += 1;
+        const seq = probeSeq;
+        pendingSeq = seq;
         pendingText = s;
         hintProbe.running = false;
+        hintProbe.command = ["sh", "-c", ClipHist.CLIPBOARD_PROBE_SCRIPT, "sh", String(seq)];
         hintProbe.running = true;
     }
 
     function clear() {
+        probeSeq += 1;
+        pendingSeq = 0;
         pendingText = "";
         hintProbe.running = false;
         entries = [];
     }
 
     property Process hintProbe: Process {
-        command: [
-            "sh", "-c",
-            'if ! command -v wl-paste >/dev/null 2>&1; then printf "NO_TOOL\\n"; exit 0; fi; '
-            + 'types=$(wl-paste --list-types 2>/dev/null) || { printf "OK\\n"; exit 0; }; '
-            + 'if printf "%s\\n" "$types" | grep -iq "^x-kde-passwordManagerHint$"; then '
-            + '  val=$(wl-paste --no-newline --type x-kde-passwordManagerHint 2>/dev/null | tr "[:upper:]" "[:lower:]" | tr -d "[:space:]"); '
-            + '  if [ -z "$val" ] || [ "$val" = "secret" ]; then printf "SECRET\\n"; exit 0; fi; '
-            + 'fi; printf "OK\\n"'
-        ]
+        command: ["sh", "-c", ClipHist.CLIPBOARD_PROBE_SCRIPT, "sh", "0"]
         stdout: StdioCollector {
             onStreamFinished: {
+                const expectedSeq = history.pendingSeq;
+                if (expectedSeq <= 0 || !history.enabled)
+                    return;
+                const parsed = ClipHist.parseSafeProbeOutput(this.text, expectedSeq);
+                // Ignore output from an earlier/aborted probe without disturbing the active one.
+                if (parsed.seq !== expectedSeq)
+                    return;
                 const candidate = history.pendingText;
+                history.pendingSeq = 0;
                 history.pendingText = "";
-                if (!candidate || !history.enabled)
+                // Fail closed: require exact OK:<seq>\n<text> AND confirm the probed text
+                // matches both the clip that triggered the probe and the current clipboard.
+                if (!parsed.ok || !candidate)
                     return;
-                if (ClipHist.isSecretProbeOutput(this.text))
+                if (parsed.text !== candidate)
                     return;
-                history.record(candidate);
+                if (String(Quickshell.clipboardText ?? "") !== candidate)
+                    return;
+                history.record(parsed.text);
             }
         }
     }
