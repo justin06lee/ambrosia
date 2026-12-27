@@ -1185,6 +1185,12 @@ function written(reminder) {
     return Cal.component("VTODO", props, outParts);
 }
 
+// Canonical serialized VTODO text for a single reminder (everything `written()`
+// emits: url, section, early, rule, status, extra, parts, params, dates, tags).
+export function reminderText(reminder) {
+    return Cal.write([written(reminder)]);
+}
+
 export function writeList(list) {
     const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Reminders//EN")].concat(list.extra);
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(list.name)));

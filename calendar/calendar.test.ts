@@ -1275,4 +1275,43 @@ describe("calendarApplyDiff surgical undo (Round WW)", () => {
         // No-op diff MUST NOT return "ok"
         expect(C.calendarApplyDiff(curText, "work", afterText, afterText, now).status).not.toBe("ok");
     });
+
+    test("Round WX: reminderFingerprint covers url, section, early, rule, status, and extra/params without wiping external edits", () => {
+        const created = C.reminderCreated("", "work", "Pay invoice", "2026-12-10", "09:00", now);
+        const uid = created.uid;
+        const beforeSnap = C.reminderSnapshot(created.text, "work", uid, now);
+        // Complete reminder in Calendar
+        const completedText = C.reminderTicked(created.text, "work", uid, now + 1000);
+        const afterSnap = C.reminderSnapshot(completedText, "work", uid, now + 1000);
+
+        // External edits in Reminders app: url, section, early, rule, extra with params on completed reminder
+        const mutations = [
+            (t: string) => t.replace("END:VTODO", "URL:https://example.com/inv\r\nEND:VTODO"),
+            (t: string) => t.replace("END:VTODO", "X-AMBROSIA-SECTION:sec-1\r\nEND:VTODO"),
+            (t: string) => t.replace("END:VTODO", "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Pay\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VTODO"),
+            (t: string) => t.replace("END:VTODO", "RRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\nEND:VTODO"),
+            (t: string) => t.replace("END:VTODO", "X-CUSTOM;LANG=en:hello\r\nEND:VTODO"),
+        ];
+        for (const mutate of mutations) {
+            const mutated = mutate(completedText);
+            const res = C.reminderApplySnapshot(mutated, "work", uid, afterSnap, beforeSnap, now + 2000);
+            expect(res.status).toBe("conflict");
+        }
+        // External STATUS change (NEEDS-ACTION -> IN-PROCESS) on an active moved reminder -> MUST conflict!
+        const movedText = C.reminderMoved(created.text, "work", uid, 1, 0, now + 1000);
+        const movedSnap = C.reminderSnapshot(movedText, "work", uid, now + 1000);
+        const statusMutated = movedText.replace("STATUS:NEEDS-ACTION", "STATUS:IN-PROCESS");
+        expect(C.reminderApplySnapshot(statusMutated, "work", uid, movedSnap, beforeSnap, now + 2000).status).toBe("conflict");
+
+        // Unrelated reminder added externally -> Undo succeeds cleanly AND preserves extra/params on our reminder!
+        const withExtra = created.text.replace("END:VTODO", "X-CUSTOM;LANG=en:keep\r\nEND:VTODO");
+        const snapBeforeExtra = C.reminderSnapshot(withExtra, "work", uid, now);
+        const movedExtra = C.reminderMoved(withExtra, "work", uid, 1, 0, now + 500);
+        const snapAfterExtra = C.reminderSnapshot(movedExtra, "work", uid, now + 500);
+        const withSibling = C.reminderCreated(movedExtra, "work", "Sibling", "2026-12-12", "", now + 600).text;
+        const okRes = C.reminderApplySnapshot(withSibling, "work", uid, snapAfterExtra, snapBeforeExtra, now + 700);
+        expect(okRes.status).toBe("ok");
+        expect(okRes.text).toContain("X-CUSTOM;LANG=en:keep");
+        expect(okRes.text).toContain("SUMMARY:Sibling");
+    });
 });

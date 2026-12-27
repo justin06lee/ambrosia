@@ -1708,10 +1708,9 @@ export function reminderDeleted(text, id, uid, now) {
 // Snapshot a single reminder (and its descendant subtasks) inside a Reminders
 // list .ics file so Undo/Redo in Calendar can apply a surgical single-reminder
 // delta against the live file without overwriting unrelated reminders added
-// in Reminders or via sync.
-function cloneReminderItem(item) {
-    return JSON.parse(JSON.stringify(item));
-}
+// in Reminders or via sync. Uses `Rem.reminderText` (everything `written()`
+// emits) as the fingerprint and round-trips through iCalendar text so Maps on
+// `extra`/`parts` params survive intact.
 function reminderBranchUids(reminders, rootUid) {
     const set = new Set([rootUid]);
     let grew = true;
@@ -1727,18 +1726,7 @@ function reminderBranchUids(reminders, rootUid) {
     return set;
 }
 function reminderFingerprint(items) {
-    return JSON.stringify(items.map(r => ({
-        uid: r.uid,
-        title: r.title ?? "",
-        notes: r.notes ?? "",
-        due: r.due ?? null,
-        completed: r.completed ?? 0,
-        flagged: Boolean(r.flagged),
-        priority: r.priority ?? 0,
-        parent: r.parent ?? "",
-        tags: r.tags ?? [],
-        repeat: r.repeat ?? null,
-    })));
+    return items.map(r => Rem.reminderText(r)).join("\n");
 }
 export function reminderSnapshot(text, id, uid, now) {
     if (!text)
@@ -1748,13 +1736,17 @@ export function reminderSnapshot(text, id, uid, now) {
     if (firstIndex < 0)
         return null;
     const branch = reminderBranchUids(list.reminders, uid);
-    const items = list.reminders.filter(each => branch.has(each.uid)).map(cloneReminderItem);
-    return { items: items, index: firstIndex, fingerprint: reminderFingerprint(items) };
+    const items = list.reminders.filter(each => branch.has(each.uid));
+    const holder = Rem.freshList(id, "Reminders", "#007aff", 0);
+    holder.reminders = items;
+    return { ics: Rem.writeList(holder), index: firstIndex, fingerprint: reminderFingerprint(items) };
 }
 // Apply a surgical reminder Undo/Redo against `currentText` (the live file on disk).
 // Returns { status: "ok", text } or { status: "conflict", text: "" } if that same
 // reminder was modified externally since our action.
 export function reminderApplySnapshot(currentText, id, uid, expectedSnap, targetSnap, now) {
+    if (expectedSnap === null && targetSnap === null)
+        return { status: "conflict", text: "" };
     const list = currentText ? Rem.parseList(currentText, id, now) : Rem.freshList(id, "Reminders", "#007aff", 0);
     const curSnap = reminderSnapshot(currentText, id, uid, now);
     if (expectedSnap === null) {
@@ -1767,14 +1759,20 @@ export function reminderApplySnapshot(currentText, id, uid, expectedSnap, target
     if (targetSnap === null) {
         if (curSnap !== null)
             Rem.removeWith(list, uid);
-        return { status: "ok", text: Rem.writeList(list) };
+        const outText = Rem.writeList(list);
+        if (outText === currentText)
+            return { status: "conflict", text: "" };
+        return { status: "ok", text: outText };
     }
     if (curSnap !== null)
         Rem.removeWith(list, uid);
     const at = Math.max(0, Math.min(list.reminders.length, Number(targetSnap.index ?? list.reminders.length)));
-    const restored = targetSnap.items.map(cloneReminderItem);
+    const restored = Rem.parseList(targetSnap.ics, id, now).reminders;
     list.reminders.splice(at, 0, ...restored);
-    return { status: "ok", text: Rem.writeList(list) };
+    const outText = Rem.writeList(list);
+    if (outText === currentText)
+        return { status: "conflict", text: "" };
+    return { status: "ok", text: outText };
 }
 
 // How many events each day from one day to another has, for the days
