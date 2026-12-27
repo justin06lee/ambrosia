@@ -718,6 +718,7 @@ bool Library::setFamilyEnabled(const QString &family, bool enabled)
 {
     if (family.isEmpty())
         return false;
+    const auto prevDisabled = m_disabledFiles;
     if (enabled) {
         if (!m_disabledFiles.contains(family))
             return true;
@@ -739,8 +740,10 @@ bool Library::setFamilyEnabled(const QString &family, bool enabled)
             return false;
         m_disabledFiles.insert(family, files);
     }
-    if (!saveDisabled())
+    if (!saveDisabled()) {
+        m_disabledFiles = prevDisabled;
         return false;
+    }
     refresh();
     return true;
 }

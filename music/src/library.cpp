@@ -866,19 +866,23 @@ void Library::loadPlaylists()
     }
 }
 
-void Library::savePlaylists() const
+bool Library::savePlaylists()
 {
     QJsonArray arr;
     for (const QVariant &v : m_playlists)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_playlistFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
-        if (f.write(payload) == payload.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    if (f.write(payload) != payload.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    return true;
 }
 
 QString Library::createPlaylist(const QString &name)
@@ -890,7 +894,10 @@ QString Library::createPlaylist(const QString &name)
     p[QStringLiteral("name")] = clean;
     p[QStringLiteral("tracks")] = QStringList{};
     m_playlists.append(p);
-    savePlaylists();
+    if (!savePlaylists()) {
+        m_playlists.removeLast();
+        return {};
+    }
     Q_EMIT playlistsChanged();
     return id;
 }
@@ -901,11 +908,15 @@ void Library::renamePlaylist(const QString &id, const QString &name)
     if (clean.isEmpty())
         return;
     for (int i = 0; i < m_playlists.size(); ++i) {
-        QVariantMap pm = m_playlists.at(i).toMap();
+        const QVariant prev = m_playlists.at(i);
+        QVariantMap pm = prev.toMap();
         if (pm.value(QStringLiteral("id")).toString() == id) {
             pm[QStringLiteral("name")] = clean;
             m_playlists[i] = pm;
-            savePlaylists();
+            if (!savePlaylists()) {
+                m_playlists[i] = prev;
+                return;
+            }
             Q_EMIT playlistsChanged();
             return;
         }
@@ -916,8 +927,12 @@ void Library::deletePlaylist(const QString &id)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
         if (m_playlists.at(i).toMap().value(QStringLiteral("id")).toString() == id) {
+            const QVariant prev = m_playlists.at(i);
             m_playlists.removeAt(i);
-            savePlaylists();
+            if (!savePlaylists()) {
+                m_playlists.insert(i, prev);
+                return;
+            }
             Q_EMIT playlistsChanged();
             return;
         }
@@ -927,14 +942,18 @@ void Library::deletePlaylist(const QString &id)
 void Library::addToPlaylist(const QString &id, const QString &trackPath)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
-        QVariantMap pm = m_playlists.at(i).toMap();
+        const QVariant prev = m_playlists.at(i);
+        QVariantMap pm = prev.toMap();
         if (pm.value(QStringLiteral("id")).toString() == id) {
             QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
             if (!list.contains(trackPath)) {
                 list.append(trackPath);
                 pm[QStringLiteral("tracks")] = list;
                 m_playlists[i] = pm;
-                savePlaylists();
+                if (!savePlaylists()) {
+                    m_playlists[i] = prev;
+                    return;
+                }
                 Q_EMIT playlistsChanged();
             }
             return;
@@ -945,13 +964,17 @@ void Library::addToPlaylist(const QString &id, const QString &trackPath)
 void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
-        QVariantMap pm = m_playlists.at(i).toMap();
+        const QVariant prev = m_playlists.at(i);
+        QVariantMap pm = prev.toMap();
         if (pm.value(QStringLiteral("id")).toString() == id) {
             QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
             list.removeAll(trackPath);
             pm[QStringLiteral("tracks")] = list;
             m_playlists[i] = pm;
-            savePlaylists();
+            if (!savePlaylists()) {
+                m_playlists[i] = prev;
+                return;
+            }
             Q_EMIT playlistsChanged();
             return;
         }
@@ -1144,19 +1167,23 @@ void Library::loadFavorites()
     }
 }
 
-void Library::saveFavorites() const
+bool Library::saveFavorites()
 {
     QJsonArray arr;
     for (const QString &s : m_favorites)
         arr.append(s);
     QSaveFile f(m_favoritesFile);
-    if (f.open(QIODevice::WriteOnly)) {
-        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
-        if (f.write(payload) == payload.size())
-            f.commit();
-        else
-            f.cancelWriting();
+    if (!f.open(QIODevice::WriteOnly)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
     }
+    const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    if (f.write(payload) != payload.size() || !f.commit()) {
+        f.cancelWriting();
+        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
+        return false;
+    }
+    return true;
 }
 
 bool Library::isFavorite(const QString &trackPath) const
@@ -1168,11 +1195,15 @@ void Library::toggleFavorite(const QString &trackPath)
 {
     if (trackPath.isEmpty())
         return;
+    const QStringList prev = m_favorites;
     if (m_favorites.contains(trackPath))
         m_favorites.removeAll(trackPath);
     else
         m_favorites.append(trackPath);
-    saveFavorites();
+    if (!saveFavorites()) {
+        m_favorites = prev;
+        return;
+    }
     Q_EMIT favoritesChanged();
 }
 

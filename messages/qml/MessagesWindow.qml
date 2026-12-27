@@ -373,6 +373,21 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: MessagesClient.chats.length > 1; onActivated: win.stepChat(-1); onActivatedAmbiguously: win.stepChat(-1) }
     Shortcut { sequences: ["Ctrl+.", "Meta+."]; onActivated: { if (win.threadFindOpen) { win.threadFindOpen = false; win.threadFindQuery = ""; } else if (win.detailsOpen) win.detailsOpen = false; } }
 
+    property string saveErrorText: ""
+    function reportSaveError(msg) {
+        saveErrorText = String(msg || qsTr("Couldn’t save Messages settings."));
+        msgSaveErrorTimer.restart();
+    }
+    Timer {
+        id: msgSaveErrorTimer
+        interval: 8000
+        onTriggered: win.saveErrorText = ""
+    }
+    Connections {
+        target: MessagesClient
+        function onSaveError(message) { win.reportSaveError(message); }
+    }
+
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
@@ -2222,6 +2237,56 @@ Window {
 
         ConnectSheet { id: connectSheet; visible: false }
         NewChatSheet { id: newChatSheet; visible: false }
+
+        Rectangle {
+            id: messagesSaveErrorBanner
+            objectName: "messagesSaveErrorBanner"
+            visible: win.saveErrorText !== ""
+            z: 95
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            width: Math.min(parent.width - 32, msgSaveErrorRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            clip: true
+            color: Look.dark ? "#542222" : "#fdecec"
+            border.width: 0.75
+            border.color: Look.dark ? "#a84444" : "#d98282"
+            Row {
+                id: msgSaveErrorRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "messagesSaveErrorLabel"
+                    width: Math.min(implicitWidth, Math.max(80, messagesSaveErrorBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
+                    text: win.saveErrorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#ffdede" : "#8a1c1c"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ffb4b4" : "#a82424"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.saveErrorText = ""
+                    }
+                }
+            }
+        }
     }
 
     Rectangle {

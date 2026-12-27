@@ -265,13 +265,27 @@ Window {
         redone = [];
         load();
     }
+    property string saveErrorText: ""
+    function reportSaveError(msg) {
+        saveErrorText = String(msg || qsTr("Couldn’t save reminders."));
+        remSaveErrorTimer.restart();
+    }
+    Timer {
+        id: remSaveErrorTimer
+        interval: 8000
+        onTriggered: win.saveErrorText = ""
+    }
     function save(list) {
         const text = Logic.writeList(list);
         if (known[list.id] === text)
-            return;
-        if (!Store.write(list.id, text))
+            return true;
+        if (!Store.write(list.id, text)) {
             console.warn("Reminders: couldn’t write the list", list.id);
+            reportSaveError(qsTr("Couldn’t save list “%1”. Check disk space and permissions.").arg(list.name || list.id));
+            return false;
+        }
         known[list.id] = text;
+        return true;
     }
     function refresh() {
         lists = lists.slice();
@@ -310,47 +324,118 @@ Window {
         const before = {};
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
-        amend(ids, deed);
+        if (!amend(ids, deed, before))
+            return false;
         // (Nothing changed: nothing to undo.)
         if (ids.every(id => (known[id] === undefined ? null : known[id]) === before[id]))
-            return;
+            return true;
         undone = undone.concat([{ before: before, fresh: fresh ?? "" }]).slice(-60);
         redone = [];
+        return true;
     }
     function unique(ids) {
         return ids.filter((id, index) => ids.indexOf(id) === index);
     }
     // The same with nothing kept: a part of the change before it.
-    function amend(ids, deed) {
+    function amend(ids, deed, beforeSnapshot) {
+        const before = beforeSnapshot || {};
+        if (!beforeSnapshot) {
+            for (const id of ids)
+                before[id] = known[id] === undefined ? null : known[id];
+        }
         deed();
+        let ok = true;
         for (const id of ids) {
             const list = listOf(id);
             if (list !== null) {
-                save(list);
+                if (!save(list)) {
+                    ok = false;
+                    break;
+                }
             } else {
-                Store.remove(id);
+                if (!Store.remove(id)) {
+                    reportSaveError(qsTr("Couldn’t remove list “%1”. Check permissions.").arg(id));
+                    ok = false;
+                    break;
+                }
                 delete known[id];
             }
         }
+        if (!ok) {
+            let next = lists.slice();
+            for (const id of ids) {
+                const prev = before[id];
+                next = next.filter(each => each.id !== id);
+                if (prev === null) {
+                    if (known[id] !== undefined) {
+                        Store.remove(id);
+                        delete known[id];
+                    }
+                } else {
+                    if (known[id] !== prev && Store.write(id, prev))
+                        known[id] = prev;
+                    next.push(Logic.parseList(prev, id, Date.now()));
+                }
+            }
+            lists = next;
+            refresh();
+            return false;
+        }
         refresh();
+        return true;
     }
     // The lists put back as they were said; what they said until now is
-    // given back, to undo that in turn.
+    // given back, to undo that in turn. Atomic across multiple lists.
     function restore(entry) {
+        const ids = Object.keys(entry.before);
         const inverse = {};
-        let next = lists.slice();
-        for (const id of Object.keys(entry.before)) {
+        for (const id of ids)
             inverse[id] = known[id] === undefined ? null : known[id];
+        let ok = true;
+        for (const id of ids) {
             const text = entry.before[id];
-            next = next.filter(each => each.id !== id);
             if (text === null) {
-                Store.remove(id);
+                if (!Store.remove(id)) {
+                    reportSaveError(qsTr("Couldn’t remove list “%1” while undoing. Check permissions.").arg(id));
+                    ok = false;
+                    break;
+                }
                 delete known[id];
             } else {
-                Store.write(id, text);
+                if (!Store.write(id, text)) {
+                    reportSaveError(qsTr("Couldn’t restore list “%1”. Check disk space and permissions.").arg(id));
+                    ok = false;
+                    break;
+                }
                 known[id] = text;
-                next.push(Logic.parseList(text, id, Date.now()));
             }
+        }
+        let next = lists.slice();
+        if (!ok) {
+            for (const id of ids) {
+                const prev = inverse[id];
+                next = next.filter(each => each.id !== id);
+                if (prev === null) {
+                    if (known[id] !== undefined) {
+                        Store.remove(id);
+                        delete known[id];
+                    }
+                } else {
+                    if (known[id] !== prev && Store.write(id, prev))
+                        known[id] = prev;
+                    next.push(Logic.parseList(prev, id, Date.now()));
+                }
+            }
+            lists = next;
+            ++revision;
+            settle();
+            return null;
+        }
+        for (const id of ids) {
+            const text = entry.before[id];
+            next = next.filter(each => each.id !== id);
+            if (text !== null)
+                next.push(Logic.parseList(text, id, Date.now()));
         }
         lists = next;
         ++revision;
@@ -362,16 +447,22 @@ Window {
         if (undone.length === 0)
             return;
         const last = undone[undone.length - 1];
-        undone = undone.slice(0, -1);
-        redone = redone.concat([restore(last)]);
+        const inv = restore(last);
+        if (inv !== null) {
+            undone = undone.slice(0, -1);
+            redone = redone.concat([inv]);
+        }
     }
     function redo() {
         commitEdit();
         if (redone.length === 0)
             return;
         const last = redone[redone.length - 1];
-        redone = redone.slice(0, -1);
-        undone = undone.concat([restore(last)]);
+        const inv = restore(last);
+        if (inv !== null) {
+            redone = redone.slice(0, -1);
+            undone = undone.concat([inv]);
+        }
     }
 
     // ---- reminders ----
@@ -824,7 +915,8 @@ Window {
         const existing = loadTemplates().map(t => t.id);
         const tid = Logic.listId(name, existing);
         const tmpl = Logic.makeTemplate(currentList, name, tid, Date.now());
-        Store.writeTemplate(tid, Logic.writeList(tmpl));
+        if (!Store.writeTemplate(tid, Logic.writeList(tmpl)))
+            reportSaveError(qsTr("Couldn’t save template “%1”. Check disk space and permissions.").arg(name));
     }
     function createListFromTemplate(id) {
         const tmpl = loadTemplates().find(t => t.id === id);
@@ -833,11 +925,12 @@ Window {
         const nextId = Logic.listId(tmpl.name, lists.map(l => l.id));
         const nextOrder = lists.reduce((top, l) => Math.max(top, l.order + 1), 0);
         const made = Logic.instantiateTemplate(tmpl, nextId, tmpl.name, nextOrder, Date.now());
-        change([nextId], () => lists.push(made));
-        view = "list:" + nextId;
+        if (change([nextId], () => lists.push(made)))
+            view = "list:" + nextId;
     }
     function deleteTemplateById(id) {
-        Store.removeTemplate(id);
+        if (!Store.removeTemplate(id))
+            reportSaveError(qsTr("Couldn’t remove template “%1”. Check permissions.").arg(id));
         templatesSheet.templates = loadTemplates();
     }
     function importIcsFiles(files) {
@@ -1640,6 +1733,55 @@ Window {
             anchors.fill: parent
             window: win
             onOpenSmartListsGuide: learnMoreSmartListsSheet.open()
+        }
+        Rectangle {
+            id: remSaveErrorBanner
+            objectName: "remSaveErrorBanner"
+            visible: win.saveErrorText !== ""
+            z: 95
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            width: Math.min(parent.width - 32, remSaveErrorRow.implicitWidth + 24)
+            height: 32
+            radius: 10
+            clip: true
+            color: Look.dark ? "#542222" : "#fdecec"
+            border.width: 0.75
+            border.color: Look.dark ? "#a84444" : "#d98282"
+            Row {
+                id: remSaveErrorRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    objectName: "remSaveErrorLabel"
+                    width: Math.min(implicitWidth, Math.max(80, remSaveErrorBanner.parent.width - 120))
+                    elide: Text.ElideMiddle
+                    text: win.saveErrorText
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Look.dark ? "#ffdede" : "#8a1c1c"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Dismiss"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ffb4b4" : "#a82424"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.saveErrorText = ""
+                    }
+                }
+            }
         }
         Alert {
             id: alert
