@@ -84,25 +84,31 @@ Page {
                 Label { text: qsTr("key to") }
             }
             PopUpButton {
+                objectName: "kbdGlobeActionPop"
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Do Nothing"), value: "none" },
                     { text: qsTr("Change Input Source"), value: "input" },
                     { text: qsTr("Show Emoji & Symbols"), value: "emoji" },
-                    { text: qsTr("Start Dictation"), value: "dictation" },
                 ]
-                current: Preferences.all.globeKeyAction ?? "emoji"
+                current: {
+                    const v = Preferences.all.globeKeyAction ?? "emoji";
+                    return (v === "none" || v === "input" || v === "emoji") ? v : "none";
+                }
                 onChosen: (v) => Preferences.set("globeKeyAction", v)
             }
         }
         Item {
+            objectName: "kbdNavRow"
             width: parent.width
             height: 66
+            enabled: false
+            opacity: 0.55
             Column {
                 x: Look.boxPadding
                 y: 10.5
-                width: navSwitch.x - x - 6
+                width: navUnavailable.x - x - 12
                 spacing: 2
                 Label { text: qsTr("Keyboard navigation") }
                 Label {
@@ -115,18 +121,19 @@ Page {
                     text: qsTr("Use keyboard navigation to move focus between controls. Press the Tab key to move focus forward and Shift Tab to move focus backward.")
                 }
             }
-            Switch {
-                id: navSwitch
+            Label {
+                id: navUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 10.5
-                checked: Preferences.all.keyboardNavigation ?? false
-                onToggled: Preferences.set("keyboardNavigation", !checked)
+                y: 11.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
             width: parent.width
             height: 44
             PushButton {
+                objectName: "kbdShortcutsBtn"
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -194,8 +201,11 @@ Page {
     }
     Box {
         Item {
+            objectName: "kbdDictationRow"
             width: parent.width
             height: 47.5
+            enabled: false
+            opacity: 0.55
             Glyph {
                 x: 9.5
                 anchors.verticalCenter: parent.verticalCenter
@@ -206,119 +216,84 @@ Page {
             Label {
                 x: 38
                 anchors.verticalCenter: parent.verticalCenter
-                width: dictSwitch.x - x - 4
+                width: dictUnavailable.x - x - 8
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 font.pixelSize: 10
                 color: Theme.color.label.secondary
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
-                text: qsTr("Use Dictation wherever you can type text. To start dictating, use the shortcut or select Start Dictation from the Edit menu.")
+                text: qsTr("Dictation speech-to-text is not available in Ambrosia.")
             }
-            Switch {
-                id: dictSwitch
+            Label {
+                id: dictUnavailable
                 x: parent.width - Look.boxPadding - width
-                y: 7.5
-                checked: Preferences.all.dictationEnabled ?? false
-                onToggled: Preferences.set("dictationEnabled", !checked)
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
+            objectName: "kbdDictationLangRow"
             width: parent.width
             height: 44
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Languages")
             }
-            Row {
+            Label {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 8
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
-                    color: Theme.color.label.secondary
-                    text: Preferences.all.dictationLanguage ?? qsTr("English (United States)")
-                }
-                PushButton {
-                    text: qsTr("Edit…")
-                    onClicked: dictLangSheet.open = true
-                }
+                anchors.verticalCenterOffset: 0.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
-            readonly property bool noMic: Sound.inputs.length === 0
+            objectName: "kbdDictationMicRow"
             width: parent.width
-            height: noMic ? 52 : 37.5
-            Column {
+            height: 37.5
+            enabled: false
+            opacity: 0.55
+            Label {
                 x: Look.boxPadding
-                y: parent.noMic ? 9.5 : (parent.height - height) / 2 - 0.5
-                spacing: 2
-                Label {
-                    text: qsTr("Microphone source")
-                }
-                Row {
-                    visible: parent.parent.noMic
-                    spacing: 5
-                    Glyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: "warningTri"
-                        size: 14.5
-                        color: Look.dark ? "#ffd60a" : "#f5b800"
-                    }
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        style: Theme.text.caption
-                        color: Theme.color.label.secondary
-                        text: qsTr("No microphone was found.")
-                    }
-                }
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
+                text: qsTr("Microphone source")
             }
-            PopUpButton {
-                x: parent.width - Look.boxPadding - width
-                y: parent.noMic ? 6.5 : (parent.height - height) / 2 - 0.5
-                items: {
-                    const out = [{ text: qsTr("Automatic"), value: "auto" }];
-                    for (let i = 0; i < Sound.inputs.length; i++) {
-                        const dev = Sound.inputs[i];
-                        out.push({ text: dev.title || dev.name, value: dev.name });
-                    }
-                    return out;
-                }
-                current: {
-                    const saved = Preferences.all.dictationMicrophone ?? "auto";
-                    if (saved === "auto") return "auto";
-                    return Sound.inputs.some(d => d.name === saved) ? saved : "auto";
-                }
-                onChosen: (value) => Preferences.set("dictationMicrophone", value)
+            Label {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
+            objectName: "kbdDictationShortcutRow"
             width: parent.width
             height: 40
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Shortcut")
             }
-            PopUpButton {
-                x: parent.width - Look.boxPadding - width
+            Label {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
-                items: [
-                    { text: qsTr("Off"), value: "off" },
-                    { text: qsTr("Press Control Key Twice"), value: "ctrl2" },
-                    { text: qsTr("Press Globe Key Twice"), value: "globe2" },
-                    { text: qsTr("Press Left Command Key Twice"), value: "lcmd2" },
-                    { text: qsTr("Press Right Command Key Twice"), value: "rcmd2" },
-                    { text: qsTr("Press Either Command Key Twice"), value: "cmd2" },
-                ]
-                current: Preferences.all.dictationShortcut ?? "ctrl2"
-                onChosen: (value) => Preferences.set("dictationShortcut", value)
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -588,44 +563,9 @@ Page {
         ]
     }
 
-    Sheet {
-        id: dictLangSheet
-        settings: page.settings
-        sheetWidth: 360
-        below: 20
-        onAccepted: close()
-        Label {
-            font.weight: 600
-            text: qsTr("Dictation Language")
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Language")
-                PopUpButton {
-                    items: [
-                        { text: qsTr("English (United States)"), value: "English (United States)" },
-                        { text: qsTr("English (United Kingdom)"), value: "English (United Kingdom)" },
-                        { text: qsTr("Korean"), value: "Korean" },
-                        { text: qsTr("Japanese"), value: "Japanese" },
-                    ]
-                    current: Preferences.all.dictationLanguage ?? "English (United States)"
-                    onChosen: (v) => Preferences.set("dictationLanguage", v)
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                primary: true
-                minimumWidth: 70
-                text: qsTr("Done")
-                onClicked: dictLangSheet.accepted()
-            }
-        ]
-    }
-
     KeyboardShortcutsSheet {
         id: shortcutsSheet
+        objectName: "kbdShortcutsSheet"
         settings: page.settings
     }
 

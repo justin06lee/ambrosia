@@ -2,15 +2,14 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// macOS 27 Keyboard Shortcuts sheet: sidebar of categories (Launchpad & Dock,
-// Mission Control, Screenshots, Spotlight, Windows, System, Modifier Keys) with
-// interactive shortcut checkboxes, Modifier Keys remapping, Restore Defaults,
-// and an optional System Shortcuts… jump to KDE's kcm_keys for custom bindings.
+// macOS 27 Keyboard Shortcuts reference sheet: lists Ambrosia's active KWin and
+// shell shortcuts by category and links straight to KDE's kcm_keys / kcm_keyboard
+// for real remapping. Per-row toggling, inline recording, and Modifier Keys
+// remapping are read-only here because KWin/keyd own the live bindings.
 Sheet {
     id: sheet
 
     property string category: "dock"
-    property string recordingId: ""
 
     readonly property var categories: [
         { id: "dock",          name: qsTr("Launchpad & Dock") },
@@ -72,99 +71,10 @@ Sheet {
         ],
     })
 
-    readonly property var modifierChoices: [
-        { text: qsTr("Caps Lock (⇪)"), value: "caps" },
-        { text: qsTr("Control (⌃)"), value: "ctrl" },
-        { text: qsTr("Option (⌥)"), value: "alt" },
-        { text: qsTr("Command (⌘)"), value: "meta" },
-        { text: qsTr("Escape (⎋)"), value: "esc" },
-        { text: qsTr("No Action"), value: "none" },
-    ]
-
-    function disabledList() {
-        return Array.from(Preferences.all.disabledShortcuts ?? []);
-    }
-    function isEnabled(shortcutId) {
-        return !disabledList().includes(shortcutId);
-    }
-    function toggleShortcut(shortcutId) {
-        const cur = disabledList();
-        const next = cur.includes(shortcutId)
-            ? cur.filter(id => id !== shortcutId)
-            : cur.concat([shortcutId]);
-        Preferences.set("disabledShortcuts", next);
-    }
-    function customShortcutsMap() {
-        const raw = Preferences.all.customShortcuts;
-        return (raw && typeof raw === "object") ? Object.assign({}, raw) : {};
-    }
-    function keysFor(item) {
-        const custom = customShortcutsMap()[item.id];
-        return (typeof custom === "string" && custom.length > 0) ? custom : item.keys;
-    }
-    function setCustomShortcut(shortcutId, combo) {
-        const next = customShortcutsMap();
-        if (!combo) delete next[shortcutId];
-        else next[shortcutId] = combo;
-        Preferences.set("customShortcuts", next);
-    }
-    function formatKeyEvent(event) {
-        const k = event.key;
-        if (k === Qt.Key_Control || k === Qt.Key_Shift || k === Qt.Key_Alt || k === Qt.Key_Meta || k === Qt.Key_AltGr)
-            return "";
-        let prefix = "";
-        if (event.modifiers & Qt.ControlModifier) prefix += "⌃";
-        if (event.modifiers & Qt.AltModifier) prefix += "⌥";
-        if (event.modifiers & Qt.ShiftModifier) prefix += "⇧";
-        if (event.modifiers & Qt.MetaModifier) prefix += "⌘";
-        const specials = {};
-        specials[Qt.Key_Space] = "Space";
-        specials[Qt.Key_Tab] = "⇥";
-        specials[Qt.Key_Backtab] = "⇥";
-        specials[Qt.Key_Return] = "↩";
-        specials[Qt.Key_Enter] = "↩";
-        specials[Qt.Key_Left] = "←";
-        specials[Qt.Key_Right] = "→";
-        specials[Qt.Key_Up] = "↑";
-        specials[Qt.Key_Down] = "↓";
-        specials[Qt.Key_Backspace] = "⌫";
-        specials[Qt.Key_Delete] = "⌦";
-        let keyLabel = specials[k] || "";
-        if (!keyLabel && k >= Qt.Key_F1 && k <= Qt.Key_F12)
-            keyLabel = "F" + (k - Qt.Key_F1 + 1);
-        if (!keyLabel && event.text && event.text.trim().length === 1)
-            keyLabel = event.text.toUpperCase();
-        if (!keyLabel) return "";
-        if (!prefix && !(k >= Qt.Key_F1 && k <= Qt.Key_F12)) return "";
-        return prefix + keyLabel;
-    }
-    function modifierMap() {
-        return Object.assign({ caps: "caps", ctrl: "ctrl", alt: "alt", meta: "meta" }, Preferences.all.modifierKeyMap ?? {});
-    }
-    function setModifier(key, value) {
-        const next = modifierMap();
-        next[key] = value;
-        Preferences.set("modifierKeyMap", next);
-    }
-    function restoreDefaults() {
-        recordingId = "";
-        Preferences.set("disabledShortcuts", []);
-        Preferences.set("customShortcuts", {});
-        Preferences.set("modifierKeyMap", { caps: "caps", ctrl: "ctrl", alt: "alt", meta: "meta" });
-    }
-
     sheetWidth: 640
     pageX: 200
     bodyHeight: 370
-    onOpenChanged: if (!open) recordingId = ""
-    onCategoryChanged: recordingId = ""
-    onAccepted: {
-        if (recordingId !== "") {
-            recordingId = "";
-            return;
-        }
-        close();
-    }
+    onAccepted: close()
 
     side: Column {
         x: 10
@@ -199,8 +109,18 @@ Sheet {
         }
     }
 
-    // Shortcut rows for categories 1..6.
+    Label {
+        visible: sheet.category !== "modifiers"
+        width: parent.width
+        wrapMode: Text.WordWrap
+        style: Theme.text.caption
+        color: Theme.color.label.secondary
+        text: qsTr("Ambrosia’s built-in shortcuts (read-only). Open System Shortcuts… to customize or disable KWin shortcuts.")
+    }
+
+    // Read-only shortcut reference rows for categories 1..7.
     Box {
+        objectName: "kbdShortcutRefBox"
         visible: sheet.category !== "modifiers"
         width: parent.width
         Repeater {
@@ -211,108 +131,46 @@ Sheet {
                 width: parent.width
                 height: 36
 
-                CheckBox {
+                Label {
                     x: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
-                    checked: sheet.isEnabled(scRow.modelData.id)
+                    width: keyLabel.x - x - 12
+                    elide: Text.ElideRight
                     text: scRow.modelData.name
-                    onToggled: sheet.toggleShortcut(scRow.modelData.id)
                 }
-                Rectangle {
-                    id: keyPill
-                    readonly property bool recording: sheet.recordingId === scRow.modelData.id
+                Label {
+                    id: keyLabel
                     anchors { right: parent.right; rightMargin: Look.boxPadding; verticalCenter: parent.verticalCenter }
-                    width: Math.max(44, keyLabel.implicitWidth + 14)
-                    height: 22
-                    radius: 5
-                    color: recording
-                        ? Look.accentBlue
-                        : keyMa.containsMouse ? (Theme.dark ? "#3b3a39" : "#e8e8e8") : "transparent"
-                    border.width: recording ? 1 : (keyMa.containsMouse ? 0.5 : 0)
-                    border.color: recording ? Look.accentBlue : (Theme.dark ? "#545352" : "#d0d0d0")
-                    focus: recording
-                    Keys.onPressed: (event) => {
-                        if (!keyPill.recording) return;
-                        event.accepted = true;
-                        if (event.key === Qt.Key_Escape) {
-                            sheet.recordingId = "";
-                            return;
-                        }
-                        if ((event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) && event.modifiers === Qt.NoModifier) {
-                            sheet.setCustomShortcut(scRow.modelData.id, "");
-                            sheet.recordingId = "";
-                            return;
-                        }
-                        const combo = sheet.formatKeyEvent(event);
-                        if (combo !== "") {
-                            sheet.setCustomShortcut(scRow.modelData.id, combo);
-                            sheet.recordingId = "";
-                        }
-                    }
-
-                    Label {
-                        id: keyLabel
-                        anchors.centerIn: parent
-                        text: keyPill.recording ? qsTr("Type shortcut…") : sheet.keysFor(scRow.modelData)
-                        font.features: ({ "tnum": 1 })
-                        color: keyPill.recording
-                            ? "#ffffff"
-                            : sheet.isEnabled(scRow.modelData.id) ? Theme.color.label.secondary : Theme.color.label.tertiary
-                    }
-                    MouseArea {
-                        id: keyMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (keyPill.recording) {
-                                sheet.recordingId = "";
-                            } else {
-                                sheet.recordingId = scRow.modelData.id;
-                                keyPill.forceActiveFocus();
-                            }
-                        }
-                    }
+                    text: scRow.modelData.keys
+                    font.features: ({ "tnum": 1 })
+                    color: Theme.color.label.secondary
                 }
             }
         }
     }
 
-    // Modifier Keys remapping pane.
+    // Modifier Keys (read-only: keyd/XKB owns live modifier remapping).
     Box {
+        objectName: "kbdModifiersBox"
         visible: sheet.category === "modifiers"
         width: parent.width
+        enabled: false
+        opacity: 0.55
         FormRow {
             label: qsTr("Caps Lock (⇪) key")
-            PopUpButton {
-                items: sheet.modifierChoices
-                current: sheet.modifierMap().caps
-                onChosen: (v) => sheet.setModifier("caps", v)
-            }
+            Label { color: Theme.color.label.secondary; text: qsTr("Not available") }
         }
         FormRow {
             label: qsTr("Control (⌃) key")
-            PopUpButton {
-                items: sheet.modifierChoices
-                current: sheet.modifierMap().ctrl
-                onChosen: (v) => sheet.setModifier("ctrl", v)
-            }
+            Label { color: Theme.color.label.secondary; text: qsTr("Not available") }
         }
         FormRow {
             label: qsTr("Option (⌥) key")
-            PopUpButton {
-                items: sheet.modifierChoices
-                current: sheet.modifierMap().alt
-                onChosen: (v) => sheet.setModifier("alt", v)
-            }
+            Label { color: Theme.color.label.secondary; text: qsTr("Not available") }
         }
         FormRow {
             label: qsTr("Command (⌘) key")
-            PopUpButton {
-                items: sheet.modifierChoices
-                current: sheet.modifierMap().meta
-                onChosen: (v) => sheet.setModifier("meta", v)
-            }
+            Label { color: Theme.color.label.secondary; text: qsTr("Not available") }
         }
     }
 
@@ -322,18 +180,19 @@ Sheet {
         wrapMode: Text.WordWrap
         style: Theme.text.caption
         color: Theme.color.label.secondary
-        text: qsTr("Ambrosia maps Command (⌘) shortcuts system-wide across KWin, the menu bar, and native apps.")
+        text: qsTr("In-sheet modifier remapping is not available. Ambrosia maps Command (⌘) via keyd; use KDE Keyboard settings for XKB layout options.")
     }
 
     leading: [
         PushButton {
-            text: qsTr("Restore Defaults")
-            onClicked: sheet.restoreDefaults()
-        },
-        PushButton {
             visible: App.hasModule("kcm_keys")
             text: qsTr("System Shortcuts…")
             onClicked: App.openModule("kcm_keys")
+        },
+        PushButton {
+            visible: sheet.category === "modifiers" && App.hasModule("kcm_keyboard")
+            text: qsTr("Keyboard Settings…")
+            onClicked: App.openModule("kcm_keyboard")
         }
     ]
     trailing: [

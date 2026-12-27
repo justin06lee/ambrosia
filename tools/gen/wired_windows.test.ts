@@ -5144,6 +5144,27 @@ Item {
                 compare(tileRow.enabled, true);
                 compare(margRow.enabled, true);
 
+                // Round VN: KeyboardPage unbacked nav/dictation rows Not available + KeyboardShortcutsSheet honest read-only reference
+                setWin.choose("keyboard");
+                wait(50);
+                for (const name of ["kbdNavRow", "kbdDictationRow", "kbdDictationLangRow", "kbdDictationMicRow", "kbdDictationShortcutRow"]) {
+                    const r = findByName(setWin, name);
+                    verify(r, "missing " + name);
+                    compare(r.enabled, false);
+                }
+                const scBtn = findByName(setWin, "kbdShortcutsBtn");
+                const scSheet = findByName(setWin, "kbdShortcutsSheet");
+                verify(scBtn && scSheet);
+                mouseClick(scBtn, scBtn.width / 2, scBtn.height / 2, Qt.LeftButton);
+                tryCompare(scSheet, "open", true);
+                scSheet.category = "modifiers";
+                wait(20);
+                const modBox = findByName(scSheet, "kbdModifiersBox");
+                verify(modBox);
+                compare(modBox.enabled, false);
+                keyClick(Qt.Key_Escape);
+                tryCompare(scSheet, "open", false);
+
                 // 4. Password Assistant: real Type dropdown menu (Escape closes only menu, Down+Return picks Memorable with honest Weak ~30-bit score)
                 setWin.choose("password");
                 wait(50);
