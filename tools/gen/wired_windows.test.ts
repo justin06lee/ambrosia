@@ -343,6 +343,15 @@ QtObject {
     property var currentTags: ["Initial"]
     property bool currentLocked: false
     property bool failLock: false
+    function desktop() { return "/tmp"; }
+    function documents() { return "/tmp"; }
+    function downloads() { return "/tmp"; }
+    function name(p) { return String(p).split("/").pop() || "/"; }
+    function list(p) { return []; }
+    function isFolder(p) { return false; }
+    function knownTags() { return []; }
+    function shade(n) { return "#888888"; }
+    function browse(id, title, dir, filter) {}
     function readTags(p) { return currentTags; }
     function applyTags(p, tags) { writtenTags = writtenTags.concat([{ path: p, tags: tags }]); currentTags = tags; return true; }
     function writeTags(p, tags) { return applyTags(p, tags); }
@@ -1191,6 +1200,66 @@ Item {
                 tryCompare(edWin, "visible", false, 500);
                 compare(teAlert.visible, false);
                 compare(App.trashedPaths.length, 2);
+
+                // Round ZI: Renaming/moving while file was already modified externally MUST preserve the
+                // old mismatched diskStamp so the next Cmd+S still asks instead of silently overwriting!
+                // Test all three: (1) Title popover rename, (2) File > Rename, (3) File > Move To.
+                edWin.closingForSure = false;
+                edWin.visible = true;
+                edWin.file = "file:///tmp/zi-orig.txt";
+                edWin.diskStamp = "stamp-open";
+                App.currentStamp = "stamp-external";
+                const writesBeforeZi = App.savedPaths.length;
+
+                // (1) Title popover rename:
+                edWin.openTitlePopover();
+                wait(20);
+                const ziNameIn = findByName(edWin, "nameInput");
+                verify(ziNameIn !== null);
+                ziNameIn.text = "zi-popover-renamed";
+                edWin.commitTitlePopover();
+                compare(edWin.file, "file:///tmp/zi-popover-renamed.txt");
+                compare(edWin.diskStamp, "stamp-open"); // MUST NOT adopt "stamp-external"!
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                compare(App.savedPaths.length, writesBeforeZi);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+
+                // (2) File > Rename… (via Saving panel):
+                edWin.renameDocument();
+                wait(20);
+                verify(Saving.panels.length >= 1);
+                const renamePanel = Saving.panels[Saving.panels.length - 1];
+                renamePanel.job.save("/tmp/zi-menu-renamed.txt");
+                renamePanel.close();
+                wait(15);
+                compare(edWin.file, "file:///tmp/zi-menu-renamed.txt");
+                compare(edWin.diskStamp, "stamp-open");
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                compare(App.savedPaths.length, writesBeforeZi);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
+
+                // (3) File > Move To… (via Saving panel):
+                edWin.moveDocument();
+                wait(20);
+                verify(Saving.panels.length >= 1);
+                const movePanel = Saving.panels[Saving.panels.length - 1];
+                movePanel.job.save("/tmp/sub/zi-moved.txt");
+                movePanel.close();
+                wait(15);
+                compare(edWin.file, "file:///tmp/sub/zi-moved.txt");
+                compare(edWin.diskStamp, "stamp-open");
+                edWin.save(null);
+                tryCompare(teAlert, "visible", true, 500);
+                verify(teAlert.title.indexOf("has been changed by another application") >= 0);
+                compare(App.savedPaths.length, writesBeforeZi);
+                teAlert.answer("cancel");
+                tryCompare(teAlert, "visible", false, 500);
             }
         }
     }
@@ -1313,6 +1382,15 @@ QtObject {
     property var currentTags: ["PDFTag"]
     property bool currentLocked: false
     property bool failLock: false
+    function desktop() { return "/tmp"; }
+    function documents() { return "/tmp"; }
+    function downloads() { return "/tmp"; }
+    function name(p) { return String(p).split("/").pop() || "/"; }
+    function list(p) { return []; }
+    function isFolder(p) { return false; }
+    function knownTags() { return []; }
+    function shade(n) { return "#888888"; }
+    function browse(id, title, dir, filter) {}
     function readTags(p) { return currentTags; }
     function applyTags(p, tags) { writtenTags = writtenTags.concat([{ path: p, tags: tags }]); currentTags = tags; return true; }
     function writeTags(p, tags) { return applyTags(p, tags); }
