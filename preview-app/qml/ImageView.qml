@@ -129,6 +129,14 @@ Item {
     property bool selectionInverted: false
     readonly property bool canUndo: (steps[index] ?? []).length > 0
     readonly property bool canRedo: (redos[index] ?? []).length > 0
+    readonly property string undoLabel: {
+        const list = steps[index] ?? [];
+        return list.length > 0 ? String(list[list.length - 1].label ?? "") : "";
+    }
+    readonly property string redoLabel: {
+        const list = redos[index] ?? [];
+        return list.length > 0 ? String(list[list.length - 1].label ?? "") : "";
+    }
     readonly property bool canGoBack: false
     readonly property bool canGoForward: false
     function clearRedo(at) {
@@ -138,9 +146,9 @@ Item {
         next[at] = [];
         redos = next;
     }
-    function remember(kind, was) {
+    function remember(kind, was, label) {
         const next = Object.assign({}, steps);
-        next[index] = (steps[index] ?? []).concat([{ kind: kind, turns: was }]).slice(-20);
+        next[index] = (steps[index] ?? []).concat([{ kind: kind, turns: was, label: label || "" }]).slice(-20);
         steps = next;
         clearRedo(index);
     }
@@ -167,7 +175,7 @@ Item {
         nextSteps[index] = mine;
         steps = nextSteps;
         const nextRedos = Object.assign({}, redos);
-        nextRedos[index] = (redos[index] ?? []).concat([{ kind: last.kind, turns: curTurns, marks: curMarks }]).slice(-20);
+        nextRedos[index] = (redos[index] ?? []).concat([{ kind: last.kind, turns: curTurns, marks: curMarks, label: last.label || "" }]).slice(-20);
         redos = nextRedos;
         clearSelection();
         Qt.callLater(refit);
@@ -190,7 +198,7 @@ Item {
         nextRedos[index] = mine;
         redos = nextRedos;
         const nextSteps = Object.assign({}, steps);
-        nextSteps[index] = (steps[index] ?? []).concat([{ kind: nextStep.kind, turns: curTurns, marks: curMarks }]).slice(-20);
+        nextSteps[index] = (steps[index] ?? []).concat([{ kind: nextStep.kind, turns: curTurns, marks: curMarks, label: nextStep.label || "" }]).slice(-20);
         steps = nextSteps;
         clearSelection();
         Qt.callLater(refit);
@@ -232,16 +240,16 @@ Item {
     }
     function rotate(direction) {
         burn(index);
-        remember("turn", quarter);
+        remember("turn", quarter, direction < 0 ? "Rotate Left" : "Rotate Right");
         setTurns(index, (quarter + direction + 4) % 4);
         clearSelection();
         refit();
     }
     // A change made the turn part of the picture: it shows unturned.
-    function changed(did, was) {
+    function changed(did, was, label) {
         if (!did)
             return;
-        remember("change", was);
+        remember("change", was, label);
         setTurns(index, 0);
         clearSelection();
         Qt.callLater(refit);
@@ -250,19 +258,19 @@ Item {
         if (!editable || !selected)
             return;
         burn(index);
-        changed(App.crop(source, quarter, selection, selectionShape, selectionPoints), quarter);
+        changed(App.crop(source, quarter, selection, selectionShape, selectionPoints), quarter, "Crop");
     }
     function flip(sideways) {
         if (!editable)
             return;
         burn(index);
-        changed(App.flip(source, quarter, sideways), quarter);
+        changed(App.flip(source, quarter, sideways), quarter, sideways ? "Flip Horizontal" : "Flip Vertical");
     }
     function removeBackground() {
         if (!editable)
             return;
         burn(index);
-        changed(App.removeBackground(source, quarter), quarter);
+        changed(App.removeBackground(source, quarter), quarter, "Remove Background");
     }
     property string liveTextToast: ""
     Timer {
@@ -291,13 +299,13 @@ Item {
         if (!editable)
             return;
         burn(index);
-        changed(App.resize(source, quarter, width, height, dpi ?? 0, resample !== false), quarter);
+        changed(App.resize(source, quarter, width, height, dpi ?? 0, resample !== false), quarter, "Adjust Size");
     }
     function assignProfile(profileName) {
         if (!editable || !profileName)
             return;
         burn(index);
-        changed(App.assignProfile(source, quarter, profileName), quarter);
+        changed(App.assignProfile(source, quarter, profileName), quarter, "Assign Profile");
     }
     function applyColor(params, commitStep) {
         if (!editable)
@@ -306,7 +314,7 @@ Item {
             burn(index);
         const ok = App.adjustColor(source, quarter, params, commitStep);
         if (ok && commitStep) {
-            remember("change", quarter);
+            remember("change", quarter, "Adjust Color");
             setTurns(index, 0);
         }
         return ok;
@@ -332,14 +340,14 @@ Item {
         marksBy = all;
     }
     // What the marks were, kept for Undo before they change.
-    function rememberMarks() {
+    function rememberMarks(label) {
         const next = Object.assign({}, steps);
-        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks }]).slice(-20);
+        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks, label: label || "Markup" }]).slice(-20);
         steps = next;
         clearRedo(index);
     }
-    function changeMarks(next) {
-        rememberMarks();
+    function changeMarks(next, label) {
+        rememberMarks(label);
         setMarksAt(index, next);
     }
     function replaceMark(at, mark) {
@@ -379,7 +387,7 @@ Item {
             mark.h = sheet.heightOf(mark);
         if (Prefs.addAnnotationName && Prefs.annotationName !== "")
             mark.author = Prefs.annotationName;
-        changeMarks(marks.concat([mark]));
+        changeMarks(marks.concat([mark]), "Add Markup");
         chosen = marks.length - 1;
         clearSelection();
         if (kind === "text")
@@ -398,7 +406,7 @@ Item {
         const span = Math.max(40, Math.min(right - left, bottom - top) / 3);
         const mark = Markup.madeSignature((left + right) / 2, (top + bottom) / 2, span, strokes,
                                           { color: style.color, width: Math.max(2, style.width * unit) });
-        changeMarks(marks.concat([mark]));
+        changeMarks(marks.concat([mark]), "Add Markup");
         chosen = marks.length - 1;
         clearSelection();
     }
@@ -430,7 +438,7 @@ Item {
         next.splice(idx, 1);
         editing = -1;
         chosen = -1;
-        changeMarks(next);
+        changeMarks(next, "Delete Markup");
         return true;
     }
     function nudge(dx, dy) {
@@ -439,7 +447,7 @@ Item {
             return;
         const next = marks.slice();
         next[chosen] = Markup.moved(mark, dx, dy);
-        changeMarks(next);
+        changeMarks(next, "Move Markup");
     }
     function editMark(at) {
         if (marks[at]?.kind !== "text")
@@ -482,7 +490,7 @@ Item {
         if (!App.draw(files[at], was, mine, Theme.uiFont))
             return false;
         const next = Object.assign({}, steps);
-        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine }]).slice(-20);
+        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine, label: "Flatten Markup" }]).slice(-20);
         steps = next;
         clearRedo(at);
         setMarksAt(at, []);

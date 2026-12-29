@@ -210,6 +210,9 @@ Item {
     readonly property bool canGoBack: cameFrom.length > 0
     readonly property bool canGoForward: wentTo.length > 0
     readonly property bool canUndo: false
+    readonly property bool canRedo: false
+    readonly property string undoLabel: ""
+    readonly property string redoLabel: ""
     function jump(page, y) {
         if (page < 0 || page >= pageCount)
             return;
