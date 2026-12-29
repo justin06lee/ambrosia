@@ -85,6 +85,9 @@ Q_SIGNALS:
 private:
     void load();
     bool save();
+    void invalidateIndex() const;
+    void ensureIndex() const;
+    void ensureSearchIndex() const;
     void loadAccounts();
     bool saveAccounts();
     void loadContacts();
@@ -131,4 +134,32 @@ private:
     QString m_olderMailNotice;
     QString m_skippedLargeNotice;
     QVariantList m_skippedLargeMessages;
+
+    struct IndexEntry {
+        QString id;
+        QString mailbox;
+        QString category;
+        QString account;
+        qint64 timestamp = 0;
+        bool read = false;
+        bool flagged = false;
+        bool vip = false;
+    };
+    struct SearchEntry {
+        QString sender;
+        QString from;
+        QString to;
+        QString cc;
+        QString subject;
+        QString body;
+        QStringList attachmentNames;
+        bool hasAttachments = false;
+    };
+    mutable bool m_indexBuilt = false;
+    mutable bool m_searchIndexBuilt = false;
+    mutable QList<IndexEntry> m_index;
+    mutable QList<SearchEntry> m_searchIndex;
+    mutable QHash<QString, int> m_idToRow;
+    mutable QHash<QString, int> m_countCache;
+    mutable QHash<QString, int> m_unreadCountCache;
 };
