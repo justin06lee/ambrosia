@@ -337,8 +337,8 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: "New Tab"
         Keys.onSpacePressed: (event) => { bar.finder.newTab(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { bar.finder.newTab(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { bar.finder.newTab(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bar.finder.newTab(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bar.finder.newTab(); event.accepted = true; }
         Rectangle {
             visible: plusBtn.activeFocus
             anchors.fill: parent

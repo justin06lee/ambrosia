@@ -156,21 +156,21 @@ Item {
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onTextEdited: sheet.templateName = text
-                            Keys.onReturnPressed: {
+                            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                 if (sheet.templateName.trim() !== "") {
                                     const chosen = sheet.templateName.trim();
                                     sheet.dismiss();
                                     sheet.saveRequested(chosen);
                                 }
                             }
-                            Keys.onEnterPressed: {
+                            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                 if (sheet.templateName.trim() !== "") {
                                     const chosen = sheet.templateName.trim();
                                     sheet.dismiss();
                                     sheet.saveRequested(chosen);
                                 }
                             }
-                            Keys.onEscapePressed: sheet.dismiss()
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                             MouseArea {
                                 anchors.fill: parent
                                 acceptedButtons: Qt.RightButton

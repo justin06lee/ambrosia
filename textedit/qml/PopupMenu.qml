@@ -130,8 +130,8 @@ Controls.Popup {
         model: menu.items
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)
-        Keys.onReturnPressed: menu.choose(menu.lit)
-        Keys.onEnterPressed: menu.choose(menu.lit)
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.choose(menu.lit); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.choose(menu.lit); }
         Keys.onSpacePressed: menu.choose(menu.lit)
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) { menu.close(); event.accepted = true; return; }

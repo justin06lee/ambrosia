@@ -264,9 +264,9 @@ Rectangle {
                                     forceActiveFocus();
                                     selectAll();
                                 }
-                                Keys.onReturnPressed: finish(true)
-                                Keys.onEnterPressed: finish(true)
-                                Keys.onEscapePressed: finish(false)
+                                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(false); }
                                 // (Not when the whole window lost the keys.)
                                 onActiveFocusChanged: if (!activeFocus && sidebar.window.active) finish(true)
                             }

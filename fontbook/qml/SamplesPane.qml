@@ -99,7 +99,7 @@ Item {
                     onTextEdited: pane.window.customSample = text
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Custom sample text"
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (text !== "")
                             pane.window.customSample = "";
                         else

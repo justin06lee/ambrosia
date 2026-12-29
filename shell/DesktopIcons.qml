@@ -1336,7 +1336,7 @@ Item {
                             selectAll();
                     }
                     onAccepted: desk.commitRename(thing.modelData.path, text)
-                    Keys.onEscapePressed: desk.renaming = ""
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } desk.renaming = ""; }
                     Keys.onPressed: (event) => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             desk.renaming = "";

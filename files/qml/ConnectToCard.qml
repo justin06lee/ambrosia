@@ -321,9 +321,9 @@ Item {
                     clip: true
                     selectByMouse: true
                     renderType: Text.NativeRendering
-                    Keys.onReturnPressed: sheet.connectNow()
-                    Keys.onEnterPressed: sheet.connectNow()
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.connectNow(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.connectNow(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     Keys.onPressed: (event) => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             sheet.dismiss();
@@ -747,5 +747,5 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
 }

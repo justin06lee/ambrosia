@@ -62,7 +62,7 @@ Capsule {
         renderType: Text.NativeRendering
         clip: true
         selectByMouse: true
-        Keys.onEscapePressed: {
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
             text = "";
             field.dismissed();
         }
@@ -73,8 +73,8 @@ Capsule {
                 event.accepted = true;
             }
         }
-        Keys.onReturnPressed: (event) => field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1)
-        Keys.onEnterPressed: (event) => field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1)
+        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1); }
+        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1); }
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.RightButton

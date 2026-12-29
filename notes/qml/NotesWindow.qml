@@ -2229,7 +2229,7 @@ Window {
             z: 36
             Shortcut {
                 sequences: ["Escape", "Ctrl+.", "Meta+."]
-                enabled: win.importConfirmOpen
+                enabled: (win.importConfirmOpen) && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
                 onActivated: win.cancelImportConfirm()
             }
             Shortcut {
@@ -2302,7 +2302,7 @@ Window {
             z: 37
             Shortcut {
                 sequences: ["Escape", "Ctrl+.", "Meta+."]
-                enabled: win.importProgressOpen
+                enabled: (win.importProgressOpen) && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
                 onActivated: win.stopImportBatch()
             }
             Rectangle {

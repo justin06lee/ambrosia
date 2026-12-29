@@ -347,9 +347,9 @@ Rectangle {
             // Tab, on its way to the next field: seen, not taken.
             Keys.onTabPressed: (event) => { sheets.tabbed = true; event.accepted = false; }
             Keys.onBacktabPressed: (event) => { sheets.tabbed = true; event.accepted = false; }
-            Keys.onReturnPressed: sheets.accept()
-            Keys.onEnterPressed: sheets.accept()
-            Keys.onEscapePressed: sheets.cancel()
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheets.accept(); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheets.accept(); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheets.cancel(); }
         }
     }
     component SaveName: Label {
@@ -399,9 +399,9 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onReturnPressed: sheets.accept()
-        Keys.onEnterPressed: sheets.accept()
-        Keys.onEscapePressed: sheets.cancel()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheets.accept(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheets.accept(); }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheets.cancel(); }
 
         DiskIcon {
             visible: !card.saving && sheets.mode !== "sizeOptions"

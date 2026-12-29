@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
@@ -51,6 +52,7 @@ App::App(const Options &options, QObject *parent)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
     kitWatchPalette(this, [this] { emit accentChanged(); });
     kitWatchHighlight(this, [this] {
+    kitWatchClock(this, [this] { emit clockChanged(); });
         const QString nextFocus = m_options.appearance.isEmpty() ? kitFocusMode() : QString();
         const QStringList nextCustoms = m_options.appearance.isEmpty() ? kitCustomFocusModes() : QStringList();
         const bool focusChanged = (nextFocus != m_focusMode);

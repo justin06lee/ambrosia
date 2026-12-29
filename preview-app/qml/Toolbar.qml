@@ -50,8 +50,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Sidebar"
             Keys.onSpacePressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
-            Keys.onReturnPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
-            Keys.onEnterPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
             Keys.onDownPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
             Rectangle {
                 anchors.centerIn: parent

@@ -80,13 +80,13 @@ Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
-                    Keys.onEscapePressed: sheet.dismiss()
-                    Keys.onReturnPressed: {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (drop.matches.length > 0 && toIn.text.trim() !== drop.matches[0].address)
                             toIn.text = drop.matches[0].address;
                         msgIn.forceActiveFocus();
                     }
-                    Keys.onEnterPressed: msgIn.forceActiveFocus()
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } msgIn.forceActiveFocus(); }
                     Keys.onTabPressed: msgIn.forceActiveFocus()
                     MouseArea {
                         anchors.fill: parent
@@ -179,8 +179,8 @@ Rectangle {
                     selectionColor: Theme.textHighlight
                     selectedTextColor: Look.ink
                     selectByMouse: true
-                    Keys.onEscapePressed: sheet.dismiss()
-                    Keys.onReturnPressed: (event) => {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (event.modifiers & Qt.ShiftModifier) {
                             event.accepted = false;
                             return;
@@ -188,7 +188,7 @@ Rectangle {
                         sheet.sendMessage();
                         event.accepted = true;
                     }
-                    Keys.onEnterPressed: sheet.sendMessage()
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.sendMessage(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -234,8 +234,8 @@ Rectangle {
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
+                        Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
@@ -249,8 +249,8 @@ Rectangle {
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; if (canSend) sheet.sendMessage(); }
-                        Keys.onReturnPressed: (ev) => { ev.accepted = true; if (canSend) sheet.sendMessage(); }
-                        Keys.onEnterPressed: (ev) => { ev.accepted = true; if (canSend) sheet.sendMessage(); }
+                        Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; if (canSend) sheet.sendMessage(); }
+                        Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; if (canSend) sheet.sendMessage(); }
                         Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
@@ -267,7 +267,7 @@ Rectangle {
         active: sheet.visible
         target: card
     }
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

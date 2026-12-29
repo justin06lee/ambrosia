@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/docmeta.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
@@ -55,6 +56,7 @@ App::App(const Options &options)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     kitWatchPalette(this, [this] { emit appearanceChanged(); });
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
+    kitWatchClock(this, [this] { emit clockChanged(); });
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)

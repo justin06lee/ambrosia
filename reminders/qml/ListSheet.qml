@@ -196,13 +196,13 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 44
         }
-        Keys.onEscapePressed: {
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
             if (sheet._openPopups > 0 || smartFilterPane.menuOpen)
                 return;
             sheet.finish(false);
         }
-        Keys.onReturnPressed: sheet.finish(true)
-        Keys.onEnterPressed: sheet.finish(true)
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); }
 
         // Headline ("New List" / "Edit Smart List" / "“X” Info") at (20, 20)
         Label {
@@ -273,8 +273,8 @@ Rectangle {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Name"
-                Keys.onReturnPressed: sheet.finish(true)
-                Keys.onEnterPressed: sheet.finish(true)
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.finish(true); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.finish(true); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -392,7 +392,7 @@ Rectangle {
             Accessible.role: Accessible.ComboBox
             Accessible.name: "Icon: " + sheet.labelOf(sheet.iconChoices, sheet.iconName)
             Keys.onSpacePressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
-            Keys.onReturnPressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
             Keys.onDownPressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
 
             PopupButton {
@@ -628,7 +628,7 @@ Rectangle {
                     Accessible.name: "Flagged"
                     Accessible.checked: sheet.flaggedOnly
                     Keys.onSpacePressed: (event) => { sheet.flaggedOnly = !sheet.flaggedOnly; event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { sheet.finish(true); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); event.accepted = true; }
                     Row {
                         id: flaggedRow
                         anchors.verticalCenter: parent.verticalCenter

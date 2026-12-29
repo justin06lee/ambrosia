@@ -30,8 +30,8 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: well.marker ? "Highlight Color" : "Text Color"
     Keys.onSpacePressed: (event) => { popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
-    Keys.onReturnPressed: (event) => { popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
-    Keys.onEnterPressed: (event) => { popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
     Keys.onDownPressed: (event) => { if (!popup.visible) popup.openUnder(well); event.accepted = true; }
 
     Text {

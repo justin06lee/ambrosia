@@ -238,8 +238,8 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: if (sheet._openPopups === 0) dismiss()
-    Keys.onReturnPressed: if (sheet._openPopups === 0) submit()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (sheet._openPopups === 0) dismiss(); }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (sheet._openPopups === 0) submit(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0

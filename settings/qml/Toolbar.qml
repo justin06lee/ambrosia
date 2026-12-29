@@ -165,8 +165,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
                 Keys.onSpacePressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
-                Keys.onReturnPressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
-                Keys.onEnterPressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
 
                 Rectangle {
                     anchors.centerIn: parent

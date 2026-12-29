@@ -78,14 +78,14 @@ Rectangle {
         onClicked: overview.closeOverview()
     }
 
-    Keys.onEscapePressed: overview.closeOverview()
-    Keys.onReturnPressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } overview.closeOverview(); }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (highlightedIndex >= 0 && highlightedIndex < tabItems.length) {
             overview.open = false;
             overview.tabChosen(highlightedIndex);
         }
     }
-    Keys.onEnterPressed: {
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (highlightedIndex >= 0 && highlightedIndex < tabItems.length) {
             overview.open = false;
             overview.tabChosen(highlightedIndex);

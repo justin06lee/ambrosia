@@ -64,7 +64,7 @@ Item {
             shadowVerticalOffset: 6
             blurMax: 40
         }
-        Keys.onEscapePressed: {
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
             menu.window.formatShown = false;
             menu.window.focusNote();
         }

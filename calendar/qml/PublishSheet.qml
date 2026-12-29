@@ -229,9 +229,9 @@ Item {
                 selectByMouse: true
                 clip: true
                 KeyNavigation.tab: urlInput
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -277,9 +277,9 @@ Item {
                 selectByMouse: true
                 clip: true
                 KeyNavigation.tab: loginInput
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -316,9 +316,9 @@ Item {
                 selectByMouse: true
                 clip: true
                 KeyNavigation.tab: pwInput
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -356,9 +356,9 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton

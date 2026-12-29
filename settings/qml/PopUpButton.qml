@@ -28,8 +28,8 @@ Item {
     }
 
     Keys.onSpacePressed: openMenu()
-    Keys.onReturnPressed: openMenu()
-    Keys.onEnterPressed: openMenu()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } openMenu(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } openMenu(); }
     Keys.onDownPressed: openMenu()
     Keys.onUpPressed: openMenu()
 

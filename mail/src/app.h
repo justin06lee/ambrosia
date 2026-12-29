@@ -36,7 +36,7 @@ class App : public QObject {
     Q_PROPERTY(QString initialMailto READ initialMailto CONSTANT)
     Q_PROPERTY(QStringList initialAttachments READ initialAttachments CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
 
 public:
     struct Options {
@@ -106,6 +106,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void ShowWithAttachments(const QString &mailto, const QStringList &attachments, const QString &token);
 
 Q_SIGNALS:
+    void clockChanged();
     void darkChanged();
     void focusModeChanged();
     void customFocusModesChanged();

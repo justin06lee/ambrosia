@@ -99,8 +99,8 @@ Page {
                 Accessible.role: Accessible.Button
                 Accessible.name: text
                 Keys.onSpacePressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
-                Keys.onEnterPressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } page.showBuild = !page.showBuild; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } page.showBuild = !page.showBuild; event.accepted = true; }
                 text: page.showBuild
                     ? ("Version " + About.systemVersion + " (" + About.kernelVersion + ")")
                     : ("Version " + About.systemVersion)

@@ -129,8 +129,8 @@ Page {
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: qsTr("Modifier key for scroll gesture: ") + zoomModCombo.currentText
                 Keys.onSpacePressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
                 Keys.onDownPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
                 color: Look.dark ? "#1a1919" : "#fefefe"
                 border.width: zoomModCombo.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)

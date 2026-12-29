@@ -1659,7 +1659,7 @@ Window {
 
         Shortcut {
             sequences: ["Escape", "Ctrl+.", "Meta+."]
-            enabled: win.dragMsgId !== ""
+            enabled: (win.dragMsgId !== "") && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
             onActivated: win.cancelMessageDrag()
         }
 
@@ -2169,8 +2169,8 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: label || glyph
                     Keys.onSpacePressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
-                    Keys.onReturnPressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
-                    Keys.onEnterPressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (tb.on) { tb.act(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (tb.on) { tb.act(); event.accepted = true; } }
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 3; radius: 14
                         color: tm.containsMouse && on ? (Look.dark ? "#1effffff" : "#10000000") : "transparent"
@@ -2265,11 +2265,11 @@ Window {
                                 mailSearchDebounce.restart();
                             }
                         }
-                        Keys.onReturnPressed: {
+                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                             mailSearchDebounce.stop();
                             win.searchQuery = text;
                         }
-                        Keys.onEscapePressed: { mailSearchDebounce.stop(); text = ""; win.searchOpen = false; }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } mailSearchDebounce.stop(); text = ""; win.searchOpen = false; }
                         Keys.onPressed: (event) => {
                             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                 mailSearchDebounce.stop();
@@ -3253,7 +3253,7 @@ Window {
             }
             Shortcut {
                 sequences: ["Escape", "Ctrl+.", "Meta+."]
-                enabled: openMailboxOverlay.visible
+                enabled: (openMailboxOverlay.visible) && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
                 onActivated: openMailboxOverlay.visible = false
             }
             Rectangle {

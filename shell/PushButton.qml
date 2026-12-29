@@ -16,8 +16,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: button.text
     Keys.onSpacePressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
-    Keys.onReturnPressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
-    Keys.onEnterPressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.enabled) { button.clicked(); event.accepted = true; } }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.enabled) { button.clicked(); event.accepted = true; } }
 
     Rectangle {
         visible: button.activeFocus

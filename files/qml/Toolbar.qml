@@ -67,7 +67,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Back"
                 Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
-                Keys.onReturnPressed: (event) => { if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
                 Rectangle {
                     visible: pBackBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
@@ -87,7 +87,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Forward"
                 Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
-                Keys.onReturnPressed: (event) => { if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
                 Rectangle {
                     visible: pFwdBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
@@ -112,7 +112,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "View"
             Keys.onSpacePressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pViewMenu.openOver(pView); event.accepted = true; }
             Keys.onDownPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
 
             Glyph {
@@ -157,7 +157,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Sort"
             Keys.onSpacePressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pSortMenu.openOver(pGroup); event.accepted = true; }
             Keys.onDownPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
 
             Glyph {
@@ -228,7 +228,7 @@ Item {
                 pLocMenu.openOver(pLoc);
             }
             Keys.onSpacePressed: (event) => { openLocationPopup(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { openLocationPopup(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } openLocationPopup(); event.accepted = true; }
             Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
 
             // Two-tone macOS cyan folder icon with top paper highlight (14×12 pt, x=13.5 matching macOS 27.3)
@@ -294,7 +294,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: toolbar.finder.panelCollapsed ? "Show browser" : "Hide browser"
             Keys.onSpacePressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
             Glyph {
                 anchors.centerIn: parent
                 name: toolbar.finder.panelCollapsed ? "chevronDown" : "sortUp"
@@ -360,7 +360,7 @@ Item {
                     if (toolbar.finder.searchQuery !== undefined)
                         toolbar.finder.searchQuery = text;
                 }
-                Keys.onEscapePressed: {
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     text = "";
                     if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = "";
                     if (toolbar.finder.closeSearch) toolbar.finder.closeSearch();

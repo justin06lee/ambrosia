@@ -457,7 +457,7 @@ Window {
                 text = figure.value;
                 selectAll();
             }
-            Keys.onReturnPressed: { commit(); selectAll(); }
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commit(); selectAll(); }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.RightButton
@@ -480,8 +480,8 @@ Window {
                 Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
             }
-            Keys.onEnterPressed: { commit(); selectAll(); }
-            Keys.onEscapePressed: { text = figure.value; keys.forceActiveFocus(); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commit(); selectAll(); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = figure.value; keys.forceActiveFocus(); }
             Keys.onUpPressed: step(1)
             Keys.onDownPressed: step(-1)
         }
@@ -1240,7 +1240,7 @@ Window {
                     selectByMouse: true
                     clip: true
                     Accessible.name: "Search"
-                    Keys.onEscapePressed: text = ""
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; }
                 }
                 Words {
                     x: 26

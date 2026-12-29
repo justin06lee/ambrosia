@@ -100,8 +100,8 @@ Item {
             Accessible.name: "Save As"
             KeyNavigation.tab: tagsInput
 
-            Keys.onReturnPressed: row.finder.panelChoose()
-            Keys.onEnterPressed: row.finder.panelChoose()
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }
         }
     }
 
@@ -153,8 +153,8 @@ Item {
             Accessible.name: "Tags"
             KeyNavigation.backtab: input
 
-            Keys.onReturnPressed: row.finder.panelChoose()
-            Keys.onEnterPressed: row.finder.panelChoose()
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }
         }
     }
 }

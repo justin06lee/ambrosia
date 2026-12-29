@@ -4,13 +4,18 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
+#include <QObject>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QString>
 #include <QTime>
+#include <QTimer>
+
+#include <functional>
 
 // Live macOS System Settings › Date & Time (clock24) and Language & Region
 // (regionFirstDay) readers cached by settings.json mtime so formatting stays
@@ -25,19 +30,29 @@ struct CachedSettings {
     QString shortDateFmt;  // empty when unset
 };
 
-inline const CachedSettings &read()
+inline QString settingsPath()
 {
+    const QString xdg = qEnvironmentVariable("XDG_CONFIG_HOME");
+    if (!xdg.isEmpty())
+        return xdg + QStringLiteral("/ambrosia/settings.json");
     QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     if (cfgDir.isEmpty())
         cfgDir = QDir::homePath() + QStringLiteral("/.config");
-    const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
+    return cfgDir + QStringLiteral("/ambrosia/settings.json");
+}
+
+inline const CachedSettings &read()
+{
+    const QString cfg = settingsPath();
+    static QString s_path;
     static qint64 s_mtime = -2;
     static qint64 s_size = -2;
     static CachedSettings s_cache;
     const QFileInfo fi(cfg);
     const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
     const qint64 sz = fi.exists() ? fi.size() : -1;
-    if (mt != s_mtime || sz != s_size) {
+    if (cfg != s_path || mt != s_mtime || sz != s_size) {
+        s_path = cfg;
         s_mtime = mt;
         s_size = sz;
         s_cache = CachedSettings{};
@@ -148,4 +163,37 @@ inline QString kitFormatShortDate(const QDate &date, const QLocale &locale = QLo
 inline QString kitFormatShortDateTime(const QDateTime &dt, const QLocale &locale = QLocale())
 {
     return kitFormatShortDate(dt.date(), locale) + QLatin1Char(' ') + kitFormatTimeShort(dt.time(), locale);
+}
+
+// Watches settings.json (for live 12/24-hour, first weekday, date format)
+// and /etc/localtime (for live system time zone changes) so open windows
+// update immediately without restarting.
+inline void kitWatchClock(QObject *owner, std::function<void()> onChanged)
+{
+    if (!owner || !onChanged)
+        return;
+    auto *watcher = new QFileSystemWatcher(owner);
+    auto *debounce = new QTimer(owner);
+    debounce->setSingleShot(true);
+    debounce->setInterval(50);
+
+    const auto arm = [watcher]() {
+        const QString cfg = KitClockDetail::settingsPath();
+        const QString dir = QFileInfo(cfg).absolutePath();
+        if (QFileInfo::exists(dir) && !watcher->directories().contains(dir))
+            watcher->addPath(dir);
+        if (QFileInfo::exists(cfg) && !watcher->files().contains(cfg))
+            watcher->addPath(cfg);
+        const QString tz = QStringLiteral("/etc/localtime");
+        if (QFileInfo::exists(tz) && !watcher->files().contains(tz))
+            watcher->addPath(tz);
+    };
+    arm();
+
+    QObject::connect(debounce, &QTimer::timeout, owner, [arm, cb = std::move(onChanged)]() {
+        arm();
+        cb();
+    });
+    QObject::connect(watcher, &QFileSystemWatcher::fileChanged, debounce, [debounce]() { debounce->start(); });
+    QObject::connect(watcher, &QFileSystemWatcher::directoryChanged, debounce, [debounce]() { debounce->start(); });
 }

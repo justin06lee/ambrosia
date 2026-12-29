@@ -251,9 +251,9 @@ Item {
                 selectByMouse: true
                 clip: true
                 KeyNavigation.tab: urlInput
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -326,9 +326,9 @@ Item {
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -604,6 +604,6 @@ Item {
         paused: subColPop.menuOpen || subLocPop.menuOpen || subRefPop.menuOpen
     }
 
-    Keys.onReturnPressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.submit()
-    Keys.onEscapePressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.dismiss()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.submit(); }
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.dismiss(); }
 }

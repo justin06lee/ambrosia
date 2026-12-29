@@ -1538,6 +1538,11 @@ Window {
         target: App
         function onRemindersChanged() { win.loadReminders(); }
         function onExportFailed() { win.tell("The calendar couldn’t be exported.", "The file couldn’t be written there."); }
+        function onClockChanged() {
+            Logic.useZones({ here: App.zoneHere, offset: (name, at) => App.zoneOffset(name, at) });
+            win.now = Date.now();
+            ++win.revision;
+        }
     }
 
     // What is kept from one launch to the next.
@@ -1693,7 +1698,7 @@ Window {
 
         Shortcut {
             sequences: ["Escape", "Ctrl+.", "Meta+."]
-            enabled: win.dragActive
+            enabled: (win.dragActive) && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
             onActivated: win.cancelEventDrag()
         }
 
@@ -2240,7 +2245,7 @@ Window {
                             text: reminderSheet.remTitle
                             onTextEdited: reminderSheet.remTitle = text
                             onAccepted: reminderSheet.finish(true)
-                            Keys.onEscapePressed: reminderSheet.finish(false)
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } reminderSheet.finish(false); }
                         }
                         Label {
                             visible: remTitleInput.text === ""
@@ -2261,7 +2266,7 @@ Window {
                                 text: reminderSheet.remDate
                                 onTextEdited: reminderSheet.remDate = text
                                 onAccepted: reminderSheet.finish(true)
-                                Keys.onEscapePressed: reminderSheet.finish(false)
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } reminderSheet.finish(false); }
                             }
                         }
                         Rectangle {
@@ -2275,7 +2280,7 @@ Window {
                                 text: reminderSheet.remTime
                                 onTextEdited: reminderSheet.remTime = text
                                 onAccepted: reminderSheet.finish(true)
-                                Keys.onEscapePressed: reminderSheet.finish(false)
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } reminderSheet.finish(false); }
                             }
                             Label {
                                 visible: remTimeInput.text === ""
@@ -2297,7 +2302,7 @@ Window {
                             selectionColor: Theme.textHighlight; selectedTextColor: Look.text; selectByMouse: true
                             text: reminderSheet.remNotes
                             onTextChanged: if (activeFocus) reminderSheet.remNotes = text
-                            Keys.onEscapePressed: reminderSheet.finish(false)
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } reminderSheet.finish(false); }
                         }
                         Label {
                             visible: remNotesEdit.text === ""
@@ -2375,9 +2380,9 @@ Window {
                     shadowVerticalOffset: 8
                     blurMax: 48
                 }
-                Keys.onEscapePressed: dateSheet.finish(false)
-                Keys.onReturnPressed: dateSheet.finish(true)
-                Keys.onEnterPressed: dateSheet.finish(true)
+                Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dateSheet.finish(false); }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dateSheet.finish(true); }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dateSheet.finish(true); }
                 Image {
                     x: 24
                     y: 18

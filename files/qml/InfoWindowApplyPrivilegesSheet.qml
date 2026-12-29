@@ -20,7 +20,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: (root.visible) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelClicked()
     }
 

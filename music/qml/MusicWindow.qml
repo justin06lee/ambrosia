@@ -1038,7 +1038,7 @@ Window {
 
         Shortcut {
             sequences: ["Escape", "Ctrl+.", "Meta+."]
-            enabled: win.dragTrackPath !== ""
+            enabled: (win.dragTrackPath !== "") && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
             onActivated: win.cancelTrackDrag()
         }
 
@@ -1102,7 +1102,7 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Filter"
                     Keys.onSpacePressed: (event) => { topFilterMenu.open(); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { topFilterMenu.open(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } topFilterMenu.open(); event.accepted = true; }
                     Glyph {
                         anchors.centerIn: parent
                         name: "filter"
@@ -1154,7 +1154,7 @@ Window {
                             if (text.trim() !== "" && win.section !== "search")
                                 win.section = "search";
                         }
-                        Keys.onEscapePressed: { text = ""; win.searchQuery = ""; focus = false; }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; win.searchQuery = ""; focus = false; }
                         Text {
                             visible: topSearchInput.text === ""
                             text: "Find in " + pageTitle.text
@@ -1311,7 +1311,7 @@ Window {
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Search Music"
                         onTextChanged: win.searchQuery = text
-                        Keys.onEscapePressed: { text = ""; focus = false; }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                         Keys.onPressed: (event) => {
                             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                 text = "";

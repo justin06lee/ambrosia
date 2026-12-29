@@ -72,7 +72,7 @@ Rectangle {
             clip: true
             onTextChanged: root.queryText = text
             onAccepted: root.accepted(text)
-            Keys.onEscapePressed: (e) => { root.cancelled(); e.accepted = true; }
+            Keys.onEscapePressed: (e) => { if (inputMethodComposing) { e.accepted = false; return; } root.cancelled(); e.accepted = true; }
             Keys.onUpPressed: (e) => { root.moveDelta(-1); e.accepted = true; }
             Keys.onDownPressed: (e) => { root.moveDelta(1); e.accepted = true; }
         }

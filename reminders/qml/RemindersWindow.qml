@@ -1677,6 +1677,13 @@ Window {
     }
     onVisibilityChanged: if (visible && visibility !== Window.Minimized && editing === "" && info === "" && !dragging) now = Date.now()
     Connections {
+        target: App
+        function onClockChanged() {
+            win.now = Date.now();
+            ++win.revision;
+        }
+    }
+    Connections {
         target: Store
         function onChanged() { win.sync(); }
     }

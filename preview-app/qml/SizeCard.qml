@@ -202,9 +202,9 @@ Rectangle {
             selectByMouse: true
             clip: true
             onTextEdited: field.typed()
-            Keys.onReturnPressed: sheet.done(true)
-            Keys.onEnterPressed: sheet.done(true)
-            Keys.onEscapePressed: sheet.done(false)
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(true); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(true); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(false); }
             Keys.onUpPressed: {
                 const v = parseFloat(text);
                 if (!isNaN(v)) {
@@ -552,7 +552,7 @@ Rectangle {
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Keys.onSpacePressed: (event) => { sheet.done(false); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { sheet.done(false); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.done(false); event.accepted = true; }
             Rectangle {
                 visible: cancelBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 9
@@ -589,7 +589,7 @@ Rectangle {
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
             Keys.onSpacePressed: (event) => { sheet.done(true); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { sheet.done(true); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.done(true); event.accepted = true; }
             Rectangle {
                 visible: okBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 9
@@ -617,5 +617,5 @@ Rectangle {
         active: sheet.visible
     }
 
-    Keys.onEscapePressed: sheet.done(false)
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.done(false); }
 }

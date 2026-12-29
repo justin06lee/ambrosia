@@ -205,8 +205,8 @@ Item {
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 KeyNavigation.tab: storePwInput
-                Keys.onReturnPressed: storePwInput.forceActiveFocus()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } storePwInput.forceActiveFocus(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -239,9 +239,9 @@ Item {
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 KeyNavigation.backtab: acctInput
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -317,8 +317,8 @@ Item {
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
@@ -332,8 +332,8 @@ Item {
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
@@ -343,5 +343,5 @@ Item {
         active: sheet.visible && !sheet.matchNib
         target: card
     }
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dismiss(); }
 }

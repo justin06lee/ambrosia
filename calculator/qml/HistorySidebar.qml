@@ -97,7 +97,7 @@ Rectangle {
             Accessible.role: Accessible.EditableText
             Accessible.name: "Search History"
             onTextEdited: sidebar.window.historyQuery = text
-            Keys.onEscapePressed: (event) => {
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 sidebar.window.closeHistorySearch();
                 event.accepted = true;
             }
@@ -131,7 +131,7 @@ Rectangle {
                 Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
                 Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: { searchInput.text = ""; sidebar.window.historyQuery = ""; } }
             }
-            Keys.onReturnPressed: (event) => {
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 const first = sidebar.listed.find(r => r.heading === undefined);
                 if (first)
                     sidebar.window.chooseEntry(first.index, "");

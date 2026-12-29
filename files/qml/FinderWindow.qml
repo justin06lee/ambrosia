@@ -2496,9 +2496,9 @@ Window {
                                 selectedTextColor: Theme.color.label.primary
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
-                                Keys.onReturnPressed: win.commitSaveSearch()
-                                Keys.onEnterPressed: win.commitSaveSearch()
-                                Keys.onEscapePressed: win.saveSearchOpen = false
+                                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.commitSaveSearch(); }
+                                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.commitSaveSearch(); }
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.saveSearchOpen = false; }
                                 Keys.onPressed: (event) => {
                                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                         win.saveSearchOpen = false;

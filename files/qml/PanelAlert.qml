@@ -87,9 +87,9 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onReturnPressed: alert.dismiss()
-        Keys.onEnterPressed: alert.dismiss()
-        Keys.onEscapePressed: alert.dismiss()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.dismiss(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.dismiss(); }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.dismiss(); }
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
                 alert.focusedBtn = alert.focusedBtn === 0 ? 1 : 0;

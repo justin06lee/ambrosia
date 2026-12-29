@@ -388,8 +388,8 @@ Item {
                         enabled: sheet.matchNib || sheet.sizeChoice === "Custom"
                         text: sheet.customPixels
                         onTextEdited: sheet.customPixels = text
-                        Keys.onReturnPressed: if (sheet.openMenu === "") sheet.submit()
-                        Keys.onEnterPressed: if (sheet.openMenu === "") sheet.submit()
+                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (sheet.openMenu === "") sheet.submit(); }
+                        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (sheet.openMenu === "") sheet.submit(); }
                         font.family: Theme.uiFont; font.pixelSize: 13
                         font.variableAxes: ({ opsz: 13 })
                         renderType: Text.NativeRendering
@@ -397,7 +397,7 @@ Item {
                         selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                         selectByMouse: true
                         clip: true
-                        Keys.onEscapePressed: sheet.dismiss()
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
@@ -556,8 +556,8 @@ Item {
                     enabled: sheet.matchNib || sheet.fileNameFormat === "Sequential"
                     text: sheet.sequentialPrefix
                     onTextEdited: sheet.sequentialPrefix = text
-                    Keys.onReturnPressed: if (sheet.openMenu === "") sheet.submit()
-                    Keys.onEnterPressed: if (sheet.openMenu === "") sheet.submit()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (sheet.openMenu === "") sheet.submit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (sheet.openMenu === "") sheet.submit(); }
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
@@ -565,7 +565,7 @@ Item {
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
                     clip: true
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -617,8 +617,8 @@ Item {
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : sheet.outerFieldRim
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -640,8 +640,8 @@ Item {
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#93b3f7" : sheet.outerFieldRim
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -729,7 +729,7 @@ Item {
         paused: sheet.openMenu !== ""
         target: card
     }
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sheet.openMenu !== "") sheet.openMenu = "";
         else sheet.dismiss();
     }

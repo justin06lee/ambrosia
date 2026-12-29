@@ -99,8 +99,8 @@ Rectangle {
                 Accessible.name: modelData.name
                 Accessible.checked: chosen
                 Keys.onSpacePressed: (event) => { root.scopeSelectedId(sPill.modelData.scope); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { root.scopeSelectedId(sPill.modelData.scope); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { root.scopeSelectedId(sPill.modelData.scope); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.scopeSelectedId(sPill.modelData.scope); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.scopeSelectedId(sPill.modelData.scope); event.accepted = true; }
 
                 Text {
                     id: sLbl
@@ -136,8 +136,8 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: "Save Search"
         Keys.onSpacePressed: (event) => { root.saveClicked(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { root.saveClicked(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { root.saveClicked(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.saveClicked(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.saveClicked(); event.accepted = true; }
         Rectangle {
             visible: saveBtn.activeFocus
             anchors.fill: parent
@@ -180,8 +180,8 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: root.addActive ? "Hide Search Criterion" : "Add Search Criterion"
         Keys.onSpacePressed: (event) => { root.addCriterionClicked(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { root.addCriterionClicked(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { root.addCriterionClicked(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.addCriterionClicked(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.addCriterionClicked(); event.accepted = true; }
         Rectangle {
             visible: plusBtn.activeFocus
             anchors.fill: parent

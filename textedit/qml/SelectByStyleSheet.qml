@@ -29,7 +29,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.matchNib && !root.hostedInSheet
+        enabled: (root.visible && !root.matchNib && !root.hostedInSheet) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelClicked()
     }
 

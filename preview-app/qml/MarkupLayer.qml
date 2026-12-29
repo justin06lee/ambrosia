@@ -148,7 +148,7 @@ Item {
         selectByMouse: true
         selectionColor: Theme.textHighlight
         selectedTextColor: color
-        Keys.onEscapePressed: sheet.view.endEdit()
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.view.endEdit(); }
         onActiveFocusChanged: if (!activeFocus && visible) sheet.view.endEdit()
     }
 }

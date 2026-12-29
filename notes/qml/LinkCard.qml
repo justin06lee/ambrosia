@@ -101,9 +101,9 @@ Rectangle {
             selectByMouse: true
             clip: true
             activeFocusOnTab: true
-            Keys.onReturnPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
-            Keys.onEnterPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
-            Keys.onEscapePressed: sheet.done(null)
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done({ link: sheet.address, name: named.text.trim() }); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done({ link: sheet.address, name: named.text.trim() }); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(null); }
             Keys.onPressed: (event) => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     sheet.done(null);

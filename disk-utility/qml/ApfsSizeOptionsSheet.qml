@@ -204,7 +204,7 @@ Item {
                     selectByMouse: true
                     cursorVisible: activeFocus && !sheet.showFocusRing && selectedText.length === 0
                     clip: true
-                    Keys.onReturnPressed: sheet.accept()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.accept(); }
                 }
             }
         }
@@ -305,7 +305,7 @@ Item {
                     selectByMouse: true
                     cursorVisible: activeFocus && selectedText.length === 0
                     clip: true
-                    Keys.onReturnPressed: sheet.accept()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.accept(); }
                 }
             }
         }
@@ -341,8 +341,8 @@ Item {
             border.width: activeFocus ? 2 : 0
             border.color: sheet.focusRing
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.accept(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.accept(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.accept(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.accept(); }
 
             Text {
                 anchors.centerIn: parent
@@ -365,7 +365,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: if (!resUnitPop.menuOpen && !quoUnitPop.menuOpen) sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!resUnitPop.menuOpen && !quoUnitPop.menuOpen) sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && !resUnitPop.menuOpen && !quoUnitPop.menuOpen

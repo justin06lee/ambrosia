@@ -634,8 +634,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: panel.isFiles ? "Relaunch" : "Force Quit"
             Keys.onSpacePressed: (event) => { if (panel.running.length > 0) { panel.accept(false); event.accepted = true; } }
-            Keys.onReturnPressed: (event) => { if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
-            Keys.onEnterPressed: (event) => { if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
             Rectangle {
                 visible: quit.activeFocus
                 anchors.fill: parent

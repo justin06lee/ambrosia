@@ -123,7 +123,7 @@ Window {
         }
 
         Keys.onSpacePressed: (event) => { pipWin.togglePlay(); event.accepted = true; }
-        Keys.onEscapePressed: (event) => { pipWin.closeAndStop(); event.accepted = true; }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pipWin.closeAndStop(); event.accepted = true; }
         Keys.onLeftPressed: (event) => { player.position = Math.max(0, player.position - 5000); event.accepted = true; }
         Keys.onRightPressed: (event) => { player.position = Math.min(player.duration, player.position + 5000); event.accepted = true; }
         Keys.onUpPressed: (event) => { pipWin.muted = false; pipWin.volume = Math.min(1.0, pipWin.volume + 0.1); event.accepted = true; }

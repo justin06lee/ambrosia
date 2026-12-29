@@ -53,8 +53,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: key.name || key.label || key.glyph
     Keys.onSpacePressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
-    Keys.onReturnPressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
-    Keys.onEnterPressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
 
     Behavior on fillColor {
         ColorAnimation { duration: Theme.reduceMotion ? 0 : 80 }

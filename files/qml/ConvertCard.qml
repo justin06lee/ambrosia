@@ -81,9 +81,9 @@ Rectangle {
             shadowVerticalOffset: 10
             blurMax: 48
         }
-        Keys.onReturnPressed: convert.accept()
-        Keys.onEnterPressed: convert.accept()
-        Keys.onEscapePressed: convert.dismiss()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } convert.accept(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } convert.accept(); }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } convert.dismiss(); }
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 convert.dismiss();
@@ -170,7 +170,7 @@ Rectangle {
             Accessible.name: "Preserve Metadata"
             Accessible.checked: convert.preserveMetadata
             Keys.onSpacePressed: (ev) => { ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
 
             Rectangle {
                 x: 0

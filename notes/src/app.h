@@ -40,7 +40,7 @@ class App : public QObject
     // For grabs: what to show over the window (format: the Format menu).
     Q_PROPERTY(QString show READ show CONSTANT)
     // The clock has twenty-four hours here, not twice twelve.
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
@@ -117,6 +117,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void QuickNote(const QString &token);
 
 Q_SIGNALS:
+    void clockChanged();
     void appearanceChanged();
     void speakingChanged();
     void showRequested();

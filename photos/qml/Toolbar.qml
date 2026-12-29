@@ -264,8 +264,8 @@ Item {
                     Accessible.name: modelData.name
                     Accessible.selected: chosen
                     Keys.onSpacePressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
-                    Keys.onReturnPressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
-                    Keys.onEnterPressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
                     Keys.onLeftPressed: (event) => {
                         if (!switcher.shown) return;
                         const prev = (switcher.at - 1 + switcher.views.length) % switcher.views.length;
@@ -418,7 +418,7 @@ Item {
                         photosSearchDebounce.restart();
                     }
                 }
-                Keys.onEscapePressed: { photosSearchDebounce.stop(); toolbar.closeSearch(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } photosSearchDebounce.stop(); toolbar.closeSearch(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         photosSearchDebounce.stop();
@@ -426,7 +426,7 @@ Item {
                         event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: {
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     if (photosSearchDebounce.running) { photosSearchDebounce.stop(); toolbar.window.query = field.text; }
                     toolbar.window.takeKeys();
                 }

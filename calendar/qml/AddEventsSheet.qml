@@ -382,7 +382,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (menuOpen) menuOpen = false;
         else dismiss();
     }

@@ -589,17 +589,17 @@ Item {
             event.accepted = true;
         }
     }
-    Keys.onEscapePressed: (event) => {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sourceMenuOpen) sourceMenuOpen = false;
         else dismiss();
         event.accepted = true;
     }
-    Keys.onReturnPressed: (event) => {
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sourceMenuOpen) acceptMenuSelection();
         else if (hasValidSource) submit();
         event.accepted = true;
     }
-    Keys.onEnterPressed: (event) => {
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sourceMenuOpen) acceptMenuSelection();
         else if (hasValidSource) submit();
         event.accepted = true;

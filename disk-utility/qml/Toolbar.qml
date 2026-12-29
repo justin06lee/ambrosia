@@ -50,8 +50,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: tool.name
                 Keys.onSpacePressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
-                Keys.onReturnPressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
-                Keys.onEnterPressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (tool.usable) { tool.clicked(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (tool.usable) { tool.clicked(); event.accepted = true; } }
                 Rectangle {
                     anchors.centerIn: parent
                     width: 30
@@ -112,8 +112,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "View"
                 Keys.onSpacePressed: (event) => { viewMenu.open(underView); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewMenu.open(underView); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewMenu.open(underView); event.accepted = true; }
                 Keys.onDownPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
@@ -207,8 +207,8 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Add Volume"
                     Keys.onSpacePressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
-                    Keys.onReturnPressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
-                    Keys.onEnterPressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
                     Rectangle {
                         anchors.centerIn: parent
                         width: parent.width - 4
@@ -260,8 +260,8 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Delete Volume"
                     Keys.onSpacePressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
-                    Keys.onReturnPressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
-                    Keys.onEnterPressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
                     Rectangle {
                         anchors.centerIn: parent
                         width: parent.width - 4

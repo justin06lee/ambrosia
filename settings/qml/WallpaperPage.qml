@@ -199,8 +199,8 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add Photo…")
                     Keys.onSpacePressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
-                    Keys.onEnterPressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Preferences.addWallpaperPicture(); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Preferences.addWallpaperPicture(); event.accepted = true; }
                     border.width: addPhotoTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                     border.color: addPhotoTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {
@@ -277,8 +277,8 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Custom Color")
                     Keys.onSpacePressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
-                    Keys.onEnterPressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
                     border.width: customColorTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                     border.color: customColorTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {

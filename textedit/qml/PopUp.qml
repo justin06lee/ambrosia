@@ -28,8 +28,8 @@ Rectangle {
     Accessible.role: Accessible.ComboBox
     Accessible.name: button.text || button.glyph
     Keys.onSpacePressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
-    Keys.onReturnPressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
-    Keys.onEnterPressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
     Keys.onDownPressed: (event) => { if (!menu.visible) menu.openUnder(button); event.accepted = true; }
 
     Glyph {

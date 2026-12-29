@@ -77,8 +77,8 @@ Item {
                     // Return ends the row, not the sheet: it's claimed
                     // before the sheet's shortcut sees it.
                     Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Escape
-                    Keys.onReturnPressed: focus = false
-                    Keys.onEnterPressed: focus = false
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } focus = false; }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } focus = false; }
                     x: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 2 * x
@@ -97,7 +97,7 @@ Item {
                         if (value !== "")
                             list.edited(list.items.concat([value]));
                     }
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         list.adding = false;
                         text = "";
                         focus = false;

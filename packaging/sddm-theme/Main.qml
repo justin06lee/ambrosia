@@ -144,8 +144,8 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: name
         Keys.onSpacePressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
-        Keys.onReturnPressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
-        Keys.onEnterPressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.enabled) { button.pressed(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (button.enabled) { button.pressed(); event.accepted = true; } }
 
         Rectangle {
             id: disc
@@ -514,7 +514,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
                     onAccepted: root.login()
-                    Keys.onEscapePressed: event => {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (text !== "") text = "";
                         else if (!root.busy && sddm.canSuspend) sddm.suspend();
                         event.accepted = true;

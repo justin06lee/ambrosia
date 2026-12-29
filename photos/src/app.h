@@ -39,7 +39,7 @@ class App : public QObject
     // nothing there, so windows leave their corner masks off.
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     // The clock has twenty-four hours here, not twice twelve.
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
 
 public:
     struct Options {
@@ -105,6 +105,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QStringList &files, const QString &token);
 
 Q_SIGNALS:
+    void clockChanged();
     void appearanceChanged();
     void showRequested();
     void filesGiven(const QList<QUrl> &files);

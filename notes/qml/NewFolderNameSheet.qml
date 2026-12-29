@@ -159,9 +159,9 @@ Item {
                 font.variableAxes: ({ "opsz": 13 })
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -224,7 +224,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
             Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
             Rectangle {
                 visible: okBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 10
@@ -259,5 +259,5 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dismiss(); }
 }

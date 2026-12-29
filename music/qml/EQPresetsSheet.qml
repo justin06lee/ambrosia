@@ -228,9 +228,9 @@ Item {
                                 selectAll();
                             }
                         }
-                        Keys.onReturnPressed: sheet.commitRename(row.index, text)
-                        Keys.onEnterPressed: sheet.commitRename(row.index, text)
-                        Keys.onEscapePressed: sheet.editingIndex = -1
+                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.commitRename(row.index, text); }
+                        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.commitRename(row.index, text); }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.editingIndex = -1; }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton

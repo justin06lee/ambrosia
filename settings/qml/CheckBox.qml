@@ -21,8 +21,8 @@ Item {
     Accessible.checkable: true
     Accessible.checked: checked
     Keys.onSpacePressed: toggled()
-    Keys.onReturnPressed: toggled()
-    Keys.onEnterPressed: toggled()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toggled(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toggled(); }
 
     Rectangle {
         visible: control.activeFocus

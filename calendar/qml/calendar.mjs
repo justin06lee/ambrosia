@@ -1069,7 +1069,7 @@ function event(part, fallback) {
         // unchanged (their zone and all), and the zone they name where
         // it is another than here.
         kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null),
-                zone: allDay ? "" : Cal.zoneOf(startLine) },
+                zone: allDay ? "" : (Cal.readDate(startLine.value)?.utc ? "UTC" : Cal.zoneOf(startLine)) },
         zone: "",
         alert: alarm === null ? null : alarm.alert,
         extraAlerts: extraAlerts,

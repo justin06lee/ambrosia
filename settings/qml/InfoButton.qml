@@ -15,8 +15,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Show Detail")
     Keys.onSpacePressed: clicked()
-    Keys.onReturnPressed: clicked()
-    Keys.onEnterPressed: clicked()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } clicked(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } clicked(); }
 
     Rectangle {
         visible: button.activeFocus

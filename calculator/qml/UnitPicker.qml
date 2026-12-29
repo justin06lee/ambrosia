@@ -103,7 +103,7 @@ Window {
         width: 330
         height: 460 + picker.arrow
         focus: true
-        Keys.onEscapePressed: picker.close()
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } picker.close(); }
 
         // The card and its arrow: one seamless unified outline with one shadow.
         Item {
@@ -191,14 +191,14 @@ Window {
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 onTextEdited: picker.query = text
-                Keys.onEscapePressed: picker.close()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } picker.close(); }
                 Keys.onDownPressed: picker.stepHighlight(1)
                 Keys.onUpPressed: picker.stepHighlight(-1)
-                Keys.onReturnPressed: {
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     const idx = picker.highlighted >= 0 ? picker.highlighted : 0;
                     if (picker.listed.length > idx) picker.choose(picker.listed[idx].id);
                 }
-                Keys.onEnterPressed: {
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     const idx = picker.highlighted >= 0 ? picker.highlighted : 0;
                     if (picker.listed.length > idx) picker.choose(picker.listed[idx].id);
                 }

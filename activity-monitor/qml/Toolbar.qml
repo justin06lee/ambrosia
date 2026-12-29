@@ -87,8 +87,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "View Options"
                 Keys.onSpacePressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewsMenu.openUnder(views); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewsMenu.openUnder(views); event.accepted = true; }
                 Keys.onDownPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent

@@ -439,6 +439,10 @@ Item {
             }
 
             Keys.onPressed: (event) => {
+                if (inputMethodComposing) {
+                    event.accepted = false;
+                    return;
+                }
                 pane.fresh = false;
                 // Escape puts the Find bar away from here too.
                 if (event.key === Qt.Key_Escape && pane.window.finding) {

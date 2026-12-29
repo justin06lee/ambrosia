@@ -274,9 +274,9 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submitAdjust()
-                Keys.onEnterPressed: sheet.submitAdjust()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submitAdjust(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submitAdjust(); }
                 Keys.onUpPressed: sheet.stepMinutes(1)
                 Keys.onDownPressed: sheet.stepMinutes(-1)
                 MouseArea {
@@ -435,9 +435,9 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submitAdjust()
-                Keys.onEnterPressed: sheet.submitAdjust()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submitAdjust(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submitAdjust(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -594,7 +594,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sheet.cityMenuOpen) sheet.cityMenuOpen = false;
         else sheet.dismiss();
     }

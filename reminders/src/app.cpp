@@ -41,6 +41,7 @@ App::App(const Options &options)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     kitWatchPalette(this, [this] { emit appearanceChanged(); });
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
+    kitWatchClock(this, [this] { emit clockChanged(); });
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)

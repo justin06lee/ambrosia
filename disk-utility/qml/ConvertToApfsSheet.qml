@@ -264,7 +264,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: sheet.closeSheet()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.closeSheet(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

@@ -236,9 +236,9 @@ Item {
                                     selectAll();
                                 }
                             }
-                            Keys.onReturnPressed: columnsPane.window.renameSection(colBox.secId, text)
-                            Keys.onEnterPressed: columnsPane.window.renameSection(colBox.secId, text)
-                            Keys.onEscapePressed: columnsPane.window.editingSection = ""
+                            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } columnsPane.window.renameSection(colBox.secId, text); }
+                            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } columnsPane.window.renameSection(colBox.secId, text); }
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } columnsPane.window.editingSection = ""; }
                             onActiveFocusChanged: if (!activeFocus && visible) columnsPane.window.renameSection(colBox.secId, text)
                         }
 
@@ -469,17 +469,17 @@ Item {
                                                     cursorPosition = text.length;
                                                 }
                                             }
-                                            Keys.onReturnPressed: {
+                                            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                                 const key = columnsPane.window.commitEdit();
                                                 if (!columnsPane.window.editSaveFailed && key !== "")
                                                     columnsPane.window.newReminder(key, colBox.secId);
                                             }
-                                            Keys.onEnterPressed: {
+                                            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                                 const key = columnsPane.window.commitEdit();
                                                 if (!columnsPane.window.editSaveFailed && key !== "")
                                                     columnsPane.window.newReminder(key, colBox.secId);
                                             }
-                                            Keys.onEscapePressed: {
+                                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                                 columnsPane.window.commitEdit();
                                                 if (columnsPane.window.editSaveFailed)
                                                     columnsPane.window.askDiscardEditChanges(() => columnsPane.take());
@@ -505,12 +505,12 @@ Item {
                                                 font.pixelSize: 11
                                                 color: Look.faint
                                             }
-                                            Keys.onReturnPressed: {
+                                            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                                 columnsPane.window.commitEdit();
                                                 if (!columnsPane.window.editSaveFailed)
                                                     columnsPane.take();
                                             }
-                                            Keys.onEscapePressed: {
+                                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                                 columnsPane.window.commitEdit();
                                                 if (columnsPane.window.editSaveFailed)
                                                     columnsPane.window.askDiscardEditChanges(() => columnsPane.take());

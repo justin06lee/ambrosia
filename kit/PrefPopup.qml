@@ -37,8 +37,8 @@ Rectangle {
     Accessible.role: Accessible.ComboBox
     Accessible.name: text
     Keys.onSpacePressed: open()
-    Keys.onReturnPressed: open()
-    Keys.onEnterPressed: open()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } open(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } open(); }
     Keys.onDownPressed: open()
     Keys.onUpPressed: open()
 

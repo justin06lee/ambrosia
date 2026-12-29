@@ -111,7 +111,7 @@ Item {
     height: content.y + content.implicitHeight + 16
     Accessible.role: Accessible.Dialog
     Accessible.name: dialog.confirmation?.title ?? "Confirmation"
-    Keys.onEscapePressed: (event) => { Popups.close(); event.accepted = true; }
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
     Keys.onPressed: (event) => {
         const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
         if (cmd && event.key === Qt.Key_Period) {
@@ -280,8 +280,8 @@ Item {
             Accessible.name: dialog.confirmation?.check?.text ?? ""
             Accessible.checked: dialog.checkOn
             Keys.onSpacePressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.toggleCheck(); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.toggleCheck(); event.accepted = true; }
 
             Rectangle {
                 x: 0
@@ -455,7 +455,7 @@ Item {
                 selectByMouse: true
                 clip: true
                 onAccepted: dialog.accept()
-                Keys.onEscapePressed: (event) => { Popups.close(); event.accepted = true; }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
                 Keys.onPressed: event => {
                     const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
                     if (cmd && event.key === Qt.Key_Period) {
@@ -479,8 +479,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: dialog.revealPassword ? "Hide Password" : "Show Password"
                 Keys.onSpacePressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
-                Keys.onEnterPressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
                 Rectangle {
                     visible: revealBtn.activeFocus
                     anchors.fill: parent

@@ -525,7 +525,7 @@ Window {
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onEditingFinished: win.rename(text)
-                            Keys.onEscapePressed: {
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                 text = info.name;
                                 focus = false;
                             }

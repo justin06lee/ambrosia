@@ -193,7 +193,7 @@ Item {
         paused: stylePop.menuOpen
         target: card
     }
-    Keys.onEscapePressed: if (!stylePop.menuOpen) dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!stylePop.menuOpen) dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && !stylePop.menuOpen

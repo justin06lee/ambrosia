@@ -369,7 +369,7 @@ Rectangle {
     // Real dropdown popup menu for Protocol:
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && root.protocolMenuOpen && !root.matchNib
+        enabled: (root.visible && root.protocolMenuOpen && !root.matchNib) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.protocolMenuOpen = false
     }
     Shortcut {

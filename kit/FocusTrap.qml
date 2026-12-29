@@ -27,6 +27,7 @@ Item {
     readonly property Item _winActiveItem: Window.window ? Window.window.activeFocusItem : null
     readonly property bool hasFocusInside: _winActiveItem !== null && isInsideTarget(_winActiveItem)
     readonly property bool menusBusy: Window.window && Window.window.menusOpen !== undefined && Window.window.menusOpen > 0
+    readonly property bool imeComposing: Boolean(_winActiveItem && _winActiveItem.inputMethodComposing)
 
     function isInsideTarget(item) {
         let cur = item;
@@ -195,13 +196,13 @@ Item {
 
     Shortcut {
         sequence: "Tab"
-        enabled: trap.active && !trap.paused && !trap.menusBusy && trap.hasFocusInside
+        enabled: trap.active && !trap.paused && !trap.menusBusy && !trap.imeComposing && trap.hasFocusInside
         onActivated: trap.stepTab(false)
     }
 
     Shortcut {
         sequences: ["Shift+Tab", "Backtab"]
-        enabled: trap.active && !trap.paused && !trap.menusBusy && trap.hasFocusInside
+        enabled: trap.active && !trap.paused && !trap.menusBusy && !trap.imeComposing && trap.hasFocusInside
         onActivated: trap.stepTab(true)
     }
 }

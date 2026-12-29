@@ -338,7 +338,7 @@ Item {
                 clip: true
                 Keys.onUpPressed: sheet.stepOofDate("start", 1)
                 Keys.onDownPressed: sheet.stepOofDate("start", -1)
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -382,7 +382,7 @@ Item {
                 clip: true
                 Keys.onUpPressed: sheet.stepOofDate("end", 1)
                 Keys.onDownPressed: sheet.stepOofDate("end", -1)
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -418,7 +418,7 @@ Item {
                     color: sheet.headingInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -454,7 +454,7 @@ Item {
                     color: sheet.headingInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton

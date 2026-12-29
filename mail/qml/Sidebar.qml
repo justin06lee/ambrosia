@@ -92,7 +92,7 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Hide Sidebar"
                     Keys.onSpacePressed: (event) => { sidebar.window.sidebarShown = false; event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { sidebar.window.sidebarShown = false; event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sidebar.window.sidebarShown = false; event.accepted = true; }
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 2; radius: 14
                         color: stMouse.pressed ? (Look.dark ? "#28ffffff" : "#16000000")

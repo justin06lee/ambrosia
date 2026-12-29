@@ -248,9 +248,9 @@ Item {
                 selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.subscribe()
-                Keys.onEnterPressed: sheet.subscribe()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.subscribe(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.subscribe(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton

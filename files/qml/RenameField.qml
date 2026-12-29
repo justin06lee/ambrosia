@@ -63,10 +63,10 @@ Rectangle {
         selectByMouse: true
         renderType: Text.NativeRendering
 
-        Keys.onReturnPressed: field.commit()
-        Keys.onEnterPressed: field.commit()
+        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.commit(); }
+        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.commit(); }
         Keys.onTabPressed: field.commit()
-        Keys.onEscapePressed: field.cancel()
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.cancel(); }
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 field.cancel();

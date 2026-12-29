@@ -247,9 +247,9 @@ Item {
                     selectByMouse: true
                     cursorVisible: activeFocus && selectedText.length === 0
                     clip: true
-                    Keys.onReturnPressed: sheet.submit()
-                    Keys.onEnterPressed: sheet.submit()
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -464,7 +464,7 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: if (!fmtPop.menuOpen && !schPop.menuOpen && !securitySheet.visible) sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!fmtPop.menuOpen && !schPop.menuOpen && !securitySheet.visible) sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && !fmtPop.menuOpen && !schPop.menuOpen && !securitySheet.visible

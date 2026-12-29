@@ -51,7 +51,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: (root.visible) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelled()
     }
 
@@ -591,8 +591,8 @@ Item {
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : root.fieldRim
             Keys.onSpacePressed: (ev) => { ev.accepted = true; root.cancelled(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; root.cancelled(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; root.cancelled(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; root.cancelled(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; root.cancelled(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -641,8 +641,8 @@ Item {
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#93b3f7" : root.fieldRim
             Keys.onSpacePressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; root.attemptSchedule(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; root.attemptSchedule(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -667,9 +667,9 @@ Item {
         active: root.visible
         target: root
     }
-    Keys.onEscapePressed: root.cancelled()
-    Keys.onReturnPressed: root.attemptSchedule()
-    Keys.onEnterPressed: root.attemptSchedule()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.attemptSchedule(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.attemptSchedule(); }
     Keys.onLeftPressed: root.stepDay(-1)
     Keys.onRightPressed: root.stepDay(1)
     Keys.onUpPressed: root.stepMinute(1)

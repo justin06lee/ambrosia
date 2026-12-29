@@ -241,8 +241,8 @@ Item {
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.accept(); }
-            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.accept(); }
-            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.accept(); }
+            Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.accept(); }
 
             Text {
                 anchors.centerIn: parent
@@ -265,8 +265,8 @@ Item {
         }
     }
 
-    Keys.onReturnPressed: sheet.accept()
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.accept(); }
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

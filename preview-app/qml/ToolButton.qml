@@ -22,8 +22,8 @@ Item {
     Accessible.role: Accessible.Button
     Accessible.name: label !== "" ? label : glyph
     Keys.onSpacePressed: if (usable) button.clicked()
-    Keys.onReturnPressed: if (usable) button.clicked()
-    Keys.onEnterPressed: if (usable) button.clicked()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (usable) button.clicked(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (usable) button.clicked(); }
 
     Rectangle {
         visible: button.activeFocus

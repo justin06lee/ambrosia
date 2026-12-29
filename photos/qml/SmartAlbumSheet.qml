@@ -233,9 +233,9 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -375,9 +375,9 @@ Item {
                                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                                 selectByMouse: true
                                 clip: true
-                                Keys.onEscapePressed: sheet.dismiss()
-                                Keys.onReturnPressed: sheet.submit()
-                                Keys.onEnterPressed: sheet.submit()
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                                 MouseArea {
                                     anchors.fill: parent
                                     acceptedButtons: Qt.RightButton
@@ -445,7 +445,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); event.accepted = true; }
             Rectangle {
                 visible: cancelBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 10
@@ -477,7 +477,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
             Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
             Rectangle {
                 visible: okBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 10
@@ -505,7 +505,7 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (sheet._openPopups === 0) sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0

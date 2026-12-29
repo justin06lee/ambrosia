@@ -31,7 +31,7 @@ class App : public QObject {
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
 
 public:
     struct Options {
@@ -92,6 +92,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void OpenUrl(const QString &url, const QString &token);
 
 Q_SIGNALS:
+    void clockChanged();
     void darkChanged();
     void accentChanged();
     void raiseRequested();

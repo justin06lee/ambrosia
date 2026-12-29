@@ -232,9 +232,9 @@ Window {
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Password"
                         Accessible.passwordEdit: !alert.showSecret
-                        Keys.onReturnPressed: alert.accept()
-                        Keys.onEnterPressed: alert.accept()
-                        Keys.onEscapePressed: alert.cancel()
+                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } alert.accept(); }
+                        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } alert.accept(); }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } alert.cancel(); }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
@@ -266,8 +266,8 @@ Window {
                         Accessible.role: Accessible.Button
                         Accessible.name: alert.showSecret ? "Hide password" : "Show password"
                         Keys.onSpacePressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
-                        Keys.onReturnPressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
-                        Keys.onEnterPressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
+                        Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } alert.showSecret = !alert.showSecret; e.accepted = true; }
+                        Keys.onEnterPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } alert.showSecret = !alert.showSecret; e.accepted = true; }
                         property bool shown: alert.showSecret
                         property color ink: alert.dark ? "#9e9c9a" : "#6e6e73"
                         onShownChanged: requestPaint()
@@ -326,8 +326,8 @@ Window {
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
                             Keys.onSpacePressed: alert.triggerButton(button.told)
-                            Keys.onReturnPressed: alert.triggerButton(button.told)
-                            Keys.onEnterPressed: alert.triggerButton(button.told)
+                            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.triggerButton(button.told); }
+                            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.triggerButton(button.told); }
                             Rectangle {
                                 visible: button.activeFocus
                                 anchors.fill: parent
@@ -386,8 +386,8 @@ Window {
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
                             Keys.onSpacePressed: alert.triggerButton(stackButton.told)
-                            Keys.onReturnPressed: alert.triggerButton(stackButton.told)
-                            Keys.onEnterPressed: alert.triggerButton(stackButton.told)
+                            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.triggerButton(stackButton.told); }
+                            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.triggerButton(stackButton.told); }
                             Rectangle {
                                 visible: stackButton.activeFocus
                                 anchors.fill: parent

@@ -30,8 +30,8 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: text
     Keys.onSpacePressed: if (enabled) button.clicked()
-    Keys.onReturnPressed: if (enabled) button.clicked()
-    Keys.onEnterPressed: if (enabled) button.clicked()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (enabled) button.clicked(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (enabled) button.clicked(); }
 
     Rectangle {
         visible: button.activeFocus

@@ -66,8 +66,8 @@ Page {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("VPN Info")
                     Keys.onSpacePressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
-                    Keys.onEnterPressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } App.openModule("kcm_networkmanagement"); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } App.openModule("kcm_networkmanagement"); event.accepted = true; }
                     Rectangle {
                         visible: info.activeFocus
                         anchors.fill: parent
@@ -106,8 +106,8 @@ Page {
                 Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Add VPN Configuration")
                 Keys.onSpacePressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } addMenu.openUnder(addButton); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } addMenu.openUnder(addButton); event.accepted = true; }
                 Keys.onDownPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
                 border.width: addButton.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                 border.color: addButton.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
