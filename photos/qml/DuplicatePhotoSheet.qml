@@ -273,4 +273,8 @@ Item {
             MouseArea { id: impMa; anchors.fill: parent; onClicked: sheet.finish("import") }
         }
     }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }

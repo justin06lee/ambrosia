@@ -188,6 +188,11 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: stylePop.menuOpen
+        target: card
+    }
     Keys.onEscapePressed: if (!stylePop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

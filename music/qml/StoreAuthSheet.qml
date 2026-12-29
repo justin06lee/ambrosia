@@ -310,20 +310,38 @@ Item {
 
         // Cancel button (350, 186, 70×24)
         Rectangle {
+            objectName: "cancelBtn"
             x: 350; y: 186; width: 70; height: 24; radius: 7
+            activeFocusOnTab: true
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#017aff"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK button (432, 186, 70×24)
         Rectangle {
+            objectName: "okBtn"
             x: 432; y: 186; width: 70; height: 24; radius: 7
+            activeFocusOnTab: true
             color: okA.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
+            border.width: activeFocus ? 2 : 0
+            border.color: "#93b3f7"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
     Keys.onEscapePressed: dismiss()
 }

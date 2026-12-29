@@ -304,4 +304,9 @@ Rectangle {
             }
         }
     }
+    FocusTrap {
+        active: root.visible && !root.matchNib
+        paused: root.menuOpen
+        target: root
+    }
 }

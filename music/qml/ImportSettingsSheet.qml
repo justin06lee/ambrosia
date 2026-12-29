@@ -74,7 +74,10 @@ Item {
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib
-        onActivated: sheet.dismiss()
+        onActivated: {
+            if (sheet.openMenu !== "") sheet.openMenu = "";
+            else sheet.dismiss();
+        }
     }
 
     function submit() {
@@ -439,5 +442,10 @@ Item {
                 }
             }
         }
+    }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.openMenu !== ""
+        target: card
     }
 }

@@ -598,6 +598,11 @@ Item {
         if (sheet.cityMenuOpen) sheet.cityMenuOpen = false;
         else sheet.dismiss();
     }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.cityMenuOpen
+        target: card
+    }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib

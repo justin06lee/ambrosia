@@ -571,4 +571,149 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABH: Music and Photos sheets trap Tab/Shift-Tab, close open menus before sheet on Escape, activate Space/Return, and restore focus", () => {
+        const runner = findQmlTestRunner();
+        if (!runner) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abh-focus-"));
+        try {
+            const fakePhotosDir = join(tmp, "Photos");
+            mkdirSync(fakePhotosDir, { recursive: true });
+            writeFileSync(join(fakePhotosDir, "Prefs.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool shareLocation: true }\n");
+            writeFileSync(join(fakePhotosDir, "qmldir"), "module Photos\nsingleton Prefs 1.0 Prefs.qml\n");
+
+            const tst = join(tmp, "tst_abh_sheets.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtQuick.Window
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "music/qml")}" as MusicQ
+import "file://${join(ROOT, "photos/qml")}" as PhotosQ
+
+Item {
+    id: host
+    width: 900; height: 820
+    property int menusOpen: 0
+    property int exportedCount: 0
+    property int slideCancelCount: 0
+    property string promptVal: ""
+
+    TextInput { id: bgInput; objectName: "bgInput"; x: 10; y: 10; width: 200; height: 24; text: "bg" }
+
+    MusicQ.BurnSettingsSheet { id: burnSheet }
+    MusicQ.PromptShortStringSheet { id: promptSheet }
+    MusicQ.StoreAuthSheet { id: authSheet }
+    PhotosQ.ExportSheet {
+        id: expSheet
+        onConfirmed: () => host.exportedCount++
+    }
+    PhotosQ.ExportSlideshowSheet { id: slideSheet }
+
+    TestCase {
+        name: "MediaSheetsKeyboardOnly"
+        when: windowShown
+
+        function test_media_sheets_keyboard_only() {
+            // 1. Music BurnSettingsSheet: Escape closes open dropdown BEFORE dismissing sheet, 2nd Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            burnSheet.open();
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            burnSheet.openMenu = "speed";
+            wait(15);
+            keyClick(Qt.Key_Escape);
+            wait(20);
+            compare(burnSheet.openMenu, "");
+            compare(burnSheet.visible, true);
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(burnSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 2. Music PromptShortStringSheet: Tab -> Cancel -> Space dismisses & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            promptSheet.open("Playlist", "hello", (v) => host.promptVal = v);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(promptSheet.visible, false);
+            compare(host.promptVal, "");
+            verify(bgInput.activeFocus);
+
+            // 3. Music StoreAuthSheet: Tab trapped across inputs/Cancel/OK, Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            authSheet.open("Sign in", "", null);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 6; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(authSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 4. Photos ExportSheet: Escape closes openMenu first; Tab -> Export -> Space confirms & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            expSheet.open();
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            expSheet.openMenu = "photoKind";
+            wait(15);
+            keyClick(Qt.Key_Escape);
+            wait(20);
+            compare(expSheet.openMenu, "");
+            compare(expSheet.visible, true);
+            // Focus Cancel, Tab to Export, Space submits
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(expSheet.visible, false);
+            compare(host.exportedCount, 1);
+            verify(bgInput.activeFocus);
+
+            // 5. Photos ExportSlideshowSheet: Space on Cancel cancels & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            slideSheet.start("", "Exporting…", null, () => host.slideCancelCount++, true);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(slideSheet.visible, false);
+            compare(host.slideCancelCount, 1);
+            verify(bgInput.activeFocus);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`MediaSheetsKeyboardOnly failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::MediaSheetsKeyboardOnly::test_media_sheets_keyboard_only()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
