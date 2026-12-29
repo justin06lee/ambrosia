@@ -5808,6 +5808,11 @@ Item {
             verify(amMain.cpuUsageWin !== null);
             verify(amMain.gpuHistoryWin !== null);
             compare(amMain.gpuHistoryWin.title, "GPU History");
+            // Round AAS: macOS 27.3 300×274 panel & first-tick GPU name/history seeding
+            compare(amMain.gpuHistoryWin.width, 300);
+            compare(amMain.gpuHistoryWin.height, 274);
+            compare(amMain.gpuHistoryWin.names[0], "GPU 1 (amdgpu)");
+            verify(amMain.gpuHistoryWin.histories[0].length >= 1);
 
             // 3. Round WV deep walkthrough: 0, 1, and 500 processes + hierarchy Key_Left row-index reveal
             Sampler.processes = [];

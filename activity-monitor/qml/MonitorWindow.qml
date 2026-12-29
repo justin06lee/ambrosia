@@ -191,9 +191,15 @@ Window {
                 diskDataHistory = Monitor.pushed(diskDataHistory, { up: rates.readBytes, down: rates.writtenBytes }, limit);
                 packetsHistory = Monitor.pushed(packetsHistory, { up: rates.packetsIn, down: rates.packetsOut }, limit);
                 networkDataHistory = Monitor.pushed(networkDataHistory, { up: rates.bytesIn, down: rates.bytesOut }, limit);
-            } else if (system.cores && system.cores.length > 0 && coreUsage.length === 0) {
-                coreUsage = Monitor.coreShares(null, system.cores);
-                coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, Look.history);
+            } else {
+                if (system.cores && system.cores.length > 0 && coreUsage.length === 0) {
+                    coreUsage = Monitor.coreShares(null, system.cores);
+                    coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, Look.history);
+                }
+                if (system.gpus && system.gpus.length > 0 && gpuNames.length === 0) {
+                    gpuNames = system.gpus.map(g => g.name);
+                    gpuHistory = Monitor.pushGpuHistory(gpuHistory, system.gpus, 0, Look.history);
+                }
             }
             memoryHistory = Monitor.pushed(memoryHistory, memory.pressure, Look.history);
             if (system.battery) {
