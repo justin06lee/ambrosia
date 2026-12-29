@@ -281,66 +281,22 @@ Item {
         }
 
         // Format popup button (110, 136, 256×24 pt, radius 6).
-        Rectangle {
+        PopupButton {
             id: formatPopup
+            objectName: "duApfsFormatPopup"
             x: 110
             y: 136
             width: 256
             height: 24
             radius: 6
-            color: formatArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 11.5
-                y: 0.5
-                width: parent.width - 33
-                height: parent.height
-                text: sheet.selectedFormat
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
-                renderType: Text.NativeRendering
-                font.weight: Font.Normal
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-
-            Canvas {
-                x: parent.width - 18.5
-                y: 5.5
-                width: 10
-                height: 14
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.55;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.4, 5.4);
-                    ctx.lineTo(5.0, 2.8);
-                    ctx.lineTo(7.6, 5.4);
-                    ctx.moveTo(2.4, 8.6);
-                    ctx.lineTo(5.0, 11.2);
-                    ctx.lineTo(7.6, 8.6);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: formatArea
-                anchors.fill: parent
-                onClicked: {
-                    const idx = sheet.formatOptions.indexOf(sheet.selectedFormat);
-                    sheet.selectedFormat = sheet.formatOptions[(idx + 1) % sheet.formatOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Format"
+            items: sheet.formatOptions
+            current: sheet.selectedFormat
+            onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
         }
 
         // Size Options... button (20, 180, 111×24 pt, radius 6).
@@ -449,10 +405,10 @@ Item {
         activeControls: sheet.activeControls
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: if (!formatPopup.menuOpen) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !formatPopup.menuOpen
         onActivated: sheet.dismiss()
     }
 

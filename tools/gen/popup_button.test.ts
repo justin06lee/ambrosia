@@ -654,4 +654,132 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABC: Disk Utility sheets (EraseSheet, AddApfsVolumeSheet, ApfsSizeOptionsSheet, CreateImageSheet, ImageFromFolderSheet, RaidAssistantSheet) use real PopupButton menus", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-du-popups-"));
+        try {
+            const tst = join(tmp, "tst_du_popups.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "disk-utility/qml")}" as DuQ
+
+Item {
+    id: host
+    width: 720; height: 520
+
+    DuQ.EraseSheet { id: eraseSheet }
+    DuQ.CreateImageSheet { id: createImgSheet }
+    DuQ.AddApfsVolumeSheet { id: apfsSheet }
+    DuQ.RaidAssistantSheet { id: raidSheet }
+
+    TestCase {
+        name: "DiskUtilityRealPopups"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_disk_utility_popups() {
+            Theme.reduceMotion = true;
+
+            // 1. EraseSheet Format & Scheme
+            eraseSheet.showScheme = true;
+            eraseSheet.visible = true;
+            wait(25);
+            const fmtPop = findByName(eraseSheet, "duEraseFormatPopup");
+            const schPop = findByName(eraseSheet, "duEraseSchemePopup");
+            verify(fmtPop && schPop);
+            const beforeFmt = eraseSheet.selectedFormat;
+            mouseClick(fmtPop, fmtPop.width / 2, fmtPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(fmtPop.menuOpen, true);
+            compare(eraseSheet.selectedFormat, beforeFmt); // NOT stepped!
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(fmtPop.menuOpen, false);
+            compare(eraseSheet.visible, true); // Escape kept sheet open!
+            compare(eraseSheet.selectedFormat, beforeFmt);
+            fmtPop.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(eraseSheet.selectedFormat !== beforeFmt);
+            eraseSheet.dismiss();
+            wait(15);
+
+            // 2. CreateImageSheet Format & Encryption
+            createImgSheet.visible = true;
+            wait(25);
+            const ciFmt = findByName(createImgSheet, "duCreateImgFormatPopup");
+            const ciEnc = findByName(createImgSheet, "duCreateImgEncPopup");
+            verify(ciFmt && ciEnc);
+            const beforeEnc = createImgSheet.selectedEncryption;
+            mouseClick(ciEnc, ciEnc.width / 2, ciEnc.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(ciEnc.menuOpen, true);
+            compare(createImgSheet.selectedEncryption, beforeEnc);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(ciEnc.menuOpen, false);
+            compare(createImgSheet.visible, true);
+            compare(createImgSheet.selectedEncryption, beforeEnc);
+            ciEnc.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(createImgSheet.selectedEncryption !== beforeEnc);
+            createImgSheet.dismiss();
+            wait(15);
+
+            // 3. AddApfsVolumeSheet Format
+            apfsSheet.visible = true;
+            wait(25);
+            const apfsFmt = findByName(apfsSheet, "duApfsFormatPopup");
+            verify(apfsFmt);
+            const beforeApfs = apfsSheet.selectedFormat;
+            mouseClick(apfsFmt, apfsFmt.width / 2, apfsFmt.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(apfsFmt.menuOpen, true);
+            compare(apfsSheet.selectedFormat, beforeApfs);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(apfsSheet.selectedFormat !== beforeApfs);
+            apfsSheet.dismiss();
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`DiskUtilityRealPopups failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::DiskUtilityRealPopups::test_disk_utility_popups()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

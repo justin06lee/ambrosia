@@ -288,15 +288,24 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
-            SmallPopup {
+            PopupButton {
+                id: imgFmtPop
+                objectName: "duCreateImgFormatPopup"
                 x: 119
                 y: 74
                 width: 309
-                value: sheet.selectedFormat
-                onCycle: {
-                    const i = sheet.formatOptions.indexOf(sheet.selectedFormat);
-                    sheet.selectedFormat = sheet.formatOptions[(i + 1) % sheet.formatOptions.length];
-                }
+                height: 20
+                small: true
+                fontSize: 11
+                radius: 5
+                dark: sheet.dark
+                fillColor: sheet.ctrlFill
+                pressedColor: sheet.ctrlPressed
+                inkColor: sheet.btnInk
+                accessibleLabel: "Format"
+                items: sheet.formatOptions
+                current: sheet.selectedFormat
+                onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
             }
 
             // 1pt horizontal separator (x=12, y=100.5, w=416, h=1)
@@ -323,15 +332,24 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
-            SmallPopup {
+            PopupButton {
+                id: imgEncPop
+                objectName: "duCreateImgEncPopup"
                 x: 119
                 y: 109
                 width: 309
-                value: sheet.selectedEncryption
-                onCycle: {
-                    const i = sheet.encryptionOptions.indexOf(sheet.selectedEncryption);
-                    sheet.selectedEncryption = sheet.encryptionOptions[(i + 1) % sheet.encryptionOptions.length];
-                }
+                height: 20
+                small: true
+                fontSize: 11
+                radius: 5
+                dark: sheet.dark
+                fillColor: sheet.ctrlFill
+                pressedColor: sheet.ctrlPressed
+                inkColor: sheet.btnInk
+                accessibleLabel: "Encryption"
+                items: sheet.encryptionOptions
+                current: sheet.selectedEncryption
+                onChosen: (v) => sheet.selectedEncryption = String(v || sheet.selectedEncryption)
             }
 
             // Partitions: (y=139 label, y=136 popup)
@@ -349,15 +367,24 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
-            SmallPopup {
+            PopupButton {
+                id: imgPartPop
+                objectName: "duCreateImgPartPopup"
                 x: 119
                 y: 136
                 width: 309
-                value: sheet.selectedPartitions
-                onCycle: {
-                    const i = sheet.partitionOptions.indexOf(sheet.selectedPartitions);
-                    sheet.selectedPartitions = sheet.partitionOptions[(i + 1) % sheet.partitionOptions.length];
-                }
+                height: 20
+                small: true
+                fontSize: 11
+                radius: 5
+                dark: sheet.dark
+                fillColor: sheet.ctrlFill
+                pressedColor: sheet.ctrlPressed
+                inkColor: sheet.btnInk
+                accessibleLabel: "Partitions"
+                items: sheet.partitionOptions
+                current: sheet.selectedPartitions
+                onChosen: (v) => sheet.selectedPartitions = String(v || sheet.selectedPartitions)
             }
 
             // Image Format: (y=166 label, y=163 popup)
@@ -375,15 +402,24 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
-            SmallPopup {
+            PopupButton {
+                id: imgKindPop
+                objectName: "duCreateImgKindPopup"
                 x: 119
                 y: 163
                 width: 309
-                value: sheet.selectedImageFormat
-                onCycle: {
-                    const i = sheet.imageFormatOptions.indexOf(sheet.selectedImageFormat);
-                    sheet.selectedImageFormat = sheet.imageFormatOptions[(i + 1) % sheet.imageFormatOptions.length];
-                }
+                height: 20
+                small: true
+                fontSize: 11
+                radius: 5
+                dark: sheet.dark
+                fillColor: sheet.ctrlFill
+                pressedColor: sheet.ctrlPressed
+                inkColor: sheet.btnInk
+                accessibleLabel: "Image Format"
+                items: sheet.imageFormatOptions
+                current: sheet.selectedImageFormat
+                onChosen: (v) => sheet.selectedImageFormat = String(v || sheet.selectedImageFormat)
             }
         }
 
@@ -448,66 +484,10 @@ Item {
         }
     }
 
-    component SmallPopup: Rectangle {
-        id: pop
-        property string value: ""
-        signal cycle()
-        height: 20
-        radius: 5
-        color: area.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-        Text {
-            x: 10
-            width: parent.width - 26
-            height: parent.height
-            text: pop.value
-            color: sheet.btnInk
-            font.family: Theme.uiFont
-            font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
-            renderType: Text.NativeRendering
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-        }
-
-        Canvas {
-            x: parent.width - 15.5
-            y: 5
-            width: 8
-            height: 10
-            property color ink: sheet.btnInk
-            onInkChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d");
-                if (!c) return;
-                c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink;
-                c.lineWidth = 1.35;
-                c.lineCap = "round";
-                c.lineJoin = "round";
-                c.beginPath();
-                c.moveTo(1.7, 3.6);
-                c.lineTo(4.0, 1.3);
-                c.lineTo(6.3, 3.6);
-                c.moveTo(1.7, 6.4);
-                c.lineTo(4.0, 8.7);
-                c.lineTo(6.3, 6.4);
-                c.stroke();
-            }
-        }
-
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            onClicked: pop.cycle()
-        }
-    }
-
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen
         onActivated: sheet.dismiss()
     }
 

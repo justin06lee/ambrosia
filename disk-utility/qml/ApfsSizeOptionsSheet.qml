@@ -204,60 +204,22 @@ Item {
             }
         }
 
-        Rectangle {
+        PopupButton {
+            id: resUnitPop
+            objectName: "duApfsReserveUnitPopup"
             x: 218
             y: 120
             width: 67.5
             height: 24
             radius: 6
-            color: resUnitArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 12
-                y: 0.5
-                width: parent.width - 28
-                height: parent.height
-                text: sheet.reserveUnit
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
-                renderType: Text.NativeRendering
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            Canvas {
-                x: parent.width - 18.5
-                y: 6.5
-                width: 9.5
-                height: 11
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(1.8, 4.0); ctx.lineTo(4.75, 1.2); ctx.lineTo(7.7, 4.0);
-                    ctx.moveTo(1.8, 7.0); ctx.lineTo(4.75, 9.8); ctx.lineTo(7.7, 7.0);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: resUnitArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.unitOptions.indexOf(sheet.reserveUnit);
-                    sheet.reserveUnit = sheet.unitOptions[(i + 1) % sheet.unitOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Reserve size unit"
+            items: sheet.unitOptions
+            current: sheet.reserveUnit
+            onChosen: (v) => sheet.reserveUnit = String(v || sheet.reserveUnit)
         }
 
         // Quota Size: row (y = 152).
@@ -343,60 +305,22 @@ Item {
             }
         }
 
-        Rectangle {
+        PopupButton {
+            id: quoUnitPop
+            objectName: "duApfsQuotaUnitPopup"
             x: 218
             y: 152
             width: 67.5
             height: 24
             radius: 6
-            color: quoUnitArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 12
-                y: 0.5
-                width: parent.width - 28
-                height: parent.height
-                text: sheet.quotaUnit
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
-                renderType: Text.NativeRendering
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            Canvas {
-                x: parent.width - 18.5
-                y: 6.5
-                width: 9.5
-                height: 11
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(1.8, 4.0); ctx.lineTo(4.75, 1.2); ctx.lineTo(7.7, 4.0);
-                    ctx.moveTo(1.8, 7.0); ctx.lineTo(4.75, 9.8); ctx.lineTo(7.7, 7.0);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: quoUnitArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.unitOptions.indexOf(sheet.quotaUnit);
-                    sheet.quotaUnit = sheet.unitOptions[(i + 1) % sheet.unitOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Quota size unit"
+            items: sheet.unitOptions
+            current: sheet.quotaUnit
+            onChosen: (v) => sheet.quotaUnit = String(v || sheet.quotaUnit)
         }
 
         // OK primary button (252, 196, 70×24 pt, radius 6.5).
