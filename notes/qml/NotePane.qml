@@ -277,12 +277,16 @@ Item {
 
     // Pictures dragged in from elsewhere land where they are let go.
     DropArea {
+        id: notesDropArea
         objectName: "notesDropArea"
         anchors.fill: flick
         enabled: pane.window.editable
-        onEntered: (drag) => drag.accepted = drag.hasUrls
+        onEntered: (drag) => {
+            const urls = Array.from(drag.urls ?? [], url => url.toString());
+            drag.accepted = drag.hasUrls && urls.some(u => u.startsWith("file://"));
+        }
         onDropped: (drop) => {
-            if (!drop.hasUrls)
+            if (!drop.hasUrls || !pane.window.editable)
                 return;
             const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
             if (urls.length === 0)
@@ -293,6 +297,17 @@ Item {
             pane.window.addPictures(urls);
             drop.accept();
         }
+    }
+    Rectangle {
+        objectName: "notesDropRing"
+        visible: notesDropArea.containsDrag
+        anchors.fill: flick
+        anchors.margins: 4
+        radius: 8
+        color: Qt.alpha(Theme.accent.bg, 0.06)
+        border.width: 2
+        border.color: Theme.accent.bg
+        z: 5
     }
 
     // What was found, chosen and brought in sight. False: it isn't there.

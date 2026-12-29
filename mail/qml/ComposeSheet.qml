@@ -1011,6 +1011,7 @@ Rectangle {
     property alias subjField: subjRow.input
 
     DropArea {
+        id: composeDropArea
         objectName: "composeDropArea"
         anchors.fill: parent
         enabled: sheet.visible
@@ -1034,6 +1035,16 @@ Rectangle {
                 drop.acceptProposedAction();
             }
         }
+    }
+    Rectangle {
+        objectName: "composeFileDropRing"
+        visible: composeDropArea.containsDrag
+        anchors.fill: card
+        radius: card.radius
+        color: Qt.alpha(Look.accent, 0.06)
+        border.width: 2
+        border.color: Look.accent
+        z: 100
     }
 
     FocusTrap {

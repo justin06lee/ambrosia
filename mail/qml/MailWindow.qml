@@ -3317,6 +3317,7 @@ Window {
         }
 
         DropArea {
+            id: mailWindowDropArea
             objectName: "mailWindowDropArea"
             anchors.fill: parent
             enabled: !composeSheet.visible
@@ -3329,6 +3330,8 @@ Window {
                 if (!drop.hasUrls) return;
                 const attachPaths = [];
                 let imported = 0;
+                const importTarget = (win.mailbox === "inbox" || win.mailbox === "archive" || win.mailbox === "junk" || win.mailbox === "trash" || win.mailbox.startsWith("custom:"))
+                    ? win.mailbox : "inbox";
                 for (let i = 0; i < drop.urls.length; ++i) {
                     const raw = String(drop.urls[i] || "");
                     if (!raw.startsWith("file://")) continue;
@@ -3336,10 +3339,10 @@ Window {
                     if (local === "") continue;
                     const low = local.toLowerCase();
                     if (low.endsWith(".eml")) {
-                        if (MailStore.importEmlFile(local, win.mailbox) !== "")
+                        if (MailStore.importEmlFile(local, importTarget) !== "")
                             imported++;
                     } else if (low.endsWith(".mbox")) {
-                        imported += MailStore.importMboxFile(local, win.mailbox);
+                        imported += MailStore.importMboxFile(local, importTarget);
                     } else {
                         attachPaths.push(local);
                     }
@@ -3353,6 +3356,17 @@ Window {
                 if (imported > 0 || attachPaths.length > 0)
                     drop.acceptProposedAction();
             }
+        }
+        Rectangle {
+            objectName: "mailFileDropRing"
+            visible: mailWindowDropArea.containsDrag
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: Math.max(0, win.corner - 2)
+            color: Qt.alpha(Look.accent, 0.06)
+            border.width: 2
+            border.color: Look.accent
+            z: 940
         }
     }
 

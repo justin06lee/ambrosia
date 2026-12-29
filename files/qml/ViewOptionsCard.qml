@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Qt.labs.platform as Platform
 import Ambrosia
+import Ambrosia as AmbrosiaKit
 import Files
 
 // View ▸ Show View Options (⌘J), pixel-matched live to macOS 27.3 Golden Gate
@@ -1104,7 +1105,7 @@ Item {
                     Keys.onReturnPressed: (event) => { bgColorPop.open(); event.accepted = true; }
                     Keys.onDownPressed: (event) => { bgColorPop.open(); event.accepted = true; }
 
-                    PopupButton {
+                    AmbrosiaKit.PopupButton {
                         id: bgColorPop
                         objectName: "filesBgColorPopup"
                         anchors.fill: parent
