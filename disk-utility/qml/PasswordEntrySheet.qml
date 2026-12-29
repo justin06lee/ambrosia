@@ -345,4 +345,9 @@ Item {
             MouseArea { id: chooseMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

@@ -835,4 +835,10 @@ Item {
     }
 
     Keys.onEscapePressed: dismiss()
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: formatPop.menuOpen || chunkPop.menuOpen
+        target: card
+    }
 }

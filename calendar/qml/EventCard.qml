@@ -1029,4 +1029,9 @@ Item {
             onTriggered: { card.commit(); App.openUrl(urlField.text); }
         }
     }
+
+    FocusTrap {
+        active: card.visible
+        target: card
+    }
 }

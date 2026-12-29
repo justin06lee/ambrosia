@@ -240,4 +240,9 @@ Rectangle {
     SubBtn { x: 20; width: 97.5; label: "Text Settings..."; onClicked: root.textSettingsClicked() }
     SubBtn { x: 125.5; width: 78.5; label: "Replace All"; onClicked: root.replaceAllClicked() }
     SubBtn { x: 212; width: 126.5; label: "Replace in Selection"; onClicked: root.replaceInSelectionClicked() }
+
+    FocusTrap {
+        active: root.visible
+        target: root
+    }
 }

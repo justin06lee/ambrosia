@@ -375,4 +375,9 @@ Rectangle {
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.checkGrammar = !root.checkGrammar }
     }
+
+    FocusTrap {
+        active: root.visible
+        target: root
+    }
 }

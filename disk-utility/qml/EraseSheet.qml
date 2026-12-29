@@ -459,15 +459,15 @@ Item {
     FocusTrap {
         target: card
         active: sheet.visible && !sheet.matchNib
-        paused: fmtPop.menuOpen || schPop.menuOpen
+        paused: fmtPop.menuOpen || schPop.menuOpen || securitySheet.visible
         initialFocus: nameInput
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: if (!fmtPop.menuOpen && !schPop.menuOpen) sheet.dismiss()
+    Keys.onEscapePressed: if (!fmtPop.menuOpen && !schPop.menuOpen && !securitySheet.visible) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib && !fmtPop.menuOpen && !schPop.menuOpen
+        enabled: sheet.visible && !sheet.matchNib && !fmtPop.menuOpen && !schPop.menuOpen && !securitySheet.visible
         onActivated: sheet.dismiss()
     }
 

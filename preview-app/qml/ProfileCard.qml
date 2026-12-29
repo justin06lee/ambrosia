@@ -283,4 +283,10 @@ Item {
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible
+        paused: sheet.menuOpen
+        target: card
+    }
 }

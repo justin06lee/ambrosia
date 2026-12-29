@@ -122,4 +122,9 @@ Item {
             }
         }
     }
+
+    FocusTrap {
+        active: root.visible
+        target: root
+    }
 }

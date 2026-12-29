@@ -342,4 +342,10 @@ Item {
     }
 
     Keys.onEscapePressed: if (!tzCityPop.menuOpen) dismiss()
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: tzCityPop.menuOpen
+        target: card
+    }
 }

@@ -44,6 +44,11 @@ Item {
         reserveInput.forceActiveFocus();
     }
 
+    function dismiss() {
+        visible = false;
+        onDone = null;
+    }
+
     function accept() {
         const cb = onDone;
         visible = false;
@@ -325,12 +330,19 @@ Item {
 
         // OK primary button (252, 196, 70×24 pt, radius 6.5).
         Rectangle {
+            objectName: "okBtn"
             x: 252
             y: 196
             width: 70
             height: 24
             radius: 6.5
+            activeFocusOnTab: true
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            border.width: activeFocus ? 2 : 0
+            border.color: sheet.focusRing
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.accept(); }
 
             Text {
                 anchors.centerIn: parent
@@ -353,5 +365,16 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: sheet.accept()
+    Keys.onEscapePressed: if (!resUnitPop.menuOpen && !quoUnitPop.menuOpen) sheet.dismiss()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib && !resUnitPop.menuOpen && !quoUnitPop.menuOpen
+        onActivated: sheet.dismiss()
+    }
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: resUnitPop.menuOpen || quoUnitPop.menuOpen
+        target: card
+    }
 }

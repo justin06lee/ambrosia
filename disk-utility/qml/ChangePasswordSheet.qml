@@ -285,4 +285,9 @@ Item {
             MouseArea { id: chgMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

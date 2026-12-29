@@ -386,4 +386,10 @@ Item {
         if (menuOpen) menuOpen = false;
         else dismiss();
     }
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.menuOpen
+        target: card
+    }
 }

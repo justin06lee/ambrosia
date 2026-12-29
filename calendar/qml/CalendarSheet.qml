@@ -496,4 +496,10 @@ Rectangle {
         onActivated: { if (sheet.colorMenuOpen) sheet.colorMenuOpen = false; else sheet.finish(false); }
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.colorMenuOpen
+        target: card
+    }
 }

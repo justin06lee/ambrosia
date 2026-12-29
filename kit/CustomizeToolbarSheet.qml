@@ -208,4 +208,15 @@ Rectangle {
         }
         MouseArea { id: doneMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }
+
+    FocusTrap {
+        active: root.visible
+        paused: modeBtn.menuOpen
+        target: root
+    }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !modeBtn.menuOpen
+        onActivated: root.doneClicked()
+    }
 }

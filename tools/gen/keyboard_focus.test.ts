@@ -716,4 +716,180 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABI: Nested Disk Utility sub-sheets cancel (not accept!) on Escape, ConvertCard/RulerMarker/CustomizeToolbar trap Tab & restore focus", () => {
+        const runner = findQmlTestRunner();
+        if (!runner) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abi-focus-"));
+        try {
+            const tst = join(tmp, "tst_abi_sheets.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtQuick.Window
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "disk-utility/qml")}" as DuQ
+import "file://${join(ROOT, "files/qml")}" as FilesQ
+import "file://${join(ROOT, "textedit/qml")}" as TeQ
+import "file://${join(ROOT, "kit")}" as KitQ
+
+Item {
+    id: host
+    width: 900; height: 700
+    property int menusOpen: 0
+    property int secCommits: 0
+    property int apfsSizeCommits: 0
+    property int rulerCancels: 0
+    property int toolbarDones: 0
+    property QtObject fakeFinder: QtObject { function panelFocus() {} }
+
+    TextInput { id: bgInput; objectName: "bgInput"; x: 10; y: 10; width: 200; height: 24; text: "bg" }
+
+    DuQ.EraseSheet { id: eraseSheet }
+    DuQ.AddApfsVolumeSheet { id: apfsSheet }
+    FilesQ.ConvertCard { id: convertCard; anchors.fill: parent; finder: host.fakeFinder }
+    TeQ.RulerMarkerInputSheet {
+        id: rulerSheet
+        visible: false
+        onCancelClicked: { visible = false; host.rulerCancels++; }
+    }
+    KitQ.CustomizeToolbarSheet {
+        id: tbSheet
+        visible: false
+        onDoneClicked: { visible = false; host.toolbarDones++; }
+    }
+
+    TestCase {
+        name: "RemainingSheetsKeyboardOnly"
+        when: windowShown
+
+        function findByName(root, name) {
+            if (!root) return null;
+            if (root.objectName === name) return root;
+            const kids = root.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_remaining_sheets_keyboard_only() {
+            // 1. Disk Utility EraseSheet + nested EraseSecurityOptionsSheet: Escape on sub-sheet MUST cancel (not commit!) and keep EraseSheet open!
+            bgInput.forceActiveFocus();
+            wait(20);
+            eraseSheet.visible = true;
+            wait(30);
+            // Find nested securitySheet inside eraseSheet
+            let secSheet = null;
+            for (let i = 0; i < eraseSheet.children.length; ++i) {
+                if (eraseSheet.children[i].descriptions !== undefined) { secSheet = eraseSheet.children[i]; break; }
+            }
+            verify(secSheet !== null);
+            secSheet.open(0, () => host.secCommits++);
+            wait(30);
+            secSheet.level = 1;
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(secSheet.visible, false);
+            compare(host.secCommits, 0);     // MUST NOT commit on Escape!
+            compare(eraseSheet.visible, true); // Parent sheet stays open!
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(eraseSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 2. Disk Utility AddApfsVolumeSheet + nested ApfsSizeOptionsSheet: Escape cancels without committing and keeps parent open!
+            bgInput.forceActiveFocus();
+            wait(20);
+            apfsSheet.visible = true;
+            wait(30);
+            let szSheet = null;
+            for (let i = 0; i < apfsSheet.children.length; ++i) {
+                if (apfsSheet.children[i].unitOptions !== undefined) { szSheet = apfsSheet.children[i]; break; }
+            }
+            verify(szSheet !== null);
+            szSheet.open("", "MB", "", "MB", () => host.apfsSizeCommits++);
+            wait(30);
+            szSheet.reserveSize = "128";
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(szSheet.visible, false);
+            compare(host.apfsSizeCommits, 0);
+            compare(apfsSheet.visible, true);
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(apfsSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 3. Files ConvertCard: Tab stays inside card, Space toggles Preserve Metadata checkbox, Escape closes & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            convertCard.ask(["/tmp/a.png"]);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            compare(convertCard.preserveMetadata, true);
+            for (let i = 0; i < 6; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(convertCard.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 4. TextEdit RulerMarkerInputSheet: Escape closes open typeMenuOpen first, 2nd Escape cancels & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            rulerSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            rulerSheet.typeMenuOpen = true;
+            wait(15);
+            keyClick(Qt.Key_Escape);
+            wait(20);
+            compare(rulerSheet.typeMenuOpen, false);
+            compare(rulerSheet.visible, true);
+            compare(host.rulerCancels, 0);
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(rulerSheet.visible, false);
+            compare(host.rulerCancels, 1);
+            verify(bgInput.activeFocus);
+
+            // 5. Kit CustomizeToolbarSheet: Tab trapped, Escape closes & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            tbSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(tbSheet.visible, false);
+            compare(host.toolbarDones, 1);
+            verify(bgInput.activeFocus);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`RemainingSheetsKeyboardOnly failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RemainingSheetsKeyboardOnly::test_remaining_sheets_keyboard_only()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

@@ -612,4 +612,10 @@ Item {
         }
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.sourceMenuOpen
+        target: card
+    }
 }
