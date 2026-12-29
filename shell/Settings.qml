@@ -282,6 +282,7 @@ Singleton {
         onLoadFailed: error => {
             if (error !== FileViewError.FileNotFound) {
                 settings.reloading = false;
+                Qt.callLater(() => settings.loaded = true);
                 return;
             }
             const old = before.text();
