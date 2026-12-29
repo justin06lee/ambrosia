@@ -304,6 +304,13 @@ dbus-run-session -- bash -c '
     dbus-update-activation-environment WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME LIBGL_ALWAYS_SOFTWARE XDG_DATA_DIRS XDG_CONFIG_DIRS >/dev/null 2>&1 || true
   fi
 
+  SEAT_PID=""
+  if command -v sway-seat-hold >/dev/null 2>&1; then
+    sway-seat-hold >/dev/null 2>&1 &
+    SEAT_PID=$!
+    sleep 0.2
+  fi
+
   "$QS_BIN" -p "$SHELL_PATH" >"$SHELL_LOG" 2>&1 &
   QS_PID=$!
 
@@ -328,11 +335,14 @@ dbus-run-session -- bash -c '
   fi
 
   if [ -n "$OUT" ] && [ ! -s "$OUT" ]; then
+    grim - >/dev/null 2>&1 || true
+    sleep 0.15
     grim "$OUT"
   fi
 
   [ -n "$APP_PID" ] && kill "$APP_PID" 2>/dev/null || true
   kill "$QS_PID" 2>/dev/null || true
+  [ -n "$SEAT_PID" ] && kill "$SEAT_PID" 2>/dev/null || true
   sleep 0.3
   kill "$SWAY_PID" 2>/dev/null || true
   wait "$QS_PID" 2>/dev/null || true

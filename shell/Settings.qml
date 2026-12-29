@@ -225,11 +225,23 @@ Singleton {
         }
         return JSON.stringify(merged, null, 4) + "\n";
     }
+    property bool dirtyWhileReloading: false
+    property int selfWritesPending: 0
+    Timer {
+        id: selfWriteDecay
+        interval: 600
+        onTriggered: settings.selfWritesPending = 0
+    }
     function savePreservingExtras() {
-        if (reloading) return;
+        if (reloading) {
+            dirtyWhileReloading = true;
+            return;
+        }
         const json = buildJson();
         if (json === lastWritten) return;
         lastWritten = json;
+        selfWritesPending += 1;
+        selfWriteDecay.restart();
         file.setText(json);
     }
 
@@ -247,6 +259,10 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: {
+            if (settings.selfWritesPending > 0) {
+                settings.selfWritesPending -= 1;
+                return;
+            }
             settings.reloading = true;
             reload();
         }
@@ -255,6 +271,10 @@ Singleton {
             settings.lastWritten = settings.buildJson();
             settings.migrate();
             settings.reloading = false;
+            if (settings.dirtyWhileReloading) {
+                settings.dirtyWhileReloading = false;
+                settings.lastWritten = "";
+            }
             settings.savePreservingExtras();
             Qt.callLater(() => settings.loaded = true);
         }

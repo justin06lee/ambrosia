@@ -366,6 +366,17 @@ Scope {
         onTriggered: screenshot.up = false
     }
 
+    function openOptionsMenu(screen, barItem) {
+        if (!screen || !barItem) return;
+        const entries = screenshot.optionsEntries();
+        const menuH = entries.reduce((h, e) => h + (e.separator ? 11 : 24), 10);
+        const barLeft = (screen.width - barItem.width) / 2;
+        const menuX = Math.round(barLeft + 384);
+        const barTopInOverlay = screen.height - Settings.menuBarHeight - 92 - 28 - barItem.height;
+        const menuY = Math.max(8, Math.round(barTopInOverlay - menuH - 8));
+        Popups.openMenu(screen, "screenshot", () => screenshot.optionsEntries(), menuX, menuY);
+    }
+
     // ⇧⌘5 floating Liquid Glass Screenshot toolbar, centered above the Dock.
     Variants {
         model: Quickshell.screens.slice(0, 1)
@@ -411,10 +422,7 @@ Scope {
                         }
                         event.accepted = true;
                     } else if (event.key === Qt.Key_O && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
-                        const barLeft = (barWin.modelData.width - barItem.width) / 2;
-                        const menuX = Math.round(barLeft + 384);
-                        const menuY = Math.round(barWin.modelData.height - Settings.menuBarHeight - 92 - barItem.height - 314);
-                        Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
+                        screenshot.openOptionsMenu(barWin.modelData, barItem);
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Space) {
                         if (screenshot.mode === "region") screenshot.mode = "window";
@@ -455,10 +463,7 @@ Scope {
                 }
                 onTriggered: chosen => screenshot.startBarCapture(chosen)
                 onOptionsRequested: (gx, gy) => {
-                    const barLeft = (barWin.modelData.width - barItem.width) / 2;
-                    const menuX = Math.round(barLeft + 384);
-                    const menuY = Math.round(barWin.modelData.height - Settings.menuBarHeight - 92 - barItem.height - 290);
-                    Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
+                    screenshot.openOptionsMenu(barWin.modelData, barItem);
                 }
             }
         }
