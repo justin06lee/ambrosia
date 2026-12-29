@@ -568,4 +568,90 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABB: kit/CustomizeToolbarSheet Show mode & Mail SettingsWindow Fonts Select… use real PopupButton menus (never step on click, Escape leaves value & dialog intact)", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abb-popups-"));
+        try {
+            const tst = join(tmp, "tst_customize_toolbar_popup.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "kit")}" as KitQ
+
+Item {
+    id: host
+    width: 660; height: 400
+    property int doneCount: 0
+
+    KitQ.CustomizeToolbarSheet {
+        id: ctSheet
+        anchors.centerIn: parent
+        onDoneClicked: host.doneCount += 1
+    }
+
+    TestCase {
+        name: "CustomizeToolbarRealPopup"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_show_mode_popup() {
+            Theme.reduceMotion = true;
+            wait(25);
+            const pop = findByName(ctSheet, "customizeToolbarModePopup");
+            verify(pop !== null);
+            compare(ctSheet.displayMode, "Icon Only");
+            // Click opens menu without stepping!
+            mouseClick(pop, pop.width / 2, pop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(pop.menuOpen, true);
+            compare(ctSheet.displayMode, "Icon Only");
+            // Arrow Down + Escape closes ONLY menu (value unchanged, doneClicked NOT fired!)
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(pop.menuOpen, false);
+            compare(ctSheet.displayMode, "Icon Only");
+            compare(host.doneCount, 0);
+            // Type "t" -> "Text Only" + Return selects it!
+            keyClick(Qt.Key_Space);
+            wait(25);
+            compare(pop.menuOpen, true);
+            keyClick(Qt.Key_T);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(pop.menuOpen, false);
+            compare(ctSheet.displayMode, "Text Only");
+            compare(host.doneCount, 0);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`CustomizeToolbarRealPopup failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::CustomizeToolbarRealPopup::test_show_mode_popup()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

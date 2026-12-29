@@ -24,9 +24,17 @@ Rectangle {
     property string dateFilter: "any"
     property string priorityFilter: "any"
     property bool flaggedOnly: false
-    // Optional icon preview choice (cycles between list/star/flag/bookmark/gear).
+    // Icon choice for standard lists (real PopupButton menu on click).
     property string iconName: "list"
-    readonly property var iconChoices: ["list", "flag", "today", "scheduled", "folder", "clock"]
+    property int _openPopups: 0
+    readonly property var iconChoices: [
+        { key: "list", label: "List" },
+        { key: "flag", label: "Flag" },
+        { key: "today", label: "Calendar" },
+        { key: "scheduled", label: "Scheduled" },
+        { key: "folder", label: "Folder" },
+        { key: "clock", label: "Clock" },
+    ]
 
     readonly property bool hasValidName: name.text.trim().length > 0
     readonly property bool canSwitchType: about === "" && editingSmartId === ""
@@ -45,13 +53,13 @@ Rectangle {
         { key: "low", label: "Low" },
         { key: "none", label: "None" },
     ]
+    readonly property var listTypeChoices: [
+        { key: "standard", label: "Standard" },
+        { key: "smart", label: "Smart List" },
+    ]
     function labelOf(list, key) {
         const hit = list.find(e => e.key === key);
         return hit ? hit.label : list[0].label;
-    }
-    function cycleChoice(list, current) {
-        const i = list.findIndex(e => e.key === current);
-        return list[(i + 1) % list.length].key;
     }
 
     function make() {
@@ -189,10 +197,9 @@ Rectangle {
             blurMax: 44
         }
         Keys.onEscapePressed: {
-            if (smartFilterPane.menuOpen)
-                smartFilterPane.menuOpen = false;
-            else
-                sheet.finish(false);
+            if (sheet._openPopups > 0 || smartFilterPane.menuOpen)
+                return;
+            sheet.finish(false);
         }
         Keys.onReturnPressed: sheet.finish(true)
         Keys.onEnterPressed: sheet.finish(true)
@@ -371,14 +378,41 @@ Rectangle {
             color: sheet.inkPrimary
         }
 
-        // Live 40×40 circular icon preview badge matching macOS Reminders
+        // Live 40×40 circular icon preview badge matching macOS Reminders (opens real PopupButton menu)
         Rectangle {
+            id: iconBadge
+            objectName: "remListIconBadge"
             x: 362
             y: 96
             width: 40
             height: 40
             radius: 20
             color: Look.shown(sheet.tint)
+            activeFocusOnTab: !sheet.smartMode
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: "Icon: " + sheet.labelOf(sheet.iconChoices, sheet.iconName)
+            Keys.onSpacePressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
+            Keys.onDownPressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
+
+            PopupButton {
+                id: iconPopup
+                objectName: "remListIconPopup"
+                anchors.fill: parent
+                opacity: 0
+                activeFocusOnTab: false
+                enabled: !sheet.smartMode
+                dark: sheet.dark
+                accessibleLabel: "Icon"
+                items: sheet.iconChoices
+                current: sheet.iconName
+                onChosen: (v) => sheet.iconName = String(v || "list")
+                onMenuOpenChanged: {
+                    sheet._openPopups += menuOpen ? 1 : -1;
+                    if (!menuOpen && iconBadge.visible && !sheet.smartMode)
+                        iconBadge.forceActiveFocus();
+                }
+            }
             Glyph {
                 anchors.centerIn: parent
                 name: sheet.smartMode ? "smart" : sheet.iconName
@@ -387,12 +421,10 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: sheet.smartMode ? Qt.ArrowCursor : Qt.PointingHandCursor
                 onClicked: {
-                    if (!sheet.smartMode) {
-                        const i = sheet.iconChoices.indexOf(sheet.iconName);
-                        sheet.iconName = sheet.iconChoices[(i + 1) % sheet.iconChoices.length];
-                    }
+                    if (!sheet.smartMode)
+                        iconPopup.open();
                 }
             }
         }
@@ -419,7 +451,7 @@ Rectangle {
             color: sheet.inkPrimary
         }
 
-        Rectangle {
+        PopupButton {
             id: typePopup
             objectName: "remListTypePopup"
             x: 87
@@ -427,70 +459,17 @@ Rectangle {
             width: 110
             height: 24
             radius: 6
-            color: typeTap.pressed ? sheet.popPress : sheet.popFill
+            enabled: sheet.canSwitchType
             opacity: sheet.canSwitchType ? 1 : 0.5
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.dark ? "#8e8d8b" : "#5c5b5a"
-            activeFocusOnTab: sheet.canSwitchType
-            Accessible.role: Accessible.ComboBox
-            Accessible.name: "List Type: " + (sheet.smartMode ? "Smart List" : "Standard")
-            Keys.onSpacePressed: if (sheet.canSwitchType) listTypeMenu.open(typeAnchor)
-            Keys.onReturnPressed: if (sheet.canSwitchType) listTypeMenu.open(typeAnchor)
-
-            Item { id: typeAnchor; x: 0; y: parent.height + 2; width: 1; height: 1 }
-
-            Label {
-                x: 12
-                width: parent.width - 30
-                anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideRight
-                text: sheet.smartMode ? "Smart List" : "Standard"
-                textFormat: Text.PlainText
-                font.pixelSize: 13
-                font.weight: 400
-                font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: Theme.axesFor(13, sheet.dark)
-                color: sheet.inkPrimary
-            }
-            Shape {
-                x: parent.width - 19
-                anchors.verticalCenter: parent.verticalCenter
-                width: 11
-                height: 12
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: sheet.inkPrimary
-                    strokeWidth: 1.45
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    joinStyle: ShapePath.RoundJoin
-                    PathSvg { path: "M2.8 4.4L5.5 1.8l2.7 2.6M2.8 7.6L5.5 10.2l2.7-2.6" }
-                }
-            }
-            MouseArea {
-                id: typeTap
-                anchors.fill: parent
-                enabled: sheet.canSwitchType
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: listTypeMenu.open(typeAnchor)
-            }
-            Platform.Menu {
-                id: listTypeMenu
-                onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
-                onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                Platform.MenuItem {
-                    text: "Standard"
-                    checkable: true
-                    checked: !sheet.smartMode
-                    onTriggered: sheet.smartMode = false
-                }
-                Platform.MenuItem {
-                    text: "Smart List"
-                    checkable: true
-                    checked: sheet.smartMode
-                    onTriggered: sheet.smartMode = true
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.popFill
+            pressedColor: sheet.popPress
+            inkColor: sheet.inkPrimary
+            accessibleLabel: "List Type"
+            items: sheet.listTypeChoices
+            current: sheet.smartMode ? "smart" : "standard"
+            onChosen: (v) => sheet.smartMode = (v === "smart")
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
 
         // Standard mode subtitle ("Organize using tags and other filters.")
@@ -572,18 +551,32 @@ Rectangle {
             Row {
                 width: parent.width; spacing: 8
                 Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Date:" }
-                Rectangle {
+                PopupButton {
+                    objectName: "remListDatePopup"
                     width: 132; height: 24; radius: 6
-                    color: Look.pill; border.width: 0.5; border.color: Look.fieldRim
-                    Label { anchors.centerIn: parent; text: sheet.labelOf(sheet.dateChoices, sheet.dateFilter) }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.dateFilter = sheet.cycleChoice(sheet.dateChoices, sheet.dateFilter) }
+                    dark: sheet.dark
+                    fillColor: sheet.popFill
+                    pressedColor: sheet.popPress
+                    inkColor: sheet.inkPrimary
+                    accessibleLabel: "Date filter"
+                    items: sheet.dateChoices
+                    current: sheet.dateFilter
+                    onChosen: (v) => sheet.dateFilter = String(v || "any")
+                    onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                 }
                 Label { anchors.verticalCenter: parent.verticalCenter; text: "Priority:" }
-                Rectangle {
-                    width: 108; height: 24; radius: 6
-                    color: Look.pill; border.width: 0.5; border.color: Look.fieldRim
-                    Label { anchors.centerIn: parent; text: sheet.labelOf(sheet.priorityChoices, sheet.priorityFilter) }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.priorityFilter = sheet.cycleChoice(sheet.priorityChoices, sheet.priorityFilter) }
+                PopupButton {
+                    objectName: "remListPriorityPopup"
+                    width: 116; height: 24; radius: 6
+                    dark: sheet.dark
+                    fillColor: sheet.popFill
+                    pressedColor: sheet.popPress
+                    inkColor: sheet.inkPrimary
+                    accessibleLabel: "Priority filter"
+                    items: sheet.priorityChoices
+                    current: sheet.priorityFilter
+                    onChosen: (v) => sheet.priorityFilter = String(v || "any")
+                    onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                 }
             }
             Row {
@@ -682,12 +675,7 @@ Rectangle {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible
-        onActivated: {
-            if (smartFilterPane.menuOpen)
-                smartFilterPane.menuOpen = false;
-            else
-                sheet.finish(false);
-        }
+        enabled: sheet.visible && sheet._openPopups === 0 && !smartFilterPane.menuOpen
+        onActivated: sheet.finish(false)
     }
 }

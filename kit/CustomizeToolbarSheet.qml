@@ -33,11 +33,11 @@ Rectangle {
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property var displayModes: ["Icon Only", "Icon and Text", "Text Only"]
 
-    Keys.onEscapePressed: root.doneClicked()
-    Keys.onReturnPressed: root.doneClicked()
-    Keys.onEnterPressed: root.doneClicked()
+    Keys.onEscapePressed: if (!modeBtn.menuOpen) root.doneClicked()
+    Keys.onReturnPressed: if (!modeBtn.menuOpen) root.doneClicked()
+    Keys.onEnterPressed: if (!modeBtn.menuOpen) root.doneClicked()
     Keys.onPressed: event => {
-        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+        if (!modeBtn.menuOpen && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
             root.doneClicked();
             event.accepted = true;
         }
@@ -97,82 +97,19 @@ Rectangle {
         renderType: Text.NativeRendering
     }
 
-    Rectangle {
+    PopupButton {
         id: modeBtn
+        objectName: "customizeToolbarModePopup"
         x: 69; y: root.height - 44; width: 128.5; height: 24; radius: 6
-        color: modeMa.pressed ? root.ctrlPressed : root.ctrlFill
-        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-        border.color: root.a11yRim
-        activeFocusOnTab: true
-        Accessible.role: Accessible.ComboBox
-        Accessible.name: "Show"
-        Accessible.description: root.displayMode
-        function cycleMode() {
-            const idx = root.displayModes.indexOf(root.displayMode);
-            root.displayMode = root.displayModes[(idx + 1) % root.displayModes.length];
-        }
-        Keys.onSpacePressed: event => { cycleMode(); event.accepted = true; }
-        Keys.onReturnPressed: event => { cycleMode(); event.accepted = true; }
-        Keys.onEnterPressed: event => { cycleMode(); event.accepted = true; }
-        Keys.onDownPressed: event => { cycleMode(); event.accepted = true; }
-        Keys.onUpPressed: event => {
-            const idx = root.displayModes.indexOf(root.displayMode);
-            const base = idx < 0 ? 0 : idx;
-            root.displayMode = root.displayModes[(base - 1 + root.displayModes.length) % root.displayModes.length];
-            event.accepted = true;
-        }
-        Rectangle {
-            visible: modeBtn.activeFocus
-            anchors.fill: parent
-            anchors.margins: -3
-            radius: modeBtn.radius + 3
-            color: "transparent"
-            border.width: 2.5
-            border.color: root.focusRing
-        }
-
-        Text {
-            x: 12; y: 0.5; width: parent.width - 30; height: 24
-            text: root.displayMode
-            color: root.ctrlInk
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.weight: 500
-            font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
-            verticalAlignment: Text.AlignVCenter
-            renderType: Text.NativeRendering
-        }
-
-        Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
-            property color ink: root.ctrlInk
-            onInkChanged: requestPaint()
-            onPaint: {
-                var ctx = getContext("2d")
-                if (!ctx) return
-                ctx.reset()
-                ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
-                ctx.lineCap = "round"
-                ctx.lineJoin = "round"
-                ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
-                ctx.stroke()
-            }
-        }
-        MouseArea {
-            id: modeMa
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                const idx = root.displayModes.indexOf(root.displayMode);
-                root.displayMode = root.displayModes[(idx + 1) % root.displayModes.length];
-            }
-        }
+        dark: root.dark
+        fillColor: root.ctrlFill
+        pressedColor: root.ctrlPressed
+        inkColor: root.ctrlInk
+        fontWeight: 500
+        accessibleLabel: "Show"
+        items: root.displayModes
+        current: root.displayMode
+        onChosen: (v) => root.displayMode = String(v || "Icon Only")
     }
 
     Item {
