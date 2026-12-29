@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QGuiApplication>
 #include <QHash>
 #include <QImage>
 #include <QImageReader>
@@ -23,7 +24,10 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QStringList>
+#include <QStyleHints>
+#include <QTimer>
 #include <QUrl>
+#include <QWindow>
 
 #include <algorithm>
 #include <atomic>
@@ -531,6 +535,16 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     QObject::connect(watcher, &QFileSystemWatcher::directoryChanged, owner, [check](const QString &) { check(); });
 }
 
+inline void kitRefreshTopLevelWindows()
+{
+    if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance()))
+        return;
+    for (QWindow *w : QGuiApplication::topLevelWindows()) {
+        if (w && w->isVisible() && w->visibility() != QWindow::Minimized)
+            w->requestUpdate();
+    }
+}
+
 inline void kitWatchPalette(QObject *owner, std::function<void()> onChanged)
 {
     if (!owner || !onChanged)
@@ -539,17 +553,38 @@ inline void kitWatchPalette(QObject *owner, std::function<void()> onChanged)
     if (!app)
         return;
     struct PaletteFilter : QObject {
+        QCoreApplication *app;
         std::function<void()> cb;
-        PaletteFilter(QObject *parent, std::function<void()> fn)
-            : QObject(parent), cb(std::move(fn))
+        QTimer coalesce;
+        QTimer repaint;
+        PaletteFilter(QObject *parent, QCoreApplication *application, std::function<void()> fn)
+            : QObject(parent), app(application), cb(std::move(fn))
         {
+            coalesce.setSingleShot(true);
+            coalesce.setInterval(0);
+            QObject::connect(&coalesce, &QTimer::timeout, this, [this]() {
+                cb();
+                repaint.start();
+            });
+            repaint.setSingleShot(true);
+            repaint.setInterval(0);
+            QObject::connect(&repaint, &QTimer::timeout, this, []() {
+                kitRefreshTopLevelWindows();
+            });
+            if (qobject_cast<QGuiApplication *>(app)) {
+                QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this]() {
+                    repaint.start();
+                });
+            }
         }
         bool eventFilter(QObject *watched, QEvent *event) override
         {
-            if (event->type() == QEvent::ApplicationPaletteChange)
-                cb();
+            // Only react to the application-level event, never once per child widget/window
+            // (which otherwise causes hundreds of redundant binding evaluations in multi-window apps).
+            if (watched == app && event->type() == QEvent::ApplicationPaletteChange)
+                coalesce.start();
             return QObject::eventFilter(watched, event);
         }
     };
-    app->installEventFilter(new PaletteFilter(owner, std::move(onChanged)));
+    app->installEventFilter(new PaletteFilter(owner, app, std::move(onChanged)));
 }

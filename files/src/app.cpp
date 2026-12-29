@@ -83,9 +83,10 @@ App::App(QQmlEngine *engine, const Options &options)
 {
     s_instance = this;
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
-    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
-    kitWatchPalette(this, [this] { emit appearanceChanged(); });
-    kitWatchHighlight(this, [this] { emit appearanceChanged(); });
+    refreshAppearance(false);
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] { refreshAppearance(true); });
+    kitWatchPalette(this, [this] { refreshAppearance(true); });
+    kitWatchHighlight(this, [this] { refreshAppearance(true); });
     // Files' Settings: Remove items from the Trash after 30 days. A while
     // after starting, every few hours since (Files stays running), and as
     // the setting is turned on.
@@ -114,6 +115,29 @@ App *App::create(QQmlEngine *, QJSEngine *)
     return s_instance;
 }
 
+void App::refreshAppearance(bool notify)
+{
+    const bool forced = !m_options.appearance.isEmpty();
+    const QJsonObject obj = kitAmbrosiaSettings();
+    m_highlightColor = forced ? QStringLiteral("auto") : kitHighlightColor();
+    m_differentiateWithoutColor = forced ? false : kitDifferentiateWithoutColor();
+    m_reduceMotion = forced ? false : kitReduceMotion(obj);
+    m_increaseContrast = forced ? false : kitIncreaseContrast(obj);
+    m_showBorders = forced ? false : kitShowBorders(obj);
+    m_reduceTransparency = forced ? false : kitReduceTransparency(obj);
+    m_wallpaperTint = kitWallpaperTint(obj);
+    m_wallpaperColor = kitWallpaperColor(obj, dark());
+    m_springLoading = forced ? true : kitSpringLoading(obj);
+    m_springLoadingDelayMs = forced ? 750 : kitSpringLoadingDelayMs(obj);
+    m_sidebarIconSize = forced ? QStringLiteral("medium") : kitSidebarIconSize(obj);
+    m_folderColor = forced ? QStringLiteral("auto") : kitFolderColor(obj);
+    m_showWindowTitleIcons = forced ? false : kitShowWindowTitleIcons(obj);
+    if (notify) {
+        emit appearanceChanged();
+        QTimer::singleShot(0, this, [] { kitRefreshTopLevelWindows(); });
+    }
+}
+
 bool App::dark() const
 {
     if (!m_options.appearance.isEmpty())
@@ -130,89 +154,67 @@ QColor App::accent() const
 
 QString App::highlightColor() const
 {
-    if (!m_options.appearance.isEmpty())
-        return QStringLiteral("auto");
-    return kitHighlightColor();
+    return m_highlightColor;
 }
 
 bool App::differentiateWithoutColor() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitDifferentiateWithoutColor();
+    return m_differentiateWithoutColor;
 }
 
 bool App::reduceMotion() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitReduceMotion();
+    return m_reduceMotion;
 }
 
 bool App::increaseContrast() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitIncreaseContrast();
+    return m_increaseContrast;
 }
 
 bool App::showBorders() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitShowBorders();
+    return m_showBorders;
 }
 
 bool App::reduceTransparency() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitReduceTransparency();
+    return m_reduceTransparency;
 }
 
 bool App::wallpaperTint() const
 {
-    return kitWallpaperTint();
+    return m_wallpaperTint;
 }
 
 QString App::wallpaperColor() const
 {
-    return kitWallpaperColor(dark());
+    return m_wallpaperColor;
 }
 
 bool App::springLoading() const
 {
-    if (!m_options.appearance.isEmpty())
-        return true;
-    return kitSpringLoading();
+    return m_springLoading;
 }
 
 int App::springLoadingDelayMs() const
 {
-    if (!m_options.appearance.isEmpty())
-        return 750;
-    return kitSpringLoadingDelayMs();
+    return m_springLoadingDelayMs;
 }
 
 QString App::sidebarIconSize() const
 {
-    if (!m_options.appearance.isEmpty())
-        return QStringLiteral("medium");
-    return kitSidebarIconSize();
+    return m_sidebarIconSize;
 }
 
 QString App::folderColor() const
 {
-    if (!m_options.appearance.isEmpty())
-        return QStringLiteral("auto");
-    return kitFolderColor();
+    return m_folderColor;
 }
 
 bool App::showWindowTitleIcons() const
 {
-    if (!m_options.appearance.isEmpty())
-        return false;
-    return kitShowWindowTitleIcons();
+    return m_showWindowTitleIcons;
 }
 
 void App::titleBarDoubleClick(QQuickWindow *window) const
