@@ -79,7 +79,7 @@ Item {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !colPop.menuOpen
         onActivated: sheet.dismiss()
     }
     Platform.Menu {
@@ -235,58 +235,31 @@ Item {
         }
 
         // Color picker popup (465, 46, 41×24, r=7)
-        Rectangle {
+        PopupButton {
+            id: colPop
+            objectName: "calLocalColorPopup"
             x: 465
             y: 46
             width: 41
             height: 24
             radius: 7
-            color: colPopArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Rectangle {
-                x: 8
-                y: 6
-                width: 12
-                height: 12
-                radius: 3
-                color: sheet.calendarColor
-                visible: !sheet.matchNib
-            }
-
-            Canvas {
-                x: parent.width - 20
-                y: 4.5
-                width: 12
-                height: 15
-                property bool dark: sheet.dark
-                onDarkChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d");
-                    if (!c) return;
-                    c.clearRect(0, 0, width, height);
-                    c.strokeStyle = sheet.btnInk;
-                    c.lineWidth = 1.45;
-                    c.lineCap = "round";
-                    c.lineJoin = "round";
-                    c.beginPath();
-                    c.moveTo(2.8, 6.0);
-                    c.lineTo(6.0, 2.8);
-                    c.lineTo(9.2, 6.0);
-                    c.moveTo(2.8, 9.4);
-                    c.lineTo(6.0, 12.6);
-                    c.lineTo(9.2, 9.4);
-                    c.stroke();
-                }
-            }
-
-            MouseArea {
-                id: colPopArea
-                anchors.fill: parent
-                onClicked: {
-                    const idx = sheet.colorSwatches.indexOf(String(sheet.calendarColor));
-                    sheet.calendarColor = sheet.colorSwatches[(idx + 1) % sheet.colorSwatches.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            textInset: 8
+            showSwatch: !sheet.matchNib
+            accessibleLabel: "Calendar color"
+            items: [
+                { text: "Blue", value: "#0a84ff", swatch: "#0a84ff" },
+                { text: "Green", value: "#30d158", swatch: "#30d158" },
+                { text: "Red", value: "#ff453a", swatch: "#ff453a" },
+                { text: "Orange", value: "#ff9f0a", swatch: "#ff9f0a" },
+                { text: "Pink", value: "#ff375f", swatch: "#ff375f" },
+                { text: "Purple", value: "#bf5af2", swatch: "#bf5af2" },
+            ]
+            current: String(sheet.calendarColor).toLowerCase()
+            onChosen: (v) => sheet.calendarColor = String(v || "#0a84ff")
         }
 
         // "Description:" label (96.5, 83.5, 75.5×16)
@@ -486,5 +459,5 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!colPop.menuOpen) dismiss()
 }

@@ -68,7 +68,7 @@ Item {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !tzCityPop.menuOpen
         onActivated: sheet.dismiss()
     }
 
@@ -208,14 +208,35 @@ Item {
                 }
             }
 
-            // Inner dropdown pill (width - 23.5, y=4, 19×14, r=4)
+            // Inner dropdown pill opening real PopupButton menu over the field
             Rectangle {
+                id: tzDropBtn
                 x: parent.width - 23.5
                 y: 4
                 width: 19
                 height: 14
                 radius: 4
                 color: sheet.comboBtnFill
+
+                PopupButton {
+                    id: tzCityPop
+                    objectName: "calInspTzPopup"
+                    x: -parent.x
+                    y: -4
+                    width: parent.parent.width
+                    height: parent.parent.height
+                    opacity: 0
+                    activeFocusOnTab: false
+                    dark: sheet.dark
+                    accessibleLabel: "City timezone"
+                    items: sheet.cityOptions
+                    current: sheet.cityText
+                    onChosen: (v) => {
+                        sheet.cityText = String(v || sheet.cityText);
+                        sheet.resolvedZone = sheet.cityText;
+                    }
+                    onMenuOpenChanged: if (!menuOpen) cityInput.forceActiveFocus()
+                }
 
                 Canvas {
                     anchors.centerIn: parent
@@ -241,12 +262,8 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: {
-                        const idx = sheet.cityOptions.indexOf(sheet.cityText);
-                        const next = sheet.cityOptions[(idx + 1) % sheet.cityOptions.length];
-                        sheet.cityText = next;
-                        sheet.resolvedZone = next;
-                    }
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: tzCityPop.open()
                 }
             }
         }
@@ -324,5 +341,5 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!tzCityPop.menuOpen) dismiss()
 }

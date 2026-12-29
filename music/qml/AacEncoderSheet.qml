@@ -80,6 +80,7 @@ Item {
         visible: !sheet.matchNib
     }
 
+    property int _openPopups: 0
     Rectangle {
         id: card
         width: 452
@@ -94,15 +95,15 @@ Item {
 
         // Stereo Bit Rate:
         Text { x: 13; y: 23.5; width: 158; height: 16; text: "Stereo Bit Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 19; width: 121; value: sheet.bitRate; onCycle: sheet.bitRate = sheet.bitRateOptions[(sheet.bitRateOptions.indexOf(sheet.bitRate) + 1) % sheet.bitRateOptions.length] }
+        PopBtn { objectName: "musicAacBitRatePopup"; x: 175; y: 19; width: 121; value: sheet.bitRate; options: sheet.bitRateOptions; onPicked: (v) => sheet.bitRate = v }
 
         // Sample Rate:
         Text { x: 13; y: 62.5; width: 158; height: 16; text: "Sample Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 58; width: 121; value: sheet.sampleRate; onCycle: sheet.sampleRate = sheet.sampleRateOptions[(sheet.sampleRateOptions.indexOf(sheet.sampleRate) + 1) % sheet.sampleRateOptions.length] }
+        PopBtn { objectName: "musicAacSampleRatePopup"; x: 175; y: 58; width: 121; value: sheet.sampleRate; options: sheet.sampleRateOptions; onPicked: (v) => sheet.sampleRate = v }
 
         // Channels:
         Text { x: 13; y: 103.5; width: 158; height: 16; text: "Channels:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 99; width: 121; value: sheet.channels; onCycle: sheet.channels = sheet.channelOptions[(sheet.channelOptions.indexOf(sheet.channels) + 1) % sheet.channelOptions.length] }
+        PopBtn { objectName: "musicAacChannelsPopup"; x: 175; y: 99; width: 121; value: sheet.channels; options: sheet.channelOptions; onPicked: (v) => sheet.channels = v }
 
         // Checkboxes (x=172, y=137 / 167 / 195)
         ChkRow { x: 172; y: 137; width: 256; checked: sheet.useVbr; label: "Use Variable Bit Rate Encoding (VBR)"; onToggled: sheet.useVbr = !sheet.useVbr }
@@ -138,27 +139,20 @@ Item {
         }
     }
 
-    component PopBtn: Rectangle {
+    component PopBtn: PopupButton {
         id: pop
         property string value: ""
-        signal cycle()
+        property var options: []
+        signal picked(string v)
         height: 24; radius: 7
-        color: pa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-        Text { x: 12; y: 0.5; width: parent.width - 30; height: parent.height; text: pop.value; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
-        Canvas {
-            x: parent.width - 20; y: 4.5; width: 12; height: 15
-            property color ink: sheet.btnInk
-            onInkChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
-                c.beginPath();
-                c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
-                c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
-                c.stroke();
-            }
-        }
-        MouseArea { id: pa; anchors.fill: parent; onClicked: pop.cycle() }
+        dark: sheet.dark
+        fillColor: sheet.ctrlFill
+        pressedColor: sheet.ctrlPressed
+        inkColor: sheet.btnInk
+        items: pop.options
+        current: pop.value
+        onChosen: (v) => pop.picked(String(v || pop.value))
+        onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
     }
 
     component ChkRow: Item {
@@ -185,10 +179,10 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 

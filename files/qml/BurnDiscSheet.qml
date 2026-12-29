@@ -75,7 +75,7 @@ Item {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !spdPop.menuOpen
         onActivated: sheet.dismiss()
     }
     Platform.Menu {
@@ -182,35 +182,18 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
-        Rectangle {
+        PopupButton {
+            id: spdPop
+            objectName: "filesBurnSpeedPopup"
             x: 186; y: 139; width: 217; height: 24; radius: 7
-            color: spdA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text {
-                x: 12; y: 0.5; width: parent.width - 30; height: parent.height
-                text: sheet.burnSpeed; color: sheet.btnInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
-                verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
-            }
-            Canvas {
-                x: parent.width - 20; y: 4.5; width: 12; height: 15
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
-                    c.beginPath();
-                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
-                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
-                    c.stroke();
-                }
-            }
-            MouseArea {
-                id: spdA; anchors.fill: parent
-                onClicked: {
-                    const i = sheet.speedOptions.indexOf(sheet.burnSpeed);
-                    sheet.burnSpeed = sheet.speedOptions[(i + 1) % sheet.speedOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Burn Speed"
+            items: sheet.speedOptions
+            current: sheet.burnSpeed
+            onChosen: (v) => sheet.burnSpeed = String(v || sheet.burnSpeed)
         }
 
         // Save Burn Folder To: checkbox (x=31, y=177) + field (185, 172, 219, 26)
@@ -286,5 +269,5 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!spdPop.menuOpen) dismiss()
 }

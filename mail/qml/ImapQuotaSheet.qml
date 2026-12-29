@@ -112,62 +112,24 @@ Item {
         }
 
         // Small popup "Overall" (x=58.5, y=16, w=120, h=20, radius=5)
-        Rectangle {
+        PopupButton {
+            id: quotaPop
+            objectName: "mailImapQuotaPopup"
             x: 58.5
             y: 16
             width: 120
             height: 20
+            small: true
+            fontSize: 11
             radius: 5
-            color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 10
-                width: parent.width - 26
-                height: parent.height
-                text: sheet.selectedQuota
-                color: sheet.btnInk
-                font.family: Theme.uiFont
-                font.pixelSize: 11
-                font.variableAxes: ({ opsz: 11 })
-                renderType: Text.NativeRendering
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-
-            Canvas {
-                x: parent.width - 14.5
-                y: 5.5
-                width: 6
-                height: 9
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d");
-                    if (!c) return;
-                    c.clearRect(0, 0, width, height);
-                    c.strokeStyle = ink;
-                    c.lineWidth = 1.15;
-                    c.lineCap = "round";
-                    c.lineJoin = "round";
-                    c.beginPath();
-                    c.moveTo(0.8, 3.2);
-                    c.lineTo(3.0, 0.9);
-                    c.lineTo(5.2, 3.2);
-                    c.moveTo(0.8, 5.8);
-                    c.lineTo(3.0, 8.1);
-                    c.lineTo(5.2, 5.8);
-                    c.stroke();
-                }
-            }
-
-            MouseArea {
-                id: popArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.quotaOptions.indexOf(sheet.selectedQuota);
-                    sheet.selectedQuota = sheet.quotaOptions[(i + 1) % sheet.quotaOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Quota root"
+            items: sheet.quotaOptions
+            current: sheet.selectedQuota
+            onChosen: (v) => sheet.selectedQuota = String(v || sheet.selectedQuota)
         }
 
         // "Currently in use:" (x=126, y=90, w=88, AlignRight) + value (x=220.5, y=90)
@@ -448,10 +410,10 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!quotaPop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !quotaPop.menuOpen
         onActivated: sheet.dismiss()
     }
 

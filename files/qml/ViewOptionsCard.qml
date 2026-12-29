@@ -1089,24 +1089,51 @@ Item {
                     }
                 }
 
-                // Color well shown when Background = Color (click cycles macOS canvas swatches)
+                // Color well shown when Background = Color (opens real PopupButton swatch picker)
                 Rectangle {
+                    id: bgColorWell
                     visible: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
                     x: 143; y: 400.5; width: 36; height: 36; radius: 18
                     color: sheet.finder ? sheet.finder.iconBackgroundColor : sheet.backgroundColor
                     border.width: 2
                     border.color: Theme.dark ? "#525252" : "#d0d0d0"
-                    readonly property var swatches: ["#ffffff", "#f5f4f0", "#eef5ff", "#eef8f2", "#fff8eb", "#2c2b2a", "#1f242b", "#2a2433"]
-                    MouseArea {
+                    activeFocusOnTab: visible
+                    Accessible.role: Accessible.ComboBox
+                    Accessible.name: "Background color"
+                    Keys.onSpacePressed: (event) => { bgColorPop.open(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { bgColorPop.open(); event.accepted = true; }
+                    Keys.onDownPressed: (event) => { bgColorPop.open(); event.accepted = true; }
+
+                    PopupButton {
+                        id: bgColorPop
+                        objectName: "filesBgColorPopup"
                         anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            const cur = String(parent.color).toLowerCase();
-                            const idx = parent.swatches.indexOf(cur);
-                            const next = parent.swatches[(idx + 1) % parent.swatches.length];
+                        opacity: 0
+                        activeFocusOnTab: false
+                        dark: sheet.dark
+                        accessibleLabel: "Background color"
+                        items: [
+                            { text: "White", value: "#ffffff", swatch: "#ffffff" },
+                            { text: "Warm Paper", value: "#f5f4f0", swatch: "#f5f4f0" },
+                            { text: "Soft Blue", value: "#eef5ff", swatch: "#eef5ff" },
+                            { text: "Soft Mint", value: "#eef8f2", swatch: "#eef8f2" },
+                            { text: "Cream", value: "#fff8eb", swatch: "#fff8eb" },
+                            { text: "Charcoal", value: "#2c2b2a", swatch: "#2c2b2a" },
+                            { text: "Slate", value: "#1f242b", swatch: "#1f242b" },
+                            { text: "Plum", value: "#2a2433", swatch: "#2a2433" },
+                        ]
+                        current: String(bgColorWell.color).toLowerCase()
+                        onChosen: (v) => {
+                            const next = String(v || "#ffffff");
                             sheet.backgroundColor = next;
                             sheet.setIconOpt("iconBackgroundColor", next);
                         }
+                        onMenuOpenChanged: if (!menuOpen && bgColorWell.visible) bgColorWell.forceActiveFocus()
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bgColorPop.open()
                     }
                 }
 

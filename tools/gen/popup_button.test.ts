@@ -782,4 +782,164 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABD: Calendar, Files, Mail, Music & Photos remaining sheets use real PopupButton menus (never step on click, Escape leaves value & sheet intact)", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abd-popups-"));
+        try {
+            const tst = join(tmp, "tst_abd_popups.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "calendar/qml")}" as CalQ
+import "file://${join(ROOT, "files/qml")}" as FilesQ
+import "file://${join(ROOT, "mail/qml")}" as MailQ
+import "file://${join(ROOT, "music/qml")}" as MusicQ
+import "file://${join(ROOT, "photos/qml")}" as PhotosQ
+
+Item {
+    id: host
+    width: 720; height: 520
+
+    CalQ.SubscriptionInfoSheet { id: subSheet }
+    FilesQ.BurnDiscSheet { id: burnSheet }
+    MailQ.ImapQuotaSheet { id: quotaSheet }
+    MusicQ.AacEncoderSheet { id: aacSheet }
+    PhotosQ.PrintCaptionOptionsSheet { id: capSheet }
+
+    TestCase {
+        name: "RemainingAppRealPopups"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_remaining_popups() {
+            Theme.reduceMotion = true;
+
+            // 1. Calendar SubscriptionInfoSheet (Location & Auto-refresh)
+            subSheet.visible = true;
+            wait(25);
+            const locPop = findByName(subSheet, "calSubLocationPopup");
+            const refPop = findByName(subSheet, "calSubRefreshPopup");
+            verify(locPop && refPop);
+            const beforeRef = subSheet.autoRefresh;
+            mouseClick(refPop, refPop.width / 2, refPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(refPop.menuOpen, true);
+            compare(subSheet.autoRefresh, beforeRef);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(refPop.menuOpen, false);
+            compare(subSheet.visible, true);
+            compare(subSheet.autoRefresh, beforeRef);
+            refPop.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(subSheet.autoRefresh !== beforeRef);
+            subSheet.dismiss();
+            wait(15);
+
+            // 2. Files BurnDiscSheet (Burn Speed)
+            burnSheet.visible = true;
+            wait(25);
+            const spdPop = findByName(burnSheet, "filesBurnSpeedPopup");
+            verify(spdPop);
+            const beforeSpd = burnSheet.burnSpeed;
+            mouseClick(spdPop, spdPop.width / 2, spdPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(spdPop.menuOpen, true);
+            compare(burnSheet.burnSpeed, beforeSpd);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(burnSheet.burnSpeed !== beforeSpd);
+            burnSheet.dismiss();
+            wait(15);
+
+            // 3. Mail ImapQuotaSheet (Quota Root)
+            quotaSheet.visible = true;
+            wait(25);
+            const qPop = findByName(quotaSheet, "mailImapQuotaPopup");
+            verify(qPop);
+            const beforeQ = quotaSheet.selectedQuota;
+            mouseClick(qPop, qPop.width / 2, qPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(qPop.menuOpen, true);
+            compare(quotaSheet.selectedQuota, beforeQ);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(qPop.menuOpen, false);
+            compare(quotaSheet.visible, true);
+            compare(quotaSheet.selectedQuota, beforeQ);
+            quotaSheet.dismiss();
+            wait(15);
+
+            // 4. Music AacEncoderSheet (Stereo Bit Rate)
+            aacSheet.visible = true;
+            wait(25);
+            const aacPop = findByName(aacSheet, "musicAacBitRatePopup");
+            verify(aacPop);
+            const beforeBr = aacSheet.bitRate;
+            mouseClick(aacPop, aacPop.width / 2, aacPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(aacPop.menuOpen, true);
+            compare(aacSheet.bitRate, beforeBr);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            verify(aacSheet.bitRate !== beforeBr);
+            aacSheet.dismiss();
+            wait(15);
+
+            // 5. Photos PrintCaptionOptionsSheet (Style)
+            capSheet.visible = true;
+            wait(25);
+            const capPop = findByName(capSheet, "photosCaptionStylePopup");
+            verify(capPop);
+            const beforeStyle = capSheet.styleName;
+            mouseClick(capPop, capPop.width / 2, capPop.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(capPop.menuOpen, true);
+            compare(capSheet.styleName, beforeStyle);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(capPop.menuOpen, false);
+            compare(capSheet.visible, true);
+            compare(capSheet.styleName, beforeStyle);
+            capSheet.dismiss();
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`RemainingAppRealPopups failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::RemainingAppRealPopups::test_remaining_popups()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

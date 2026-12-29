@@ -101,7 +101,7 @@ Item {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen
         onActivated: sheet.dismiss()
     }
     Platform.Menu {
@@ -263,54 +263,24 @@ Item {
         }
 
         // Color swatch popup (464, 34, 41×24 pt, radius 7).
-        Rectangle {
+        PopupButton {
+            id: subColPop
+            objectName: "calSubColorPopup"
             x: 464
             y: 34
             width: 41
             height: 24
             radius: 7
-            color: colArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Rectangle {
-                visible: sheet.swatchColor.a > 0
-                x: 8
-                y: 7
-                width: 10
-                height: 10
-                radius: 2
-                color: sheet.swatchColor
-            }
-
-            Canvas {
-                x: parent.width - 20
-                y: 4.5
-                width: 12
-                height: 15
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.45;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
-                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: colArea
-                anchors.fill: parent
-                onClicked: {
-                    const idx = sheet.colorSwatches.findIndex(c => c.hex.toLowerCase() === sheet.swatchColor.toString().toLowerCase());
-                    sheet.swatchColor = sheet.colorSwatches[(idx + 1) % sheet.colorSwatches.length].hex;
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            textInset: 8
+            showSwatch: sheet.swatchColor.a > 0
+            accessibleLabel: "Subscription color"
+            items: sheet.colorSwatches.map(c => ({ text: c.name, value: c.hex.toLowerCase(), swatch: c.hex }))
+            current: sheet.swatchColor.toString().toLowerCase()
+            onChosen: (v) => sheet.swatchColor = String(v || "#1b89f5")
         }
 
         // Subscribed to: row (y = 66).
@@ -384,60 +354,22 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        Rectangle {
+        PopupButton {
+            id: subLocPop
+            objectName: "calSubLocationPopup"
             x: 220
             y: 104
             width: 250
             height: 24
             radius: 7
-            color: locArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 12
-                y: 0.5
-                width: parent.width - 32
-                height: parent.height
-                text: sheet.locationName
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                renderType: Text.NativeRendering
-            }
-
-            Canvas {
-                x: parent.width - 20
-                y: 4.5
-                width: 12
-                height: 15
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.45;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
-                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: locArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.locationOptions.indexOf(sheet.locationName);
-                    sheet.locationName = sheet.locationOptions[(i + 1) % sheet.locationOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Location"
+            items: sheet.locationOptions
+            current: sheet.locationName
+            onChosen: (v) => sheet.locationName = String(v || sheet.locationName)
         }
 
         // Remove: Alerts & Attachments checkboxes (y = 140, y = 164).
@@ -568,59 +500,22 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        Rectangle {
+        PopupButton {
+            id: subRefPop
+            objectName: "calSubRefreshPopup"
             x: 220
             y: 222
             width: 250
             height: 24
             radius: 7
-            color: refArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 12
-                y: 0.5
-                width: parent.width - 32
-                height: parent.height
-                text: sheet.autoRefresh
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                renderType: Text.NativeRendering
-            }
-
-            Canvas {
-                x: parent.width - 20
-                y: 4.5
-                width: 12
-                height: 15
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.45;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
-                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: refArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.refreshOptions.indexOf(sheet.autoRefresh);
-                    sheet.autoRefresh = sheet.refreshOptions[(i + 1) % sheet.refreshOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Auto-refresh"
+            items: sheet.refreshOptions
+            current: sheet.autoRefresh
+            onChosen: (v) => sheet.autoRefresh = String(v || sheet.autoRefresh)
         }
 
         // Ignore alerts checkbox (220, 260).
@@ -703,6 +598,6 @@ Item {
         }
     }
 
-    Keys.onReturnPressed: sheet.submit()
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onReturnPressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.submit()
+    Keys.onEscapePressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.dismiss()
 }

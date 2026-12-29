@@ -86,6 +86,7 @@ Item {
         visible: !sheet.matchNib
     }
 
+    property int _openPopups: 0
     Rectangle {
         id: card
         width: 484
@@ -100,14 +101,14 @@ Item {
 
         // Stereo Bit Rate:
         Text { x: 13; y: 20.5; width: 158; height: 16; text: "Stereo Bit Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 16; width: 105; value: sheet.bitRate; onCycle: sheet.bitRate = sheet.bitRateOptions[(sheet.bitRateOptions.indexOf(sheet.bitRate) + 1) % sheet.bitRateOptions.length] }
+        PopBtn { objectName: "musicMp3BitRatePopup"; x: 175; y: 16; width: 105; value: sheet.bitRate; options: sheet.bitRateOptions; onPicked: (v) => sheet.bitRate = v }
 
         // VBR checkbox (x=173, y=54)
         ChkRow { x: 173; y: 54; width: 256; checked: sheet.useVbr; label: "Use Variable Bit Rate Encoding (VBR)"; onToggled: sheet.useVbr = !sheet.useVbr }
 
         // Quality:
         Text { x: 13; y: 85.5; width: 240; height: 16; text: "Quality:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 257; y: 81; width: 92; value: sheet.quality; onCycle: sheet.quality = sheet.qualityOptions[(sheet.qualityOptions.indexOf(sheet.quality) + 1) % sheet.qualityOptions.length] }
+        PopBtn { objectName: "musicMp3QualityPopup"; x: 257; y: 81; width: 92; value: sheet.quality; options: sheet.qualityOptions; onPicked: (v) => sheet.quality = v }
 
         // Centered 11pt VBR note (x=17, y=106, w=449)
         Text {
@@ -121,15 +122,15 @@ Item {
 
         // Sample Rate:
         Text { x: 13; y: 133.5; width: 158; height: 16; text: "Sample Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 129; width: 118.5; value: sheet.sampleRate; onCycle: sheet.sampleRate = sheet.sampleRateOptions[(sheet.sampleRateOptions.indexOf(sheet.sampleRate) + 1) % sheet.sampleRateOptions.length] }
+        PopBtn { objectName: "musicMp3SampleRatePopup"; x: 175; y: 129; width: 118.5; value: sheet.sampleRate; options: sheet.sampleRateOptions; onPicked: (v) => sheet.sampleRate = v }
 
         // Channels:
         Text { x: 13; y: 168.5; width: 158; height: 16; text: "Channels:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 164; width: 118.5; value: sheet.channels; onCycle: sheet.channels = sheet.channelOptions[(sheet.channelOptions.indexOf(sheet.channels) + 1) % sheet.channelOptions.length] }
+        PopBtn { objectName: "musicMp3ChannelsPopup"; x: 175; y: 164; width: 118.5; value: sheet.channels; options: sheet.channelOptions; onPicked: (v) => sheet.channels = v }
 
         // Stereo Mode:
         Text { x: 13; y: 203.5; width: 158; height: 16; text: "Stereo Mode:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { x: 175; y: 199; width: 121; value: sheet.stereoMode; onCycle: sheet.stereoMode = sheet.stereoModeOptions[(sheet.stereoModeOptions.indexOf(sheet.stereoMode) + 1) % sheet.stereoModeOptions.length] }
+        PopBtn { objectName: "musicMp3StereoPopup"; x: 175; y: 199; width: 121; value: sheet.stereoMode; options: sheet.stereoModeOptions; onPicked: (v) => sheet.stereoMode = v }
 
         // Checkboxes (x=173, y=233 / 259)
         ChkRow { x: 173; y: 233; width: 220; checked: sheet.smartEncoding; label: "Smart Encoding Adjustments"; onToggled: sheet.smartEncoding = !sheet.smartEncoding }
@@ -164,27 +165,20 @@ Item {
         }
     }
 
-    component PopBtn: Rectangle {
+    component PopBtn: PopupButton {
         id: pop
         property string value: ""
-        signal cycle()
+        property var options: []
+        signal picked(string v)
         height: 24; radius: 7
-        color: pa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-        Text { x: 12; y: 0.5; width: parent.width - 32; height: parent.height; text: pop.value; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
-        Canvas {
-            x: parent.width - 20; y: 4.5; width: 12; height: 15
-            property color ink: sheet.btnInk
-            onInkChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
-                c.beginPath();
-                c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
-                c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
-                c.stroke();
-            }
-        }
-        MouseArea { id: pa; anchors.fill: parent; onClicked: pop.cycle() }
+        dark: sheet.dark
+        fillColor: sheet.ctrlFill
+        pressedColor: sheet.ctrlPressed
+        inkColor: sheet.btnInk
+        items: pop.options
+        current: pop.value
+        onChosen: (v) => pop.picked(String(v || pop.value))
+        onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
     }
 
     component ChkRow: Item {
@@ -211,10 +205,10 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 

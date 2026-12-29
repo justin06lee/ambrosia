@@ -81,7 +81,8 @@ Item {
         visible: !sheet.matchNib
     }
 
-    component PopUp: Rectangle {
+    property int _openPopups: 0
+    component PopUp: PopupButton {
         id: pop
         property string value: ""
         property var options: []
@@ -90,59 +91,14 @@ Item {
         width: 252
         height: 24
         radius: 6
-        color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-        Text {
-            x: 12
-            y: 0.5
-            width: parent.width - 30
-            height: parent.height
-            text: pop.value
-            color: sheet.btnInk
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ "opsz": 13 })
-            renderType: Text.NativeRendering
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-        }
-
-        Canvas {
-            x: parent.width - 20
-            y: 4.5
-            width: 12
-            height: 15
-            property color ink: sheet.btnInk
-            onInkChanged: requestPaint()
-            onPaint: {
-                const c = getContext("2d");
-                if (!c) return;
-                c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink;
-                c.lineWidth = 1.45;
-                c.lineCap = "round";
-                c.lineJoin = "round";
-                c.beginPath();
-                c.moveTo(2.8, 6.0);
-                c.lineTo(6.0, 2.8);
-                c.lineTo(9.2, 6.0);
-                c.moveTo(2.8, 9.4);
-                c.lineTo(6.0, 12.6);
-                c.lineTo(9.2, 9.4);
-                c.stroke();
-            }
-        }
-
-        MouseArea {
-            id: popArea
-            anchors.fill: parent
-            onClicked: {
-                if (!pop.options || pop.options.length === 0)
-                    return;
-                const idx = pop.options.indexOf(pop.value);
-                pop.picked(pop.options[(idx + 1) % pop.options.length]);
-            }
-        }
+        dark: sheet.dark
+        fillColor: sheet.ctrlFill
+        pressedColor: sheet.ctrlPressed
+        inkColor: sheet.btnInk
+        items: pop.options
+        current: pop.value
+        onChosen: (v) => pop.picked(String(v || pop.value))
+        onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
     }
 
     Rectangle {
@@ -274,11 +230,11 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
-    Keys.onReturnPressed: submit()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) dismiss()
+    Keys.onReturnPressed: if (sheet._openPopups === 0) submit()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 
