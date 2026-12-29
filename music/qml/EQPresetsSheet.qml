@@ -37,11 +37,23 @@ Item {
             presetsModel.remove(presetsModel.count - 1);
         for (let i = common; i < src.length; ++i)
             presetsModel.append({ label: String(src[i] ?? "") });
+        if (_selectedName !== "" && editingIndex < 0) {
+            const hit = src.indexOf(_selectedName);
+            if (hit >= 0 && hit !== selectedIndex)
+                selectedIndex = hit;
+        }
     }
     onPresetsChanged: syncPresets()
     Component.onCompleted: syncPresets()
     property int selectedIndex: -1
     property int editingIndex: -1
+    property string _selectedName: ""
+    onSelectedIndexChanged: {
+        if (selectedIndex >= 0 && Array.isArray(presets) && selectedIndex < presets.length)
+            _selectedName = String(presets[selectedIndex] ?? "");
+        else
+            _selectedName = "";
+    }
 
     readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < presets.length
     readonly property color ground: dark ? "#242222" : "#ffffff"

@@ -20,10 +20,12 @@ function findQmlTestRunner(): string | null {
     return null;
 }
 
+const RUNNER = findQmlTestRunner();
+const qmlTest = test.skipIf(!RUNNER);
+
 describe("Resize (min & 1920 wide), long English/Korean text & 300-item stress (Category 4)", () => {
-    test("Round ABL: Notes, Photos, Font Book & Music handle min-size, 1920-wide, long Korean names & 300 items with zero negative widths or toolbar overlaps", () => {
-        const runner = findQmlTestRunner();
-        if (!runner) return;
+    qmlTest("Round ABL: Notes, Photos, Font Book & Music handle min-size, 1920-wide, long Korean names & 300 items with zero negative widths or toolbar overlaps", () => {
+        const runner = RUNNER!;
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abl-resize-"));
         try {
             // Register each app's REAL Look.qml singleton so every pixel measurement is 100% authentic.
@@ -309,9 +311,8 @@ Item {
         }
     });
 
-    test("Round ABM: Calendar, Reminders, Preview, Disk Utility & Activity Monitor handle min-size, 1920-wide & long Korean titles with zero negative widths or toolbar overlaps", () => {
-        const runner = findQmlTestRunner();
-        if (!runner) return;
+    qmlTest("Round ABM: Calendar, Reminders, Preview, Disk Utility & Activity Monitor handle min-size, 1920-wide & long Korean titles with zero negative widths or toolbar overlaps", () => {
+        const runner = RUNNER!;
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abm-resize-"));
         try {
             mkdirSync(join(tmp, "Calendar"), { recursive: true });

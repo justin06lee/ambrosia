@@ -78,10 +78,56 @@ Item {
         return found;
     }
 
+    property string _anchorKey: ""
+    property real _anchorOffset: 0
+    property string _anchorScope: ""
+    property bool _anchoring: false
+
+    function _scopeNow() {
+        return String(window.folder || "") + "|" + String(window.query || "");
+    }
+    function _captureAnchor() {
+        if (_anchoring || view.height <= 0 || flat.length === 0)
+            return;
+        _anchorScope = _scopeNow();
+        if (view.contentY <= 0.5) {
+            _anchorKey = "";
+            _anchorOffset = 0;
+            return;
+        }
+        for (let i = 0; i < flat.length; ++i) {
+            const e = flat[i];
+            if (e.top + e.tall > view.contentY + 1) {
+                _anchorKey = String(e.key || "");
+                _anchorOffset = view.contentY - e.top;
+                return;
+            }
+        }
+    }
     function take() {
         view.forceActiveFocus();
     }
-    onFlatChanged: Qt.callLater(list.reveal)
+    onFlatChanged: {
+        const sc = _scopeNow();
+        if (sc !== _anchorScope) {
+            _anchorScope = sc;
+            _anchorKey = "";
+            _anchorOffset = 0;
+            Qt.callLater(list.reveal);
+            return;
+        }
+        if (_anchorKey !== "" && view.height > 0) {
+            const hit = flat.find(entry => String(entry.key || "") === _anchorKey);
+            if (hit) {
+                const most = Math.max(0, list.tall - view.height);
+                _anchoring = true;
+                view.contentY = Math.max(0, Math.min(most, hit.top + _anchorOffset));
+                _anchoring = false;
+                return;
+            }
+        }
+        Qt.callLater(list.reveal);
+    }
     function reveal() {
         const item = flat.find(entry => entry.key === window.chosen);
         // (Not before the list has its height: everything is out of sight
@@ -90,12 +136,19 @@ Item {
             return;
         const over = list.headed ? Look.listHeading : 0;
         const most = Math.max(0, list.tall - view.height);
+        _anchoring = true;
         if (item.top - over < view.contentY)
             view.contentY = Math.max(0, Math.min(most, item.top - over - Look.listTop));
         else if (item.top + item.tall > view.contentY + view.height)
             view.contentY = Math.min(most, item.top + item.tall - view.height + 6);
         else if (view.contentY > most)
             view.contentY = most;
+        _anchoring = false;
+        _captureAnchor();
+    }
+    Connections {
+        target: view
+        function onContentYChanged() { list._captureAnchor(); }
     }
     Connections {
         target: list.window

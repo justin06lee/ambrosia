@@ -21,8 +21,11 @@ function findQmlTestRunner(): string | null {
     return null;
 }
 
+const RUNNER = findQmlTestRunner();
+const qmlTest = test.skipIf(!RUNNER);
+
 describe("Shared Ambrosia.PopupButton (kit/PopupButton.qml)", () => {
-    test("opens over current item, supports arrows/Home/End/type-to-select/Return/Space, refuses Escape/Cmd+./click-outside/disabled without closing parent sheet", () => {
+    qmlTest("opens over current item, supports arrows/Home/End/type-to-select/Return/Space, refuses Escape/Cmd+./click-outside/disabled without closing parent sheet", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-popupbutton-"));
@@ -228,7 +231,7 @@ Item {
         }
     });
 
-    test("shell/ConfirmDialog.qml account selector uses real PopupButton menu (opens without stepping, Escape leaves dialog & account untouched, Return selects)", () => {
+    qmlTest("shell/ConfirmDialog.qml account selector uses real PopupButton menu (opens without stepping, Escape leaves dialog & account untouched, Return selects)", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-confirm-popup-"));
@@ -356,7 +359,7 @@ Item {
         }
     });
 
-    test("Round ABA: Mail, Music, Photos & Notes Smart-Rule sheets open real PopupButton menus (never step on click, Escape leaves value & sheet intact, type/Return selects)", () => {
+    qmlTest("Round ABA: Mail, Music, Photos & Notes Smart-Rule sheets open real PopupButton menus (never step on click, Escape leaves value & sheet intact, type/Return selects)", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-smart-rule-popups-"));
@@ -569,7 +572,7 @@ Item {
         }
     });
 
-    test("Round ABB: kit/CustomizeToolbarSheet Show mode & Mail SettingsWindow Fonts Select… use real PopupButton menus (never step on click, Escape leaves value & dialog intact)", () => {
+    qmlTest("Round ABB: kit/CustomizeToolbarSheet Show mode & Mail SettingsWindow Fonts Select… use real PopupButton menus (never step on click, Escape leaves value & dialog intact)", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abb-popups-"));
@@ -655,7 +658,7 @@ Item {
         }
     });
 
-    test("Round ABC: Disk Utility sheets (EraseSheet, AddApfsVolumeSheet, ApfsSizeOptionsSheet, CreateImageSheet, ImageFromFolderSheet, RaidAssistantSheet) use real PopupButton menus", () => {
+    qmlTest("Round ABC: Disk Utility sheets (EraseSheet, AddApfsVolumeSheet, ApfsSizeOptionsSheet, CreateImageSheet, ImageFromFolderSheet, RaidAssistantSheet) use real PopupButton menus", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-du-popups-"));
@@ -783,7 +786,7 @@ Item {
         }
     });
 
-    test("Round ABD: Calendar, Files, Mail, Music & Photos remaining sheets use real PopupButton menus (never step on click, Escape leaves value & sheet intact)", () => {
+    qmlTest("Round ABD: Calendar, Files, Mail, Music & Photos remaining sheets use real PopupButton menus (never step on click, Escape leaves value & sheet intact)", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abd-popups-"));

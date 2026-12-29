@@ -21,8 +21,11 @@ function findQmlTestRunner(): string | null {
     return null;
 }
 
+const RUNNER = findQmlTestRunner();
+const qmlTest = test.skipIf(!RUNNER);
+
 describe("Keyboard-only modal FocusTrap & sheet navigation", () => {
-    test("Round ABE: FocusTrap, Smart-Rule sheets (Mail/Music/Photos/Notes) & Alert.qml trap Tab/Shift+Tab, set initial focus, handle Space/Return/Escape, and restore focus on close", () => {
+    qmlTest("Round ABE: FocusTrap, Smart-Rule sheets (Mail/Music/Photos/Notes) & Alert.qml trap Tab/Shift+Tab, set initial focus, handle Space/Return/Escape, and restore focus on close", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-kbd-focus-"));
@@ -252,7 +255,7 @@ Item {
         }
     });
 
-    test("Round ABF: Files NewFolderSheet, Notes NewFolderNameSheet, Calendar LocalCalendarInfoSheet & Disk Utility EraseSheet trap Tab/Shift+Tab, activate Space/Return/Escape, and restore focus on close", () => {
+    qmlTest("Round ABF: Files NewFolderSheet, Notes NewFolderNameSheet, Calendar LocalCalendarInfoSheet & Disk Utility EraseSheet trap Tab/Shift+Tab, activate Space/Return/Escape, and restore focus on close", () => {
         const runner = findQmlTestRunner();
         expect(runner).not.toBeNull();
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-kbd-abf-"));
@@ -412,9 +415,8 @@ Item {
         }
     });
 
-    test("Round ABG: Mail, Messages, and Reminders sheets trap Tab/Shift-Tab, support Space/Return/Escape, refuse invalid inputs, and restore focus", () => {
-        const runner = findQmlTestRunner();
-        if (!runner) return;
+    qmlTest("Round ABG: Mail, Messages, and Reminders sheets trap Tab/Shift-Tab, support Space/Return/Escape, refuse invalid inputs, and restore focus", () => {
+        const runner = RUNNER!;
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abg-focus-"));
         try {
             const fakeMailDir = join(tmp, "Mail");
@@ -572,9 +574,8 @@ Item {
         }
     });
 
-    test("Round ABH: Music and Photos sheets trap Tab/Shift-Tab, close open menus before sheet on Escape, activate Space/Return, and restore focus", () => {
-        const runner = findQmlTestRunner();
-        if (!runner) return;
+    qmlTest("Round ABH: Music and Photos sheets trap Tab/Shift-Tab, close open menus before sheet on Escape, activate Space/Return, and restore focus", () => {
+        const runner = RUNNER!;
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abh-focus-"));
         try {
             const fakePhotosDir = join(tmp, "Photos");
@@ -717,9 +718,8 @@ Item {
         }
     });
 
-    test("Round ABI: Nested Disk Utility sub-sheets cancel (not accept!) on Escape, ConvertCard/RulerMarker/CustomizeToolbar trap Tab & restore focus", () => {
-        const runner = findQmlTestRunner();
-        if (!runner) return;
+    qmlTest("Round ABI: Nested Disk Utility sub-sheets cancel (not accept!) on Escape, ConvertCard/RulerMarker/CustomizeToolbar trap Tab & restore focus", () => {
+        const runner = RUNNER!;
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abi-focus-"));
         try {
             const tst = join(tmp, "tst_abi_sheets.qml");

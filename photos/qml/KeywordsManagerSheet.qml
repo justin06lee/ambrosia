@@ -10,6 +10,20 @@ Item {
     property bool dark: Theme.dark
     property var keywords: []
     property int selectedIndex: -1
+    property string _selectedKey: ""
+    onSelectedIndexChanged: {
+        if (selectedIndex >= 0 && Array.isArray(keywords) && selectedIndex < keywords.length)
+            _selectedKey = String(keywords[selectedIndex]?.name ?? "");
+        else
+            _selectedKey = "";
+    }
+    onKeywordsChanged: {
+        if (_selectedKey === "" || !Array.isArray(keywords))
+            return;
+        const idx = keywords.findIndex(k => String(k?.name ?? "") === _selectedKey);
+        if (idx >= 0 && idx !== selectedIndex)
+            selectedIndex = idx;
+    }
     // Inline prompt state when Add / Rename / Shortcut is active ("" in idle/nib mode)
     property string editingMode: ""
     property string editingText: ""
@@ -133,7 +147,7 @@ Item {
                 ListView {
                     anchors.fill: parent
                     model: root.keywords
-                    ScrollKeeper { scopeKey: "keywords" }
+                    ScrollKeeper { scopeKey: "keywords"; keyRole: "name" }
                     delegate: Rectangle {
                         objectName: "kwRow_" + index
                         required property var modelData
