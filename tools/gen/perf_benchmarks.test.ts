@@ -297,4 +297,231 @@ Item {
         },
         25000,
     );
+
+    test("Round ABP: Notes entryFromText matches entry(parse()) identically across every Markdown construct", async () => {
+        const Logic = await import(join(ROOT, "notes/qml/notes.mjs"));
+        const stamp = 1767000000000;
+        const cases = [
+            "---\ncreated: 2026-12-20T10:00:00.000Z\nmodified: 2026-12-28T12:00:00.000Z\npinned: true\n---\n# Weekly Standup\n\nPlain body with #work and #Q4_goals tags.\n- [ ] Unchecked item\n- [x] Done item\n> Quoted line\n",
+            "# Simple Title\nSecond line snippet\nThird line",
+            "---\ncreated: 2026-12-20T10:00:00.000Z\nmodified: 2026-12-28T12:00:00.000Z\nlocked: true\nlock-title: Secret Note\nlock-hint: Hint\n---\n<!-- ambrosia-locked-v1 -->\nv1:abc123\n",
+            "# Rich Note\nWith **bold**, *italic*, ~~strike~~, ==hi==, `code`, [link](https://example.com), [[Wiki]], and ![pic](../.attachments/a.png)\n| A | B |\n| --- | --- |\n| 1 | 2 |\n",
+            "# 한국어 제목 테스트\n긴 본문 내용과 #한국어태그 그리고 - [ ] 할 일\n",
+            "",
+        ];
+        for (let i = 0; i < cases.length; ++i) {
+            const slow = Logic.entry("Notes", `n${i}`, Logic.parse(cases[i], stamp));
+            const fast = Logic.entryFromText("Notes", `n${i}`, cases[i], stamp);
+            expect(fast).toEqual(slow);
+        }
+    });
+
+    qmlTest(
+        "Round ABP: Notes 5,000-note QML V4 entryFromText + NoteList O(log N) binary-search scrolling stay fast and accurate",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abp-notes-"));
+            try {
+                mkdirSync(join(tmp, "Notes"), { recursive: true });
+                writeFileSync(
+                    join(tmp, "Notes/qmldir"),
+                    `module Notes\nsingleton Look 1.0 file://${ROOT}/notes/qml/Look.qml\nsingleton Prefs 1.0 Prefs.qml\nsingleton App 1.0 App.qml\nsingleton Store 1.0 Store.qml\n`,
+                );
+                writeFileSync(join(tmp, "Notes/Prefs.qml"), `pragma Singleton\nimport QtQuick\nQtObject { property string sortBy: "edited"; property bool grouped: true }\n`);
+                writeFileSync(join(tmp, "Notes/App.qml"), `pragma Singleton\nimport QtQuick\nQtObject { property bool dark: true; function isDragging() { return false; } }\n`);
+                writeFileSync(join(tmp, "Notes/Store.qml"), `pragma Singleton\nimport QtQuick\nQtObject { function picture(p) { return ""; } }\n`);
+                const tst = join(tmp, "tst_abp_notes5000.qml");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import Notes
+import "file://${ROOT}/notes/qml" as NotesQml
+import "file://${ROOT}/notes/qml/notes.mjs" as Logic
+
+Item {
+    width: 300; height: 660
+    QtObject {
+        id: fakeWin
+        property var parts: []
+        property var side: [{ key: "Notes", name: "Notes" }, { key: "Work", name: "Work" }, { key: "Personal", name: "Personal" }]
+        property string folder: "Notes"
+        property string query: ""
+        property string chosen: ""
+        property bool looksActive: true
+        property bool pinnedShut: false
+        property bool found: false
+        property string dragged: ""
+        property point dragAt: Qt.point(0, 0)
+        property var rows: []
+        property int menusOpen: 0
+        function rowOf(k) { return null; }
+        function dateOf(r) { return r.modified || 0; }
+        function choose(k) { chosen = k; }
+        function openWindow(k) {}
+        function pin(k) {}
+        function lock(k) {}
+        function trash(k) {}
+        function duplicate(k) {}
+        function moveTo(k, f) {}
+    }
+    NotesQml.NoteList {
+        id: noteList
+        anchors.fill: parent
+        window: fakeWin
+    }
+    TestCase {
+        name: "Notes5000ABP"
+        when: windowShown
+        function test_5000_parse_search_scroll() {
+            const now = 1767000000000;
+            const rawFiles = [];
+            for (let i = 0; i < 5000; ++i) {
+                const ts = now - i * 3600000;
+                // Mix 80% plain/checklist/tag notes + 20% inline-formatted notes
+                const body = (i % 5 === 0)
+                    ? "# Note Title #" + i + (i % 70 === 0 ? " Quarterly Budget" : " Meeting") + "\\n\\nParagraph with **bold** text and #project" + (i % 25) + " tag.\\n- [ ] Action " + i + "\\n"
+                    : "# Note Title #" + i + (i % 70 === 0 ? " Quarterly Budget" : " Meeting") + "\\n\\nPlain paragraph with #project" + (i % 25) + " tag.\\n- [ ] Action " + i + "\\n";
+                rawFiles.push({
+                    folder: i % 3 === 0 ? "Notes" : (i % 3 === 1 ? "Work" : "Personal"),
+                    id: "n" + i,
+                    stamp: ts,
+                    text: "---\\ncreated: 2026-12-28T10:00:00.000Z\\nmodified: 2026-12-28T10:00:00.000Z\\n---\\n" + body
+                });
+            }
+            const tp0 = Date.now();
+            const rows = [];
+            for (let i = 0; i < rawFiles.length; ++i) {
+                const f = rawFiles[i];
+                const row = Logic.entryFromText(f.folder, f.id, f.text, f.stamp);
+                row.key = f.folder + "/" + f.id;
+                row.stamp = f.stamp;
+                rows.push(row);
+            }
+            const parseMs = Date.now() - tp0;
+
+            const ts0 = Date.now();
+            const hits = Logic.found(rows, "quarterly budget");
+            const miss = Logic.found(rows, "nonexistent-xyzzy-123");
+            const searchMs = Date.now() - ts0;
+            compare(hits.length, 72);
+            compare(miss.length, 0);
+
+            const tsec0 = Date.now();
+            const secs = Logic.sections(rows, now, "edited", true, true);
+            const secsMs = Date.now() - tsec0;
+
+            fakeWin.parts = secs;
+            wait(10);
+            let flick = null;
+            for (let i = 0; i < noteList.children.length; ++i) {
+                if (noteList.children[i].contentY !== undefined) { flick = noteList.children[i]; break; }
+            }
+            verify(flick !== null);
+            const t1 = Date.now();
+            // Smooth 40-frame scroll in the middle of a 5,000-row list (35px/frame)
+            for (let s = 0; s < 40; ++s) {
+                flick.contentY = 140000 + s * 35;
+                const h = noteList.held;
+                const d = noteList.drawn;
+                verify(h !== null);
+                verify(d.length > 0 && d.length < 100);
+            }
+            const smooth40Ms = Date.now() - t1;
+            const t2 = Date.now();
+            // Coarse scrollbar-thumb jumps across the full 5,000-row height
+            for (let s = 1; s <= 10; ++s) {
+                flick.contentY = s * 25000;
+                const h = noteList.held;
+                const d = noteList.drawn;
+                verify(h !== null);
+                verify(d.length > 0 && d.length < 100);
+            }
+            const jump10Ms = Date.now() - t2;
+            console.log("NOTES_ABP_PARSE5000_MS=" + parseMs + " SEARCH_MS=" + searchMs + " SECTIONS_MS=" + secsMs + " SMOOTH40_MS=" + smooth40Ms + " JUMP10_MS=" + jump10Ms);
+            verify(parseMs < 250, "Expected 5,000-note entryFromText < 250ms (was 461ms), got " + parseMs);
+            verify(smooth40Ms < 80, "Expected 40 smooth scroll frames across 5,000 rows < 80ms, got " + smooth40Ms);
+        }
+    }
+}
+`,
+                );
+                const r = spawnSync(
+                    RUNNER!,
+                    ["-maxwarnings", "0", "-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                    { encoding: "utf8", timeout: 45000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                if (r.status !== 0) throw new Error(`Notes5000ABP failed:\n${r.stdout}\n${r.stderr}`);
+                const perfLine = r.stdout.split("\n").find(l => l.includes("NOTES_ABP_PARSE5000_MS"));
+                console.log("[Round ABP Notes 5000 QML]", perfLine || "");
+                expect(r.stdout).toContain("PASS   : qmltestrunner::Notes5000ABP::test_5000_parse_search_scroll()");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        45000,
+    );
+
+    cppTest(
+        "Round ABP: Notes compiled C++ Store::read() & stamps() on 5,000 real scratch .md files",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abp-notes-cpp-"));
+            try {
+                const notesRoot = join(tmp, "store");
+                mkdirSync(join(notesRoot, "Notes"), { recursive: true });
+                mkdirSync(join(notesRoot, "Work"), { recursive: true });
+                mkdirSync(join(notesRoot, "Personal"), { recursive: true });
+                for (let i = 0; i < 5000; ++i) {
+                    const folder = i % 3 === 0 ? "Notes" : (i % 3 === 1 ? "Work" : "Personal");
+                    writeFileSync(
+                        join(notesRoot, folder, `note-${String(i).padStart(5, "0")}.md`),
+                        `---\ncreated: 2026-12-28T10:00:00.000Z\nmodified: 2026-12-28T10:00:00.000Z\n---\n# Note #${i}\nBody line #project${i % 10}\n`,
+                    );
+                }
+                const mocStore = join(tmp, "moc_store.cpp");
+                runMoc(join(ROOT, "notes/src/store.h"), mocStore);
+                const mainCpp = join(tmp, "bench_notes_cpp.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/notes/src/store.h"
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    QElapsedTimer t;
+    t.start();
+    Store store(QString::fromUtf8(argv[1]));
+    const double initMs = t.nsecsElapsed() / 1e6;
+    t.restart();
+    const QVariantList all = store.read();
+    const double readMs = t.nsecsElapsed() / 1e6;
+    t.restart();
+    const QVariantList st = store.stamps();
+    const double stampsMs = t.nsecsElapsed() / 1e6;
+    std::printf("NOTES_CPP_INIT_MS=%.2f READ5000_MS=%.2f (n=%d) STAMPS5000_MS=%.2f (n=%d)\\n",
+        initMs, readMs, int(all.size()), stampsMs, int(st.size()));
+    return (all.size() == 5000 && st.size() == 5000) ? 0 : 1;
+}
+`,
+                );
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Qml"])!;
+                const bin = join(tmp, "bench_notes_cpp");
+                const c = spawnSync(
+                    "clang++",
+                    ["-std=c++20", "-O2", `-I${ROOT}/notes/src`, mainCpp, join(ROOT, "notes/src/store.cpp"), mocStore, "-o", bin, ...flags],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`Notes C++ compile failed:\n${c.stderr}`);
+                const r = spawnSync(bin, [notesRoot], { encoding: "utf8", timeout: 25000 });
+                if (r.status !== 0) throw new Error(`Notes C++ run failed:\n${r.stderr}\n${r.stdout}`);
+                console.log("[Round ABP Notes 5000 C++]", r.stdout.trim());
+                expect(r.stdout).toContain("(n=5000)");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

@@ -40,38 +40,65 @@ Item {
         return made;
     }
     readonly property real tall: flat.length > 0 ? flat[flat.length - 1].top + flat[flat.length - 1].tall + 12 : 0
-    // Only what is in sight is drawn, and a few rows either side: the
-    // stretch moves eight rows at a time.
-    readonly property var seen: {
-        const top = view.contentY - 12 * Look.listRow, bottom = view.contentY + view.height + 12 * Look.listRow;
-        let first = 0, last = flat.length;
-        for (let at = 0; at < flat.length; ++at) {
-            if (flat[at].top + flat[at].tall < top)
-                first = at + 1;
-            if (flat[at].top > bottom) {
-                last = at;
-                break;
-            }
+    // Precomputed section headings (typically <= 20 items) so sticky-header lookup
+    // during scrolling is O(headings) instead of scanning all 5,000+ rows.
+    readonly property var headings: {
+        const out = [];
+        for (let i = 0; i < flat.length; ++i) {
+            if (flat[i].heading)
+                out.push(flat[i]);
         }
+        return out;
+    }
+    // Only what is in sight is drawn, and a few rows either side: the
+    // stretch moves eight rows at a time, located in O(log N) via binary search.
+    readonly property var seen: {
+        const n = flat.length;
+        if (n === 0)
+            return "0:0";
+        const top = view.contentY - 12 * Look.listRow, bottom = view.contentY + view.height + 12 * Look.listRow;
+        // Binary search for first index with top + tall >= top
+        let lo = 0, hi = n;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (flat[mid].top + flat[mid].tall < top)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        let first = lo;
+        // Binary search for first index with entry.top > bottom
+        lo = first;
+        hi = n;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (flat[mid].top <= bottom)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        let last = lo;
         // (In steps of eight, so that a scroll doesn't build the rows anew
         // at every one of them.)
         first = Math.floor(first / 8) * 8;
-        last = Math.min(flat.length, Math.ceil(last / 8) * 8);
+        last = Math.min(n, Math.ceil(last / 8) * 8);
         return first + ":" + last;
     }
     readonly property var drawn: {
         const ends = seen.split(":");
         return flat.slice(Number(ends[0]), Number(ends[1]));
     }
-    readonly property bool headed: flat.some(item => item.heading)
+    readonly property bool headed: headings.length > 0
     // The heading held at the top: the last one the list has reached.
     readonly property var held: {
-        let found = null;
-        for (const item of flat) {
-            if (!item.heading)
-                continue;
-            if (found === null || item.top <= view.contentY + Look.listTop)
-                found = item;
+        const hs = headings;
+        if (hs.length === 0)
+            return null;
+        const limit = view.contentY + Look.listTop;
+        let found = hs[0];
+        for (let i = 1; i < hs.length; ++i) {
+            if (hs[i].top <= limit)
+                found = hs[i];
             else
                 break;
         }
@@ -95,13 +122,19 @@ Item {
             _anchorOffset = 0;
             return;
         }
-        for (let i = 0; i < flat.length; ++i) {
-            const e = flat[i];
-            if (e.top + e.tall > view.contentY + 1) {
-                _anchorKey = String(e.key || "");
-                _anchorOffset = view.contentY - e.top;
-                return;
-            }
+        const target = view.contentY + 1;
+        let lo = 0, hi = flat.length;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (flat[mid].top + flat[mid].tall <= target)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        if (lo < flat.length) {
+            const e = flat[lo];
+            _anchorKey = String(e.key || "");
+            _anchorOffset = view.contentY - e.top;
         }
     }
     function take() {
