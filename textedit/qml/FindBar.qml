@@ -253,7 +253,7 @@ Rectangle {
         glyph: "search"
         clearable: true
         pill: true
-        note: value === "" || bar.matches < 0 ? "" : bar.matches === 0 ? "Not found" : String(bar.matches)
+        note: value === "" || bar.matches < 0 ? "" : bar.matches === 0 ? "Not found" : bar.matches > 10000 ? "10,000+" : String(bar.matches)
         onAccepted: (direction) => bar.next(direction)
     }
     Rectangle {

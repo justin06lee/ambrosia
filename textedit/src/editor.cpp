@@ -2657,10 +2657,84 @@ int Editor::count(const QString &what) const
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return 0;
-    int count = 0;
-    for (QTextCursor found = document->find(what, 0); !found.isNull(); found = document->find(what, found))
-        ++count;
-    return count;
+    constexpr int kMaxMatches = 10001;
+    const bool multiLine = what.contains(QLatin1Char('\n')) || what.contains(QLatin1Char('\r')) || what.contains(QChar(0x2029));
+    int total = 0;
+    if (!multiLine) {
+        const qsizetype step = qMax<qsizetype>(1, what.size());
+        for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+            const QString line = block.text();
+            if (line.size() < what.size())
+                continue;
+            qsizetype pos = 0;
+            while ((pos = line.indexOf(what, pos, Qt::CaseInsensitive)) >= 0) {
+                if (++total >= kMaxMatches)
+                    return kMaxMatches;
+                pos += step;
+            }
+        }
+        return total;
+    }
+    QString multiNeedle = what;
+    multiNeedle.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    multiNeedle.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    multiNeedle.replace(QChar(0x2029), QLatin1Char('\n'));
+    const QString whole = document->toPlainText();
+    const qsizetype step = qMax<qsizetype>(1, multiNeedle.size());
+    qsizetype pos = 0;
+    while ((pos = whole.indexOf(multiNeedle, pos, Qt::CaseInsensitive)) >= 0) {
+        if (++total >= kMaxMatches)
+            return kMaxMatches;
+        pos += step;
+    }
+    return total;
+}
+
+QVariantMap Editor::stats(int start, int end) const
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return {{QStringLiteral("chars"), 0}, {QStringLiteral("words"), 0}, {QStringLiteral("lines"), 0}};
+    const int docLen = qMax(0, document->characterCount() - 1);
+    const bool hasSelection = start >= 0 && end > start;
+    const int from = hasSelection ? qBound(0, start, docLen) : 0;
+    const int to = hasSelection ? qBound(from, end, docLen) : docLen;
+    if (to <= from)
+        return {{QStringLiteral("chars"), 0}, {QStringLiteral("words"), 0}, {QStringLiteral("lines"), 0}};
+
+    int chars = 0;
+    int words = 0;
+    int lines = 0;
+    bool inWord = false;
+    QTextBlock block = hasSelection ? document->findBlock(from) : document->begin();
+    bool firstBlock = true;
+    while (block.isValid() && (block.position() < to || (!firstBlock && block.position() == to))) {
+        if (!firstBlock) {
+            ++chars; // paragraph separator counted as 1 char
+            inWord = false;
+        }
+        firstBlock = false;
+        ++lines;
+        const int blockPos = block.position();
+        const QString text = block.text();
+        const int sliceStart = qMax(0, from - blockPos);
+        const int sliceEnd = qMin(int(text.size()), to - blockPos);
+        for (int i = sliceStart; i < sliceEnd; ++i) {
+            const QChar ch = text.at(i);
+            ++chars;
+            if (ch == QChar(0x2028) || ch == QChar(0x2029) || ch == QLatin1Char('\n')) {
+                ++lines;
+                inWord = false;
+            } else if (ch.isSpace()) {
+                inWord = false;
+            } else if (!inWord) {
+                inWord = true;
+                ++words;
+            }
+        }
+        block = block.next();
+    }
+    return {{QStringLiteral("chars"), chars}, {QStringLiteral("words"), words}, {QStringLiteral("lines"), lines}};
 }
 
 void Editor::replace(int start, int end, const QString &with)

@@ -1436,12 +1436,14 @@ Window {
             mathSuggestion = "";
             return;
         }
-        const before = String(edit.getText(0, pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
-        const curLine = before.slice(before.lastIndexOf("\n") + 1);
+        // Fast check on the current line tail only — never copy the full 20 MB document on every keystroke.
+        const tail = String(edit.getText(Math.max(0, pos - 256), pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
+        const curLine = tail.slice(tail.lastIndexOf("\n") + 1);
         if (!/=\s*$/.test(curLine)) {
             mathSuggestion = "";
             return;
         }
+        const before = String(edit.getText(Math.max(0, pos - 65536), pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
         const solved = MathNotes.evaluateMathNotes(before, { places: 8, grouped: true });
         const last = solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
         mathSuggestion = (last && last.kind === "eval" && last.formatted !== "") ? last.formatted : "";
@@ -2940,20 +2942,62 @@ Window {
             border.width: 0.5
             border.color: Look.dark ? "#545250" : "#d0d0d0"
 
-            readonly property string sampleText: {
-                win.laid;
-                if (!win.edit)
-                    return "";
-                const sel = win.edit.selectedText ?? "";
-                return sel.length > 0 ? sel : (win.edit.getText(0, win.edit.length) ?? "");
+            // Zero work when hidden; when visible, debounced single-pass C++ count
+            // via hands.stats() so a 20 MB document never copies strings into QML JS.
+            property bool isSel: false
+            property int chars: 0
+            property int words: 0
+            property int lines: 0
+            function refresh() {
+                if (!win.showWordCount || !win.edit) {
+                    isSel = false;
+                    chars = 0;
+                    words = 0;
+                    lines = 0;
+                    return;
+                }
+                const s0 = win.edit.selectionStart ?? 0;
+                const s1 = win.edit.selectionEnd ?? 0;
+                const lo = Math.min(s0, s1);
+                const hi = Math.max(s0, s1);
+                const hasSel = hi > lo;
+                isSel = hasSel;
+                if (typeof hands.stats === "function") {
+                    const st = hasSel ? hands.stats(lo, hi) : hands.stats(-1, -1);
+                    chars = st.chars ?? 0;
+                    words = st.words ?? 0;
+                    lines = st.lines ?? 0;
+                    return;
+                }
+                const sample = hasSel ? (win.edit.selectedText ?? "") : (win.edit.getText(0, win.edit.length) ?? "");
+                chars = sample.length;
+                const m = sample.trim().match(/\S+/g);
+                words = m ? m.length : 0;
+                lines = sample.length === 0 ? 0 : sample.split(/\r?\n|\u2029/).length;
             }
-            readonly property bool isSel: win.edit ? ((win.edit.selectedText ?? "").length > 0) : false
-            readonly property int chars: sampleText.length
-            readonly property int words: {
-                const m = sampleText.trim().match(/\S+/g);
-                return m ? m.length : 0;
+            Timer {
+                id: wcTimer
+                interval: 120
+                onTriggered: wordCountPill.refresh()
             }
-            readonly property int lines: sampleText.length === 0 ? 0 : sampleText.split(/\r?\n|\u2029/).length
+            Connections {
+                target: win
+                function onShowWordCountChanged() {
+                    if (win.showWordCount)
+                        wordCountPill.refresh();
+                    else
+                        wcTimer.stop();
+                }
+                function onLaidChanged() {
+                    if (win.showWordCount)
+                        wcTimer.restart();
+                }
+            }
+            Connections {
+                target: win.edit ?? null
+                function onSelectionStartChanged() { if (win.showWordCount) wcTimer.restart(); }
+                function onSelectionEndChanged() { if (win.showWordCount) wcTimer.restart(); }
+            }
 
             Row {
                 id: wcRow

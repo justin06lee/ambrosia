@@ -2855,10 +2855,37 @@ int Editor::count(const QString &what) const
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return 0;
-    int count = 0;
-    for (QTextCursor found = document->find(what, 0); !found.isNull(); found = document->find(what, found))
-        ++count;
-    return count;
+    constexpr int kMaxMatches = 10001;
+    const bool multiLine = what.contains(QLatin1Char('\n')) || what.contains(QLatin1Char('\r')) || what.contains(QChar(0x2029));
+    int total = 0;
+    if (!multiLine) {
+        const qsizetype step = qMax<qsizetype>(1, what.size());
+        for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+            const QString line = block.text();
+            if (line.size() < what.size())
+                continue;
+            qsizetype pos = 0;
+            while ((pos = line.indexOf(what, pos, Qt::CaseInsensitive)) >= 0) {
+                if (++total >= kMaxMatches)
+                    return kMaxMatches;
+                pos += step;
+            }
+        }
+        return total;
+    }
+    QString multiNeedle = what;
+    multiNeedle.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    multiNeedle.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    multiNeedle.replace(QChar(0x2029), QLatin1Char('\n'));
+    const QString whole = document->toPlainText();
+    const qsizetype step = qMax<qsizetype>(1, multiNeedle.size());
+    qsizetype pos = 0;
+    while ((pos = whole.indexOf(multiNeedle, pos, Qt::CaseInsensitive)) >= 0) {
+        if (++total >= kMaxMatches)
+            return kMaxMatches;
+        pos += step;
+    }
+    return total;
 }
 
 // (What is put in takes the marks of what it replaces; settle() dresses
