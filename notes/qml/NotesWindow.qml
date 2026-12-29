@@ -116,7 +116,8 @@ Window {
     readonly property bool canWindow: open !== null
 
     readonly property real listX: sidebarShown ? Look.sidebarWidth : 0
-    readonly property real noteX: listX + Look.listWidth + 1
+    readonly property real listWidth: width >= 820 ? Look.listWidth : Math.min(Look.listWidth, Math.max(180, Math.round((width - listX) * 0.40)))
+    readonly property real noteX: listX + listWidth + 1
 
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
@@ -1944,13 +1945,13 @@ Window {
             NoteList {
                 id: list
                 visible: win.viewMode === "list"
-                width: Look.listWidth
+                width: win.listWidth
                 height: parent.height
                 window: win
             }
             Rectangle {
                 visible: win.viewMode === "list"
-                x: Look.listWidth
+                x: win.listWidth
                 width: 1
                 height: parent.height
                 color: Look.divider
@@ -1958,7 +1959,7 @@ Window {
             NotePane {
                 id: pane
                 visible: win.viewMode === "list" && !win.isLockedCover
-                x: Look.listWidth + 1
+                x: win.listWidth + 1
                 width: parent.width - x
                 height: parent.height
                 window: win
@@ -1968,7 +1969,7 @@ Window {
             LockedNoteView {
                 id: lockedView
                 visible: win.viewMode === "list" && win.isLockedCover
-                x: Look.listWidth + 1
+                x: win.listWidth + 1
                 width: parent.width - x
                 height: parent.height
                 onUnlockRequested: (pw) => win.unlockChosen(pw)
@@ -2004,7 +2005,7 @@ Window {
         // moves by it, and two clicks zoom it.
         Rectangle {
             x: win.listX
-            width: Look.listWidth + 1
+            width: win.listWidth + 1
             height: Look.toolbar
             topLeftRadius: win.sidebarShown ? 0 : win.corner
             color: Look.listBar
@@ -2028,7 +2029,7 @@ Window {
         }
         Rectangle {
             visible: win.viewMode === "list"
-            x: win.listX + Look.listWidth
+            x: win.listX + win.listWidth
             y: 0
             width: 1
             height: Look.toolbar

@@ -261,6 +261,8 @@ Item {
                     }
                 }
                 Text {
+                    width: Math.max(0, parent.width - 35)
+                    elide: Text.ElideRight
                     text: App.userName
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont

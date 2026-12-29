@@ -817,6 +817,8 @@ Window {
                                     color: index % 2 === 0 ? "transparent" : Finder.stripe
                                     Label {
                                         x: 8
+                                        width: Math.max(0, Math.round(parent.width * 0.58) - 14)
+                                        elide: Text.ElideRight
                                         anchors.verticalCenter: parent.verticalCenter
                                         font.pixelSize: 11
                                         text: parent.modelData.name

@@ -353,6 +353,8 @@ Item {
         Label {
             x: Look.listHeadingX
             y: Look.listHeadingBase - baselineOffset
+            width: Math.max(0, parent.width - Look.listHeadingX - 44)
+            elide: Text.ElideRight
             text: list.held?.title ?? ""
             font.pixelSize: 15
             font.weight: 700

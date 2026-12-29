@@ -99,7 +99,7 @@ Item {
         // Filter circular button (macOS 26 Font Book, left of view switcher).
         Capsule {
             id: filterButton
-            visible: !toolbar.page
+            visible: !toolbar.page && toolbar.width >= 680
             width: Look.control
             Item { id: filterUnder; y: Look.control + 4; width: 1; height: 1 }
             ToolButton {
@@ -243,7 +243,7 @@ Item {
             window: toolbar.window
             // A typeface's page has only the round button, as a Mac's.
             collapsed: (toolbar.page || !toolbar.roomy) && !editing && text === ""
-            width: collapsed ? Look.control : Math.min(Look.searchWidth, Math.max(120, toolbar.width - toolbar.titleX - tools.fixed - Look.edge - 80))
+            width: collapsed ? Look.control : Math.min(Look.searchWidth, Math.max(88, toolbar.width - toolbar.titleX - tools.fixed - Look.edge - 12))
             onDismissed: toolbar.window.takeKeys()
             onNext: toolbar.window.takeKeys()
         }

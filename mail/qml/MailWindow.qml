@@ -1543,7 +1543,7 @@ Window {
         Item {
             id: listPane
             anchors { left: sidebar.visible ? sidebar.right : parent.left; top: parent.top; bottom: parent.bottom }
-            width: Look.listWidth
+            width: win.width >= 1060 ? Look.listWidth : Math.min(Look.listWidth, Math.max(240, Math.round((win.width - (win.sidebarShown ? Look.sidebarWidth : 0)) * 0.36)))
 
             // Header row: Bold Mailbox title + subtitle + [Filter | More] Liquid Glass pill
             Item {
@@ -1574,8 +1574,11 @@ Window {
 
                 Column {
                     x: win.sidebarShown ? 12 : 138; y: 12
+                    width: Math.max(40, parent.width - x - 92)
                     spacing: 1
                     Text {
+                        width: parent.width
+                        elide: Text.ElideRight
                         text: win.mailboxTitle()
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
@@ -1583,6 +1586,8 @@ Window {
                         renderType: Text.NativeRendering
                     }
                     Text {
+                        width: parent.width
+                        elide: Text.ElideRight
                         text: (win.mailbox === "inbox" ? (win.categoryTitle() + " · ") : "")
                             + win.listed.length + (win.listed.length === 1 ? " message" : " messages")
                             + (win.unreadCount > 0 ? (", " + win.unreadCount + " unread") : "")
@@ -2014,8 +2019,10 @@ Window {
                     anchors { right: searchCap.left; rightMargin: 10; top: parent.top; topMargin: 10 }
                     spacing: 10
                     readonly property bool hasSel: win.selectedId !== ""
+                    readonly property real avail: Math.max(0, topBar.width - (win.searchOpen ? 202 : 58) - 58)
 
                     Capsule {
+                        visible: actionCaps.avail >= 106
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
@@ -2025,6 +2032,7 @@ Window {
                         }
                     }
                     Capsule {
+                        visible: actionCaps.avail >= 222
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
@@ -2034,6 +2042,7 @@ Window {
                         }
                     }
                     Capsule {
+                        visible: actionCaps.avail >= 280
                         width: 48
                         Row {
                             anchors.centerIn: parent; spacing: 0
@@ -2209,6 +2218,8 @@ Window {
                                 spacing: 2
                                 topPadding: 4
                                 Text {
+                                    width: parent.width
+                                    wrapMode: Text.WrapAnywhere
                                     text: "From: " + (win.currentMsg.from || win.currentMsg.sender || "")
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -2216,6 +2227,8 @@ Window {
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
+                                    width: parent.width
+                                    wrapMode: Text.WrapAnywhere
                                     text: "Message-ID: <" + (win.currentMsg.id || "") + "@ambrosia.local>"
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -2223,6 +2236,8 @@ Window {
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
+                                    width: parent.width
+                                    wrapMode: Text.WrapAnywhere
                                     text: "Mailbox: " + (win.currentMsg.mailbox || "inbox")
                                         + (win.currentMsg.category ? ("  ·  Category: " + win.currentMsg.category) : "")
                                     textFormat: Text.PlainText
@@ -2867,7 +2882,7 @@ Window {
                 rightMargin: 16
                 bottomMargin: 16
             }
-            width: remToastLbl.implicitWidth + 24
+            width: Math.min(Math.max(80, parent.width - 32), remToastLbl.implicitWidth + 24)
             height: 32
             radius: 16
             color: Look.dark ? "#ee2c2a29" : "#f6ffffff"
@@ -2877,6 +2892,8 @@ Window {
             Text {
                 id: remToastLbl
                 anchors.centerIn: parent
+                width: Math.min(implicitWidth, Math.max(0, parent.width - 24))
+                elide: Text.ElideRight
                 text: win.remindToastText
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
@@ -3098,6 +3115,8 @@ Window {
                         color: index === openMailboxOverlay.selectedIndex ? Theme.accent.bg : "transparent"
                         Text {
                             x: 16
+                            width: Math.max(0, parent.width - 32)
+                            elide: Text.ElideRight
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.name
                             textFormat: Text.PlainText

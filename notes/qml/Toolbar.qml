@@ -103,7 +103,7 @@ Item {
     }
     Round {
         id: options
-        x: toolbar.listX + Look.listWidth - Look.edge - Look.control
+        x: toolbar.listX + toolbar.window.listWidth - Look.edge - Look.control
         glyph: "more"
         glyphSize: 19.5
         name: "View Options"
@@ -233,7 +233,7 @@ Item {
     Capsule {
         id: more
         front: toolbar.front
-        visible: !toolbar.window.searching || toolbar.width >= 820
+        visible: (!toolbar.window.searching || toolbar.width >= 820) && x >= compose.x + Look.control + 6
         x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - width
         y: Look.controlY
         width: 81
@@ -275,9 +275,9 @@ Item {
         id: finder
         front: toolbar.front
         visible: toolbar.searchExpanded
-        x: Math.max(compose.x + Look.control + 12, toolbar.width - Look.edge - width)
+        x: Math.max(compose.x + Look.control + 8, toolbar.width - Look.edge - width)
         y: Look.controlY
-        width: toolbar.window.searching ? Math.min(260, toolbar.width - Look.edge - compose.x - Look.control - 12) : toolbar.searchWidth
+        width: toolbar.window.searching ? Math.max(Look.control, Math.min(260, toolbar.width - Look.edge - compose.x - Look.control - 8)) : toolbar.searchWidth
         Item {
             width: finder.width
             height: Look.control
@@ -291,7 +291,7 @@ Item {
             TextInput {
                 id: field
                 x: 31
-                width: parent.width - x - 28
+                width: Math.max(0, parent.width - x - 28)
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: Theme.uiFont
