@@ -510,6 +510,13 @@ Window {
         quitHandler();
     }
     onClosing: (close) => {
+        if (sessionReady) {
+            if (!maximized) {
+                kept.winWidth = Math.round(width);
+                kept.winHeight = Math.round(height);
+            }
+            kept.sync();
+        }
         if (pendingSend !== null)
             flushPendingSend();
         if (composing && composeSheet.hasEdits()) {
@@ -1489,7 +1496,52 @@ Window {
             remindToastTimer.restart();
         }
     }
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/mail.conf"
+    Settings {
+        id: kept
+        location: win.sessionLocation
+        category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
+        property bool sidebar: true
+        property string mailbox: "inbox"
+        property string selectedId: ""
+    }
+    property bool sessionReady: false
+    function isValidSavedMailbox(key) {
+        if (!key || typeof key !== "string") return false;
+        if (["inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash", "unread", "account:On My Mac"].includes(key))
+            return true;
+        if (key.startsWith("custom:"))
+            return customMailboxes.some(c => ("custom:" + c.id) === key);
+        if (key.startsWith("smart:"))
+            return smartMailboxes.some(s => ("smart:" + s.id) === key);
+        if (key.startsWith("account:"))
+            return (MailStore.accounts || []).some(a => ("account:" + a.name) === key);
+        return false;
+    }
+    function restoreSession() {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 640) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 420) && h <= 2160)
+            height = Math.round(h);
+        sidebarShown = Boolean(kept.sidebar);
+        mailbox = isValidSavedMailbox(kept.mailbox) ? kept.mailbox : "inbox";
+        if (kept.selectedId && listed.some(m => m.id === kept.selectedId))
+            selectedId = kept.selectedId;
+        sessionReady = true;
+    }
+    onWidthChanged: if (sessionReady && !maximized && width >= minimumWidth) kept.winWidth = Math.round(width)
+    onHeightChanged: if (sessionReady && !maximized && height >= minimumHeight) kept.winHeight = Math.round(height)
+    onSidebarShownChanged: if (sessionReady) kept.sidebar = sidebarShown
+    onMailboxChanged: if (sessionReady) kept.mailbox = mailbox
+    onSelectedIdChanged: if (sessionReady) kept.selectedId = selectedId
+    Component.onDestruction: if (sessionReady) kept.sync()
+
     Component.onCompleted: {
+        restoreSession();
         recoverInterruptedScheduledEmails();
         ensureShown();
     }

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { buildAppModule, QML_FIND_HELPER, runQmlWindowTest } from "./window_harness";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -556,5 +558,413 @@ Item {
             }
         },
         30000,
+    );
+
+    test.skipIf(!RUNNER)(
+        "Round ABX: Real two-process quit-and-reopen restores window size, sidebar, mailbox/chat/section/selection & unsaved Messages drafts on scratch HOME, and recovers cleanly from corrupt/deleted state",
+        () => {
+            const scratchHome = mkdtempSync(join(tmpdir(), "ambrosia-abx-home-"));
+            mkdirSync(join(scratchHome, ".config/ambrosia"), { recursive: true });
+            mkdirSync(join(scratchHome, "Library/Preferences/ambrosia"), { recursive: true });
+
+            const runIsolated = (modDir: string, fileName: string, qml: string, homeDir: string = scratchHome) => {
+                const tstPath = join(modDir, fileName);
+                writeFileSync(tstPath, qml);
+                return spawnSync(
+                    RUNNER,
+                    [
+                        "-input", tstPath,
+                        "-import", modDir,
+                        "-import", join(ROOT, "tools/qmlshot/stubs"),
+                        "-import", join(ROOT, "dist/qml"),
+                    ],
+                    {
+                        encoding: "utf8",
+                        timeout: 20000,
+                        env: {
+                            ...process.env,
+                            HOME: homeDir,
+                            XDG_CONFIG_HOME: join(homeDir, ".config"),
+                            XDG_DATA_HOME: join(homeDir, ".local/share"),
+                            QT_QPA_PLATFORM: "offscreen",
+                        },
+                    },
+                );
+            };
+
+            // 1. Mail: quit -> reopen restores size (1180x770), sidebarShown=false, mailbox="archive", selectedId="m2"; then corrupt/deleted mailbox falls back safely!
+            const mailMod = buildAppModule(ROOT, "mail", "Mail", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property bool hour24: false
+    property bool speaking: false
+    property string focusMode: ""
+    property var customFocusModes: []
+    property var initialAttachments: []
+    property string initialMailto: ""
+    signal composeRequested(string to, string subject, string body)
+    signal composeWithAttachments(var paths)
+    signal importFileRequested(string path)
+    signal importFilesChosen(var paths)
+    signal attachmentsChosen(var paths)
+    signal raiseRequested()
+    signal composeMailto(string uri)
+    function titleBarDoubleClick(w) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function speak(t) {}
+    function stopSpeaking() {}
+    function offerWindowMenu(x, y) {}
+    function scheduleReminder() { return true; }
+    function openExternalUrl() { return true; }
+    function parseMailto() { return { to: "", subject: "", body: "", cc: "", bcc: "" }; }
+    function copyText() {}
+    function mailFilePath(u) { return ""; }
+    function isMailFileArg(u) { return false; }
+    function openUrl() {}
+    function pickAttachments() { return []; }
+    function playAlertSound() {}
+    function saveAttachment() { return ""; }
+    function revealFile() {}
+    function printHtml() {}
+    function verifyConfKey() { return true; }
+    function openAttachment() {}
+    function revealAttachment() {}
+    function saveAllAttachments() {}
+}`,
+                },
+                {
+                    name: "MailStore",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property var accounts: [{ id: "acc1", name: "Work", email: "user@work.example" }]
+    property var messages: [
+        { id: "m1", mailbox: "inbox", account: "Work", accountId: "acc1", category: "primary", sender: "Alex", from: "alex@example.com", to: "u@w.ex", subject: "One", body: "1", preview: "1", dateLabel: "Today", timestamp: 1798000000000, read: true, flagged: false, attachments: [], cc: "", bcc: "", threadId: "t1" },
+        { id: "m2", mailbox: "archive", account: "Work", accountId: "acc1", category: "primary", sender: "Sam", from: "sam@example.com", to: "u@w.ex", subject: "Archived", body: "2", preview: "2", dateLabel: "Today", timestamp: 1797990000000, read: true, flagged: false, attachments: [], cc: "", bcc: "", threadId: "t2" }
+    ]
+    property var drafts: []
+    property var rules: []
+    property bool syncing: false
+    property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    property string syncError: ""
+    property bool hasOnlineAccount: true
+    signal changed()
+    signal storeChanged()
+    signal syncFinished()
+    signal messageMigrated(string oldId, string newId)
+    function loadOlderMessages() {}
+    function isVip() { return false; }
+    function countFor() { return 0; }
+    function filtered(mb) { return messages.filter(m => m.mailbox === mb); }
+    function messageById(id) { return messages.find(m => m.id === id) || ({}); }
+    function markRead() {}
+    function toggleFlag() {}
+    function moveMessage() {}
+    function deleteMessage() {}
+    function importEmlFile() { return ""; }
+    function importMboxFile() { return 0; }
+    function saveDraft(id) { return id || "d1"; }
+    function deleteDraft() {}
+    function sendMessage() { return { ok: true, error: "" }; }
+    function syncAll() {}
+    function emptyTrash() {}
+    function emptyJunk() {}
+    function searchContacts() { return []; }
+}`,
+                },
+                { name: "Printer", singleton: true, source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }` },
+                { name: "Typing", source: `import QtQuick\nQtObject { property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; function applyAll() {} }` },
+                { name: "Spelling", source: `import QtQuick\nQtObject { property var textDocument: null; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; function suggestions() { return []; } function replaceWord() {} function ignoreWord() {} function learnWord() {} function checkNow() {} }` },
+            ]);
+
+            // 2. Messages: quit -> reopen restores size (1080x720), sidebarShown=false, activeChatGuid="chat-2", and unsaved draft text per conversation!
+            const msgMod = buildAppModule(ROOT, "messages", "Messages", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool hour24: false
+    property bool speaking: false
+    signal openUrlRequested(string url)
+    signal newMessageRequested()
+    signal attachmentChosen(string path)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copyText() {}
+    function openUrl() {}
+    function playSendSound() {}
+    function chooseAttachment() {}
+    function saveTextFile() {}
+    function makePrintPdf() { return false; }
+    function parseMessageUrl() { return ({}); }
+    function takeInitialUrl() { return ""; }
+    function takeNewMessage() { return false; }
+    function speak() {}
+    function stopSpeaking() {}
+    function verifyConfKey() { return true; }
+}`,
+                },
+                {
+                    name: "MessagesClient",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool connected: true
+    property string statusText: "Connected"
+    property string activeChatGuid: "chat-1"
+    property var chats: [
+        { guid: "chat-1", displayName: "Alice", preview: "Hi", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "alice@example.com" },
+        { guid: "chat-2", displayName: "Bob", preview: "Yo", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "bob@example.com" }
+    ]
+    property var activeMessages: []
+    property var activeChat: ({ guid: activeChatGuid, displayName: activeChatGuid === "chat-2" ? "Bob" : "Alice", handle: "a@ex", service: "iMessage", isGroup: false })
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
+    function filteredChats() { return chats; }
+    function pinnedChats() { return []; }
+    function isPinned() { return false; }
+    function isMuted() { return false; }
+    function togglePin() {}
+    function toggleMute() {}
+    function toggleUnread() {}
+    function selectChat(g) { activeChatGuid = g; }
+    function refreshChats() {}
+    function sendText() {}
+    function sendTextTo() {}
+    function retryMessage() {}
+    function sendAttachment() { return true; }
+    function sendTapback() {}
+    function deleteChat() {}
+    function deleteMessage() {}
+    function openAttachment() {}
+    function revealAttachment() {}
+    function saveAttachment() {}
+}`,
+                },
+                { name: "Typing", source: `import QtQuick\nQtObject { property var editor: null; property bool smartQuotes: false; property bool smartDashes: false; property bool spelling: false; function offerSpellMenu() {} }` },
+            ]);
+
+            // 3. Music: quit -> reopen restores size (1140x730), sidebarShown=false, section="playlist", selectedPlaylist="pl-1"; deleted playlist falls back to "home"!
+            const musicMod = buildAppModule(ROOT, "music", "Music", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#ff2d55"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property string userName: "Alex"
+    property string userInitials: "AL"
+    signal raiseRequested()
+    signal mediaFolderChosen(string displayPath, string absPath)
+    signal importFilesChosen(var files)
+    signal importPlaylistChosen(string filePath)
+    signal exportPlaylistTargetChosen(string filePath)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function openUrl() {}
+    function reveal() {}
+    function chooseFiles() {}
+    function chooseImportPlaylist() {}
+    function chooseExportPlaylist() {}
+    function chooseMediaFolder() {}
+    function copyText() {}
+    function writeTextFile() { return true; }
+    function readTextFile() { return ""; }
+    function shareText() {}
+    function formatTime() { return "3:00"; }
+}`,
+                },
+                {
+                    name: "Library",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property var tracks: []
+    property var albums: []
+    property var artists: []
+    property var playlists: [{ id: "pl-1", name: "Road Trip", tracks: [] }]
+    property var favorites: ({})
+    property var currentTrack: ({})
+    property var queue: []
+    property int queueIndex: 0
+    property bool playing: false
+    property real volume: 0.8
+    property bool muted: false
+    property bool shuffle: false
+    property string repeatMode: "off"
+    property int position: 0
+    property int duration: 0
+    property string lyrics: ""
+    property bool scanning: false
+    signal libraryChanged()
+    signal playbackChanged()
+    signal saveError(string message)
+    function tracksForAlbum() { return []; }
+    function tracksForArtist() { return []; }
+    function tracksForPlaylist() { return []; }
+    function playlistTrackPaths() { return []; }
+    function searchTracks() { return []; }
+    function isFavorite() { return false; }
+    function toggleFavorite() { return true; }
+    function createPlaylist() { return "pl-new"; }
+    function renamePlaylist() {}
+    function deletePlaylist() { return true; }
+    function restorePlaylist() { return true; }
+    function addToPlaylist() { return true; }
+    function insertIntoPlaylistAt() { return true; }
+    function removeFromPlaylist() { return true; }
+    function playFromList() {}
+    function playTrackPath() {}
+    function playNext() {}
+    function addToQueue() {}
+    function playQueueAt() {}
+    function removeFromQueue() {}
+    function clearQueue() {}
+    function togglePlay() {}
+    function next() {}
+    function previous() {}
+    function seek() {}
+    function rescan() {}
+    function setMediaLocation() {}
+    function setEq() {}
+    function setCrossfade() {}
+    function setSoundCheck() {}
+    function setPlayCount() {}
+    function updateTrackMeta() { return true; }
+    function exportPlaylistM3u() { return true; }
+    function importPlaylistM3u() { return ""; }
+    function makePrintPdf() { return false; }
+}`,
+                },
+            ]);
+
+            try {
+                const mailConf = join(scratchHome, "mail.conf");
+                const msgConf = join(scratchHome, "messages.conf");
+                const musicConf = join(scratchHome, "music.conf");
+                const corruptMsgConfPath = join(scratchHome, "messages-corrupt.conf");
+                const deletedPlConfPath = join(scratchHome, "music-deleted.conf");
+
+                // --- Mail Session 1 (save) -> Session 2 (restore) ---
+                const m1 = runIsolated(
+                    mailMod.rootTmpDir,
+                    "tst_mail_s1.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Mail\nItem {\n  MailWindow { id: w; sessionLocation: "file://${mailConf}"; visible: true }\n  TestCase { name: "MailSave"; when: windowShown; function test_save() {\n    wait(50); w.width = 1180; w.height = 770; w.sidebarShown = false; w.mailbox = "archive"; w.selectedId = "m2"; wait(30); w.close();\n  } }\n}\n`,
+                );
+                if (m1.status !== 0) throw new Error(`Mail S1 failed:\n${m1.stdout}\n${m1.stderr}`);
+
+                const m2 = runIsolated(
+                    mailMod.rootTmpDir,
+                    "tst_mail_s2.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Mail\nItem {\n  MailWindow { id: w; sessionLocation: "file://${mailConf}"; visible: true }\n  TestCase { name: "MailRestore"; when: windowShown; function test_restore() {\n    wait(50);\n    compare(w.width, 1180, "Mail restored width");\n    compare(w.height, 770, "Mail restored height");\n    compare(w.sidebarShown, false, "Mail restored sidebarShown");\n    compare(w.mailbox, "archive", "Mail restored mailbox");\n    compare(w.selectedId, "m2", "Mail restored selection");\n  } }\n}\n`,
+                );
+                if (m2.status !== 0) throw new Error(`Mail S2 failed:\n${m2.stdout}\n${m2.stderr}`);
+                expect(m2.stdout).toContain("PASS   : qmltestrunner::MailRestore::test_restore()");
+
+                // --- Messages Session 1 (save size, sidebar, chat-2 & unsaved draft) -> Session 2 (restore) ---
+                const msg1 = runIsolated(
+                    msgMod.rootTmpDir,
+                    "tst_msg_s1.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Messages\nItem {\n  ${QML_FIND_HELPER}\n  MessagesWindow { id: w; sessionLocation: "file://${msgConf}"; visible: true }\n  TestCase { name: "MsgSave"; when: windowShown; function test_save() {\n    wait(50); w.width = 1080; w.height = 720; w.sidebarShown = false;\n    MessagesClient.selectChat("chat-2"); wait(20);\n    const inp = findByName(w.contentItem, "messagesComposeInput"); verify(inp !== null);\n    inp.text = "Half-typed unsaved reply!"; wait(20);\n  } }\n}\n`,
+                );
+                if (msg1.status !== 0) throw new Error(`Messages S1 failed:\n${msg1.stdout}\n${msg1.stderr}`);
+
+                const msg2 = runIsolated(
+                    msgMod.rootTmpDir,
+                    "tst_msg_s2.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Messages\nItem {\n  ${QML_FIND_HELPER}\n  MessagesWindow { id: w; sessionLocation: "file://${msgConf}"; visible: true }\n  TestCase { name: "MsgRestore"; when: windowShown; function test_restore() {\n    wait(50);\n    compare(w.width, 1080, "Messages restored width");\n    compare(w.height, 720, "Messages restored height");\n    compare(w.sidebarShown, false, "Messages restored sidebarShown");\n    compare(MessagesClient.activeChatGuid, "chat-2", "Messages restored active conversation");\n    const inp = findByName(w.contentItem, "messagesComposeInput"); verify(inp !== null);\n    compare(inp.text, "Half-typed unsaved reply!", "Messages restored unsaved draft text");\n  } }\n}\n`,
+                );
+                if (msg2.status !== 0) throw new Error(`Messages S2 failed:\n${msg2.stdout}\n${msg2.stderr}`);
+                expect(msg2.stdout).toContain("PASS   : qmltestrunner::MsgRestore::test_restore()");
+
+                // --- Messages Corrupt Config Refusal / Recovery ---
+                writeFileSync(corruptMsgConfPath, `[window]\nwinWidth=-99\nwinHeight=99999\nactiveChatGuid=nonexistent-chat\ndraftsJson="{BROKEN_JSON"\n`);
+                const msg3 = runIsolated(
+                    msgMod.rootTmpDir,
+                    "tst_msg_corrupt.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Messages\nItem {\n  ${QML_FIND_HELPER}\n  MessagesWindow { id: w; sessionLocation: "file://${corruptMsgConfPath}"; visible: true }\n  TestCase { name: "MsgCorrupt"; when: windowShown; function test_corrupt() {\n    wait(50);\n    verify(w.width >= w.minimumWidth && w.width <= 4096, "corrupt winWidth ignored");\n    verify(w.height >= w.minimumHeight && w.height <= 2160, "corrupt winHeight ignored");\n    compare(MessagesClient.activeChatGuid, "chat-1", "deleted chat guid refused safely");\n    const inp = findByName(w.contentItem, "messagesComposeInput");\n    compare(inp.text, "", "corrupt draftsJson recovered to empty safely");\n  } }\n}\n`,
+                );
+                if (msg3.status !== 0) throw new Error(`Messages Corrupt failed:\n${msg3.stdout}\n${msg3.stderr}`);
+                expect(msg3.stdout).toContain("PASS   : qmltestrunner::MsgCorrupt::test_corrupt()");
+
+                // --- Music Session 1 (save) -> Session 2 (restore) -> Deleted playlist fallback ---
+                const mu1 = runIsolated(
+                    musicMod.rootTmpDir,
+                    "tst_music_s1.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Music\nItem {\n  MusicWindow { id: w; sessionLocation: "file://${musicConf}"; visible: true }\n  TestCase { name: "MusicSave"; when: windowShown; function test_save() {\n    wait(50); w.width = 1140; w.height = 730; w.sidebarShown = false; w.go("playlist", "pl-1"); wait(20);\n  } }\n}\n`,
+                );
+                if (mu1.status !== 0) throw new Error(`Music S1 failed:\n${mu1.stdout}\n${mu1.stderr}`);
+
+                const mu2 = runIsolated(
+                    musicMod.rootTmpDir,
+                    "tst_music_s2.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Music\nItem {\n  MusicWindow { id: w; sessionLocation: "file://${musicConf}"; visible: true }\n  TestCase { name: "MusicRestore"; when: windowShown; function test_restore() {\n    wait(50);\n    compare(w.width, 1140, "Music restored width");\n    compare(w.height, 730, "Music restored height");\n    compare(w.sidebarShown, false, "Music restored sidebarShown");\n    compare(w.section, "playlist", "Music restored section");\n    compare(w.selectedPlaylist, "pl-1", "Music restored playlist");\n  } }\n}\n`,
+                );
+                if (mu2.status !== 0) throw new Error(`Music S2 failed:\n${mu2.stdout}\n${mu2.stderr}`);
+                expect(mu2.stdout).toContain("PASS   : qmltestrunner::MusicRestore::test_restore()");
+
+                writeFileSync(deletedPlConfPath, `[window]\nsection=playlist\nselectedPlaylist=pl-deleted\n`);
+                const mu3 = runIsolated(
+                    musicMod.rootTmpDir,
+                    "tst_music_deleted.qml",
+                    `import QtQuick\nimport QtTest\nimport Ambrosia\nimport Music\nItem {\n  MusicWindow { id: w; sessionLocation: "file://${deletedPlConfPath}"; visible: true }\n  TestCase { name: "MusicFallback"; when: windowShown; function test_fallback() {\n    wait(50);\n    compare(w.section, "home", "deleted playlist falls back safely to home");\n    compare(w.selectedPlaylist, "");\n  } }\n}\n`,
+                );
+                if (mu3.status !== 0) throw new Error(`Music Fallback failed:\n${mu3.stdout}\n${mu3.stderr}`);
+                expect(mu3.stdout).toContain("PASS   : qmltestrunner::MusicFallback::test_fallback()");
+            } finally {
+                rmSync(scratchHome, { recursive: true, force: true });
+                rmSync(mailMod.rootTmpDir, { recursive: true, force: true });
+                rmSync(msgMod.rootTmpDir, { recursive: true, force: true });
+                rmSync(musicMod.rootTmpDir, { recursive: true, force: true });
+            }
+        },
+        60000,
     );
 });

@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -516,9 +517,61 @@ Window {
             App.shown(win);
         }
     }
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/music.conf"
+    Settings {
+        id: kept
+        location: win.sessionLocation
+        category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
+        property bool sidebar: true
+        property string section: "home"
+        property string selectedPlaylist: ""
+    }
+    property bool sessionReady: false
+    function restoreSession() {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 640) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 420) && h <= 2160)
+            height = Math.round(h);
+        sidebarShown = Boolean(kept.sidebar);
+        const validSections = ["search", "home", "applemusic", "radio", "recent", "artists", "albums", "songs", "playlists", "playlist", "smart"];
+        if (validSections.includes(kept.section)) {
+            if (kept.section === "playlist") {
+                if (kept.selectedPlaylist && playlistExists(kept.selectedPlaylist)) {
+                    section = "playlist";
+                    selectedPlaylist = kept.selectedPlaylist;
+                } else {
+                    section = "home";
+                    selectedPlaylist = "";
+                }
+            } else if (kept.section === "smart") {
+                if (kept.selectedPlaylist && smartPlaylists.some(s => s.id === kept.selectedPlaylist)) {
+                    section = "smart";
+                    selectedPlaylist = kept.selectedPlaylist;
+                } else {
+                    section = "home";
+                    selectedPlaylist = "";
+                }
+            } else {
+                section = kept.section;
+                selectedPlaylist = "";
+            }
+        }
+        sessionReady = true;
+    }
+    onWidthChanged: if (sessionReady && !maximized && !miniPlayer && width >= minimumWidth) kept.winWidth = Math.round(width)
+    onHeightChanged: if (sessionReady && !maximized && !miniPlayer && height >= minimumHeight) kept.winHeight = Math.round(height)
+    onSidebarShownChanged: if (sessionReady) kept.sidebar = sidebarShown
+    onSectionChanged: if (sessionReady) kept.section = section
+    onSelectedPlaylistChanged: if (sessionReady) kept.selectedPlaylist = selectedPlaylist
+    Component.onDestruction: if (sessionReady) kept.sync()
     onVisibleChanged: ensureShown()
     Component.onCompleted: {
         Library.setMediaLocation(Prefs.mediaLocation);
+        restoreSession();
         ensureShown();
     }
 

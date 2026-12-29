@@ -480,8 +480,84 @@ Window {
                 Qt.callLater(() => win.openNewChat());
         }
     }
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/messages.conf"
+    Settings {
+        id: kept
+        location: win.sessionLocation
+        category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
+        property bool sidebar: true
+        property string activeChatGuid: ""
+        property string draftsJson: "{}"
+    }
+    property bool sessionReady: false
+    property var draftByChat: ({})
+    property bool syncingDraft: false
+    function parseDraftsJson(raw) {
+        try {
+            const parsed = JSON.parse(String(raw || "{}"));
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+                return {};
+            const clean = {};
+            const keys = Object.keys(parsed);
+            for (let i = 0; i < keys.length; ++i) {
+                const k = keys[i];
+                if (typeof parsed[k] === "string" && parsed[k] !== "")
+                    clean[k] = parsed[k];
+            }
+            return clean;
+        } catch (e) {
+            return {};
+        }
+    }
+    function saveDraftForChat(guid, text) {
+        if (!guid) return;
+        const next = Object.assign({}, draftByChat);
+        const str = String(text || "");
+        if (str === "")
+            delete next[guid];
+        else
+            next[guid] = str;
+        draftByChat = next;
+        kept.draftsJson = JSON.stringify(next);
+    }
+    function applyDraftForActiveChat() {
+        const guid = String(MessagesClient.activeChatGuid || "");
+        syncingDraft = true;
+        composeInput.text = guid !== "" ? String(draftByChat[guid] || "") : "";
+        syncingDraft = false;
+    }
+    function restoreSession() {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 560) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 400) && h <= 2160)
+            height = Math.round(h);
+        sidebarShown = Boolean(kept.sidebar);
+        draftByChat = parseDraftsJson(kept.draftsJson);
+        if (kept.activeChatGuid && (MessagesClient.chats || []).some(c => c && c.guid === kept.activeChatGuid))
+            MessagesClient.selectChat(kept.activeChatGuid);
+        applyDraftForActiveChat();
+        sessionReady = true;
+    }
+    onWidthChanged: if (sessionReady && !maximized && width >= minimumWidth) kept.winWidth = Math.round(width)
+    onHeightChanged: if (sessionReady && !maximized && height >= minimumHeight) kept.winHeight = Math.round(height)
+    onSidebarShownChanged: if (sessionReady) kept.sidebar = sidebarShown
+    Connections {
+        target: MessagesClient
+        function onActiveChatGuidChanged() {
+            if (win.sessionReady) {
+                kept.activeChatGuid = String(MessagesClient.activeChatGuid || "");
+                win.applyDraftForActiveChat();
+            }
+        }
+    }
+    Component.onDestruction: if (sessionReady) kept.sync()
     onVisibleChanged: ensureShown()
     Component.onCompleted: {
+        restoreSession();
         recoverInterruptedScheduled();
         ensureShown();
     }
@@ -2351,10 +2427,12 @@ Window {
 
                 TextInput {
                     id: composeInput
+                    objectName: "messagesComposeInput"
                     anchors { left: parent.left; leftMargin: 16; right: emojiBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
                     selectByMouse: true
                     selectionColor: Theme.textHighlight
+                    onTextChanged: if (win.sessionReady && !win.syncingDraft && MessagesClient.activeChatGuid !== "") win.saveDraftForChat(MessagesClient.activeChatGuid, text)
                     Typing { id: msgTyping }
                     function transformSel(kind) {
                         const s = selectionStart, e = selectionEnd;
