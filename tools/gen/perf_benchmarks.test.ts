@@ -661,7 +661,6 @@ int main(int argc, char **argv) {
                     "clang++",
                     [
                         "-std=c++20", "-O2",
-                        "-include", compatH,
                         `-I${ROOT}/mail/src`,
                         mainCpp,
                         join(ROOT, "mail/src/store.cpp"),

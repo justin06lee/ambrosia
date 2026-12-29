@@ -14,6 +14,7 @@
 #include <QJsonParseError>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QTextDocument>
 #include <QUrl>
 
@@ -380,15 +381,32 @@ bool Store::writeExternalFile(const QUrl &target, const QString &text) const
 QVariantMap Store::readExternalFile(const QString &path) const
 {
     const QFileInfo info(path);
-    if (!info.exists() || !info.isFile() || info.size() > largest)
-        return {{QStringLiteral("ok"), false}};
+    if (!info.exists() || !info.isFile())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file could not be read.")}};
+    if (info.size() > largest)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file is too large to import into Notes.")}};
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
-        return {{QStringLiteral("ok"), false}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file could not be read.")}};
     const QByteArray bytes = f.read(largest + 1);
     if (bytes.size() > largest)
-        return {{QStringLiteral("ok"), false}};
-    const QString raw = QString::fromUtf8(bytes);
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file is too large to import into Notes.")}};
+    const auto marked = QStringConverter::encodingForData(bytes);
+    const bool isWideBom = marked.has_value()
+        && (*marked == QStringConverter::Utf16 || *marked == QStringConverter::Utf16LE
+            || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
+            || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
+    if (bytes.contains('\0') && !isWideBom)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that Notes can import.")}};
+    QStringDecoder decoder(marked.value_or(QStringConverter::Utf8));
+    QString raw = decoder.decode(bytes);
+    if (decoder.hasError()) {
+        if (isWideBom)
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that Notes can import.")}};
+        raw = QString::fromLatin1(bytes);
+    }
+    if (raw.contains(QChar(0)))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that Notes can import.")}};
     const QString ext = info.suffix().toLower();
     QString markdown = raw;
     if (ext == QLatin1String("html") || ext == QLatin1String("htm")) {

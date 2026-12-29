@@ -2943,18 +2943,67 @@ QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailb
 }
 } // namespace
 
+static bool looksLikeRfc5322Block(const QByteArray &raw)
+{
+    if (raw.isEmpty() || raw.contains('\0'))
+        return false;
+    QByteArray norm = raw.left(8192);
+    norm.replace("\r\n", "\n");
+    const qsizetype sep = norm.indexOf("\n\n");
+    const QByteArray head = sep >= 0 ? norm.left(sep) : norm;
+    static const QRegularExpression hdrRe(QStringLiteral("^(From|To|Cc|Bcc|Subject|Date|Message-ID|Received|MIME-Version|Content-Type|Return-Path|Delivered-To|Reply-To|Sender):"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    for (const QByteArray &line : head.split('\n')) {
+        if (hdrRe.match(QString::fromLatin1(line)).hasMatch())
+            return true;
+    }
+    return false;
+}
+
 QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
 {
+    auto setErr = [&](const QString &err) {
+        if (m_lastImportError != err) {
+            m_lastImportError = err;
+            Q_EMIT lastImportErrorChanged();
+        }
+    };
+    setErr(QString());
     const QUrl u(path);
     const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? path : QString());
-    if (local.isEmpty() || !QFileInfo(local).isFile())
+    const QFileInfo fi(local);
+    const QString displayName = fi.fileName().isEmpty() ? path : fi.fileName();
+    if (local.isEmpty() || !fi.isFile()) {
+        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
         return {};
+    }
+    constexpr qint64 kMaxEmlBytes = 32ll << 20;
+    if (fi.size() == 0) {
+        setErr(QStringLiteral("The file “%1” is empty and contains no email message.").arg(displayName));
+        return {};
+    }
+    if (fi.size() > kMaxEmlBytes) {
+        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        return {};
+    }
     QFile f(local);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly)) {
+        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
         return {};
-    const QByteArray raw = f.read(32 << 20);
-    if (raw.trimmed().isEmpty())
+    }
+    const QByteArray raw = f.read(kMaxEmlBytes + 1);
+    if (raw.size() > kMaxEmlBytes) {
+        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
         return {};
+    }
+    if (raw.trimmed().isEmpty()) {
+        setErr(QStringLiteral("The file “%1” is empty and contains no email message.").arg(displayName));
+        return {};
+    }
+    if (!looksLikeRfc5322Block(raw)) {
+        setErr(QStringLiteral("The file “%1” isn’t a valid email message.").arg(displayName));
+        return {};
+    }
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
         : mailbox;
@@ -2965,6 +3014,7 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     m_messages.append(msg);
     if (!save()) {
         m_messages.removeLast();
+        setErr(QStringLiteral("The imported message from “%1” could not be saved.").arg(displayName));
         return {};
     }
     Q_EMIT changed();
@@ -2973,14 +3023,44 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
 
 int MailStore::importMboxFile(const QString &path, const QString &mailbox)
 {
+    auto setErr = [&](const QString &err) {
+        if (m_lastImportError != err) {
+            m_lastImportError = err;
+            Q_EMIT lastImportErrorChanged();
+        }
+    };
+    setErr(QString());
     const QUrl u(path);
     const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? path : QString());
-    if (local.isEmpty() || !QFileInfo(local).isFile())
+    const QFileInfo fi(local);
+    const QString displayName = fi.fileName().isEmpty() ? path : fi.fileName();
+    if (local.isEmpty() || !fi.isFile()) {
+        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
         return 0;
+    }
+    constexpr qint64 kMaxMboxBytes = 64ll << 20;
+    if (fi.size() == 0) {
+        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        return 0;
+    }
+    if (fi.size() > kMaxMboxBytes) {
+        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        return 0;
+    }
     QFile f(local);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly)) {
+        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
         return 0;
-    QByteArray raw = f.read(64 << 20);
+    }
+    QByteArray raw = f.read(kMaxMboxBytes + 1);
+    if (raw.size() > kMaxMboxBytes) {
+        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        return 0;
+    }
+    if (raw.contains('\0')) {
+        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        return 0;
+    }
     raw.replace("\r\n", "\n");
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
@@ -2993,7 +3073,8 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
     constexpr int kMaxMboxMessages = 10000;
     for (const QByteArray &line : raw.split('\n')) {
         if (line.startsWith("From ") && !cur.trimmed().isEmpty()) {
-            chunks.append(cur);
+            if (looksLikeRfc5322Block(cur))
+                chunks.append(cur);
             cur.clear();
             if (chunks.size() >= kMaxMboxMessages)
                 break;
@@ -3007,8 +3088,13 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
             cur.append(line);
         cur.append('\n');
     }
-    if (!cur.trimmed().isEmpty() && chunks.size() < kMaxMboxMessages)
+    if (!cur.trimmed().isEmpty() && chunks.size() < kMaxMboxMessages && looksLikeRfc5322Block(cur))
         chunks.append(cur);
+
+    if (chunks.isEmpty()) {
+        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        return 0;
+    }
 
     const QVariantList prev = m_messages;
     int added = 0;

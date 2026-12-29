@@ -2177,6 +2177,8 @@ export function parsePastedReminders(text, now) {
 export function importIcsList(text, fallbackName, existingIds, nextOrder, now) {
     if (!text || typeof text !== "string")
         return null;
+    if (text.indexOf("BEGIN:VCALENDAR") < 0 || text.indexOf("END:VCALENDAR") < 0)
+        return null;
     const probe = parseList(text, "__import__", now);
     if (!probe || probe.reminders.length === 0)
         return null;

@@ -872,7 +872,15 @@ QVariantMap Library::details(const QString &family) const
 QVariantMap Library::inspect(const QUrl &url)
 {
     const QString file = url.isLocalFile() ? url.toLocalFile() : url.toString();
-    QVariantMap result{{QStringLiteral("ok"), false}, {QStringLiteral("file"), file}, {QStringLiteral("name"), QFileInfo(file).fileName()}};
+    const QFileInfo fi(file);
+    QVariantMap result{{QStringLiteral("ok"), false}, {QStringLiteral("file"), file}, {QStringLiteral("name"), fi.fileName()}};
+    constexpr qint64 kMaxFontBytes = 128ll * 1024 * 1024;
+    if (!fi.exists() || !fi.isFile() || fi.size() == 0)
+        return result;
+    if (fi.size() > kMaxFontBytes) {
+        result.insert(QStringLiteral("error"), QStringLiteral("“%1” is too large for Font Book to read.").arg(fi.fileName()));
+        return result;
+    }
     FcFontSet *set = FcFontSetCreate();
     if (!set)
         return result;
@@ -950,7 +958,9 @@ QVariantMap Library::install(const QList<QUrl> &files, const QString &location)
         const QString source = url.isLocalFile() ? url.toLocalFile() : url.toString();
         const QFileInfo info(source);
         const QString baseName = info.fileName();
-        if (!info.isFile() || baseName.isEmpty() || baseName == QLatin1String(".") || baseName == QLatin1String("..")
+        constexpr qint64 kMaxFontBytes = 128ll * 1024 * 1024;
+        if (!info.isFile() || info.size() == 0 || info.size() > kMaxFontBytes
+            || baseName.isEmpty() || baseName == QLatin1String(".") || baseName == QLatin1String("..")
             || baseName.contains(QLatin1Char('/')) || baseName.contains(QLatin1Char('\\')) || baseName.contains(QChar(0))) {
             failed << (baseName.isEmpty() ? source : baseName);
             continue;
@@ -1092,8 +1102,11 @@ QVariantMap Library::validate(const QStringList &files) const
             if (!issues.contains(msg))
                 issues << msg;
         };
+        constexpr qint64 kMaxFontBytes = 128ll * 1024 * 1024;
         if (!fi.exists() || !fi.isReadable() || fi.size() == 0 || !isRegularPath(path)) {
             addError(QStringLiteral("Font file is missing, unreadable, or empty."));
+        } else if (fi.size() > kMaxFontBytes) {
+            addError(QStringLiteral("Font file is too large to validate."));
         } else if (!freetype()) {
             addError(QStringLiteral("FreeType library failed to initialize."));
         } else {

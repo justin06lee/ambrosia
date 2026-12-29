@@ -1689,7 +1689,7 @@ Window {
         const fallbackTarget = folder === Logic.everything ? Logic.home : folder;
         const read = Store.readExternalFile(p);
         if (!read || !read.ok) {
-            importFailures = importFailures.concat([String(p) + ": couldn't read file"]);
+            importFailures = importFailures.concat([String(p) + ": " + String((read && read.error) ? read.error : "couldn’t read file")]);
         } else {
             let destFolder = fallbackTarget;
             let folderOk = true;
@@ -1881,7 +1881,7 @@ Window {
         running: win.visible && win.visibility !== Window.Minimized
         onTriggered: win.now = Date.now()
     }
-    onVisibilityChanged: if (visible && visibility !== Window.Minimized) now = Date.now()
+    onVisibilityChanged: (vis) => { if (visible && vis !== Window.Minimized) now = Date.now(); }
     Connections {
         target: Store
         function onChanged() {
