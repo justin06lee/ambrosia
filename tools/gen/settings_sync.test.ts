@@ -1,6 +1,30 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 // @ts-ignore — QML/ES module tested directly by bun
 import * as SettingsSync from "../../shell/settings_sync.mjs";
+
+const ROOT = resolve(import.meta.dir, "../..");
+
+function findQmlTestRunner(): string | null {
+    const candidates = [
+        process.env.QMLTESTRUNNER,
+        "/opt/homebrew/bin/qmltestrunner",
+        "/usr/local/bin/qmltestrunner",
+        "/usr/lib/qt6/bin/qmltestrunner",
+        "/usr/bin/qmltestrunner",
+    ].filter(Boolean) as string[];
+    for (const c of candidates) {
+        if (existsSync(c))
+            return c;
+    }
+    return null;
+}
+
+const RUNNER = findQmlTestRunner();
+const qmlTest = test.skipIf(!RUNNER);
 
 describe("Settings.qml content-based echo detection & 3-way merge (Round ACT)", () => {
     const managed = ["welcome", "dark", "appearance", "accent", "dock"];
@@ -86,5 +110,89 @@ describe("Settings.qml content-based echo detection & 3-way merge (Round ACT)", 
         expect(res.updates.accent).toBe("green");
         expect(res.extraKeys.safeExtra).toBe("ok");
         expect(({} as any).polluted).toBeUndefined();
+    });
+
+    qmlTest("Round ADC: shell/Appearance.qml syncs Settings.dark when only Settings.appearance changes to light/dark (leaving auto untouched)", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-appearance-sync-"));
+        try {
+            const qsDir = join(tmp, "Quickshell");
+            const qsIoDir = join(qsDir, "Io");
+            const shDir = join(tmp, "ShellApp");
+            spawnSync("mkdir", ["-p", qsDir, qsIoDir, shDir]);
+            writeFileSync(join(qsDir, "Quickshell.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property var execs: []; function execDetached(cmd) { execs = execs.concat([cmd]); } }\n");
+            writeFileSync(join(qsDir, "Singleton.qml"), "import QtQuick\nQtObject { default property list<QtObject> data }\n");
+            writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\nSingleton 1.0 Singleton.qml\n");
+            writeFileSync(join(qsIoDir, "Process.qml"), "import QtQuick\nQtObject { property bool running: false; property var command: []; property var stdout: null }\n");
+            writeFileSync(join(qsIoDir, "StdioCollector.qml"), "import QtQuick\nQtObject { property string text: ''; signal streamFinished() }\n");
+            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\n");
+            writeFileSync(
+                join(shDir, "Settings.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property bool loaded: false
+    property string appearance: "dark"
+    property bool dark: false
+    property string accent: "blue"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool reduceMotion: false
+    property bool uiSoundEffects: true
+}
+`,
+            );
+            spawnSync("cp", [join(ROOT, "shell/Appearance.qml"), join(shDir, "Appearance.qml")]);
+            writeFileSync(
+                join(shDir, "qmldir"),
+                "module ShellApp\nsingleton Settings 1.0 Settings.qml\nsingleton Appearance 1.0 Appearance.qml\n",
+            );
+            const tst = join(tmp, "tst_appearance_sync.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import ShellApp
+
+Item {
+    width: 100; height: 100
+    TestCase {
+        name: "AppearanceSync"
+        when: windowShown
+        function test_appearance_syncs_dark() {
+            // Instantiate Appearance singleton before Settings finishes loading
+            verify(Appearance.accentHex() !== "");
+            // 1. On Settings.loaded=true with appearance="dark" & stale dark=false -> syncs dark=true
+            Settings.loaded = true;
+            compare(Settings.dark, true);
+            // 2. External change of ONLY appearance="light" -> syncs dark=false
+            Settings.appearance = "light";
+            compare(Settings.dark, false);
+            // 3. External change of ONLY appearance="dark" -> syncs dark=true
+            Settings.appearance = "dark";
+            compare(Settings.dark, true);
+            // 4. Changing to "auto" does NOT clobber current dark state (left to NightTime)
+            Settings.appearance = "auto";
+            compare(Settings.dark, true);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                RUNNER!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`AppearanceSync failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::AppearanceSync::test_appearance_syncs_dark()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
     });
 });
