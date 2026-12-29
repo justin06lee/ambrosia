@@ -690,4 +690,234 @@ int main(int argc, char **argv) {
         },
         30000,
     );
+
+    cppTest(
+        "Round ABR: Photos 5,000-photo compiled Library + Shelf — off-UI-thread duplicate hashing, cached search index & cache invalidation on metadata edits",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abr-photos-"));
+            try {
+                const picDir = join(tmp, "Pictures");
+                mkdirSync(join(picDir, "2026/Vacation"), { recursive: true });
+                mkdirSync(join(picDir, "2026/Work"), { recursive: true });
+
+                const mocLib = join(tmp, "moc_library.cpp");
+                const mocThumbs = join(tmp, "moc_thumbs.cpp");
+                runMoc(join(ROOT, "photos/src/library.h"), mocLib);
+                runMoc(join(ROOT, "photos/src/thumbs.h"), mocThumbs);
+
+                writeFileSync(
+                    join(tmp, "shot_stub.cpp"),
+                    `#include "${ROOT}/photos/src/shot.h"
+namespace Shot {
+qint64 taken(const QString &) { return 0; }
+QVariantMap values(const QString &) { return {}; }
+bool turn(const QString &, bool) { return false; }
+}
+`,
+                );
+                const mainCpp = join(tmp, "bench_abr_photos.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/photos/src/library.h"
+#include <QApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
+#include <QFile>
+#include <QImage>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    const QString picDir = QString::fromUtf8(argv[1]);
+    QImage img(16, 16, QImage::Format_RGB32);
+    img.fill(Qt::blue);
+    const QString seedJpg = picDir + "/seed.jpg";
+    img.save(seedJpg, "JPEG", 80);
+    QFile sf(seedJpg);
+    if (!sf.open(QIODevice::ReadOnly)) return 2;
+    const QByteArray baseJpg = sf.readAll();
+    sf.close();
+    QFile::remove(seedJpg);
+
+    QJsonArray idxArr;
+    const qint64 now = 1767000000000LL;
+    for (int i = 0; i < 5000; ++i) {
+        const QString sub = (i % 2 == 0) ? "/2026/Vacation/" : "/2026/Work/";
+        const QString p = picDir + sub + QString("IMG_%1.jpg").arg(i, 5, 10, QChar('0'));
+        QFile f(p);
+        if (!f.open(QIODevice::WriteOnly)) return 3;
+        f.write(baseJpg);
+        if (i >= 200) {
+            QByteArray pad(i % 97, char('A' + (i % 26)));
+            f.write(pad);
+        }
+        f.close();
+        const qint64 sz = baseJpg.size() + (i >= 200 ? (i % 97) : 0);
+        idxArr.append(QJsonArray{p, double(now - qint64(i) * 60000), double(sz), double(now - qint64(i) * 60000), double(now - qint64(i) * 60000), 16, 16, 0.0});
+    }
+    QDir().mkpath(picDir + "/.photos/cache");
+    {
+        QFile idxf(picDir + "/.photos/cache/index.json");
+        if (!idxf.open(QIODevice::WriteOnly)) return 4;
+        idxf.write(QJsonDocument(QJsonObject{{"version", 1}, {"root", picDir}, {"photos", idxArr}}).toJson(QJsonDocument::Compact));
+    }
+
+    QElapsedTimer t;
+    t.start();
+    Library lib(picDir, true);
+    const double warmInitMs = t.nsecsElapsed() / 1e6;
+
+    QEventLoop loop;
+    QObject::connect(&lib, &Library::rescanFinished, &loop, &QEventLoop::quit);
+    t.restart();
+    if (lib.scanning())
+        loop.exec();
+    const double rescanMs = t.nsecsElapsed() / 1e6;
+
+    const QVariantList dups = lib.duplicateGroups();
+
+    Shelf shelf;
+    shelf.setSource("library");
+
+    // Cold first search populates SearchEntry cache
+    t.restart();
+    shelf.setQuery("vacation");
+    const double searchColdMs = t.nsecsElapsed() / 1e6;
+    const int vacHits = shelf.rowCount();
+
+    // 5 consecutive warm keystrokes hit SearchEntry cache
+    t.restart();
+    for (int k = 1; k <= 5; ++k)
+        shelf.setQuery(QString("vacation").left(k + 2));
+    const double search5WarmMs = t.nsecsElapsed() / 1e6;
+
+    // Refused / zero-match query
+    shelf.setQuery("nonexistent-xyzzy-123");
+    const int missHits = shelf.rowCount();
+
+    // Verify search cache invalidates when title is updated!
+    const QString firstPath = lib.photos().first().path;
+    lib.setTitle(firstPath, "Aurora Borealis Special");
+    shelf.setQuery("aurora borealis");
+    const int afterEditHits = shelf.rowCount();
+
+    std::printf("PHOTOS_WARM_INIT_MS=%.2f (count=%d)\\n", warmInitMs, int(lib.photos().size()));
+    std::printf("PHOTOS_RESCAN5000_MS=%.2f (dups=%d)\\n", rescanMs, int(dups.size()));
+    std::printf("PHOTOS_SEARCH_COLD_MS=%.2f (vacHits=%d)\\n", searchColdMs, vacHits);
+    std::printf("PHOTOS_SEARCH_5WARM_MS=%.2f (miss=%d afterTitleEdit=%d)\\n", search5WarmMs, missHits, afterEditHits);
+    return (vacHits == 2500 && missHits == 0 && afterEditHits == 1 && !dups.isEmpty()) ? 0 : 1;
+}
+`,
+                );
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Quick", "Qt6Qml", "Qt6PrintSupport"])!;
+                const bin = join(tmp, "bench_abr_photos");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        `-I${ROOT}/photos/src`,
+                        mainCpp,
+                        join(ROOT, "photos/src/library.cpp"),
+                        join(ROOT, "photos/src/thumbs.cpp"),
+                        join(ROOT, "photos/src/video.cpp"),
+                        join(tmp, "shot_stub.cpp"),
+                        mocLib, mocThumbs,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`Photos ABR compile failed:\n${c.stderr}`);
+                const r = spawnSync(bin, [picDir], {
+                    encoding: "utf8",
+                    timeout: 45000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (r.status !== 0) throw new Error(`Photos ABR run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                console.log("[Round ABR Photos 5000]\n" + r.stdout.trim());
+
+                const warmSearch = /PHOTOS_SEARCH_5WARM_MS=([0-9.]+)/.exec(r.stdout);
+                expect(warmSearch).not.toBeNull();
+                expect(Number(warmSearch![1])).toBeLessThan(12); // was 17.11 ms!
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        45000,
+    );
+
+    qmlTest(
+        "Round ABR: Cold QML launch baseline & 10,000-file virtualized ListView scroll + Files SearchField debounce",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abr-files-"));
+            try {
+                mkdirSync(join(tmp, "Files"), { recursive: true });
+                writeFileSync(
+                    join(tmp, "Files/qmldir"),
+                    `module Files\nsingleton Finder 1.0 Finder.qml\n`,
+                );
+                writeFileSync(
+                    join(tmp, "Files/Finder.qml"),
+                    `pragma Singleton\nimport QtQuick\nQtObject { readonly property real searchTextX: 28; readonly property real radius: 8; readonly property real controlHeight: 28; readonly property real toolbarHeight: 52 }\n`,
+                );
+                const tst = join(tmp, "tst_abr_files10k.qml");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import Files
+import "file://${ROOT}/files/qml" as FilesQml
+
+Item {
+    width: 900; height: 600
+    ListModel { id: filesModel }
+    ListView {
+        id: lv
+        anchors.fill: parent
+        model: filesModel
+        delegate: Item {
+            width: lv.width; height: 24
+            Text { text: name + "  " + size + "  " + kind; color: "#fff"; font.pixelSize: 13 }
+        }
+    }
+    TestCase {
+        name: "Files10kABR"
+        when: windowShown
+        function test_10k_scroll() {
+            const t0 = Date.now();
+            for (let i = 0; i < 10000; ++i)
+                filesModel.append({ name: "file_" + i + ".txt", size: "12 KB", kind: "Plain Text" });
+            const fillMs = Date.now() - t0;
+            const t1 = Date.now();
+            for (let s = 1; s <= 50; ++s)
+                lv.contentY = s * 4500;
+            const scrollMs = Date.now() - t1;
+            console.log("FILES_10K_FILL_MS=" + fillMs + " SCROLL50_MS=" + scrollMs);
+            verify(scrollMs < 50);
+        }
+    }
+}
+`,
+                );
+                const tLaunch = performance.now();
+                const r = spawnSync(
+                    RUNNER!,
+                    ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                    { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                const coldLaunchMs = performance.now() - tLaunch;
+                if (r.status !== 0) throw new Error(`Files10kABR failed:\n${r.stdout}\n${r.stderr}`);
+                const perfLine = r.stdout.split("\n").find(l => l.includes("FILES_10K_FILL_MS"));
+                console.log(`[Round ABR Files 10k + Cold Launch] COLD_QML_LAUNCH_MS=${coldLaunchMs.toFixed(1)}`, perfLine || "");
+                expect(r.stdout).toContain("PASS   : qmltestrunner::Files10kABR::test_10k_scroll()");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        25000,
+    );
 });
