@@ -275,8 +275,8 @@ Item {
                     }
                 }
 
-                SectionHead { text: "On My Mac" }
-                BoxRow { key: "account:On My Mac"; iconName: "folder"; label: "On My Mac"; badgeCount: (sidebar.rev, MailStore.countFor("account:On My Mac", false)) }
+                SectionHead { text: "On My Computer" }
+                BoxRow { key: "account:On My Computer"; iconName: "folder"; label: "On My Computer"; badgeCount: (sidebar.rev, MailStore.countFor("account:On My Computer", false)) }
 
                 Repeater {
                     model: sidebar.customMailboxes

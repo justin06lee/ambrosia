@@ -305,7 +305,7 @@ PreferencesWindow {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
                         Text {
-                            text: "On My Mac"
+                            text: "On My Computer"
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 600
                             color: settings.colors.label.primary
                             renderType: Text.NativeRendering
@@ -327,7 +327,7 @@ PreferencesWindow {
                 Name { text: "Description:"; mid: 34; rightEdge: 106 }
                 Text {
                     x: 114; y: 34 - height / 2
-                    text: "On My Mac"
+                    text: "On My Computer"
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: settings.colors.label.primary
                     renderType: Text.NativeRendering
@@ -368,7 +368,7 @@ PreferencesWindow {
                 x: 209; y: 19.5; width: 181
                 dark: settings.dark
                 color: settings.groundPopup
-                items: [{ text: "On My Mac", value: "local" }]
+                items: [{ text: "On My Computer", value: "local" }]
                 current: "local"
             }
 

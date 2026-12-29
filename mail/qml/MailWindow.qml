@@ -173,7 +173,9 @@ Window {
     readonly property var customMailboxes: {
         try {
             const parsed = JSON.parse(Prefs.customMailboxesJson || "[]");
-            return Array.isArray(parsed) ? parsed : [];
+            return Array.isArray(parsed)
+                ? parsed.map(m => (m && m.location === "On My Mac") ? Object.assign({}, m, { location: "On My Computer" }) : m)
+                : [];
         } catch (e) {
             return [];
         }
@@ -182,11 +184,18 @@ Window {
         Prefs.customMailboxesJson = JSON.stringify(list);
         rev += 1;
     }
+    function normalizeLocalMailboxKey(key) {
+        return key === "account:On My Mac" ? "account:On My Computer" : key;
+    }
+    function normalizeLocalLocation(loc) {
+        const s = String(loc || "").trim();
+        return (!s || s === "On My Mac") ? "On My Computer" : s;
+    }
     function createCustomMailbox(location, name) {
         const trimmed = String(name || "").trim();
         if (trimmed === "") return;
         const id = "mb-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
-        saveCustomMailboxes(customMailboxes.concat([{ id: id, name: trimmed, location: String(location || "On My Mac") }]));
+        saveCustomMailboxes(customMailboxes.concat([{ id: id, name: trimmed, location: normalizeLocalLocation(location) }]));
         mailbox = "custom:" + id;
         selectedId = "";
     }
@@ -961,7 +970,7 @@ Window {
     }
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() {
-        const locs = ["On My Mac"];
+        const locs = ["On My Computer"];
         for (const a of (MailStore.accounts || [])) {
             const n = String(a.name || "").trim();
             if (n !== "" && locs.indexOf(n) < 0) locs.push(n);
@@ -1526,7 +1535,7 @@ Window {
     property bool sessionReady: false
     function isValidSavedMailbox(key) {
         if (!key || typeof key !== "string") return false;
-        if (["inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash", "unread", "account:On My Mac"].includes(key))
+        if (["inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash", "unread", "account:On My Computer", "account:On My Mac"].includes(key))
             return true;
         if (key.startsWith("custom:"))
             return customMailboxes.some(c => ("custom:" + c.id) === key);
@@ -1544,7 +1553,7 @@ Window {
         if (Number.isFinite(h) && h >= Math.max(minimumHeight, 420) && h <= 2160)
             height = Math.round(h);
         sidebarShown = Boolean(kept.sidebar);
-        mailbox = isValidSavedMailbox(kept.mailbox) ? kept.mailbox : "inbox";
+        mailbox = isValidSavedMailbox(kept.mailbox) ? normalizeLocalMailboxKey(kept.mailbox) : "inbox";
         if (kept.selectedId && listed.some(m => m.id === kept.selectedId))
             selectedId = kept.selectedId;
         sessionReady = true;

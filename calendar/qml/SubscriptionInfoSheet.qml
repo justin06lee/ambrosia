@@ -30,7 +30,7 @@ Item {
     ]
     property string subscriptionUrl: ""
     property string locationName: ""
-    property var locationOptions: ["On My Mac", "iCloud"]
+    property var locationOptions: ["On My Computer", "iCloud"]
     property bool removeAlerts: true
     property bool removeAttachments: false
     property string lastUpdatedText: matchNib ? "<<do not localize>>" : "Never"
@@ -62,7 +62,7 @@ Item {
         headingText = (info && info.name) ? info.name : "Subscribed Calendar";
         calendarName = (info && info.name) ? info.name : "";
         subscriptionUrl = (info && info.url) ? info.url : "";
-        locationName = (info && info.location) ? info.location : "On My Mac";
+        locationName = (info && info.location && info.location !== "On My Mac") ? info.location : "On My Computer";
         removeAlerts = info ? (info.removeAlerts !== false) : true;
         removeAttachments = info ? !!info.removeAttachments : false;
         lastUpdatedText = (info && info.lastUpdated) ? info.lastUpdated : "Just now";
