@@ -459,5 +459,13 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: colPop.menuOpen
+        initialFocus: nameInput
+        selectInitialText: true
+    }
+
     Keys.onEscapePressed: if (!colPop.menuOpen) dismiss()
 }

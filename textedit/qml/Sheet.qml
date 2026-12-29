@@ -82,4 +82,9 @@ Rectangle {
         // (A click on the card itself leaves the keys with its field.)
         MouseArea { anchors.fill: parent; z: -1 }
     }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+    }
 }

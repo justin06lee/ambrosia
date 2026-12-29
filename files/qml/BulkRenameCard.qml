@@ -442,6 +442,8 @@ Item {
             }
 
             Rectangle {
+                id: cancelBtn
+                objectName: "bulkRenameCancelBtn"
                 x: 311
                 y: 8
                 width: 73
@@ -450,6 +452,17 @@ Item {
                 color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Cancel"
+                Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+                Rectangle {
+                    visible: cancelBtn.activeFocus
+                    anchors.fill: parent; anchors.margins: -3; radius: 9
+                    color: "transparent"; border.width: 2.5
+                    border.color: sheet.focusRing
+                }
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
@@ -462,16 +475,30 @@ Item {
             }
 
             Rectangle {
+                id: renameBtn
+                objectName: "bulkRenameApplyBtn"
                 x: 395
                 y: 8
                 width: 73
                 height: 24
                 radius: 6
+                enabled: sheet.canRename
                 color: !sheet.canRename
                     ? (sheet.dark ? "#33312f" : "#f6f6f6")
                     : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
+                activeFocusOnTab: sheet.canRename
+                Accessible.role: Accessible.Button
+                Accessible.name: "Rename"
+                Keys.onSpacePressed: (event) => { sheet.applyRename(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { sheet.applyRename(); event.accepted = true; }
+                Rectangle {
+                    visible: renameBtn.activeFocus
+                    anchors.fill: parent; anchors.margins: -3; radius: 9
+                    color: "transparent"; border.width: 2.5
+                    border.color: sheet.focusRing
+                }
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
@@ -483,6 +510,12 @@ Item {
                 MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
             }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        initialFocus: findInput.input
     }
 
     Keys.onEscapePressed: sheet.dismiss()

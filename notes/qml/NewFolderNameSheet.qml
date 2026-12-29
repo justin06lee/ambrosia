@@ -213,12 +213,24 @@ Item {
 
         // OK button (300, 92, 80×24, r=7)
         Rectangle {
+            id: okBtn
             x: 300
             y: 92
             width: 80
             height: 24
             radius: 7
             color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
 
             Text {
                 anchors.centerIn: parent
@@ -238,6 +250,13 @@ Item {
                 onClicked: sheet.submit()
             }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        initialFocus: nameInput
+        selectInitialText: true
     }
 
     Keys.onEscapePressed: dismiss()

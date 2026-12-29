@@ -739,5 +739,12 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        initialFocus: addressInput
+        selectInitialText: true
+    }
+
     Keys.onEscapePressed: sheet.dismiss()
 }

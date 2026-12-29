@@ -615,6 +615,13 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible
+        initialFocus: nameInput
+        selectInitialText: true
+    }
+
     Keys.onEscapePressed: sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

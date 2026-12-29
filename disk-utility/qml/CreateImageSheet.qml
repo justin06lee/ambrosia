@@ -484,6 +484,12 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: imgFmtPop.menuOpen || imgEncPop.menuOpen || imgPartPop.menuOpen || imgKindPop.menuOpen
+    }
+
     Keys.onEscapePressed: if (!imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

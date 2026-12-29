@@ -1016,4 +1016,9 @@ Item {
             }
         }
     }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible
+    }
 }
