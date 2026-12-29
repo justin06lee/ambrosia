@@ -10077,6 +10077,8 @@ import Ambrosia
 import Mail
 
 Item {
+    id: host
+    property var hostWin: Window.window
     width: 900; height: 700
     ${QML_FIND_HELPER}
 
@@ -10088,6 +10090,11 @@ Item {
     MailWindow {
         id: mailWin
         visible: true
+    }
+
+    SmartMailboxSheet {
+        id: keySheet
+        visible: false
     }
 
     TestCase {
@@ -10584,8 +10591,116 @@ Item {
             mailWin.stepSelection(1);
             compare(mailWin.selectedId, "bulk-498");
 
+            // 6) Round AAV: SmartMailboxSheet Repeater ListModel keystroke focus preservation + refused cases
+            function findNamed(item, want) {
+                if (!item) return null;
+                if (item.objectName === want) return item;
+                const kids = item.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findNamed(kids[i], want);
+                    if (hit) return hit;
+                }
+                if (item.contentItem) {
+                    const hit = findNamed(item.contentItem, want);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+            mailWin.openNewSmartMailbox();
+            wait(25);
+            const smbSheet = findNamed(mailWin.contentItem, "mailSmartMailboxSheet");
+            verify(smbSheet !== null && smbSheet.visible);
+            // Refused: removing the only rule stays at 1; submitting blank/whitespace name refuses & stays open
+            smbSheet.removeRule(0);
+            compare(smbSheet.rules.length, 1);
+            const smbName = findNamed(smbSheet, "mailSmartNameInput");
+            verify(smbName !== null);
+            smbName.text = "   ";
+            compare(smbSheet.canConfirm, false);
+            smbSheet.submit();
+            verify(smbSheet.visible);
+            compare(mailWin.smartMailboxes.length, 0);
+
+            // Accepted: mutating rule value in real MailWindow keeps the SAME TextInput delegate & focus!
+            const rule0Before = findNamed(smbSheet, "mailSmartRuleInput_0");
+            verify(rule0Before !== null);
+            mailWin.requestActivate();
+            rule0Before.forceActiveFocus();
+            wait(15);
+            verify(rule0Before.focus);
+            smbSheet.setRuleValue(0, "a");
+            smbSheet.setRuleValue(0, "alice");
+            wait(20);
+            const rule0After = findNamed(smbSheet, "mailSmartRuleInput_0");
+            verify(rule0After === rule0Before);
+            verify(rule0Before.focus);
+            compare(rule0Before.text, "alice");
+            compare(smbSheet.rules[0].value, "alice");
+
+            // Add a second rule, edit it too, remove it, and verify first rule survived
+            smbSheet.addRule(0);
+            wait(15);
+            compare(smbSheet.rules.length, 2);
+            const rule1 = findNamed(smbSheet, "mailSmartRuleInput_1");
+            verify(rule1 !== null);
+            rule1.forceActiveFocus();
+            wait(15);
+            smbSheet.setRuleValue(1, "q1");
+            wait(15);
+            compare(findNamed(smbSheet, "mailSmartRuleInput_1"), rule1);
+            verify(rule1.focus);
+            compare(smbSheet.rules[1].value, "q1");
+            smbSheet.removeRule(1);
+            wait(15);
+            compare(smbSheet.rules.length, 1);
+            compare(smbSheet.rules[0].value, "alice");
+
+            // Refused: Cancel dismisses without creating
+            smbName.text = "Canceled Box";
+            smbSheet.dismiss();
+            wait(15);
+            compare(smbSheet.visible, false);
+            compare(mailWin.smartMailboxes.length, 0);
+
+            // Accepted: reopen, fill name + rule, submit creates Smart Mailbox
+            mailWin.openNewSmartMailbox();
+            wait(20);
+            smbSheet.setRuleValue(0, "bob");
+            smbName.text = "From Bob";
+            compare(smbSheet.canConfirm, true);
+            smbSheet.submit();
+            wait(20);
+            compare(smbSheet.visible, false);
+            compare(mailWin.smartMailboxes.length, 1);
+            compare(mailWin.smartMailboxes[0].name, "From Bob");
+            compare(mailWin.smartMailboxes[0].rules[0].value, "bob");
+
             setWin.close();
             mailWin.close();
+            wait(20);
+
+            // Real Qt keyClick() typing test inside TestCase's own active window (exact bug repro!)
+            if (host.hostWin)
+                host.hostWin.requestActivate();
+            wait(25);
+            keySheet.open();
+            wait(20);
+            const keyRule0 = findNamed(keySheet, "mailSmartRuleInput_0");
+            verify(keyRule0 !== null);
+            keyRule0.forceActiveFocus();
+            wait(20);
+            verify(keyRule0.activeFocus);
+            keyClick(Qt.Key_A);
+            keyClick(Qt.Key_L);
+            keyClick(Qt.Key_I);
+            keyClick(Qt.Key_C);
+            keyClick(Qt.Key_E);
+            wait(20);
+            verify(findNamed(keySheet, "mailSmartRuleInput_0") === keyRule0);
+            verify(keyRule0.activeFocus);
+            compare(keyRule0.text, "alice");
+            compare(keySheet.rules[0].value, "alice");
+            keySheet.dismiss();
         }
     }
 }
