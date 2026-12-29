@@ -48,7 +48,7 @@ Item {
         topMargin: Look.listTop
         bottomMargin: 10
         model: pane.rows
-        ScrollKeeper { scopeKey: pane.window.section + "|" + pane.window.filterSource + "|" + pane.window.filterFormat + "|" + pane.window.filterStatus + "|" + (pane.window.filterMono ? "m1" : "m0") }
+        ScrollKeeper { scopeKey: pane.window.section + "|" + pane.window.filterSource + "|" + pane.window.filterFormat + "|" + pane.window.filterStatus + "|" + (pane.window.filterMono ? "m1" : "m0"); keyRole: "family" }
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List

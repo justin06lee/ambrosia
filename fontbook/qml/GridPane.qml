@@ -35,7 +35,7 @@ Item {
         cellWidth: pane.card + pane.fit.gap
         cellHeight: pane.card + Look.cardLabel
         model: pane.window.listedFamilies
-        ScrollKeeper { scopeKey: pane.window.section + "|" + pane.window.filterSource + "|" + pane.window.filterFormat + "|" + pane.window.filterStatus + "|" + (pane.window.filterMono ? "m1" : "m0") }
+        ScrollKeeper { scopeKey: pane.window.section + "|" + pane.window.filterSource + "|" + pane.window.filterFormat + "|" + pane.window.filterStatus + "|" + (pane.window.filterMono ? "m1" : "m0"); keyRole: "family" }
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         Accessible.role: Accessible.List

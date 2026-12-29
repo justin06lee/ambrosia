@@ -1752,6 +1752,7 @@ Window {
                 model: win.listed
                 ScrollKeeper {
                     scopeKey: win.mailbox + "|" + win.category + "|" + win.searchQuery + "|" + win.sortOrder + "|" + (win.filterEnabled ? "f1" : "f0")
+                    keyRole: "id"
                 }
 
                 Text {

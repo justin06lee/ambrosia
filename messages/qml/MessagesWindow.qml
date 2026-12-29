@@ -857,6 +857,7 @@ Window {
                     model: win.visibleChats
                     ScrollKeeper {
                         scopeKey: win.searchQuery + "|" + win.chatFilter
+                        keyRole: "guid"
                     }
 
                     delegate: Item {
@@ -1614,6 +1615,7 @@ Window {
                 model: visibleMessages
                 ScrollKeeper {
                     scopeKey: MessagesClient.activeChatGuid
+                    keyRole: "guid"
                     stickToBottom: true
                 }
                 footer: Column {
