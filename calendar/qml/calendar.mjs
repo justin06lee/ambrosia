@@ -76,8 +76,9 @@ export function minutesBetween(from, to) {
 }
 
 function order(a, b) {
-    const left = a.date + "T" + a.time, right = b.date + "T" + b.time;
-    return left < right ? -1 : left > right ? 1 : 0;
+    if (a.date !== b.date)
+        return a.date < b.date ? -1 : 1;
+    return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
 }
 
 export function samePoint(a, b) {
@@ -929,6 +930,7 @@ export function setAvailability(each, value) {
 const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-WR-CALDESC", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SUBSCRIPTION-URL", "X-AMBROSIA-IGNORE-ALERTS"];
 const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
                     "RRULE", "TRANSP", "ATTENDEE", "X-APPLE-TRAVEL-DURATION"];
+const eventKnownSet = new Set(eventKnown);
 
 // A DATE or DATE-TIME as this computer's day and time (none for a day):
 // one written in UTC, or for another zone (`line`: the line it stands
@@ -958,20 +960,53 @@ function sameTimes(kept, event) {
 
 // A VEVENT read, or null where it says no start (kept as it came).
 function event(part, fallback) {
-    const text = (name) => {
-        const found = Cal.find(part, name);
-        return found === null ? "" : Cal.unescape(found.value);
-    };
-    const when = (name) => {
-        const found = Cal.find(part, name);
-        return found === null ? 0 : Cal.moment(found.value);
-    };
-    const startLine = Cal.find(part, "DTSTART");
-    const start = startLine === null ? null : pointOf(startLine.value, startLine);
-    if (start === null)
+    let uidProp = null, summaryProp = null, locationProp = null, descProp = null, urlProp = null;
+    let startLine = null, endLine = null, lengthLine = null, ruleLine = null, idLine = null;
+    let lastModProp = null, dtstampProp = null, createdProp = null, transpProp = null, travelProp = null, orgLine = null;
+    let hasExdate = false, hasRdate = false, hasAttendee = false;
+    const extra = [];
+    const props = part.props;
+    for (let i = 0; i < props.length; ++i) {
+        const p = props[i];
+        const name = p.name;
+        if (!eventKnownSet.has(name))
+            extra.push(p);
+        switch (name) {
+        case "DTSTART": if (startLine === null) startLine = p; break;
+        case "DTEND": if (endLine === null) endLine = p; break;
+        case "DURATION": if (lengthLine === null) lengthLine = p; break;
+        case "SUMMARY": if (summaryProp === null) summaryProp = p; break;
+        case "UID": if (uidProp === null) uidProp = p; break;
+        case "LOCATION": if (locationProp === null) locationProp = p; break;
+        case "DESCRIPTION": if (descProp === null) descProp = p; break;
+        case "URL": if (urlProp === null) urlProp = p; break;
+        case "RRULE": if (ruleLine === null) ruleLine = p; break;
+        case "RECURRENCE-ID": if (idLine === null) idLine = p; break;
+        case "LAST-MODIFIED": if (lastModProp === null) lastModProp = p; break;
+        case "DTSTAMP": if (dtstampProp === null) dtstampProp = p; break;
+        case "CREATED": if (createdProp === null) createdProp = p; break;
+        case "TRANSP": if (transpProp === null) transpProp = p; break;
+        case "X-APPLE-TRAVEL-DURATION": if (travelProp === null) travelProp = p; break;
+        case "ORGANIZER": if (orgLine === null) orgLine = p; break;
+        case "EXDATE": hasExdate = true; break;
+        case "RDATE": hasRdate = true; break;
+        case "ATTENDEE": hasAttendee = true; break;
+        }
+    }
+    if (startLine === null)
         return null;
+    const startRead = Cal.readDate(startLine.value);
+    if (startRead === null)
+        return null;
+    const startZone = startLine.params.length === 0 ? "" : Cal.zoneOf(startLine);
+    let start;
+    if (!startRead.utc && startZone === "") {
+        start = { date: startRead.date, time: startRead.time };
+    } else {
+        const at = startZone === "" ? Cal.moment(startLine.value) : Cal.momentIn(startLine.value, startZone);
+        start = { date: dayOf(at), time: timeOf(at) };
+    }
     const allDay = start.time === "";
-    const endLine = Cal.find(part, "DTEND"), lengthLine = Cal.find(part, "DURATION");
     let end = endLine === null ? null : pointOf(endLine.value, endLine);
     if (end === null && lengthLine !== null) {
         const length = duration(lengthLine.value);
@@ -984,36 +1019,47 @@ function event(part, fallback) {
     } else if (end === null || end.time === "" || order(end, start) < 0) {
         end = { date: start.date, time: start.time };
     }
-    const ruleLine = Cal.find(part, "RRULE");
     const repeat = ruleLine === null ? null : readRule(ruleLine.value, start);
     // The days taken out of it (EXDATE) and explicit extra dates (RDATE).
     const excluded = [];
     const rdates = [];
-    for (const line of part.props) {
-        if (line.name === "EXDATE") {
-            for (const value of line.value.split(",")) {
-                const point = pointOf(value, line);
-                if (point !== null)
-                    excluded.push(point.date);
-            }
-        } else if (line.name === "RDATE") {
-            for (const value of line.value.split(",")) {
-                const point = pointOf(value, line);
-                if (point !== null && !rdates.includes(point.date))
-                    rdates.push(point.date);
+    const attendees = [];
+    if (hasExdate || hasRdate || hasAttendee) {
+        for (let i = 0; i < props.length; ++i) {
+            const line = props[i];
+            if (line.name === "EXDATE") {
+                for (const value of line.value.split(",")) {
+                    const point = pointOf(value, line);
+                    if (point !== null)
+                        excluded.push(point.date);
+                }
+            } else if (line.name === "RDATE") {
+                for (const value of line.value.split(",")) {
+                    const point = pointOf(value, line);
+                    if (point !== null && !rdates.includes(point.date))
+                        rdates.push(point.date);
+                }
+            } else if (line.name === "ATTENDEE") {
+                const val = String(line.value ?? "").trim();
+                const email = val.replace(/^mailto:/i, "").trim();
+                const cn = Cal.unescape(Cal.param(line, "CN")).trim();
+                const status = (Cal.param(line, "PARTSTAT").trim().toUpperCase()) || "NEEDS-ACTION";
+                attendees.push({ email: email, name: cn, status: status, kept: line });
             }
         }
     }
-    const idLine = Cal.find(part, "RECURRENCE-ID");
     // Collect all displayable VALARMs so multiple alerts are shown, edited,
     // and written back verbatim when unchanged.
     const alarmParts = [];
-    const consumedAlarms = new Set();
-    for (const inner of part.parts) {
-        const offset = alarmOffset(inner, start, end, repeat !== null);
-        if (offset !== null) {
-            alarmParts.push({ part: inner, alert: offset });
-            consumedAlarms.add(inner);
+    let consumedAlarms = null;
+    if (part.parts.length > 0) {
+        consumedAlarms = new Set();
+        for (const inner of part.parts) {
+            const offset = alarmOffset(inner, start, end, repeat !== null);
+            if (offset !== null) {
+                alarmParts.push({ part: inner, alert: offset });
+                consumedAlarms.add(inner);
+            }
         }
     }
     const alarm = alarmParts.length > 0 ? alarmParts[0] : null;
@@ -1022,32 +1068,28 @@ function event(part, fallback) {
         if (alarmParts[i].alert !== alarm.alert && !extraAlerts.includes(alarmParts[i].alert))
             extraAlerts.push(alarmParts[i].alert);
     }
-    const explicitStamp = when("LAST-MODIFIED") || when("DTSTAMP");
+    const explicitStamp = (lastModProp !== null ? Cal.moment(lastModProp.value) : 0) || (dtstampProp !== null ? Cal.moment(dtstampProp.value) : 0);
     const modified = explicitStamp || fallback;
-    const transpRaw = text("TRANSP").trim().toUpperCase();
-    const travelRaw = text("X-APPLE-TRAVEL-DURATION").trim();
+    const transpRaw = transpProp === null ? "" : Cal.unescape(transpProp.value).trim().toUpperCase();
+    const travelRaw = travelProp === null ? "" : Cal.unescape(travelProp.value).trim();
     const travelMinutes = travelRaw !== "" ? duration(travelRaw) : 0;
-    const orgLine = Cal.find(part, "ORGANIZER");
     const organizer = orgLine === null ? null : {
         name: Cal.unescape(Cal.param(orgLine, "CN")).trim(),
         email: String(orgLine.value ?? "").trim().replace(/^mailto:/i, "").trim(),
     };
-    const attendees = [];
-    for (const line of part.props) {
-        if (line.name !== "ATTENDEE")
-            continue;
-        const val = String(line.value ?? "").trim();
-        const email = val.replace(/^mailto:/i, "").trim();
-        const cn = Cal.unescape(Cal.param(line, "CN")).trim();
-        const status = (Cal.param(line, "PARTSTAT").trim().toUpperCase()) || "NEEDS-ACTION";
-        attendees.push({ email: email, name: cn, status: status, kept: line });
-    }
+    const keptLines = [];
+    keptLines.push(startLine);
+    if (endLine !== null)
+        keptLines.push(endLine);
+    else if (lengthLine !== null)
+        keptLines.push(lengthLine);
+    const keptZone = allDay ? "" : (startRead.utc ? "UTC" : startZone);
     return {
-        uid: text("UID") || uid(fallback),
-        title: text("SUMMARY"),
-        location: text("LOCATION"),
-        notes: text("DESCRIPTION"),
-        url: text("URL"),
+        uid: (uidProp === null ? "" : Cal.unescape(uidProp.value)) || uid(fallback),
+        title: summaryProp === null ? "" : Cal.unescape(summaryProp.value),
+        location: locationProp === null ? "" : Cal.unescape(locationProp.value),
+        notes: descProp === null ? "" : Cal.unescape(descProp.value),
+        url: urlProp === null ? "" : Cal.unescape(urlProp.value),
         availability: transpRaw === "TRANSPARENT" ? "free" : "busy",
         availabilityKept: transpRaw,
         organizer: organizer,
@@ -1068,19 +1110,18 @@ function event(part, fallback) {
         // The lines as they came, written back while the times are
         // unchanged (their zone and all), and the zone they name where
         // it is another than here.
-        kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null),
-                zone: allDay ? "" : (Cal.readDate(startLine.value)?.utc ? "UTC" : Cal.zoneOf(startLine)) },
+        kept: { allDay: allDay, start: start, end: end, lines: keptLines, zone: keptZone },
         zone: "",
         alert: alarm === null ? null : alarm.alert,
         extraAlerts: extraAlerts,
         // The alarms as they came, written back while unchanged.
         alarm: alarm,
         alarmParts: alarmParts,
-        created: when("CREATED") || modified,
+        created: (createdProp !== null ? Cal.moment(createdProp.value) : 0) || modified,
         modified: modified,
         modifiedExplicit: explicitStamp > 0,
-        extra: part.props.filter(each => !eventKnown.includes(each.name)),
-        parts: part.parts.filter(inner => !consumedAlarms.has(inner)),
+        extra: extra,
+        parts: consumedAlarms === null ? [] : part.parts.filter(inner => !consumedAlarms.has(inner)),
     };
 }
 
@@ -1510,6 +1551,8 @@ function turned(each, day) {
 
 // When the time round that starts on `day` starts and ends.
 export function spanOn(each, day) {
+    if (day === each.start.date)
+        return { allDay: each.allDay, start: { date: each.start.date, time: each.start.time }, end: { date: each.end.date, time: each.end.time } };
     const by = turned(each, day);
     const start = { date: day, time: each.start.time };
     const end = { date: addDays(day, daysBetween(each.start.date, each.end.date)), time: each.end.time };
@@ -1526,7 +1569,7 @@ function shownAs(calendar, each, day) {
 }
 
 function byStart(a, b) {
-    return order(a.start, b.start) || (a.allDay === b.allDay ? 0 : a.allDay ? -1 : 1) || a.title.localeCompare(b.title) || (a.key < b.key ? -1 : 1);
+    return order(a.start, b.start) || (a.allDay === b.allDay ? 0 : a.allDay ? -1 : 1) || (a.title === b.title ? 0 : a.title.localeCompare(b.title)) || (a.key < b.key ? -1 : 1);
 }
 
 // Everything that shows from one day to another, in the calendars not
@@ -1534,20 +1577,63 @@ function byStart(a, b) {
 // end, last (the last day it shows on), repeats }, by when it starts.
 export function shown(calendars, from, to, hidden) {
     const out = [];
+    let fromWide = "", toWide = "";
     for (const calendar of calendars) {
         if (hidden !== undefined && hidden.includes(calendar.id))
             continue;
         // The times round that a changed copy stands for.
-        const taken = Object.create(null);
-        for (const each of calendar.events) {
-            if (each.recurrence !== null)
-                taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
+        let taken = null;
+        const evs = calendar.events;
+        for (let i = 0; i < evs.length; ++i) {
+            const each = evs[i];
+            if (each.recurrence !== null) {
+                if (taken === null)
+                    taken = Object.create(null);
+                const list = taken[each.uid];
+                if (list === undefined)
+                    taken[each.uid] = [each.recurrence.date];
+                else
+                    list.push(each.recurrence.date);
+            }
         }
-        for (const each of calendar.events) {
+        for (let i = 0; i < evs.length; ++i) {
+            const each = evs[i];
+            // Fast path for non-repeating events without RDATEs (~99% of events).
+            if (each.repeat === null && (!each.rdates || each.rdates.length === 0)) {
+                const startDate = each.start.date;
+                if (startDate > to || each.end.date < from)
+                    continue;
+                if (each.excluded.length > 0 && each.excluded.includes(startDate))
+                    continue;
+                if (each.recurrence === null && taken !== null) {
+                    const skip = taken[each.uid];
+                    if (skip !== undefined && skip.includes(startDate))
+                        continue;
+                }
+                const last = (!each.allDay && each.end.time === "00:00" && each.end.date > startDate)
+                    ? addDays(each.end.date, -1) : each.end.date;
+                out.push({
+                    key: keyOf(calendar, each, startDate), calendar: calendar.id, color: calendar.color, uid: each.uid,
+                    title: each.title, location: each.location, allDay: each.allDay,
+                    start: each.start, end: each.end, last: last, repeats: false,
+                    travelMinutes: !each.allDay && each.travelMinutes > 0 ? each.travelMinutes : 0,
+                });
+                continue;
+            }
             // (One written for another zone may stand a day off its
             // own day, by the clocks: looked for a day wider.)
             const wide = each.repeat !== null && zoneOf(each) !== "" ? 1 : 0;
-            for (const day of occurrences(each, addDays(from, -wide), addDays(to, wide), each.recurrence === null ? taken[each.uid] : undefined)) {
+            let qFrom = from, qTo = to;
+            if (wide !== 0) {
+                if (fromWide === "") {
+                    fromWide = addDays(from, -1);
+                    toWide = addDays(to, 1);
+                }
+                qFrom = fromWide;
+                qTo = toWide;
+            }
+            const skip = (each.recurrence === null && taken !== null) ? taken[each.uid] : undefined;
+            for (const day of occurrences(each, qFrom, qTo, skip)) {
                 const item = shownAs(calendar, each, day);
                 if (wide === 0 || (item.start.date <= to && item.last >= from))
                     out.push(item);
@@ -1631,9 +1717,27 @@ export function shownReminders(lists, from, to, done) {
     return out;
 }
 
+function mergeSorted(a, b) {
+    const out = new Array(a.length + b.length);
+    let i = 0, j = 0, k = 0;
+    while (i < a.length && j < b.length)
+        out[k++] = byStart(a[i], b[j]) <= 0 ? a[i++] : b[j++];
+    while (i < a.length)
+        out[k++] = a[i++];
+    while (j < b.length)
+        out[k++] = b[j++];
+    return out;
+}
+
 // What shows, with the reminders among it.
 export function withReminders(events, lists, from, to, done) {
-    return events.concat(shownReminders(lists, from, to, done)).sort(byStart);
+    const rem = shownReminders(lists, from, to, done);
+    if (rem.length === 0)
+        return events;
+    rem.sort(byStart);
+    if (events.length === 0)
+        return rem;
+    return mergeSorted(events, rem);
 }
 
 // A list's file with a reminder ticked (one that repeats comes due
@@ -1795,42 +1899,78 @@ export function busyDays(calendars, from, to, hidden) {
 export function weekLayout(days, all, rows) {
     const nDays = days.length;
     const first = days[0], last = days[nDays - 1];
-    const here = all.filter(each => each.start.date <= last && each.last >= first);
-    const bar = (each) => !each.reminder && (each.allDay || each.last !== each.start.date);
-    here.sort((a, b) => (bar(a) === bar(b) ? 0 : bar(a) ? -1 : 1) || byStart(a, b));
-    const taken = days.map(() => []);
-    const counts = days.map(() => 0);
-    const more = days.map(() => 0);
-    const candidates = [];
-    for (const each of here) {
-        const from = Math.max(0, daysBetween(first, each.start.date));
-        const to = Math.min(nDays - 1, daysBetween(first, each.last));
-        for (let column = from; column <= to; ++column)
-            ++counts[column];
-        // Only slots < rows can ever be rendered; anything beyond goes directly into `more`.
-        let slot = 0;
-        for (; slot < rows; ++slot) {
-            let free = true;
-            for (let column = from; column <= to; ++column) {
-                if (taken[column][slot]) {
-                    free = false;
-                    break;
-                }
-            }
-            if (free)
-                break;
-        }
-        if (slot < rows) {
-            for (let column = from; column <= to; ++column)
-                taken[column][slot] = true;
-            candidates.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: bar(each), head: each.start.date >= first, tail: each.last <= last });
+    const dayIdx = Object.create(null);
+    for (let c = 0; c < nDays; ++c)
+        dayIdx[days[c]] = c;
+    const bars = [], lines = [];
+    let barsOrdered = true, linesOrdered = true;
+    let prevBar = null, prevLine = null;
+    for (let i = 0; i < all.length; ++i) {
+        const each = all[i];
+        if (each.start.date > last || each.last < first)
+            continue;
+        if (!each.reminder && (each.allDay || each.last !== each.start.date)) {
+            if (barsOrdered && prevBar !== null && byStart(prevBar, each) > 0)
+                barsOrdered = false;
+            prevBar = each;
+            bars.push(each);
         } else {
-            for (let column = from; column <= to; ++column)
-                ++more[column];
+            if (linesOrdered && prevLine !== null && byStart(prevLine, each) > 0)
+                linesOrdered = false;
+            prevLine = each;
+            lines.push(each);
         }
     }
+    if (!barsOrdered)
+        bars.sort(byStart);
+    if (!linesOrdered)
+        lines.sort(byStart);
+    const taken = new Array(nDays);
+    const counts = new Array(nDays);
+    const more = new Array(nDays);
+    for (let c = 0; c < nDays; ++c) {
+        taken[c] = [];
+        counts[c] = 0;
+        more[c] = 0;
+    }
+    const candidates = [];
+    const placeList = (list, isBar) => {
+        for (let i = 0; i < list.length; ++i) {
+            const each = list[i];
+            const fromIdx = dayIdx[each.start.date];
+            const toIdx = dayIdx[each.last];
+            const from = fromIdx !== undefined ? fromIdx : (each.start.date < first ? 0 : Math.max(0, daysBetween(first, each.start.date)));
+            const to = toIdx !== undefined ? toIdx : (each.last > last ? nDays - 1 : Math.min(nDays - 1, daysBetween(first, each.last)));
+            for (let column = from; column <= to; ++column)
+                ++counts[column];
+            // Only slots < rows can ever be rendered; anything beyond goes directly into `more`.
+            let slot = 0;
+            for (; slot < rows; ++slot) {
+                let free = true;
+                for (let column = from; column <= to; ++column) {
+                    if (taken[column][slot]) {
+                        free = false;
+                        break;
+                    }
+                }
+                if (free)
+                    break;
+            }
+            if (slot < rows) {
+                for (let column = from; column <= to; ++column)
+                    taken[column][slot] = true;
+                candidates.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: isBar, head: each.start.date >= first, tail: each.last <= last });
+            } else {
+                for (let column = from; column <= to; ++column)
+                    ++more[column];
+            }
+        }
+    };
+    placeList(bars, true);
+    placeList(lines, false);
     const kept = [];
-    for (const item of candidates) {
+    for (let i = 0; i < candidates.length; ++i) {
+        const item = candidates[i];
         let fits = item.slot < rows - 1;
         if (!fits && item.slot === rows - 1) {
             fits = true;

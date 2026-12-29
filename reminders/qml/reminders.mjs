@@ -666,6 +666,7 @@ export function categorizeGroceries(list, now) {
 }
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
                    "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "X-AMBROSIA-SECTION", "RRULE", "CATEGORIES"];
+const todoKnownSet = new Set(todoKnown);
 
 export function colorOf(value) {
     return Days.colorOf(value, blue);
@@ -1023,29 +1024,48 @@ function listed(value) {
 }
 
 function todo(part, fallback) {
-    const text = (name) => {
-        const found = Cal.find(part, name);
-        return found === null ? "" : Cal.unescape(found.value);
-    };
-    const when = (name) => {
-        const found = Cal.find(part, name);
-        return found === null ? 0 : Cal.moment(found.value);
-    };
-    const dueProp = Cal.find(part, "DUE");
-    const due = dueProp === null ? null : dueOf(dueProp);
-    const ruleProp = Cal.find(part, "RRULE");
-    const status = text("STATUS").trim().toUpperCase();
-    const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
-    const done = status === "COMPLETED" || Cal.find(part, "COMPLETED") !== null || text("PERCENT-COMPLETE").trim() === "100";
-    const priority = Number(text("PRIORITY").trim());
-    // The reminder this one is under: a RELATED-TO that names a parent
-    // (said so, or of no kind). Others are kept as they came.
-    const related = part.props.find(each => each.name === "RELATED-TO" && ["", "PARENT"].includes(Cal.param(each, "RELTYPE").trim().toUpperCase())) ?? null;
+    let uidProp = null, summaryProp = null, descProp = null, dueProp = null, ruleProp = null;
+    let statusProp = null, completedProp = null, pctProp = null, prioProp = null;
+    let lastModProp = null, dtstampProp = null, createdProp = null, flaggedProp = null, urlProp = null, sectionProp = null;
+    let related = null;
     const tags = [];
-    for (const each of part.props) {
-        if (each.name === "CATEGORIES")
-            tags.push(...listed(each.value));
+    const extra = [];
+    const props = part.props;
+    for (let i = 0; i < props.length; ++i) {
+        const p = props[i];
+        const name = p.name;
+        if (name === "RELATED-TO" && related === null && ["", "PARENT"].includes(Cal.param(p, "RELTYPE").trim().toUpperCase())) {
+            related = p;
+            continue;
+        }
+        if (!todoKnownSet.has(name))
+            extra.push(p);
+        switch (name) {
+        case "UID": if (uidProp === null) uidProp = p; break;
+        case "SUMMARY": if (summaryProp === null) summaryProp = p; break;
+        case "DESCRIPTION": if (descProp === null) descProp = p; break;
+        case "DUE": if (dueProp === null) dueProp = p; break;
+        case "RRULE": if (ruleProp === null) ruleProp = p; break;
+        case "STATUS": if (statusProp === null) statusProp = p; break;
+        case "COMPLETED": if (completedProp === null) completedProp = p; break;
+        case "PERCENT-COMPLETE": if (pctProp === null) pctProp = p; break;
+        case "PRIORITY": if (prioProp === null) prioProp = p; break;
+        case "LAST-MODIFIED": if (lastModProp === null) lastModProp = p; break;
+        case "DTSTAMP": if (dtstampProp === null) dtstampProp = p; break;
+        case "CREATED": if (createdProp === null) createdProp = p; break;
+        case "X-AMBROSIA-FLAGGED": if (flaggedProp === null) flaggedProp = p; break;
+        case "URL": if (urlProp === null) urlProp = p; break;
+        case "X-AMBROSIA-SECTION": if (sectionProp === null) sectionProp = p; break;
+        case "CATEGORIES": tags.push(...listed(p.value)); break;
+        }
     }
+    const due = dueProp === null ? null : dueOf(dueProp);
+    const status = statusProp === null ? "" : Cal.unescape(statusProp.value).trim().toUpperCase();
+    const modified = (lastModProp !== null ? Cal.moment(lastModProp.value) : 0)
+        || (dtstampProp !== null ? Cal.moment(dtstampProp.value) : 0) || fallback;
+    const done = status === "COMPLETED" || completedProp !== null
+        || (pctProp !== null && Cal.unescape(pctProp.value).trim() === "100");
+    const priority = prioProp === null ? 0 : Number(Cal.unescape(prioProp.value).trim());
     let early = "";
     let earlyKept = null;
     const keptParts = [];
@@ -1062,9 +1082,9 @@ function todo(part, fallback) {
         keptParts.push(sub);
     }
     return {
-        uid: text("UID") || uid(fallback),
-        title: text("SUMMARY"),
-        notes: text("DESCRIPTION"),
+        uid: (uidProp === null ? "" : Cal.unescape(uidProp.value)) || uid(fallback),
+        title: summaryProp === null ? "" : Cal.unescape(summaryProp.value),
+        notes: descProp === null ? "" : Cal.unescape(descProp.value),
         due: due,
         // The line as it came, written back while the date is unchanged
         // (its zone and all).
@@ -1075,17 +1095,17 @@ function todo(part, fallback) {
         rule: ruleProp === null ? "" : ruleProp.value,
         early: early,
         earlyKept: earlyKept,
-        flagged: text("X-AMBROSIA-FLAGGED").trim().toUpperCase() === "TRUE",
+        flagged: flaggedProp !== null && Cal.unescape(flaggedProp.value).trim().toUpperCase() === "TRUE",
         priority: priority >= 1 && priority <= 9 ? Math.floor(priority) : 0,
-        completed: done ? (when("COMPLETED") || modified || 1) : 0,
+        completed: done ? ((completedProp !== null ? Cal.moment(completedProp.value) : 0) || modified || 1) : 0,
         status: done ? "" : status,
-        created: when("CREATED") || modified,
+        created: (createdProp !== null ? Cal.moment(createdProp.value) : 0) || modified,
         modified: modified,
-        url: text("URL"),
+        url: urlProp === null ? "" : Cal.unescape(urlProp.value),
         parent: related === null ? "" : Cal.unescape(related.value).trim(),
-        section: text("X-AMBROSIA-SECTION").trim(),
-        tags: cleanTags(tags),
-        extra: part.props.filter(each => each !== related && !todoKnown.includes(each.name)),
+        section: sectionProp === null ? "" : Cal.unescape(sectionProp.value).trim(),
+        tags: tags.length === 0 ? [] : cleanTags(tags),
+        extra: extra,
         parts: keptParts,
     };
 }

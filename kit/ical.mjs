@@ -99,24 +99,21 @@ function line(text) {
 // A whole file: the components at its top (one VCALENDAR, as a rule).
 // Lines that are no content line, and an END with no BEGIN, are dropped.
 export function parse(text) {
-    const cleanText = String(text ?? "").replace(/^\uFEFF/, "");
-    const lines = [];
-    for (const raw of cleanText.split(/\r\n|\n|\r/)) {
-        // A line that starts with a space or a tab goes on from the last.
-        if ((raw.startsWith(" ") || raw.startsWith("\t")) && lines.length > 0)
-            lines[lines.length - 1] += raw.slice(1);
-        else if (raw !== "")
-            lines.push(raw);
-    }
+    let cleanText = String(text ?? "");
+    if (cleanText.length > 0 && cleanText.charCodeAt(0) === 0xFEFF)
+        cleanText = cleanText.slice(1);
+    const len = cleanText.length;
     const top = [];
     const open = [];
-    for (const raw of lines) {
+    const consume = (raw) => {
+        if (raw.length === 0)
+            return;
         const read = line(raw);
         if (read === null)
-            continue;
+            return;
         if (read.name === "BEGIN") {
             if (open.length >= 64)
-                continue;
+                return;
             const made = component(read.value.trim().toUpperCase());
             (open.length > 0 ? open[open.length - 1].parts : top).push(made);
             open.push(made);
@@ -132,7 +129,34 @@ export function parse(text) {
         } else if (open.length > 0) {
             open[open.length - 1].props.push(read);
         }
+    };
+    let current = "";
+    let hasCurrent = false;
+    let pos = 0;
+    while (pos < len) {
+        let end = pos;
+        while (end < len) {
+            const ch = cleanText.charCodeAt(end);
+            if (ch === 10 || ch === 13)
+                break;
+            ++end;
+        }
+        const slice = cleanText.slice(pos, end);
+        if (end < len && cleanText.charCodeAt(end) === 13 && end + 1 < len && cleanText.charCodeAt(end + 1) === 10)
+            pos = end + 2;
+        else
+            pos = end + 1;
+        if (slice.length > 0 && (slice.charCodeAt(0) === 32 || slice.charCodeAt(0) === 9) && hasCurrent) {
+            current += slice.slice(1);
+        } else if (slice.length > 0) {
+            if (hasCurrent)
+                consume(current);
+            current = slice;
+            hasCurrent = true;
+        }
     }
+    if (hasCurrent)
+        consume(current);
     return top;
 }
 
@@ -227,31 +251,46 @@ function two(n) {
 }
 
 function daysInMonth(year, month) {
-    const d = new Date(0);
-    d.setUTCFullYear(year, month, 0);
-    return d.getUTCDate();
+    if (month === 2)
+        return (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28;
+    return (month === 4 || month === 6 || month === 9 || month === 11) ? 30 : 31;
+}
+
+function digits2(s, at) {
+    const a = s.charCodeAt(at) - 48, b = s.charCodeAt(at + 1) - 48;
+    return (a >= 0 && a <= 9 && b >= 0 && b <= 9) ? a * 10 + b : -1;
+}
+
+function digits4(s, at) {
+    const hi = digits2(s, at), lo = digits2(s, at + 2);
+    return (hi >= 0 && lo >= 0) ? hi * 100 + lo : -1;
 }
 
 // A DATE or DATE-TIME value: { date: "2026-12-10", time: "09:30" (none for
 // a day), utc } as written, or null when it is neither.
 export function readDate(value) {
     const text = String(value ?? "").trim();
-    const day = /^(\d{4})(\d{2})(\d{2})$/.exec(text);
-    if (day !== null) {
-        const yr = Number(day[1]), mo = Number(day[2]), da = Number(day[3]);
-        if (mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo))
+    const n = text.length;
+    if (n === 8) {
+        const yr = digits4(text, 0), mo = digits2(text, 4), da = digits2(text, 6);
+        if (yr < 0 || mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo))
             return null;
-        return { date: day[1] + "-" + day[2] + "-" + day[3], time: "", utc: false };
+        return { date: text.slice(0, 4) + "-" + text.slice(4, 6) + "-" + text.slice(6, 8), time: "", utc: false };
     }
-    const moment = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)$/i.exec(text);
-    if (moment === null)
-        return null;
-    const yr = Number(moment[1]), mo = Number(moment[2]), da = Number(moment[3]);
-    const hh = Number(moment[4]), mm = Number(moment[5]);
-    const ss = moment[6] !== undefined ? Number(moment[6]) : 0;
-    if (mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo) || hh > 23 || mm > 59 || ss > 60)
-        return null;
-    return { date: moment[1] + "-" + moment[2] + "-" + moment[3], time: moment[4] + ":" + moment[5], utc: moment[7] !== "" };
+    if ((n === 15 || n === 16 || n === 13 || n === 14) && (text.charCodeAt(8) === 84 || text.charCodeAt(8) === 116)) {
+        const lastCh = text.charCodeAt(n - 1);
+        const utc = lastCh === 90 || lastCh === 122;
+        const bodyLen = utc ? n - 1 : n;
+        if (bodyLen !== 15 && bodyLen !== 13)
+            return null;
+        const yr = digits4(text, 0), mo = digits2(text, 4), da = digits2(text, 6);
+        const hh = digits2(text, 9), mm = digits2(text, 11);
+        const ss = bodyLen === 15 ? digits2(text, 13) : 0;
+        if (yr < 0 || mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 60)
+            return null;
+        return { date: text.slice(0, 4) + "-" + text.slice(4, 6) + "-" + text.slice(6, 8), time: text.slice(9, 11) + ":" + text.slice(11, 13), utc: utc };
+    }
+    return null;
 }
 
 // A moment as UTC, as CREATED and COMPLETED are written.
@@ -322,13 +361,26 @@ export function momentIn(value, zone) {
 // A value as a moment (milliseconds): UTC where it says so, else this
 // computer's time; a day is its midnight here. 0 when it can't be read.
 export function moment(value) {
-    const text = String(value).trim();
-    const read = readDate(text);
-    if (read === null)
-        return 0;
-    const [year, month, day] = read.date.split("-").map(Number);
-    const seconds = /T\d{4}(\d{2})/.exec(text);
-    const [hour, minute] = read.time === "" ? [0, 0] : read.time.split(":").map(Number);
-    const second = seconds === null ? 0 : Number(seconds[1]);
-    return read.utc ? Date.UTC(year, month - 1, day, hour, minute, second) : new Date(year, month - 1, day, hour, minute, second).getTime();
+    const text = String(value ?? "").trim();
+    const n = text.length;
+    if (n === 8) {
+        const yr = digits4(text, 0), mo = digits2(text, 4), da = digits2(text, 6);
+        if (yr < 0 || mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo))
+            return 0;
+        return new Date(yr, mo - 1, da, 0, 0, 0).getTime();
+    }
+    if ((n === 15 || n === 16 || n === 13 || n === 14) && (text.charCodeAt(8) === 84 || text.charCodeAt(8) === 116)) {
+        const lastCh = text.charCodeAt(n - 1);
+        const utc = lastCh === 90 || lastCh === 122;
+        const bodyLen = utc ? n - 1 : n;
+        if (bodyLen !== 15 && bodyLen !== 13)
+            return 0;
+        const yr = digits4(text, 0), mo = digits2(text, 4), da = digits2(text, 6);
+        const hh = digits2(text, 9), mm = digits2(text, 11);
+        const ss = bodyLen === 15 ? digits2(text, 13) : 0;
+        if (yr < 0 || mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 60)
+            return 0;
+        return utc ? Date.UTC(yr, mo - 1, da, hh, mm, ss) : new Date(yr, mo - 1, da, hh, mm, ss).getTime();
+    }
+    return 0;
 }
