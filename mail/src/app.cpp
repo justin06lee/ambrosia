@@ -50,9 +50,9 @@ App::App(const Options &options, QObject *parent)
     s_instance = this;
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
-    kitWatchPalette(this, [this] { emit accentChanged(); });
-    kitWatchHighlight(this, [this] {
+    kitWatchPalette(this, [this] { updateDark(); emit accentChanged(); });
     kitWatchClock(this, [this] { emit clockChanged(); });
+    kitWatchHighlight(this, [this] {
         const QString nextFocus = m_options.appearance.isEmpty() ? kitFocusMode() : QString();
         const QStringList nextCustoms = m_options.appearance.isEmpty() ? kitCustomFocusModes() : QStringList();
         const bool focusChanged = (nextFocus != m_focusMode);

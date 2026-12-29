@@ -107,6 +107,26 @@ if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/nul
     kwriteconfig6 --file "$konsole_state" --group MainWindow --key State --delete
     kwriteconfig6 --file "$konsole_state" --group Ambrosia --key toolbars 1
   fi
+  # Sync KDE color scheme with ~/.config/ambrosia/settings.json before starting
+  # Plasma so login-restored services (e.g. ambrosia-files.service) launch in the
+  # matching Dark/Light theme on their very first frame instead of waiting for
+  # ambrosia-shell to finish starting up.
+  amb_settings="$config/ambrosia/settings.json"
+  if [ -r "$amb_settings" ] && command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+    want_scheme=$(awk '
+      /"appearance"[[:space:]]*:[[:space:]]*"dark"/ { app="AmbrosiaDark" }
+      /"appearance"[[:space:]]*:[[:space:]]*"light"/ { app="AmbrosiaLight" }
+      /"dark"[[:space:]]*:[[:space:]]*true/ { dark="AmbrosiaDark" }
+      /"dark"[[:space:]]*:[[:space:]]*false/ { dark="AmbrosiaLight" }
+      END { print (app != "" ? app : dark) }
+    ' "$amb_settings" 2>/dev/null)
+    if [ -n "$want_scheme" ]; then
+      cur_scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true)
+      if [ "$cur_scheme" != "$want_scheme" ]; then
+        QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$want_scheme" >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
 fi
 
 # Open and Save are Files' own panels in every app that asks the desktop

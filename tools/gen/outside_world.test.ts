@@ -795,4 +795,107 @@ Item {
         },
         25000,
     );
+
+    cppTest(
+        "Round ADF: kitWatchPalette coalesces burst ApplicationPaletteChange and ignores per-child/per-window storms",
+        () => {
+            const flags = pkgFlags(["Qt6Core", "Qt6Gui"]);
+            if (!flags) throw new Error("Qt6Core/Qt6Gui pkg-config missing");
+            const tmp = mkdtempSync(join(tmpdir(), "amb-adf-palette-"));
+            try {
+                const src = join(tmp, "test_palette_coalesce.cpp");
+                const bin = join(tmp, "test_palette_coalesce");
+                writeFileSync(
+                    src,
+                    `#include <QGuiApplication>
+#include <QEvent>
+#include <QEventLoop>
+#include <QTimer>
+#include <QWindow>
+#include <cstdio>
+#include "kit/highlight.h"
+
+int main(int argc, char **argv) {
+    QGuiApplication app(argc, argv);
+    int calls = 0;
+    QObject owner;
+    kitWatchPalette(&owner, [&] { ++calls; });
+
+    // Create 50 child objects and 3 windows to simulate a multi-window app (like Files).
+    QList<QObject *> children;
+    for (int i = 0; i < 50; ++i)
+        children.append(new QObject(&owner));
+    QList<QWindow *> wins;
+    for (int i = 0; i < 3; ++i)
+        wins.append(new QWindow());
+
+    // 1) Sending ApplicationPaletteChange ONLY to child objects/windows must NOT trigger the callback!
+    for (QObject *c : children) {
+        QEvent ev(QEvent::ApplicationPaletteChange);
+        QCoreApplication::sendEvent(c, &ev);
+    }
+    for (QWindow *w : wins) {
+        QEvent ev(QEvent::ApplicationPaletteChange);
+        QCoreApplication::sendEvent(w, &ev);
+    }
+    {
+        QEventLoop l;
+        QTimer::singleShot(30, &l, &QEventLoop::quit);
+        l.exec();
+    }
+    if (calls != 0) {
+        std::fprintf(stderr, "expected 0 calls for child-only events, got %d\\n", calls);
+        return 10;
+    }
+
+    // 2) Sending a realistic burst (4 app-level + 50 child + 3 window events) coalesces into EXACTLY 1 call!
+    for (int b = 0; b < 4; ++b) {
+        QEvent appEv(QEvent::ApplicationPaletteChange);
+        QCoreApplication::sendEvent(&app, &appEv);
+        for (QObject *c : children) {
+            QEvent ev(QEvent::ApplicationPaletteChange);
+            QCoreApplication::sendEvent(c, &ev);
+        }
+        for (QWindow *w : wins) {
+            QEvent ev(QEvent::ApplicationPaletteChange);
+            QCoreApplication::sendEvent(w, &ev);
+        }
+    }
+    {
+        QEventLoop l;
+        QTimer::singleShot(30, &l, &QEventLoop::quit);
+        l.exec();
+    }
+    if (calls != 1) {
+        std::fprintf(stderr, "expected 1 coalesced call for burst, got %d\\n", calls);
+        return 11;
+    }
+
+    qDeleteAll(wins);
+    std::printf("ADF_PALETTE_COALESCE_OK\\n");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "c++",
+                    ["-std=c++20", "-O1", `-I${ROOT}`, src, ...flags, "-o", bin],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0)
+                    throw new Error(`c++ adf_palette failed: ${comp.stderr}`);
+                const run = spawnSync(bin, [], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (run.status !== 0)
+                    throw new Error(`adf_palette failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain("ADF_PALETTE_COALESCE_OK");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

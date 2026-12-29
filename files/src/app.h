@@ -210,10 +210,24 @@ private:
     QList<QUrl> m_shareUrls;
     bool m_first = true;
     QQuickWindow *makeWindow(const QUrl &url, const QString &select, const QVariantMap &more);
+    void refreshAppearance(bool notify = true);
     QJsonObject keptOf(QQuickWindow *window) const;
     void left(QQuickWindow *window);
     void keep();
     bool m_keeping = false;
+    QString m_highlightColor = QStringLiteral("auto");
+    bool m_differentiateWithoutColor = false;
+    bool m_reduceMotion = false;
+    bool m_increaseContrast = false;
+    bool m_showBorders = false;
+    bool m_reduceTransparency = false;
+    bool m_wallpaperTint = true;
+    QString m_wallpaperColor;
+    bool m_springLoading = true;
+    int m_springLoadingDelayMs = 750;
+    QString m_sidebarIconSize = QStringLiteral("medium");
+    QString m_folderColor = QStringLiteral("auto");
+    bool m_showWindowTitleIcons = false;
     QList<QPointer<QQuickWindow>> m_windows;
     QList<QJsonObject> m_leaving; // closed by the session, not the user
     QTimer m_keep;
