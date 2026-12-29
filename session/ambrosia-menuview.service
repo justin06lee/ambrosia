@@ -1,0 +1,14 @@
+[Unit]
+Description=Ambrosia global menu registrar view (holds org.kde.kappmenuview before login apps open)
+PartOf=graphical-session.target
+After=plasma-kded6.service
+Before=ambrosia-files.service ambrosia-shell.service
+
+[Service]
+ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
+ExecStart=/usr/bin/dbus-test-tool black-hole --session --name=org.kde.kappmenuview
+Restart=on-failure
+Slice=session.slice
+
+[Install]
+WantedBy=plasma-core.target

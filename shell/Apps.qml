@@ -762,9 +762,10 @@ Singleton {
     }
 
     // Plasma's app menu service only collects apps' menus while a menu view
-    // holds this name on the session bus; the menu bar is that view.
+    // holds this name on the session bus; ambrosia-menuview.service holds it
+    // from plasma-core.target, and this fallback covers standalone shell runs.
     Process {
         running: true
-        command: ["dbus-test-tool", "black-hole", "--session", "--name=org.kde.kappmenuview"]
+        command: ["sh", "-c", "dbus-send --session --dest=org.freedesktop.DBus --print-reply /org/freedesktop/DBus org.freedesktop.DBus.NameHasOwner string:org.kde.kappmenuview 2>/dev/null | grep -q 'boolean true' || exec dbus-test-tool black-hole --session --name=org.kde.kappmenuview"]
     }
 }

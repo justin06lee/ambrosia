@@ -282,4 +282,42 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(calc.frameGeometry.width).toBe(230);
         expect(calc.frameGeometry.height).toBe(408);
     });
+
+    test("Round ADH: login-restored window activates when activeWindow is null, never steals from Welcome/active, and menuview starts before Files", () => {
+        const area: Rect = { x: 0, y: 28, width: 1440, height: 792 };
+        const env = loadTilesScript(area, []);
+        const filesWin = makeWindow({ id: "restored-files", minW: 520, minH: 300, geom: { x: 8, y: 38, width: 800, height: 560 } });
+        env.windows.push(filesWin);
+        env.workspace.activeWindow = null;
+        env.workspace.windowAdded.emit(filesWin);
+        env.flushTimers();
+        expect(env.workspace.activeWindow as MockWindow | null).toBe(filesWin);
+
+        // Refused case: Welcome or another active window must NOT lose focus.
+        const welcome = makeWindow({ id: "welcome", minW: 640, minH: 440, geom: { x: 400, y: 200, width: 640, height: 440 } });
+        env.workspace.activeWindow = welcome;
+        const secondFiles = makeWindow({ id: "restored-files-2", minW: 520, minH: 300, geom: { x: 40, y: 60, width: 800, height: 560 } });
+        env.windows.push(secondFiles);
+        env.workspace.windowAdded.emit(secondFiles);
+        env.flushTimers();
+        expect(env.workspace.activeWindow).toBe(welcome);
+
+        // Refused case: minimized restored window is not activated.
+        env.workspace.activeWindow = null;
+        const minWin = makeWindow({ id: "restored-min", minW: 520, minH: 300, geom: { x: 8, y: 38, width: 800, height: 560 } });
+        minWin.minimized = true;
+        env.windows.push(minWin);
+        env.workspace.windowAdded.emit(minWin);
+        env.flushTimers();
+        expect(env.workspace.activeWindow).toBeNull();
+
+        // Systemd ordering & MenuBar fallback check.
+        const mvSvc = readFileSync(join(ROOT, "session/ambrosia-menuview.service"), "utf8");
+        expect(mvSvc).toContain("org.kde.kappmenuview");
+        expect(mvSvc).toContain("Before=ambrosia-files.service");
+        const filesSvc = readFileSync(join(ROOT, "files/ambrosia-files.service"), "utf8");
+        expect(filesSvc).toContain("ambrosia-menuview.service");
+        const menuBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuBar).toContain('Apps.activeName === "Files" && bar.appTitles.length === 0');
+    });
 });
