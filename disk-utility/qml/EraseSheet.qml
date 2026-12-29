@@ -296,61 +296,22 @@ Item {
             color: sheet.labelInk
         }
 
-        Rectangle {
+        PopupButton {
+            id: fmtPop
+            objectName: "duEraseFormatPopup"
             x: 145
             y: 138
             width: 256
             height: 24
             radius: 6
-            color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 11.5
-                y: 0.5
-                width: parent.width - 33
-                height: parent.height
-                text: sheet.selectedFormat
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: Theme.axesFor(13, sheet.dark)
-                renderType: Text.NativeRendering
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-
-            Canvas {
-                x: parent.width - 18.75
-                y: 5.25
-                width: 10
-                height: 14
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.38;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.1, 5.4); ctx.lineTo(5.0, 2.5); ctx.lineTo(7.9, 5.4);
-                    ctx.moveTo(2.1, 8.6); ctx.lineTo(5.0, 11.5); ctx.lineTo(7.9, 8.6);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: fmtArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.formatOptions.indexOf(sheet.selectedFormat);
-                    sheet.selectedFormat = sheet.formatOptions[(i + 1) % sheet.formatOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Format"
+            items: sheet.formatOptions
+            current: sheet.selectedFormat
+            onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
         }
 
         // Scheme: row (y = 168).
@@ -373,62 +334,23 @@ Item {
             color: sheet.labelInk
         }
 
-        Rectangle {
+        PopupButton {
+            id: schPop
+            objectName: "duEraseSchemePopup"
             visible: sheet.showScheme
             x: 145
             y: 168
             width: 256
             height: 24
             radius: 6
-            color: schArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 11.5
-                y: 0.5
-                width: parent.width - 33
-                height: parent.height
-                text: sheet.selectedScheme
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: Theme.axesFor(13, sheet.dark)
-                renderType: Text.NativeRendering
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-
-            Canvas {
-                x: parent.width - 18.75
-                y: 5.25
-                width: 10
-                height: 14
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.38;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.1, 5.4); ctx.lineTo(5.0, 2.5); ctx.lineTo(7.9, 5.4);
-                    ctx.moveTo(2.1, 8.6); ctx.lineTo(5.0, 11.5); ctx.lineTo(7.9, 8.6);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: schArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.schemeOptions.indexOf(sheet.selectedScheme);
-                    sheet.selectedScheme = sheet.schemeOptions[(i + 1) % sheet.schemeOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Scheme"
+            items: sheet.schemeOptions
+            current: sheet.selectedScheme
+            onChosen: (v) => sheet.selectedScheme = String(v || sheet.selectedScheme)
         }
 
         // Security Options... button (whole-disk mode only: 20, 212, 136.5×24 pt, radius 6).
@@ -534,10 +456,10 @@ Item {
         activeControls: sheet.activeControls
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: if (!fmtPop.menuOpen && !schPop.menuOpen) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !fmtPop.menuOpen && !schPop.menuOpen
         onActivated: sheet.dismiss()
     }
 

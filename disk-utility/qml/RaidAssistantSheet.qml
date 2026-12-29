@@ -95,7 +95,7 @@ Item {
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !formatPop.menuOpen && !chunkPop.menuOpen
         onActivated: sheet.dismiss()
     }
 
@@ -419,61 +419,22 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     verticalAlignment: Text.AlignVCenter
                 }
-                Rectangle {
+                PopupButton {
                     id: formatPop
+                    objectName: "duRaidFormatPopup"
                     x: 154
                     y: 110
                     width: 256
                     height: 24
                     radius: 6
-                    color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-                    Text {
-                        x: 10
-                        width: parent.width - 28
-                        height: parent.height
-                        text: sheet.selectedFormat
-                        color: sheet.btnInk
-                        font.family: Theme.uiFont
-                        font.pixelSize: 13
-                        font.variableAxes: ({ "opsz": 13 })
-                        renderType: Text.NativeRendering
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
-                    }
-                    Canvas {
-                        x: parent.width - 17.5
-                        y: 7
-                        width: 8
-                        height: 10
-                        property color ink: sheet.btnInk
-                        onInkChanged: requestPaint()
-                        onPaint: {
-                            const c = getContext("2d");
-                            if (!c) return;
-                            c.clearRect(0, 0, width, height);
-                            c.strokeStyle = ink;
-                            c.lineWidth = 1.45;
-                            c.lineCap = "round";
-                            c.lineJoin = "round";
-                            c.beginPath();
-                            c.moveTo(1.2, 3.6);
-                            c.lineTo(4.0, 1.0);
-                            c.lineTo(6.8, 3.6);
-                            c.moveTo(1.2, 6.4);
-                            c.lineTo(4.0, 9.0);
-                            c.lineTo(6.8, 6.4);
-                            c.stroke();
-                        }
-                    }
-                    MouseArea {
-                        id: fmtArea
-                        anchors.fill: parent
-                        onClicked: {
-                            const i = sheet.formatOptions.indexOf(sheet.selectedFormat);
-                            sheet.selectedFormat = sheet.formatOptions[(i + 1) % sheet.formatOptions.length];
-                        }
-                    }
+                    dark: sheet.dark
+                    fillColor: sheet.ctrlFill
+                    pressedColor: sheet.ctrlPressed
+                    inkColor: sheet.btnInk
+                    accessibleLabel: "Format"
+                    items: sheet.formatOptions
+                    current: sheet.selectedFormat
+                    onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
                 }
 
                 // Type:
@@ -549,61 +510,22 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     verticalAlignment: Text.AlignVCenter
                 }
-                Rectangle {
+                PopupButton {
                     id: chunkPop
+                    objectName: "duRaidChunkPopup"
                     x: 154
                     y: 190
                     width: 74
                     height: 24
                     radius: 6
-                    color: chunkArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-                    Text {
-                        x: 10
-                        width: parent.width - 26
-                        height: parent.height
-                        text: sheet.selectedChunkSize
-                        color: sheet.btnInk
-                        font.family: Theme.uiFont
-                        font.pixelSize: 13
-                        font.variableAxes: ({ "opsz": 13 })
-                        renderType: Text.NativeRendering
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
-                    }
-                    Canvas {
-                        x: parent.width - 17.5
-                        y: 7
-                        width: 8
-                        height: 10
-                        property color ink: sheet.btnInk
-                        onInkChanged: requestPaint()
-                        onPaint: {
-                            const c = getContext("2d");
-                            if (!c) return;
-                            c.clearRect(0, 0, width, height);
-                            c.strokeStyle = ink;
-                            c.lineWidth = 1.45;
-                            c.lineCap = "round";
-                            c.lineJoin = "round";
-                            c.beginPath();
-                            c.moveTo(1.2, 3.6);
-                            c.lineTo(4.0, 1.0);
-                            c.lineTo(6.8, 3.6);
-                            c.moveTo(1.2, 6.4);
-                            c.lineTo(4.0, 9.0);
-                            c.lineTo(6.8, 6.4);
-                            c.stroke();
-                        }
-                    }
-                    MouseArea {
-                        id: chunkArea
-                        anchors.fill: parent
-                        onClicked: {
-                            const i = sheet.chunkOptions.indexOf(sheet.selectedChunkSize);
-                            sheet.selectedChunkSize = sheet.chunkOptions[(i + 1) % sheet.chunkOptions.length];
-                        }
-                    }
+                    dark: sheet.dark
+                    fillColor: sheet.ctrlFill
+                    pressedColor: sheet.ctrlPressed
+                    inkColor: sheet.btnInk
+                    accessibleLabel: "Chunk size"
+                    items: sheet.chunkOptions
+                    current: sheet.selectedChunkSize
+                    onChosen: (v) => sheet.selectedChunkSize = String(v || sheet.selectedChunkSize)
                 }
 
                 // Automatically rebuild checkbox (154, 222, 16×16)
