@@ -309,7 +309,12 @@ Window {
         const found = hands.lineRange(said);
         if (found.start === undefined)
             return false;
-        edit.select(found.start, found.end);
+        if (hands.largeMode) {
+            const mapped = hands.revealRange(found.start, found.end);
+            edit.select(mapped.localStart, mapped.localEnd);
+        } else {
+            edit.select(found.start, found.end);
+        }
         reveal();
         requestActivate();
         takeKeys();
@@ -355,8 +360,8 @@ Window {
     property var readOnlyUndo: []
     property var readOnlyRedo: []
     readonly property bool styled: rich && !readOnly
-    readonly property bool canUndoAction: readOnlyUndo.length > 0 || (!readOnly && (edit?.canUndo ?? false))
-    readonly property bool canRedoAction: readOnlyRedo.length > 0 || (!readOnly && (edit?.canRedo ?? false))
+    readonly property bool canUndoAction: readOnlyUndo.length > 0 || (!readOnly && (hands.largeMode ? hands.largeCanUndo : (edit?.canUndo ?? false)))
+    readonly property bool canRedoAction: readOnlyRedo.length > 0 || (!readOnly && (hands.largeMode ? hands.largeCanRedo : (edit?.canRedo ?? false)))
     function applyReadOnly(next) {
         // (Qt's TextEdit puts its cursor at the end when this changes:
         // the selection and the place scrolled to are put back.)
@@ -385,6 +390,14 @@ Window {
             applyReadOnly(prev);
             return;
         }
+        if (!readOnly && hands.largeMode && hands.largeCanUndo) {
+            const res = hands.undoLarge();
+            if (res.ok && edit) {
+                edit.cursorPosition = res.localCursor;
+                reveal();
+            }
+            return;
+        }
         if (!readOnly && edit && edit.canUndo)
             edit.undo();
     }
@@ -394,6 +407,14 @@ Window {
             readOnlyUndo = readOnlyUndo.concat([readOnly]);
             readOnlyRedo = readOnlyRedo.slice(0, -1);
             applyReadOnly(next);
+            return;
+        }
+        if (!readOnly && hands.largeMode && hands.largeCanRedo) {
+            const res = hands.redoLarge();
+            if (res.ok && edit) {
+                edit.cursorPosition = res.localCursor;
+                reveal();
+            }
             return;
         }
         if (!readOnly && edit && edit.canRedo)
@@ -1127,7 +1148,7 @@ Window {
         if (file !== "" && !edited)
             App.shareFile(target, file);
         else
-            App.shareText(target, win.name, edit.getText(0, edit.length));
+            App.shareText(target, win.name, hands.largeMode ? hands.text() : edit.getText(0, edit.length));
     }
     // The Print panel, over this window (kit/Printing.qml): the document
     // as a PDF made for the paper chosen there, which starts as the
@@ -1280,6 +1301,12 @@ Window {
                           [{ text: "OK", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
                           (role) => { if (role === "ok") plain(); });
         } else {
+            if (hands.largeMode) {
+                alert.ask("This document is too large to convert to rich text.",
+                          "Plain text documents larger than 256 KB stay in plain text so TextEdit remains responsive.",
+                          [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
             const tabs = Array.from({ length: 12 }, (_, i) => 28 * (i + 1));
             turn({ model: { paragraphs: hands.text().split("\n").map(line => ({
                 align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: tabs, list: null,
@@ -1497,7 +1524,7 @@ Window {
     function startSpeaking() {
         if (!edit)
             return;
-        const spoken = edit.selectedText !== "" ? edit.selectedText : edit.getText(0, edit.length);
+        const spoken = edit.selectedText !== "" ? edit.selectedText : (hands.largeMode ? hands.text() : edit.getText(0, edit.length));
         App.speak(spoken);
     }
     function stopSpeaking() {
@@ -1510,7 +1537,12 @@ Window {
     function show(found) {
         if (found.start === undefined)
             return false;
-        edit.select(found.start, found.end);
+        if (hands.largeMode) {
+            const mapped = hands.revealRange(found.start, found.end);
+            edit.select(mapped.localStart, mapped.localEnd);
+        } else {
+            edit.select(found.start, found.end);
+        }
         reveal();
         return true;
     }
@@ -1520,7 +1552,8 @@ Window {
             find();
             return;
         }
-        show(hands.find(findBar.text, direction < 0 ? edit.selectionStart : edit.selectionEnd, direction < 0));
+        const anchor = direction < 0 ? hands.toGlobal(edit.selectionStart) : hands.toGlobal(edit.selectionEnd);
+        show(hands.find(findBar.text, anchor, direction < 0));
     }
     function endFind() {
         finding = false;
@@ -1569,8 +1602,8 @@ Window {
         document: win.edit ? win.edit.textDocument : null
         cursorPosition: win.edit?.cursorPosition ?? 0
         active: Prefs.spelling && !win.readOnly
-        viewTop: flick.contentY / win.zoom
-        viewBottom: (flick.contentY + flick.height) / win.zoom
+        viewTop: flick.contentY / win.zoom - holder.y
+        viewBottom: (flick.contentY + flick.height) / win.zoom - holder.y
         across: win.edit?.width ?? 0
     }
     Typing { id: typing }
@@ -1708,8 +1741,8 @@ Window {
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
     Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; onActivated: win.act("pageSetup", win.pageSetup); onActivatedAmbiguously: win.act("pageSetup", win.pageSetup) }
     Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
-    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.readOnlyUndo.length > 0; onActivated: win.act("undoReadOnly", win.undoAction); onActivatedAmbiguously: win.act("undoReadOnly", win.undoAction) }
-    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: win.readOnlyRedo.length > 0; onActivated: win.act("redoReadOnly", win.redoAction); onActivatedAmbiguously: win.act("redoReadOnly", win.redoAction) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.readOnlyUndo.length > 0 || (hands.largeMode && !win.readOnly); onActivated: win.act("undoReadOnly", win.undoAction); onActivatedAmbiguously: win.act("undoReadOnly", win.undoAction) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: win.readOnlyRedo.length > 0 || (hands.largeMode && !win.readOnly); onActivated: win.act("redoReadOnly", win.redoAction); onActivatedAmbiguously: win.act("redoReadOnly", win.redoAction) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.app.quit); onActivatedAmbiguously: win.act("quit", win.app.quit) }
     Shortcut { sequences: ["Ctrl+T", "Meta+T"]; enabled: win.rich; onActivated: win.act("fonts", win.showFonts); onActivatedAmbiguously: win.act("fonts", win.showFonts) }
@@ -1814,7 +1847,11 @@ Window {
             renderType: TextEdit.NativeRendering
             leftPadding: Look.plainInset
             rightPadding: Look.plainInset
-            onContentSizeChanged: win.laid += 1
+            onContentSizeChanged: {
+                win.laid += 1;
+                if (hands.largeMode)
+                    hands.setLargeMetrics(implicitHeight, Math.max(100, width - leftPadding - rightPadding));
+            }
             onWidthChanged: win.laid += 1
             onTextChanged: {
                 win.laid += 1;
@@ -1826,6 +1863,15 @@ Window {
             }
             onCursorPositionChanged: win.refreshMathSuggestion()
             Keys.onPressed: (event) => {
+                if (hands.largeMode && !win.readOnly && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+                        && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Z) {
+                    if (event.modifiers & Qt.ShiftModifier)
+                        win.redoAction();
+                    else
+                        win.undoAction();
+                    event.accepted = true;
+                    return;
+                }
                 const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
                 if (event.key === Qt.Key_Tab && bare && win.mathSuggestion !== "") {
                     event.accepted = win.acceptMathSuggestion();
@@ -1895,7 +1941,7 @@ Window {
                         return;
                     const chosen = win.edit.selectedText;
                     if (chosen !== "" && chosen.toLowerCase() === text.toLowerCase())
-                        hands.replace(win.edit.selectionStart, win.edit.selectionEnd, replacement);
+                        hands.replace(hands.toGlobal(win.edit.selectionStart), hands.toGlobal(win.edit.selectionEnd), replacement);
                     win.findNext(1);
                     matches = hands.count(text);
                 }
@@ -1914,7 +1960,7 @@ Window {
                 onTriggered: {
                     findBar.matches = findBar.text === "" ? -1 : hands.count(findBar.text);
                     if (findBar.matches > 0)
-                        win.show(hands.find(findBar.text, win.edit.selectionStart, false));
+                        win.show(hands.find(findBar.text, hands.toGlobal(win.edit.selectionStart), false));
                 }
             }
 
@@ -1924,9 +1970,14 @@ Window {
                 width: parent.width
                 height: parent.height - y
                 contentWidth: win.paged ? Math.max(width, win.paper.width * win.zoom) : width
-                contentHeight: win.paged ? hands.pages * win.pageStep * win.zoom : holder.item ? holder.item.height * win.zoom : height
+                contentHeight: win.paged ? hands.pages * win.pageStep * win.zoom
+                    : (hands.largeMode ? Math.max(hands.largeContentHeight, height / win.zoom) * win.zoom
+                        : (holder.item ? holder.item.height * win.zoom : height))
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
+                onContentYChanged: if (hands.largeMode) hands.syncViewport(contentY / win.zoom, height / win.zoom, Math.max(100, width / win.zoom - 2 * Look.plainInset))
+                onHeightChanged: if (hands.largeMode) hands.syncViewport(contentY / win.zoom, height / win.zoom, Math.max(100, width / win.zoom - 2 * Look.plainInset))
+                onWidthChanged: if (hands.largeMode) hands.syncViewport(contentY / win.zoom, height / win.zoom, Math.max(100, width / win.zoom - 2 * Look.plainInset))
 
                 // Two-finger trackpad pinch-to-zoom (continuous 0.25x–16x, as on macOS).
                 PinchHandler {
@@ -2109,6 +2160,7 @@ Window {
                         // The room the TextEdit leaves either side of its text.
                         readonly property real inset: win.rich ? Look.richInset : Look.plainInset
                         x: win.paged ? win.pageMargin - inset : 0
+                        y: hands.largeMode ? hands.windowY : 0
                         onLoaded: {
                             item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (win.pageMargin - holder.inset) : flick.width / win.zoom);
                             item.height = Qt.binding(() => win.paged ? item.implicitHeight : Math.max(item.implicitHeight, flick.height / win.zoom));
@@ -2979,7 +3031,7 @@ Window {
                 const hasSel = hi > lo;
                 isSel = hasSel;
                 if (typeof hands.stats === "function") {
-                    const st = hasSel ? hands.stats(lo, hi) : hands.stats(-1, -1);
+                    const st = hasSel ? hands.stats(hands.toGlobal(lo), hands.toGlobal(hi)) : hands.stats(-1, -1);
                     chars = st.chars ?? 0;
                     words = st.words ?? 0;
                     lines = st.lines ?? 0;

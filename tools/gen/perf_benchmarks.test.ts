@@ -196,6 +196,10 @@ int main(int argc, char **argv) {
                 if (r.status !== 0) throw new Error(`TextEdit ABO run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
                 console.log("[Round ABO TextEdit 20MB]\n" + r.stdout.trim());
 
+                const setTextMatch = /SETTEXT20MB_MS=([0-9.]+)/.exec(r.stdout);
+                expect(setTextMatch).not.toBeNull();
+                expect(Number(setTextMatch![1])).toBeLessThan(500); // was 12,862 ms!
+
                 const countTheMatch = /COUNT_THE_MS=([0-9.]+) count=(\d+)/.exec(r.stdout);
                 expect(countTheMatch).not.toBeNull();
                 expect(Number(countTheMatch![2])).toBe(10001); // capped cleanly at 10,000+
@@ -919,5 +923,265 @@ Item {
             }
         },
         25000,
+    );
+
+    cppTest(
+        "Round ABY: TextEdit 20 MB real Window+Flickable+TextEdit — fast open, scroll top/mid/bottom, typing, cross-window undo/redo, find/replace, save, 20 MB single-line & readOnly refusal",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aby-textedit-"));
+            try {
+                const bigPath = join(tmp, "big20mb.txt");
+                const outPath = join(tmp, "big20mb_saved.txt");
+                const line = "The quick brown fox jumps over the lazy dog while auditing Ambrosia TextEdit performance on large documents.\n";
+                // Put unique markers near start, middle (~line 95,000), and end (~line 189,995)
+                const part1 = "TOP_MARKER_0001 " + line.repeat(95000);
+                const part2 = "MID_MARKER_95000 " + line.repeat(94998);
+                const part3 = "END_MARKER_190000 final line\n";
+                writeFileSync(bigPath, part1 + part2 + part3);
+
+                const stubDir = join(tmp, "stubs");
+                mkdirSync(stubDir, { recursive: true });
+                writeFileSync(join(stubDir, "KWindowShadow"), `#pragma once\n#include <QObject>\nclass KWindowShadow : public QObject { public: bool create() { return false; } };\n`);
+                writeFileSync(join(stubDir, "KWindowSystem"), `#pragma once\nclass QWindow; class QString;\nnamespace KWindowSystem { inline void activateWindow(QWindow*) {} inline void setCurrentXdgActivationToken(const QString&) {} }\n`);
+                writeFileSync(join(stubDir, "QPdfDocument"), `#pragma once\n#include <QIODevice>\n#include <QImage>\n#include <QSize>\n#include <QSizeF>\nclass QPdfDocument { public: enum class Status { Null, Loading, Ready, Unloading, Error }; void load(QIODevice *) {} Status status() const { return Status::Null; } int pageCount() const { return 0; } QSizeF pagePointSize(int) const { return {}; } QImage render(int, const QSize &) { return {}; } };\n`);
+                writeFileSync(join(tmp, "shadow_stub.cpp"), `#include "${ROOT}/textedit/src/shadow.h"\nKWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }\n`);
+                writeFileSync(join(tmp, "docx_stub.cpp"), `#include "${ROOT}/textedit/src/docx.h"\nnamespace Docx { bool isZip(const QByteArray &) { return false; } bool read(const QByteArray &, QVariantMap *, QString *, QString *) { return false; } QString write(const QString &, const QVariantMap &, const QList<std::pair<QString, QByteArray>> &) { return {}; } }\n`);
+
+                const qtCflags = pkgCflags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml", "Qt6Widgets", "Qt6PrintSupport"]);
+                const mocApp = join(tmp, "moc_app.cpp");
+                const mocEd = join(tmp, "moc_editor.cpp");
+                runMoc(join(ROOT, "textedit/src/app.h"), mocApp, [`-I${stubDir}`, ...qtCflags]);
+                runMoc(join(ROOT, "textedit/src/editor.h"), mocEd, [`-I${stubDir}`, ...qtCflags]);
+
+                const mainCpp = join(tmp, "test_aby.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/textedit/src/app.h"
+#include "${ROOT}/textedit/src/editor.h"
+#include <QApplication>
+#include <QElapsedTimer>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickTextDocument>
+#include <QQuickWindow>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QUrl>
+#include <cstdio>
+
+#define CHECK(cond, msg) do { if (!(cond)) { std::fprintf(stderr, "FAIL: %s\\n", msg); return 10; } } while (0)
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    const QUrl inUrl = QUrl::fromLocalFile(QString::fromUtf8(argv[1]));
+    const QUrl outUrl = QUrl::fromLocalFile(QString::fromUtf8(argv[2]));
+    App teApp({});
+
+    const QVariantMap res = teApp.read(inUrl, "utf-8");
+    CHECK(res.value("ok").toBool(), "read 20MB failed");
+    const QString orig = res.value("text").toString();
+
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData(R"(
+import QtQuick
+Window {
+    width: 680; height: 480; visible: true
+    Flickable {
+        id: fl; objectName: "fl"
+        anchors.fill: parent
+        contentWidth: width
+        TextEdit {
+            id: ed; objectName: "ed"
+            width: fl.width
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.Wrap
+            font.family: "Menlo"; font.pointSize: 12
+        }
+    }
+}
+)", QUrl());
+    std::unique_ptr<QObject> root(comp.create());
+    auto *win = qobject_cast<QQuickWindow *>(root.get());
+    CHECK(win != nullptr, "window create failed");
+    auto *teItem = win->findChild<QQuickItem *>("ed");
+    auto *qtd = teItem->property("textDocument").value<QQuickTextDocument *>();
+    QTextDocument *doc = qtd->textDocument();
+
+    Editor ed;
+    ed.setDocument(qtd);
+
+    // 1. Open 20 MB plain text + event loop paint
+    QElapsedTimer t;
+    t.start();
+    ed.setText(orig);
+    QCoreApplication::processEvents();
+    const double openMs = t.nsecsElapsed() / 1e6;
+    CHECK(ed.largeMode(), "expected largeMode=true on 20MB");
+    CHECK(!ed.modified(), "expected modified=false on fresh open");
+    CHECK(doc->toPlainText().contains("TOP_MARKER_0001"), "top window missing TOP_MARKER_0001");
+    CHECK(ed.largeContentHeight() > 1000000.0, "largeContentHeight too small");
+
+    const QVariantMap st0 = ed.stats(-1, -1);
+    const int origChars = st0.value("chars").toInt();
+    const int origWords = st0.value("words").toInt();
+    const int origLines = st0.value("lines").toInt();
+    CHECK(origChars == orig.size(), "initial char count mismatch");
+
+    // 2. Type at line 0 and measure keystroke + event loop latency
+    t.restart();
+    {
+        QTextCursor cur(doc);
+        cur.setPosition(0);
+        cur.insertText("HELLO ");
+    }
+    QCoreApplication::processEvents();
+    const double typeTopMs = t.nsecsElapsed() / 1e6;
+    CHECK(ed.modified(), "modified should be true after typing");
+    CHECK(ed.largeCanUndo(), "largeCanUndo should be true");
+    const QVariantMap stAfterTop = ed.stats(-1, -1);
+    CHECK(stAfterTop.value("chars").toInt() == origChars + 6, "chars after top insert mismatch");
+    CHECK(stAfterTop.value("words").toInt() == origWords + 1, "words after top insert mismatch");
+
+    // 3. Scroll to middle (~50%) and bottom (~100%)
+    t.restart();
+    ed.syncViewport(ed.largeContentHeight() * 0.5, 480.0, 660.0);
+    QCoreApplication::processEvents();
+    const double scrollMidMs = t.nsecsElapsed() / 1e6;
+    CHECK(ed.windowY() > 100000.0, "windowY did not move to middle");
+    CHECK(!doc->toPlainText().contains("TOP_MARKER_0001"), "middle window should not hold top marker");
+
+    // Find MID_MARKER_95000, reveal it, and edit there!
+    t.restart();
+    const QVariantMap midHit = ed.find("MID_MARKER_95000", 0, false);
+    const double findMidMs = t.nsecsElapsed() / 1e6;
+    CHECK(midHit.contains("start"), "MID_MARKER_95000 not found");
+    const QVariantMap revMid = ed.revealRange(midHit.value("start").toInt(), midHit.value("end").toInt());
+    CHECK(doc->toPlainText().mid(revMid.value("localStart").toInt(), 16) == "MID_MARKER_95000", "revealRange mid mismatch");
+
+    t.restart();
+    {
+        QTextCursor cur(doc);
+        cur.setPosition(revMid.value("localStart").toInt());
+        cur.insertText("EDITED_MID ");
+    }
+    QCoreApplication::processEvents();
+    const double typeMidMs = t.nsecsElapsed() / 1e6;
+    CHECK(ed.stats(-1, -1).value("words").toInt() == origWords + 2, "words after mid insert mismatch");
+
+    // Scroll to bottom and verify END_MARKER_190000
+    t.restart();
+    ed.syncViewport(ed.largeContentHeight() - 480.0, 480.0, 660.0);
+    QCoreApplication::processEvents();
+    const double scrollBotMs = t.nsecsElapsed() / 1e6;
+    CHECK(doc->toPlainText().contains("END_MARKER_190000"), "bottom window missing END_MARKER_190000");
+
+    // 4. Save edited 20 MB document and verify exact round-trip bytes on disk
+    const QString editedFull = ed.text();
+    CHECK(editedFull.startsWith("HELLO TOP_MARKER_0001 "), "edited text missing top edit");
+    CHECK(editedFull.contains("EDITED_MID MID_MARKER_95000 "), "edited text missing mid edit");
+    CHECK(editedFull.endsWith("END_MARKER_190000 final line\\n"), "edited text missing end marker");
+    const QString werr = teApp.write(outUrl, editedFull, false, "utf-8");
+    CHECK(werr.isEmpty(), "save edited 20MB failed");
+    const QVariantMap reRead = teApp.read(outUrl, "utf-8");
+    CHECK(reRead.value("ok").toBool() && reRead.value("text").toString() == editedFull, "disk round-trip mismatch");
+
+    // 5. Cross-window Undo twice -> back to exact original & unmodified; then Redo twice!
+    const QVariantMap u1 = ed.undoLarge();
+    CHECK(u1.value("ok").toBool(), "undo 1 failed");
+    CHECK(!ed.text().contains("EDITED_MID "), "undo 1 did not remove EDITED_MID");
+    CHECK(ed.modified(), "still modified after 1 undo");
+
+    const QVariantMap u2 = ed.undoLarge();
+    CHECK(u2.value("ok").toBool(), "undo 2 failed");
+    CHECK(ed.text() == orig, "undo 2 did not restore exact original 20MB text");
+    CHECK(!ed.modified(), "modified should be false after undoing to clean state");
+    CHECK(ed.largeCanRedo(), "largeCanRedo should be true");
+
+    const QVariantMap r1 = ed.redoLarge();
+    const QVariantMap r2 = ed.redoLarge();
+    CHECK(r1.value("ok").toBool() && r2.value("ok").toBool(), "redo failed");
+    CHECK(ed.text() == editedFull, "redo did not restore exact edited 20MB text");
+
+    // 6. Read-only refusal: replace, replaceAll, undoLarge, redoLarge must all refuse
+    ed.setProperty("readOnly", true);
+    const QString beforeRo = ed.text();
+    ed.replace(0, 5, "NOPE");
+    CHECK(ed.replaceAll("TOP_MARKER_0001", "NOPE") == 0, "readOnly replaceAll should return 0");
+    CHECK(!ed.undoLarge().value("ok").toBool(), "readOnly undoLarge should refuse");
+    CHECK(ed.text() == beforeRo, "readOnly allowed mutation");
+    ed.setProperty("readOnly", false);
+
+    // 7. Edge case: 20 MB single-line file (0 newlines!)
+    QString oneLine(20 * 1024 * 1024, QLatin1Char('a'));
+    oneLine.replace(10 * 1024 * 1024, 12, "NEEDLE_10MB!");
+    t.restart();
+    ed.setText(oneLine);
+    QCoreApplication::processEvents();
+    const double oneLineMs = t.nsecsElapsed() / 1e6;
+    CHECK(ed.largeMode(), "20MB single-line should use largeMode");
+    const QVariantMap nHit = ed.find("NEEDLE_10MB!", 0, false);
+    CHECK(nHit.value("start").toInt() == 10 * 1024 * 1024, "20MB single-line needle offset mismatch");
+    CHECK(ed.stats(-1, -1).value("lines").toInt() == 1, "20MB single-line should report 1 line");
+
+    // 8. Small file & empty file stay in normal mode (largeMode=false)
+    ed.setText("small file\\nline two");
+    CHECK(!ed.largeMode(), "small file should not enter largeMode");
+    CHECK(ed.stats(-1, -1).value("words").toInt() == 4, "small file words mismatch");
+    ed.setText("");
+    CHECK(!ed.largeMode() && ed.empty(), "empty file check failed");
+    CHECK(ed.stats(-1, -1).value("chars").toInt() == 0, "empty file stats mismatch");
+
+    std::printf("ABY_OPEN20MB_MS=%.2f TYPE_TOP_MS=%.2f SCROLL_MID_MS=%.2f FIND_MID_MS=%.2f TYPE_MID_MS=%.2f SCROLL_BOT_MS=%.2f ONELINE20MB_MS=%.2f\\n",
+        openMs, typeTopMs, scrollMidMs, findMidMs, typeMidMs, scrollBotMs, oneLineMs);
+    return 0;
+}
+`,
+                );
+
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Quick", "Qt6Qml", "Qt6DBus", "Qt6PrintSupport"])!;
+                const bin = join(tmp, "test_aby");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        `-I${stubDir}`, `-I${ROOT}/textedit/src`,
+                        mainCpp,
+                        join(ROOT, "textedit/src/app.cpp"),
+                        join(ROOT, "textedit/src/editor.cpp"),
+                        join(ROOT, "textedit/src/attachments.cpp"),
+                        join(ROOT, "textedit/src/tables.cpp"),
+                        join(tmp, "shadow_stub.cpp"),
+                        join(tmp, "docx_stub.cpp"),
+                        mocApp, mocEd,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`TextEdit ABY compile failed:\n${c.stderr}`);
+
+                const r = spawnSync(bin, [bigPath, outPath], {
+                    encoding: "utf8",
+                    timeout: 30000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (r.status !== 0) throw new Error(`TextEdit ABY run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                console.log("[Round ABY TextEdit 20MB Windowed]\n" + r.stdout.trim());
+
+                const m = /ABY_OPEN20MB_MS=([0-9.]+) TYPE_TOP_MS=([0-9.]+) SCROLL_MID_MS=([0-9.]+) FIND_MID_MS=([0-9.]+) TYPE_MID_MS=([0-9.]+) SCROLL_BOT_MS=([0-9.]+) ONELINE20MB_MS=([0-9.]+)/.exec(r.stdout);
+                expect(m).not.toBeNull();
+                expect(Number(m![1])).toBeLessThan(500); // open 20MB + paint (was 12,862 ms!)
+                expect(Number(m![2])).toBeLessThan(50);  // keystroke at top (was 8,492 ms!)
+                expect(Number(m![3])).toBeLessThan(200); // scroll to middle
+                expect(Number(m![4])).toBeLessThan(80);  // find at line 95,000
+                expect(Number(m![5])).toBeLessThan(50);  // keystroke at middle
+                expect(Number(m![6])).toBeLessThan(200); // scroll to bottom
+                expect(Number(m![7])).toBeLessThan(500); // 20MB single-line open
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        35000,
     );
 });

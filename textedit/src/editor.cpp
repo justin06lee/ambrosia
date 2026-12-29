@@ -756,7 +756,7 @@ int Editor::pages() const
 void Editor::page()
 {
     QTextDocument *document = text_();
-    if (!document || m_paging)
+    if (!document || m_paging || m_largeMode)
         return;
     m_paging = true;
     const bool paged = m_pageHeight > 0;
@@ -864,18 +864,33 @@ void Editor::setSelectionEnd(int position)
 
 bool Editor::modified() const
 {
+    if (m_largeMode)
+        return m_largeModified;
     const QTextDocument *document = text_();
     return document && document->isModified();
 }
 
 void Editor::setModified(bool modified)
 {
+    if (m_largeMode) {
+        if (!modified)
+            m_largeCleanIndex = m_largeUndoIndex;
+        else if (m_largeCleanIndex == m_largeUndoIndex)
+            m_largeCleanIndex = -1;
+        if (m_largeModified != modified) {
+            m_largeModified = modified;
+            Q_EMIT modifiedChanged();
+        }
+        return;
+    }
     if (QTextDocument *document = text_())
         document->setModified(modified);
 }
 
 bool Editor::empty() const
 {
+    if (m_largeMode)
+        return m_before.isEmpty() && m_windowShadow.isEmpty() && m_after.isEmpty();
     const QTextDocument *document = text_();
     return !document || document->isEmpty();
 }
@@ -884,6 +899,69 @@ void Editor::contentsChanged(int position, int removed, int added)
 {
     if (m_loading)
         return;
+    if (m_largeMode) {
+        QTextDocument *document = text_();
+        if (!document)
+            return;
+        const int oldLen = int(m_windowShadow.size());
+        const int pos = qBound(0, position, oldLen);
+        const int rem = qBound(0, removed, oldLen - pos);
+        const int maxDoc = qMax(0, document->characterCount() - 1);
+        const int insEnd = qBound(pos, pos + qMax(0, added), maxDoc);
+        QString inserted;
+        if (insEnd > pos) {
+            QTextCursor cur(document);
+            cur.setPosition(pos);
+            cur.setPosition(insEnd, QTextCursor::KeepAnchor);
+            inserted = cur.selectedText();
+            inserted.replace(QChar(0x2029), QLatin1Char('\n'));
+        }
+        const QString removedText = m_windowShadow.mid(pos, rem);
+        if (removedText == inserted)
+            return;
+        m_windowShadow.replace(pos, rem, inserted);
+        const int globalPos = int(m_before.size()) + pos;
+        if (m_largeUndoIndex < m_largeUndo.size())
+            m_largeUndo.resize(m_largeUndoIndex);
+        if (m_largeCleanIndex > m_largeUndoIndex)
+            m_largeCleanIndex = -1;
+        bool coalesced = false;
+        if (m_largeUndoIndex > 0) {
+            LargeEdit &prev = m_largeUndo[m_largeUndoIndex - 1];
+            // Coalesce consecutive non-whitespace single-character typing
+            if (removedText.isEmpty() && inserted.size() == 1 && !inserted.at(0).isSpace()
+                    && prev.removed.isEmpty() && !prev.inserted.isEmpty() && prev.inserted.size() < 256
+                    && !prev.inserted.back().isSpace() && prev.pos + prev.inserted.size() == globalPos) {
+                prev.inserted.append(inserted);
+                coalesced = true;
+            } else if (inserted.isEmpty() && removedText.size() == 1 && !removedText.at(0).isSpace()
+                    && prev.inserted.isEmpty() && !prev.removed.isEmpty() && prev.removed.size() < 256
+                    && !prev.removed.front().isSpace() && globalPos + 1 == prev.pos) {
+                prev.pos = globalPos;
+                prev.removed.prepend(removedText);
+                coalesced = true;
+            }
+        }
+        if (!coalesced) {
+            m_largeUndo.append(LargeEdit{globalPos, removedText, inserted});
+            m_largeUndoIndex = int(m_largeUndo.size());
+            constexpr int kMaxUndoOps = 512;
+            if (m_largeUndo.size() > kMaxUndoOps) {
+                const int drop = int(m_largeUndo.size()) - kMaxUndoOps;
+                m_largeUndo.erase(m_largeUndo.begin(), m_largeUndo.begin() + drop);
+                m_largeUndoIndex -= drop;
+                m_largeCleanIndex = (m_largeCleanIndex >= drop) ? (m_largeCleanIndex - drop) : -1;
+            }
+        }
+        const bool nextMod = (m_largeUndoIndex != m_largeCleanIndex);
+        if (m_largeModified != nextMod) {
+            m_largeModified = nextMod;
+            Q_EMIT modifiedChanged();
+        }
+        Q_EMIT largeUndoChanged();
+        m_changed.start();
+        return;
+    }
     // (Where text was put in, as against a change of looks, which Qt
     // reports as so many characters taken out and put back.)
     if (added > removed) {
@@ -1938,6 +2016,32 @@ QVariantMap Editor::lineRange(const QString &said) const
     const QRegularExpressionMatch match = pattern.match(said);
     if (!document || !match.hasMatch())
         return {};
+    if (m_largeMode) {
+        const QString full = m_before + m_windowShadow + m_after;
+        QList<int> starts;
+        starts.append(0);
+        const int len = int(full.size());
+        for (int i = 0; i < len; ++i) {
+            if (full.at(i) == QLatin1Char('\n'))
+                starts.append(i + 1);
+        }
+        const int globalStart = int(m_before.size()) + m_start;
+        auto it = std::upper_bound(starts.cbegin(), starts.cend(), globalStart);
+        const int here = qMax(0, int(it - starts.cbegin()) - 1);
+        const QString sign = match.captured(1);
+        qint64 first = match.captured(2).toLongLong(), last = match.captured(3).isEmpty() ? -1 : match.captured(3).toLongLong();
+        if (sign == QLatin1String("+"))
+            first = here + 1 + first;
+        else if (sign == QLatin1String("-"))
+            first = here + 1 - first;
+        if (last < 0 || !sign.isEmpty())
+            last = first;
+        if (first < 1 || last < first || last > starts.size())
+            return {};
+        const int sPos = starts.at(int(first - 1));
+        const int ePos = (last < starts.size()) ? starts.at(int(last)) : len;
+        return {{QStringLiteral("start"), sPos}, {QStringLiteral("end"), ePos}};
+    }
     QList<QTextBlock> lines;
     int here = 0;
     for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
@@ -2413,6 +2517,7 @@ QVariantMap Editor::model() const
 
 void Editor::setModel(const QVariantMap &model, const QUrl &package)
 {
+    exitLargeMode();
     const QString folder = package.toLocalFile();
     QTextDocument *document = text_();
     if (!document)
@@ -2597,8 +2702,523 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
     m_changed.start();
 }
 
+Editor::SegmentStats Editor::scanSegment(QStringView text, int cols, bool skipLeadingLine, bool skipTrailingEmpty)
+{
+    SegmentStats st;
+    const qsizetype n = text.size();
+    st.chars = int(n);
+    if (n == 0)
+        return st;
+    const int safeCols = qMax(16, cols);
+    const QChar *data = text.data();
+    st.startsWord = !data[0].isSpace();
+    st.endsWord = !data[n - 1].isSpace();
+    bool inWord = false;
+    int lineLen = 0;
+    bool firstLine = true;
+    for (qsizetype i = 0; i < n; ++i) {
+        const QChar ch = data[i];
+        if (ch == QLatin1Char('\n') || ch == QChar(0x2028) || ch == QChar(0x2029)) {
+            ++st.newlines;
+            if (!firstLine || !skipLeadingLine)
+                st.visualRows += qMax(1, (lineLen + safeCols - 1) / safeCols);
+            firstLine = false;
+            lineLen = 0;
+            inWord = false;
+        } else {
+            ++lineLen;
+            if (ch.isSpace()) {
+                inWord = false;
+            } else if (!inWord) {
+                inWord = true;
+                ++st.words;
+            }
+        }
+    }
+    if (lineLen > 0 || !skipTrailingEmpty)
+        st.visualRows += qMax(1, (lineLen + safeCols - 1) / safeCols);
+    return st;
+}
+
+int Editor::largeCols() const
+{
+    return qMax(20, int(m_largeTextWidth / qMax(4.0, m_avgCharWidth)));
+}
+
+void Editor::exitLargeMode()
+{
+    const bool was = m_largeMode;
+    m_largeMode = false;
+    m_largeModified = false;
+    m_before.clear();
+    m_windowShadow.clear();
+    m_after.clear();
+    m_beforeStats = {};
+    m_afterStats = {};
+    m_largeUndo.clear();
+    m_largeUndoIndex = 0;
+    m_largeCleanIndex = 0;
+    m_windowY = 0.0;
+    m_windowActualHeight = 0.0;
+    m_largeContentHeight = 0.0;
+    if (was) {
+        Q_EMIT largeModeChanged();
+        Q_EMIT largeLayoutChanged();
+        Q_EMIT largeUndoChanged();
+    }
+}
+
+void Editor::updateLargeLayout()
+{
+    if (!m_largeMode)
+        return;
+    const int cols = largeCols();
+    const SegmentStats winSt = scanSegment(m_windowShadow, cols, false);
+    const qreal estWinH = qMax(1, winSt.visualRows) * m_lineHeight;
+    const qreal winH = (m_windowActualHeight > 0.0) ? m_windowActualHeight : estWinH;
+    const qreal nextY = m_beforeStats.visualRows * m_lineHeight;
+    const qreal nextH = nextY + winH + m_afterStats.visualRows * m_lineHeight;
+    if (!qFuzzyCompare(m_windowY + 1.0, nextY + 1.0) || !qFuzzyCompare(m_largeContentHeight + 1.0, nextH + 1.0)) {
+        m_windowY = nextY;
+        m_largeContentHeight = nextH;
+        Q_EMIT largeLayoutChanged();
+    }
+}
+
+void Editor::loadLargeWindow(const QString &full, int targetChar, int ensureEndChar)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    constexpr int kHalfLines = 180;
+    constexpr int kHalfChars = 32 * 1024;
+    const int len = int(full.size());
+    const int center = qBound(0, targetChar, len);
+    const int reqEnd = ensureEndChar >= 0 ? qBound(center, ensureEndChar, len) : center;
+
+    int winStart = center;
+    int linesBack = 0;
+    const int minStart = qMax(0, center - kHalfChars);
+    while (winStart > minStart && linesBack < kHalfLines) {
+        --winStart;
+        if (full.at(winStart) == QLatin1Char('\n'))
+            ++linesBack;
+    }
+    if (winStart > 0) {
+        // Align to the start of a line (right after '\n') when a newline exists before center.
+        const qsizetype nl = full.indexOf(QLatin1Char('\n'), winStart);
+        if (nl >= 0 && nl < center)
+            winStart = int(nl + 1);
+    }
+
+    int winEnd = reqEnd;
+    int linesFwd = 0;
+    const int maxEnd = qMin(len, qMax(reqEnd + 2048, center + kHalfChars));
+    while (winEnd < maxEnd && linesFwd < kHalfLines) {
+        if (full.at(winEnd) == QLatin1Char('\n'))
+            ++linesFwd;
+        ++winEnd;
+    }
+    if (winEnd < len) {
+        // Align right before '\n' so m_after starts with '\n' and no double newline appears.
+        const qsizetype nl = full.lastIndexOf(QLatin1Char('\n'), winEnd - 1);
+        if (nl >= reqEnd && nl >= winStart)
+            winEnd = int(nl);
+    }
+
+    m_before = full.left(winStart);
+    m_windowShadow = full.mid(winStart, winEnd - winStart);
+    m_after = full.mid(winEnd);
+
+    const QFontMetricsF fm(document->defaultFont());
+    m_lineHeight = qMax(12.0, fm.lineSpacing());
+    m_avgCharWidth = qMax(4.0, fm.horizontalAdvance(QLatin1Char('M')));
+    const int cols = largeCols();
+    m_beforeStats = scanSegment(m_before, cols, false, m_before.endsWith(QLatin1Char('\n')));
+    m_afterStats = scanSegment(m_after, cols, m_after.startsWith(QLatin1Char('\n')), false);
+
+    m_loading = true;
+    m_pendingAt = -1;
+    document->setUndoRedoEnabled(false);
+    document->setPlainText(m_windowShadow);
+    document->setModified(false);
+    m_loading = false;
+
+    m_windowActualHeight = 0.0;
+    updateLargeLayout();
+}
+
+void Editor::syncViewport(qreal viewTop, qreal viewHeight, qreal textWidth)
+{
+    if (!m_largeMode || m_loading)
+        return;
+    if (std::isfinite(textWidth) && textWidth >= 80.0 && qAbs(textWidth - m_largeTextWidth) > 12.0) {
+        m_largeTextWidth = textWidth;
+        const int cols = largeCols();
+        m_beforeStats = scanSegment(m_before, cols, false, m_before.endsWith(QLatin1Char('\n')));
+        m_afterStats = scanSegment(m_after, cols, m_after.startsWith(QLatin1Char('\n')), false);
+        updateLargeLayout();
+    }
+    const qreal winH = m_windowActualHeight > 0.0 ? m_windowActualHeight
+        : qMax(1, scanSegment(m_windowShadow, largeCols(), false).visualRows) * m_lineHeight;
+    const qreal margin = qMin(winH * 0.25, qMax(360.0, viewHeight));
+    const bool needUp = !m_before.isEmpty() && viewTop < m_windowY + margin;
+    const bool needDown = !m_after.isEmpty() && (viewTop + viewHeight) > (m_windowY + winH - margin);
+    if (!needUp && !needDown)
+        return;
+
+    const qreal targetY = qMax(0.0, viewTop + viewHeight * 0.5);
+    const int targetRow = qMax(0, int(targetY / qMax(12.0, m_lineHeight)));
+    const QString full = m_before + m_windowShadow + m_after;
+    const int cols = largeCols();
+    int curRow = 0;
+    int lineLen = 0;
+    int targetChar = int(full.size());
+    const int n = int(full.size());
+    const QChar *data = full.constData();
+    for (int i = 0; i < n; ++i) {
+        if (curRow >= targetRow) {
+            targetChar = i;
+            break;
+        }
+        const QChar ch = data[i];
+        if (ch == QLatin1Char('\n') || ch == QChar(0x2028) || ch == QChar(0x2029)) {
+            curRow += qMax(1, (lineLen + cols - 1) / cols);
+            lineLen = 0;
+        } else {
+            ++lineLen;
+            if (lineLen >= cols) {
+                ++curRow;
+                lineLen = 0;
+            }
+        }
+    }
+    loadLargeWindow(full, targetChar);
+}
+
+void Editor::setLargeMetrics(qreal actualWindowHeight, qreal textWidth)
+{
+    if (!m_largeMode)
+        return;
+    if (std::isfinite(textWidth) && textWidth >= 80.0)
+        m_largeTextWidth = textWidth;
+    if (std::isfinite(actualWindowHeight) && actualWindowHeight > 0.0)
+        m_windowActualHeight = actualWindowHeight;
+    updateLargeLayout();
+}
+
+QVariantMap Editor::revealRange(int globalStart, int globalEnd)
+{
+    if (!m_largeMode)
+        return {{QStringLiteral("localStart"), globalStart}, {QStringLiteral("localEnd"), globalEnd}, {QStringLiteral("windowY"), 0.0}};
+    const int total = int(m_before.size() + m_windowShadow.size() + m_after.size());
+    const int s = qBound(0, globalStart, total);
+    const int e = qBound(s, globalEnd, total);
+    const int wStart = int(m_before.size());
+    const int wEnd = wStart + int(m_windowShadow.size());
+    if (s < wStart || e > wEnd) {
+        const QString full = m_before + m_windowShadow + m_after;
+        loadLargeWindow(full, s, e);
+    }
+    const int newStart = int(m_before.size());
+    const int localStart = qBound(0, s - newStart, int(m_windowShadow.size()));
+    const int localEnd = qBound(localStart, e - newStart, int(m_windowShadow.size()));
+    return {{QStringLiteral("localStart"), localStart}, {QStringLiteral("localEnd"), localEnd}, {QStringLiteral("windowY"), m_windowY}};
+}
+
+QVariantMap Editor::applyLargeUndoRedo(bool isUndo)
+{
+    if (!m_largeMode || m_readOnly)
+        return {};
+    if (isUndo ? m_largeUndoIndex <= 0 : m_largeUndoIndex >= m_largeUndo.size())
+        return {};
+    QTextDocument *document = text_();
+    if (!document)
+        return {};
+
+    const LargeEdit op = isUndo ? m_largeUndo[m_largeUndoIndex - 1] : m_largeUndo[m_largeUndoIndex];
+    const QString &oldText = isUndo ? op.inserted : op.removed;
+    const QString &newText = isUndo ? op.removed : op.inserted;
+    const int gStart = op.pos;
+    const int gEnd = gStart + int(oldText.size());
+
+    const int wStart = int(m_before.size());
+    const int wEnd = wStart + int(m_windowShadow.size());
+    const bool insideWindow = (gStart >= wStart && gEnd <= wEnd && newText.size() <= 64 * 1024);
+
+    if (insideWindow) {
+        const int localPos = gStart - wStart;
+        m_loading = true;
+        QTextCursor cur(document);
+        cur.setPosition(localPos);
+        cur.setPosition(localPos + int(oldText.size()), QTextCursor::KeepAnchor);
+        cur.insertText(newText);
+        m_loading = false;
+        m_windowShadow.replace(localPos, int(oldText.size()), newText);
+    } else {
+        QString full = m_before + m_windowShadow + m_after;
+        const int clampedStart = qBound(0, gStart, int(full.size()));
+        const int clampedLen = qBound(0, int(oldText.size()), int(full.size()) - clampedStart);
+        full.replace(clampedStart, clampedLen, newText);
+        loadLargeWindow(full, clampedStart, clampedStart + int(newText.size()));
+    }
+
+    m_largeUndoIndex += isUndo ? -1 : 1;
+    const bool nextMod = (m_largeUndoIndex != m_largeCleanIndex);
+    if (m_largeModified != nextMod) {
+        m_largeModified = nextMod;
+        Q_EMIT modifiedChanged();
+    }
+    Q_EMIT largeUndoChanged();
+    m_changed.start();
+
+    const int localCursor = qBound(0, (gStart + int(newText.size())) - int(m_before.size()), int(m_windowShadow.size()));
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("localCursor"), localCursor}, {QStringLiteral("windowY"), m_windowY}};
+}
+
+QVariantMap Editor::undoLarge()
+{
+    return applyLargeUndoRedo(true);
+}
+
+QVariantMap Editor::redoLarge()
+{
+    return applyLargeUndoRedo(false);
+}
+
+QVariantMap Editor::findInLarge(const QString &what, int from, bool backward) const
+{
+    if (what.isEmpty())
+        return {};
+    QString needle = what;
+    needle.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    needle.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    needle.replace(QChar(0x2029), QLatin1Char('\n'));
+    const int nLen = int(needle.size());
+    const int bLen = int(m_before.size());
+    const int wLen = int(m_windowShadow.size());
+    const int aLen = int(m_after.size());
+    const int total = bLen + wLen + aLen;
+    if (total < nLen)
+        return {};
+
+    // Helper: search a seam between two adjacent segments if needle.size() > 1
+    auto searchSeamFwd = [&](const QString &left, const QString &right, int seamGlobal, int minPos) -> int {
+        if (nLen <= 1 || left.isEmpty() || right.isEmpty())
+            return -1;
+        const int takeL = qMin(int(left.size()), nLen - 1);
+        const int takeR = qMin(int(right.size()), nLen - 1);
+        const int startG = seamGlobal - takeL;
+        if (startG + takeL + takeR < minPos + nLen)
+            return -1;
+        const QString bridge = left.right(takeL) + right.left(takeR);
+        const int localMin = qMax(0, minPos - startG);
+        const qsizetype hit = bridge.indexOf(needle, localMin, Qt::CaseInsensitive);
+        return hit >= 0 ? startG + int(hit) : -1;
+    };
+    auto searchSeamBack = [&](const QString &left, const QString &right, int seamGlobal, int maxEnd) -> int {
+        if (nLen <= 1 || left.isEmpty() || right.isEmpty())
+            return -1;
+        const int takeL = qMin(int(left.size()), nLen - 1);
+        const int takeR = qMin(int(right.size()), nLen - 1);
+        const int startG = seamGlobal - takeL;
+        if (startG + nLen > maxEnd)
+            return -1;
+        const QString bridge = left.right(takeL) + right.left(takeR);
+        const int maxLocalStart = qMin(int(bridge.size()) - nLen, maxEnd - startG - nLen);
+        if (maxLocalStart < 0)
+            return -1;
+        const qsizetype hit = bridge.lastIndexOf(needle, maxLocalStart, Qt::CaseInsensitive);
+        return hit >= 0 ? startG + int(hit) : -1;
+    };
+
+    auto searchForwardFrom = [&](int startPos) -> int {
+        const int p = qBound(0, startPos, total);
+        if (p < bLen) {
+            const qsizetype hit = m_before.indexOf(needle, p, Qt::CaseInsensitive);
+            if (hit >= 0)
+                return int(hit);
+        }
+        int seam = searchSeamFwd(m_before, m_windowShadow, bLen, p);
+        if (seam >= 0)
+            return seam;
+        if (p < bLen + wLen) {
+            const qsizetype hit = m_windowShadow.indexOf(needle, qMax(0, p - bLen), Qt::CaseInsensitive);
+            if (hit >= 0)
+                return bLen + int(hit);
+        }
+        seam = searchSeamFwd(m_windowShadow, m_after, bLen + wLen, p);
+        if (seam >= 0)
+            return seam;
+        if (wLen == 0) {
+            seam = searchSeamFwd(m_before, m_after, bLen, p);
+            if (seam >= 0)
+                return seam;
+        }
+        const qsizetype hit = m_after.indexOf(needle, qMax(0, p - bLen - wLen), Qt::CaseInsensitive);
+        return hit >= 0 ? bLen + wLen + int(hit) : -1;
+    };
+
+    auto searchBackwardBefore = [&](int endPos) -> int {
+        const int limit = qBound(0, endPos, total);
+        if (limit < nLen)
+            return -1;
+        // m_after
+        if (limit > bLen + wLen) {
+            const int maxLocal = qMin(aLen - nLen, limit - (bLen + wLen) - nLen);
+            if (maxLocal >= 0) {
+                const qsizetype hit = m_after.lastIndexOf(needle, maxLocal, Qt::CaseInsensitive);
+                if (hit >= 0)
+                    return bLen + wLen + int(hit);
+            }
+        }
+        int seam = searchSeamBack(m_windowShadow, m_after, bLen + wLen, limit);
+        if (seam >= 0)
+            return seam;
+        // m_windowShadow
+        if (limit > bLen) {
+            const int maxLocal = qMin(wLen - nLen, limit - bLen - nLen);
+            if (maxLocal >= 0) {
+                const qsizetype hit = m_windowShadow.lastIndexOf(needle, maxLocal, Qt::CaseInsensitive);
+                if (hit >= 0)
+                    return bLen + int(hit);
+            }
+        }
+        seam = searchSeamBack(m_before, m_windowShadow, bLen, limit);
+        if (seam >= 0)
+            return seam;
+        if (wLen == 0) {
+            seam = searchSeamBack(m_before, m_after, bLen, limit);
+            if (seam >= 0)
+                return seam;
+        }
+        const int maxLocal = qMin(bLen - nLen, limit - nLen);
+        if (maxLocal >= 0) {
+            const qsizetype hit = m_before.lastIndexOf(needle, maxLocal, Qt::CaseInsensitive);
+            if (hit >= 0)
+                return int(hit);
+        }
+        return -1;
+    };
+
+    int hit = -1;
+    if (!backward) {
+        hit = searchForwardFrom(from);
+        if (hit < 0 && from > 0)
+            hit = searchForwardFrom(0);
+    } else {
+        hit = searchBackwardBefore(from);
+        if (hit < 0 && from < total)
+            hit = searchBackwardBefore(total);
+    }
+    if (hit < 0)
+        return {};
+    return {{QStringLiteral("start"), hit}, {QStringLiteral("end"), hit + nLen}};
+}
+
+int Editor::countInLarge(const QString &what) const
+{
+    if (what.isEmpty())
+        return 0;
+    constexpr int kMaxMatches = 10001;
+    QString needle = what;
+    needle.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+    needle.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    needle.replace(QChar(0x2029), QLatin1Char('\n'));
+    const qsizetype step = qMax<qsizetype>(1, needle.size());
+    int total = 0;
+    auto scan = [&](const QString &seg) {
+        qsizetype pos = 0;
+        while (total < kMaxMatches && (pos = seg.indexOf(needle, pos, Qt::CaseInsensitive)) >= 0) {
+            ++total;
+            pos += step;
+        }
+    };
+    auto scanSeam = [&](const QString &left, const QString &right) {
+        if (total >= kMaxMatches || needle.size() <= 1 || left.isEmpty() || right.isEmpty())
+            return;
+        const qsizetype takeL = qMin(left.size(), needle.size() - 1);
+        const qsizetype takeR = qMin(right.size(), needle.size() - 1);
+        const QString bridge = left.right(takeL) + right.left(takeR);
+        qsizetype pos = 0;
+        while (total < kMaxMatches && (pos = bridge.indexOf(needle, pos, Qt::CaseInsensitive)) >= 0) {
+            if (pos < takeL && pos + needle.size() > takeL)
+                ++total;
+            pos += step;
+        }
+    };
+    scan(m_before);
+    scanSeam(m_before, m_windowShadow);
+    scan(m_windowShadow);
+    scanSeam(m_windowShadow, m_after);
+    if (m_windowShadow.isEmpty())
+        scanSeam(m_before, m_after);
+    scan(m_after);
+    return total;
+}
+
+QVariantMap Editor::statsInLarge(int start, int end) const
+{
+    const int bLen = int(m_before.size());
+    const int wLen = int(m_windowShadow.size());
+    const int aLen = int(m_after.size());
+    const int total = bLen + wLen + aLen;
+    if (total == 0)
+        return {{QStringLiteral("chars"), 0}, {QStringLiteral("words"), 0}, {QStringLiteral("lines"), 0}};
+
+    const bool hasSelection = start >= 0 && end > start;
+    if (!hasSelection) {
+        const SegmentStats winSt = scanSegment(m_windowShadow, largeCols(), false);
+        int words = m_beforeStats.words + winSt.words + m_afterStats.words;
+        if (m_beforeStats.chars > 0 && winSt.chars > 0 && m_beforeStats.endsWord && winSt.startsWord)
+            --words;
+        const bool leftEndsWord = winSt.chars > 0 ? winSt.endsWord : (m_beforeStats.chars > 0 && m_beforeStats.endsWord);
+        if (leftEndsWord && m_afterStats.chars > 0 && m_afterStats.startsWord)
+            --words;
+        const int newlines = m_beforeStats.newlines + winSt.newlines + m_afterStats.newlines;
+        return {{QStringLiteral("chars"), total}, {QStringLiteral("words"), words}, {QStringLiteral("lines"), newlines + 1}};
+    }
+
+    const int from = qBound(0, start, total);
+    const int to = qBound(from, end, total);
+    if (to <= from)
+        return {{QStringLiteral("chars"), 0}, {QStringLiteral("words"), 0}, {QStringLiteral("lines"), 0}};
+
+    int chars = 0;
+    int words = 0;
+    int newlines = 0;
+    bool inWord = false;
+    auto visit = [&](const QString &seg, int segStart) {
+        const int segEnd = segStart + int(seg.size());
+        const int lo = qMax(from, segStart);
+        const int hi = qMin(to, segEnd);
+        if (hi <= lo)
+            return;
+        const QChar *data = seg.constData();
+        for (int i = lo - segStart; i < hi - segStart; ++i) {
+            const QChar ch = data[i];
+            ++chars;
+            if (ch == QLatin1Char('\n') || ch == QChar(0x2028) || ch == QChar(0x2029)) {
+                ++newlines;
+                inWord = false;
+            } else if (ch.isSpace()) {
+                inWord = false;
+            } else if (!inWord) {
+                inWord = true;
+                ++words;
+            }
+        }
+    };
+    visit(m_before, 0);
+    visit(m_windowShadow, bLen);
+    visit(m_after, bLen + wLen);
+    return {{QStringLiteral("chars"), chars}, {QStringLiteral("words"), words}, {QStringLiteral("lines"), newlines + 1}};
+}
+
 QString Editor::text() const
 {
+    if (m_largeMode)
+        return m_before + m_windowShadow + m_after;
     const QTextDocument *document = text_();
     return document ? document->toPlainText().remove(QChar::ObjectReplacementCharacter) : QString();
 }
@@ -2608,6 +3228,43 @@ void Editor::setText(const QString &text)
     QTextDocument *document = text_();
     if (!document)
         return;
+
+    constexpr qsizetype kLargeThresholdChars = 256 * 1024;
+    constexpr int kLargeThresholdLines = 4000;
+    bool useLarge = text.size() >= kLargeThresholdChars;
+    if (!useLarge) {
+        int nl = 0;
+        const QChar *d = text.constData();
+        for (qsizetype i = 0; i < text.size(); ++i) {
+            if (d[i] == QLatin1Char('\n') && ++nl >= kLargeThresholdLines) {
+                useLarge = true;
+                break;
+            }
+        }
+    }
+
+    if (useLarge) {
+        QString normalized = text;
+        if (normalized.contains(QLatin1Char('\r'))) {
+            normalized.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+            normalized.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+        }
+        const bool wasLarge = m_largeMode;
+        m_largeMode = true;
+        m_largeUndo.clear();
+        m_largeUndoIndex = 0;
+        m_largeCleanIndex = 0;
+        m_largeModified = false;
+        loadLargeWindow(normalized, 0);
+        if (!wasLarge)
+            Q_EMIT largeModeChanged();
+        Q_EMIT largeUndoChanged();
+        Q_EMIT modifiedChanged();
+        m_changed.start();
+        return;
+    }
+
+    exitLargeMode();
     m_loading = true;
     m_pendingAt = -1;
     document->setUndoRedoEnabled(false);
@@ -2620,6 +3277,7 @@ void Editor::setText(const QString &text)
 
 void Editor::startRich()
 {
+    exitLargeMode();
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -2640,6 +3298,8 @@ void Editor::startRich()
 
 QVariantMap Editor::find(const QString &what, int from, bool backward) const
 {
+    if (m_largeMode)
+        return findInLarge(what, from, backward);
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return {};
@@ -2654,6 +3314,8 @@ QVariantMap Editor::find(const QString &what, int from, bool backward) const
 
 int Editor::count(const QString &what) const
 {
+    if (m_largeMode)
+        return countInLarge(what);
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return 0;
@@ -2692,6 +3354,8 @@ int Editor::count(const QString &what) const
 
 QVariantMap Editor::stats(int start, int end) const
 {
+    if (m_largeMode)
+        return statsInLarge(start, end);
     QTextDocument *document = text_();
     if (!document)
         return {{QStringLiteral("chars"), 0}, {QStringLiteral("words"), 0}, {QStringLiteral("lines"), 0}};
@@ -2744,6 +3408,19 @@ void Editor::replace(int start, int end, const QString &with)
     QTextDocument *document = text_();
     if (!document)
         return;
+    if (m_largeMode) {
+        const int total = int(m_before.size() + m_windowShadow.size() + m_after.size());
+        const int s = qBound(0, start, total);
+        const int e = qBound(s, end, total);
+        revealRange(s, e);
+        const int localStart = qBound(0, s - int(m_before.size()), int(m_windowShadow.size()));
+        const int localEnd = qBound(localStart, e - int(m_before.size()), int(m_windowShadow.size()));
+        QTextCursor cur(document);
+        cur.setPosition(localStart);
+        cur.setPosition(localEnd, QTextCursor::KeepAnchor);
+        cur.insertText(with);
+        return;
+    }
     const int maxPos = qMax(0, document->characterCount() - 1);
     start = qBound(0, start, maxPos);
     end = qBound(start, end, maxPos);
@@ -2760,6 +3437,40 @@ int Editor::replaceAll(const QString &what, const QString &with)
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return 0;
+    if (m_largeMode) {
+        const QString full = m_before + m_windowShadow + m_after;
+        QString out;
+        out.reserve(full.size());
+        int count = 0;
+        qsizetype pos = 0;
+        qsizetype hit = 0;
+        const qsizetype step = qMax<qsizetype>(1, what.size());
+        while ((hit = full.indexOf(what, pos, Qt::CaseInsensitive)) >= 0) {
+            out.append(QStringView(full).mid(pos, hit - pos));
+            out.append(with);
+            pos = hit + step;
+            ++count;
+        }
+        if (count == 0)
+            return 0;
+        out.append(QStringView(full).mid(pos));
+        if (m_largeUndoIndex < m_largeUndo.size())
+            m_largeUndo.resize(m_largeUndoIndex);
+        if (m_largeCleanIndex > m_largeUndoIndex)
+            m_largeCleanIndex = -1;
+        m_largeUndo.append(LargeEdit{0, full, out});
+        m_largeUndoIndex = int(m_largeUndo.size());
+        const int curGlobal = qBound(0, int(m_before.size()) + m_cursor, int(out.size()));
+        loadLargeWindow(out, curGlobal);
+        const bool nextMod = (m_largeUndoIndex != m_largeCleanIndex);
+        if (m_largeModified != nextMod) {
+            m_largeModified = nextMod;
+            Q_EMIT modifiedChanged();
+        }
+        Q_EMIT largeUndoChanged();
+        m_changed.start();
+        return count;
+    }
     int count = 0;
     QTextCursor all(document);
     all.beginEditBlock();
@@ -2851,7 +3562,11 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     Editor printed;
     printed.m_scale = dots / 72;
     printed.m_paper = true;
-    const std::unique_ptr<QTextDocument> copy(document->clone());
+    const std::unique_ptr<QTextDocument> copy(m_largeMode ? new QTextDocument() : document->clone());
+    if (m_largeMode) {
+        copy->setDefaultFont(document->defaultFont());
+        copy->setPlainText(text());
+    }
     truly(copy.get());
     copy->documentLayout()->registerHandler(Attachments::Object, &printed);
     // The window's own page margins (setPaging) are not the paper's.
