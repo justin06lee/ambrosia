@@ -470,7 +470,11 @@ Singleton {
         const index = indexOf(window);
         if (!index) return;
         tasksModel.requestActivate(index);
-        kwin(where);
+        // Yield briefly so Popups.close() + requestActivate() settle focus on
+        // the target window before KWin's ambrosia_tiles reads workspace.activeWindow.
+        Quickshell.execDetached(["sh", "-c",
+            'sleep 0.06; exec busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1"',
+            "sh", String(where)]);
     }
     // A menu's rows for where a window can go: a Mac's Move & Resize.
     function placeEntries(window) {

@@ -249,7 +249,7 @@ Singleton {
             probe.reload();
             const onDisk = probe.text();
             const curManaged = SettingsSync.snapshotManaged(adapter, managedKeys);
-            const pre = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys);
+            const pre = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys, writeInFlight);
             if (pre.action === "merge") {
                 partialRetry.stop();
                 reloading = true;
@@ -259,7 +259,7 @@ Singleton {
                 for (let i = 0; i < keys.length; i++)
                     adapter[keys[i]] = pre.updates[keys[i]];
                 syncedSnapshot = pre.mergedManaged;
-                recentWrites = SettingsSync.rememberWrite(recentWrites, onDisk);
+                recentWrites = [onDisk];
                 reloading = false;
                 dirtyWhileReloading = false;
             }
@@ -278,10 +278,11 @@ Singleton {
         probe.reload();
         const onDisk = probe.text();
         const curManaged = SettingsSync.snapshotManaged(adapter, managedKeys);
-        const res = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys);
+        const res = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys, writeInFlight);
         if (res.action === "echo") {
             partialRetry.stop();
             writeInFlight = false;
+            recentWrites = [onDisk];
             if (pendingSnapshot !== null)
                 syncedSnapshot = pendingSnapshot;
             return;
@@ -302,10 +303,11 @@ Singleton {
             adapter[keys[i]] = res.updates[keys[i]];
         syncedSnapshot = res.mergedManaged;
         const afterJson = buildJson();
-        recentWrites = SettingsSync.rememberWrite(recentWrites, onDisk);
         if (!res.needsWriteBack) {
             lastWritten = afterJson;
-            recentWrites = SettingsSync.rememberWrite(recentWrites, afterJson);
+            recentWrites = [onDisk];
+        } else {
+            recentWrites = SettingsSync.rememberWrite(recentWrites, onDisk);
         }
         reloading = false;
         if (res.needsWriteBack || dirtyWhileReloading) {
@@ -341,6 +343,8 @@ Singleton {
         onFileChanged: settings.handleDiskChange(true)
         onSaved: {
             settings.writeInFlight = false;
+            if (settings.lastWritten !== "")
+                settings.recentWrites = [settings.lastWritten];
             if (settings.pendingSnapshot !== null)
                 settings.syncedSnapshot = settings.pendingSnapshot;
         }

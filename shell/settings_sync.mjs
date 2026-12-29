@@ -100,14 +100,15 @@ export function snapshotManaged(adapter, managedKeys) {
 //   - { action: "stale-echo" }             -> match of an earlier write in our burst
 //   - { action: "ignore", reason }         -> empty or invalid JSON (do not clobber)
 //   - { action: "merge", updates, extraKeys, hasExplicitSaveHistory, mergedManaged, needsWriteBack }
-export function reconcileExternalDisk(rawDisk, currentManaged, syncedManaged, recentWrites, managedKeys) {
+export function reconcileExternalDisk(rawDisk, currentManaged, syncedManaged, recentWrites, managedKeys, allowStaleEcho) {
     if (typeof rawDisk !== "string" || rawDisk.trim() === "")
         return { action: "ignore", reason: "empty" };
 
     const writes = Array.isArray(recentWrites) ? recentWrites : [];
+    const staleAllowed = allowStaleEcho === undefined ? true : Boolean(allowStaleEcho);
     if (writes.length > 0 && rawDisk === writes[writes.length - 1])
         return { action: "echo" };
-    if (writes.length > 1 && writes.indexOf(rawDisk) >= 0)
+    if (staleAllowed && writes.length > 1 && writes.indexOf(rawDisk) >= 0)
         return { action: "stale-echo" };
 
     const parsedRes = parseJsonObject(rawDisk);

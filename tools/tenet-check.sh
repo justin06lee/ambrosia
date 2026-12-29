@@ -506,7 +506,7 @@ if dropped_pending:
     jtmp2.write_text(json.dumps(journal, indent=2) + "\n", "utf-8")
     jtmp2.replace(journal_path)
 PY
-    pause 0.6
+    pause 1.4
     return 0
 }
 
@@ -546,12 +546,26 @@ app_already_running() {
         fi
     fi
     if command -v pgrep >/dev/null 2>&1; then
-        if pgrep -u "$(id -u)" -x "$app" >/dev/null 2>&1; then
-            return 0
+        local pids=""
+        pids=$(pgrep -u "$(id -u)" -x "$app" 2>/dev/null || true)
+        if [ -z "$pids" ] && [ "${#app}" -gt 15 ]; then
+            pids=$(pgrep -u "$(id -u)" -f "(^|/)${app}([[:space:]]|\$)" 2>/dev/null || true)
         fi
-        # Linux /proc/<pid>/comm truncates process names to 15 chars
-        if [ "${#app}" -gt 15 ] && pgrep -u "$(id -u)" -f "(^|/)${app}([[:space:]]|\$)" >/dev/null 2>&1; then
-            return 0
+        if [ -n "$pids" ]; then
+            local p args
+            for p in $pids; do
+                args=$(ps -o args= -p "$p" 2>/dev/null || true)
+                # Ignore headless login watch/background daemons (e.g. ambrosia-calendar --watch,
+                # ambrosia-reminders --watch, ambrosia-files --background); if ps can't inspect
+                # a synthetic/mock PID, conservatively treat it as running.
+                if [ -z "$args" ]; then
+                    return 0
+                fi
+                case " $args " in
+                    *" --watch "*|*" --background "*) continue ;;
+                    *) return 0 ;;
+                esac
+            done
         fi
     fi
     return 1
@@ -645,9 +659,10 @@ run_step_t2() {
         record_fail "T2-files-open" "ambrosia-files is already open — close it first and re-run (script will not kill your window)"
         return
     fi
-    local mode
+    local mode dark_val
     for mode in light dark; do
-        if ! patch_settings "appearance=$mode"; then
+        dark_val=$([ "$mode" = "dark" ] && echo true || echo false)
+        if ! patch_settings "appearance=$mode" "dark=$dark_val"; then
             record_fail "T2-files-$mode" "could not update $SETTINGS_FILE (corrupt or unwritable)"
             continue
         fi
@@ -686,9 +701,10 @@ run_step_t3() {
         record_fail "T3-settings-open" "${already_open[*]} already open — close it first and re-run (script will not kill your window)"
         return
     fi
-    local mode
+    local mode dark_val
     for mode in light dark; do
-        if ! patch_settings "appearance=$mode"; then
+        dark_val=$([ "$mode" = "dark" ] && echo true || echo false)
+        if ! patch_settings "appearance=$mode" "dark=$dark_val"; then
             record_fail "T3-settings-$mode" "could not update $SETTINGS_FILE (corrupt or unwritable)"
             continue
         fi
@@ -718,7 +734,7 @@ run_step_t3() {
 
 run_step_t4() {
     log "[4/9] T4 (A9) — KDecoration3 (Konsole), KWin switcher & Mission Control"
-    if ! patch_settings "appearance=light"; then
+    if ! patch_settings "appearance=light" "dark=false"; then
         record_fail "T4-konsole" "could not update $SETTINGS_FILE (corrupt or unwritable)"
         return
     fi
@@ -762,7 +778,7 @@ run_step_t5() {
     local idx=0
     local failed_apps=()
     local open_apps=()
-    if ! patch_settings "appearance=light"; then
+    if ! patch_settings "appearance=light" "dark=false"; then
         record_fail "T5-apps" "could not update $SETTINGS_FILE (corrupt or unwritable)"
         return
     fi
@@ -802,13 +818,14 @@ run_step_t5() {
     fi
 
     # Capture live glass across 2 wallpapers (warm nectar vs cool #2a5b8c) in Light & Dark
-    local wp label mode
+    local wp label mode dark_val
     local shot_failures=0
     for wp_pair in "nectar:nectar" "#2a5b8c:cool"; do
         wp="${wp_pair%%:*}"
         label="${wp_pair##*:}"
         for mode in light dark; do
-            if ! patch_settings "appearance=$mode" "wallpaper=$wp"; then
+            dark_val=$([ "$mode" = "dark" ] && echo true || echo false)
+            if ! patch_settings "appearance=$mode" "dark=$dark_val" "wallpaper=$wp"; then
                 shot_failures=$((shot_failures + 1))
                 continue
             fi
@@ -827,7 +844,7 @@ run_step_t5() {
         done
     done
     if command -v ambrosia >/dev/null 2>&1; then
-        if patch_settings "appearance=light" "wallpaper=nectar"; then
+        if patch_settings "appearance=light" "dark=false" "wallpaper=nectar"; then
             ambrosia emoji >/dev/null 2>&1 || true
             pause 0.8
             capture_screen "t5-a10-emoji-light" || shot_failures=$((shot_failures + 1))
@@ -868,22 +885,71 @@ run_step_t6() {
 
     # Real multi-MIME secret selection (text/plain + x-kde-passwordManagerHint on same selection)
     local mime_ok=0
+    local qpid=""
     if python3 -c 'import PyQt6.QtGui' 2>/dev/null; then
         python3 - <<'PY' &
 import sys
 from PyQt6.QtCore import QMimeData, QTimer
-from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtGui import QColor, QGuiApplication, QPainter, QRasterWindow
 app = QGuiApplication(sys.argv)
-md = QMimeData()
-md.setText("s3cr3t-pass")
-md.setData("x-kde-passwordManagerHint", b"secret")
-app.clipboard().setMimeData(md)
-QTimer.singleShot(2500, app.quit)
+class W(QRasterWindow):
+    def paintEvent(self, ev):
+        QPainter(self).fillRect(0, 0, self.width(), self.height(), QColor(0, 0, 0, 1))
+win = W()
+win.resize(32, 32)
+win.show()
+def publish():
+    md = QMimeData()
+    md.setText("s3cr3t-pass")
+    md.setData("x-kde-passwordManagerHint", b"secret")
+    app.clipboard().setMimeData(md)
+QTimer.singleShot(350, publish)
+QTimer.singleShot(3000, app.quit)
 app.exec()
 PY
-        local qpid=$!
+        qpid=$!
+    elif command -v g++ >/dev/null 2>&1 && pkg-config --exists Qt6Gui 2>/dev/null; then
+        local cpp="$SCRATCH_DIR/t6_secret_clip.cpp"
+        local bin="$SCRATCH_DIR/t6_secret_clip"
+        cat >"$cpp" <<'CPP'
+#include <QClipboard>
+#include <QColor>
+#include <QGuiApplication>
+#include <QMimeData>
+#include <QPainter>
+#include <QRasterWindow>
+#include <QTimer>
+struct TinyWin : QRasterWindow {
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.fillRect(0, 0, width(), height(), QColor(0, 0, 0, 1));
+    }
+};
+int main(int argc, char **argv) {
+    QGuiApplication app(argc, argv);
+    TinyWin win;
+    win.resize(32, 32);
+    win.show();
+    QTimer::singleShot(350, &app, []() {
+        auto *md = new QMimeData();
+        md->setText(QStringLiteral("s3cr3t-pass"));
+        md->setData(QStringLiteral("x-kde-passwordManagerHint"), QByteArrayLiteral("secret"));
+        QGuiApplication::clipboard()->setMimeData(md);
+    });
+    QTimer::singleShot(3000, &app, &QCoreApplication::quit);
+    return app.exec();
+}
+CPP
+        # shellcheck disable=SC2046
+        if g++ -std=c++17 -O1 "$cpp" $(pkg-config --cflags --libs Qt6Gui) -o "$bin" 2>/dev/null; then
+            "$bin" &
+            qpid=$!
+        fi
+    fi
+
+    if [ -n "$qpid" ]; then
         PIDS_TO_STOP+=("$qpid")
-        pause 0.4
+        pause 1.1
         local types text
         types=$(wl-paste --list-types 2>/dev/null || true)
         text=$(wl-paste --no-newline 2>/dev/null || true)
@@ -896,7 +962,7 @@ PY
         wait "$qpid" 2>/dev/null || true
         PIDS_TO_STOP=()
     else
-        record_fail "T6-multimime-setup" "PyQt6 not installed for multi-MIME secret producer (install python-pyqt6 or compile Qt6Gui snippet from docs/GAPS.md T6)"
+        record_fail "T6-multimime-setup" "PyQt6 not installed and Qt6Gui C++ helper unavailable (install python-pyqt6 or qt6-base + gcc)"
     fi
 
     if [ "$mime_ok" -eq 1 ]; then

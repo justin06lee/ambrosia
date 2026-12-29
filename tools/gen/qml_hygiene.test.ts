@@ -7045,6 +7045,11 @@ describe("QML runtime hygiene", () => {
         if (bareXmlCalls.length !== 1)
             missing.push(`icloud/ambrosia-icloud expected exactly 1 ET.fromstring inside _safe_xml_fromstring, found ${bareXmlCalls.length}`);
 
+        // 8. Round ADD: KWin 6 QJSEngine scripts have no global Qt object (Qt.rect throws ReferenceError)
+        const tilesJs = readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8");
+        if (tilesJs.includes("Qt.rect("))
+            missing.push("session/kwin-scripts/ambrosia_tiles/contents/code/main.js must use plain { x, y, width, height } rect objects (Qt.rect is undefined in KWin 6 JS)");
+
         expect(missing).toEqual([]);
     });
 });
