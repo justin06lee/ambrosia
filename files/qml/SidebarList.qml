@@ -40,7 +40,7 @@ Flickable {
     contentHeight: sections.implicitHeight + 24
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    readonly property bool scrollbarReserve: Theme.scrollBars !== "whenScrolling" && contentHeight > height
+    readonly property bool scrollbarReserve: Theme.scrollBars === "always" && contentHeight > height
 
     ScrollTrack {
         parent: list

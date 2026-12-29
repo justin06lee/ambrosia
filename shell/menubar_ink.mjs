@@ -1,13 +1,13 @@
-// Adaptive menu bar ink selection matching macOS 27.3 Golden Gate:
+// Adaptive menu bar ink selection matching macOS 27.3:
 // - Dark mode always uses light (white) ink.
 // - Light mode with Show Menu Bar Background or Reduce Transparency uses dark ink
 //   over the light frosted/solid bar.
 // - Light mode with transparent bar adapts to the top-strip luminance behind the
-//   menu bar: white ink up to ~0.84 (e.g. Nectar Day top strip avg 0.768, matching
-//   mac27-light-srgb.png), flipping to dark ink over very bright/white wallpapers.
+//   menu bar: white ink up to ~0.78 (saturated mid/dark wallpapers), flipping to
+//   dark ink over pale/bright wallpapers such as Nectar Day (top strip ~0.85).
 
-export const LIGHT_INK_MAX_LUMINANCE = 0.84;
-export const NECTAR_DAY_TOP_LUMINANCE = 0.768;
+export const LIGHT_INK_MAX_LUMINANCE = 0.78;
+export const NECTAR_DAY_TOP_LUMINANCE = 0.85;
 
 export function hexLuminance(hex) {
     const s = String(hex ?? "").trim();

@@ -159,16 +159,25 @@ QtObject {
     property string startedBody: ""
     property bool emitStaleOnStop: false
     property string staleOnStopPayload: ""
+    function execDetached(cmd) {}
 }
 `,
             );
-            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\n");
+            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\nSplitParser 1.0 SplitParser.qml\n");
             writeFileSync(
                 join(qsIoDir, "StdioCollector.qml"),
                 `import QtQuick
 QtObject {
     property string text: ""
     signal streamFinished()
+}
+`,
+            );
+            writeFileSync(
+                join(qsIoDir, "SplitParser.qml"),
+                `import QtQuick
+QtObject {
+    signal read(string data)
 }
 `,
             );
@@ -182,11 +191,13 @@ QtObject {
     property bool running: false
     property int activeSeq: 0
     function deliver(payload) {
-        if (!stdout) return;
+        if (!stdout || typeof stdout.streamFinished !== "function") return;
         stdout.text = payload;
         stdout.streamFinished();
     }
     onRunningChanged: {
+        if (!stdout || typeof stdout.streamFinished !== "function")
+            return;
         Quickshell.lastProc = this;
         if (!running) {
             if (Quickshell.emitStaleOnStop && stdout) {
@@ -228,11 +239,20 @@ QtObject {
 }
 `,
             );
+            writeFileSync(
+                join(shDir, "Session.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    function copyText(t) { Quickshell.clipboardText = String(t ?? ""); }
+}
+`,
+            );
             symlinkSync(join(ROOT, "shell/clipboard_history.mjs"), join(shDir, "clipboard_history.mjs"));
             symlinkSync(join(ROOT, "shell/ClipboardHistory.qml"), join(shDir, "ClipboardHistory.qml"));
             writeFileSync(
                 join(shDir, "qmldir"),
-                "module ShellTest\nsingleton Settings 1.0 Settings.qml\nsingleton ClipboardHistory 1.0 ClipboardHistory.qml\n",
+                "module ShellTest\nsingleton Settings 1.0 Settings.qml\nsingleton Session 1.0 Session.qml\nsingleton ClipboardHistory 1.0 ClipboardHistory.qml\n",
             );
             const tst = join(tmp, "tst_cliphist.qml");
             writeFileSync(
@@ -443,5 +463,29 @@ exit 1
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
+    });
+
+    test("Round ACS: pure-JS decodeBase64Utf8 handles Korean/emoji/files cleanly and pushRichClip tracks images/files/eviction", () => {
+        const samples = [
+            "Ambrosia Clipboard Text 2026",
+            "안녕하세요 클립보드 테스트 2026",
+            "Hello 🚀🔥 café 한글",
+            "file:///home/alarm/Documents/한글%20보고서.txt\r\n",
+        ];
+        for (const s of samples) {
+            const b64 = Buffer.from(s, "utf8").toString("base64");
+            expect((ClipHist as any).decodeBase64Utf8(b64)).toBe(s);
+        }
+        expect((ClipHist as any).decodeBase64Utf8("")).toBe("");
+        // Rich Files + Image + maxItems eviction
+        let r = (ClipHist as any).pushRichClip([], { kind: "Image", imagePath: "/run/ambrosia-clip/a.png", mime: "image/png", byteSize: 203 }, 1000, { maxItems: 2 });
+        expect(r.entries[0].kind).toBe("Image");
+        expect(r.entries[0].preview).toBe("Image (PNG · 203 B)");
+        r = (ClipHist as any).pushRichClip(r.entries, { kind: "Files", text: "file:///tmp/clip-report.txt\r\n" }, 2000, { maxItems: 2 });
+        expect(r.entries[0].kind).toBe("Files");
+        expect(r.entries[0].preview).toBe("clip-report.txt");
+        r = (ClipHist as any).pushRichClip(r.entries, { kind: "Image", imagePath: "/run/ambrosia-clip/b.png", mime: "image/png", byteSize: 4096 }, 3000, { maxItems: 2 });
+        expect(r.entries.length).toBe(2);
+        expect(r.evictedPaths).toEqual(["/run/ambrosia-clip/a.png"]);
     });
 });

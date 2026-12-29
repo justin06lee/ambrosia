@@ -252,11 +252,11 @@ FocusScope {
                     implicitHeight: 11
                     radius: height / 2
                     color: Finder.columnScrollThumb
-                    opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    opacity: (Theme.scrollBars === "always" || parent.active) && parent.size < 1 ? 1 : 0
+                    Behavior on opacity { enabled: Theme.scrollBars !== "always"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: Item {
-                    visible: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1
+                    visible: (Theme.scrollBars === "always" || parent.active) && parent.size < 1
                     implicitHeight: 17.5
                     Rectangle {
                         x: 10.5
@@ -440,8 +440,8 @@ FocusScope {
                     implicitWidth: 11
                     radius: width / 2
                     color: Finder.columnScrollThumb
-                    opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    opacity: (Theme.scrollBars === "always" || parent.active) && parent.size < 1 ? 1 : 0
+                    Behavior on opacity { enabled: Theme.scrollBars !== "always"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: null
             }
@@ -641,7 +641,7 @@ FocusScope {
         // the Quick Actions divider with its bottom || two-bar grip.
         Rectangle {
             id: previewGutter
-            visible: (Theme.scrollBars !== "whenScrolling" || previewVBar.active) && preview.scrolls
+            visible: (Theme.scrollBars === "always" || previewVBar.active) && preview.scrolls
             x: parent.width - 14
             y: Finder.columnTop + 3
             width: 11
@@ -678,8 +678,8 @@ FocusScope {
                     implicitWidth: 11
                     radius: width / 2
                     color: Finder.columnScrollThumb
-                    opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    opacity: (Theme.scrollBars === "always" || parent.active) && parent.size < 1 ? 1 : 0
+                    Behavior on opacity { enabled: Theme.scrollBars !== "always"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: null
             }

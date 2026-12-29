@@ -6327,7 +6327,7 @@ describe("QML runtime hygiene", () => {
 
         // 5. R2695: Enriched .desktop entries with Actions / Keywords / StartupNotify / Photos MimeType
         for (const [rel, marker] of [
-            ["calculator/org.ambrosia.calculator.desktop", "math notes;"],
+            ["calculator/org.ambrosia.calculator.desktop", "scientific;programmer;"],
             ["calendar/org.ambrosia.calendar.desktop", "[Desktop Action new-event]"],
             ["mail/org.ambrosia.mail.desktop", "[Desktop Action new-message]"],
             ["messages/org.ambrosia.messages.desktop", "StartupNotify=true"],

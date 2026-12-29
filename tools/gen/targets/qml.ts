@@ -124,7 +124,7 @@ QtObject {
     property real glassTint: 0.5
     property bool wallpaperTint: true
     property string wallpaperColor: ""
-    property string scrollBars: "always"
+    property string scrollBars: "auto"
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
     readonly property string monoFont: ${JSON.stringify(t.font.mono[0])}
@@ -211,8 +211,8 @@ import QtQuick
 import Ambrosia
 
 // Shared macOS 27.3 vertical scrollbar (always-visible 11 pt legacy track +
-// capsule thumb when Theme.scrollBars !== "whenScrolling", or 6 pt overlay
-// thumb while scrolling). Works with any Flickable or manual position/size.
+// capsule thumb when Theme.scrollBars === "always", or 6 pt auto-hiding overlay
+// thumb in "auto" / "whenScrolling"). Works with any Flickable or manual position/size.
 Item {
     id: bar
 
@@ -226,7 +226,7 @@ Item {
     property real rightPad: 3
     property bool forceVisible: false
 
-    readonly property bool alwaysVisible: Theme.scrollBars !== "whenScrolling"
+    readonly property bool alwaysVisible: Theme.scrollBars === "always"
     readonly property bool scrollable: forceVisible || (size > 0 && size < 0.999)
     readonly property real clampedSize: Math.max(0.05, Math.min(1, size > 0 ? size : 1))
     readonly property real clampedPos: Math.max(0, Math.min(1 - clampedSize, position))
