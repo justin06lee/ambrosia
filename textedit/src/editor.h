@@ -117,6 +117,14 @@ class Editor : public QObject, public QTextObjectInterface
     // (where the table begins), row, column, rows, columns, first, last
     // (its text's places) }.
     Q_PROPERTY(QVariantList tableCells READ tableCells NOTIFY tablesChanged)
+    // Large plain-text windowing (>= 256 KiB or >= 4,000 lines): keeps only
+    // the visible viewport window inside QTextDocument so opening, scrolling,
+    // typing, find, save, undo, and word count stay fast on 20+ MB files.
+    Q_PROPERTY(bool largeMode READ largeMode NOTIFY largeModeChanged)
+    Q_PROPERTY(qreal windowY READ windowY NOTIFY largeLayoutChanged)
+    Q_PROPERTY(qreal largeContentHeight READ largeContentHeight NOTIFY largeLayoutChanged)
+    Q_PROPERTY(bool largeCanUndo READ largeCanUndo NOTIFY largeUndoChanged)
+    Q_PROPERTY(bool largeCanRedo READ largeCanRedo NOTIFY largeUndoChanged)
     // The table the selection is in, for the Table panel; nothing outside
     // one: { rows, columns, merge and split (whether the cells can be),
     // across ("left"…), upright ("top", "middle", "bottom", "baseline"),
@@ -244,6 +252,18 @@ public:
     // The text alone, and a plain document from text.
     Q_INVOKABLE QString text() const;
     Q_INVOKABLE void setText(const QString &text);
+    // Large plain-text windowing controls.
+    bool largeMode() const { return m_largeMode; }
+    qreal windowY() const { return m_windowY; }
+    qreal largeContentHeight() const { return m_largeContentHeight; }
+    bool largeCanUndo() const { return m_largeMode && m_largeUndoIndex > 0; }
+    bool largeCanRedo() const { return m_largeMode && m_largeUndoIndex < m_largeUndo.size(); }
+    Q_INVOKABLE int toGlobal(int localPos) const { return m_largeMode ? int(m_before.size()) + localPos : localPos; }
+    Q_INVOKABLE void syncViewport(qreal viewTop, qreal viewHeight, qreal textWidth);
+    Q_INVOKABLE void setLargeMetrics(qreal actualWindowHeight, qreal textWidth);
+    Q_INVOKABLE QVariantMap revealRange(int globalStart, int globalEnd);
+    Q_INVOKABLE QVariantMap undoLarge();
+    Q_INVOKABLE QVariantMap redoLarge();
     // A new rich document's paragraph: Cocoa's twelve tab stops, 28 apart.
     Q_INVOKABLE void startRich();
 
@@ -352,6 +372,9 @@ Q_SIGNALS:
     void pagesChanged();
     void pasteableChanged();
     void tablesChanged();
+    void largeModeChanged();
+    void largeLayoutChanged();
+    void largeUndoChanged();
 
 private Q_SLOTS:
     void selectionDrawn();
@@ -388,6 +411,30 @@ private:
     QTextCharFormat dressed(QTextCharFormat format);
     void recolor(bool dark);
     void truly(QTextDocument *copy) const;
+
+    // Large plain-text windowing helpers.
+    struct SegmentStats {
+        int chars = 0;
+        int words = 0;
+        int newlines = 0;
+        int visualRows = 0;
+        bool startsWord = false;
+        bool endsWord = false;
+    };
+    struct LargeEdit {
+        int pos = 0;
+        QString removed;
+        QString inserted;
+    };
+    static SegmentStats scanSegment(QStringView text, int cols, bool skipLeadingLine, bool skipTrailingEmpty = false);
+    void exitLargeMode();
+    void loadLargeWindow(const QString &full, int targetChar, int ensureEndChar = -1);
+    void updateLargeLayout();
+    int largeCols() const;
+    QVariantMap applyLargeUndoRedo(bool isUndo);
+    QVariantMap findInLarge(const QString &what, int from, bool backward) const;
+    int countInLarge(const QString &what) const;
+    QVariantMap statsInLarge(int start, int end) const;
 
     QPointer<QQuickTextDocument> m_document;
     QPointer<QTextDocument> m_connected;
@@ -436,4 +483,22 @@ private:
     // it last drew one (kit/tableredraw.h).
     QPointer<QObject> m_textEdit;
     bool m_selected = false;
+
+    // Large plain-text windowing state (3-part gap buffer: m_before + active QTextDocument + m_after).
+    bool m_largeMode = false;
+    bool m_largeModified = false;
+    QString m_before;
+    QString m_windowShadow;
+    QString m_after;
+    SegmentStats m_beforeStats;
+    SegmentStats m_afterStats;
+    QList<LargeEdit> m_largeUndo;
+    int m_largeUndoIndex = 0;
+    int m_largeCleanIndex = 0;
+    qreal m_lineHeight = 16.0;
+    qreal m_avgCharWidth = 7.5;
+    qreal m_largeTextWidth = 600.0;
+    qreal m_windowY = 0.0;
+    qreal m_windowActualHeight = 0.0;
+    qreal m_largeContentHeight = 0.0;
 };

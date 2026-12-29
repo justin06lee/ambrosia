@@ -55,14 +55,29 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Real-Usage Queue (Speed, Data Safety, Drag & Drop, Undo/Session Restore)
+### Next — Live-Build, Performance, Long-Use, Locale/Time & Odd-Files Queue
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Every item states its proof kind (`full app offscreen` on scratch home, `compiled C++`, `qmltestrunner harness`, or `tenet live`).
+
+- [x] **0a (Round ABY — `compiled C++` + real `Window`/`Flickable`/`TextEdit` offscreen)**: Fixed TextEdit 20 MB plain-text opening stall (**12,862 ms → 73 ms** open-to-frame, **176× faster**; keystroke latency **8,492 ms → 6.2 ms** at top / **0.10 ms** at line 95,000; scroll to mid/bottom **96 ms / 65 ms**; find at 10 MB **6.9 ms**; 20 MB single-line file with 0 newlines **63 ms**; exact live `stats()` **0.03 ms**). Implemented a 3-part viewport-windowed gap buffer (`m_before` + active 360-line/64 KiB `QTextDocument` + `m_after`) with global cross-window Undo/Redo, seam-aware Find/Count/Replace/ReplaceAll, exact cached segment stats, full-text Save/Export PDF, `readOnly` refusal, and refusal alert on `Make Rich Text` for large files (`tools/gen/perf_benchmarks.test.ts`).
+- [ ] **0b (Rounds ABZ–ACB)**: Replace synthetic `qmltestrunner` "cold launch" and plain-`ListView` "10k scroll" numbers with timings from our **real compiled apps**.
+1. **Real apps, really started**:
+   - [ ] Build every app that can build on this Mac (one build at a time) and document exact missing deps for any that cannot (KF6/Wayland/Linux-only). Start each built binary offscreen with an isolated scratch home, measure real launch-to-first-frame and window open (empty + big scratch data), collect every QML warning / binding loop / missing import on stderr, and fix them + the worst stalls.
+2. **Long use (soak, memory, idle CPU & latency drift)**:
+   - [ ] Drive each built app through hundreds of window open/close, view switch, search, and edit cycles; detect and fix memory growth, idle CPU/timers still firing when nothing is happening, and latency drift.
+3. **The outside world changing**:
+   - [ ] Time zone, midnight rollover, and DST transitions in Calendar & Reminders (including repeating events across spring-forward/fall-back), live 12/24-hour switch, Korean & other languages, RTL text, Korean IME composition (`inputMethodComposing`: Return/Escape must not lose or send half a syllable in every text field), live light/dark switch while open, and network drop mid-send in Mail.
+4. **Odd files**:
+   - [ ] Empty, damaged/truncated, huge, wrongly named, and wrongly encoded files into every app that opens files: no crash, no hang, Mac's own message, original untouched.
+
+### Completed — Real-Usage Queue (`Rounds ABN–ABX`, Speed reopened above)
 
 Worked round-to-round while `tenet` is offline (each reproduced before fixing, testing accepted and refused cases, merged & pushed whole). Every item states its proof kind (`full app offscreen` on scratch home, `compiled C++` against real C++ classes/files, `qmltestrunner harness` on real QML windows/components, or `tenet live` on `docs/TENET-CHECKLIST.md`).
 
 - [x] **0a. `ScrollKeeper` row-key anchoring & selection preservation** *(done & verified in Round ABN — `qmltestrunner harness`)*: Upgraded `kit/ScrollKeeper.qml` to anchor to the first surviving visible row's key + exact sub-row pixel offset (holding visible rows still when new mail/items arrive above while staying at top when already at top), added row-key anchoring to `notes/qml/NoteList.qml`, and preserved selection by name in `KeywordsManagerSheet` & `EQPresetsSheet`.
 - [x] **0b. Visible skips when `qmltestrunner` is absent** *(done & verified in Round ABN)*: Replaced silent `if (!runner) return;` with `test.skipIf(!RUNNER)` across `popup_button.test.ts`, `keyboard_focus.test.ts`, `list_stability.test.ts`, and `resize_and_long_content.test.ts`.
-1. **Speed (big-data benchmarks & UI-thread unblocking)**:
-   - [x] Measure cold launch / window open, typing in search, and scrolling with big scratch data (5,000 mails, 5,000 notes, 5,000 photos, 10,000-file folder, 20 MB text file) — fix whatever blocks the UI, worst first, with before/after numbers on this Mac (`Rounds ABO–ABR` in `tools/gen/perf_benchmarks.test.ts`); live Arch/Wayland measurement check added as `T10` in `docs/TENET-CHECKLIST.md`.
+1. **Speed (big-data benchmarks & UI-thread unblocking — REOPENED above for TextEdit 20 MB `setText` 12.9 s stall & real-binary launch/scroll timings)**:
+   - [ ] Measure cold launch / window open, typing in search, and scrolling with big scratch data (5,000 mails, 5,000 notes, 5,000 photos, 10,000-file folder, 20 MB text file) — `Rounds ABO–ABR` fixed TextEdit find/stats/read, Notes 5k, Mail 5k, Photos 5k; reopened for TextEdit 20 MB `setText` (`12.9 s`) and real compiled binary cold launch / 10k scroll timings (`Rounds ABY–ACB`). Live Arch/Wayland measurement check tracked as `T10` in `docs/TENET-CHECKLIST.md`.
 2. **Losing nothing (crash-mid-write, full scratch volume, read-only, external modification, two windows)**:
    - [x] Audit & close remaining data-loss gaps not already proven in earlier rounds (`Mail`, `Notes`, `Calendar`, `Reminders`, `TextEdit`, `Preview`, `Photos`, `Files`, `Music`, `Settings`) — done & verified in `Rounds ABS–ABT` (`tools/gen/data_safety.test.ts`; `compiled C++` + `qmltestrunner harness`): `chmod 0444` read-only refusal, symlink & xattr preservation, `::fsync` + parent-dir fsync, subprocess `RLIMIT_FSIZE=64` full-disk refusal, real `SIGKILL` mid-write (0 half-written files across TextEdit, Notes, Calendar, Reminders), canonical two-window deduplication (`TextEdit`, `Preview`), and `Notes` external/concurrent edit conflict dialog (**Keep Both** / **Overwrite** / **Revert to Disk**).
 3. **Drag and drop (within and between apps)**:
