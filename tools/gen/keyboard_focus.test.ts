@@ -1,0 +1,254 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const ROOT = resolve(import.meta.dir, "../..");
+
+function findQmlTestRunner(): string | null {
+    const candidates = [
+        process.env.QMLTESTRUNNER,
+        "/opt/homebrew/bin/qmltestrunner",
+        "/usr/local/bin/qmltestrunner",
+        "/usr/lib/qt6/bin/qmltestrunner",
+        "/usr/bin/qmltestrunner",
+    ].filter(Boolean) as string[];
+    for (const c of candidates) {
+        if (existsSync(c))
+            return c;
+    }
+    return null;
+}
+
+describe("Keyboard-only modal FocusTrap & sheet navigation", () => {
+    test("Round ABE: FocusTrap, Smart-Rule sheets (Mail/Music/Photos/Notes) & Alert.qml trap Tab/Shift+Tab, set initial focus, handle Space/Return/Escape, and restore focus on close", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-kbd-focus-"));
+        try {
+            const mailMod = join(tmp, "Mail");
+            const photosMod = join(tmp, "Photos");
+            spawnSync("mkdir", ["-p", mailMod, photosMod]);
+            writeFileSync(join(mailMod, "Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(mailMod, "qmldir"), "module Mail\nDummy 1.0 Dummy.qml\n");
+            writeFileSync(join(photosMod, "Label.qml"), "import QtQuick\nText { property var style: null; font.family: 'Inter'; font.pixelSize: 13 }\n");
+            writeFileSync(join(photosMod, "PushButton.qml"), "import QtQuick\nRectangle { property string text: ''; property bool primary: false; property bool onAlert: false; signal clicked(); width: 110; height: 28 }\n");
+            writeFileSync(join(photosMod, "qmldir"), "module Photos\nLabel 1.0 Label.qml\nPushButton 1.0 PushButton.qml\n");
+
+            const tst = join(tmp, "tst_keyboard_focus.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtQuick.Window
+import QtTest
+import Ambrosia
+import Photos
+import "file://${join(ROOT, "mail/qml")}" as MailQ
+import "file://${join(ROOT, "music/qml")}" as MusicQ
+import "file://${join(ROOT, "photos/qml")}" as PhotosQ
+import "file://${join(ROOT, "notes/qml")}" as NotesQ
+
+Item {
+    id: host
+    width: 820; height: 480
+    property int takeKeysCalls: 0
+    property real corner: 12
+    property var activeFocusItem: Window.window ? Window.window.activeFocusItem : null
+    function takeKeys() { takeKeysCalls += 1; }
+
+    // Background control behind every modal sheet (Tab must NEVER leak here while a modal is open!)
+    TextInput {
+        id: bgInput
+        objectName: "bgInput"
+        x: 10; y: 10; width: 120; height: 24
+        text: "background"
+    }
+
+    MailQ.SmartMailboxSheet { id: mailSheet }
+    MusicQ.SmartPlaylistSheet { id: musicSheet }
+    PhotosQ.SmartAlbumSheet { id: photosSheet }
+    NotesQ.SmartFolderComposerSheet {
+        id: notesSheet
+        anchors.centerIn: parent
+        visible: false
+        makeSmart: true
+        onCancelled: visible = false
+        onSaved: visible = false
+    }
+    PhotosQ.Alert {
+        id: photosAlert
+        anchors.fill: parent
+        window: host
+    }
+
+    TestCase {
+        name: "ModalKeyboardNavigation"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_smart_sheets_and_alert_keyboard_only() {
+            Theme.reduceMotion = true;
+
+            // 1. Mail SmartMailboxSheet: initial focus, Tab/Shift+Tab trapped inside sheet, Space toggles Trash checkbox, Escape restores bgInput focus!
+            bgInput.forceActiveFocus();
+            wait(20);
+            verify(bgInput.activeFocus);
+
+            mailSheet.open();
+            wait(30);
+            verify(mailSheet.visible);
+            compare(bgInput.activeFocus, false);
+            const mailName = findByName(mailSheet, "mailSmartNameInput");
+            const mailTrash = findByName(mailSheet, "mailSmartTrashCheck");
+            const mailCancel = findByName(mailSheet, "mailSmartCancelBtn");
+            verify(mailName && mailTrash && mailCancel);
+            verify(mailName.activeFocus);
+
+            // Step through Tab 12 times: must NEVER leak to bgInput, and must reach Trash checkbox and Cancel!
+            let sawTrash = false, sawCancel = false;
+            for (let i = 0; i < 12; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+                if (mailTrash.activeFocus) {
+                    sawTrash = true;
+                    // Press Space on Trash checkbox -> toggles includeTrash true!
+                    compare(mailSheet.includeTrash, false);
+                    keyClick(Qt.Key_Space);
+                    wait(10);
+                    compare(mailSheet.includeTrash, true);
+                }
+                if (mailCancel.activeFocus) sawCancel = true;
+            }
+            verify(sawTrash, "Tab reached Include messages from Trash checkbox");
+            verify(sawCancel, "Tab reached Cancel button");
+
+            // Shift+Tab moves backward without leaking to bgInput
+            keyClick(Qt.Key_Backtab);
+            wait(10);
+            compare(bgInput.activeFocus, false);
+
+            // Escape closes sheet and restores focus directly to bgInput!
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(mailSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 2. Music SmartPlaylistSheet: previously left bgInput focused behind sheet! Now focuses inside, traps Tab, restores bgInput on Escape!
+            bgInput.forceActiveFocus();
+            wait(20);
+            musicSheet.open();
+            wait(30);
+            verify(musicSheet.visible);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 8; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(musicSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 3. Notes SmartFolderComposerSheet: previously left bgInput focused behind sheet! Now focuses name, Space toggles Make Smart, Escape restores bgInput!
+            bgInput.forceActiveFocus();
+            wait(20);
+            notesSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            const nToggle = findByName(notesSheet, "notesSmartToggleCheck");
+            verify(nToggle !== null);
+            let sawToggle = false;
+            for (let i = 0; i < 10; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+                if (nToggle.activeFocus) {
+                    sawToggle = true;
+                    const was = notesSheet.makeSmart;
+                    keyClick(Qt.Key_Space);
+                    wait(10);
+                    compare(notesSheet.makeSmart, !was);
+                    keyClick(Qt.Key_Space);
+                    wait(10);
+                    compare(notesSheet.makeSmart, was);
+                }
+            }
+            verify(sawToggle, "Tab reached Make into Smart Folder checkbox");
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(notesSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 4. Photos SmartAlbumSheet: opens focused on nameInput, traps Tab, restores bgInput on Cancel via Space!
+            bgInput.forceActiveFocus();
+            wait(20);
+            photosSheet.open();
+            wait(35);
+            compare(bgInput.activeFocus, false);
+            const pCancel = findByName(photosSheet, "photosSmartCancelBtn");
+            verify(pCancel !== null);
+            for (let i = 0; i < 10 && !pCancel.activeFocus; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            verify(pCancel.activeFocus, "Tab reached Photos SmartAlbumSheet Cancel button");
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(photosSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 5. Alert.qml: restores focus to bgInput on dismiss (instead of unconditionally stealing to takeKeys)
+            bgInput.forceActiveFocus();
+            wait(20);
+            verify(bgInput.activeFocus);
+            let alertResult = "";
+            photosAlert.ask("Delete item?", "Cannot be undone.", [
+                { text: "Delete", role: "delete", primary: true },
+                { text: "Cancel", role: "cancel", cancel: true }
+            ], (r) => { alertResult = r; });
+            wait(25);
+            verify(photosAlert.visible);
+            compare(bgInput.activeFocus, false);
+            // Tab to Cancel (index 0 in 2-button layout), press Space -> cancels and restores focus to bgInput!
+            keyClick(Qt.Key_Tab);
+            wait(10);
+            compare(photosAlert.focusedIndex, 0);
+            keyClick(Qt.Key_Space);
+            wait(25);
+            compare(photosAlert.visible, false);
+            compare(alertResult, "cancel");
+            verify(bgInput.activeFocus);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`ModalKeyboardNavigation failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::ModalKeyboardNavigation::test_smart_sheets_and_alert_keyboard_only()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+});

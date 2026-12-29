@@ -19,6 +19,36 @@ Rectangle {
     property int focusedIndex: -1
     property var queue: []
     property string currentTag: ""
+    property var _savedFocus: null
+
+    function _isInsideAlert(item) {
+        let cur = item;
+        while (cur) {
+            if (cur === alert) return true;
+            cur = cur.parent;
+        }
+        return false;
+    }
+    function _capturePreviousFocus() {
+        if (_savedFocus !== null) return;
+        const cur = window && window.activeFocusItem ? window.activeFocusItem : null;
+        if (cur && !_isInsideAlert(cur))
+            _savedFocus = cur;
+    }
+    function _restorePreviousFocus() {
+        const prev = _savedFocus;
+        _savedFocus = null;
+        if (prev) {
+            try {
+                if (prev.visible && prev.enabled && typeof prev.forceActiveFocus === "function") {
+                    prev.forceActiveFocus();
+                    return;
+                }
+            } catch (e) {}
+        }
+        if (window && typeof window.takeKeys === "function")
+            window.takeKeys();
+    }
 
     function clearQueue() {
         queue = [];
@@ -40,7 +70,7 @@ Rectangle {
             return;
         }
         if (!visible)
-            window.takeKeys();
+            _restorePreviousFocus();
     }
     function ask(title, detail, buttons, then, tag, stillNeeded, combine) {
         const t = tag || "";
@@ -69,6 +99,7 @@ Rectangle {
             queue = queue.concat([{ title: title, detail: detail, buttons: buttons, then: then, tag: t, stillNeeded: stillNeeded || null }]);
             return;
         }
+        _capturePreviousFocus();
         alert.title = title;
         alert.detail = detail;
         alert.buttons = buttons;

@@ -435,10 +435,23 @@ Item {
 
         // Bottom-right Cancel & OK
         Rectangle {
+            id: cancelBtn
+            objectName: "photosSmartCancelBtn"
             x: 462; y: card.height - 44; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -452,12 +465,25 @@ Item {
         }
 
         Rectangle {
+            id: okBtn
+            objectName: "photosSmartOkBtn"
             x: 544; y: card.height - 44; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -469,6 +495,14 @@ Item {
             }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet._openPopups > 0
+        initialFocus: nameInput
+        selectInitialText: true
     }
 
     Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()

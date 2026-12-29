@@ -454,10 +454,22 @@ Item {
             property bool checked: false
             signal toggled()
             width: 210; height: 16
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: label
+            Accessible.checked: checked
+            Keys.onSpacePressed: (event) => { toggled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
 
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: parent.checked ? "#017aff" : sheet.chkFill
+                Rectangle {
+                    visible: parent.parent.activeFocus
+                    anchors.fill: parent; anchors.margins: -3; radius: 7
+                    color: "transparent"; border.width: 2.5
+                    border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+                }
                 Canvas {
                     visible: parent.parent.checked
                     anchors.fill: parent
@@ -499,6 +511,7 @@ Item {
 
         // Include messages from Trash (x=20, y=132)
         SheetCheck {
+            objectName: "mailSmartTrashCheck"
             x: 20; y: 132 + sheet.extraRowsHeight
             label: "Include messages from Trash"
             checked: sheet.includeTrash
@@ -507,6 +520,7 @@ Item {
 
         // Include messages from Sent (x=20, y=154)
         SheetCheck {
+            objectName: "mailSmartSentCheck"
             x: 20; y: 154 + sheet.extraRowsHeight
             label: "Include messages from Sent"
             checked: sheet.includeSent
@@ -515,10 +529,23 @@ Item {
 
         // Cancel button (x=475, y=150, w=70, h=24, r=7)
         Rectangle {
+            id: cancelBtn
+            objectName: "mailSmartCancelBtn"
             x: 475; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -539,12 +566,26 @@ Item {
 
         // OK button (x=557, y=150, w=70, h=24, r=7)
         Rectangle {
+            id: okBtn
+            objectName: "mailSmartOkBtn"
             x: 557; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
+            enabled: sheet.canConfirm
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: sheet.canConfirm
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -564,6 +605,13 @@ Item {
                 onClicked: sheet.submit()
             }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet._openPopups > 0
+        initialFocus: nameInput
     }
 
     Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()

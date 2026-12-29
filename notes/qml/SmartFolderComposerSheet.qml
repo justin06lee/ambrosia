@@ -219,10 +219,28 @@ Item {
 
         // Make into Smart Folder checkbox (20, 92)
         Item {
+            id: makeSmartCheck
+            objectName: "notesSmartToggleCheck"
             x: 20; y: 92; width: 220; height: 16
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: "Make into Smart Folder"
+            Accessible.checked: root.makeSmart
+            Keys.onSpacePressed: (event) => { root.makeSmart = !root.makeSmart; event.accepted = true; }
+            Keys.onReturnPressed: (event) => {
+                root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                event.accepted = true;
+            }
             Rectangle {
                 width: 16; height: 16; radius: 4
                 color: root.makeSmart ? root.chkOn : root.chkOff
+                Rectangle {
+                    visible: makeSmartCheck.activeFocus
+                    anchors.fill: parent; anchors.margins: -3; radius: 7
+                    color: "transparent"; border.width: 2.5
+                    border.color: root.dark ? "#286d9b" : "#97b7fb"
+                }
                 Canvas {
                     visible: root.makeSmart; anchors.fill: parent
                     property color g: root.chkGlyph; onGChanged: requestPaint()
@@ -409,19 +427,53 @@ Item {
         }
 
         Rectangle {
+            id: cancelBtn
+            objectName: "notesSmartCancelBtn"
             x: 530; y: 286; width: 80; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { root.cancelled(); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 9
+                color: "transparent"; border.width: 2.5
+                border.color: root.dark ? "#286d9b" : "#97b7fb"
+            }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
+            id: okBtn
+            objectName: "notesSmartOkBtn"
             x: 618; y: 286; width: 80; height: 24; radius: 6
             color: okMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => {
+                root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                event.accepted = true;
+            }
+            Keys.onReturnPressed: (event) => {
+                root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                event.accepted = true;
+            }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 9
+                color: "transparent"; border.width: 2.5
+                border.color: root.dark ? "#286d9b" : "#97b7fb"
+            }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
@@ -431,6 +483,14 @@ Item {
                 }
             }
         }
+    }
+
+    FocusTrap {
+        target: root
+        active: root.visible
+        paused: root._openPopups > 0
+        initialFocus: sfNameInput
+        selectInitialText: true
     }
 
     Keys.onEscapePressed: if (root._openPopups === 0) root.cancelled()

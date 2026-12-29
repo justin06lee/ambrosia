@@ -262,10 +262,22 @@ Item {
             property bool checked: true
             signal toggled()
             width: 220; height: 16
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: label
+            Accessible.checked: checked
+            Keys.onSpacePressed: (event) => { toggled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
 
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: parent.checked ? sheet.chkChecked : sheet.chkUnchecked
+                Rectangle {
+                    visible: parent.parent.activeFocus
+                    anchors.fill: parent; anchors.margins: -3; radius: 7
+                    color: "transparent"; border.width: 2.5
+                    border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+                }
                 Canvas {
                     visible: parent.parent.checked
                     anchors.fill: parent
@@ -643,10 +655,23 @@ Item {
 
         // Cancel button (x=576, y=180, w=66, h=24, r=7)
         Rectangle {
+            id: cancelBtn
+            objectName: "musicSmartCancelBtn"
             x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -661,11 +686,24 @@ Item {
 
         // OK button (x=654, y=180, w=66, h=24, r=7)
         Rectangle {
+            id: okBtn
+            objectName: "musicSmartOkBtn"
             x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.submit(); event.accepted = true; }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -678,6 +716,12 @@ Item {
             }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet._openPopups > 0
     }
 
     Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()
