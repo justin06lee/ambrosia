@@ -18,6 +18,17 @@ Item {
         Prefs.showSmartCollections ? window.smartCollections : []
     )
     property bool sidebarFocused: false
+    property var stableParts: []
+    function syncStableParts() {
+        if (window && window.renaming === "")
+            stableParts = parts || [];
+    }
+    onPartsChanged: syncStableParts()
+    Connections {
+        target: sidebar.window
+        function onRenamingChanged() { sidebar.syncStableParts(); }
+    }
+    Component.onCompleted: syncStableParts()
 
     width: Look.sidebarWidth
 
@@ -60,7 +71,7 @@ Item {
             width: parent.width
 
             Repeater {
-                model: sidebar.parts
+                model: sidebar.stableParts
 
                 Column {
                     id: part

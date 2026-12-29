@@ -158,6 +158,7 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 1
             model: root.services
+                ScrollKeeper { scopeKey: "services" }
             delegate: Rectangle {
                 required property int index
                 required property var modelData

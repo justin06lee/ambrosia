@@ -81,6 +81,7 @@ Item {
             ListView {
                 x: 1; y: 30; width: parent.width - 2; height: 63; clip: true
                 model: root.snapshots
+            ScrollKeeper { scopeKey: "snapshots" }
                 delegate: Rectangle {
                     required property var modelData
                     required property int index

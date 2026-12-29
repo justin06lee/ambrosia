@@ -317,6 +317,7 @@ PreferencesWindow {
                     anchors.fill: parent
                     anchors.margins: 6
                     model: MailStore.accounts
+                                ScrollKeeper { scopeKey: "accounts" }
                     clip: true
                     delegate: Item {
                         required property var modelData

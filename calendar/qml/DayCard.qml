@@ -112,6 +112,7 @@ Item {
             interactive: card.items.length > box.shownRows
             boundsBehavior: Flickable.StopAtBounds
             model: card.items
+                    ScrollKeeper { scopeKey: card.day }
             delegate: Item {
                 id: row
                 required property var modelData

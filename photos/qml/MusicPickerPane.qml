@@ -206,6 +206,7 @@ Rectangle {
             anchors.fill: parent
             clip: true
             model: root.filteredTracks
+                ScrollKeeper { scopeKey: root.query }
             delegate: Rectangle {
                 required property var modelData
                 required property int index

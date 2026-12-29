@@ -1761,6 +1761,7 @@ Window {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: win.results
+                    ScrollKeeper { scopeKey: win.query }
                     delegate: Item {
                         id: hit
                         required property var modelData

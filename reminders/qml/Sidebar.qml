@@ -18,6 +18,18 @@ Item {
 
     required property var window
     readonly property bool front: window.looksActive
+    property var stableSidebarRows: []
+    function syncStableSidebarRows() {
+        if (window && window.renaming === "" && window.renamingGroup === "")
+            stableSidebarRows = window.sidebarRows || [];
+    }
+    Connections {
+        target: sidebar.window
+        function onSidebarRowsChanged() { sidebar.syncStableSidebarRows(); }
+        function onRenamingChanged() { sidebar.syncStableSidebarRows(); }
+        function onRenamingGroupChanged() { sidebar.syncStableSidebarRows(); }
+    }
+    Component.onCompleted: syncStableSidebarRows()
 
     // The list at a place in the window (where rows are dragged); none: "".
     function listAt(x, y) {
@@ -201,7 +213,7 @@ Item {
             }
 
             Repeater {
-                model: sidebar.window.sidebarRows
+                model: sidebar.stableSidebarRows
 
                 Item {
                     id: row

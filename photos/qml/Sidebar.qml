@@ -15,6 +15,17 @@ Rectangle {
 
     required property var window
     readonly property bool front: window.looksActive
+    property var stableRows: []
+    function syncStableRows() {
+        if (window && window.renaming === "")
+            stableRows = rows || [];
+    }
+    onRowsChanged: syncStableRows()
+    Connections {
+        target: sidebar.window
+        function onRenamingChanged() { sidebar.syncStableRows(); }
+    }
+    Component.onCompleted: syncStableRows()
     // The rows, top to bottom: { head } a section's name; else { source,
     // name, glyph, depth, album }.
     readonly property var rows: {
@@ -97,7 +108,7 @@ Rectangle {
             width: flick.width
 
             Repeater {
-                model: sidebar.rows
+                model: sidebar.stableRows
 
                 Item {
                     id: row

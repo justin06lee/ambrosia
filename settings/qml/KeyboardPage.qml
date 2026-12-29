@@ -425,6 +425,7 @@ Page {
                     }
                 }
                 model: Keyboard.textReplacements
+                    ScrollKeeper { scopeKey: "replacements" }
                 delegate: Rectangle {
                     required property int index
                     required property var modelData

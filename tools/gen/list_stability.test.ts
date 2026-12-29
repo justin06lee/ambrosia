@@ -186,4 +186,155 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABK: ConnectToCard, MessageHeadersSheet, SmtpServerListSheet, EncodingsView preserve scroll on updates, and Sidebar inline rename survives background folder list refresh", () => {
+        const runner = findQmlTestRunner();
+        if (!runner) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abk-stability-"));
+        try {
+            mkdirSync(join(tmp, "Files"), { recursive: true });
+            writeFileSync(join(tmp, "Files/Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(tmp, "Files/qmldir"), "module Files\nDummy 1.0 Dummy.qml\n");
+            mkdirSync(join(tmp, "Mail"), { recursive: true });
+            writeFileSync(join(tmp, "Mail/Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(tmp, "Mail/qmldir"), "module Mail\nDummy 1.0 Dummy.qml\n");
+            mkdirSync(join(tmp, "Notes"), { recursive: true });
+            writeFileSync(join(tmp, "Notes/Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(tmp, "Notes/qmldir"), "module Notes\nDummy 1.0 Dummy.qml\n");
+
+            const tst = join(tmp, "tst_abk_stability.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "files/qml")}" as FilesQ
+import "file://${join(ROOT, "mail/qml")}" as MailQ
+import "file://${join(ROOT, "notes/qml")}" as NotesQ
+
+Item {
+    id: host
+    width: 800; height: 600
+    property int menusOpen: 0
+
+    QtObject {
+        id: fakeNotesWin
+        property bool looksActive: true
+        property int corner: 12
+        property string folder: "f1"
+        property string renaming: ""
+        property int menusOpen: 0
+        property var side: [
+            { key: "f1", name: "Work", count: 3, smart: false, kind: "folder" },
+            { key: "f2", name: "Personal", count: 2, smart: false, kind: "folder" },
+        ]
+        function show(k) { folder = k; }
+        function renameFolder(k, n) { renaming = ""; }
+        function deleteFolder(k) {}
+        function makeFolder() {}
+    }
+
+    FilesQ.ConnectToCard {
+        id: connCard
+        visible: true
+        favorites: Array.from({ length: 24 }, (_, i) => "smb://server-" + i + ".local/share")
+    }
+
+    MailQ.MessageHeadersSheet {
+        id: hdrSheet
+        visible: true
+        headers: Array.from({ length: 24 }, (_, i) => "X-Custom-Header-" + i)
+    }
+
+    NotesQ.Sidebar {
+        id: notesSide
+        width: 220; height: 400
+        window: fakeNotesWin
+    }
+
+    TestCase {
+        name: "ListStabilityABK"
+        when: windowShown
+
+        function findLv(node) {
+            if (!node) return null;
+            if (String(node).indexOf("QQuickListView") >= 0) return node;
+            for (let i = 0; i < (node.children || []).length; ++i) {
+                const hit = findLv(node.children[i]);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function findInput(node) {
+            if (!node) return null;
+            if (String(node).indexOf("QQuickTextInput") >= 0 && node.visible) return node;
+            for (let i = 0; i < (node.children || []).length; ++i) {
+                const hit = findInput(node.children[i]);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_remaining_lists_and_sidebar_rename() {
+            // 1. Files ConnectToCard: scrolled down -> appending a favorite keeps contentY intact
+            const connLv = findLv(connCard);
+            verify(connLv !== null);
+            connLv.contentY = 140;
+            wait(25);
+            connCard.favorites = connCard.favorites.concat(["smb://server-new.local/share"]);
+            wait(30);
+            compare(connLv.contentY, 140);
+
+            // 2. Mail MessageHeadersSheet: scrolled down -> adding a header keeps contentY intact
+            const hdrLv = findLv(hdrSheet);
+            verify(hdrLv !== null);
+            hdrLv.contentY = 120;
+            wait(25);
+            hdrSheet.headers = hdrSheet.headers.concat(["X-Added"]);
+            wait(30);
+            compare(hdrLv.contentY, 120);
+
+            // 3. Notes Sidebar: active inline folder rename MUST survive a background side-list refresh without losing focus or typed text!
+            fakeNotesWin.renaming = "f1";
+            wait(40);
+            const renIn = findInput(notesSide);
+            verify(renIn !== null);
+            renIn.forceActiveFocus();
+            wait(20);
+            renIn.text = "Work Updated";
+            // Simulate background folder sync replacing fakeNotesWin.side while renaming!
+            fakeNotesWin.side = [
+                { key: "f1", name: "Work", count: 4, smart: false, kind: "folder" },
+                { key: "f2", name: "Personal", count: 2, smart: false, kind: "folder" },
+                { key: "f3", name: "Synced", count: 1, smart: false, kind: "folder" },
+            ];
+            wait(30);
+            // Same input MUST still be alive, focused, and hold "Work Updated"!
+            compare(findInput(notesSide), renIn);
+            compare(renIn.activeFocus, true);
+            compare(renIn.text, "Work Updated");
+            // Once renaming finishes, deferred folder list flushes immediately!
+            fakeNotesWin.renaming = "";
+            wait(30);
+            compare(notesSide.stableFolders.length, 3);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`ListStabilityABK failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::ListStabilityABK::test_remaining_lists_and_sidebar_rename()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

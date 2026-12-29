@@ -182,6 +182,7 @@ Item {
                 anchors.margins: 1
                 clip: true
                 model: sheet.servers
+                ScrollKeeper { scopeKey: "fallback" }
                 delegate: Rectangle {
                     id: srvRow
                     required property int index
