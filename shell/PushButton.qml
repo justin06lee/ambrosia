@@ -12,7 +12,7 @@ Item {
 
     implicitWidth: Math.max(label.implicitWidth + 2 * Theme.space.s4, 72)
     implicitHeight: 28
-    activeFocusOnTab: enabled
+    activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: button.text
     Keys.onSpacePressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
