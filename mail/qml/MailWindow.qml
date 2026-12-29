@@ -1286,21 +1286,100 @@ Window {
         const next = idx + 1 < listed.length ? listed[idx + 1] : listed[idx - 1];
         return next ? next.id : "";
     }
-    function moveSelectedTo(target, label) {
-        if (selectedId === "") return;
-        const id = selectedId;
+    function moveMessageTo(id, target, label) {
+        if (!id || !target) return false;
         const before = MailStore.messageById(id);
-        const fromBox = before && before.mailbox ? String(before.mailbox) : mailbox;
-        if (fromBox === target) return;
-        const nextId = nextAfterRemoving(id);
-        MailStore.moveMessage(id, target);
+        if (!before || !before.id) return false;
+        if (target === "flagged") {
+            if (Boolean(before.flagged)) return false;
+            MailStore.toggleFlag(id);
+            const after = MailStore.messageById(id);
+            if (!after || !Boolean(after.flagged)) return false;
+            pushUndo({ kind: "flag", label: "Flag", id: id, from: false, to: true });
+            return true;
+        }
+        const fromBox = before.mailbox ? String(before.mailbox) : mailbox;
+        if (fromBox === target) return false;
+        const wasSelected = selectedId === id;
+        const nextId = wasSelected ? nextAfterRemoving(id) : "";
+        if (target === "trash")
+            MailStore.deleteMessage(id);
+        else
+            MailStore.moveMessage(id, target);
         const after = MailStore.messageById(id);
         if (!after || String(after.mailbox || "") !== target)
-            return;
+            return false;
         pushUndo({ kind: "move", label: label || "Move", id: id, from: fromBox, to: target });
-        selectedId = "";
-        if (nextId !== "")
-            selectMessage(nextId);
+        if (wasSelected) {
+            selectedId = "";
+            if (nextId !== "")
+                selectMessage(nextId);
+        }
+        return true;
+    }
+    function moveSelectedTo(target, label) {
+        if (selectedId === "") return;
+        moveMessageTo(selectedId, target, label);
+    }
+
+    // Drag a message row onto a sidebar mailbox (with drop mark, Escape cancel, and refused targets).
+    property string dragMsgId: ""
+    property string dragMsgSubject: ""
+    property string dragTargetKey: ""
+    property real dragGhostX: 0
+    property real dragGhostY: 0
+    property bool dragAborted: false
+
+    function canDropMessageOn(targetKey, msgId) {
+        if (!targetKey || !msgId) return false;
+        const msg = MailStore.messageById(msgId);
+        if (!msg || !msg.id) return false;
+        if (targetKey === "flagged")
+            return !Boolean(msg.flagged);
+        const writable = targetKey === "inbox"
+            || targetKey === "archive"
+            || targetKey === "junk"
+            || targetKey === "trash"
+            || targetKey.startsWith("custom:");
+        if (!writable) return false;
+        return String(msg.mailbox || "") !== targetKey;
+    }
+    function updateMessageDrag(fromItem, x, y) {
+        if (!fromItem || dragMsgId === "") return;
+        const gp = fromItem.mapToItem(frame, x, y);
+        dragGhostX = gp.x + 14;
+        dragGhostY = gp.y - 16;
+        if (!sidebar.visible) {
+            dragTargetKey = "";
+            return;
+        }
+        const sp = fromItem.mapToItem(sidebar, x, y);
+        const hit = sidebar.mailboxAt(sp.x, sp.y);
+        dragTargetKey = canDropMessageOn(hit, dragMsgId) ? hit : "";
+    }
+    function finishMessageDrag() {
+        const id = dragMsgId;
+        const target = dragTargetKey;
+        const aborted = dragAborted;
+        dragMsgId = "";
+        dragMsgSubject = "";
+        dragTargetKey = "";
+        dragAborted = false;
+        if (aborted || id === "" || target === "") return false;
+        if (!canDropMessageOn(target, id)) return false;
+        const label = target === "flagged" ? "Flag"
+            : target === "archive" ? "Archive"
+            : target === "junk" ? "Move to Junk"
+            : target === "trash" ? "Delete"
+            : target === "inbox" ? "Move to Inbox"
+            : "Move";
+        return moveMessageTo(id, target, label);
+    }
+    function cancelMessageDrag() {
+        dragMsgId = "";
+        dragMsgSubject = "";
+        dragTargetKey = "";
+        dragAborted = true;
     }
     function deleteSelected() {
         if (selectedId === "") return;
@@ -1519,10 +1598,17 @@ Window {
                 else if (event.key === Qt.Key_End) { win.stepSelection(100000); event.accepted = true; }
                 else if ((event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) && !win.activeTextField()) { win.deleteSelected(); event.accepted = true; }
                 else if (event.key === Qt.Key_Escape || (cmd && !shift && !alt && event.key === Qt.Key_Period)) {
-                    if (win.showRawSource) { win.showRawSource = false; event.accepted = true; }
+                    if (win.dragMsgId !== "") { win.cancelMessageDrag(); event.accepted = true; }
+                    else if (win.showRawSource) { win.showRawSource = false; event.accepted = true; }
                     else if (win.searchOpen) { win.searchOpen = false; event.accepted = true; }
                 }
             }
+        }
+
+        Shortcut {
+            sequences: ["Escape", "Ctrl+.", "Meta+."]
+            enabled: win.dragMsgId !== ""
+            onActivated: win.cancelMessageDrag()
         }
 
         // Pane 1: Flush edge-to-edge macOS 27.3 Sidebar
@@ -1537,6 +1623,7 @@ Window {
             smartCountFn: win.smartMailboxCount
             customMailboxes: win.customMailboxes
             extraFavorites: win.extraFavorites
+            dragTargetKey: win.dragTargetKey
             onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
             onAddAccountRequested: win.openAddAccount()
             onExportMailboxRequested: win.exportCurrentMailbox()
@@ -1758,6 +1845,7 @@ Window {
                     bottom: parent.bottom
                 }
                 clip: true
+                interactive: win.dragMsgId === ""
                 model: win.listed
                 ScrollKeeper {
                     scopeKey: win.mailbox + "|" + win.category + "|" + win.searchQuery + "|" + win.sortOrder + "|" + (win.filterEnabled ? "f1" : "f0")
@@ -1786,6 +1874,7 @@ Window {
 
                     width: msgList.width
                     height: win.previewLines === 0 ? 52 : (50 + win.previewLines * 16)
+                    opacity: win.dragMsgId === mRow.modelData.id ? 0.45 : 1.0
 
                     Rectangle {
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
@@ -1873,14 +1962,40 @@ Window {
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        preventStealing: win.dragMsgId === mRow.modelData.id
+                        property real pressX: 0
+                        property real pressY: 0
                         onPressed: mouse => {
                             if (mouse.button === Qt.RightButton) {
                                 win.selectMessage(mRow.modelData.id);
                                 msgContextMenu.open();
+                                return;
                             }
+                            pressX = mouse.x;
+                            pressY = mouse.y;
+                            win.dragAborted = false;
+                        }
+                        onPositionChanged: mouse => {
+                            if (!pressed || !(mouse.buttons & Qt.LeftButton) || win.dragAborted)
+                                return;
+                            if (win.dragMsgId === "" && Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) > 6) {
+                                win.dragMsgId = mRow.modelData.id;
+                                win.dragMsgSubject = mRow.modelData.subject || "(No Subject)";
+                            }
+                            if (win.dragMsgId === mRow.modelData.id)
+                                win.updateMessageDrag(mHover, mouse.x, mouse.y);
+                        }
+                        onReleased: mouse => {
+                            if (win.dragMsgId === mRow.modelData.id)
+                                win.finishMessageDrag();
+                            win.dragAborted = false;
+                        }
+                        onCanceled: {
+                            if (win.dragMsgId === mRow.modelData.id)
+                                win.cancelMessageDrag();
                         }
                         onClicked: mouse => {
-                            if (mouse.button === Qt.LeftButton)
+                            if (mouse.button === Qt.LeftButton && !win.dragAborted)
                                 win.selectMessage(mRow.modelData.id);
                         }
                         onDoubleClicked: mouse => {
@@ -3160,6 +3275,43 @@ Window {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        // Floating pill while dragging a message to a sidebar mailbox.
+        Rectangle {
+            id: mailDragGhost
+            objectName: "mailDragGhost"
+            visible: win.dragMsgId !== ""
+            x: Math.max(8, Math.min(frame.width - width - 8, win.dragGhostX))
+            y: Math.max(8, Math.min(frame.height - height - 8, win.dragGhostY))
+            width: Math.min(240, mailGhostRow.implicitWidth + 20)
+            height: 28
+            radius: 14
+            color: Look.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.94) : Qt.rgba(1, 1, 1, 0.95)
+            border.width: 1
+            border.color: win.dragTargetKey !== "" ? Look.accent : Look.hairline
+            z: 950
+            Row {
+                id: mailGhostRow
+                anchors.centerIn: parent
+                spacing: 6
+                Glyph {
+                    name: win.dragTargetKey === "flagged" ? "flag" : "inbox"
+                    width: 13; height: 13
+                    color: win.dragTargetKey !== "" ? Look.accent : Look.secondary
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: win.dragMsgSubject || "(No Subject)"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    color: Look.ink
+                    elide: Text.ElideRight
+                    width: Math.min(190, implicitWidth)
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
                 }
             }
         }

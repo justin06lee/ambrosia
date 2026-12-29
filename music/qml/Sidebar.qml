@@ -14,6 +14,7 @@ Item {
     property string selectedPlaylist: ""
     property var smartPlaylists: []
     property var smartTracksFn: null
+    property string dragTargetPlaylistId: ""
     signal navigate(string section, string playlistId)
     signal newPlaylistRequested()
     signal exportPlaylistRequested(string playlistId)
@@ -21,6 +22,27 @@ Item {
     signal editSmartPlaylistRequested(string smartId)
     signal renameSmartPlaylistRequested(string smartId, string currentName)
     signal deleteSmartPlaylistRequested(string smartId)
+
+    function playlistTargetAt(sx, sy) {
+        if (!visible || sx < 0 || sx > width)
+            return "";
+        const topY = sideFlick.y;
+        const botY = sideFlick.y + sideFlick.height;
+        if (sy < topY || sy > botY)
+            return "";
+        const pt = sidebar.mapToItem(navCol, sx, sy);
+        const kids = navCol.children;
+        for (let i = 0; i < kids.length; ++i) {
+            const child = kids[i];
+            if (!child || !child.visible)
+                continue;
+            if (child.key !== "playlist" || typeof child.playlistId !== "string" || child.playlistId === "")
+                continue;
+            if (pt.y >= child.y && pt.y < child.y + child.height)
+                return child.playlistId;
+        }
+        return "";
+    }
 
     width: Look.sidebarWidth
     clip: true
@@ -69,12 +91,17 @@ Item {
             property string iconName: ""
             property string label: ""
             readonly property bool selected: sidebar.current === key && (playlistId === "" || sidebar.selectedPlaylist === playlistId)
+            readonly property bool dropHot: sidebar.dragTargetPlaylistId !== "" && key === "playlist" && playlistId === sidebar.dragTargetPlaylistId
 
             x: 10
             width: card.width - 20
             height: 32
             radius: 10
-            color: selected ? Look.selectedRow : (rowMouse.containsMouse ? Look.hoverRow : "transparent")
+            color: dropHot ? Qt.alpha(Look.accent, 0.16)
+                 : selected ? Look.selectedRow
+                 : (rowMouse.containsMouse ? Look.hoverRow : "transparent")
+            border.width: dropHot ? 1.5 : 0
+            border.color: Look.accent
             activeFocusOnTab: true
             Accessible.role: Accessible.ListItem
             Accessible.name: nav.label
@@ -157,6 +184,7 @@ Item {
         }
 
         Flickable {
+            id: sideFlick
             anchors { top: topZone.bottom; left: parent.left; right: parent.right; bottom: userFooter.top }
             contentHeight: navCol.implicitHeight + 12
             clip: true

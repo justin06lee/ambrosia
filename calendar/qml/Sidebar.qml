@@ -36,11 +36,11 @@ Rectangle {
 
     // Calendar id under sidebar-local (sx, sy) for dragging events onto a calendar.
     function calendarAt(sx, sy) {
-        if (sx < 0 || sx > width)
+        if (!visible || sx < 0 || sx > width)
             return "";
         const top = Look.toolbar + Look.listRow;
         const idx = Math.floor((sy - top) / Look.listRow);
-        const list = window.order;
+        const list = stableOrder && stableOrder.length > 0 ? stableOrder : window.order;
         if (idx >= 0 && idx < list.length)
             return list[idx].id;
         return "";
