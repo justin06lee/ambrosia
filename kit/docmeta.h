@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDir>
 #include <QFile>
 #include <QFileDevice>
 #include <QFileInfo>
@@ -8,10 +9,13 @@
 #include <QPair>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 
 #include <cerrno>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/xattr.h>
+#include <unistd.h>
 
 // Shared document metadata helpers (user.xdg.tags xattr + filesystem write lock)
 // used by kit/saving.cpp (Places) for TextEdit & Preview's DocumentTitlebarPopover.
@@ -234,6 +238,52 @@ inline void copyXattrs(const QString &fromPath, const QString &toPath)
     const XattrList attrs = snapshotXattrs(fromPath);
     if (!attrs.isEmpty())
         applyXattrs(toPath, attrs);
+}
+
+// Resolve a symlink save target to its real file so atomic rename updates the
+// target instead of replacing the symlink with a regular file.
+inline QString resolveSaveTarget(const QString &path)
+{
+    if (path.isEmpty())
+        return path;
+    const QFileInfo fi(path);
+    if (fi.isSymLink()) {
+        const QString canon = fi.canonicalFilePath();
+        if (!canon.isEmpty())
+            return canon;
+    }
+    return path;
+}
+
+// Best-effort fsync of the parent directory containing `filePath` so an atomic
+// rename/commit survives power loss.
+inline void fsyncParentDir(const QString &filePath)
+{
+    const QString parent = QFileInfo(filePath).absolutePath();
+    if (parent.isEmpty())
+        return;
+    const int dfd = ::open(QFile::encodeName(parent).constData(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (dfd >= 0) {
+        ::fsync(dfd);
+        ::close(dfd);
+    }
+}
+
+// Canonical identity string for deduplicating open windows across symlinks and
+// relative/uncleaned paths.
+inline QString canonicalFileKey(const QUrl &url)
+{
+    if (!url.isValid() || url.isEmpty())
+        return {};
+    if (!url.isLocalFile())
+        return url.toString();
+    const QString local = url.toLocalFile();
+    if (local.isEmpty())
+        return {};
+    const QFileInfo fi(local);
+    const QString canon = fi.canonicalFilePath();
+    const QString clean = canon.isEmpty() ? QDir::cleanPath(fi.absoluteFilePath()) : canon;
+    return QUrl::fromLocalFile(clean).toString();
 }
 
 } // namespace DocMeta

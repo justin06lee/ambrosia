@@ -29,9 +29,21 @@ QtObject {
         untitled += 1;
         make({ rich: !App.plain && Prefs.rich, untitledName: untitled === 1 ? "Untitled" : "Untitled " + untitled });
     }
+    function canonicalKey(file) {
+        const raw = String(file || "");
+        if (raw === "")
+            return "";
+        if (typeof App.canonicalUrl === "function") {
+            const c = String(App.canonicalUrl(file) || "");
+            if (c !== "")
+                return c;
+        }
+        return raw;
+    }
     function open(files) {
         for (const file of files) {
-            const have = windows.find(w => w.file === file);
+            const key = canonicalKey(file);
+            const have = windows.find(w => canonicalKey(w.file || w.opening) === key);
             if (have) {
                 App.activate(have);
                 continue;

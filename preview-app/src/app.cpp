@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/docmeta.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
@@ -474,6 +475,11 @@ qint64 App::fileSize(const QUrl &file) const
         return 0;
     const QFileInfo fi(file.toLocalFile());
     return fi.exists() ? fi.size() : 0;
+}
+
+QString App::canonicalUrl(const QUrl &file) const
+{
+    return DocMeta::canonicalFileKey(file);
 }
 
 QString App::fileStamp(const QUrl &file) const
