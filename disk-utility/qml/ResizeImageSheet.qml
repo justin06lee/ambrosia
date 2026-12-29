@@ -401,4 +401,10 @@ Item {
         onActivated: { if (sheet.unitMenuOpen) sheet.unitMenuOpen = false; else sheet.dismiss(); }
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.unitMenuOpen
+        target: card
+    }
 }

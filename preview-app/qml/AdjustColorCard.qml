@@ -784,4 +784,9 @@ Item {
             }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

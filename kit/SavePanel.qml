@@ -1006,4 +1006,10 @@ Window {
             }
         }
     }
+
+    FocusTrap {
+        active: panel.visible
+        target: panel.contentItem
+        returnFocusOnClose: false
+    }
 }

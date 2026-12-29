@@ -168,4 +168,9 @@ Item {
             }
         }
     }
+
+    FocusTrap {
+        active: card.visible
+        target: box
+    }
 }

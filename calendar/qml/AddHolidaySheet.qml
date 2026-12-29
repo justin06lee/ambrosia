@@ -343,4 +343,10 @@ Item {
     }
 
     Keys.onEscapePressed: dismiss()
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.dropdownOpen
+        target: card
+    }
 }

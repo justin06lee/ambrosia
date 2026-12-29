@@ -271,4 +271,9 @@ Item {
         onActivated: sheet.closeSheet()
     }
 
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

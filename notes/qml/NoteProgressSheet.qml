@@ -104,4 +104,9 @@ Item {
             onClicked: root.stopClicked()
         }
     }
+
+    FocusTrap {
+        active: root.visible && !root.matchNib && !root.hostedInSheet
+        target: root
+    }
 }

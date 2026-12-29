@@ -429,4 +429,9 @@ Item {
         onActivated: sheet.dismiss()
     }
 
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

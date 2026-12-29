@@ -270,4 +270,10 @@ Item {
     }
 
     Keys.onEscapePressed: if (!spdPop.menuOpen) dismiss()
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: spdPop.menuOpen
+        target: card
+    }
 }

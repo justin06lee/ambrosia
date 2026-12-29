@@ -247,4 +247,9 @@ Item {
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }

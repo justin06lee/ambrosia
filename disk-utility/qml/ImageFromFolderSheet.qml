@@ -246,4 +246,10 @@ Item {
         onActivated: sheet.dismiss()
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet._openPopups > 0
+        target: card
+    }
 }

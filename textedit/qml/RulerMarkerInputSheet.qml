@@ -30,7 +30,10 @@ Item {
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: root.visible && !root.matchNib && !root.hostedInSheet
-        onActivated: root.cancelClicked()
+        onActivated: {
+            if (root.typeMenuOpen) root.typeMenuOpen = false;
+            else root.cancelClicked();
+        }
     }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
@@ -312,5 +315,11 @@ Item {
                 }
             }
         }
+    }
+    FocusTrap {
+        active: root.visible && !root.matchNib && !root.hostedInSheet
+        paused: root.typeMenuOpen
+        target: root
+        initialFocus: markerValInput
     }
 }

@@ -38,6 +38,11 @@ Item {
         visible = true;
     }
 
+    function dismiss() {
+        visible = false;
+        onDone = null;
+    }
+
     function accept() {
         const cb = onDone;
         const lvl = level;
@@ -225,12 +230,19 @@ Item {
 
         // OK primary button (344, 176, 70×24 pt, radius 7).
         Rectangle {
+            objectName: "okBtn"
             x: 344
             y: 176
             width: 70
             height: 24
             radius: 7
+            activeFocusOnTab: true
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#93b3f7"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.accept(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.accept(); }
 
             Text {
                 anchors.centerIn: parent
@@ -254,5 +266,15 @@ Item {
     }
 
     Keys.onReturnPressed: sheet.accept()
-    Keys.onEscapePressed: sheet.accept()
+    Keys.onEscapePressed: sheet.dismiss()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.dismiss()
+    }
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

@@ -225,4 +225,9 @@ Item {
         onActivated: sheet.dismiss()
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }

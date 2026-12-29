@@ -687,4 +687,10 @@ Item {
         onActivated: { if (sheet.openPopup !== "") sheet.openPopup = ""; else if (sheet.helpOpen) sheet.helpOpen = false; else sheet.dismiss(); }
     }
 
+
+    FocusTrap {
+        active: sheet.visible
+        paused: sheet.helpOpen
+        target: card
+    }
 }

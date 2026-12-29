@@ -172,7 +172,7 @@ Rectangle {
             Row {
                 spacing: 8
                 Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Link To:" }
-                Field { id: where; width: column.width - 66; hint: "Enter a URL or search notes…"; name: "Link To"; KeyNavigation.tab: named; KeyNavigation.backtab: named }
+                Field { id: where; width: column.width - 66; hint: "Enter a URL or search notes…"; name: "Link To" }
             }
             // Matching note suggestions for internal note-to-note links.
             Rectangle {
@@ -223,7 +223,7 @@ Rectangle {
             Row {
                 spacing: 8
                 Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Name:" }
-                Field { id: named; width: column.width - 66; hint: "Optional"; name: "Name"; KeyNavigation.tab: where; KeyNavigation.backtab: where }
+                Field { id: named; width: column.width - 66; hint: "Optional"; name: "Name" }
             }
             Item { width: 1; height: 2 }
             Item {
@@ -243,5 +243,14 @@ Rectangle {
                 }
             }
         }
+    }
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.done(null)
     }
 }

@@ -347,4 +347,9 @@ Item {
         onActivated: root.dismiss()
     }
 
+
+    FocusTrap {
+        active: root.visible && !root.matchNib
+        target: card
+    }
 }

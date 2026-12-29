@@ -1292,4 +1292,10 @@ Item {
             }
         }
     }
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: bgColorPop.menuOpen
+        target: sheet
+    }
 }

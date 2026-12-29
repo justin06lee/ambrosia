@@ -326,4 +326,9 @@ Item {
         }
     }
     }
+
+    FocusTrap {
+        active: root.visible && !root.matchNib
+        target: card
+    }
 }

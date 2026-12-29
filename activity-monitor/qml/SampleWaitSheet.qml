@@ -141,4 +141,9 @@ Item {
         onActivated: sheet.cancelled()
     }
 
+
+    FocusTrap {
+        active: sheet.visible
+        target: card
+    }
 }

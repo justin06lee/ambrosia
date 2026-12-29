@@ -179,4 +179,15 @@ Rectangle {
             onClicked: sheet.done(true)
         }
     }
+    FocusTrap {
+        active: sheet.visible
+        target: card
+        initialFocus: entry
+        selectInitialText: true
+    }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.done(false)
+    }
 }

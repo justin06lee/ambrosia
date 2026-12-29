@@ -230,4 +230,9 @@ Item {
             onClicked: root.selectClicked()
         }
     }
+
+    FocusTrap {
+        active: root.visible && !root.matchNib && !root.hostedInSheet
+        target: root
+    }
 }

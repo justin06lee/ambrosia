@@ -160,10 +160,17 @@ Rectangle {
 
         // Preserve Metadata checkbox row (y=120, aligned with controls column)
         Item {
+            id: metaRow
             x: 124
             y: 120
             width: 200
             height: 16
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: "Preserve Metadata"
+            Accessible.checked: convert.preserveMetadata
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
 
             Rectangle {
                 x: 0
@@ -172,6 +179,8 @@ Rectangle {
                 height: 16
                 radius: 4.5
                 color: convert.preserveMetadata ? convert.chkOnBg : convert.chkOffBg
+                border.width: metaRow.activeFocus ? 2 : 0
+                border.color: Theme.accent.bg
 
                 Canvas {
                     id: metaCheck
@@ -245,5 +254,14 @@ Rectangle {
             text: "Convert to " + convert.formatLabel
             onClicked: convert.accept()
         }
+    }
+    FocusTrap {
+        active: convert.visible
+        target: card
+    }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: convert.visible
+        onActivated: convert.dismiss()
     }
 }

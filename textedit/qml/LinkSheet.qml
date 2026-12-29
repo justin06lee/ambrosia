@@ -185,4 +185,9 @@ Rectangle {
         onActivated: sheet.answer(null)
     }
 
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }

@@ -294,4 +294,9 @@ Item {
 
     Keys.onReturnPressed: sheet.dismiss()
     Keys.onEscapePressed: sheet.dismiss()
+
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }
