@@ -23,10 +23,13 @@ PopupWindow {
     readonly property bool active: home !== null && Popups.kind !== "" && Popups.screen === home
 
     // Up while something is open, and while the control center fades out.
-    visible: home !== null && (active || controlCenter.shown || notificationCenter.shown)
+    // Drop immediately when Spotlight opens so a fading xdg_popup grab never
+    // steals keyboard focus from Search's exclusive layer surface.
+    visible: home !== null && !Popups.searchOpen && (active || controlCenter.shown || notificationCenter.shown)
     // KWin closes a grabbing popup on its own, as when another window
     // activates; whatever was open on it closes too.
     onVisibleChanged: if (!visible && active) Popups.close()
+    onActiveChanged: if (active && Popups.kind !== "emoji" && !keys.fielded) keys.forceActiveFocus()
     Component.onDestruction: if (Popups.kind !== "" && Popups.screen === home) Popups.close()
     grabFocus: true
     // It spans the whole screen, menu bar included: Qt hands the popup the

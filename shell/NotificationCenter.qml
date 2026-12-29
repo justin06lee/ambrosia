@@ -1345,7 +1345,7 @@ Item {
             y: Theme.space.s4
             width: 132
             Label {
-                text: Qt.formatDate(widget.shownDate, "dddd").toUpperCase()
+                text: Qt.locale().toString(widget.shownDate, "dddd").toUpperCase()
                 style: Theme.text.footnote
                 font.weight: Font.DemiBold
                 color: widget.isShowingToday ? Theme.color.palette.red : Theme.accent.bg
@@ -1418,7 +1418,7 @@ Item {
                     id: monthTitle
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Qt.formatDate(widget.viewMonth, widget.viewMonth.getFullYear() === widget.today.getFullYear() ? "MMMM" : "MMM yyyy").toUpperCase()
+                    text: Qt.locale().toString(widget.viewMonth, widget.viewMonth.getFullYear() === widget.today.getFullYear() ? "MMMM" : "MMM yyyy").toUpperCase()
                     style: Theme.text.footnote
                     font.weight: Font.DemiBold
                     color: Theme.color.palette.red
