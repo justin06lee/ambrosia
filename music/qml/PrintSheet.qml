@@ -124,35 +124,18 @@ Item {
         }
 
         // Theme popup (x=75.5, y=98, w=57.5 in nib / wider in live, h=24, radius=7)
-        Rectangle {
+        PopupButton {
+            id: themePop
+            objectName: "musicPrintThemePopup"
             x: 75.5; y: 98; width: sheet.matchNib ? 57.5 : 180; height: 24; radius: 7
-            color: popA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text {
-                x: 10; y: 0.5; width: parent.width - 28; height: parent.height
-                text: sheet.matchNib ? "" : sheet.selectedTheme
-                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
-                verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
-            }
-            Canvas {
-                x: parent.width - 20; y: 4.5; width: 12; height: 15
-                property color ink: sheet.btnInk
-                onInkChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
-                    c.beginPath();
-                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
-                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
-                    c.stroke();
-                }
-            }
-            MouseArea {
-                id: popA; anchors.fill: parent
-                onClicked: {
-                    const i = sheet.themeOptions.indexOf(sheet.selectedTheme);
-                    sheet.selectedTheme = sheet.themeOptions[(i + 1) % sheet.themeOptions.length];
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.ctrlFill
+            pressedColor: sheet.ctrlPressed
+            inkColor: sheet.btnInk
+            accessibleLabel: "Theme"
+            items: sheet.themeOptions
+            current: sheet.matchNib ? "" : sheet.selectedTheme
+            onChosen: (v) => sheet.selectedTheme = String(v || sheet.selectedTheme)
         }
 
         // Description box (x=75.5, y=142, w=20 in nib / 280 live, h=36, radius=10)
@@ -218,10 +201,10 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: if (!themePop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && !themePop.menuOpen
         onActivated: sheet.dismiss()
     }
 
