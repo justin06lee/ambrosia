@@ -96,12 +96,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
     Menu {
+        id: controlsMenu
         title: "Controls"
         readonly property bool hasTracks: (Library.tracks && Library.tracks.length > 0) || Boolean(Library.currentTrack && Library.currentTrack.path)
         readonly property bool hasQueue: (Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)
-        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: editMenu.field === null ? "Space" : ""; enabled: hasTracks; onTriggered: Library.togglePlay() }
-        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; enabled: hasQueue; onTriggered: Library.next() }
-        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; enabled: hasQueue; onTriggered: Library.previous() }
+        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: editMenu.field === null ? "Space" : ""; enabled: controlsMenu.hasTracks; onTriggered: Library.togglePlay() }
+        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; enabled: controlsMenu.hasQueue; onTriggered: Library.next() }
+        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; enabled: controlsMenu.hasQueue; onTriggered: Library.previous() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Increase Volume"; shortcut: "Ctrl+Up"; onTriggered: Library.volume = Math.min(1, Library.volume + 0.1) }
         Platform.MenuItem { text: "Decrease Volume"; shortcut: "Ctrl+Down"; onTriggered: Library.volume = Math.max(0, Library.volume - 0.1) }

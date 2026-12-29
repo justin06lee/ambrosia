@@ -23,6 +23,7 @@ class About : public QObject
     Q_PROPERTY(QString memory READ memory CONSTANT)
     Q_PROPERTY(QStringList graphics READ graphics CONSTANT)
     Q_PROPERTY(QString systemName READ systemName CONSTANT)
+    Q_PROPERTY(QString logoIcon READ logoIcon CONSTANT)
     Q_PROPERTY(QString systemVersion READ systemVersion NOTIFY systemVersionChanged)
     Q_PROPERTY(QString kernelVersion READ kernelVersion CONSTANT)
     Q_PROPERTY(QVariantList displays READ displays NOTIFY displaysChanged)
@@ -40,6 +41,7 @@ public:
     QString memory() const { return m_memory; }
     QStringList graphics() const { return m_graphics; }
     QString systemName() const { return m_systemName; }
+    QString logoIcon() const;
     QString systemVersion() const { return m_systemVersion; }
     QString kernelVersion() const;
     QVariantList displays() const;

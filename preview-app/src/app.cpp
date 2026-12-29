@@ -163,9 +163,14 @@ void App::offerWindowMenu(int localX, int localY) const
     kitOfferWindowMenu(localX, localY);
 }
 
+bool App::offscreen() const
+{
+    return QGuiApplication::platformName() == QLatin1String("offscreen");
+}
+
 void App::decorate(QQuickWindow *window, int radius)
 {
-    if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
+    if (!window || offscreen())
         return;
     auto *shadow = makeShadow(window, radius, window->devicePixelRatio());
     if (!shadow || !shadow->create())

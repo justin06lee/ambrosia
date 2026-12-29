@@ -82,8 +82,9 @@ Page {
                 width: 32
                 height: 32
                 sourceSize: Qt.size(64, 64)
+                visible: About.logoIcon !== ""
                 // The system's logo, which ambrosia-desktop installs.
-                source: "file:///usr/share/icons/hicolor/scalable/apps/ambrosia-logo.svg"
+                source: About.logoIcon
             }
             Label {
                 x: Look.boxPadding + 42

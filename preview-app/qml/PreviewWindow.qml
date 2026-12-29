@@ -1227,7 +1227,7 @@ Window {
             y: Look.toolbar
             width: parent.width
             height: parent.height - Look.toolbar
-            layer.enabled: !win.maximized
+            layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: bodyShape
