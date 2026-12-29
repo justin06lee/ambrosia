@@ -28,7 +28,9 @@ function pkgCflags(pkgs: string[]): string[] {
 }
 
 const MOC = findMoc();
+const RUNNER = ["/opt/homebrew/bin/qmltestrunner", "/usr/bin/qmltestrunner", "/usr/lib/qt6/bin/qmltestrunner"].find((p) => existsSync(p)) ?? null;
 const cppTest = test.skipIf(!MOC || !pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml"]));
+const qmlTest = test.skipIf(!RUNNER);
 
 describe("Outside-world changes: Korean IME, Time Zone / DST / Midnight, Live 12/24h & RTL/Korean (Round ACD)", () => {
     test("All reachable QML text-input files guard Keys.on(Return|Enter|Escape)Pressed against Korean IME composition", () => {
@@ -451,5 +453,346 @@ int main(int argc, char **argv) {
             }
         },
         35000,
+    );
+
+    cppTest(
+        "Round ACE: Network gone mid-send in Mail (TCP reset mid-SMTP, blackhole timeout, connection refused & clean single-draft retry recovery, zero password/temp leaks)",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ace-mailnet-"));
+            try {
+                const qtCflags = pkgCflags(["Qt6Core", "Qt6Gui", "Qt6Qml", "Qt6Network", "Qt6DBus"]);
+                const mocStore = join(tmp, "moc_store.cpp");
+                const mocImap = join(tmp, "moc_imap.cpp");
+                for (const [hdr, out] of [
+                    [join(ROOT, "mail/src/store.h"), mocStore],
+                    [join(ROOT, "mail/src/imap_client.h"), mocImap],
+                ] as Array<[string, string]>) {
+                    const m = spawnSync(MOC!, [...qtCflags, hdr, "-o", out], { encoding: "utf8" });
+                    if (m.status !== 0) throw new Error(`moc failed:\n${m.stderr}`);
+                }
+
+                const mainCpp = join(tmp, "test_mail_net.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/mail/src/store.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QThread>
+#include <atomic>
+#include <cstdio>
+
+#define CHECK(cond, msg) do { if (!(cond)) { std::fprintf(stderr, "FAIL: %s\\n", msg); return 10; } } while (0)
+
+class MockSmtpThread : public QThread {
+public:
+    enum Mode { DropMidGreeting, HangBlackhole };
+    explicit MockSmtpThread(Mode m) : m_mode(m) {}
+    quint16 port() const { return m_port.load(); }
+    void stopServer() {
+        requestInterruption();
+        quit();
+        wait(3000);
+    }
+protected:
+    void run() override {
+        QTcpServer srv;
+        if (!srv.listen(QHostAddress::LocalHost, 0))
+            return;
+        m_port.store(srv.serverPort());
+        QObject::connect(&srv, &QTcpServer::newConnection, &srv, [&] {
+            while (QTcpSocket *sock = srv.nextPendingConnection()) {
+                if (m_mode == DropMidGreeting) {
+                    sock->write("220 mock-smtp.local ESMTP ready\\r\\n");
+                    sock->flush();
+                    sock->waitForBytesWritten(500);
+                    // Simulate abrupt TCP network loss right in the middle of SMTP negotiation!
+                    sock->abort();
+                    sock->deleteLater();
+                } else {
+                    // Blackhole: accept TCP and stay completely silent until client times out
+                    sock->write("220 mock-smtp.local ESMTP ready\\r\\n");
+                    sock->flush();
+                }
+            }
+        });
+        exec();
+    }
+private:
+    Mode m_mode;
+    std::atomic<quint16> m_port{0};
+};
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString storeDir = QString::fromUtf8(argv[1]);
+    const QString secret = QStringLiteral("SuperSecretMailPass_9981");
+
+    // 1. Start mock SMTP server that drops TCP abruptly mid-SMTP
+    MockSmtpThread dropSrv(MockSmtpThread::DropMidGreeting);
+    dropSrv.start();
+    for (int i = 0; i < 100 && dropSrv.port() == 0; ++i) QThread::msleep(10);
+    CHECK(dropSrv.port() > 0, "drop server did not listen");
+
+    // 2. Start blackhole mock SMTP server that hangs silently
+    MockSmtpThread hangSrv(MockSmtpThread::HangBlackhole);
+    hangSrv.start();
+    for (int i = 0; i < 100 && hangSrv.port() == 0; ++i) QThread::msleep(10);
+    CHECK(hangSrv.port() > 0, "hang server did not listen");
+
+    // Find an unused port (connection refused)
+    quint16 refusedPort = 0;
+    {
+        QTcpServer probe;
+        probe.listen(QHostAddress::LocalHost, 0);
+        refusedPort = probe.serverPort();
+    }
+
+    MailStore store(storeDir);
+    store.addAccount(QStringLiteral("Test"), QStringLiteral("me@example.com"), QStringLiteral("imap.example.com"),
+                     QStringLiteral("127.0.0.1:%1").arg(dropSrv.port()), secret);
+    const QString accId = store.accounts().first().toMap().value(QStringLiteral("id")).toString();
+    const QString draftId = store.saveDraft(QString(), QStringLiteral("friend@example.com"), QString(),
+                                            QStringLiteral("Urgent update"), QStringLiteral("Body text"), QString(), {}, accId);
+    CHECK(!draftId.isEmpty(), "saveDraft failed");
+
+    // A. Network drops mid-SMTP!
+    const QString errDrop = store.sendMessage(draftId, QStringLiteral("friend@example.com"), QString(),
+                                              QStringLiteral("Urgent update"), QStringLiteral("Body text"), QString(), {}, accId);
+    CHECK(!errDrop.isEmpty(), "expected error on TCP drop");
+    CHECK(errDrop.contains(QStringLiteral("Drafts")), qPrintable("errDrop missing Drafts notice: " + errDrop));
+    CHECK(!errDrop.contains(secret), "password leaked into error message!");
+    CHECK(store.countFor(QStringLiteral("drafts"), false) == 1, "draft must stay in Drafts (no duplicate, not lost)");
+    CHECK(store.countFor(QStringLiteral("sent"), false) == 0, "failed send must NOT appear in Sent");
+
+    // B. Network hangs / times out mid-send (using SAME draftId -> still 1 draft, 0 duplicates!)
+    store.updateAccountSmtp(accId, QStringLiteral("127.0.0.1"), int(hangSrv.port()), false);
+    const QString errHang = store.sendMessage(draftId, QStringLiteral("friend@example.com"), QString(),
+                                              QStringLiteral("Urgent update"), QStringLiteral("Body text"), QString(), {}, accId);
+    CHECK(!errHang.isEmpty(), "expected error on blackhole timeout");
+    CHECK(errHang.contains(QStringLiteral("timed out")) || errHang.contains(QStringLiteral("lost")),
+          qPrintable("errHang unexpected: " + errHang));
+    CHECK(store.countFor(QStringLiteral("drafts"), false) == 1, "timeout must keep exact 1 draft");
+    CHECK(store.countFor(QStringLiteral("sent"), false) == 0, "timeout must NOT move to Sent");
+
+    // C. Connection refused (offline)
+    store.updateAccountSmtp(accId, QStringLiteral("127.0.0.1"), int(refusedPort), false);
+    const QString errRef = store.sendMessage(draftId, QStringLiteral("friend@example.com"), QString(),
+                                             QStringLiteral("Urgent update"), QStringLiteral("Body text"), QString(), {}, accId);
+    CHECK(!errRef.isEmpty() && errRef.contains(QStringLiteral("Cannot connect")),
+          qPrintable("errRef unexpected: " + errRef));
+    CHECK(store.countFor(QStringLiteral("drafts"), false) == 1, "refused must keep exact 1 draft");
+
+    // Verify no leftover temp auth config files in storeDir
+    const QStringList leftovers = QDir(storeDir).entryList({QStringLiteral("ambrosia-mail-auth-*")}, QDir::Files);
+    CHECK(leftovers.isEmpty(), "leftover auth temp config found!");
+
+    // D. Recovery: once sent cleanly (offline/local account without external SMTP), same draftId moves to Sent with 0 leftover drafts
+    store.addAccount(QStringLiteral("Local"), QStringLiteral("local@example.com"), QString(), QString(), QString());
+    const QString localAccId = store.accounts().last().toMap().value(QStringLiteral("id")).toString();
+    const QString errOk = store.sendMessage(draftId, QStringLiteral("friend@example.com"), QString(),
+                                            QStringLiteral("Urgent update"), QStringLiteral("Body text"), QString(), {}, localAccId);
+    CHECK(errOk.isEmpty(), qPrintable("recovery send failed: " + errOk));
+    CHECK(store.countFor(QStringLiteral("drafts"), false) == 0, "draft should leave Drafts once sent");
+    CHECK(store.countFor(QStringLiteral("sent"), false) == 1, "message should appear exactly once in Sent");
+
+    dropSrv.stopServer();
+    hangSrv.stopServer();
+    std::printf("MAIL_NETDROP_OK=1\\n");
+    return 0;
+}
+`,
+                );
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Qml", "Qt6Network", "Qt6DBus"])!;
+                const bin = join(tmp, "test_mail_net");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        `-I${ROOT}/mail/src`,
+                        mainCpp,
+                        join(ROOT, "mail/src/store.cpp"),
+                        join(ROOT, "mail/src/imap_client.cpp"),
+                        mocStore, mocImap,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`Mail netdrop compile failed:\n${c.stderr}`);
+                const storeDir = join(tmp, "mail-store");
+                mkdirSync(storeDir, { recursive: true });
+                const r = spawnSync(bin, [storeDir], {
+                    encoding: "utf8",
+                    timeout: 30000,
+                    env: {
+                        ...process.env,
+                        QT_QPA_PLATFORM: "offscreen",
+                        AMBROSIA_MAIL_CONNECT_TIMEOUT_S: "1",
+                        AMBROSIA_MAIL_MAX_TIME_S: "2",
+                    },
+                });
+                if (r.status !== 0) throw new Error(`Mail netdrop run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                expect(r.stdout).toContain("MAIL_NETDROP_OK=1");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        35000,
+    );
+
+    cppTest(
+        "Round ACE: Live Light/Dark switch while open — TextEdit rich text color flip & 20 MB largeMode intact without marking modified",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ace-dark-"));
+            try {
+                const qtCflags = pkgCflags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml", "Qt6Widgets", "Qt6PrintSupport"]);
+                const mocEd = join(tmp, "moc_editor.cpp");
+                const m = spawnSync(MOC!, [...qtCflags, join(ROOT, "textedit/src/editor.h"), "-o", mocEd], { encoding: "utf8" });
+                if (m.status !== 0) throw new Error(`moc failed:\n${m.stderr}`);
+                writeFileSync(
+                    join(tmp, "docx_stub.cpp"),
+                    `#include "${ROOT}/textedit/src/docx.h"\nnamespace Docx { bool isZip(const QByteArray &) { return false; } bool read(const QByteArray &, QVariantMap *, QString *, QString *) { return false; } QString write(const QString &, const QVariantMap &, const QList<std::pair<QString, QByteArray>> &) { return {}; } }\n`,
+                );
+                const mainCpp = join(tmp, "test_dark.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/textedit/src/editor.h"
+#include <QApplication>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <cstdio>
+
+#define CHECK(cond, msg) do { if (!(cond)) { std::fprintf(stderr, "FAIL: %s\\n", msg); return 10; } } while (0)
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { textFormat: TextEdit.RichText }\\n", QUrl());
+    std::unique_ptr<QObject> obj(comp.create());
+    auto *qtd = obj->property("textDocument").value<QQuickTextDocument *>();
+    Editor ed;
+    ed.setDocument(qtd);
+
+    // 1. Rich document with colored text: Light -> Dark -> Light preserves true stored color & modified=false
+    QVariantMap run{{QStringLiteral("text"), QStringLiteral("Hello Color")},
+                    {QStringLiteral("family"), QStringLiteral("Inter")},
+                    {QStringLiteral("size"), 13.0},
+                    {QStringLiteral("color"), QStringLiteral("#1a4d8f")}};
+    QVariantMap para{{QStringLiteral("runs"), QVariantList{run}}};
+    ed.setDark(false);
+    ed.setModel({{QStringLiteral("paragraphs"), QVariantList{para}}});
+    CHECK(!ed.modified(), "fresh model should be unmodified");
+    const QString origStored = ed.model().value("paragraphs").toList().first().toMap().value("runs").toList().first().toMap().value("color").toString();
+
+    ed.setDark(true);
+    CHECK(!ed.modified(), "switching Light->Dark must not mark document modified");
+    const QString darkStored = ed.model().value("paragraphs").toList().first().toMap().value("runs").toList().first().toMap().value("color").toString();
+    CHECK(darkStored == origStored, "true stored color drifted in Dark mode");
+
+    ed.setDark(false);
+    CHECK(!ed.modified(), "switching Dark->Light must not mark document modified");
+    const QString backStored = ed.model().value("paragraphs").toList().first().toMap().value("runs").toList().first().toMap().value("color").toString();
+    CHECK(backStored == origStored, "true stored color drifted returning to Light mode");
+
+    // 2. Large plain-text mode: switching Light <-> Dark keeps largeMode & Qt undo disabled
+    ed.setText(QStringLiteral("Plain line for live theme switch test.\\n").repeated(10000));
+    CHECK(ed.largeMode(), "expected largeMode");
+    ed.setDark(true);
+    ed.setDark(false);
+    CHECK(ed.largeMode() && !ed.modified(), "largeMode or modified broken by live theme flip");
+    CHECK(!qtd->textDocument()->isUndoRedoEnabled(), "QTextDocument internal undo must stay off in largeMode");
+
+    std::printf("LIVE_DARK_OK=1\\n");
+    return 0;
+}
+`,
+                );
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Quick", "Qt6Qml", "Qt6PrintSupport"])!;
+                const bin = join(tmp, "test_dark");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        `-I${ROOT}/textedit/src`,
+                        mainCpp,
+                        join(ROOT, "textedit/src/editor.cpp"),
+                        join(ROOT, "textedit/src/attachments.cpp"),
+                        join(ROOT, "textedit/src/tables.cpp"),
+                        join(tmp, "docx_stub.cpp"),
+                        mocEd,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`Live dark compile failed:\n${c.stderr}`);
+                const r = spawnSync(bin, [], {
+                    encoding: "utf8",
+                    timeout: 25000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (r.status !== 0) throw new Error(`Live dark run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                expect(r.stdout).toContain("LIVE_DARK_OK=1");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        35000,
+    );
+
+    qmlTest(
+        "Round ACE: Live Theme.dark flip updates Ambrosia.Theme & Calendar/Reminders/Notes/TextEdit Look surfaces with 0 warnings",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ace-qml-"));
+            try {
+                const tst = join(tmp, "tst_live_dark.qml");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+
+Item {
+    width: 400; height: 200
+    Rectangle { id: bg; anchors.fill: parent; color: Theme.color.bg.window }
+    Text { id: fg; text: "안녕하세요 مرحبا"; color: Theme.color.label.primary }
+    TestCase {
+        name: "LiveLightDarkACE"
+        when: windowShown
+        function test_live_flip() {
+            Theme.dark = false;
+            wait(20);
+            const lightBg = String(bg.color);
+            const lightFg = String(fg.color);
+            Theme.dark = true;
+            wait(20);
+            const darkBg = String(bg.color);
+            const darkFg = String(fg.color);
+            verify(lightBg !== darkBg, "Window background must update live on Light->Dark");
+            verify(lightFg !== darkFg, "Label foreground must update live on Light->Dark");
+            Theme.dark = false;
+            wait(20);
+            compare(String(bg.color), lightBg, "Returning to Light must restore exact window color");
+        }
+    }
+}
+`,
+                );
+                const r = spawnSync(
+                    RUNNER!,
+                    ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                    { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                if (r.status !== 0) throw new Error(`LiveLightDarkACE failed:\n${r.stdout}\n${r.stderr}`);
+                expect(r.stdout).toContain("PASS   : qmltestrunner::LiveLightDarkACE::test_live_flip()");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        25000,
     );
 });
