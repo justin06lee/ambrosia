@@ -45,6 +45,12 @@ Singleton {
         const entry = accents && Object.prototype.hasOwnProperty.call(accents, Settings.accent) ? accents[Settings.accent] : accents?.blue;
         return entry ? entry.bg : "#007aff";
     }
+    function accentRgb() {
+        const hex = String(accentHex() || "#007aff").replace(/^#/, "");
+        if (hex.length !== 6)
+            return "0,122,255";
+        return parseInt(hex.slice(0, 2), 16) + "," + parseInt(hex.slice(2, 4), 16) + "," + parseInt(hex.slice(4, 6), 16);
+    }
 
     function safeHighlightKey() {
         const raw = String(Settings.highlightColor || "auto").trim();
@@ -75,8 +81,11 @@ Singleton {
         const key = safeHighlightKey();
         const wantScheme = Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight";
         Quickshell.execDetached(["sh", "-c",
-            'want="$6"; cur=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true); '
-            + 'if [ "$cur" != "$want" ]; then plasma-apply-colorscheme "$want" >/dev/null 2>&1; plasma-apply-colorscheme --accent-color "$7" >/dev/null 2>&1; fi; '
+            'want="$6"; wantHex="$7"; wantRgb="$8"; '
+            + 'cur=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true); '
+            + 'curRgb=$(kreadconfig6 --file kdeglobals --group Colors:Window --key DecorationFocus 2>/dev/null || true); '
+            + 'if [ "$cur" != "$want" ]; then plasma-apply-colorscheme "$want" >/dev/null 2>&1; plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; '
+            + 'elif [ "$curRgb" != "$wantRgb" ]; then plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; fi; '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
@@ -89,7 +98,8 @@ Singleton {
             Settings.showBorders ? "true" : "false",
             Settings.reduceTransparency ? "true" : "false",
             wantScheme,
-            appearance.accentHex()]);
+            appearance.accentHex(),
+            appearance.accentRgb()]);
     }
 
     Connections {

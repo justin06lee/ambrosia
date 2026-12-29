@@ -406,6 +406,7 @@ if [ "$ATTACH" = "0" ]; then
   sudo systemctl stop ambrosia-vm-session.service getty@tty1.service 2>/dev/null || true
   sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
   systemctl --user stop plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service 2>/dev/null || true
+  sudo chvt 1 2>/dev/null || true
   sleep 0.4
 
   echo "[vm-shot] starting real Ambrosia session via $START_BIN on tty1 (${SCR_W}x${SCR_H})"
@@ -465,6 +466,9 @@ fi
 
 export WAYLAND_DISPLAY
 export QT_QPA_PLATFORM=wayland
+export QT_QPA_PLATFORMTHEME=kde
+export XDG_CURRENT_DESKTOP=KDE
+export XDG_SESSION_DESKTOP=ambrosia
 export OUT
 
 APP_PID=""
