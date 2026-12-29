@@ -1,7 +1,7 @@
 #include "shadow.h"
+#include "../../kit/kwin_compat.h"
 
-#include <KWindowShadow>
-#include <KWindowShadowTile>
+#ifdef KIT_HAS_KWINDOWSHADOW
 #include <QImage>
 #include <QPainter>
 #include <QPainterPath>
@@ -83,3 +83,10 @@ void install(QQuickWindow *window, int radius) {
 }
 
 }
+#else
+KWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }
+namespace MessagesShadow {
+QMargins margins() { return QMargins(28, 20, 28, 36); }
+void install(QQuickWindow *, int) {}
+}
+#endif

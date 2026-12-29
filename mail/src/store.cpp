@@ -32,6 +32,14 @@
 #include <cstring>
 #include <functional>
 
+#ifdef __APPLE__
+static inline void explicit_bzero(void *ptr, size_t len)
+{
+    if (ptr && len > 0)
+        ::memset_s(ptr, len, 0, len);
+}
+#endif
+
 MailStore *MailStore::s_instance = nullptr;
 
 MailStore::MailStore(const QString &dataDir, QObject *parent)

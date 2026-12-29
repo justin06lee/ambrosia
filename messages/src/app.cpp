@@ -4,7 +4,7 @@
 #include "shadow.h"
 #include "../../kit/placing.h"
 
-#include <KWindowSystem>
+#include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
 #include <QCoreApplication>
@@ -142,7 +142,7 @@ void App::shown(QQuickWindow *window)
 {
     if (!window) return;
     if (!m_options.grab.isEmpty()) {
-        QTimer::singleShot(320, window, [this, window] {
+        QTimer::singleShot(kitGrabDelayMs(320), window, [this, window] {
             finishGrab(window, m_options.grab);
         });
     }

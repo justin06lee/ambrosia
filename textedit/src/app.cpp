@@ -12,8 +12,7 @@
 #include <optional>
 #include "shadow.h"
 
-#include <KWindowShadow>
-#include <KWindowSystem>
+#include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
 #include <QDBusConnection>
@@ -187,7 +186,7 @@ void App::shown(QQuickWindow *window)
     if (m_options.grab.isEmpty() || m_grabbed)
         return;
     m_grabbed = true;
-    QTimer::singleShot(700, window, [this, window] {
+    QTimer::singleShot(kitGrabDelayMs(700), window, [this, window] {
         window->grabWindow().save(m_options.grab);
         QGuiApplication::quit();
     });
@@ -825,7 +824,11 @@ QPixmap Icons::requestPixmap(const QString &id, QSize *size, const QSize &reques
     QIcon icon = QIcon::fromTheme(id);
     if (icon.isNull())
         icon = QIcon::fromTheme(QStringLiteral("text-x-generic"));
-    const QPixmap pixmap = icon.pixmap(want, qGuiApp ? qGuiApp->devicePixelRatio() : 1.0);
+    QPixmap pixmap = icon.pixmap(want, qGuiApp ? qGuiApp->devicePixelRatio() : 1.0);
+    if (pixmap.isNull()) {
+        pixmap = QPixmap(1, 1);
+        pixmap.fill(Qt::transparent);
+    }
     if (size)
         *size = pixmap.size();
     return pixmap;

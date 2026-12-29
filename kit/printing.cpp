@@ -3,7 +3,9 @@
 
 #include "shadow.h"
 
+#if __has_include(<KWindowShadow>)
 #include <KWindowShadow>
+#endif
 
 #include <QCoreApplication>
 #include <QDate>
@@ -18,7 +20,10 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPainter>
+#if __has_include(<QPdfDocument>)
 #include <QPdfDocument>
+#define KIT_PRINTING_PDF 1
+#endif
 #include <QPdfWriter>
 #include <QPointer>
 #include <QProcess>
@@ -116,12 +121,14 @@ struct Reached {
 // The PDFs being shown, and their pictures: a page on white at the size asked
 // for, drawn off the main thread (as Preview's pages.cpp). Each QPdfDocument
 // carries a mutex so concurrent async requests never race inside PDFium.
+#ifdef KIT_PRINTING_PDF
 struct ShownDoc {
     std::shared_ptr<QPdfDocument> doc;
     std::shared_ptr<QMutex> mutex;
 };
 QMutex s_lock;
 QHash<QString, ShownDoc> s_shown;
+#endif
 
 class Printed : public QQuickImageProvider
 {
@@ -132,6 +139,12 @@ public:
     }
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override
     {
+#ifndef KIT_PRINTING_PDF
+        Q_UNUSED(id);
+        Q_UNUSED(size);
+        Q_UNUSED(requested);
+        return {};
+#else
         const qsizetype slash = id.lastIndexOf(QLatin1Char('/'));
         if (slash <= 0)
             return {};
@@ -175,6 +188,7 @@ public:
         if (size)
             *size = paper.size();
         return paper;
+#endif
     }
 };
 
@@ -182,6 +196,14 @@ public:
 // header (title + date) and footer ("Page X of N") burned into a temporary PDF.
 bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QString &title, int scalePercent, bool headerFooter)
 {
+#ifndef KIT_PRINTING_PDF
+    Q_UNUSED(sourcePath);
+    Q_UNUSED(outPath);
+    Q_UNUSED(title);
+    Q_UNUSED(scalePercent);
+    Q_UNUSED(headerFooter);
+    return false;
+#else
     if (!QFileInfo(sourcePath).isFile())
         return false;
     QPdfDocument doc;
@@ -247,6 +269,7 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
     }
     painter.end();
     return QFileInfo::exists(outPath) && QFileInfo(outPath).size() > 0;
+#endif
 }
 }
 
@@ -257,8 +280,10 @@ Cups::Cups(QObject *parent)
 
 Cups::~Cups()
 {
+#ifdef KIT_PRINTING_PDF
     QMutexLocker locker(&s_lock);
     s_shown.clear();
+#endif
 }
 
 Cups *Cups::create(QQmlEngine *engine, QJSEngine *)
@@ -445,8 +470,10 @@ void Cups::discard(const QUrl &file)
 
 QVariantMap Cups::open(const QUrl &file)
 {
-    auto document = std::make_shared<QPdfDocument>();
     QVariantList pages;
+    const QString id = QString::number(++m_opened);
+#ifdef KIT_PRINTING_PDF
+    auto document = std::make_shared<QPdfDocument>();
     const QString local = file.toLocalFile();
     if (QFileInfo(local).isFile() && document->load(local) == QPdfDocument::Error::None) {
         const int count = std::min(document->pageCount(), 100000);
@@ -458,18 +485,24 @@ QVariantMap Cups::open(const QUrl &file)
                 pages.append(QVariantMap{{u"width"_s, 612.0}, {u"height"_s, 792.0}});
         }
     }
-    const QString id = QString::number(++m_opened);
     {
         QMutexLocker locker(&s_lock);
         s_shown.insert(id, ShownDoc{document, std::make_shared<QMutex>()});
     }
+#else
+    Q_UNUSED(file);
+#endif
     return {{u"id"_s, id}, {u"pages"_s, pages}};
 }
 
 void Cups::close(const QString &id)
 {
+#ifdef KIT_PRINTING_PDF
     QMutexLocker locker(&s_lock);
     s_shown.remove(id);
+#else
+    Q_UNUSED(id);
+#endif
 }
 
 void Cups::send(const QString &printer, const QUrl &file, const QString &title, const QVariantMap &options)
@@ -773,9 +806,14 @@ void Cups::settings()
 
 void Cups::shade(QQuickWindow *window, int radius)
 {
+#if __has_include(<KWindowShadow>)
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     KWindowShadow *shadow = makeShadow(window, radius, window->devicePixelRatio());
     if (!shadow || !shadow->create())
         qWarning("Print panel: KWin took no shadow for the window");
+#else
+    Q_UNUSED(window);
+    Q_UNUSED(radius);
+#endif
 }

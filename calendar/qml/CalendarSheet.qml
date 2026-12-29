@@ -105,7 +105,7 @@ Rectangle {
             width: 64
             height: 64
             sourceSize: Qt.size(128, 128)
-            source: sheet.matchNib ? "" : "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+            source: sheet.matchNib ? "" : App.calendarIcon
         }
         Canvas {
             visible: sheet.matchNib || calSheetIcon.status !== Image.Ready

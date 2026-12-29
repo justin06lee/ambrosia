@@ -1,8 +1,11 @@
 #include "docx.h"
 
+#if __has_include(<KZip>)
 #include <KArchiveDirectory>
 #include <KArchiveFile>
 #include <KZip>
+#define TEXTEDIT_HAS_KZIP 1
+#endif
 
 #include <QBuffer>
 #include <QDateTime>
@@ -23,6 +26,7 @@ const qint64 XmlPartLimit = 64ll * 1024 * 1024;
 const qint64 MediaPartLimit = 128ll * 1024 * 1024;
 const qint64 WholeLimit = 256ll * 1024 * 1024;
 
+#ifdef TEXTEDIT_HAS_KZIP
 bool readBounded(const KArchiveFile *file, qint64 maxBytes, QByteArray *out)
 {
     if (!file || !out || maxBytes <= 0)
@@ -122,6 +126,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
         }
     }
 }
+#endif
 }
 
 bool Docx::isZip(const QByteArray &data)
@@ -131,6 +136,13 @@ bool Docx::isZip(const QByteArray &data)
 
 bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media, QString *kind)
 {
+#ifndef TEXTEDIT_HAS_KZIP
+    Q_UNUSED(data);
+    Q_UNUSED(parts);
+    Q_UNUSED(media);
+    Q_UNUSED(kind);
+    return false;
+#else
     if (!parts || !media || !kind)
         return false;
     QBuffer buffer;
@@ -164,10 +176,17 @@ bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media, QStr
     walk(zip.directory(), QString(), reading);
     *media = reading.media ? reading.folder : QString();
     return true;
+#endif
 }
 
 QString Docx::write(const QString &target, const QVariantMap &parts, const QList<std::pair<QString, QByteArray>> &files)
 {
+#ifndef TEXTEDIT_HAS_KZIP
+    Q_UNUSED(target);
+    Q_UNUSED(parts);
+    Q_UNUSED(files);
+    return QStringLiteral("DOCX/ODT saving requires KArchive.");
+#else
     if (target.isEmpty())
         return QStringLiteral("It can only be saved in a folder of this computer.");
     // Made whole in memory, then put in its place at once.
@@ -212,4 +231,5 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
     if (!out.commit())
         return out.errorString();
     return {};
+#endif
 }

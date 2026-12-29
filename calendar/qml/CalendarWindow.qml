@@ -2383,7 +2383,7 @@ Window {
                     width: 64
                     height: 64
                     sourceSize: Qt.size(128, 128)
-                    source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+                    source: App.calendarIcon
                 }
                 Label {
                     x: 103

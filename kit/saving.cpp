@@ -3,7 +3,9 @@
 #include "docmeta.h"
 #include "shadow.h"
 
+#if __has_include(<KWindowShadow>)
 #include <KWindowShadow>
+#endif
 
 #include <QDir>
 #include <QFile>
@@ -119,11 +121,16 @@ void Places::browse(int id, const QString &folder, const QString &name, const QS
 
 void Places::shade(QQuickWindow *window, int radius)
 {
+#if __has_include(<KWindowShadow>)
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     KWindowShadow *shadow = makeShadow(window, radius, window->devicePixelRatio());
     if (!shadow || !shadow->create())
         qWarning("Save panel: KWin took no shadow for the window");
+#else
+    Q_UNUSED(window);
+    Q_UNUSED(radius);
+#endif
 }
 
 QVariantList Places::knownTags() const

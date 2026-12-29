@@ -8,6 +8,14 @@
 #include <cstring>
 #include <strings.h>
 
+#ifdef __APPLE__
+static inline void explicit_bzero(void *ptr, size_t len)
+{
+    if (ptr && len > 0)
+        ::memset_s(ptr, len, 0, len);
+}
+#endif
+
 namespace ambrosia::mail {
 
 namespace {

@@ -121,9 +121,11 @@ Window {
     readonly property string tagShown: view === "tags" ? "*" : selectedTags.length > 0 ? selectedTags[0] : ""
     readonly property var parts: {
         revision;
+        const shortDateCache = Object.create(null);
         return Logic.sections(lists, view, now, {
             sort: Prefs.sortBy, showCompleted: Prefs.showCompleted, groupByTime: Prefs.groupByTime, query: query, keep: keep,
-            folded: folded, collapsedSections: collapsedSections, hour24: App.hour24, shortDate: (day) => App.shortDate(day),
+            folded: folded, collapsedSections: collapsedSections, hour24: App.hour24,
+            shortDate: (day) => (day in shortDateCache) ? shortDateCache[day] : (shortDateCache[day] = App.shortDate(day)),
             customSmartLists: customSmartLists,
         });
     }

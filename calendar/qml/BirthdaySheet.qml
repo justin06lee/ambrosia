@@ -114,7 +114,7 @@ Item {
             visible: sheet.useAppIcon && !sheet.matchNib && status === Image.Ready
             x: 20; y: 17; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
-            source: sheet.matchNib ? "" : "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+            source: sheet.matchNib ? "" : App.calendarIcon
         }
         Canvas {
             visible: sheet.matchNib || !appIconImg.visible

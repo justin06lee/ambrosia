@@ -20,9 +20,15 @@ Item {
     readonly property real rowsTop: Look.toolbar + Look.rowsTop
     property var stableParts: []
     function syncStableParts() {
+        if (!visible) {
+            if (stableParts.length > 0)
+                stableParts = [];
+            return;
+        }
         if (window && window.editing === "" && window.editingSection === "")
             stableParts = window.parts || [];
     }
+    onVisibleChanged: syncStableParts()
     Connections {
         target: columnsPane.window
         function onPartsChanged() { columnsPane.syncStableParts(); }

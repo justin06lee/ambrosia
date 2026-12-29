@@ -4,8 +4,7 @@
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
-#include <KWindowShadow>
-#include <KWindowSystem>
+#include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
 #include <QCoreApplication>
@@ -194,7 +193,7 @@ void App::shown(QQuickWindow *window)
 {
     if (!window || m_options.grab.isEmpty())
         return;
-    QTimer::singleShot(450, window, [this, window]() {
+    QTimer::singleShot(kitGrabDelayMs(450), window, [this, window]() {
         window->grabWindow().save(m_options.grab);
         QCoreApplication::quit();
     });

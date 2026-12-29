@@ -23,9 +23,49 @@ Item {
     required property var window
     readonly property bool front: window.looksActive
     property var stableHeadings: []
+    property var allRows: []
+    // Quantize scroll bucket by 200 px so smooth scrolling reuses instantiated delegates.
+    readonly property int viewBucket: Math.floor(Math.max(0, flick.contentY) / 200)
+    readonly property var visibleRows: {
+        const rows = allRows;
+        const n = rows.length;
+        if (n <= 80)
+            return rows;
+        const top = Math.max(0, viewBucket * 200 - 360);
+        const bot = (viewBucket + 1) * 200 + Math.max(600, flick.height) + 360;
+        let lo = 0, hi = n;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (rows[mid].y + rows[mid].height < top)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        const first = lo;
+        lo = first;
+        hi = n;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (rows[mid].y <= bot)
+                lo = mid + 1;
+            else
+                hi = mid;
+        }
+        const out = rows.slice(first, lo);
+        // Always include the actively edited or dragged row if scrolled offscreen.
+        const editKey = window ? window.editing : "";
+        if (editKey !== "" && !out.some(r => r.key === editKey)) {
+            const hit = rows.find(r => r.key === editKey);
+            if (hit)
+                out.push(hit);
+        }
+        return out;
+    }
     function syncStableHeadings() {
+        const flat = window ? (window.flat || []) : [];
+        allRows = flat.filter(each => each.kind === "row");
         if (window && window.editingSection === "")
-            stableHeadings = (window.flat || []).filter(each => each.kind === "heading");
+            stableHeadings = flat.filter(each => each.kind === "heading");
     }
     Connections {
         target: pane.window
@@ -497,7 +537,7 @@ Item {
         }
 
         Repeater {
-            model: pane.window.flat.filter(each => each.kind === "row")
+            model: pane.visibleRows
             Item {
                 id: row
                 required property var modelData

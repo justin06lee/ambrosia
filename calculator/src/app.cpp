@@ -3,8 +3,7 @@
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 
-#include <KWindowShadow>
-#include <KWindowSystem>
+#include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
 #include <QDateTime>
@@ -155,7 +154,7 @@ void App::shown(QQuickWindow *window)
         return;
     m_grabbed = true;
     // Half a second later everything (the font) has been drawn.
-    QTimer::singleShot(500, window, [this, window] {
+    QTimer::singleShot(kitGrabDelayMs(500), window, [this, window] {
         window->grabWindow().save(m_options.grab);
         QGuiApplication::quit();
     });

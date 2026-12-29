@@ -7,14 +7,27 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
-find_package(KF6WindowSystem REQUIRED)
-# The fonts are listed by fontconfig and their files read by FreeType (Qt
-# draws by both already).
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
-pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+# AMBROSIA_MAC_DEPS: Linux keeps all KF6/CUPS/Pdf deps strictly REQUIRED; macOS uses SDK libcups and optional Qt6Pdf/KF6.
+if(APPLE)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus)
+    find_package(Qt6 QUIET COMPONENTS Pdf)
+    find_package(KF6WindowSystem QUIET)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
+    pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
+    find_library(CUPS_LIBRARY cups REQUIRED)
+    add_library(PkgConfig::CUPS INTERFACE IMPORTED)
+    set_target_properties(PkgConfig::CUPS PROPERTIES INTERFACE_LINK_LIBRARIES "${CUPS_LIBRARY}")
+else()
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
+    find_package(KF6WindowSystem REQUIRED)
+    # The fonts are listed by fontconfig and their files read by FreeType (Qt
+    # draws by both already).
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
+    pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
+    pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-fontbook
@@ -92,8 +105,14 @@ qt_add_qml_module(ambrosia-fontbook
 target_include_directories(ambrosia-fontbook PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-fontbook PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem PkgConfig::FONTCONFIG PkgConfig::FREETYPE PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus PkgConfig::FONTCONFIG PkgConfig::FREETYPE PkgConfig::CUPS
 )
+if(TARGET Qt6::Pdf)
+    target_link_libraries(ambrosia-fontbook PRIVATE Qt6::Pdf)
+endif()
+if(TARGET KF6::WindowSystem)
+    target_link_libraries(ambrosia-fontbook PRIVATE KF6::WindowSystem)
+endif()
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)
