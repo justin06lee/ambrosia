@@ -1052,10 +1052,11 @@ PanelWindow {
                     : modelData.text === "Edit" ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
-        MenuBarItem { id: fileTitle; owner: "file"; visible: Apps.activeName === ""; text: "File"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
-        MenuBarItem { id: editTitle; owner: "edit"; visible: Apps.activeName === ""; text: "Edit"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
-        MenuBarItem { id: viewTitle; owner: "view"; visible: Apps.activeName === ""; text: "View"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }
-        MenuBarItem { id: goTitle; owner: "go"; visible: Apps.activeName === ""; text: "Go"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.goMenu }
+        readonly property bool showDesktopMenus: Apps.activeName === "" || (Apps.activeName === "Files" && bar.appTitles.length === 0)
+        MenuBarItem { id: fileTitle; owner: "file"; visible: parent.showDesktopMenus; text: "File"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
+        MenuBarItem { id: editTitle; owner: "edit"; visible: parent.showDesktopMenus; text: "Edit"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
+        MenuBarItem { id: viewTitle; owner: "view"; visible: parent.showDesktopMenus; text: "View"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }
+        MenuBarItem { id: goTitle; owner: "go"; visible: parent.showDesktopMenus; text: "Go"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.goMenu }
         MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: "Window"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.windowMenu }
         MenuBarItem {
             id: helpTitle

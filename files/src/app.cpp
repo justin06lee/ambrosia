@@ -501,6 +501,7 @@ int App::restore()
         return 0;
     const QJsonArray windows = doc.object().value(QLatin1String("windows")).toArray();
     int came = 0;
+    QPointer<QQuickWindow> last;
     for (const QJsonValue &each : windows) {
         QJsonObject kept = each.toObject();
         const QJsonArray all = kept.value(QLatin1String("tabs")).toArray();
@@ -527,7 +528,21 @@ int App::restore()
         kept.insert(QStringLiteral("tabs"), tabs);
         kept.insert(QStringLiteral("tabAt"), at);
         QMetaObject::invokeMethod(window, "takeKept", Q_ARG(QVariant, QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact))));
+        last = window;
         ++came;
+    }
+    // On macOS, login-restored Finder windows leave the frontmost restored
+    // window active rather than unfocused with dimmed traffic lights.
+    if (last && !m_options.bench && m_options.grab.isEmpty()) {
+        auto activateFront = [last] {
+            if (!last || !last->isVisible() || last->visibility() == QWindow::Minimized)
+                return;
+            last->raise();
+            last->requestActivate();
+            KWindowSystem::activateWindow(last);
+        };
+        activateFront();
+        QTimer::singleShot(150, last, activateFront);
     }
     return came;
 }

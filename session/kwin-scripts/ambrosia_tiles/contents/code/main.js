@@ -11,6 +11,7 @@ function readMargin() {
     return Number.isFinite(raw) ? Math.max(0, Math.min(64, Math.round(raw))) : 8;
 }
 let margin = readMargin();
+const sessionStartMs = Date.now();
 const previousGeometry = Object.create(null);
 const arrangedWindows = Object.create(null);
 const placingWindows = Object.create(null);
@@ -215,13 +216,19 @@ function watch(window) {
     pad(window);
     if (isAppWindow(window)) {
         // Self-heal windows restored from a previous session (xdg_session_manager_v1)
-        // whose saved tile/size is narrower or shorter than their minSize.
+        // whose saved tile/size is narrower or shorter than their minSize, and on
+        // login activate the frontmost restored window if nothing has focus yet
+        // (matching macOS; never steals focus from Welcome or an already-active window).
         const initTimer = new QTimer();
         initTimer.singleShot = true;
         initTimer.timeout.connect(() => {
             try {
-                if (!window.deleted)
+                if (!window.deleted) {
                     enforceBounds(window);
+                    if (!window.minimized && !workspace.activeWindow && (Date.now() - sessionStartMs) < 20000) {
+                        workspace.activeWindow = window;
+                    }
+                }
             } finally {
                 initTimer.destroy();
             }
