@@ -112,6 +112,8 @@ Item {
     Accessible.role: Accessible.Dialog
     Accessible.name: dialog.confirmation?.title ?? "Confirmation"
     Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.accept(); event.accepted = true; }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.accept(); event.accepted = true; }
     Keys.onPressed: (event) => {
         const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
         if (cmd && event.key === Qt.Key_Period) {
@@ -127,7 +129,7 @@ Item {
         target: dialog
         active: dialog.visible
         paused: accountPopup.menuOpen
-        initialFocus: dialog.confirmation?.password ? password : null
+        initialFocus: dialog.confirmation?.password ? password : acceptBtn
     }
 
     Glass {
@@ -275,13 +277,11 @@ Item {
             visible: !!dialog.confirmation?.check
             width: parent.width
             height: Math.max(16, checkLabel.implicitHeight)
-            activeFocusOnTab: visible
+            activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: dialog.confirmation?.check?.text ?? ""
             Accessible.checked: dialog.checkOn
             Keys.onSpacePressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.toggleCheck(); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.toggleCheck(); event.accepted = true; }
 
             Rectangle {
                 x: 0
@@ -475,7 +475,7 @@ Item {
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 width: 20
                 height: 20
-                activeFocusOnTab: visible && !dialog.waiting
+                activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: dialog.revealPassword ? "Hide Password" : "Show Password"
                 Keys.onSpacePressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
@@ -542,6 +542,8 @@ Item {
                 onClicked: Popups.close()
             }
             PushButton {
+                id: acceptBtn
+                objectName: "confirmAcceptBtn"
                 width: dialog.confirmation?.alone ? 228 : 110
                 text: dialog.confirmation?.accept ?? "OK"
                 primary: true

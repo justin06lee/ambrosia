@@ -892,4 +892,115 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    qmlTest("Round ADB: shell/ConfirmDialog.qml Log Out dialog cancels on Escape, focuses & accepts Log Out on Return (even from checkbox), and emits zero activeFocusOnTab warnings", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-confirm-logout-"));
+        try {
+            const qsDir = join(tmp, "Quickshell");
+            const shDir = join(tmp, "ShellTest");
+            spawnSync("mkdir", ["-p", qsDir, shDir]);
+            writeFileSync(join(qsDir, "Region.qml"), "import QtQuick\nQtObject { property var item: null; property real radius: 0 }\n");
+            writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nRegion 1.0 Region.qml\n");
+            writeFileSync(join(shDir, "Popups.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int closedCount: 0; property int finishedCount: 0; signal refused(); function close() { closedCount += 1; } function finish() { finishedCount += 1; } }\n");
+            writeFileSync(join(shDir, "Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool reduceMotion: true }\n");
+            writeFileSync(join(shDir, "Session.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function copyText(t) {} }\n");
+            writeFileSync(join(shDir, "Glass.qml"), "import QtQuick\nRectangle { property string material: ''; property color tint: 'transparent'; property color rimColor: 'transparent'; property color edgeColor: 'transparent'; property var shadow: null; property bool ring: false; color: tint }\n");
+            writeFileSync(join(shDir, "Icon.qml"), "import QtQuick\nItem { property string name: ''; property real size: 16; property color color: 'white'; width: size; height: size }\n");
+            writeFileSync(join(shDir, "Label.qml"), "import QtQuick\nText { property var style: null; font.family: 'Inter'; font.pixelSize: 13 }\n");
+            spawnSync("cp", [join(ROOT, "shell/PushButton.qml"), join(shDir, "PushButton.qml")]);
+            spawnSync("cp", [join(ROOT, "shell/ConfirmDialog.qml"), join(shDir, "ConfirmDialog.qml")]);
+            writeFileSync(
+                join(shDir, "qmldir"),
+                "module ShellTest\nsingleton Popups 1.0 Popups.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Session 1.0 Session.qml\nGlass 1.0 Glass.qml\nIcon 1.0 Icon.qml\nLabel 1.0 Label.qml\nPushButton 1.0 PushButton.qml\nConfirmDialog 1.0 ConfirmDialog.qml\n",
+            );
+
+            const tst = join(tmp, "tst_confirm_logout.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import ShellTest
+
+Item {
+    id: host
+    width: 420; height: 420
+    property bool reopen: true
+    property int logoutCalls: 0
+
+    ConfirmDialog {
+        id: dlg
+        anchors.centerIn: parent
+        visible: false
+        confirmation: ({
+            title: "Are you sure you want to quit all applications and log out now?",
+            accept: "Log Out",
+            action: () => { host.logoutCalls += 1; },
+            countdown: { seconds: 60, text: (left) => "Logging out in " + left + "s." },
+            check: { text: "Reopen windows when logging back in", of: host, property: "reopen" }
+        })
+    }
+
+    TestCase {
+        name: "ConfirmDialogLogOut"
+        when: windowShown
+
+        function test_logout_escape_and_return() {
+            // 1. Open dialog -> Escape cancels without logging out and without activeFocusOnTab warning
+            dlg.visible = true;
+            wait(30);
+            keyClick(Qt.Key_Escape);
+            wait(20);
+            compare(Popups.closedCount, 1);
+            compare(host.logoutCalls, 0);
+            dlg.visible = false;
+            wait(20);
+
+            // 2. Open dialog -> Return immediately accepts Log Out (does NOT toggle checkbox!)
+            dlg.visible = true;
+            wait(30);
+            keyClick(Qt.Key_Return);
+            wait(20);
+            compare(host.logoutCalls, 1);
+            compare(host.reopen, true);
+            compare(Popups.finishedCount, 1);
+            dlg.visible = false;
+            wait(20);
+
+            // 3. Open dialog -> Tab to checkbox, Space toggles reopen=false, then Return STILL accepts Log Out!
+            dlg.visible = true;
+            wait(30);
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            keyClick(Qt.Key_Space);
+            wait(15);
+            compare(host.reopen, false);
+            keyClick(Qt.Key_Return);
+            wait(20);
+            compare(host.logoutCalls, 2);
+            compare(Popups.finishedCount, 2);
+            dlg.visible = false;
+            wait(20);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`ConfirmDialogLogOut failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::ConfirmDialogLogOut::test_logout_escape_and_return()");
+            expect(run.stderr).not.toContain("Cannot set activeFocusOnTab");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
