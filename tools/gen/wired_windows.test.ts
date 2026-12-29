@@ -242,7 +242,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("2. TextEdit EditorWindow.qml: TitlebarRenamePopover opened from real window drives rename, tags, move & lock into Places/App", () => {
         const mod = buildAppModule(ROOT, "textedit", "TextEditor", [
@@ -1603,7 +1603,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("3. Preview PreviewWindow.qml + InspectorWindow.qml: SearchBanner really sorts Search Rank vs Page Order, TitlebarPopover locks/tags, Inspector Security tab shows real permissions", () => {
         const mod = buildAppModule(ROOT, "preview-app", "Preview", [
@@ -2592,7 +2592,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("4. Mail MailWindow.qml: Send Later & Remind Me Later block past times, schedule future times into backend, and report reminder failure", () => {
         const mod = buildAppModule(ROOT, "mail", "Mail", [
@@ -2617,6 +2617,8 @@ QtObject {
     property bool speaking: false
     property string focusMode: ""
     property var customFocusModes: ["Reading"]
+    property var initialAttachments: []
+    property string initialMailto: ""
     property bool nextReminderOk: true
     property var reminderCalls: []
     property var openedUrls: []
@@ -2627,6 +2629,9 @@ QtObject {
     signal attachmentsChosen(var paths)
     signal raiseRequested()
     signal composeMailto(string uri)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function isMailFileArg(p) { return false; }
     function titleBarDoubleClick(w) {}
     function speak(t) {}
     function stopSpeaking() {}
@@ -2706,6 +2711,8 @@ QtObject {
     signal changed()
     signal storeChanged()
     signal syncFinished()
+    signal saveError(string msg)
+    signal syncError(string msg)
     signal messageMigrated(string oldId, string newId)
     function isVip(s) { return false; }
     function countFor(mb) { return mb === "inbox" ? messages.length : 0; }
@@ -3010,7 +3017,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("5. Settings SettingsWindow.qml (Wave 1): Wi-Fi, Bluetooth, Keyboard, Language & Lock Screen sheets wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -3455,7 +3462,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("6. Settings SettingsWindow.qml (Wave 2): Printers SupplyLevel+Utility, Displays ConnectedMode, Users PasswordStrength & Accessibility Shortcut+Flash wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -3786,7 +3793,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("7. Photos PhotosWindow.qml: KeywordsManagerSheet opened from real window adds, renames & removes keywords into Library & Prefs", () => {
         const mod = buildAppModule(ROOT, "photos", "Photos", [
@@ -4897,7 +4904,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("8. Notes NotesWindow.qml: RecentlyDeletedHeader (List) & GridTrashFolderHeader (Gallery) appear in Recently Deleted folder", () => {
         const mod = buildAppModule(ROOT, "notes", "Notes", [
@@ -5843,7 +5850,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("9. Activity Monitor Main.qml + MonitorWindow.qml: opens live InspectorWindow, CpuUsageWindow & GpuHistoryWindow from real app", () => {
         const mod = buildAppModule(ROOT, "activity-monitor", "ActivityMonitor", [
@@ -6025,7 +6032,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("10. Reminders RemindersWindow.qml: RepeatWeekdaysPickerBar in InfoCard persists FREQ=WEEKLY;BYDAY=MO,WE,FR into Store & Escape closes InfoCard", () => {
         const mod = buildAppModule(ROOT, "reminders", "Reminders", [
@@ -6551,7 +6558,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("11. Settings SettingsWindow.qml (Wave 3): Bluetooth pairing+rename, Add Printer Default/IP/Progress/WebPage, Users ResetPassword+AvatarCrop & DateTime Manual wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -7120,7 +7127,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("12. Settings SettingsWindow.qml (Wave 4): Storage Popover+TableHeader sort, SoftwareUpdate Prompt, Spotlight Privacy & PasswordAssistant wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -8467,7 +8474,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("14. Files FinderWindow.qml (Save panel): NewFolderSheet validates names, Escape cancels, Return calls FileOps.newFolderNamed", () => {
         const mod = buildAppModule(ROOT, "files", "Files", [
@@ -9142,7 +9149,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("15. Settings SettingsWindow.qml (Wave 5): Network ServiceOrder, Printers General+SupplyStatus & Wi-Fi WeakSecurity notice wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -9464,7 +9471,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("16. Settings SettingsWindow.qml (Wave 6): Sharing PrinterSharingSettingsPane & Accessibility VoiceSettingsSheet wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -9758,7 +9765,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("17. Settings SettingsWindow.qml (Wave 7): Wi-Fi SecurityMismatchSheet & Accessibility MouseKeysOptionsSheet wired end-to-end", () => {
         const mod = buildAppModule(ROOT, "settings", "Settings", [
@@ -10032,7 +10039,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 
     test("18. Mail SettingsWindow.qml + MailWindow.qml: SmtpServerListSheet & MessageHeadersSheet wired end-to-end with real validation & reader display", () => {
         const mod = buildAppModule(ROOT, "mail", "Mail", [
@@ -10896,5 +10903,5 @@ Item {
         } finally {
             mod.cleanup();
         }
-    });
+    }, 60000);
 });

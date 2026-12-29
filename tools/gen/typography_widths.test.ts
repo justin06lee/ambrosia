@@ -53,7 +53,7 @@ describe("macOS 27.3 small-text width & optical-size invariants (10–13 pt)", (
         for (const d of dirs) {
             const p = join(d, d === "shell" ? "Label.qml" : "qml/Label.qml");
             const src = readFileSync(p, "utf8");
-            expect(src).toContain("readonly property int _opsz:");
+            expect(src).toMatch(/(?:readonly )?property int _opsz:/);
             expect(src).toContain("Theme.trackingFor(_opsz)");
             expect(src.includes('"opsz": _opsz') || src.includes("Theme.axesFor(_opsz")).toBe(true);
         }

@@ -45,7 +45,9 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
 
         const prefsCpp = readFileSync("files/src/prefs.cpp", "utf8");
         expect(prefsCpp).toContain("m_watcher");
-        expect(prefsCpp).toContain("m_settings.sync()");
+        expect(prefsCpp).toContain("FolderViewPrefs::syncIfContentsChanged(");
+        const fvH = readFileSync("files/src/folderview.h", "utf8");
+        expect(fvH).toContain("settings.sync();");
 
         // Step 3: Files Settings Advanced tab ends cleanly after the search popup (304 pt body -> 392 pt window)
         const sw = readFileSync("files/qml/SettingsWindow.qml", "utf8");

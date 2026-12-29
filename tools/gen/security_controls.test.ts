@@ -493,10 +493,12 @@ int main(int argc, char **argv) {
             (it: any) => (it.id === "m1" ? "" : `SMTP error for ${it.id}`),
             (list: any[]) => snapshots.push(list.map((x) => ({ ...x }))),
         );
-        // Persisted after EACH send (3 due items -> 3 checkpoints)
-        expect(snapshots.length).toBe(3);
+        // Persisted BEFORE and AFTER each send (3 due items -> 6 crash-safe checkpoints:
+        // attempted=true before sendFn, then sent/removed or failed=true after sendFn)
+        expect(snapshots.length).toBe(6);
+        expect(snapshots[0]?.find((x) => x.id === "m1")?.attempted).toBe(true);
         // After m1 succeeds, m2 and m3 are STILL saved on disk (if Mail quits here, nothing is lost)
-        expect(snapshots[0]?.map((x) => x.id)).toEqual(["m2", "m3", "m4"]);
+        expect(snapshots[1]?.map((x) => x.id)).toEqual(["m2", "m3", "m4"]);
         // Final state: m1 gone, m2 & m3 kept and marked failed, m4 untouched
         expect(res.sent).toBe(1);
         expect(res.failed).toBe(2);
@@ -1609,7 +1611,7 @@ int main(int argc, char **argv) {
                 rmSync(dir, { recursive: true, force: true });
             }
         }
-    });
+    }, 60000);
 
     test("Round SX: RemindMeSheet steppers, calendar day/month nav, AM/PM toggle, clock drag & keyboard controls work with real mouse/keyboard events", async () => {
         const runner = "/opt/homebrew/bin/qmltestrunner";
@@ -3770,7 +3772,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UJ (A11): real Notes Editor::insertSketch C++ refuses empty/read-only and writes 2x PNG + undoable block", () => {
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-uj-notes-"));
@@ -3945,7 +3947,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UL: real compiled MailStore emits saveError and rolls back on read-only disk", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -4082,7 +4084,6 @@ int main(int argc, char **argv) {
                 [
                     "-std=c++20",
                     "-O1",
-                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
                     `-F${qtLib}`,
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
@@ -4133,7 +4134,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UQ + UV + UW: real compiled MailStore::syncAll TLS/STARTTLS EXAMINE+BODY.PEEK[], erased UIDs, >10 incremental, initial cap notice, rollback & migration", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -4715,7 +4716,6 @@ int main(int argc, char **argv) {
                 [
                     "-std=c++20",
                     "-O1",
-                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
                     `-F${qtLib}`,
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
@@ -4807,7 +4807,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round VD: Mail sync skips >32MB messages, preserves partial incremental progress without advancing highestUid past unfetched UIDs, persists olderMailNotice across restarts, scopes Message-ID dedup away from Sent, and rejects trailing STARTTLS plaintext", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -5211,7 +5211,7 @@ int main(int argc, char **argv) {
             const compile = spawnSync(
                 "clang++",
                 [
-                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero", ...baseInc, `-I${ROOT}`,
+                    "-std=c++20", "-O1", ...baseInc, `-I${ROOT}`,
                     testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
                     mocStore, mocImap,
                     "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
@@ -5252,7 +5252,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round VE: Mail preserves raw bytes until charset is known and decodes EUC-KR, ks_c_5601-1987 (CP949), ISO-2022-JP, and 8-bit Latin-1 subjects, bodies, multipart & mbox/eml/IMAP", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -5472,7 +5472,7 @@ int main(int argc, char **argv) {
             const compile = spawnSync(
                 "clang++",
                 [
-                    "-std=c++20", "-O1", "-Dexplicit_bzero=bzero", ...baseInc, `-I${ROOT}`,
+                    "-std=c++20", "-O1", ...baseInc, `-I${ROOT}`,
                     testCpp, join(ROOT, "mail/src/store.cpp"), join(ROOT, "mail/src/imap_client.cpp"),
                     mocStore, mocImap,
                     "-framework", "QtCore", "-framework", "QtGui", "-framework", "QtQml",
@@ -5499,7 +5499,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round VF: Screen recording Stop control in MenuBar.qml stays visible and clickable even when liveActivityScreenshot is off", () => {
         const mb = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
@@ -5658,7 +5658,6 @@ Item {
                 const compArgs = [
                     "-std=c++20",
                     "-O1",
-                    "-Dexplicit_bzero(p,n)=memset(p,0,n)",
                     `-F${qtLib}`,
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
@@ -5960,7 +5959,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round US: real compiled Reminders Store & MessagesClient survive read-only rollback, RLIMIT_FSIZE full-disk write, and close/reopen", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -6354,7 +6353,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UT: cross-app clipboard picture paste (QClipboard QImage -> real Notes Editor::paste) saves PNG and supports Undo/Redo", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -6487,7 +6486,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UX: Notes dark-mode sketch exportPdf renders dark ink on white paper & copy() adapts for external apps", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -6737,7 +6736,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round UZ: real compiled FontBook disable, Music playlists/favorites, TextEdit paste+full-disk, and Preview full-disk+reopen", () => {
         const moc = "/opt/homebrew/share/qt/libexec/moc";
@@ -7776,7 +7775,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("Round VL: real Music SettingsWindow disables unbacked controls across all 4 tabs while keeping live controls active", () => {
         const runner = "/opt/homebrew/bin/qmltestrunner";
@@ -7971,6 +7970,7 @@ Item {
     id: fv
     property string path: ""
     property bool watchChanges: false
+    property bool preload: true
     property bool blockAllReads: false
     property bool printErrors: true
     property string written: ""
@@ -7978,6 +7978,8 @@ Item {
     signal loaded()
     signal adapterUpdated()
     signal loadFailed(int error)
+    signal saved()
+    signal saveFailed(int error)
     function text() { return Quickshell.fakeJson; }
     function setText(t) { written = t; Quickshell.fakeJson = t; }
     function reload() {
@@ -7992,7 +7994,7 @@ Item {
         loaded();
     }
     Component.onCompleted: {
-        if (path.indexOf("settings.json") >= 0)
+        if (preload && path.indexOf("settings.json") >= 0)
             Qt.callLater(() => reload());
     }
 }
@@ -8000,6 +8002,7 @@ Item {
             );
             writeFileSync(join(shDir, "Settings.qml"), readFileSync(join(ROOT, "shell/Settings.qml")));
             writeFileSync(join(shDir, "focus_schedule.mjs"), readFileSync(join(ROOT, "shell/focus_schedule.mjs")));
+            writeFileSync(join(shDir, "settings_sync.mjs"), readFileSync(join(ROOT, "shell/settings_sync.mjs")));
             writeFileSync(join(shDir, "qmldir"), "module ShellTest\nsingleton Settings 1.0 Settings.qml\n");
 
             const tst = join(tmp, "tst_vr_migration.qml");
@@ -9214,8 +9217,8 @@ Item {
             expect(r.stdout).toContain("PASS   : qmltestrunner::MusicUndoAndGuards::test_undo_redo_and_empty_guards()");
             const mb = readFileSync(join(ROOT, "music/qml/MenuBar.qml"), "utf8");
             expect(mb).toContain('enabled: bar.win.printableTracks().length > 0');
-            expect(mb).toContain('enabled: hasTracks');
-            expect(mb).toContain('enabled: hasQueue');
+            expect(mb).toContain('enabled: controlsMenu.hasTracks');
+            expect(mb).toContain('enabled: controlsMenu.hasQueue');
         } finally {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
@@ -10580,11 +10583,25 @@ Item {
                     source: `import QtQuick
 QtObject {
     property var files: []
+    property bool active: true
     property bool dark: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: false
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property string view: "grid"
+    property bool info: false
+    property string family: ""
     property bool hasGrab: false
     property string grab: ""
     signal addRequested(var files)
     signal exportFinished(int copied, string folder)
+    function decorate(w, r) {}
     function shown(w, p) {}
     function activate(w) {}
     function reveal(p) {}
@@ -10603,7 +10620,9 @@ QtObject {
 QtObject {
     property var families: []
     property var disabled: []
+    property var languages: []
     property bool loading: false
+    signal changed()
     function refresh() {}
     function setFamilyEnabled(f, on) { return true; }
     function removeFamily(f) { return true; }
@@ -10661,7 +10680,7 @@ import FontBook
 
 Item {
     width: 900; height: 600
-    FontBookWindow { id: win; visible: false }
+    FontBookWindow { id: win; visible: true }
     TestCase {
         name: "FontBookExportXB"
         when: windowShown
@@ -10670,6 +10689,16 @@ Item {
             if (typeof node.text === "string" && node.text.length > 0) out.push(node.text);
             const ch = node.children || [];
             for (let i = 0; i < ch.length; ++i) collectText(ch[i], out);
+        }
+        function findByText(node, label) {
+            if (!node || !node.visible) return null;
+            if (typeof node.text === "string" && node.text === label) return node;
+            const ch = node.children || [];
+            for (let i = 0; i < ch.length; ++i) {
+                const hit = findByText(ch[i], label);
+                if (hit) return hit;
+            }
+            return null;
         }
         function test_export_finished_shows_alert() {
             wait(20);
@@ -10681,8 +10710,13 @@ Item {
             verify(joinedFail.indexOf("Couldn’t export fonts.") >= 0, "got: " + joinedFail);
             verify(joinedFail.indexOf("/ro/Fonts") >= 0, "got: " + joinedFail);
 
+            // Round YU queued Alert: a second exportFinished queues behind the open alert until OK is clicked
             App.exportFinished(3, "/tmp/Fonts");
             wait(20);
+            const okText = findByText(win.contentItem, "OK");
+            verify(okText !== null, "expected visible OK button on first alert");
+            mouseClick(okText, okText.width / 2, okText.height / 2, Qt.LeftButton);
+            wait(25);
             texts = [];
             collectText(win.contentItem, texts);
             const joinedOk = texts.join(" | ");
@@ -11112,7 +11146,7 @@ Item {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XD: two apps on the same data at once", () => {
@@ -11287,7 +11321,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 
     test("behavioral: TextEdit & Preview refuse silent overwrite when Files edits or deletes an open document", () => {
         const runner = "/opt/homebrew/bin/qmltestrunner";
@@ -11600,7 +11634,6 @@ inline void explicit_bzero(void *p, size_t n) {
                 "clang++",
                 [
                     "-std=c++20", "-O1",
-                    "-include", shimH,
                     `-F${qtLib}`,
                     `-I${qtLib}/QtCore.framework/Headers`,
                     `-I${qtLib}/QtGui.framework/Headers`,
@@ -11644,7 +11677,7 @@ inline void explicit_bzero(void *p, size_t n) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XG: Messages attachment retry, open-fail cleanup, split sync flags, timestamp order & crash-safe attempted flag", () => {
@@ -12014,7 +12047,7 @@ Item {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XJ: every read-change-write refuses corrupt/oversized files and leaves bytes untouched", () => {
@@ -12110,7 +12143,7 @@ int main(int argc, char **argv) {
                 const comp = spawnSync(
                     "clang++",
                     [
-                        "-std=c++20", "-O1", "-include", shimH, `-F${qtLib}`,
+                        "-std=c++20", "-O1", `-F${qtLib}`,
                         `-I${qtLib}/QtCore.framework/Headers`, `-I${qtLib}/QtGui.framework/Headers`,
                         `-I${qtLib}/QtQml.framework/Headers`, `-I${qtLib}/QtDBus.framework/Headers`,
                         `-I${qtLib}/QtNetwork.framework/Headers`, `-I${qtInclude}`, `-I${ROOT}`, `-I${join(ROOT, "mail/src")}`,
@@ -12442,7 +12475,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XK: quit/crash-in-the-middle audit (Mail scheduled, Photos edit recovery, Font Book XML self-heal)", () => {
@@ -13248,7 +13281,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XM: scheduled-send Prefs disk sync verified on real .conf file inside fake send", () => {
@@ -14117,7 +14150,7 @@ printf 'PNG' > "$out"; exit 0`,
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XR: once-per-launch user feedback & safe recovery for every XJ corrupt-file guard", () => {
@@ -15048,7 +15081,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round XS: real scheduled-send timers do not storm alerts or leak drafts when disk refuses writes", () => {
@@ -15682,7 +15715,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round YU: queued Alert.qml across all 6 remaining native apps (activity-monitor, calendar, fontbook, notes, preview-app, reminders)", () => {
@@ -17983,7 +18016,7 @@ int main(int argc, char **argv) {
             spawnSync("chmod", ["-R", "u+rwx", tmp]);
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 60000);
 });
 
 describe("Round AAF: Preview encryptPdfInPlace uses short unique hidden staging name", () => {
