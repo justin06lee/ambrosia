@@ -397,30 +397,81 @@ PreferencesWindow {
             readonly property var listFontPresets: ["Inter 12", "Inter 13", "Inter 14", "SF Pro 12", "SF Pro 13", "Helvetica Neue 12"]
             readonly property var msgFontPresets: ["Helvetica 12", "Inter 13", "Inter 14", "SF Pro 13", "Georgia 14", "Helvetica Neue 13"]
             readonly property var fixedFontPresets: ["Menlo 11", "Menlo 12", "JetBrains Mono 12", "SF Mono 12", "Fira Code 12"]
-            function cycleFont(list, current) {
-                const idx = list.indexOf(current);
-                return list[(idx + 1) % list.length];
+            function fontItemsWithCurrent(list, current) {
+                const cur = String(current || "").trim();
+                return cur !== "" && list.indexOf(cur) < 0 ? [cur].concat(list) : list;
             }
 
             RightLabel { rightEdge: 128; topY: 23; text: "Message list font:" }
-            FontBox { x: 134; y: 19; labelText: Prefs.listFont }
+            FontBox {
+                x: 134; y: 19; labelText: Prefs.listFont
+                PopupButton {
+                    id: listFontPopup
+                    objectName: "mailListFontPopup"
+                    anchors.fill: parent
+                    opacity: 0
+                    activeFocusOnTab: false
+                    dark: settings.dark
+                    accessibleLabel: "Message list font"
+                    items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.listFontPresets, Prefs.listFont)
+                    current: Prefs.listFont
+                    onChosen: (v) => Prefs.listFont = String(v || Prefs.listFont)
+                    onMenuOpenChanged: if (!menuOpen) listFontSelectBtn.forceActiveFocus()
+                }
+            }
             FlatButton {
+                id: listFontSelectBtn
+                objectName: "mailListFontSelectBtn"
                 x: 456.5; y: 19; width: 72.5; text: "Select…"
-                onClicked: Prefs.listFont = fontsColorsPage.cycleFont(fontsColorsPage.listFontPresets, Prefs.listFont)
+                onClicked: listFontPopup.open()
             }
 
             RightLabel { rightEdge: 128; topY: 58; text: "Message font:" }
-            FontBox { x: 134; y: 54; labelText: Prefs.messageFont }
+            FontBox {
+                x: 134; y: 54; labelText: Prefs.messageFont
+                PopupButton {
+                    id: msgFontPopup
+                    objectName: "mailMsgFontPopup"
+                    anchors.fill: parent
+                    opacity: 0
+                    activeFocusOnTab: false
+                    dark: settings.dark
+                    accessibleLabel: "Message font"
+                    items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.msgFontPresets, Prefs.messageFont)
+                    current: Prefs.messageFont
+                    onChosen: (v) => Prefs.messageFont = String(v || Prefs.messageFont)
+                    onMenuOpenChanged: if (!menuOpen) msgFontSelectBtn.forceActiveFocus()
+                }
+            }
             FlatButton {
+                id: msgFontSelectBtn
+                objectName: "mailMsgFontSelectBtn"
                 x: 456.5; y: 54; width: 72.5; text: "Select…"
-                onClicked: Prefs.messageFont = fontsColorsPage.cycleFont(fontsColorsPage.msgFontPresets, Prefs.messageFont)
+                onClicked: msgFontPopup.open()
             }
 
             RightLabel { rightEdge: 128; topY: 93; text: "Fixed-width font:" }
-            FontBox { x: 134; y: 89; labelText: Prefs.fixedFont }
+            FontBox {
+                x: 134; y: 89; labelText: Prefs.fixedFont
+                PopupButton {
+                    id: fixedFontPopup
+                    objectName: "mailFixedFontPopup"
+                    anchors.fill: parent
+                    opacity: 0
+                    activeFocusOnTab: false
+                    dark: settings.dark
+                    accessibleLabel: "Fixed-width font"
+                    items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.fixedFontPresets, Prefs.fixedFont)
+                    current: Prefs.fixedFont
+                    onChosen: (v) => Prefs.fixedFont = String(v || Prefs.fixedFont)
+                    onMenuOpenChanged: if (!menuOpen) fixedFontSelectBtn.forceActiveFocus()
+                }
+            }
             FlatButton {
+                id: fixedFontSelectBtn
+                objectName: "mailFixedFontSelectBtn"
                 x: 456.5; y: 89; width: 72.5; text: "Select…"
-                onClicked: Prefs.fixedFont = fontsColorsPage.cycleFont(fontsColorsPage.fixedFontPresets, Prefs.fixedFont)
+                onClicked: fixedFontPopup.open()
             }
 
             Check {

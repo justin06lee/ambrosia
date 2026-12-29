@@ -6192,16 +6192,44 @@ Item {
                 tryCompare(listSheet, "visible", false);
                 compare(remWin.customSmartLists.length, beforeSmart);
 
-                // Reopen -> pick "any" from dropdown -> enter #work + Flagged -> OK persists real custom Smart List
+                // Reopen -> pick "any" from real PopupButton menu via keyboard (Arrow Down + Return) + test Date & Priority PopupButtons (Escape refuses, Return commits)
                 listSheet.makeSmart();
                 tryCompare(listSheet, "visible", true);
                 mouseClick(matchPop, matchPop.width / 2, matchPop.height / 2, Qt.LeftButton);
                 tryCompare(filterPane, "menuOpen", true);
-                const optAny = findByName(remWin, "smartMatchOpt_any");
-                verify(optAny);
-                mouseClick(optAny, optAny.width / 2, optAny.height / 2, Qt.LeftButton);
-                wait(15);
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Return);
+                wait(20);
                 compare(listSheet.matchMode, "any");
+
+                // Round ABB: Date & Priority PopupButtons open without stepping, Escape leaves sheet & value intact, type/Return commits
+                const datePop = findByName(remWin, "remListDatePopup");
+                const prioPop = findByName(remWin, "remListPriorityPopup");
+                verify(datePop && prioPop);
+                compare(listSheet.dateFilter, "any");
+                mouseClick(datePop, datePop.width / 2, datePop.height / 2, Qt.LeftButton);
+                tryCompare(datePop, "menuOpen", true);
+                compare(listSheet.dateFilter, "any"); // NOT stepped on click!
+                keyClick(Qt.Key_Down);
+                keyClick(Qt.Key_Escape);
+                tryCompare(datePop, "menuOpen", false);
+                compare(listSheet.visible, true);
+                compare(listSheet.dateFilter, "any");
+                datePop.open();
+                tryCompare(datePop, "menuOpen", true);
+                keyClick(Qt.Key_T);
+                keyClick(Qt.Key_Return);
+                tryCompare(datePop, "menuOpen", false);
+                compare(listSheet.dateFilter, "today");
+
+                mouseClick(prioPop, prioPop.width / 2, prioPop.height / 2, Qt.LeftButton);
+                tryCompare(prioPop, "menuOpen", true);
+                compare(listSheet.priorityFilter, "any");
+                keyClick(Qt.Key_H);
+                keyClick(Qt.Key_Return);
+                tryCompare(prioPop, "menuOpen", false);
+                compare(listSheet.priorityFilter, "high");
+
                 const tagsIn = findByName(remWin, "remListTagsInput");
                 const flagChk = findByName(remWin, "remListFlaggedCheck");
                 const okBtn = findByName(remWin, "remListOkBtn");
@@ -10803,6 +10831,32 @@ Item {
             compare(mailWin.smartMailboxes.length, 1);
             compare(mailWin.smartMailboxes[0].name, "From Bob");
             compare(mailWin.smartMailboxes[0].rules[0].value, "bob");
+
+            // 7) Round ABB: Mail SettingsWindow Fonts & Colors Select… buttons open real PopupButton menus (never cycle on click!)
+            setWin.current = 2; // Fonts & Colors tab
+            wait(40);
+            const listFontBtn = findNamed(setWin.contentItem, "mailListFontSelectBtn");
+            const listFontPop = findNamed(setWin.contentItem, "mailListFontPopup");
+            verify(listFontBtn !== null && listFontPop !== null);
+            const beforeListFont = Prefs.listFont;
+            setWin.requestActivate();
+            wait(15);
+            mouseClick(listFontBtn, listFontBtn.width / 2, listFontBtn.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(listFontPop.menuOpen, true);
+            compare(Prefs.listFont, beforeListFont); // NOT stepped on click!
+            // Close without choosing -> unchanged
+            listFontPop.close();
+            wait(20);
+            compare(listFontPop.menuOpen, false);
+            compare(Prefs.listFont, beforeListFont);
+            // Open and commit another preset -> updates Prefs.listFont cleanly
+            listFontPop.open();
+            wait(20);
+            listFontPop.commitIndex(listFontPop.currentIndex === 0 ? 1 : 0);
+            wait(20);
+            compare(listFontPop.menuOpen, false);
+            verify(Prefs.listFont !== beforeListFont);
 
             setWin.close();
             mailWin.close();
