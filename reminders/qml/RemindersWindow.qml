@@ -1668,13 +1668,14 @@ Window {
     }
     Timer {
         interval: 20000
-        running: win.visible
+        running: win.visible && win.visibility !== Window.Minimized
         repeat: true
         onTriggered: {
             if (win.editing === "" && win.info === "" && !win.dragging)
                 win.now = Date.now();
         }
     }
+    onVisibilityChanged: if (visible && visibility !== Window.Minimized && editing === "" && info === "" && !dragging) now = Date.now()
     Connections {
         target: Store
         function onChanged() { win.sync(); }

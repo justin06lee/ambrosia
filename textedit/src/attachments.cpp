@@ -53,6 +53,32 @@ QHash<QString, Attachments::Kept> &store()
     static QHash<QString, Attachments::Kept> kept;
     return kept;
 }
+QList<QString> &storeOrder()
+{
+    static QList<QString> order;
+    return order;
+}
+qint64 &storeBytes()
+{
+    static qint64 bytes = 0;
+    return bytes;
+}
+void evictStoreIfNeeded()
+{
+    constexpr int kMaxEntries = 256;
+    constexpr qint64 kMaxBytes = 256ll * 1024 * 1024;
+    auto &st = store();
+    auto &order = storeOrder();
+    auto &total = storeBytes();
+    while ((st.size() > kMaxEntries || total > kMaxBytes) && !order.isEmpty()) {
+        const QString oldest = order.takeFirst();
+        const auto it = st.find(oldest);
+        if (it != st.end()) {
+            total = qMax<qint64>(0, total - it.value().bytes.size());
+            st.erase(it);
+        }
+    }
+}
 
 // The last copy with attachments or a table's cells (what other programs
 // are given of either says less than there is), its mark on the
@@ -176,6 +202,9 @@ QString keep(const QByteArray &bytes, const QString &name)
         kept.icon = QMimeDatabase().mimeTypeForFileNameAndData(name, bytes).iconName();
     }
     store().insert(id, kept);
+    storeOrder().append(id);
+    storeBytes() += kept.bytes.size();
+    evictStoreIfNeeded();
     return id;
 }
 

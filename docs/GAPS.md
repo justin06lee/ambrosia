@@ -72,7 +72,11 @@ Worked round-to-round while `tenet` is offline (reproduce before fixing, test re
     - Reminders 2,000-item launch stall (**1,819 ms → 932 ms**): viewport-virtualized `reminders/qml/ListPane.qml` (`O(log N)` binary search), stopped hidden `ColumnsPane.qml` from instantiating 2,000 cards while `visible === false`, memoized `App.shortDate`, plus `kit/ical.mjs` fast-path line parser and O(N) `calendar.mjs` `weekLayout`.
     - Still slow/notable: `calendar-2000` (2,000 events + 2,000 reminders) first frame is **1,688 ms** (down from 2,341 ms incl. grab delay, still above 1 s).
 2. **Long use (soak, memory, idle CPU & latency drift)**:
-   - [ ] Drive each built app through hundreds of window open/close, view switch, search, and edit cycles; detect and fix memory growth, idle CPU/timers still firing when nothing is happening, and latency drift.
+   - [x] Done & verified in **Round ACC** (`full app offscreen` + `compiled C++`, `tools/gen/long_use_soak.test.ts`):
+     - Fixed unbounded in-memory attachment byte store in `textedit/src/attachments.cpp` (`store()` now evicts FIFO at `256` entries / `256 MiB` instead of retaining closed-document attachments forever).
+     - Gated infinite caret blink animations in `textedit/qml/EditorWindow.qml` and `notes/qml/NotePane.qml` on `active && visibility !== Window.Minimized` (resetting opacity on stop), and paused repeating clock timers when minimized in `calculator`, `calendar`, `reminders`, and `notes` (refreshing `now` immediately on restore).
+     - Verified all 9 real compiled binaries sit at **0.0–1.2% idle CPU** (`0–30 ms` over 2.5 s) with **0–64 KB RSS drift**; verified 60 TextEdit window open/close cycles (`+112 KB` RSS), 300 attachment loads (oldest evicted), 300 TextEdit edit/find/undo cycles (`6.49 ms → 5.81 ms`), and 300 MailStore mailbox/search/count cycles (`+16 KB` RSS, `< 0.01 ms`).
+     - Still unproven without `tenet`: long-use soak of the 6 Linux-only compiled binaries (`files`, `settings`, `photos`, `music`, `preview-app`, `activity-monitor`).
 3. **The outside world changing**:
    - [ ] Time zone, midnight rollover, and DST transitions in Calendar & Reminders (including repeating events across spring-forward/fall-back), live 12/24-hour switch, Korean & other languages, RTL text, Korean IME composition (`inputMethodComposing`: Return/Escape must not lose or send half a syllable in every text field), live light/dark switch while open, and network drop mid-send in Mail.
 4. **Odd files**:

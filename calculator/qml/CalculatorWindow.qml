@@ -727,10 +727,11 @@ Window {
     Timer {
         interval: 60000
         repeat: true
-        running: win.sidebar
+        running: win.sidebar && win.visible && win.visibility !== Window.Minimized
         onTriggered: win.now = Date.now()
     }
     onSidebarChanged: now = Date.now()
+    onVisibilityChanged: if (visible && visibility !== Window.Minimized) now = Date.now()
 
     function activeTextField() {
         const f = win.activeFocusItem;

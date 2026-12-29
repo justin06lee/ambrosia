@@ -2406,8 +2406,9 @@ Window {
                         }
                     }
                     SequentialAnimation on opacity {
-                        running: point.visible
+                        running: point.visible && win.active && win.visibility !== Window.Minimized
                         loops: Animation.Infinite
+                        onRunningChanged: if (!running) point.opacity = 1
                         PauseAnimation { duration: 500 }
                         NumberAnimation { to: 0; duration: 120 }
                         PauseAnimation { duration: 380 }

@@ -1525,10 +1525,11 @@ Window {
 
     Timer {
         interval: 30000
-        running: win.visible
+        running: win.visible && win.visibility !== Window.Minimized
         repeat: true
         onTriggered: win.now = Date.now()
     }
+    onVisibilityChanged: if (visible && visibility !== Window.Minimized) now = Date.now()
     Connections {
         target: Store
         function onChanged() { win.sync(); }
