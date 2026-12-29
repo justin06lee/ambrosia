@@ -4,8 +4,9 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import ActivityMonitor
 
-// Floating GPU History window (Window ▸ GPU History, ⌘4): live per-GPU
-// utilization history graphs backed by Linux DRM sysfs & fdinfo counters.
+// Floating GPU History utility panel (Window ▸ GPU History, ⌘4), pixel-matched
+// to macOS 27.3 Golden Gate Activity Monitor (300×274 pt: 24 pt utility bar
+// with disabled Minimize light, #d7d7d7/#888787 6 pt bezel, #000000 live canvas).
 Window {
     id: win
 
@@ -17,7 +18,8 @@ Window {
     property int menusOpen: 0
     property bool shellOpen: false
     property bool keepOnTop: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive || menusOpen > 0 || shellOpen || App.active
     onActiveChanged: if (active) menusOpen = 0
 
     function toggleZoom() {
@@ -27,10 +29,10 @@ Window {
             showMaximized();
     }
 
-    width: 340
-    height: Math.max(124, utilBar + histories.length * 72 + 8)
+    width: 300
+    height: Math.max(274, utilBar + histories.length * 244 + 6)
     minimumWidth: 240
-    minimumHeight: utilBar + 72
+    minimumHeight: utilBar + 120
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
@@ -45,7 +47,7 @@ Window {
         }
         Platform.Menu {
             title: "Window"
-            Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: win.showMinimized() }
+            Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; enabled: false }
             Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(win.monitor) }
@@ -56,7 +58,6 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: win.close() }
-    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: App.activate(win.monitor) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.monitor.cpuUsageRequested() }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.monitor.cpuHistoryRequested() }
@@ -72,18 +73,21 @@ Window {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: 12
-        color: Look.dark ? "#32302d" : "#eeeceb"
-        border.width: 0.5
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#43413f" : "#d8d8d7")
+        radius: 10
+        color: Look.dark ? "#888787" : "#d7d7d7"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Look.dark ? "#c8c8c8" : "#444444")
+            : (Look.dark ? "#545353" : "#c8c8c8")
         clip: true
 
+        // 24 pt macOS 27.3 utility title bar
         Rectangle {
             width: parent.width
             height: win.utilBar
-            topLeftRadius: 12
-            topRightRadius: 12
-            color: Look.dark ? "#312e2d" : "#ffffff"
+            topLeftRadius: 10
+            topRightRadius: 10
+            color: Look.dark ? "#2a2828" : "#ffffff"
 
             DragHandler {
                 target: null
@@ -94,71 +98,133 @@ Window {
             Row {
                 x: 8
                 y: 7
-                spacing: 7
+                spacing: 6.5
                 HoverHandler { id: lightHover }
                 Repeater {
                     model: [
-                        { label: "Close", rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
-                        { label: "Minimize", rimL: "#d99616", rimD: "#d39118", topL: "#ffd34d", midL: "#fec331", botL: "#fbd05c", topD: "#ffd252", midD: "#febe2e", botD: "#f6c64d", act: () => win.showMinimized() },
-                        { label: "Zoom", rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => win.toggleZoom() },
+                        { label: "Close", enabled: true, rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
+                        { label: "Minimize", enabled: false, rimL: "#c8c8c8", rimD: "#7b7a79", topL: "#f2f2f2", midL: "#ebebeb", botL: "#e8e8e8", topD: "#5c5b5a", midD: "#555453", botD: "#525150", act: () => {} },
+                        { label: "Zoom", enabled: true, rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => win.toggleZoom() },
                     ]
                     Rectangle {
                         id: uLight
                         required property var modelData
-                        readonly property bool lit: win.looksActive || lightHover.hovered
-                        width: 10
-                        height: 10
-                        radius: 5
-                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#f0f0f2")
-                        border.width: lit ? 0 : (Look.dark ? 0.5 : 0.75)
-                        border.color: Look.dark ? "#6b6a69" : "#d4d3d7"
+                        readonly property bool lit: modelData.enabled && (win.looksActive || lightHover.hovered)
+                        width: 10.5
+                        height: 10.5
+                        radius: 5.25
+                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#ebebeb")
+                        border.width: lit ? 0 : 0.75
+                        border.color: Look.dark ? "#767574" : "#c8c8c8"
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 0.75
                             radius: width / 2
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5c5b5a" : "#f5f5f7") }
-                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#555453" : "#efeff1") }
-                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#525150" : "#ebecef") }
+                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5c5b5a" : "#f5f5f5") }
+                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#555453" : "#ededed") }
+                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#525150" : "#e8e8e8") }
                             }
                         }
-                        TapHandler { onTapped: uLight.modelData.act() }
+                        TapHandler {
+                            enabled: uLight.modelData.enabled
+                            onTapped: uLight.modelData.act()
+                        }
                     }
                 }
             }
+
             Label {
                 anchors.centerIn: parent
                 text: "GPU History"
-                font.pixelSize: 11
+                textFormat: Text.PlainText
+                font.pixelSize: 12
                 font.weight: 400
-                font.variableAxes: ({ "opsz": 11 })
-                color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#757473" : "#b2b2b2")
-            }
-            Rectangle {
-                y: parent.height - 0.5
-                width: parent.width
-                height: 0.5
-                color: Look.dark ? "#43413f" : "#d8d8d7"
+                font.letterSpacing: Theme.trackingFor(12)
+                font.variableAxes: Theme.axesFor(12, Look.dark)
+                color: win.looksActive ? (Look.dark ? "#b4b3b3" : "#4d4d4d") : (Look.dark ? "#757473" : "#a8a8a8")
             }
         }
 
+        Rectangle {
+            y: win.utilBar
+            width: parent.width
+            height: 0.5
+            color: Look.dark ? "#929191" : "#c4c4c4"
+        }
+
         Column {
-            x: 4
-            y: win.utilBar + 4
-            width: parent.width - 8
-            height: parent.height - win.utilBar - 8
-            spacing: 4
+            x: 6
+            y: win.utilBar + 6
+            width: parent.width - 12
+            height: parent.height - win.utilBar - 12
+            spacing: 6
 
             Repeater {
                 model: win.histories
-                CpuHistoryTile {
+                Rectangle {
+                    id: gpuTile
                     required property int index
                     required property var modelData
+                    readonly property string gpuLabel: win.names[index] ?? ("GPU " + (index + 1))
+
                     width: parent.width
-                    height: Math.max(44, (parent.height - Math.max(0, win.histories.length - 1) * 4) / Math.max(1, win.histories.length))
-                    dark: Look.dark
-                    coreLabel: win.names[index] ?? ("GPU " + (index + 1))
-                    samples: modelData
+                    height: Math.max(80, (parent.height - Math.max(0, win.histories.length - 1) * 6) / Math.max(1, win.histories.length))
+                    color: "#000000"
+
+                    Canvas {
+                        id: graphCanvas
+                        x: 2
+                        y: 2
+                        width: gpuTile.width - 4
+                        height: gpuTile.height - 4
+                        visible: gpuTile.modelData && gpuTile.modelData.length > 0
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            if (!ctx) return;
+                            ctx.clearRect(0, 0, width, height);
+                            const arr = gpuTile.modelData || [];
+                            const n = arr.length;
+                            if (n <= 0) return;
+                            const colW = 3;
+                            const colStep = 4;
+                            const maxCols = Math.max(1, Math.floor(width / colStep));
+                            const count = Math.min(n, maxCols);
+                            const startIdx = n - count;
+                            const segH = 2;
+                            const segStep = 3;
+                            const maxSegs = Math.max(1, Math.floor(height / segStep));
+                            ctx.fillStyle = "#0a84ff";
+                            for (let k = 0; k < count; ++k) {
+                                const s = arr[startIdx + k];
+                                const u = Math.max(0, Math.min(1, s ? (s.user || 0) : 0));
+                                const x = width - (count - k) * colStep + 1;
+                                const segs = Math.round(u * maxSegs);
+                                for (let r = 0; r < segs && r < maxSegs; ++r)
+                                    ctx.fillRect(x, height - (r + 1) * segStep + 1, colW, segH);
+                            }
+                        }
+                        Connections {
+                            target: gpuTile
+                            function onModelDataChanged() { graphCanvas.requestPaint(); }
+                        }
+                    }
+
+                    Text {
+                        x: 6
+                        y: 5.5
+                        width: parent.width - 12
+                        elide: Text.ElideRight
+                        text: gpuTile.gpuLabel
+                        textFormat: Text.PlainText
+                        color: "#ffffff"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 14
+                        font.weight: 400
+                        font.letterSpacing: Theme.trackingFor(14)
+                        font.variableAxes: Theme.axesFor(14, true)
+                        renderType: Text.NativeRendering
+                    }
                 }
             }
             TapHandler {
