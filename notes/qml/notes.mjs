@@ -354,7 +354,13 @@ function inlineOut(runs) {
     return out;
 }
 
+const inlineQuickRe = /[\\`!\[<*_~=]|https?:\/\//i;
+
 function inlineIn(source, depth) {
+    if (!source)
+        return [];
+    if (!inlineQuickRe.test(source))
+        return [{ text: source, bold: false, italic: false, underline: false, strike: false }];
     const level = depth ?? 0;
     const runs = [];
     let state = { bold: false, italic: false, underline: false, strike: false, highlight: "" };
@@ -1075,6 +1081,142 @@ export function entry(folder, id, note) {
     };
 }
 
+// Fast-path list-row builder for startup indexing of thousands of notes:
+// extracts metadata, title, snippet, lowercase plain text, tags, and checklist
+// flags in a single linear pass without allocating paragraph/run AST objects,
+// falling back to exact `entry(folder, id, parse(text, stamp))` whenever a note
+// contains complex Markdown constructs (tables, links, attachments, HTML, fences,
+// escapes, or inline formatting ambiguity).
+const complexFastPathRe = /[!\\|<]|```|\]\(|\[\[|https?:\/\/|[*_~=`]/i;
+const headingPrefixRe = /^#{1,3} /;
+const checkPrefixRe = /^- \[([ xX])\] (.*)$/;
+const bulletPrefixRe = /^(?:[-*•] |\d+\. )/;
+
+export function entryFromText(folder, id, text, stamp) {
+    const raw = String(text === undefined || text === null ? "" : text);
+    let created = stamp || 0, modified = stamp || 0, pinned = false, del = 0, from = "";
+    let isLocked = false, lockTitle = "", lockHint = "";
+    const normalized = raw.includes("\r") ? raw.replace(/\r\n?/g, "\n") : raw;
+    const lines = normalized.split("\n");
+    if (lines.length > 0 && lines[lines.length - 1] === "")
+        lines.pop();
+    let at = 0;
+    if (lines[0] === "---") {
+        let end = 1;
+        while (end < lines.length && lines[end] !== "---")
+            ++end;
+        if (end < lines.length) {
+            for (let k = 1; k < end; ++k) {
+                const line = lines[k];
+                const colon = line.indexOf(":");
+                if (colon <= 0)
+                    continue;
+                const key = line.slice(0, colon);
+                const value = line.slice(colon + 1).trim();
+                if (key === "created") {
+                    const w = Date.parse(value);
+                    if (!isNaN(w)) created = w;
+                } else if (key === "modified") {
+                    const w = Date.parse(value);
+                    if (!isNaN(w)) modified = w;
+                } else if (key === "deleted") {
+                    const w = Date.parse(value);
+                    if (!isNaN(w)) del = w;
+                } else if (key === "pinned") {
+                    pinned = value === "true";
+                } else if (key === "folder") {
+                    from = value;
+                } else if (key === "locked") {
+                    isLocked = value === "true";
+                } else if (key === "lock-title") {
+                    lockTitle = value;
+                } else if (key === "lock-hint") {
+                    lockHint = value;
+                }
+            }
+            at = end + 1;
+        }
+    }
+    if (isLocked) {
+        let lockPayload = "";
+        for (; at < lines.length; ++at) {
+            const candidate = lines[at].trim();
+            if (candidate.startsWith("v1:")) {
+                lockPayload = candidate;
+                break;
+            }
+        }
+        const t = lockTitle || "Locked Note";
+        return {
+            folder: folder, id: id, created: created, modified: modified, pinned: pinned, deleted: del, from: from,
+            locked: true, lockHint: lockHint, lockPayload: lockPayload,
+            title: t, snippet: "Locked", plain: (lockTitle || "").toLowerCase(), pictures: [], links: [], tags: [],
+            hasChecklist: false, hasUnchecked: false,
+        };
+    }
+    // Check body portion for any construct that needs full inline/block parsing.
+    for (let i = at; i < lines.length; ++i) {
+        if (complexFastPathRe.test(lines[i]))
+            return entry(folder, id, parse(text, stamp));
+    }
+    let title = "", snippet = "";
+    let hasChecklist = false, hasUnchecked = false;
+    const tags = [];
+    const seenTags = new Set();
+    const plainLines = [];
+    for (let i = at; i < lines.length; ++i) {
+        let line = lines[i];
+        if (line === ">")
+            line = "";
+        else if (line.startsWith("> "))
+            line = line.slice(2);
+        let indent = 0;
+        while (indent < line.length && line[indent] === " ")
+            ++indent;
+        const trimmedLead = indent >= 2 ? line.slice(Math.min(Math.floor(indent / 2) * 2, 16)) : line;
+        const chk = checkPrefixRe.exec(trimmedLead);
+        if (chk) {
+            hasChecklist = true;
+            if (chk[1] === " ")
+                hasUnchecked = true;
+            line = chk[2];
+        } else if (headingPrefixRe.test(line)) {
+            line = line.replace(headingPrefixRe, "");
+        } else if (bulletPrefixRe.test(trimmedLead)) {
+            line = trimmedLead.replace(bulletPrefixRe, "");
+        }
+        plainLines.push(line);
+        if (title === "" || snippet === "") {
+            const s = shown(line);
+            if (s !== "") {
+                if (title === "") title = s;
+                else snippet = s;
+            }
+        }
+        if (line.includes("#")) {
+            tagScanRe.lastIndex = 0;
+            let m;
+            while ((m = tagScanRe.exec(line)) !== null) {
+                const name = m[1];
+                const low = name.toLowerCase();
+                if (!seenTags.has(low)) {
+                    seenTags.add(low);
+                    tags.push(name);
+                }
+            }
+        }
+    }
+    return {
+        folder: folder, id: id, created: created, modified: modified, pinned: pinned, deleted: del, from: from,
+        locked: false, lockHint: "", lockPayload: "",
+        title: title !== "" ? title : "New Note",
+        snippet: snippet !== "" ? snippet : "No additional text",
+        plain: plainLines.join("\n").replace(/\ufffc/g, "").toLowerCase(),
+        pictures: [], links: [], tags: tags,
+        hasChecklist: hasChecklist, hasUnchecked: hasUnchecked,
+    };
+}
+
 // ---------------------------------------------------------------------------
 // Dates, as a Mac's Notes writes them.
 
@@ -1165,10 +1307,15 @@ export function sections(rows, now, by, grouped, pinnedApart) {
     }
     const rawNow = new Date(now);
     const nowMs = Number.isFinite(rawNow.getTime()) ? rawNow.getTime() : Date.now();
-    const year = new Date(nowMs).getFullYear();
+    const nowDate = new Date(nowMs);
+    const year = nowDate.getFullYear();
+    const nowDayStart = new Date(year, nowDate.getMonth(), nowDate.getDate()).getTime();
     for (const row of ordered) {
-        const when = dateOf(row, by), days = daysBetween(when, nowMs), d = new Date(when);
-        const title = (!Number.isFinite(days) || !Number.isFinite(d.getTime())) ? "Earlier"
+        const when = dateOf(row, by);
+        const d = new Date(when);
+        const valid = Number.isFinite(d.getTime());
+        const days = valid ? Math.round((nowDayStart - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000) : NaN;
+        const title = (!valid || !Number.isFinite(days)) ? "Earlier"
                     : days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days"
                     : d.getFullYear() === year ? (months[d.getMonth()] ?? "Earlier") : String(d.getFullYear());
         const last = made[made.length - 1];

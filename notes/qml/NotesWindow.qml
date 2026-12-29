@@ -138,11 +138,17 @@ Window {
         }
     }
 
+    readonly property var rowByKey: {
+        const m = Object.create(null);
+        for (let i = 0; i < rows.length; ++i)
+            m[rows[i].key] = rows[i];
+        return m;
+    }
     function keyOf(folder, id) {
         return folder + "/" + id;
     }
     function rowOf(key) {
-        return rows.find(row => row.key === key) ?? null;
+        return (key && rowByKey[key]) ? rowByKey[key] : null;
     }
     function makeRow(folder, id, note) {
         const row = Logic.entry(folder, id, note);
@@ -168,7 +174,8 @@ Window {
     function load() {
         const made = [], stamp = Date.now();
         for (const file of Array.from(Store.read())) {
-            const row = makeRow(file.folder, file.id, Logic.parse(file.text, file.stamp));
+            const row = Logic.entryFromText(file.folder, file.id, file.text, file.stamp);
+            row.key = keyOf(file.folder, file.id);
             row.stamp = file.stamp;
             if (Logic.expired([row], stamp).length > 0)
                 Store.remove(file.folder, file.id);

@@ -303,25 +303,44 @@ Item {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Search"
+                Timer {
+                    id: searchDebounce
+                    interval: 80
+                    onTriggered: toolbar.window.query = field.text
+                }
                 onActiveFocusChanged: {
                     if (activeFocus)
                         toolbar.window.searching = true;
-                    else if (text === "")
+                    else if (text === "") {
+                        searchDebounce.stop();
                         toolbar.window.endSearch();
+                    }
                 }
                 onTextEdited: {
                     toolbar.window.searching = true;
-                    toolbar.window.query = text;
+                    if (text === "") {
+                        searchDebounce.stop();
+                        toolbar.window.query = "";
+                    } else {
+                        searchDebounce.restart();
+                    }
                 }
-                Keys.onEscapePressed: toolbar.window.endSearch()
+                Keys.onEscapePressed: { searchDebounce.stop(); toolbar.window.endSearch(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        searchDebounce.stop();
                         toolbar.window.endSearch();
                         event.accepted = true;
                     }
                 }
-                Keys.onDownPressed: toolbar.window.focusList()
-                Keys.onReturnPressed: toolbar.window.focusList()
+                Keys.onDownPressed: {
+                    if (searchDebounce.running) { searchDebounce.stop(); toolbar.window.query = field.text; }
+                    toolbar.window.focusList();
+                }
+                Keys.onReturnPressed: {
+                    if (searchDebounce.running) { searchDebounce.stop(); toolbar.window.query = field.text; }
+                    toolbar.window.focusList();
+                }
                 Label {
                     visible: field.text === ""
                     text: "Search"

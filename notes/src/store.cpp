@@ -3,6 +3,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QJSEngine>
@@ -138,9 +139,12 @@ QVariantList Store::read() const
 {
     QVariantList notes;
     const QStringList names = folders();
+    const QStringList filters{QLatin1Char('*') + suffix};
     for (const QString &folder : names) {
-        const QFileInfoList files = QDir(dir(folder)).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
-        for (const QFileInfo &info : files) {
+        QDirIterator it(dir(folder), filters, QDir::Files | QDir::Readable);
+        while (it.hasNext()) {
+            it.next();
+            const QFileInfo info = it.fileInfo();
             if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
                 continue;
             QFile source(info.absoluteFilePath());
@@ -164,9 +168,12 @@ QVariantList Store::stamps() const
 {
     QVariantList notes;
     const QStringList names = folders();
+    const QStringList filters{QLatin1Char('*') + suffix};
     for (const QString &folder : names) {
-        const QFileInfoList files = QDir(dir(folder)).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
-        for (const QFileInfo &info : files) {
+        QDirIterator it(dir(folder), filters, QDir::Files | QDir::Readable);
+        while (it.hasNext()) {
+            it.next();
+            const QFileInfo info = it.fileInfo();
             if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
                 continue;
             notes.append(QVariantMap{
