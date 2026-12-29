@@ -20,13 +20,14 @@ PopupWindow {
     // maps and unmaps, which would loop through `visible`), and its menu bar.
     required property ShellScreen home
     required property PanelWindow bar
-    readonly property bool active: Popups.kind !== "" && Popups.screen === home
+    readonly property bool active: home !== null && Popups.kind !== "" && Popups.screen === home
 
     // Up while something is open, and while the control center fades out.
-    visible: active || controlCenter.shown || notificationCenter.shown
+    visible: home !== null && (active || controlCenter.shown || notificationCenter.shown)
     // KWin closes a grabbing popup on its own, as when another window
     // activates; whatever was open on it closes too.
     onVisibleChanged: if (!visible && active) Popups.close()
+    Component.onDestruction: if (Popups.kind !== "" && Popups.screen === home) Popups.close()
     grabFocus: true
     // It spans the whole screen, menu bar included: Qt hands the popup the
     // menu bar's pointer events first, by screen position, and a popup that
@@ -39,8 +40,8 @@ PopupWindow {
     anchor.edges: Edges.Top | Edges.Left
     anchor.gravity: Edges.Bottom | Edges.Right
     anchor.adjustment: PopupAdjustment.None
-    implicitWidth: home.width
-    implicitHeight: home.height
+    implicitWidth: home?.width ?? 0
+    implicitHeight: home?.height ?? 0
     mask: Region { item: area }
     color: "transparent"
 
