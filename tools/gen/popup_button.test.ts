@@ -945,4 +945,74 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    qmlTest("Round ACQ: PrefPopup and PopupButton accept QVariantList sequences (SavePanel File Format regression)", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-qvariantlist-popup-"));
+        try {
+            const tst = join(tmp, "tst_qvariantlist_popup.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+
+Item {
+    width: 320; height: 120
+    property var variantItems: [
+        { text: "Rich Text Document", value: "rtf" },
+        { text: "Web Page (.html)", value: "html" },
+        { text: "Word 2007 (.docx) Document", value: "docx" }
+    ]
+    PopupButton {
+        id: popBtn
+        items: parent.variantItems
+        current: "rtf"
+        width: 200; height: 24
+    }
+    TestCase {
+        name: "QVariantListPopupRegression"
+        when: windowShown
+        function test_pref_popup_and_popup_button_accept_qvariantlist() {
+            // PopupButton with QVariantList (property var)
+            compare(popBtn.currentIndex, 0);
+            compare(popBtn.text, "Rich Text Document");
+            popBtn.current = "docx";
+            compare(popBtn.currentIndex, 2);
+            compare(popBtn.text, "Word 2007 (.docx) Document");
+
+            // PrefPopup created dynamically with QVariantList items (exact SavePanel pattern)
+            const comp = Qt.createComponent("file://${join(ROOT, "kit/PrefPopup.qml")}");
+            compare(comp.status, Component.Ready, comp.errorString());
+            const obj = comp.createObject(null, { items: parent.variantItems, current: undefined, width: 200, height: 26 });
+            compare(obj.itemCount, 3);
+            compare(obj.currentIndex, -1);
+            compare(obj.text, "");
+            obj.current = "rtf";
+            compare(obj.currentIndex, 0);
+            compare(obj.text, "Rich Text Document");
+            obj.current = "html";
+            compare(obj.currentIndex, 1);
+            compare(obj.text, "Web Page (.html)");
+            obj.destroy();
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`QVariantListPopupRegression failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::QVariantListPopupRegression::test_pref_popup_and_popup_button_accept_qvariantlist()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

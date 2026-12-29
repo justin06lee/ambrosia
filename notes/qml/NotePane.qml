@@ -281,14 +281,37 @@ Item {
         objectName: "notesDropArea"
         anchors.fill: flick
         enabled: pane.window.editable
+        function dropFileUrls(ev) {
+            const out = [];
+            const raw = ev.urls;
+            if (raw && raw.length > 0) {
+                for (let i = 0; i < raw.length; ++i)
+                    out.push(String(raw[i]));
+            }
+            if (out.length === 0 && typeof ev.getDataAsString === "function") {
+                const rawList = String(ev.getDataAsString("text/uri-list") || ev.getDataAsString("application/x-ambrosia-uri-list") || "");
+                const lines = rawList.split(/\r?\n/);
+                for (let i = 0; i < lines.length; ++i) {
+                    const s = lines[i].trim();
+                    if (s !== "" && !s.startsWith("#"))
+                        out.push(s);
+                }
+            }
+            return out;
+        }
         onEntered: (drag) => {
+            const fmts = drag.formats || [];
+            const hasUri = drag.hasUrls || fmts.indexOf("text/uri-list") >= 0 || fmts.indexOf("application/x-ambrosia-uri-list") >= 0;
+            if (!hasUri) { drag.accepted = false; return; }
             const urls = Array.from(drag.urls ?? [], url => url.toString());
-            drag.accepted = drag.hasUrls && urls.some(u => u.startsWith("file://"));
+            drag.accepted = urls.length === 0 || urls.some(u => u.startsWith("file://"));
         }
         onDropped: (drop) => {
-            if (!drop.hasUrls || !pane.window.editable)
+            const fmts = drop.formats || [];
+            const hasUri = drop.hasUrls || fmts.indexOf("text/uri-list") >= 0 || fmts.indexOf("application/x-ambrosia-uri-list") >= 0;
+            if (!hasUri || !pane.window.editable)
                 return;
-            const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+            const urls = dropFileUrls(drop).filter(u => u.startsWith("file://"));
             if (urls.length === 0)
                 return;
             const at = edit.mapFromItem(pane, drop.x + flick.x, drop.y + flick.y);
