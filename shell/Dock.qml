@@ -20,7 +20,23 @@ import "icons.js" as Icons
 PanelWindow {
     id: dock
 
-    readonly property int icon: Math.max(16, Math.min(128, Settings.dockSize || 52))
+    readonly property int preferredIcon: Math.max(16, Math.min(128, Settings.dockSize || 52))
+    readonly property int totalDockSlots: appCount + minCount + folderCount + 2
+    // Auto-shrink icons to fit narrow screens (e.g. 1366x768 or 1.5x scale)
+    // just like macOS, so the Dock never clips off screen edges.
+    readonly property int icon: {
+        const pref = preferredIcon;
+        const avail = length - 16;
+        if (avail <= 0 || totalDockSlots <= 0)
+            return pref;
+        const baseProp = pref / Theme.size.dock.icon;
+        const need = totalDockSlots * (pref + Math.round(Theme.size.dock.gap * baseProp))
+            + dividerSlot + 2 * Math.round(18 * baseProp)
+            + (lineSlot >= 0 ? dividerSlot + Math.round(Theme.size.dock.gap * baseProp) : 0);
+        if (need <= avail)
+            return pref;
+        return Math.max(16, Math.floor(pref * (avail / need)));
+    }
     // Padding, gaps and corners keep their proportion to the icons.
     readonly property real proportion: icon / Theme.size.dock.icon
     readonly property int pad: Math.round((Theme.size.dock.padding + 1) * proportion)
