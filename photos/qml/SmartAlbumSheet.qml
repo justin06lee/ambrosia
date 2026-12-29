@@ -8,6 +8,7 @@ import Ambrosia
 // predicate rows).
 Item {
     id: sheet
+    objectName: "photosSmartAlbumSheet"
 
     implicitWidth: 634
     implicitHeight: sheetHeight
@@ -22,11 +23,51 @@ Item {
     property string albumName: ""
     property string matchMode: "all" // "all" | "any"
     property var rules: [{ field: "Photo", op: "is", value: "favorite" }]
+    property bool _syncingSnapshot: false
+
+    ListModel {
+        id: rulesModel
+    }
+
+    function syncRulesSnapshot() {
+        const out = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const r = rulesModel.get(i);
+            out.push({ field: r.field, op: r.op, value: r.value });
+        }
+        _syncingSnapshot = true;
+        rules = out;
+        _syncingSnapshot = false;
+    }
+
+    function loadRules(list) {
+        rulesModel.clear();
+        const src = Array.isArray(list) && list.length > 0 ? list : [{ field: "Photo", op: "is", value: "favorite" }];
+        for (let i = 0; i < src.length; ++i) {
+            const r = src[i] || {};
+            rulesModel.append({
+                field: String(r.field || "Photo"),
+                op: String(r.op || "is"),
+                value: String(r.value ?? ""),
+            });
+        }
+        syncRulesSnapshot();
+    }
+
+    onRulesChanged: {
+        if (!_syncingSnapshot)
+            loadRules(rules);
+    }
+
+    Component.onCompleted: {
+        if (rulesModel.count === 0)
+            loadRules(rules);
+    }
 
     readonly property var fieldChoices: ["Photo", "Keyword", "Title", "Filename", "Date Captured", "Camera Model", "Aperture", "ISO"]
     readonly property var opChoices: ["is", "is not", "contains", "does not contain", "begins with", "ends with"]
 
-    readonly property int extraHeight: showRules ? (rules.length * 32 + 8) : 0
+    readonly property int extraHeight: showRules ? (Math.max(1, rulesModel.count) * 32 + 8) : 0
     readonly property int sheetHeight: 145 + extraHeight
 
     signal created(string name, string matchMode, var rules)
@@ -51,7 +92,7 @@ Item {
         albumName = "Untitled Smart Album";
         nameInput.text = albumName;
         matchMode = "all";
-        rules = [{ field: "Photo", op: "is", value: "favorite" }];
+        loadRules([{ field: "Photo", op: "is", value: "favorite" }]);
         visible = true;
         Qt.callLater(() => {
             nameInput.forceActiveFocus();
@@ -67,7 +108,7 @@ Item {
         nameInput.text = albumName;
         matchMode = album.matchMode === "any" ? "any" : "all";
         const src = Array.isArray(album.rules) && album.rules.length > 0 ? album.rules : [{ field: "Photo", op: "is", value: "favorite" }];
-        rules = src.map(r => ({ field: r.field || "Photo", op: r.op || "is", value: r.value || "" }));
+        loadRules(src);
         visible = true;
         Qt.callLater(() => {
             nameInput.forceActiveFocus();
@@ -80,41 +121,44 @@ Item {
     }
 
     function addRule(afterIndex) {
-        const next = rules.slice();
-        next.splice(afterIndex + 1, 0, { field: "Keyword", op: "contains", value: "" });
-        rules = next;
+        const at = Math.max(0, Math.min(rulesModel.count, afterIndex + 1));
+        rulesModel.insert(at, { field: "Keyword", op: "contains", value: "" });
+        syncRulesSnapshot();
     }
 
     function removeRule(idx) {
-        if (rules.length <= 1) return;
-        const next = rules.slice();
-        next.splice(idx, 1);
-        rules = next;
+        if (rulesModel.count <= 1 || idx < 0 || idx >= rulesModel.count) return;
+        rulesModel.remove(idx);
+        syncRulesSnapshot();
     }
 
     function cycleField(idx) {
-        const next = rules.slice();
-        const cur = fieldChoices.indexOf(next[idx].field);
-        next[idx] = Object.assign({}, next[idx], { field: fieldChoices[(cur + 1) % fieldChoices.length] });
-        rules = next;
+        if (idx < 0 || idx >= rulesModel.count) return;
+        const cur = fieldChoices.indexOf(rulesModel.get(idx).field);
+        rulesModel.setProperty(idx, "field", fieldChoices[(cur + 1) % fieldChoices.length]);
+        syncRulesSnapshot();
     }
 
     function cycleOp(idx) {
-        const next = rules.slice();
-        const cur = opChoices.indexOf(next[idx].op);
-        next[idx] = Object.assign({}, next[idx], { op: opChoices[(cur + 1) % opChoices.length] });
-        rules = next;
+        if (idx < 0 || idx >= rulesModel.count) return;
+        const cur = opChoices.indexOf(rulesModel.get(idx).op);
+        rulesModel.setProperty(idx, "op", opChoices[(cur + 1) % opChoices.length]);
+        syncRulesSnapshot();
     }
 
     function setRuleValue(idx, val) {
-        const next = rules.slice();
-        next[idx] = Object.assign({}, next[idx], { value: val });
-        rules = next;
+        if (idx < 0 || idx >= rulesModel.count) return;
+        rulesModel.setProperty(idx, "value", String(val ?? ""));
+        syncRulesSnapshot();
     }
 
     function submit() {
         const nm = nameInput.text.trim() || "Untitled Smart Album";
-        const r = rules.slice();
+        const r = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const it = rulesModel.get(i);
+            r.push({ field: String(it.field || "Photo"), op: String(it.op || "is"), value: String(it.value ?? "") });
+        }
         const m = matchMode;
         const editId = editingId;
         dismiss();
@@ -222,7 +266,7 @@ Item {
         // Row 2: Match condition label
         Text {
             x: 20; y: 48.5; width: 340
-            text: (sheet.showRules && sheet.rules.length > 1)
+            text: (sheet.showRules && rulesModel.count > 1)
                 ? ("Match " + sheet.matchMode + " of the following conditions:")
                 : "Match the following condition:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -230,7 +274,7 @@ Item {
             color: sheet.headingInk
             renderType: Text.NativeRendering
             MouseArea {
-                enabled: sheet.showRules && sheet.rules.length > 1
+                enabled: sheet.showRules && rulesModel.count > 1
                 anchors.fill: parent
                 onClicked: sheet.matchMode = (sheet.matchMode === "all" ? "any" : "all")
             }
@@ -248,10 +292,13 @@ Item {
                 anchors.margins: 8
                 spacing: 8
                 Repeater {
-                    model: sheet.rules
+                    model: rulesModel
                     delegate: Item {
+                        id: ruleRow
                         required property int index
-                        required property var modelData
+                        required property string field
+                        required property string op
+                        required property string value
                         width: parent.width; height: 24
 
                         // Field selector pill
@@ -261,7 +308,7 @@ Item {
                             Text {
                                 x: 10; anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 26; elide: Text.ElideRight
-                                text: modelData.field
+                                text: ruleRow.field
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: sheet.labelInk; renderType: Text.NativeRendering
                             }
@@ -270,7 +317,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "↕"; font.pixelSize: 10; color: sheet.labelInk
                             }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleField(index) }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleField(ruleRow.index) }
                         }
 
                         // Operator selector pill
@@ -280,7 +327,7 @@ Item {
                             Text {
                                 x: 10; anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 26; elide: Text.ElideRight
-                                text: modelData.op
+                                text: ruleRow.op
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: sheet.labelInk; renderType: Text.NativeRendering
                             }
@@ -289,7 +336,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "↕"; font.pixelSize: 10; color: sheet.labelInk
                             }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleOp(index) }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleOp(ruleRow.index) }
                         }
 
                         // Value field
@@ -299,10 +346,11 @@ Item {
                             border.width: 1; border.color: saValInput.activeFocus ? "#017aff" : sheet.fieldRim
                             TextInput {
                                 id: saValInput
+                                objectName: "photosSmartRuleInput_" + ruleRow.index
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                                 verticalAlignment: Text.AlignVCenter
-                                text: modelData.value
-                                onTextEdited: sheet.setRuleValue(index, text)
+                                text: ruleRow.value
+                                onTextEdited: sheet.setRuleValue(ruleRow.index, text)
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: sheet.headingInk
                                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
@@ -325,12 +373,12 @@ Item {
                                     id: saValCtxMenu
                                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                    Platform.MenuItem { text: "Undo"; enabled: saValInput.canUndo; onTriggered: { saValInput.undo(); sheet.setRuleValue(index, saValInput.text); } }
-                                    Platform.MenuItem { text: "Redo"; enabled: saValInput.canRedo; onTriggered: { saValInput.redo(); sheet.setRuleValue(index, saValInput.text); } }
+                                    Platform.MenuItem { text: "Undo"; enabled: saValInput.canUndo; onTriggered: { saValInput.undo(); sheet.setRuleValue(ruleRow.index, saValInput.text); } }
+                                    Platform.MenuItem { text: "Redo"; enabled: saValInput.canRedo; onTriggered: { saValInput.redo(); sheet.setRuleValue(ruleRow.index, saValInput.text); } }
                                     Platform.MenuSeparator {}
-                                    Platform.MenuItem { text: "Cut"; enabled: saValInput.selectedText.length > 0; onTriggered: { saValInput.cut(); sheet.setRuleValue(index, saValInput.text); } }
+                                    Platform.MenuItem { text: "Cut"; enabled: saValInput.selectedText.length > 0; onTriggered: { saValInput.cut(); sheet.setRuleValue(ruleRow.index, saValInput.text); } }
                                     Platform.MenuItem { text: "Copy"; enabled: saValInput.selectedText.length > 0; onTriggered: saValInput.copy() }
-                                    Platform.MenuItem { text: "Paste"; enabled: saValInput.canPaste; onTriggered: { saValInput.paste(); sheet.setRuleValue(index, saValInput.text); } }
+                                    Platform.MenuItem { text: "Paste"; enabled: saValInput.canPaste; onTriggered: { saValInput.paste(); sheet.setRuleValue(ruleRow.index, saValInput.text); } }
                                     Platform.MenuSeparator {}
                                     Platform.MenuItem { text: "Select All"; enabled: saValInput.text.length > 0; onTriggered: saValInput.selectAll() }
                                 }
@@ -341,15 +389,15 @@ Item {
                         Rectangle {
                             x: 520; y: 2; width: 22; height: 20; radius: 10
                             color: sheet.ctrlFill
-                            opacity: sheet.rules.length > 1 ? 1.0 : 0.45
+                            opacity: rulesModel.count > 1 ? 1.0 : 0.45
                             Text { anchors.centerIn: parent; text: "−"; font.pixelSize: 13; color: sheet.labelInk }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.removeRule(index) }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.removeRule(ruleRow.index) }
                         }
                         Rectangle {
                             x: 548; y: 2; width: 22; height: 20; radius: 10
                             color: sheet.ctrlFill
                             Text { anchors.centerIn: parent; text: "+"; font.pixelSize: 13; color: sheet.labelInk }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.addRule(index) }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.addRule(ruleRow.index) }
                         }
                     }
                 }
@@ -360,7 +408,7 @@ Item {
         Text {
             visible: sheet.showRules
             x: 20; y: card.height - 40; width: 266
-            text: sheet.rules.length === 1 ? "1 condition active" : (sheet.rules.length + " conditions active")
+            text: rulesModel.count === 1 ? "1 condition active" : (rulesModel.count + " conditions active")
             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400; font.variableAxes: ({ opsz: 12 })
             color: sheet.dark ? "#9a9a9a" : "#707070"
             renderType: Text.NativeRendering
