@@ -3,9 +3,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { ensureBuiltApps, MAC_BUILD_ROOT } from "./mac_build_helper";
 
 const ROOT = resolve(import.meta.dir, "..", "..");
-const MAC_BUILD = "/tmp/ambrosia-mac-build";
+const MAC_BUILD = MAC_BUILD_ROOT;
 const DIST_QML = join(ROOT, "dist", "qml");
 
 function sha256File(p: string): string {
@@ -499,6 +500,7 @@ int main(int argc, char **argv) {
     }, 60000);
 
     test("Real compiled offscreen binaries survive odd files without crash, hang, or file modification", () => {
+        ensureBuiltApps(ROOT, ["textedit", "mail", "calendar", "reminders", "notes", "fontbook"]);
         const bins = {
             textedit: join(MAC_BUILD, "textedit", "ambrosia-textedit"),
             mail: join(MAC_BUILD, "mail", "ambrosia-mail"),
@@ -507,10 +509,6 @@ int main(int argc, char **argv) {
             notes: join(MAC_BUILD, "notes", "ambrosia-notes"),
             fontbook: join(MAC_BUILD, "fontbook", "ambrosia-fontbook"),
         };
-        if (!Object.values(bins).every((b) => existsSync(b))) {
-            console.log("[SKIP] Prebuilt macOS binaries not present in /tmp/ambrosia-mac-build");
-            return;
-        }
         const dir = mkdtempSync(join(tmpdir(), "amb-acf-bins-"));
         try {
             const fix = join(dir, "fix");

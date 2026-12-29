@@ -1489,7 +1489,7 @@ Window {
         if (visible && !decorated) {
             decorated = true;
             App.decorate(win, Look.windowRadius);
-            App.shown(win);
+            Qt.callLater(App.shown, win);
             if (App.initialAttachments.length > 0) {
                 openMailto(App.initialMailto, App.initialAttachments);
             } else if (App.initialMailto !== "") {
@@ -1510,7 +1510,9 @@ Window {
             remindToastTimer.restart();
         }
     }
-    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/mail.conf"
+    property url sessionLocation: ((typeof App.configDir === "string" && App.configDir !== "")
+        ? ("file://" + App.configDir)
+        : (StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia")) + "/mail.conf"
     Settings {
         id: kept
         location: win.sessionLocation
