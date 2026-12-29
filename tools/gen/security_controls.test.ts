@@ -9464,6 +9464,53 @@ Item {
             compare(win.smartCollections[win.smartCollections.length - 1].name, "Unnamed Collection");
             compare(win.smartCollections[win.smartCollections.length - 1].rules[0].value, "Mono");
 
+            // 8c) Round AAR: ValidationSheet filter/search/check/removeChecked (accepted + refused cases)
+            const valSheet = findByType(win.contentItem, "filterMode");
+            verify(valSheet !== null);
+            const sysEntry = { file: "/usr/share/fonts/System.ttf", name: "System.ttf", family: "System", style: "Regular", status: "pass", issues: [], user: false };
+            const usrWarn = { file: "/home/u/.local/share/fonts/Warn.ttf", name: "Warn.ttf", family: "WarnFace", style: "Regular", status: "warning", issues: ["Missing cmap"], user: true };
+            const usrErr = { file: "/home/u/.local/share/fonts/Bad.ttf", name: "Bad.ttf", family: "BadFace", style: "Regular", status: "error", issues: ["Corrupt"], user: true };
+            valSheet.openValidation({ passed: 1, warnings: 1, errors: 1, results: [sysEntry, usrWarn, usrErr] });
+            verify(valSheet.visible);
+            compare(valSheet.filteredResults.length, 3);
+            // Filter: Warnings and Errors -> 2; Errors -> 1; All -> 3
+            valSheet.filterMode = "warnings";
+            compare(valSheet.filteredResults.length, 2);
+            valSheet.filterMode = "errors";
+            compare(valSheet.filteredResults.length, 1);
+            compare(valSheet.filteredResults[0].name, "Bad.ttf");
+            valSheet.filterMode = "all";
+            // Search narrows live
+            valSheet.searchQuery = "warn";
+            compare(valSheet.filteredResults.length, 1);
+            compare(valSheet.filteredResults[0].name, "Warn.ttf");
+            valSheet.searchQuery = "";
+            compare(valSheet.filteredResults.length, 3);
+            // Refused: system font cannot be checked, and removeChecked with nothing checked is a no-op
+            valSheet.toggleChecked(sysEntry);
+            compare(valSheet.checkedFiles.length, 0);
+            valSheet.removeChecked();
+            verify(valSheet.visible);
+            // Accepted: Select all checks ONLY user-removable fonts (2, never the system font)
+            valSheet.toggleSelectAll();
+            compare(valSheet.checkedFiles.length, 2);
+            verify(valSheet.allRemovableChecked);
+            // Uncheck one, then Remove Checked removes ONLY the remaining checked user font and closes
+            valSheet.toggleChecked(usrWarn);
+            compare(valSheet.checkedFiles.length, 1);
+            compare(valSheet.checkedFiles[0], usrErr.file);
+            valSheet.removeChecked();
+            compare(valSheet.visible, false);
+            // Dismiss the summary alert raised by removeValidatedFiles
+            while (fbAlert.visible)
+                fbAlert.answer(fbAlert.buttons[0]?.role ?? "ok");
+            // Refused: Select all on system-only report stays empty
+            valSheet.openValidation({ passed: 1, warnings: 0, errors: 0, results: [sysEntry] });
+            valSheet.toggleSelectAll();
+            compare(valSheet.checkedFiles.length, 0);
+            valSheet.dismiss();
+            compare(valSheet.visible, false);
+
             // 9) Round WV: 0, 1, and 500 font families scale cleanly
             Library.extraFamilies = [];
             compare(win.listedFamilies.length, 0);
