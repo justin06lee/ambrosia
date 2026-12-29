@@ -120,10 +120,20 @@ Item {
         selectedTextColor: Theme.color.label.primary
         selectByMouse: true
         renderType: Text.NativeRendering
+        Timer {
+            id: filesSearchDebounce
+            interval: 80
+            onTriggered: field.finder.typeSearch(input.text)
+        }
         onTextEdited: {
             field.suggesting = text.trim() !== "";
             field.lit = -1;
-            field.finder.typeSearch(text);
+            if (text === "") {
+                filesSearchDebounce.stop();
+                field.finder.typeSearch("");
+            } else {
+                filesSearchDebounce.restart();
+            }
         }
         onActiveFocusChanged: if (!activeFocus) field.suggesting = false
         MouseArea {
@@ -157,12 +167,17 @@ Item {
                 break;
             case Qt.Key_Return:
             case Qt.Key_Enter:
+                if (filesSearchDebounce.running) {
+                    filesSearchDebounce.stop();
+                    field.finder.typeSearch(input.text);
+                }
                 if (field.suggestionsShown && field.lit >= 0)
                     field.choose(field.lit);
                 else
                     field.suggesting = false;
                 break;
             case Qt.Key_Escape:
+                filesSearchDebounce.stop();
                 if (field.suggestionsShown)
                     field.suggesting = false;
                 else
@@ -170,6 +185,7 @@ Item {
                 break;
             case Qt.Key_Period:
                 if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
+                    filesSearchDebounce.stop();
                     if (field.suggestionsShown)
                         field.suggesting = false;
                     else

@@ -405,16 +405,35 @@ Item {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Search"
-                onTextEdited: toolbar.window.query = text
-                Keys.onEscapePressed: toolbar.closeSearch()
+                Timer {
+                    id: photosSearchDebounce
+                    interval: 80
+                    onTriggered: toolbar.window.query = field.text
+                }
+                onTextEdited: {
+                    if (text === "") {
+                        photosSearchDebounce.stop();
+                        toolbar.window.query = "";
+                    } else {
+                        photosSearchDebounce.restart();
+                    }
+                }
+                Keys.onEscapePressed: { photosSearchDebounce.stop(); toolbar.closeSearch(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        photosSearchDebounce.stop();
                         toolbar.closeSearch();
                         event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: toolbar.window.takeKeys()
-                Keys.onDownPressed: toolbar.window.takeKeys()
+                Keys.onReturnPressed: {
+                    if (photosSearchDebounce.running) { photosSearchDebounce.stop(); toolbar.window.query = field.text; }
+                    toolbar.window.takeKeys();
+                }
+                Keys.onDownPressed: {
+                    if (photosSearchDebounce.running) { photosSearchDebounce.stop(); toolbar.window.query = field.text; }
+                    toolbar.window.takeKeys();
+                }
                 // Left with nothing in it, it is a circle again.
                 onActiveFocusChanged: {
                     if (!activeFocus && text === "" && toolbar.window.active)

@@ -207,6 +207,12 @@ public:
     Q_INVOKABLE QVariantMap info(const QString &path) const;
 
     // For the shelves.
+    struct SearchEntry {
+        QString haystack;
+        QString keywordsLow;
+        QString yearStr;
+    };
+    const SearchEntry &searchEntryFor(int row) const;
     const QList<Photo> &photos() const { return m_photos; }
     int indexOf(const QString &path) const { return m_rows.value(path, -1); }
     bool holds(const QString &source, const Photo &photo) const;
@@ -269,7 +275,9 @@ private:
     void recomputeDuplicates();
     bool mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras);
     bool renderEditStaged(const QString &path, const QVariantMap &params, QString *outPath, QString *stagedPath) const;
-    void take(const QList<Photo> &found, const QStringList &folders, bool done);
+    void take(const QList<Photo> &found, const QStringList &folders, bool done,
+              const QHash<QString, QByteArray> &shaUpdates = {},
+              const QHash<QString, quint64> &dhashUpdates = {});
     // The thumbnails kept for pictures that are gone, or as they were
     // before they changed, are removed (on another thread).
     void sweep() const;
@@ -331,6 +339,8 @@ private:
     QList<SmartAlbum> m_smartAlbums;
     mutable QHash<QString, QByteArray> m_shaCache;
     mutable QHash<QString, quint64> m_dhashCache;
+    mutable int m_searchCacheRev = -1;
+    mutable QList<SearchEntry> m_searchCache;
     QList<DuplicateCluster> m_duplicates;
     QSet<QString> m_duplicatePaths;
     QList<Shelf *> m_shelves;

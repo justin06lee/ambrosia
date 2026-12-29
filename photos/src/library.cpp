@@ -181,6 +181,9 @@ QString kindName(const QString &suffix)
 }
 
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
+QByteArray fileSha256(const QString &path);
+quint64 fileDHash(const QString &path);
+QString photoStampKey(const Photo &p);
 
 bool runBoundedProcess(const QString &program, const QStringList &args, int timeoutMs = 60000,
                        const std::shared_ptr<std::atomic<bool>> &cancelFlag = nullptr)
@@ -660,6 +663,10 @@ void Library::rescan()
     known.reserve(m_photos.size());
     for (const Photo &photo : m_photos)
         known.insert(photo.path, photo);
+    const QSet<QString> hiddenSnap = m_hidden;
+    const QHash<QString, qint64> adjSnap = m_adjustedDates;
+    const QHash<QString, QByteArray> shaSnap = m_shaCache;
+    const QHash<QString, quint64> dhashSnap = m_dhashCache;
     const QString root = m_root;
     const auto walk = m_walk;
     const QPointer<Library> self(this);
@@ -669,13 +676,13 @@ void Library::rescan()
         QElapsedTimer since;
         since.start();
         bool fresh = false;
-        const auto say = [&](bool done) {
+        const auto say = [&](bool done, QHash<QString, QByteArray> shaUpdates = {}, QHash<QString, quint64> dhashUpdates = {}) {
             QList<Photo> sorted = found;
             std::sort(sorted.begin(), sorted.end(), earlier);
             if (auto *app = QCoreApplication::instance()) {
-                QMetaObject::invokeMethod(app, [self, sorted, folders, done, walk, mine] {
+                QMetaObject::invokeMethod(app, [self, sorted, folders, done, walk, mine, shaUpdates = std::move(shaUpdates), dhashUpdates = std::move(dhashUpdates)] {
                     if (self && *walk == mine)
-                        self->take(sorted, folders, done);
+                        self->take(sorted, folders, done, shaUpdates, dhashUpdates);
                 }, Qt::QueuedConnection);
             }
         };
@@ -712,12 +719,63 @@ void Library::rescan()
                 fresh = false;
             }
         }
-        say(true);
+        // Precompute missing SHA-256 and perceptual dHash values for duplicate
+        // candidates off the GUI thread so take()/recomputeDuplicates() never
+        // blocks the UI thread on file reads or JPEG decodes.
+        QHash<QString, QByteArray> shaUpdates;
+        QHash<QString, quint64> dhashUpdates;
+        QHash<qint64, QList<int>> bySize;
+        QHash<qint64, QList<int>> bySecond;
+        for (int i = 0; i < found.size(); ++i) {
+            const Photo &p = found.at(i);
+            if (hiddenSnap.contains(p.path))
+                continue;
+            if (p.size > 0)
+                bySize[p.size].append(i);
+            const qint64 effTaken = adjSnap.value(p.path, p.taken);
+            if (p.duration == 0 && effTaken > 0 && p.width > 0 && p.height > 0)
+                bySecond[effTaken / 1000].append(i);
+        }
+        for (auto it = bySize.constBegin(); it != bySize.constEnd(); ++it) {
+            if (it.value().size() < 2)
+                continue;
+            for (int idx : it.value()) {
+                if (*walk != mine)
+                    return;
+                const Photo &p = found.at(idx);
+                const QString sk = photoStampKey(p);
+                if (!shaSnap.contains(sk) && !shaUpdates.contains(sk)) {
+                    const QByteArray digest = fileSha256(p.path);
+                    if (!digest.isEmpty())
+                        shaUpdates.insert(sk, digest);
+                }
+            }
+        }
+        for (auto it = bySecond.constBegin(); it != bySecond.constEnd(); ++it) {
+            if (it.value().size() < 2)
+                continue;
+            for (int idx : it.value()) {
+                if (*walk != mine)
+                    return;
+                const Photo &p = found.at(idx);
+                const QString sk = photoStampKey(p);
+                if (!dhashSnap.contains(sk) && !dhashUpdates.contains(sk))
+                    dhashUpdates.insert(sk, fileDHash(p.path));
+            }
+        }
+        say(true, std::move(shaUpdates), std::move(dhashUpdates));
     });
 }
 
-void Library::take(const QList<Photo> &found, const QStringList &folders, bool done)
+void Library::take(const QList<Photo> &found, const QStringList &folders, bool done,
+                   const QHash<QString, QByteArray> &shaUpdates,
+                   const QHash<QString, quint64> &dhashUpdates)
 {
+    for (auto it = shaUpdates.constBegin(); it != shaUpdates.constEnd(); ++it)
+        m_shaCache.insert(it.key(), it.value());
+    for (auto it = dhashUpdates.constBegin(); it != dhashUpdates.constEnd(); ++it)
+        m_dhashCache.insert(it.key(), it.value());
+
     QList<Photo> adjusted = found;
     if (!m_adjustedDates.isEmpty()) {
         bool touched = false;
@@ -730,15 +788,22 @@ void Library::take(const QList<Photo> &found, const QStringList &folders, bool d
         if (touched)
             std::sort(adjusted.begin(), adjusted.end(), earlier);
     }
-    if (adjusted != m_photos) {
+    const bool listChanged = (adjusted != m_photos);
+    if (listChanged) {
         m_photos = adjusted;
         m_rows.clear();
         m_rows.reserve(m_photos.size());
         for (int i = 0; i < m_photos.size(); ++i)
             m_rows.insert(m_photos.at(i).path, i);
         m_indexStale = true;
-        recomputeDuplicates();
+        if (done)
+            recomputeDuplicates();
         tell(true);
+    } else if (done && (!shaUpdates.isEmpty() || !dhashUpdates.isEmpty())) {
+        const auto prevDup = m_duplicatePaths;
+        recomputeDuplicates();
+        if (m_duplicatePaths != prevDup)
+            tell(true);
     }
     if (!done)
         return;
@@ -2418,6 +2483,9 @@ QVariantMap Library::editParams(const QString &path) const
 
 namespace {
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
+QByteArray fileSha256(const QString &path);
+quint64 fileDHash(const QString &path);
+QString photoStampKey(const Photo &p);
 QString sanitizeFileStem(QString s);
 
 bool renderEditIntoCache(const QString &cacheDir, const QString &path, const QVariantMap &params, QString *outPath)
@@ -3686,6 +3754,37 @@ const Photo *Shelf::photo(int row) const
     return at >= 0 && at < library->photos().size() ? &library->photos().at(at) : nullptr;
 }
 
+const Library::SearchEntry &Library::searchEntryFor(int row) const
+{
+    static const SearchEntry empty;
+    if (row < 0 || row >= m_photos.size())
+        return empty;
+    if (m_searchCacheRev != m_revision || m_searchCache.size() != m_photos.size()) {
+        m_searchCache.clear();
+        m_searchCache.reserve(m_photos.size());
+        const QLocale english(QLocale::English);
+        QString monthNames[13];
+        for (int m = 1; m <= 12; ++m)
+            monthNames[m] = english.monthName(m).toLower();
+        for (const Photo &photo : m_photos) {
+            SearchEntry entry;
+            const QDate day = QDateTime::fromMSecsSinceEpoch(photo.taken).date();
+            entry.keywordsLow = m_keywords.value(photo.path).join(QLatin1Char(' ')).toLower();
+            entry.yearStr = QString::number(day.year());
+            const QString monthLow = (day.month() >= 1 && day.month() <= 12) ? monthNames[day.month()] : QString();
+            entry.haystack = (photo.path.section(QLatin1Char('/'), -2) + QLatin1Char(' ')
+                              + m_titles.value(photo.path) + QLatin1Char(' ')
+                              + m_captions.value(photo.path)).toLower()
+                + QLatin1Char(' ') + entry.keywordsLow
+                + QLatin1Char(' ') + monthLow
+                + QLatin1Char(' ') + entry.yearStr;
+            m_searchCache.append(std::move(entry));
+        }
+        m_searchCacheRev = m_revision;
+    }
+    return m_searchCache.at(row);
+}
+
 void Shelf::refill()
 {
     const Library *library = Library::instance();
@@ -3733,7 +3832,6 @@ void Shelf::refill()
                 words.append(tok);
         }
     }
-    const QLocale english(QLocale::English);
     QList<int> rows;
     int videos = 0;
     for (int i = 0; i < all.size(); ++i) {
@@ -3741,15 +3839,8 @@ void Shelf::refill()
         if (!library->holds(m_source, photo))
             continue;
         if (!words.isEmpty()) {
-            // A picture is found by its name, title, caption, keywords, folder,
-            // month/year taken, plus structured filters (is:favorite/video/photo/edited/landscape/portrait, keyword:, year:).
-            const QDate day = QDateTime::fromMSecsSinceEpoch(photo.taken).date();
-            const QString kws = library->keywords(photo.path).join(QLatin1Char(' ')).toLower();
-            const QString yearStr = QString::number(day.year());
-            const QString said = (photo.path.section(QLatin1Char('/'), -2) + QLatin1Char(' ') + library->title(photo.path) + QLatin1Char(' ')
-                                  + library->caption(photo.path) + QLatin1Char(' ') + kws + QLatin1Char(' ')
-                                  + english.monthName(day.month()) + QLatin1Char(' ') + yearStr)
-                                     .toLower();
+            // Cached per-photo lowercase haystack, keywords & year (built once per revision).
+            const Library::SearchEntry &se = library->searchEntryFor(i);
             bool fits = true;
             for (const QString &rawTok : std::as_const(words)) {
                 bool neg = false;
@@ -3772,11 +3863,11 @@ void Shelf::refill()
                 } else if (tok == QLatin1String("is:portrait")) {
                     hit = photo.height > photo.width;
                 } else if (tok.startsWith(QLatin1String("keyword:"))) {
-                    hit = kws.contains(tok.mid(8));
+                    hit = se.keywordsLow.contains(tok.mid(8));
                 } else if (tok.startsWith(QLatin1String("year:"))) {
-                    hit = yearStr == tok.mid(5);
+                    hit = se.yearStr == tok.mid(5);
                 } else {
-                    hit = said.contains(tok);
+                    hit = se.haystack.contains(tok);
                 }
                 if (neg ? hit : !hit) {
                     fits = false;
