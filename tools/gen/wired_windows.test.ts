@@ -3902,12 +3902,14 @@ QtObject {
         revision += 1;
         changed();
     }
+    property var titleMap: ({})
+    property var captionMap: ({})
     function isFavorite(p) { return Boolean(favMap[p]); }
     function isHidden(p) { return Boolean(hiddenMap[p]); }
-    function title(p) { return p.indexOf("mountain") >= 0 ? "Mountain" : "Beach"; }
-    function setTitle(p, t) {}
-    function caption(p) { return ""; }
-    function setCaption(p, c) {}
+    function title(p) { return titleMap[p] !== undefined ? titleMap[p] : (p.indexOf("mountain") >= 0 ? "Mountain" : "Beach"); }
+    function setTitle(p, t) { const n = Object.assign({}, titleMap); n[p] = String(t).trim(); titleMap = n; revision += 1; }
+    function caption(p) { return captionMap[p] || ""; }
+    function setCaption(p, c) { const n = Object.assign({}, captionMap); n[p] = String(c).trim(); captionMap = n; revision += 1; }
     function keywords(p) { return kwMap[p] || []; }
     function allKeywords() {
         const out = [];
@@ -4765,6 +4767,32 @@ Item {
                 photosWin.closingConfirmed = false;
                 Library.cancelAllCalls = 0;
                 photosWin.visible = true;
+
+                // Round AAU: Photos InfoWindow 280 pt macOS 27.3 layout, live Favorite toggle & onClosing flushEdits()
+                photosWin.picked = ({ "/tmp/Pictures/beach.jpg": true });
+                photosWin.pickRevision += 1;
+                const infoWin = findByName(photosWin, "photoInfoWindow");
+                verify(infoWin !== null);
+                infoWin.visible = true;
+                wait(40);
+                compare(infoWin.width, 280);
+                const beforeFav = infoWin.isFavorite;
+                photosWin.toggleFavorite();
+                wait(15);
+                compare(infoWin.isFavorite, !beforeFav);
+                photosWin.undoPhotoAction();
+                wait(15);
+                compare(infoWin.isFavorite, beforeFav);
+                const infoTitle = findByName(infoWin, "photoInfoTitleInput");
+                const infoCaption = findByName(infoWin, "photoInfoCaptionInput");
+                verify(infoTitle !== null && infoCaption !== null);
+                infoTitle.text = "Sunset Cove";
+                infoCaption.text = "Taken at golden hour";
+                // Closing InfoWindow WITHOUT blurring MUST flush both Title & Caption via onClosing!
+                infoWin.close();
+                wait(25);
+                compare(Library.title("/tmp/Pictures/beach.jpg"), "Sunset Cove");
+                compare(Library.caption("/tmp/Pictures/beach.jpg"), "Taken at golden hour");
 
                 // Round YK: closing while an export runs refuses close and asks Keep Running vs Cancel & Quit
                 Library.preparingEdits = true;
