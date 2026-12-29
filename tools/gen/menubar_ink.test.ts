@@ -22,8 +22,10 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         // Light mode with bar background or Reduce Transparency uses dark ink.
         expect(useLightInk({ dark: false, menuBarBackground: true, reduceTransparency: false, wallpaper: "nectar" })).toBe(false);
         expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: true, wallpaper: "nectar" })).toBe(false);
-        // Transparent Light over Nectar Day matches macOS 27.3 (white ink).
-        expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: false, wallpaper: "nectar" })).toBe(true);
+        // Transparent Light over Nectar Day (pale cream top strip ~0.85) uses dark ink for legibility.
+        expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: false, wallpaper: "nectar" })).toBe(false);
+        // Transparent Light over saturated golden wallpaper (~0.775) uses white ink.
+        expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: false, wallpaper: "#f6c161" })).toBe(true);
         // Transparent Light over white / very pale solid wallpaper flips to dark ink.
         expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: false, wallpaper: "#ffffff" })).toBe(false);
         expect(useLightInk({ dark: false, menuBarBackground: false, reduceTransparency: false, wallpaper: "#ececec" })).toBe(false);

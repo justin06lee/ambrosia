@@ -569,15 +569,13 @@ PanelWindow {
                 for (const c of clipHits.items) {
                     found.push({
                         name: c.preview,
-                        copyValue: c.text,
+                        copyValue: c.kind === "Image" ? "" : c.text,
                         detail: c.detail,
-                        icon: "edit-paste",
+                        picture: c.imagePath || "",
+                        icon: c.kind === "Files" ? "document-open" : (c.kind === "Image" ? "image-x-generic" : "edit-paste"),
                         category: "Clipboard",
                         rank: c.rank,
-                        open: () => {
-                            Session.copyText(c.text);
-                            ClipboardHistory.record(c.text);
-                        }
+                        open: () => ClipboardHistory.restoreClip(c)
                     });
                 }
             }
@@ -969,15 +967,13 @@ PanelWindow {
             for (const c of clipHits.items) {
                 found.push({
                     name: c.preview,
-                    copyValue: c.text,
+                    copyValue: c.kind === "Image" ? "" : c.text,
                     detail: c.detail,
-                    icon: "edit-paste",
+                    picture: c.imagePath || "",
+                    icon: c.kind === "Files" ? "document-open" : (c.kind === "Image" ? "image-x-generic" : "edit-paste"),
                     category: "Clipboard",
                     rank: c.rank,
-                    open: () => {
-                        Session.copyText(c.text);
-                        ClipboardHistory.record(c.text);
-                    }
+                    open: () => ClipboardHistory.restoreClip(c)
                 });
             }
         }

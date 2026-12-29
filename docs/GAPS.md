@@ -55,7 +55,28 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Full Wayland Shell Session (`sway container`), Patched Quickshell, Real Shell Driving & Perf (`Rounds ACM–ACR`)
+### Next — Polish, Clipboard, Settings Race, 15-App Visual Audit, Multi-Screen, A11y/Korean & Real Packages (`Rounds ACS–ACX`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kind for headless software Wayland runs (`sway` + `pixman` + `grim` + `swaymsg` + `wtype` + `wl-clipboard` + `noto-fonts-emoji` on `alarm@100.74.137.16:2223`): **`sway container`** (`T1–T10` stay unmarked).
+
+- [x] **1. Light Nectar Day menu bar ink, Files Light sidebar scrollbar, Spotlight `"notes"` → Calculator match & real Clipboard History (`Round ACS` — `sway container`, 7 live PNGs inspected by eye, 0 shell QML warnings)**:
+  - **Light Nectar Day menu bar ink**: measured `nectar-day.svg` top strip `#f7e9d2` (`lum ≈ 0.84–0.85` vs macOS's saturated gold `0.775`, giving white text only `1.37:1` contrast vs `15.3:1` for dark ink); raised `NECTAR_DAY_TOP_LUMINANCE = 0.85` / `LIGHT_INK_MAX_LUMINANCE = 0.78` in `shell/menubar_ink.mjs` and resolved built-in `nectar` to `nectar-day.png` in `shell/MenuBar.qml` `sampledWallpaperUrl`. Verified dark menu bar text & icons clearly legible over Nectar Day (`01-light-menubar-nectar.png`, `menubar_ink.test.ts` 2/2).
+  - **Files Light sidebar scrollbar**: `tools/gen/targets/qml.ts` defaulted `Theme.scrollBars` to `"always"` and checked `!== "whenScrolling"`, turning `"auto"` into a permanent 11 pt grey track; changed default to `"auto"` and `alwaysVisible` to `=== "always"` (matching macOS 6 pt auto-hiding overlay in `"auto"`/`"whenScrolling"`, 11 pt legacy only in `"always"`) across `tools/gen/targets/qml.ts`, `files/qml/SidebarList.qml`, and `files/qml/ColumnPane.qml`. Verified clean Light Files sidebar with zero permanent grey bar (`02-light-files-scrollbar.png`).
+  - **Spotlight `"notes"` → Calculator**: confirmed on real macOS (`mdls /System/Applications/Calculator.app` has `kMDItemKeywords = (null)`, never matches `"notes"`); removed loose `math notes;` keyword from `calculator/org.ambrosia.calculator.desktop` (and updated `qml_hygiene.test.ts`). Verified Spotlight `"notes"` lists only Notes + Actions + Web Search (`04-spotlight-notes.png`).
+  - **Color Emoji Picker (`noto-fonts-emoji`)**: verified full-color emojis render cleanly in `sway container` (`03-color-emoji-picker.png`).
+  - **Real Clipboard History (`wl-clipboard`)**: added event-driven `wl-paste --watch` helper (`CLIPBOARD_WATCH_HELPER`) + pure-JS RFC 4648 UTF-8 base64 decoder (`decodeBase64Utf8`, fixing a real Qt 6 `Qt.atob` Korean corruption & deprecation warning!) + rich `Files` (`text/uri-list`) & `Image` (`image/png|jpeg|webp` <= 10 MiB stored `0600` in `0700` `$XDG_RUNTIME_DIR/ambrosia-clip` with thumbnail rendering and temp-file cleanup on eviction/clear) in `shell/clipboard_history.mjs`, `shell/ClipboardHistory.qml`, and `shell/Search.qml`. Verified live in `sway container`: 26-item long history capped at 25, plain text, Korean (`안녕하세요 클립보드 테스트 2026`), Files (`clip-report.txt`), Image thumbnail (`203 B` PNG), **refusal** of real Qt6 `QMimeData` with `x-kde-passwordManagerHint=secret` (`TopSecretVaultPass999!` never stored), and Clear Clipboard History (`ccb`) emptying history & deleting temp PNGs (`05`–`07`, `clipboard_history.test.ts` 6/6, 0 shell QML/deprecation warnings).
+- [ ] **2. `Settings.qml` concurrent external-edit race (`Round ACT` — `sway container`)**:
+  - Prove whether an external edit (Settings app, `ambrosia` command, hand edit) arriving inside `selfWritesPending`'s 600 ms window is lost or overwritten; reproduce & fix if so (content-based echo matching instead of blind drop counter).
+- [ ] **3. All 15 apps in the Wayland session at normal size, Light & Dark, compared against `out/ref/` macOS references (`Round ACU` — `sway container`)**:
+  - Check sizes, spacing, typography, states, empty states (skipping glass & KWin); state explicitly where no macOS reference picture exists; fix worst mismatches.
+- [ ] **4. Other screens & hotplug (`Round ACV` — `sway container`)**:
+  - `1920x1080`, `2560x1440`, `3840x2160` at scale `2`, scale `1.25` and `1.5`, `1366x768` laptop, and dual outputs with live unplug + replug mid-use; check clipping, blurry icons, wrong-screen surfaces.
+- [ ] **5. Keyboard-only, larger text, Reduce Motion, Increase Contrast & Korean system locale (`Round ACW` — `sway container`)**:
+  - Every shell surface and app reachable by keyboard, focus always visible, zero cut-off text under larger text / Increase Contrast / `LANG=ko_KR.UTF-8`.
+- [ ] **6. Real Arch packages built & installed into clean container root (`Round ACX` — `linux container` + `sway container`)**:
+  - Build real `.pkg.tar.*` packages from `packaging/PKGBUILD` (and `packaging/quickshell`), extract/install into a clean root, run session from that instead of `~/stage`, verify upgrade from an older version & removal (deps, files, conflicts, settings survival); report any root-only command needed.
+
+### Completed — Full Wayland Shell Session (`sway container`), Patched Quickshell, Real Shell Driving & Perf (`Rounds ACM–ACR`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kind for the headless software Wayland session (`sway` + `pixman` + `grim` + `swaymsg` + `wtype` on `alarm@100.74.137.16:2223`): **`sway container`** (proves shell layout, behaviour, IPC and Wayland apps; does **NOT** prove KWin decorations/shadows/effects/window list/shortcuts, Liquid Glass/blur behind windows, or real-hardware speed; `T1–T10` stay unmarked).
 

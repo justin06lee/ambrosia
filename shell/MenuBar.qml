@@ -40,8 +40,10 @@ PanelWindow {
     property real sampledTopLuminance: -1
     readonly property string sampledWallpaperUrl: {
         const wp = String(Settings.wallpaper || "").trim();
-        if (!wp.startsWith("/")) return "";
-        return FileKinds.url(wp);
+        if (wp.startsWith("/")) return FileKinds.url(wp);
+        if (wp === "" || wp === "nectar")
+            return FileKinds.url(Quickshell.shellDir + "/../wallpapers/nectar-" + (Theme.dark ? "night" : "day") + ".png");
+        return "";
     }
     onSampledWallpaperUrlChanged: {
         sampledTopLuminance = -1;
