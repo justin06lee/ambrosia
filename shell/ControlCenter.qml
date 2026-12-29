@@ -34,8 +34,8 @@ Item {
     // macOS 27.3 Control Center uses crystal-clear Liquid Glass capsules with
     // luminous specular meniscus rims and pure white typography in Dark and Light.
     readonly property color ccInk: Qt.rgba(1, 1, 1, 0.96)
-    readonly property color ccSubInk: Qt.rgba(1, 1, 1, 0.80)
-    readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.05, 0.07, 0.12, 0.14)
+    readonly property color ccSubInk: Theme.dark ? Qt.rgba(1, 1, 1, 0.80) : Qt.rgba(1, 1, 1, 0.90)
+    readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.05, 0.07, 0.12, 0.18)
     readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.54 : 0.86)
     readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.18 : 0.08)
 
@@ -314,6 +314,13 @@ Item {
                 rimColor: cc.ccRimColor
                 edgeColor: cc.ccEdgeColor
                 ring: true
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1.5
+                visible: !Theme.dark
+                radius: 12.5
+                color: Qt.rgba(0.04, 0.06, 0.10, Theme.increaseContrast ? 0.44 : 0.30)
             }
             Row {
                 anchors.centerIn: parent
@@ -738,13 +745,15 @@ Item {
             shadow: cc.moduleShadow
             ring: true
         }
-        // Subtle Light contrast scrim inset inside the specular rim so it never dulls the bright glass meniscus.
+        // Light contrast scrim inset inside the specular rim so white typography
+        // and disabled tiles remain legible even over a pure #ffffff window while
+        // keeping the bright specular meniscus rim crisp.
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1.5
             visible: !Theme.dark
             radius: Math.max(0, mod.radius - 1.5)
-            color: Qt.rgba(0.05, 0.06, 0.10, 0.13)
+            color: Qt.rgba(0.04, 0.06, 0.10, Theme.increaseContrast ? 0.44 : 0.30)
         }
         // Crisp luminous specular top/bottom glass catch-light matching macOS 27.3 Control Center capsules.
         Rectangle {
@@ -818,7 +827,6 @@ Item {
         y: position.y
         width: cc.span(2)
         height: cc.unit
-        opacity: enabled ? 1 : 0.5
 
         MouseArea {
             anchors.fill: parent
@@ -840,10 +848,12 @@ Item {
             icon: pill.icon
             glyph: pill.glyph
             on: pill.on
+            opacity: pill.enabled ? 1 : (Theme.dark ? 0.55 : 0.72)
             onClicked: pill.toggled()
         }
         Column {
             anchors { left: pillToggle.right; right: parent.right; leftMargin: 7; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            opacity: pill.enabled ? 1 : (Theme.dark ? 0.62 : 0.80)
 
             Label {
                 width: parent.width
@@ -981,7 +991,7 @@ Item {
         height: size
         Accessible.role: Accessible.Button
         Accessible.name: transportButton.icon
-        opacity: enabled ? 1 : 0.45
+        opacity: enabled ? 1 : (Theme.dark ? 0.45 : 0.62)
         scale: (!Settings.reduceMotion && transportArea.pressed) ? 0.9 : 1
         Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
