@@ -206,7 +206,8 @@ Item {
 
     // The day an event is dragged over.
     Rectangle {
-        visible: month.dragging !== "" && month.dragTo !== month.dragFrom
+        objectName: "monthDropHighlight"
+        visible: month.dragging !== "" && month.dragTo !== month.dragFrom && month.window.dragHoverCalId === ""
         readonly property int at: Math.max(0, [].concat.apply([], month.weeks).indexOf(month.dragTo))
         x: month.columnX(at % 7) + 1
         y: month.rowY(Math.floor(at / 7)) + 1
@@ -216,6 +217,20 @@ Item {
         border.width: 2
         border.color: Theme.accent.bg
         radius: 3
+        Rectangle {
+            objectName: "monthDragCopyBadge"
+            visible: month.window.dragCopyMode
+            anchors { top: parent.top; right: parent.right; margins: 4 }
+            width: 16; height: 16; radius: 8
+            color: "#34c759"
+            Text {
+                anchors.centerIn: parent
+                text: "+"
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+                color: "#ffffff"
+                renderType: Text.NativeRendering
+            }
+        }
     }
 
     Repeater {
@@ -310,11 +325,15 @@ Item {
                     fromX = mouse.x;
                     fromY = mouse.y;
                     month.dragFrom = over(mouse);
+                    month.window.dragAborted = false;
+                    month.window.dragCopyMode = false;
                     month.window.choose(piece.shown.key);
                     month.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (piece.shown === null || !pressed || !(mouse.buttons & Qt.LeftButton))
+                    if (piece.shown === null || !pressed || !(mouse.buttons & Qt.LeftButton) || month.window.dragAborted)
+                        return;
+                    if (!month.window.canDragEvent(piece.shown.key))
                         return;
                     if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6) {
                         month.dragging = piece.shown.key;
@@ -323,18 +342,27 @@ Item {
                     }
                     if (month.dragging !== "") {
                         month.dragTo = over(mouse);
+                        month.window.dragCopyMode = !piece.reminder && !!(mouse.modifiers & Qt.AltModifier);
                         if (!piece.reminder)
                             month.window.updateSidebarDrop(this, mouse.x, mouse.y);
                     }
                 }
                 onReleased: (mouse) => {
+                    const aborted = month.window.dragAborted;
                     const key = month.dragging, by = key === "" ? 0 : Logic.daysBetween(month.dragFrom, month.dragTo);
+                    const copy = !piece.reminder && !!(mouse.modifiers & Qt.AltModifier);
                     month.dragging = "";
-                    if (key !== "" && !piece.reminder && month.window.finishSidebarDrop(key))
+                    month.dragTo = "";
+                    month.window.dragAborted = false;
+                    if (aborted) {
+                        month.window.cancelSidebarDrop();
+                        return;
+                    }
+                    if (key !== "" && !piece.reminder && month.window.finishSidebarDrop(key, copy))
                         return;
                     month.window.cancelSidebarDrop();
                     if (key !== "" && by !== 0) {
-                        if (!piece.reminder && (mouse.modifiers & Qt.AltModifier))
+                        if (copy)
                             Qt.callLater(month.window.duplicateBy, key, by, 0);
                         else
                             Qt.callLater(month.window.moveBy, key, by, 0);

@@ -16,6 +16,7 @@ Item {
     property var smartCountFn: null
     property var customMailboxes: []
     property var extraFavorites: []
+    property string dragTargetKey: ""
     signal selectMailbox(string key)
     signal addAccountRequested()
     signal exportMailboxRequested()
@@ -25,6 +26,25 @@ Item {
     signal editSmartMailboxRequested(string smartId)
     signal deleteSmartMailboxRequested(string smartId)
     signal removeFavoriteRequested(string favKey)
+
+    function mailboxAt(sx, sy) {
+        if (!visible || sx < 0 || sx > width)
+            return "";
+        const topY = sideFlick.y;
+        const botY = sideFlick.y + sideFlick.height;
+        if (sy < topY || sy > botY)
+            return "";
+        const pt = sidebar.mapToItem(col, sx, sy);
+        const kids = col.children;
+        for (let i = 0; i < kids.length; ++i) {
+            const child = kids[i];
+            if (!child || !child.visible || typeof child.key !== "string" || child.key === "")
+                continue;
+            if (pt.y >= child.y && pt.y < child.y + child.height)
+                return child.key;
+        }
+        return "";
+    }
 
     width: Look.sidebarWidth
     clip: true
@@ -102,12 +122,17 @@ Item {
             property string label: ""
             property int badgeCount: 0
             readonly property bool selected: sidebar.mailbox === key
+            readonly property bool dropHot: sidebar.dragTargetKey !== "" && sidebar.dragTargetKey === key
 
             x: 10
             width: card.width - 20
             height: 31
             radius: 10
-            color: selected ? Look.selectedSidebar : (bm.containsMouse ? Look.hoverRow : "transparent")
+            color: dropHot ? Qt.alpha(Look.accent, 0.16)
+                 : selected ? Look.selectedSidebar
+                 : (bm.containsMouse ? Look.hoverRow : "transparent")
+            border.width: dropHot ? 1.5 : 0
+            border.color: Look.accent
             activeFocusOnTab: true
             Accessible.role: Accessible.ListItem
             Accessible.name: br.label + (br.badgeCount > 0 ? (", " + br.badgeCount + " unread") : "")
@@ -207,6 +232,7 @@ Item {
         }
 
         Flickable {
+            id: sideFlick
             anchors { top: topZone.bottom; left: parent.left; right: parent.right; bottom: bottomBar.top }
             contentHeight: col.implicitHeight + 12
             clip: true

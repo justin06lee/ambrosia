@@ -835,7 +835,7 @@ Window {
     // `onDone(status)` is called with "ok", "failed", or "cancelled").
     function alter(key, deed, which, onDone) {
         const at = find(key);
-        if (at === null) {
+        if (at === null || !isCalendarWritable(at.calendar)) {
             if (onDone)
                 onDone("failed");
             return false;
@@ -898,22 +898,81 @@ Window {
         if (minutes !== 0)
             alter(key, (each) => Logic.stretch(each, minutes));
     }
-    // Drag-to-Sidebar calendar target & Option-drag duplication.
+    // Drag-to-Sidebar calendar target, Option-drag duplication & Escape cancellation.
     property string dragEventKey: ""
     property string dragHoverCalId: ""
+    property bool dragCopyMode: false
+    property bool dragAborted: false
+    readonly property bool dragActive: dragEventKey !== "" || monthView.dragging !== "" || weekView.dragging !== ""
+
+    function isCalendarWritable(cal) {
+        return cal !== null && cal !== undefined
+            && !cal.readOnly
+            && !cal.subscriptionUrl
+            && cal.id !== Logic.holidaysId
+            && cal.id !== Logic.birthdaysId;
+    }
+    function canDragEvent(key) {
+        if (!key || Logic.isHoliday(key))
+            return false;
+        if (Logic.isReminder(key))
+            return true;
+        const at = find(key);
+        return at !== null && isCalendarWritable(at.calendar);
+    }
+    function cancelEventDrag() {
+        dragEventKey = "";
+        dragHoverCalId = "";
+        dragCopyMode = false;
+        dragAborted = true;
+        monthView.dragging = "";
+        monthView.dragTo = "";
+        weekView.dragging = "";
+        weekView.dragDays = 0;
+        weekView.dragMinutes = 0;
+        weekView.stretching = false;
+    }
     function updateSidebarDrop(fromItem, x, y) {
-        if (!sidebar.visible || !fromItem) {
+        if (!sidebar.visible || !fromItem || dragEventKey === "") {
             dragHoverCalId = "";
             return;
         }
         const pt = fromItem.mapToItem(sidebar, x, y);
-        dragHoverCalId = sidebar.calendarAt(pt.x, pt.y);
+        const hit = sidebar.calendarAt(pt.x, pt.y);
+        if (hit === "") {
+            dragHoverCalId = "";
+            return;
+        }
+        const to = calendarOf(hit);
+        const at = find(dragEventKey);
+        if (!isCalendarWritable(to) || (at !== null && at.calendar.id === hit)) {
+            dragHoverCalId = "";
+            return;
+        }
+        dragHoverCalId = hit;
     }
-    function finishSidebarDrop(key) {
+    function finishSidebarDrop(key, copy) {
         const target = dragHoverCalId;
         dragEventKey = "";
         dragHoverCalId = "";
+        dragCopyMode = false;
         if (target === "" || key === "" || Logic.isReminder(key))
+            return false;
+        const at = find(key), to = calendarOf(target);
+        if (at === null || to === null || !isCalendarWritable(to) || at.calendar.id === to.id)
+            return false;
+        if (copy) {
+            let dup = null;
+            if (!change([to.id], () => {
+                dup = Logic.duplicate(to, at.event, at.day, Date.now());
+            }))
+                return false;
+            card = "";
+            if (dup !== null)
+                chosen = Logic.keyOf(to, dup, dup.start.date);
+            return true;
+        }
+        if (!isCalendarWritable(at.calendar))
             return false;
         setCalendar(key, target);
         return true;
@@ -921,12 +980,13 @@ Window {
     function cancelSidebarDrop() {
         dragEventKey = "";
         dragHoverCalId = "";
+        dragCopyMode = false;
     }
     function duplicateBy(key, days, minutes) {
         if (days === 0 && minutes === 0)
             return;
         const at = find(key);
-        if (at === null)
+        if (at === null || !isCalendarWritable(at.calendar))
             return;
         let copy = null;
         if (!change([at.calendar.id], () => {
@@ -1014,7 +1074,7 @@ Window {
     // An event (with its changed copies) put in another calendar.
     function setCalendar(key, id) {
         const at = find(key), to = calendarOf(id);
-        if (at === null || to === null || at.calendar === to)
+        if (at === null || to === null || at.calendar === to || !isCalendarWritable(at.calendar) || !isCalendarWritable(to))
             return false;
         const ok = change([to.id, at.calendar.id], () => {
             const moving = at.calendar.events.filter(each => each.uid === at.event.uid);
@@ -1591,7 +1651,9 @@ Window {
                 case Qt.Key_PageDown: win.go(1); break;
                 case Qt.Key_Home: win.goToday(); break;
                 case Qt.Key_Escape:
-                    if (win.listed !== "")
+                    if (win.dragActive)
+                        win.cancelEventDrag();
+                    else if (win.listed !== "")
                         win.listed = "";
                     else if (win.card !== "")
                         win.closeCard();
@@ -1604,6 +1666,12 @@ Window {
                 }
                 event.accepted = true;
             }
+        }
+
+        Shortcut {
+            sequences: ["Escape", "Ctrl+.", "Meta+."]
+            enabled: win.dragActive
+            onActivated: win.cancelEventDrag()
         }
 
         Sidebar {

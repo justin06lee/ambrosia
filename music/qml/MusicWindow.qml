@@ -583,6 +583,55 @@ Window {
         pushMusicUndo({ kind: "favorite", label: now ? "Favorite" : "Undo Favorite", path: path, from: prev, to: now });
         return true;
     }
+    // Drag a track row onto a user playlist in the sidebar (with drop mark, Escape cancel, and refused targets).
+    property string dragTrackPath: ""
+    property string dragTrackTitle: ""
+    property string dragTargetPlaylistId: ""
+    property real dragGhostX: 0
+    property real dragGhostY: 0
+    property bool dragAborted: false
+
+    function canDropTrackOnPlaylist(plId, trackPath) {
+        if (!plId || !trackPath) return false;
+        const pl = (Library.playlists || []).find(p => p.id === plId);
+        if (!pl) return false;
+        const existing = (typeof Library.playlistTrackPaths === "function")
+            ? Array.from(Library.playlistTrackPaths(plId) || [])
+            : Array.from(Library.tracksForPlaylist(plId) || []).map(t => t && t.path ? t.path : "");
+        return existing.indexOf(trackPath) < 0;
+    }
+    function updateTrackDrag(fromItem, x, y) {
+        if (!fromItem || dragTrackPath === "") return;
+        const gp = fromItem.mapToItem(frame, x, y);
+        dragGhostX = gp.x + 14;
+        dragGhostY = gp.y - 16;
+        if (!sidebar.visible) {
+            dragTargetPlaylistId = "";
+            return;
+        }
+        const sp = fromItem.mapToItem(sidebar, x, y);
+        const hit = sidebar.playlistTargetAt(sp.x, sp.y);
+        dragTargetPlaylistId = canDropTrackOnPlaylist(hit, dragTrackPath) ? hit : "";
+    }
+    function finishTrackDrag() {
+        const path = dragTrackPath;
+        const target = dragTargetPlaylistId;
+        const aborted = dragAborted;
+        dragTrackPath = "";
+        dragTrackTitle = "";
+        dragTargetPlaylistId = "";
+        dragAborted = false;
+        if (aborted || path === "" || target === "") return false;
+        if (!canDropTrackOnPlaylist(target, path)) return false;
+        return addToPlaylistWithUndo(target, path);
+    }
+    function cancelTrackDrag() {
+        dragTrackPath = "";
+        dragTrackTitle = "";
+        dragTargetPlaylistId = "";
+        dragAborted = true;
+    }
+
     function addToPlaylistWithUndo(plId, path) {
         if (!plId || !path) return false;
         if (!Library.addToPlaylist(plId, path)) return false;
@@ -833,6 +882,57 @@ Window {
             maskSpreadAtMin: 1.0
         }
 
+        // Floating pill while dragging a track to a sidebar playlist.
+        Rectangle {
+            id: musicDragGhost
+            objectName: "musicDragGhost"
+            visible: win.dragTrackPath !== ""
+            x: Math.max(8, Math.min(frame.width - width - 8, win.dragGhostX))
+            y: Math.max(8, Math.min(frame.height - height - 8, win.dragGhostY))
+            width: Math.min(240, musicGhostRow.implicitWidth + 20)
+            height: 28
+            radius: 14
+            color: Look.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.94) : Qt.rgba(1, 1, 1, 0.95)
+            border.width: 1
+            border.color: win.dragTargetPlaylistId !== "" ? Look.accent : Look.hairline
+            z: 950
+            Row {
+                id: musicGhostRow
+                anchors.centerIn: parent
+                spacing: 6
+                Rectangle {
+                    visible: win.dragTargetPlaylistId !== ""
+                    width: 15; height: 15; radius: 7.5
+                    color: "#34c759"
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        anchors.centerIn: parent
+                        text: "+"
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+                        color: "#ffffff"
+                        renderType: Text.NativeRendering
+                    }
+                }
+                Glyph {
+                    visible: win.dragTargetPlaylistId === ""
+                    name: "note"
+                    width: 13; height: 13
+                    color: Look.secondary
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    text: win.dragTrackTitle || "Track"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    color: Look.ink
+                    elide: Text.ElideRight
+                    width: Math.min(188, implicitWidth)
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+
         // Drag-and-drop audio files right onto Music to import & play!
         DropArea {
             anchors.fill: parent
@@ -869,7 +969,8 @@ Window {
                 else if (cmd && !shift && !alt && event.key === Qt.Key_Home) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
                 else if (cmd && !shift && !alt && event.key === Qt.Key_End) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
                 else if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) {
-                    if (win.infoOpen) { win.infoOpen = false; event.accepted = true; }
+                    if (win.dragTrackPath !== "") { win.cancelTrackDrag(); event.accepted = true; }
+                    else if (win.infoOpen) { win.infoOpen = false; event.accepted = true; }
                     else if (win.fullScreenPlayerOpen) { win.exitFullScreenPlayer(); event.accepted = true; }
                     else if (win.visualizerOpen) { win.visualizerOpen = false; event.accepted = true; }
                     else if (win.queueOpen) { win.queueOpen = false; event.accepted = true; }
@@ -882,6 +983,12 @@ Window {
         TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.goBack() }
         TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.goForward() }
 
+        Shortcut {
+            sequences: ["Escape", "Ctrl+.", "Meta+."]
+            enabled: win.dragTrackPath !== ""
+            onActivated: win.cancelTrackDrag()
+        }
+
         // Left flush edge-to-edge macOS 27.3 sidebar
         Sidebar {
             id: sidebar
@@ -892,6 +999,7 @@ Window {
             selectedPlaylist: win.selectedPlaylist
             smartPlaylists: win.smartPlaylists
             smartTracksFn: win.tracksForSmartPlaylist
+            dragTargetPlaylistId: win.dragTargetPlaylistId
             onNavigate: (sec, pl) => win.go(sec, pl)
             onNewPlaylistRequested: win.createNewPlaylist()
             onRenamePlaylistRequested: (plId, name) => win.renamePlaylistPrompt(plId, name)
@@ -1334,6 +1442,7 @@ Window {
                     anchors.fill: parent
                     bottomMargin: 92
                     clip: true
+                    interactive: win.dragTrackPath === ""
                     model: {
                         if (win.selectedAlbum !== "") return Library.tracksForAlbum(win.selectedAlbum);
                         if (win.section === "search") return Library.searchTracks(win.searchQuery);
@@ -1363,7 +1472,7 @@ Window {
                         width: trackList.width
                         height: trackList.rowHeight
                         radius: 8
-                        opacity: (Prefs.songsListCheckboxes && win.section === "songs" && !tRow.checkedTrack) ? 0.45 : 1.0
+                        opacity: win.dragTrackPath === tRow.modelData.path ? 0.45 : ((Prefs.songsListCheckboxes && win.section === "songs" && !tRow.checkedTrack) ? 0.45 : 1.0)
                         color: isPlayingRow ? Look.accentSoft
                              : rowHover.containsMouse ? Look.hoverRow
                              : (index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent")
@@ -1479,20 +1588,48 @@ Window {
                             anchors.fill: parent
                             hoverEnabled: true
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            preventStealing: win.dragTrackPath === tRow.modelData.path
+                            property real pressX: 0
+                            property real pressY: 0
                             onPressed: mouse => {
                                 if (mouse.button === Qt.RightButton) {
                                     trackMenu.track = tRow.modelData;
                                     trackMenu.listModel = trackList.model;
                                     trackMenu.trackIndex = tRow.index;
                                     trackMenu.open();
+                                    return;
                                 }
+                                pressX = mouse.x;
+                                pressY = mouse.y;
+                                win.dragAborted = false;
+                            }
+                            onPositionChanged: mouse => {
+                                if (!pressed || !(mouse.buttons & Qt.LeftButton) || win.dragAborted)
+                                    return;
+                                const p = String(tRow.modelData.path || "");
+                                if (p === "") return;
+                                if (win.dragTrackPath === "" && Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) > 6) {
+                                    win.dragTrackPath = p;
+                                    win.dragTrackTitle = String(tRow.modelData.title || "Track");
+                                }
+                                if (win.dragTrackPath === p)
+                                    win.updateTrackDrag(rowHover, mouse.x, mouse.y);
+                            }
+                            onReleased: mouse => {
+                                if (win.dragTrackPath === String(tRow.modelData.path || ""))
+                                    win.finishTrackDrag();
+                                win.dragAborted = false;
+                            }
+                            onCanceled: {
+                                if (win.dragTrackPath === String(tRow.modelData.path || ""))
+                                    win.cancelTrackDrag();
                             }
                             onDoubleClicked: mouse => {
                                 if (mouse.button === Qt.LeftButton)
                                     Library.playFromList(trackList.model, tRow.index);
                             }
                             onClicked: mouse => {
-                                if (mouse.button === Qt.LeftButton && tRow.isPlayingRow)
+                                if (mouse.button === Qt.LeftButton && !win.dragAborted && tRow.isPlayingRow)
                                     Library.togglePlay();
                             }
                         }

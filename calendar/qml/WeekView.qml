@@ -381,11 +381,15 @@ Item {
                         return;
                     }
                     from = mapToItem(week, mouse.x, mouse.y).x;
+                    week.window.dragAborted = false;
+                    week.window.dragCopyMode = false;
                     week.window.choose(bar.shown.key);
                     week.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (!pressed || !(mouse.buttons & Qt.LeftButton))
+                    if (!pressed || !(mouse.buttons & Qt.LeftButton) || week.window.dragAborted)
+                        return;
+                    if (!week.window.canDragEvent(bar.shown.key))
                         return;
                     const by = mapToItem(week, mouse.x, mouse.y).x - from;
                     if (week.dragging === "" && Math.abs(by) > 6) {
@@ -397,19 +401,27 @@ Item {
                     }
                     if (week.dragging !== "") {
                         week.dragDays = week.single ? 0 : Math.round(by / week.columnWidth);
+                        week.window.dragCopyMode = !bar.reminder && !!(mouse.modifiers & Qt.AltModifier);
                         if (!bar.reminder)
                             week.window.updateSidebarDrop(this, mouse.x, mouse.y);
                     }
                 }
                 onReleased: (mouse) => {
+                    const aborted = week.window.dragAborted;
                     const key = week.dragging, by = week.dragDays;
+                    const copy = !bar.reminder && !!(mouse.modifiers & Qt.AltModifier);
                     week.dragging = "";
                     week.dragDays = 0;
-                    if (key !== "" && !bar.reminder && week.window.finishSidebarDrop(key))
+                    week.window.dragAborted = false;
+                    if (aborted) {
+                        week.window.cancelSidebarDrop();
+                        return;
+                    }
+                    if (key !== "" && !bar.reminder && week.window.finishSidebarDrop(key, copy))
                         return;
                     week.window.cancelSidebarDrop();
                     if (key !== "" && by !== 0) {
-                        if (!bar.reminder && (mouse.modifiers & Qt.AltModifier))
+                        if (copy)
                             Qt.callLater(week.window.duplicateBy, key, by, 0);
                         else
                             Qt.callLater(week.window.moveBy, key, by, 0);
@@ -687,11 +699,15 @@ Item {
                         fromX = point.x;
                         fromY = point.y + flick.contentY;
                         foot = block.ends && !block.reminder && mouse.y > height - 6;
+                        week.window.dragAborted = false;
+                        week.window.dragCopyMode = false;
                         week.window.choose(block.shown.key);
                         week.window.takeKeys();
                     }
                     onPositionChanged: (mouse) => {
-                        if (!pressed || !(mouse.buttons & Qt.LeftButton))
+                        if (!pressed || !(mouse.buttons & Qt.LeftButton) || week.window.dragAborted)
+                            return;
+                        if (!week.window.canDragEvent(block.shown.key))
                             return;
                         const point = mapToItem(week, mouse.x, mouse.y);
                         const byX = point.x - fromX, byY = point.y + flick.contentY - fromY;
@@ -705,22 +721,29 @@ Item {
                             return;
                         week.dragMinutes = Math.round(byY / Math.max(1, week.hourHeight) * 4) * 15;
                         week.dragDays = foot || week.single ? 0 : Math.round(byX / week.columnWidth);
+                        week.window.dragCopyMode = !foot && !block.reminder && !!(mouse.modifiers & Qt.AltModifier);
                         if (!foot && !block.reminder)
                             week.window.updateSidebarDrop(this, mouse.x, mouse.y);
                     }
                     onReleased: (mouse) => {
+                        const aborted = week.window.dragAborted;
                         const key = week.dragging, days = week.dragDays, minutes = week.dragMinutes, foot = week.stretching;
+                        const copy = !foot && !block.reminder && !!(mouse.modifiers & Qt.AltModifier);
                         week.dragging = "";
                         week.dragDays = 0;
                         week.dragMinutes = 0;
-                        if (key === "")
+                        week.stretching = false;
+                        week.window.dragAborted = false;
+                        if (aborted || key === "") {
+                            week.window.cancelSidebarDrop();
                             return;
-                        if (!foot && !block.reminder && week.window.finishSidebarDrop(key))
+                        }
+                        if (!foot && !block.reminder && week.window.finishSidebarDrop(key, copy))
                             return;
                         week.window.cancelSidebarDrop();
                         if (foot)
                             Qt.callLater(week.window.resizeBy, key, minutes);
-                        else if (!block.reminder && (mouse.modifiers & Qt.AltModifier))
+                        else if (copy)
                             Qt.callLater(week.window.duplicateBy, key, days, minutes);
                         else
                             Qt.callLater(week.window.moveBy, key, days, minutes);
