@@ -1679,19 +1679,31 @@ Window {
     }
 
     // What is kept from one launch to the next.
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/reminders.conf"
     Settings {
         id: kept
+        location: win.sessionLocation
         category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
         property bool sidebar: true
         property real sidebarWidth: Look.sidebarWidth
         property string view: "today"
+        property string chosen: ""
         // The reminders whose subtasks are put away, as JSON.
         property string folded: "[]"
     }
     property bool ready: false
-    onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
-    onSidebarWidthChanged: if (ready) kept.sidebarWidth = sidebarWidth
-    onViewChanged: if (ready) kept.view = view
+    Connections {
+        target: win
+        function onWidthChanged() { if (win.ready && !win.maximized && win.width >= win.minimumWidth) kept.winWidth = Math.round(win.width); }
+        function onHeightChanged() { if (win.ready && !win.maximized && win.height >= win.minimumHeight) kept.winHeight = Math.round(win.height); }
+        function onSidebarShownChanged() { if (win.ready) kept.sidebar = win.sidebarShown; }
+        function onSidebarWidthChanged() { if (win.ready) kept.sidebarWidth = win.sidebarWidth; }
+        function onViewChanged() { if (win.ready) kept.view = win.view; }
+        function onChosenChanged() { if (win.ready) kept.chosen = win.chosen; }
+    }
+    Component.onDestruction: if (ready) kept.sync()
     onClosing: (close) => {
         if (closingForSure) {
             closingForSure = false;
@@ -1710,6 +1722,12 @@ Window {
     }
 
     Component.onCompleted: {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 560) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 400) && h <= 2160)
+            height = Math.round(h);
         sidebarShown = kept.sidebar;
         sidebarWidth = Math.max(Look.sidebarMin, Math.min(Look.sidebarMax, kept.sidebarWidth));
         view = kept.view;
@@ -1719,7 +1737,10 @@ Window {
         } catch (error) {
             folded = [];
         }
+        const wantChosen = String(kept.chosen || "");
         load();
+        if (wantChosen !== "" && rowKeys.includes(wantChosen))
+            choose(wantChosen);
         ready = true;
         takeKeys();
     }

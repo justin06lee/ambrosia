@@ -1935,16 +1935,25 @@ Window {
         NoteWindow {}
     }
     // What is kept from one launch to the next.
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/notes.conf"
     Settings {
         id: kept
+        location: win.sessionLocation
         category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
         property bool sidebar: true
         property string folder: "Notes"
         property bool pinnedShut: false
         property string viewMode: "list"
+        property string chosen: ""
     }
     property bool ready: false
+    onWidthChanged: if (ready && !maximized && width >= minimumWidth) kept.winWidth = Math.round(width)
+    onHeightChanged: if (ready && !maximized && height >= minimumHeight) kept.winHeight = Math.round(height)
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
+    onChosenChanged: if (ready) kept.chosen = chosen
+    Component.onDestruction: if (ready) kept.sync()
     onClosing: (close) => {
         if (closingForSure) {
             closingForSure = false;
@@ -1971,6 +1980,12 @@ Window {
     }
 
     Component.onCompleted: {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 640) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 400) && h <= 2160)
+            height = Math.round(h);
         sidebarShown = kept.sidebar;
         pinnedShut = kept.pinnedShut;
         viewMode = kept.viewMode === "gallery" ? "gallery" : "list";
@@ -1979,8 +1994,11 @@ Window {
         load();
         if (!side.some(entry => entry.key === folder))
             folder = Logic.home;
+        const wantChosen = String(kept.chosen || "");
         ready = true;
         settle();
+        if (wantChosen !== "" && listed.some(row => row.key === wantChosen))
+            choose(wantChosen);
         takeKeys();
         if (App.show === "format")
             formatShown = true;

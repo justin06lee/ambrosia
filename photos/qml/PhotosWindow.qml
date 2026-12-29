@@ -1430,23 +1430,54 @@ Window {
     }
 
     // What is kept from one launch to the next.
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/photos.conf"
     Settings {
         id: kept
+        location: win.sessionLocation
         category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
         property bool sidebar: true
         property string view: "all"
         property int zoom: 2
+        property string source: "library"
     }
     property bool ready: false
-    onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
-    onViewChanged: if (ready) kept.view = view
-    onZoomChanged: if (ready) kept.zoom = zoom
+    Connections {
+        target: win
+        function onWidthChanged() { if (win.ready && !win.maximized && win.width >= win.minimumWidth) kept.winWidth = Math.round(win.width); }
+        function onHeightChanged() { if (win.ready && !win.maximized && win.height >= win.minimumHeight) kept.winHeight = Math.round(win.height); }
+        function onSidebarShownChanged() { if (win.ready) kept.sidebar = win.sidebarShown; }
+        function onViewChanged() { if (win.ready) kept.view = win.view; }
+        function onZoomChanged() { if (win.ready) kept.zoom = win.zoom; }
+        function onSourceChanged() { if (win.ready) kept.source = win.source; }
+    }
+    Component.onDestruction: if (ready) kept.sync()
+
+    function isValidSavedSource(s) {
+        if (!s || typeof s !== "string") return false;
+        if (["library", "favorites", "recents", "screenshots", "videos", "duplicates"].includes(s))
+            return true;
+        if (s.startsWith("album:"))
+            return (Library.albums || []).some(a => a && a.id === s.slice(6));
+        if (s.startsWith("smart:"))
+            return (Library.smartAlbums || []).some(a => a && a.id === s.slice(6));
+        return false;
+    }
 
     Component.onCompleted: {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 640) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 420) && h <= 2160)
+            height = Math.round(h);
         sidebarShown = kept.sidebar;
         const asked = App.askedView();
         view = ["years", "months", "all"].includes(asked) ? asked : ["years", "months", "all"].includes(kept.view) ? kept.view : "all";
         zoom = Math.max(0, Math.min(Logic.zooms.length - 1, kept.zoom));
+        if (isValidSavedSource(kept.source))
+            source = kept.source;
         bringIn(App.takeFiles());
         ready = true;
         takeKeys();

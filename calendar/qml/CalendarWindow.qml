@@ -1540,16 +1540,34 @@ Window {
     }
 
     // What is kept from one launch to the next.
+    property url sessionLocation: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/calendar.conf"
     Settings {
         id: kept
+        location: win.sessionLocation
         category: "window"
+        property int winWidth: 0
+        property int winHeight: 0
         property bool sidebar: false
         property string view: "month"
+        property string listChosen: ""
     }
     property bool ready: false
-    onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
+    Connections {
+        target: win
+        function onWidthChanged() { if (win.ready && !win.maximized && win.width >= win.minimumWidth) kept.winWidth = Math.round(win.width); }
+        function onHeightChanged() { if (win.ready && !win.maximized && win.height >= win.minimumHeight) kept.winHeight = Math.round(win.height); }
+        function onSidebarShownChanged() { if (win.ready) kept.sidebar = win.sidebarShown; }
+        function onListChosenChanged() { if (win.ready) kept.listChosen = win.listChosen; }
+    }
+    Component.onDestruction: if (ready) kept.sync()
 
     Component.onCompleted: {
+        const w = Number(kept.winWidth);
+        const h = Number(kept.winHeight);
+        if (Number.isFinite(w) && w >= Math.max(minimumWidth, 640) && w <= 4096)
+            width = Math.round(w);
+        if (Number.isFinite(h) && h >= Math.max(minimumHeight, 420) && h <= 2160)
+            height = Math.round(h);
         sidebarShown = kept.sidebar;
         const asked = App.askedView();
         view = ["day", "week", "month", "year"].includes(asked) ? asked : ["day", "week", "month", "year"].includes(kept.view) ? kept.view : "month";
@@ -1561,6 +1579,8 @@ Window {
         load();
         loadReminders();
         loadBirthdays();
+        if (kept.listChosen && calendarOf(kept.listChosen) !== null)
+            listChosen = kept.listChosen;
         takeIn(App.takeFiles());
         ready = true;
         takeKeys();
