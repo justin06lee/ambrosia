@@ -937,6 +937,25 @@ Window {
 
             Rectangle { anchors.fill: parent; color: Look.ground }
 
+            Column {
+                visible: win.told === null
+                anchors.centerIn: parent
+                spacing: 6
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "No Disks Available"
+                    font.pixelSize: 17
+                    font.weight: 600
+                    color: Look.note
+                }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "No internal, external, or mounted disk images were reported."
+                    font.pixelSize: 13
+                    color: Look.faint
+                }
+            }
+
             Flickable {
                 id: scroller
                 anchors.fill: parent

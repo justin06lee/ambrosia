@@ -3,12 +3,12 @@ import QtQuick.Controls.Basic as Controls
 import Ambrosia
 
 // Shared macOS 27.3 scroll bar for Font Book views: always-visible 11 pt
-// capsule track & thumb when Theme.scrollBars !== "whenScrolling", or a thin
-// 6 pt overlay thumb while scrolling.
+// capsule track & thumb when Theme.scrollBars === "always", or a thin
+// 6 pt overlay thumb while scrolling in "auto" / "whenScrolling".
 Controls.ScrollBar {
     id: bar
 
-    readonly property bool alwaysVisible: Theme.scrollBars !== "whenScrolling"
+    readonly property bool alwaysVisible: Theme.scrollBars === "always"
     policy: alwaysVisible ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AsNeeded
     minimumSize: alwaysVisible ? Math.min(1, 37 / Math.max(1, height - 6)) : 0.04
     padding: 3

@@ -3,13 +3,13 @@ import QtQuick.Controls.Basic as Controls
 import Ambrosia
 
 // Scrollbar for Preview's inspector and panes: shows a 10 pt translucent pill
-// thumb when Theme.scrollBars !== "whenScrolling" (matching macOS 27.3
-// Preview's inspector scroller) or a thin 6 pt overlay thumb while scrolling.
+// thumb when Theme.scrollBars === "always", or a thin 6 pt overlay thumb
+// while scrolling in "auto" / "whenScrolling".
 Controls.ScrollBar {
     id: bar
 
     property bool inspectorOverlay: false
-    readonly property bool alwaysShown: Theme.scrollBars !== "whenScrolling"
+    readonly property bool alwaysShown: Theme.scrollBars === "always"
 
     policy: alwaysShown ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AsNeeded
     padding: 3
