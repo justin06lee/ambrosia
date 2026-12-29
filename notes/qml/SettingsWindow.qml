@@ -174,7 +174,7 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Enable the On My Mac account"
+                text: "Enable the On My Computer account"
                 checked: true
                 enabled: false // Unavailable: local storage is always active
             }

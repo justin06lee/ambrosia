@@ -50,7 +50,7 @@ Item {
         const storeStatus = (typeof MailStore !== "undefined" && MailStore.statusText) ? String(MailStore.statusText) : "";
         const hasSyncErr = /fail|error|timeout|denied|refused/i.test(storeStatus);
         if (accs.length === 0) {
-            list.push({ ok: true, name: "On My Mac", kind: "Local", detail: "Local mailbox store is accessible and ready." });
+            list.push({ ok: true, name: "On My Computer", kind: "Local", detail: "Local mailbox store is accessible and ready." });
             lines.push("[" + stamp + "] Local store OK (no remote IMAP/SMTP accounts configured).");
         } else {
             for (let i = 0; i < accs.length; i++) {

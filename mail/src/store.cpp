@@ -619,7 +619,7 @@ void MailStore::seedWelcomeIfEmpty()
         m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(now - ageSecs).toString(QStringLiteral("M/d/yy"));
         m[QStringLiteral("read")] = read;
         m[QStringLiteral("flagged")] = false;
-        m[QStringLiteral("account")] = QStringLiteral("On My Mac");
+        m[QStringLiteral("account")] = QStringLiteral("On My Computer");
         return m;
     };
 
@@ -648,6 +648,16 @@ QString MailStore::classifyCategory(const QString &from, const QString &subject)
 }
 
 namespace {
+
+bool isLocalAccountName(const QString &name)
+{
+    return name == QLatin1String("On My Computer") || name == QLatin1String("On My Mac");
+}
+
+bool accountNameMatches(const QString &msgAccount, const QString &targetAccount)
+{
+    return msgAccount == targetAccount || (isLocalAccountName(msgAccount) && isLocalAccountName(targetAccount));
+}
 
 QStringList tokenizeSearchQuery(const QString &query)
 {
@@ -702,7 +712,7 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
         else if (mailbox == QLatin1String("unread"))
             matchBox = !e.read && e.mailbox == QLatin1String("inbox");
         else if (isAccountBox)
-            matchBox = e.account == accountTarget && e.mailbox != QLatin1String("trash");
+            matchBox = accountNameMatches(e.account, accountTarget) && e.mailbox != QLatin1String("trash");
         else
             matchBox = (e.mailbox == mailbox);
 
@@ -801,7 +811,7 @@ int MailStore::countFor(const QString &mailbox, bool unreadOnly) const
         else if (mailbox == QLatin1String("unread"))
             match = !e.read && e.mailbox == QLatin1String("inbox");
         else if (isAccountBox)
-            match = e.account == accountTarget && e.mailbox != QLatin1String("trash");
+            match = accountNameMatches(e.account, accountTarget) && e.mailbox != QLatin1String("trash");
         else
             match = (e.mailbox == mailbox);
         if (match)
@@ -1271,7 +1281,7 @@ void MailStore::markAllRead(const QString &mailbox)
             || (mailbox == QLatin1String("flagged") && m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash"))
             || (mailbox == QLatin1String("vip") && (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
                 && mb != QLatin1String("trash") && mb != QLatin1String("junk"))
-            || (mailbox.startsWith(QLatin1String("account:")) && m.value(QStringLiteral("account")).toString() == mailbox.mid(8))
+            || (mailbox.startsWith(QLatin1String("account:")) && accountNameMatches(m.value(QStringLiteral("account")).toString(), mailbox.mid(8)))
             || mb == mailbox;
         if (match) {
             m[QStringLiteral("read")] = true;
@@ -1444,7 +1454,7 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(now).toString(QStringLiteral("M/d/yy"));
     m[QStringLiteral("read")] = true;
     m[QStringLiteral("flagged")] = false;
-    m[QStringLiteral("account")] = acc.isEmpty() ? QStringLiteral("On My Mac") : acc.value(QStringLiteral("name")).toString();
+    m[QStringLiteral("account")] = acc.isEmpty() ? QStringLiteral("On My Computer") : acc.value(QStringLiteral("name")).toString();
     m[QStringLiteral("accountId")] = !acc.isEmpty()
         ? acc.value(QStringLiteral("id")).toString()
         : (effAccId == QLatin1String("auto") ? QString() : effAccId);
@@ -2911,7 +2921,7 @@ QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailb
     msg[QStringLiteral("dateLabel")] = formatMailDateLabel(dt);
     msg[QStringLiteral("read")] = false;
     msg[QStringLiteral("flagged")] = false;
-    msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Mac") : accountName;
+    msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Computer") : accountName;
     if (!accountId.isEmpty())
         msg[QStringLiteral("accountId")] = accountId;
     const QString rfcMsgId = QString::fromLatin1(headers.value(QStringLiteral("message-id"))).trimmed();
@@ -3007,7 +3017,7 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
         : mailbox;
-    const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+    const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Computer") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
     const QString accId = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
     QVariantMap msg = parseRfc5322Message(raw, targetBox, accName, m_dir + QStringLiteral("/attachments"), accId);
     msg[QStringLiteral("category")] = classifyCategory(msg.value(QStringLiteral("from")).toString(), msg.value(QStringLiteral("subject")).toString());
@@ -3065,7 +3075,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
         : mailbox;
-    const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+    const QString accName = m_accounts.isEmpty() ? QStringLiteral("On My Computer") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
     const QString accId = m_accounts.isEmpty() ? QString() : m_accounts.first().toMap().value(QStringLiteral("id")).toString();
 
     QList<QByteArray> chunks;

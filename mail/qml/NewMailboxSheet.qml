@@ -16,8 +16,8 @@ Item {
     property bool activeControls: true
     property bool matchNib: false
     property string subtitleText: "Choose a location for the new mailbox, then enter a name for it."
-    property string location: "On My Mac"
-    property var locations: ["On My Mac", "iCloud"]
+    property string location: "On My Computer"
+    property var locations: ["On My Computer", "iCloud"]
     property bool locOpen: false
     property bool helpOpen: false
     signal created(string location, string name)
