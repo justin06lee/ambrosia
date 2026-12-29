@@ -1,6 +1,7 @@
 #include "attachments.h"
 #include "docx.h"
 #include "editor.h"
+#include "../../kit/docmeta.h"
 #include "tables.h"
 
 #include <QAbstractTextDocumentLayout>
@@ -473,9 +474,12 @@ QHash<QString, QString> Editor::names() const
 
 QString Editor::writePackage(const QUrl &to, const QString &rtf) const
 {
-    const QString target = to.toLocalFile();
-    if (!text_() || target.isEmpty())
+    const QString rawTarget = to.toLocalFile();
+    if (!text_() || rawTarget.isEmpty())
         return QStringLiteral("It can only be saved in a folder of this computer.");
+    const QString target = DocMeta::resolveSaveTarget(rawTarget);
+    if (DocMeta::isLocked(target) || (QFileInfo(target).isDir() && DocMeta::isLocked(target + QStringLiteral("/TXT.rtf"))))
+        return QStringLiteral("The file is locked. Unlock it before saving.");
     const QFileInfo info(target);
     const QDir parent = info.dir();
     // Made whole under a name of its own beside where it goes.
@@ -489,7 +493,8 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
         return QStringLiteral("The folder “%1” can’t be written in.").arg(parent.dirName());
     const auto put = [&making](const QString &name, const QByteArray &bytes) {
         QFile file(making + QLatin1Char('/') + name);
-        if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush())
+        if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush()
+            || (file.handle() >= 0 && ::fsync(file.handle()) != 0))
             return file.errorString().isEmpty() ? QStringLiteral("The file “%1” couldn’t be written.").arg(name) : file.errorString();
         return QString();
     };
@@ -518,6 +523,8 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
             else
                 QFile::remove(old);
         }
+        if (failure.isEmpty())
+            DocMeta::fsyncParentDir(target);
     }
     if (!failure.isEmpty())
         QDir(making).removeRecursively();

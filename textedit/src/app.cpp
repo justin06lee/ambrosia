@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/docmeta.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
@@ -215,6 +216,11 @@ QString App::iconName(const QUrl &file) const
     if (isPackage(file))
         return QMimeDatabase().mimeTypeForName(QStringLiteral("application/rtf")).iconName();
     return QMimeDatabase().mimeTypeForFile(file.toLocalFile()).iconName();
+}
+
+QString App::canonicalUrl(const QUrl &file) const
+{
+    return DocMeta::canonicalFileKey(file);
 }
 
 QString App::fileStamp(const QUrl &file) const
@@ -497,7 +503,17 @@ QVariantMap App::pictures(const QStringList &sources) const
 
 QString App::write(const QUrl &file, const QString &text, bool bytes, const QString &encoding) const
 {
-    QSaveFile target(file.toLocalFile());
+    const QString rawPath = file.toLocalFile();
+    if (rawPath.isEmpty())
+        return QStringLiteral("Invalid file path.");
+    const QString targetPath = DocMeta::resolveSaveTarget(rawPath);
+    if (DocMeta::isLocked(targetPath))
+        return QStringLiteral("The file is locked. Unlock it before saving.");
+    const QFileInfo existingInfo(targetPath);
+    const auto savedXattrs = existingInfo.exists() ? DocMeta::snapshotXattrs(targetPath) : QList<QPair<QByteArray, QByteArray>>{};
+    const QFileDevice::Permissions savedPerms = existingInfo.exists() ? existingInfo.permissions() : QFileDevice::Permissions{};
+
+    QSaveFile target(targetPath);
     if (!target.open(QIODevice::WriteOnly))
         return target.errorString();
     QByteArray payload;
@@ -509,13 +525,23 @@ QString App::write(const QUrl &file, const QString &text, bool bytes, const QStr
         QStringEncoder encoder(to, to == QStringConverter::Utf16 ? QStringConverter::Flag::WriteBom : QStringConverter::Flag::Default);
         payload = encoder.encode(text);
     }
-    if (target.write(payload) != payload.size()) {
+    if (target.write(payload) != payload.size() || !target.flush()) {
         const QString err = target.errorString();
         target.cancelWriting();
         return err.isEmpty() ? QStringLiteral("Could not write all bytes to file.") : err;
     }
+    if (savedPerms != QFileDevice::Permissions{})
+        target.setPermissions(savedPerms);
+    if (!savedXattrs.isEmpty())
+        DocMeta::applyXattrsFd(target.handle(), savedXattrs);
+    if (target.handle() >= 0 && ::fsync(target.handle()) != 0) {
+        const QString err = QString::fromLocal8Bit(std::strerror(errno));
+        target.cancelWriting();
+        return err.isEmpty() ? QStringLiteral("Could not flush file to disk.") : err;
+    }
     if (!target.commit())
         return target.errorString();
+    DocMeta::fsyncParentDir(targetPath);
     return {};
 }
 

@@ -123,6 +123,7 @@ public:
     // Content/mtime fingerprint of `file` on disk ("missing" if absent) so
     // PreviewWindow detects external edits or deletions before overwriting.
     Q_INVOKABLE QString fileStamp(const QUrl &file) const;
+    Q_INVOKABLE QString canonicalUrl(const QUrl &file) const;
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
     // Tools ▸ Remove Background (⇧⌘K): edge-seeded perceptual cutout with soft border feathering.
     Q_INVOKABLE bool removeBackground(const QUrl &file, int quarterTurns);

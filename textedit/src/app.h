@@ -112,6 +112,7 @@ public:
     // The name a window shows for the file, and its kind's icon.
     Q_INVOKABLE QString name(const QUrl &file) const;
     Q_INVOKABLE QString iconName(const QUrl &file) const;
+    Q_INVOKABLE QString canonicalUrl(const QUrl &file) const;
     // Content/mtime fingerprint of `file` on disk ("missing" if absent) so
     // EditorWindow detects external edits or deletions before overwriting.
     Q_INVOKABLE QString fileStamp(const QUrl &file) const;

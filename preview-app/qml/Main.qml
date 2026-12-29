@@ -17,17 +17,28 @@ QtObject {
     property Component settingsMaker: Component { SettingsWindow {} }
     property var settingsWindow: null
 
+    function canonicalKey(url) {
+        const raw = String(url || "");
+        if (raw === "")
+            return "";
+        if (typeof App.canonicalUrl === "function") {
+            const c = String(App.canonicalUrl(url) || "");
+            if (c !== "")
+                return c;
+        }
+        return raw;
+    }
     function findWindowHolding(url) {
-        const target = String(url || "");
+        const target = canonicalKey(url);
         if (target === "")
             return null;
-        return windows.find(w => !w.closingForSure && w.files.some(f => String(f) === target)) ?? null;
+        return windows.find(w => !w.closingForSure && w.files.some(f => canonicalKey(f) === target)) ?? null;
     }
     function isOpenElsewhere(url, exceptWin) {
-        const target = String(url || "");
+        const target = canonicalKey(url);
         if (target === "")
             return false;
-        return windows.some(w => w !== exceptWin && !w.closingForSure && w.files.some(f => String(f) === target));
+        return windows.some(w => w !== exceptWin && !w.closingForSure && w.files.some(f => canonicalKey(f) === target));
     }
 
     function open(files, wantMarkup) {
@@ -41,9 +52,10 @@ QtObject {
                 const key = String(file || "");
                 if (key === "")
                     continue;
+                const canonKey = canonicalKey(key);
                 const owner = findWindowHolding(key);
                 if (owner) {
-                    const idx = owner.files.findIndex(f => String(f) === key);
+                    const idx = owner.files.findIndex(f => canonicalKey(f) === canonKey);
                     let rec = ownerHits.find(h => h.owner === owner);
                     if (!rec) {
                         rec = { owner: owner, indices: [] };
@@ -56,9 +68,9 @@ QtObject {
                     activated = owner;
                     continue;
                 }
-                if (seenInFresh[key])
+                if (seenInFresh[canonKey])
                     continue;
-                seenInFresh[key] = true;
+                seenInFresh[canonKey] = true;
                 fresh.push(file);
             }
             for (const hit of ownerHits) {
