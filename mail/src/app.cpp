@@ -166,6 +166,16 @@ bool App::offscreen() const
     return QGuiApplication::platformName() == QLatin1String("offscreen");
 }
 
+QString App::configDir() const
+{
+    QString base = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (base.isEmpty())
+        base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.config");
+    return base + QStringLiteral("/ambrosia");
+}
+
 void App::updateDark()
 {
     bool next = false;

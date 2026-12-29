@@ -3,26 +3,11 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { spawn, spawnSync } from "child_process";
+import { ensureBuiltApps, MAC_BUILD_ROOT, MAC_BUILDABLE_APPS } from "./mac_build_helper";
 
 const ROOT = join(import.meta.dir, "../..");
-const BUILD_ROOT = "/tmp/ambrosia-mac-build";
+const BUILD_ROOT = MAC_BUILD_ROOT;
 const QML_IMPORT = join(ROOT, "dist/qml");
-
-const BUILT_APPS = [
-    "calculator",
-    "calendar",
-    "reminders",
-    "mail",
-    "messages",
-    "fontbook",
-    "notes",
-    "textedit",
-    "disk-utility",
-] as const;
-
-function hasBuiltApps(): boolean {
-    return BUILT_APPS.every((app) => existsSync(join(BUILD_ROOT, app, `ambrosia-${app}`)));
-}
 
 function findMoc(): string | null {
     for (const p of ["/opt/homebrew/share/qt/libexec/moc", "/usr/lib/qt6/moc", "/usr/lib/qt6/libexec/moc"]) {
@@ -45,7 +30,6 @@ function pkgCflags(pkgs: string[]): string[] {
 }
 
 const MOC = findMoc();
-const realAppTest = test.skipIf(!hasBuiltApps());
 const cppTest = test.skipIf(!MOC || !pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml"]));
 
 function procStats(pid: number): { rssKb: number; cpuSec: number } | null {
@@ -60,9 +44,10 @@ function procStats(pid: number): { rssKb: number; cpuSec: number } | null {
 }
 
 describe("Long-use soak: idle CPU/timers, memory stability & latency drift (Round ACC)", () => {
-    realAppTest(
+    test(
         "All 9 compiled binaries stay near-0% CPU and flat RSS while sitting idle for 2.5 s (full app offscreen)",
         async () => {
+            ensureBuiltApps(ROOT, MAC_BUILDABLE_APPS);
             const tmp = mkdtempSync(join(tmpdir(), "ambrosia-acc-idle-"));
             try {
                 const sampleTxt = join(tmp, "idle.txt");
@@ -152,26 +137,27 @@ describe("Long-use soak: idle CPU/timers, memory stability & latency drift (Roun
 
                 const mailDir = join(tmp, "mail-soak");
                 mkdirSync(mailDir, { recursive: true });
+                const nowSec = Math.floor(Date.now() / 1000);
                 const msgs = [];
                 for (let i = 0; i < 1500; i++) {
                     msgs.push({
                         id: `m${i}`,
-                        accountId: "acc1",
                         mailbox: i % 3 === 0 ? "inbox" : (i % 3 === 1 ? "sent" : "archive"),
-                        from: `User ${i % 25} <u${i % 25}@example.com>`,
-                        to: ["me@example.com"],
+                        category: "primary",
+                        sender: `User ${i % 25}`,
+                        from: `u${i % 25}@example.com`,
+                        to: "me@example.com",
                         subject: `Soak subject ${i} alpha${i % 40}`,
-                        snippet: `Snippet ${i}`,
+                        preview: `Snippet ${i}`,
                         body: `Body text ${i} milestone${i % 30}`,
-                        date: `2026-12-${String((i % 28) + 1).padStart(2, "0")}T10:00:00Z`,
-                        unread: i % 4 === 0,
+                        timestamp: nowSec - i * 300,
+                        dateLabel: "12/29/26",
+                        read: i % 4 !== 0,
                         flagged: i % 15 === 0,
+                        account: "On My Mac",
                     });
                 }
-                writeFileSync(
-                    join(mailDir, "store.json"),
-                    JSON.stringify({ accounts: [{ id: "acc1", name: "Soak", email: "me@example.com" }], messages: msgs, mailboxes: [] }),
-                );
+                writeFileSync(join(mailDir, "messages.json"), JSON.stringify(msgs));
 
                 const mainCpp = join(tmp, "soak.cpp");
                 writeFileSync(
@@ -265,16 +251,24 @@ int main(int argc, char **argv) {
         if (i >= 270) teTailMs += ms;
     }
 
-    // 3. MailStore: 300 cycles of view switching, searching, and mark-read/unread on 1,500 messages
+    // 3. MailStore: 300 cycles of view switching, searching, and mark-read/unread on 1,500 real messages
     MailStore store(mailDir);
+    if (store.messages().size() != 1500) {
+        std::fprintf(stderr, "FAIL: MailStore loaded %d messages, expected 1500\\n", int(store.messages().size()));
+        return 4;
+    }
     const qint64 rssMailWarm = currentRssKb();
     double mailHeadMs = 0, mailTailMs = 0;
     const QStringList boxes = {"inbox", "sent", "archive", "flagged"};
     for (int i = 0; i < 300; ++i) {
         t.restart();
-        store.filtered(boxes.at(i % boxes.size()), QString(), QString(), false);
-        store.filtered(QStringLiteral("all"), QString(), QStringLiteral("alpha%1").arg(i % 40), false);
+        const auto boxRows = store.filtered(boxes.at(i % boxes.size()), QString(), QString(), false);
+        const auto hits = store.filtered(QStringLiteral("account:On My Mac"), QString(), QStringLiteral("alpha%1").arg(i % 40), false);
         store.countFor(boxes.at(i % boxes.size()), true);
+        if (boxRows.isEmpty() || hits.isEmpty()) {
+            std::fprintf(stderr, "FAIL: MailStore soak cycle %d returned empty (box=%d hits=%d)\\n", i, int(boxRows.size()), int(hits.size()));
+            return 5;
+        }
         const double ms = t.nsecsElapsed() / 1e6;
         if (i < 30) mailHeadMs += ms;
         if (i >= 270) mailTailMs += ms;

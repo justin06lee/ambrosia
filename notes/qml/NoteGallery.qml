@@ -88,42 +88,93 @@ Item {
         anchors.top: deletedGalleryBanner.visible ? deletedGalleryBanner.bottom : parent.top
         anchors.bottom: parent.bottom
         contentWidth: width
-        contentHeight: sectionsCol.height + 44
+        contentHeight: Math.max(height, layoutData.totalHeight + 44)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List
         Accessible.name: "Notes gallery"
 
-        Column {
+        readonly property real usableWidth: Math.max(gallery.cardWidth, flick.width - 48)
+        readonly property int cols: Math.max(1, Math.floor((usableWidth + gallery.cardGap) / (gallery.cardWidth + gallery.cardGap)))
+        readonly property int cardHeight: gallery.cardPreviewH + 46
+
+        readonly property var layoutData: {
+            if (!gallery.visible)
+                return { rows: [], totalHeight: 0 };
+            const parts = gallery.window.parts ?? [];
+            const c = flick.cols;
+            const ch = flick.cardHeight;
+            const gap = gallery.cardGap;
+            const out = [];
+            let y = 16;
+            for (let p = 0; p < parts.length; ++p) {
+                const sec = parts[p];
+                if (p > 0) y += 22;
+                if (sec.title !== "") {
+                    out.push({ kind: "header", y: y, h: 22, title: sec.title, key: "h:" + p + ":" + sec.title });
+                    y += 22 + 12;
+                }
+                const list = sec.rows ?? [];
+                for (let i = 0; i < list.length; i += c) {
+                    const slice = list.slice(i, i + c);
+                    out.push({ kind: "cards", y: y, h: ch, cards: slice, key: "r:" + p + ":" + i });
+                    y += ch + gap;
+                }
+                if (list.length > 0) y -= gap;
+            }
+            return { rows: out, totalHeight: y };
+        }
+
+        readonly property var visibleRows: {
+            const all = layoutData.rows;
+            const n = all.length;
+            if (n === 0) return [];
+            const top = Math.max(0, flick.contentY - 320);
+            const bot = flick.contentY + Math.max(flick.height, 400) + 320;
+            let lo = 0, hi = n;
+            while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (all[mid].y + all[mid].h < top) lo = mid + 1;
+                else hi = mid;
+            }
+            const vis = [];
+            for (let i = lo; i < n && all[i].y <= bot; ++i)
+                vis.push(all[i]);
+            return vis;
+        }
+
+        Item {
             id: sectionsCol
             x: 24
-            y: 16
-            width: Math.max(gallery.cardWidth, flick.width - 48)
-            spacing: 22
+            y: 0
+            width: flick.usableWidth
+            height: flick.layoutData.totalHeight
 
             Repeater {
-                model: gallery.window.parts
-                Column {
-                    id: sec
+                model: flick.visibleRows
+                Item {
+                    id: rowWrap
                     required property var modelData
+                    x: 0
+                    y: modelData.y
                     width: sectionsCol.width
-                    spacing: 12
+                    height: modelData.h
 
                     Label {
-                        visible: sec.modelData.title !== ""
-                        text: sec.modelData.title
+                        visible: rowWrap.modelData.kind === "header"
+                        text: rowWrap.modelData.kind === "header" ? rowWrap.modelData.title : ""
                         font.pixelSize: 15
                         font.weight: 700
                         color: Look.text
                     }
 
-                    Flow {
-                        width: parent.width
+                    Row {
+                        visible: rowWrap.modelData.kind === "cards"
                         spacing: gallery.cardGap
 
                         Repeater {
-                            model: sec.modelData.rows
+                            model: rowWrap.modelData.kind === "cards" ? rowWrap.modelData.cards : []
                             Item {
                                 id: cardItem
                                 required property var modelData

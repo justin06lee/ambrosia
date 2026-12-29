@@ -37,6 +37,7 @@ class App : public QObject {
     Q_PROPERTY(QStringList initialAttachments READ initialAttachments CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
     Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
+    Q_PROPERTY(QString configDir READ configDir CONSTANT)
 
 public:
     struct Options {
@@ -54,6 +55,7 @@ public:
     }
 
     QString version() const;
+    QString configDir() const;
     bool offscreen() const;
     bool dark() const { return m_dark; }
     QColor accent() const;

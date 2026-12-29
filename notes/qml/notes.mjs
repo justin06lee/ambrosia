@@ -1310,14 +1310,27 @@ export function sections(rows, now, by, grouped, pinnedApart) {
     const nowDate = new Date(nowMs);
     const year = nowDate.getFullYear();
     const nowDayStart = new Date(year, nowDate.getMonth(), nowDate.getDate()).getTime();
+    const yesterdayStart = nowDayStart - 86400000;
+    const weekStart = nowDayStart - 7 * 86400000;
+    const monthStart = nowDayStart - 30 * 86400000;
     for (const row of ordered) {
         const when = dateOf(row, by);
-        const d = new Date(when);
-        const valid = Number.isFinite(d.getTime());
-        const days = valid ? Math.round((nowDayStart - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000) : NaN;
-        const title = (!valid || !Number.isFinite(days)) ? "Earlier"
-                    : days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days"
-                    : d.getFullYear() === year ? (months[d.getMonth()] ?? "Earlier") : String(d.getFullYear());
+        let title;
+        if (typeof when !== "number" || !Number.isFinite(when)) {
+            title = "Earlier";
+        } else if (when >= nowDayStart) {
+            title = "Today";
+        } else if (when >= yesterdayStart) {
+            title = "Yesterday";
+        } else if (when >= weekStart) {
+            title = "Previous 7 Days";
+        } else if (when >= monthStart) {
+            title = "Previous 30 Days";
+        } else {
+            const d = new Date(when);
+            title = !Number.isFinite(d.getTime()) ? "Earlier"
+                : d.getFullYear() === year ? (months[d.getMonth()] ?? "Earlier") : String(d.getFullYear());
+        }
         const last = made[made.length - 1];
         if (last && last.key === "date:" + title)
             last.rows.push(row);

@@ -178,7 +178,7 @@ Window {
             const row = Logic.entryFromText(file.folder, file.id, file.text, file.stamp);
             row.key = keyOf(file.folder, file.id);
             row.stamp = file.stamp;
-            if (Logic.expired([row], stamp).length > 0)
+            if (row.folder === Logic.deleted && Logic.expired([row], stamp).length > 0)
                 Store.remove(file.folder, file.id);
             else
                 made.push(row);

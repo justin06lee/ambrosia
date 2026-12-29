@@ -55,7 +55,21 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Live-Build, Performance, Long-Use, Locale/Time & Odd-Files Queue
+### Next — Real-Data Verification, Full Arch Linux Container Build & 6-App Audit (`Rounds ACG–ACL`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kinds: `full app offscreen` (macOS), `linux container` (Arch ARM container `alarm@100.74.137.16:2223` — proves compiling, launching offscreen and behaviour, not glass, KWin on a real screen, or speed on real hardware), `compiled C++`, `qmltestrunner harness`, or `tenet live` (`T1–T10` stay unmarked).
+
+- [x] **1. Fix empty-data tests & real-data slowness (`Round ACG` — `full app offscreen` + `compiled C++`)**:
+  - **Reproduced & fixed empty-data test bugs**: `notes-5000` had placed loose `.md` files at the store root instead of `Notes/*.md` (0 notes loaded!); `mail-5000`, `mail-corrupt`, and `long_use_soak.test.ts` had written `store.json` instead of `messages.json` (JSON array) AND searched nonexistent `"all"` mailbox; `MailWindow.qml` called `App.shown(win)` synchronously inside `onVisibleChanged` before `Component.onCompleted` (grabbing an 8,111 B blank white frame at `AMBROSIA_GRAB_DELAY_MS=0`) and read `~/Library/Preferences/ambrosia/mail.conf` instead of honoring `XDG_CONFIG_HOME` (`App.configDir`).
+  - **Reproduced & fixed real-data slowness**: With 5,000 real notes in `Notes/*.md`, `ambrosia-notes` took **2,629 ms** because hidden `NoteGallery.qml` instantiated all 5,000 gallery cards even in List view and `notes.mjs` `sections()` allocated 10,000 `Date` objects; virtualized `NoteGallery.qml` (gated on `visible` + `O(log N)` visible row slice), fast-pathed `sections()` date buckets, and skipped `Logic.expired` on non-deleted folders, cutting `notes-5000` **2,629 ms → 1,015 ms** (**2.6× faster**).
+  - **Verified by pixel inspection & automated byte-divergence assertions (`tools/gen/real_apps_launch.test.ts`)**: `textedit-20mb` **629 ms** (`195,884 B` vs `6,055 B` empty), `notes-5000` **1,015 ms** (`113,801 B` vs `21,235 B` empty, 5,000 notes visible), `mail-5000` **664 ms** (`119,774 B` vs `59,689 B` empty, 2,500 inbox / 5,000 total visible), `calendar-2000` **1,729 ms** (`74,137 B` vs `38,997 B` empty), `reminders-2000` **920 ms** (`84,398 B` vs `34,505 B` empty), **0 QML warnings**, plus corrupt `messages.json` left untouched.
+  - **No quiet skipping**: Added `tools/gen/mac_build_helper.ts` (`ensureBuiltApps`) used by `real_apps_launch.test.ts`, `long_use_soak.test.ts`, and `odd_files.test.ts` — missing binaries in `/tmp/ambrosia-mac-build` are automatically built or fail loudly.
+- [ ] **2. Build everything in `packaging/PKGBUILD` on the Arch Linux ARM container (`Rounds ACH–ACI`)**: Build all 19 CMake targets (all 15 apps + `decoration`, `style`, `input`, `glass`) with `-j3` and fix every compile error uncovered (`linux container`).
+- [ ] **3. Launch the 6 Linux apps for real on the container (`Round ACJ`)**: Launch `files`, `settings`, `activity-monitor`, `photos`, `music`, and `preview-app` empty and with real visible big data (10,000 files in Files, 5,000 photos in Photos, etc.), verify screenshots by eye, clear every QML warning, scroll/search/open things, and fix the worst stalls (`linux container`).
+- [ ] **4. Long-use soak & odd-file checks on the 6 Linux apps (`Round ACK`)**: Run `files`, `settings`, `activity-monitor`, `photos`, `music`, and `preview-app` through idle CPU/RSS soak, repeated use cycles, and empty/damaged/huge/wrongly-named/wrongly-encoded odd-file checks (`linux container`).
+- [ ] **5. Calendar 2,000 events first frame under 1,000 ms (`Round ACL`)**: Profile and optimize `ambrosia-calendar` with 2,000 real visible events (+ 2,000 reminders) from ~1.7 s to `< 1,000 ms` without flashing an empty window first.
+
+### Completed — Live-Build, Performance, Long-Use, Locale/Time & Odd-Files Queue (`Rounds ABY–ACF`, Notes/Mail real-data seeding reopened above)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Every item states its proof kind (`full app offscreen` on scratch home, `compiled C++`, `qmltestrunner harness`, or `tenet live`).
 
