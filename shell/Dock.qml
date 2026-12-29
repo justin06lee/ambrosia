@@ -995,7 +995,7 @@ PanelWindow {
         property Item over: null
         // The item it points at, kept while it fades out.
         property Item at: null
-        readonly property bool shown: over !== null && !Popups.menuOpen && dock.dragFrom < 0
+        readonly property bool shown: over !== null && Popups.kind === "" && !Popups.searchOpen && dock.dragFrom < 0
 
         onOverChanged: {
             if (!over) return;
