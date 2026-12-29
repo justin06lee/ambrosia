@@ -327,9 +327,10 @@ Item {
 
         Item { visible: dialog.confirmation?.password === true; width: 1; height: 14 }
 
-        // Optional account name field (macOS SecurityAgent User Name row; clickable to cycle when multiple admins exist).
-        Rectangle {
+        // Optional account name field (macOS SecurityAgent User Name row; real popup menu when multiple admins exist).
+        Item {
             id: accountBox
+            objectName: "confirmAccountBox"
             readonly property var accountList: dialog.confirmation?.accounts ?? []
             readonly property bool canSwitch: accountList.length > 1 && typeof dialog.confirmation?.selectAccount === "function"
             readonly property string shownAccount: accountList.length > 0
@@ -339,43 +340,55 @@ Item {
             x: -6
             width: 228
             height: 26
-            radius: 6
-            color: Theme.dark ? "#222121" : "#f7f7f7"
-            border.width: accountBox.activeFocus ? 2 : 1
-            border.color: accountBox.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888787" : "#8c8c8c") : (Theme.dark ? "#353434" : "#e5e5e5"))
-            activeFocusOnTab: canSwitch && !dialog.waiting
-            Accessible.role: canSwitch ? Accessible.ComboBox : Accessible.StaticText
-            Accessible.name: "Account: " + shownAccount
-            function cycleAccount() {
-                if (!canSwitch || dialog.waiting) return;
-                dialog.accountIndex = (dialog.accountIndex + 1) % accountBox.accountList.length;
-                dialog.confirmation.selectAccount(dialog.accountIndex);
-            }
-            Keys.onSpacePressed: (event) => { cycleAccount(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { cycleAccount(); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { cycleAccount(); event.accepted = true; }
 
-            Label {
-                anchors { fill: parent; leftMargin: 8; rightMargin: accountBox.canSwitch ? 22 : 8 }
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                text: accountBox.shownAccount
-                textFormat: Text.PlainText
-                font.pixelSize: Theme.text.body.size
-                color: Theme.dark ? "#b5b4b3" : "#5e5e5e"
-            }
-            Label {
+            PopupButton {
+                id: accountPopup
+                objectName: "confirmAccountPopup"
                 visible: accountBox.canSwitch
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                text: "⇅"
-                font.pixelSize: 10
-                color: Theme.dark ? "#8b8a89" : "#7c7b7a"
-            }
-            MouseArea {
                 anchors.fill: parent
                 enabled: accountBox.canSwitch && !dialog.waiting
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: accountBox.cycleAccount()
+                dark: Theme.dark
+                radius: 6
+                textInset: 8
+                fontSize: Theme.text.body.size
+                fillColor: Theme.dark ? "#222121" : "#f7f7f7"
+                pressedColor: Theme.dark ? "#2e2d2d" : "#eaeaea"
+                inkColor: Theme.dark ? "#d8d7d6" : "#3a3a3a"
+                rimWidth: 1
+                rimColor: (Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? "#888787" : "#8c8c8c")
+                    : (Theme.dark ? "#353434" : "#e5e5e5")
+                accessibleLabel: "Account"
+                items: accountBox.accountList
+                current: accountBox.shownAccount
+                onChosenIndex: (idx) => {
+                    if (dialog.waiting) return;
+                    dialog.accountIndex = idx;
+                    dialog.confirmation.selectAccount(idx);
+                }
+            }
+
+            Rectangle {
+                visible: !accountBox.canSwitch
+                anchors.fill: parent
+                radius: 6
+                color: Theme.dark ? "#222121" : "#f7f7f7"
+                border.width: 1
+                border.color: (Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? "#888787" : "#8c8c8c")
+                    : (Theme.dark ? "#353434" : "#e5e5e5")
+                Accessible.role: Accessible.StaticText
+                Accessible.name: "Account: " + accountBox.shownAccount
+
+                Label {
+                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    text: accountBox.shownAccount
+                    textFormat: Text.PlainText
+                    font.pixelSize: Theme.text.body.size
+                    color: Theme.dark ? "#b5b4b3" : "#5e5e5e"
+                }
             }
         }
 
