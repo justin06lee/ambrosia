@@ -1167,9 +1167,17 @@ Window {
             win.dragPicture = null;
         }
     }
+    function cancelDrag() {
+        dragSoon.stop();
+        dragWanted = false;
+        dragging = false;
+        dragItem.Drag.active = false;
+        dragPaths = [];
+        dragPicture = null;
+    }
     // Dropped on an album's row.
     function dropOnAlbum(id) {
-        if (dragPaths.length > 0)
+        if (dragPaths.length > 0 && id && source !== "album:" + id)
             Library.addToAlbum(id, dragPaths);
     }
     // Dropped on a sidebar folder row: copies unmodified files into that folder off-thread.
@@ -1735,7 +1743,14 @@ Window {
         // Pictures dropped on the window are imported (not its own, being
         // dragged out: those are in the library, and fall through to the
         // albums' rows).
+        Shortcut {
+            sequences: ["Escape", "Ctrl+.", "Meta+."]
+            enabled: win.dragWanted || win.dragging
+            onActivated: win.cancelDrag()
+        }
         DropArea {
+            id: externalDropArea
+            objectName: "photosExternalDropArea"
             anchors.fill: parent
             enabled: !win.dragging
             onDropped: (drop) => {

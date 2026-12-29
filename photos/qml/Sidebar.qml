@@ -160,7 +160,9 @@ Rectangle {
                     DropArea {
                         id: drops
                         anchors.fill: parent
-                        enabled: sidebar.window.dragging && !row.head && (row.modelData.album !== undefined || row.modelData.folder !== undefined)
+                        enabled: sidebar.window.dragging && !row.head
+                            && ((row.modelData.album !== undefined && row.modelData.source !== sidebar.window.source)
+                                || row.modelData.folder !== undefined)
                         onEntered: (drag) => drag.accept(Qt.CopyAction)
                         onDropped: (drop) => {
                             if (row.modelData.album !== undefined)

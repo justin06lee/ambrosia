@@ -1487,6 +1487,15 @@ Window {
         Drag.imageSourceSize: Qt.size(48, 48)
         Drag.onDragFinished: win.dragging = false
     }
+    Shortcut {
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
+        enabled: win.springOrigin !== null || win.springTarget !== "" || win.dragging
+        onActivated: {
+            win.dragging = false;
+            dragItem.Drag.active = false;
+            win.springEnd();
+        }
+    }
     function startDrag(row) {
         if (!selected[row])
             select(row, false, false);
@@ -1506,8 +1515,11 @@ Window {
         urls = Array.from(urls ?? []).filter(u => u && u.toString().trim() !== "");
         if (urls.length === 0 || !dir)
             return Qt.IgnoreAction;
+        const dirStr = dir.toString();
+        if (dirStr.startsWith("search:") || dirStr.startsWith("recents:") || dirStr.startsWith("tags:") || dirStr.startsWith("tag:"))
+            return Qt.IgnoreAction;
         const mayMove = offered === undefined || (offered & Qt.MoveAction) !== 0;
-        if (dir.toString().startsWith("trash:")) {
+        if (dirStr.startsWith("trash:")) {
             if (!mayMove)
                 return Qt.IgnoreAction;
             confirmICloudRemoval(urls, "Move to Trash", () => run(FileOps.trash(urls)));
@@ -2767,7 +2779,11 @@ Window {
             } else return;
             break;
         case Qt.Key_Escape:
-            if (newFolderOverlay.visible) newFolderOverlay.visible = false;
+            if (win.springOrigin || win.springTarget !== "" || win.dragging) {
+                win.dragging = false;
+                dragItem.Drag.active = false;
+                win.springEnd();
+            } else if (newFolderOverlay.visible) newFolderOverlay.visible = false;
             else if (win.lookOpen) win.closeLook();
             else if (win.searchOpen && (!win.hasSelection || win.view === "gallery")) win.closeSearch();
             else if (win.isPanel) win.close(); // Cancel

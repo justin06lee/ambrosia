@@ -2184,11 +2184,16 @@ Window {
                     }
                     // Files dragged in from elsewhere land where they are let go.
                     DropArea {
+                        id: fileDropArea
+                        objectName: "textEditDropArea"
                         anchors.fill: holder
-                        enabled: win.styled && !win.asking
-                        onEntered: (drag) => drag.accepted = drag.hasUrls
+                        enabled: win.styled && !win.asking && !win.readOnly
+                        onEntered: (drag) => {
+                            const urls = Array.from(drag.urls ?? [], url => url.toString());
+                            drag.accepted = drag.hasUrls && urls.some(u => u.startsWith("file://"));
+                        }
                         onDropped: (drop) => {
-                            if (!drop.hasUrls || !win.edit)
+                            if (!drop.hasUrls || !win.edit || !win.styled || win.readOnly)
                                 return;
                             const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
                             if (urls.length === 0)
@@ -2199,6 +2204,17 @@ Window {
                             win.attachFiles(urls);
                             drop.accept();
                         }
+                    }
+                    Rectangle {
+                        objectName: "textEditDropRing"
+                        visible: fileDropArea.containsDrag
+                        anchors.fill: holder
+                        anchors.margins: 4
+                        radius: 6
+                        color: Qt.alpha(Theme.accent.bg, 0.06)
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                        z: 5
                     }
                     // A Mac's red dots under each word the dictionaries don't
                     // have (Spelling's marks: where, on the line's baseline).

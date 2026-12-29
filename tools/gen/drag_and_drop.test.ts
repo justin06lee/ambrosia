@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { buildAppModule, QML_FIND_HELPER, runQmlWindowTest } from "./window_harness";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -9,6 +11,18 @@ const RUNNER = existsSync("/opt/homebrew/bin/qmltestrunner")
     : existsSync("/usr/bin/qmltestrunner")
         ? "/usr/bin/qmltestrunner"
         : "";
+
+function qtPkgFlags(pkgs: string[]): string[] | null {
+    const env = {
+        ...process.env,
+        PKG_CONFIG_PATH: ["/opt/homebrew/opt/qt/lib/pkgconfig", "/opt/homebrew/lib/pkgconfig", process.env.PKG_CONFIG_PATH || ""]
+            .filter(Boolean)
+            .join(":"),
+    };
+    const r = spawnSync("pkg-config", ["--cflags", "--libs", ...pkgs], { encoding: "utf8", env });
+    if (r.status !== 0) return null;
+    return r.stdout.trim().split(/\s+/).filter(Boolean);
+}
 
 describe("Drag and drop — within & between apps, drop marks, Option-copy, Escape cancel & refused targets (Real-Usage Queue #3)", () => {
     test.skipIf(!RUNNER)(
@@ -158,6 +172,7 @@ QtObject {
     function syncAll() {}
     function emptyTrash() {}
     function emptyJunk() {}
+    function searchContacts() { return []; }
 }`,
                 },
                 {
@@ -889,5 +904,1260 @@ Item {
             }
         },
         30000,
+    );
+
+    test.skipIf(!RUNNER)(
+        "Round ABV: Real OS QDragEnterEvent/QDropEvent (QMimeData::setUrls) into Mail, Notes, Messages & TextEdit — visual drop rings, accepted file:// drops & refused non-file / locked / read-only / no-chat targets",
+        () => {
+            const flags = qtPkgFlags(["Qt6Quick", "Qt6Qml", "Qt6Widgets", "Qt6Gui", "Qt6Core"]);
+            expect(flags).not.toBeNull();
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abv-drops-"));
+            const mailMod = buildAppModule(ROOT, "mail", "Mail", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property bool hour24: false
+    property bool speaking: false
+    property string focusMode: ""
+    property var customFocusModes: []
+    property var initialAttachments: []
+    property string initialMailto: ""
+    signal composeRequested(string to, string subject, string body)
+    signal composeWithAttachments(var paths)
+    signal importFileRequested(string path)
+    signal importFilesChosen(var paths)
+    signal attachmentsChosen(var paths)
+    signal raiseRequested()
+    signal composeMailto(string uri)
+    function titleBarDoubleClick(w) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function speak(t) {}
+    function stopSpeaking() {}
+    function offerWindowMenu(x, y) {}
+    function scheduleReminder() { return true; }
+    function openExternalUrl() { return true; }
+    function parseMailto() { return { to: "", subject: "", body: "", cc: "", bcc: "" }; }
+    function copyText() {}
+    function mailFilePath(u) { return String(u || "").replace(/^file:\\/\\//, ""); }
+    function isMailFileArg(u) { return false; }
+    function openUrl() {}
+    function pickAttachments() { return []; }
+    function playAlertSound() {}
+    function saveAttachment() { return ""; }
+    function revealFile() {}
+    function printHtml() {}
+    function verifyConfKey() { return true; }
+    function openAttachment() {}
+    function revealAttachment() {}
+    function saveAllAttachments() {}
+}`,
+                },
+                {
+                    name: "MailStore",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property var accounts: [{ id: "acc1", name: "Work", email: "user@work.example" }]
+    property var messages: []
+    property var drafts: []
+    property var rules: []
+    property var importedEmls: []
+    property bool syncing: false
+    property string olderMailNotice: ""
+    property string skippedLargeNotice: ""
+    property var skippedLargeMessages: []
+    property string syncError: ""
+    property bool hasOnlineAccount: true
+    signal changed()
+    signal storeChanged()
+    signal syncFinished()
+    signal messageMigrated(string oldId, string newId)
+    function loadOlderMessages() {}
+    function isVip() { return false; }
+    function countFor() { return 0; }
+    function filtered() { return []; }
+    function messageById() { return ({}); }
+    function markRead() {}
+    function toggleFlag() {}
+    function moveMessage() {}
+    function deleteMessage() {}
+    function importEmlFile(p, mb) {
+        importedEmls = importedEmls.concat([{ path: p, mailbox: mb }]);
+        return "eml-1";
+    }
+    function importMboxFile() { return 0; }
+    function saveDraft(id) { return id || "d1"; }
+    function deleteDraft() {}
+    function sendMessage() { return { ok: true, error: "" }; }
+    function syncAll() {}
+    function emptyTrash() {}
+    function emptyJunk() {}
+    function searchContacts() { return []; }
+}`,
+                },
+                {
+                    name: "Printer",
+                    singleton: true,
+                    source: `import QtQuick\nQtObject { property var printers: []; property string defaultPrinter: "" }`,
+                },
+                {
+                    name: "Typing",
+                    source: `import QtQuick\nQtObject { property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; function applyAll() {} }`,
+                },
+                {
+                    name: "Spelling",
+                    source: `import QtQuick\nQtObject { property var textDocument: null; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; function suggestions() { return []; } function replaceWord() {} function ignoreWord() {} function learnWord() {} function checkNow() {} }`,
+                },
+            ]);
+            const notesMod = buildAppModule(ROOT, "notes", "Notes", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool speaking: false
+    property bool hour24: false
+    property bool dayFirst: false
+    signal showRequested()
+    signal newNoteRequested()
+    signal filesGiven(var files)
+    signal picturesChosen(var urls)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copy(t) {}
+    function openUrl(u) {}
+    function reveal(p) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function shareText(t, s, b) {}
+    function takeFiles() { return []; }
+    function takeNewNote() { return false; }
+    function choosePictures() {}
+    function makePrintPdf() { return false; }
+    function exportPdf() { return true; }
+    function exportMarkdown() { return true; }
+    function hashPassword(p) { return "h:" + p; }
+    function verifyPassword(p, h) { return h === "h:" + p; }
+    function lockNote(t, p) { return "LOCKED:" + t; }
+    function unlockNote(t, p) { return t.replace(/^LOCKED:/, ""); }
+}`,
+                },
+                {
+                    name: "Store",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property string root: "/tmp/notes"
+    property string attachments: "/tmp/notes/.attachments"
+    signal changed()
+    function folders() { return ["Notes"]; }
+    function read() {
+        return [
+            { folder: "Notes", id: "n1", stamp: 1700000000000, text: "# Editable Note\\n\\nHello world." },
+            { folder: "Notes", id: "n2", stamp: 1700000000001, text: "---\\nlocked: true\\n---\\n# Locked Note\\n\\nSecret." }
+        ];
+    }
+    function one(f, id) {
+        const list = read();
+        for (let i = 0; i < list.length; ++i)
+            if (list[i].folder === f && list[i].id === id) return list[i];
+        return ({ folder: f, id: id, stamp: 0, text: "" });
+    }
+    function stampOf(f, id) { return one(f, id).stamp; }
+    function write(f, id, text) { return true; }
+    function remove(f, id) { return true; }
+    function move(from, id, to) { return true; }
+    function addFolder(n) { return true; }
+    function renameFolder(o, n) { return true; }
+    function removeFolder(n) { return true; }
+    function attach(u) { return "att-1.png"; }
+    function attachmentPath(n) { return "/tmp/" + n; }
+    function smartFolders() { return []; }
+    function readSmartFolders() { return "[]"; }
+    function writeSmartFolders(s) { return true; }
+    function cleanAttachments() {}
+}`,
+                },
+                {
+                    name: "Editor",
+                    source: `import QtQuick
+QtObject {
+    objectName: "fakeDropEditor"
+    property var document: null
+    property string monoFamily: "Menlo"
+    property color linkColor: "#e5b832"
+    property real textScale: 1.0
+    property bool sortCheckedItems: false
+    property string attachments: ""
+    property int cursorPosition: 0
+    property int selectionStart: 0
+    property int selectionEnd: 0
+    property bool dark: false
+    property bool readOnly: false
+    property string kind: "body"
+    property bool quote: false
+    property bool checked: false
+    property bool bold: false
+    property bool italic: false
+    property bool underline: false
+    property bool strike: false
+    property string highlight: ""
+    property string link: ""
+    property bool inTable: false
+    property var tableCells: []
+    property var ticks: []
+    property var marks: []
+    property var insertPicturesCalls: []
+    property var _paras: [{ kind: "title", level: 0, checked: false, quote: false, runs: [{ text: "Editable Note", bold: false, italic: false, underline: false, strike: false }] }]
+    signal changed()
+    signal edited()
+    signal tablesChanged()
+    function setParagraphs(p) { _paras = p ? p.slice() : []; }
+    function paragraphs() { return _paras; }
+    function count() { return 0; }
+    function find() { return ({}); }
+    function insertPictures(urls) { insertPicturesCalls = insertPicturesCalls.concat([Array.from(urls || []).map(String)]); return true; }
+    function picturesIn() { return []; }
+    function hasChecklist() { return false; }
+    function isEmpty() { return false; }
+    function table() { return ({}); }
+    function linkHere() { return ({ link: "" }); }
+    function linkAt() { return ({}); }
+}`,
+                },
+                {
+                    name: "Typing",
+                    source: `import QtQuick\nQtObject { property var document: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false }`,
+                },
+                {
+                    name: "Spelling",
+                    source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property bool enabled: false; property bool checkGrammar: false; property bool autoCorrect: false; property bool available: false; property var languages: []; property string language: ""; property var underlines: []; property var marks: []; function next() { return ({}); } function suggestions() { return []; } function replaceWord() {} function ignoreWord() {} function learnWord() {} function learn() {} function ignore() {} function replace() {} function recheck() {} }`,
+                },
+                {
+                    name: "SelectionShape",
+                    source: `import QtQuick\nItem { property var document: null; property int start: 0; property int end: 0; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property int laid: 0; property var edit: null; property color color: "transparent"; property var rects: []; property bool active: false; property int selectionStart: 0; property int selectionEnd: 0; property int radius: 0; function update() {} }`,
+                },
+            ]);
+            const msgMod = buildAppModule(ROOT, "messages", "Messages", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool hour24: false
+    property bool speaking: false
+    signal openUrlRequested(string url)
+    signal newMessageRequested()
+    signal attachmentChosen(string path)
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function copyText(t) {}
+    function openUrl(u) {}
+    function playSendSound() {}
+    function chooseAttachment() {}
+    function saveTextFile(n, t) {}
+    function makePrintPdf() { return false; }
+    function parseMessageUrl(u) { return ({}); }
+    function takeInitialUrl() { return ""; }
+    function takeNewMessage() { return false; }
+    function speak(t) {}
+    function stopSpeaking() {}
+    function verifyConfKey() { return true; }
+}`,
+                },
+                {
+                    name: "MessagesClient",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    objectName: "fakeMessagesClient"
+    property bool connected: true
+    property string statusText: "Connected"
+    property string activeChatGuid: "chat-1"
+    property var chats: [{ guid: "chat-1", displayName: "Alice", preview: "Hi", timeLabel: "Now", unread: false, service: "iMessage", isGroup: false, handle: "alice@example.com" }]
+    property var activeMessages: []
+    property var activeChat: ({ guid: "chat-1", displayName: "Alice", handle: "alice@example.com", service: "iMessage", isGroup: false })
+    property var attachmentsSent: []
+    signal sendFinished(string chatGuid, string tempGuid, string scheduleId, bool ok, bool timedOut, string error)
+    function filteredChats() { return chats; }
+    function pinnedChats() { return []; }
+    function isPinned() { return false; }
+    function isMuted() { return false; }
+    function togglePin() {}
+    function toggleMute() {}
+    function toggleUnread() {}
+    function selectChat(g) { activeChatGuid = g; }
+    function refreshChats() {}
+    function sendText() {}
+    function sendTextTo() {}
+    function retryMessage() {}
+    function sendAttachment(url) {
+        attachmentsSent = attachmentsSent.concat([String(url)]);
+        return true;
+    }
+    function sendTapback() {}
+    function deleteChat() {}
+    function deleteMessage() {}
+    function openAttachment() {}
+    function revealAttachment() {}
+    function saveAttachment() {}
+}`,
+                },
+                {
+                    name: "Typing",
+                    source: `import QtQuick\nQtObject { property var editor: null; property bool smartQuotes: false; property bool smartDashes: false; property bool spelling: false; function offerSpellMenu(x, y) {} }`,
+                },
+            ]);
+            const teMod = buildAppModule(ROOT, "textedit", "TextEditor", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool speaking: false
+    property var fontFamilies: ["Helvetica", "Menlo"]
+    property var families: ["Helvetica", "Menlo"]
+    property string lastError: ""
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function canonicalUrl(u) { return String(u || ""); }
+    function read(u) { return ""; }
+    function write(u, t, e) { return true; }
+    function exists(u) { return false; }
+    function isLocked(u) { return false; }
+    function setLocked(u, on) { return true; }
+    function modifiedTime(u) { return 0; }
+    function fileStamp(u) { return ""; }
+    function discard(u) { return true; }
+    function relocate(o, n) { return true; }
+    function copyText(t) {}
+    function openUrl(u) {}
+    function speak(t) { return false; }
+    function stopSpeaking() {}
+    function chooseOpen() {}
+    function chooseSave() {}
+    function chooseAttachments() {}
+    function chooseExportPdf() {}
+    function makePrintPdf() { return false; }
+    function stylesOf() { return ["Regular", "Bold"]; }
+    function styles() { return ["Regular", "Bold"]; }
+    function shareText() {}
+}`,
+                },
+                {
+                    name: "Places",
+                    singleton: true,
+                    source: `import QtQuick\nQtObject { property var recent: []; property var tags: []; function tagsOf() { return []; } function applyTags() { return true; } function record() {} function clear() {} }`,
+                },
+                {
+                    name: "Editor",
+                    source: `import QtQuick
+QtObject {
+    objectName: "fakeTextEditor"
+    property var document: null
+    property string monoFamily: "Menlo"
+    property color linkColor: "#007aff"
+    property real textScale: 1.0
+    property bool sortCheckedItems: false
+    property bool dark: false
+    property color accent: "#007aff"
+    property bool readOnly: false
+    property int cursorPosition: 0
+    property int selectionStart: 0
+    property int selectionEnd: 0
+    property bool modified: false
+    property bool canUndo: false
+    property bool canRedo: false
+    property string family: "Helvetica"
+    property string style: "Regular"
+    property real size: 12
+    property bool bold: false
+    property bool italic: false
+    property bool underline: false
+    property bool strike: false
+    property color color: "#000000"
+    property color highlight: "transparent"
+    property int alignment: 0
+    property real lineHeight: 1.0
+    property string listKind: ""
+    property real leftIndent: 0
+    property real firstIndent: 0
+    property real rightIndent: 0
+    property var tabStops: []
+    property var tableCells: []
+    property var attachments: []
+    property var attachedFiles: []
+    signal formatChanged()
+    signal tablesChanged()
+    function fill() {}
+    function startRich() {}
+    function startPlain() {}
+    function marks() { return []; }
+    function storedName() { return "Helvetica"; }
+    function extract() { return ""; }
+    function attach(urls) { attachedFiles = attachedFiles.concat(Array.from(urls || []).map(String)); return true; }
+    function attachFile(u) { attachedFiles = attachedFiles.concat([String(u)]); return true; }
+    function insertFiles(urls) { return attach(urls); }
+    function count() { return 0; }
+    function find() { return ({}); }
+    function stats() { return ({ chars: 0, words: 0, lines: 1 }); }
+    function undo() {}
+    function redo() {}
+}`,
+                },
+                {
+                    name: "Typing",
+                    source: `import QtQuick\nQtObject { property var document: null; property var textDocument: null; property bool smartQuotes: false; property bool smartDashes: false; property bool smartLinks: false; property bool textReplacement: false; property string doubleQuoteStyle: "curly"; property string singleQuoteStyle: "curly"; function applyAll() {} function typed() { return false; } }`,
+                },
+                {
+                    name: "Spelling",
+                    source: `import QtQuick\nQtObject { property var document: null; property int cursorPosition: 0; property bool active: false; property bool enabled: false; property bool checkGrammar: false; property string language: "en_US"; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property var marks: []; function suggestions() { return []; } function replaceWord() {} function ignoreWord() {} function learnWord() {} function checkNow() {} }`,
+                },
+                {
+                    name: "SelectionShape",
+                    source: `import QtQuick\nItem { property var document: null; property var target: null; property var editor: null; property int start: 0; property int end: 0; property real viewTop: 0; property real viewBottom: 0; property real across: 0; property int laid: 0; property bool cells: false; property color color: "transparent"; property var rects: []; property bool active: false }`,
+                },
+            ]);
+
+            try {
+                const cppPath = join(tmp, "abv_real_drops.cpp");
+                const binPath = join(tmp, "abv_real_drops");
+                writeFileSync(
+                    cppPath,
+                    `#include <QApplication>
+#include <QCoreApplication>
+#include <QDragEnterEvent>
+#include <QDragLeaveEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QUrl>
+#include <cassert>
+#include <iostream>
+
+static QObject *findByName(QObject *node, const QString &name) {
+    if (!node) return nullptr;
+    if (node->objectName() == name) return node;
+    if (auto *w = qobject_cast<QQuickWindow *>(node)) {
+        if (QObject *hit = findByName(w->contentItem(), name)) return hit;
+    }
+    for (QObject *c : node->children()) {
+        if (QObject *hit = findByName(c, name)) return hit;
+    }
+    if (auto *item = qobject_cast<QQuickItem *>(node)) {
+        for (QQuickItem *c : item->childItems()) {
+            if (QObject *hit = findByName(c, name)) return hit;
+        }
+    }
+    return nullptr;
+}
+
+static bool sendRealDrop(QQuickWindow *win, QQuickItem *target, QQuickItem *ring, const QMimeData *mime, bool &enterAccepted, bool &ringShown) {
+    QPointF pt = target->mapToScene(QPointF(target->width() * 0.5, target->height() * 0.5));
+    QPoint pos = pt.toPoint();
+    QDragEnterEvent enterEv(pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &enterEv);
+    QDragMoveEvent moveEv(pos, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &moveEv);
+    QCoreApplication::processEvents();
+    enterAccepted = enterEv.isAccepted() || moveEv.isAccepted();
+    ringShown = ring ? ring->isVisible() : false;
+    if (!enterAccepted) {
+        QDragLeaveEvent leaveEv;
+        QCoreApplication::sendEvent(win, &leaveEv);
+        QCoreApplication::processEvents();
+        return false;
+    }
+    QDropEvent dropEv(pt, Qt::CopyAction, mime, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(win, &dropEv);
+    QCoreApplication::processEvents();
+    return dropEv.isAccepted();
+}
+
+int main(int argc, char **argv) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    const QString distQml = QString::fromLocal8Bit(argv[1]);
+    const QString stubsQml = QString::fromLocal8Bit(argv[2]);
+    const QString mailImport = QString::fromLocal8Bit(argv[3]);
+    const QString notesImport = QString::fromLocal8Bit(argv[4]);
+    const QString msgImport = QString::fromLocal8Bit(argv[5]);
+    const QString teImport = QString::fromLocal8Bit(argv[6]);
+
+    // 1. MailWindow + ComposeSheet
+    {
+        QQmlEngine eng;
+        eng.addImportPath(mailImport); eng.addImportPath(stubsQml); eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport Mail\\nMailWindow { visible: true; width: 1000; height: 700 }\\n", QUrl("qrc:/m.qml"));
+        if (!comp.isReady()) { std::cerr << "MAIL_ERR: " << comp.errorString().toStdString() << "\\n"; return 2; }
+        QObject *obj = comp.create();
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *winDrop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("mailWindowDropArea")));
+        auto *winRing = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("mailFileDropRing")));
+        auto *compDrop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("composeDropArea")));
+        auto *compRing = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("composeFileDropRing")));
+        assert(winDrop && winRing && compDrop && compRing);
+        assert(!winRing->isVisible() && !compRing->isVisible());
+
+        // Refused: https URL
+        {
+            QMimeData bad; bad.setUrls({QUrl(QStringLiteral("https://example.com/x.pdf"))});
+            bool ent = true, rng = true;
+            sendRealDrop(win, winDrop, winRing, &bad, ent, rng);
+            assert(!ent && !rng);
+        }
+        // Accepted: .eml while viewing virtual 'sent' -> imports into 'inbox' fallback + lights drop ring
+        win->setProperty("mailbox", QStringLiteral("sent"));
+        {
+            QMimeData eml; eml.setUrls({QUrl(QStringLiteral("file:///tmp/hello.eml"))});
+            bool ent = false, rng = false;
+            bool ok = sendRealDrop(win, winDrop, winRing, &eml, ent, rng);
+            assert(ent && rng && ok);
+            assert(!winRing->isVisible());
+        }
+        // Accepted: PDF opens ComposeSheet, then PNG drops onto ComposeSheet lighting composeFileDropRing
+        {
+            QMimeData pdf; pdf.setUrls({QUrl(QStringLiteral("file:///tmp/report.pdf"))});
+            bool ent = false, rng = false;
+            assert(sendRealDrop(win, winDrop, winRing, &pdf, ent, rng) && ent && rng);
+            assert(win->property("composing").toBool());
+            QMimeData bad; bad.setUrls({QUrl(QStringLiteral("https://example.com/nope"))});
+            bool bent = true, brng = true;
+            sendRealDrop(win, compDrop, compRing, &bad, bent, brng);
+            assert(!bent && !brng);
+            QMimeData png; png.setUrls({QUrl(QStringLiteral("file:///tmp/pic.png"))});
+            bool cent = false, crng = false;
+            assert(sendRealDrop(win, compDrop, compRing, &png, cent, crng) && cent && crng);
+        }
+        delete obj;
+    }
+
+    // 2. NotesWindow (NotePane)
+    {
+        QQmlEngine eng;
+        eng.addImportPath(notesImport); eng.addImportPath(stubsQml); eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport Notes\\nNotesWindow { visible: true; width: 1000; height: 660 }\\n", QUrl("qrc:/n.qml"));
+        if (!comp.isReady()) { std::cerr << "NOTES_ERR: " << comp.errorString().toStdString() << "\\n"; return 3; }
+        QObject *obj = comp.create();
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+        QMetaObject::invokeMethod(win, "chooseFolder", Q_ARG(QVariant, QStringLiteral("Notes")));
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+        QMetaObject::invokeMethod(win, "choose", Q_ARG(QVariant, QStringLiteral("Notes/n1")));
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *drop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("notesDropArea")));
+        auto *ring = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("notesDropRing")));
+        assert(drop && ring && drop->isEnabled());
+        {
+            QMimeData bad; bad.setUrls({QUrl(QStringLiteral("https://example.com/p.png"))});
+            bool ent = true, rng = true;
+            sendRealDrop(win, drop, ring, &bad, ent, rng);
+            assert(!ent && !rng);
+        }
+        {
+            QMimeData good; good.setUrls({QUrl(QStringLiteral("file:///tmp/note-pic.png"))});
+            bool ent = false, rng = false;
+            assert(sendRealDrop(win, drop, ring, &good, ent, rng) && ent && rng);
+        }
+        // Locked note disables DropArea!
+        QMetaObject::invokeMethod(win, "choose", Q_ARG(QVariant, QStringLiteral("Notes/n2")));
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+        assert(!drop->isEnabled());
+        delete obj;
+    }
+
+    // 3. MessagesWindow
+    {
+        QQmlEngine eng;
+        eng.addImportPath(msgImport); eng.addImportPath(stubsQml); eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport Messages\\nMessagesWindow { visible: true; width: 1000; height: 700 }\\n", QUrl("qrc:/msg.qml"));
+        if (!comp.isReady()) { std::cerr << "MSG_ERR: " << comp.errorString().toStdString() << "\\n"; return 4; }
+        QObject *obj = comp.create();
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *drop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("messagesDropArea")));
+        auto *ring = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("messagesDropRing")));
+        assert(drop && ring && drop->isEnabled());
+        {
+            QMimeData bad; bad.setUrls({QUrl(QStringLiteral("https://example.com/a.jpg"))});
+            bool ent = true, rng = true;
+            sendRealDrop(win, drop, ring, &bad, ent, rng);
+            assert(!ent && !rng);
+        }
+        {
+            QMimeData good; good.setUrls({QUrl(QStringLiteral("file:///tmp/clip.jpg"))});
+            bool ent = false, rng = false;
+            assert(sendRealDrop(win, drop, ring, &good, ent, rng) && ent && rng);
+        }
+        // No active conversation disables DropArea!
+        QObject *client = eng.singletonInstance<QObject *>(QStringLiteral("Messages"), QStringLiteral("MessagesClient"));
+        assert(client != nullptr);
+        assert(client->property("attachmentsSent").toList().size() == 1);
+        client->setProperty("activeChatGuid", QStringLiteral(""));
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        assert(!drop->isEnabled());
+        delete obj;
+    }
+
+    // 4. TextEdit EditorWindow
+    {
+        QQmlEngine eng;
+        eng.addImportPath(teImport); eng.addImportPath(stubsQml); eng.addImportPath(distQml);
+        QQmlComponent comp(&eng);
+        comp.setData("import QtQuick\\nimport Ambrosia\\nimport TextEditor\\nEditorWindow { property QtObject _m: QtObject { function closed(w) {} }; app: _m; visible: true; rich: true; width: 720; height: 600 }\\n", QUrl("qrc:/te.qml"));
+        if (!comp.isReady()) { std::cerr << "TE_ERR: " << comp.errorString().toStdString() << "\\n"; return 5; }
+        QObject *obj = comp.create();
+        auto *win = qobject_cast<QQuickWindow *>(obj);
+        assert(win != nullptr);
+        for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
+
+        auto *drop = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("textEditDropArea")));
+        auto *ring = qobject_cast<QQuickItem *>(findByName(win, QStringLiteral("textEditDropRing")));
+        assert(drop && ring && drop->isEnabled());
+        {
+            QMimeData bad; bad.setUrls({QUrl(QStringLiteral("https://example.com/img.png"))});
+            bool ent = true, rng = true;
+            sendRealDrop(win, drop, ring, &bad, ent, rng);
+            assert(!ent && !rng);
+        }
+        {
+            QMimeData good; good.setUrls({QUrl(QStringLiteral("file:///tmp/photo.png"))});
+            bool ent = false, rng = false;
+            assert(sendRealDrop(win, drop, ring, &good, ent, rng) && ent && rng);
+        }
+        // Read-only rich document disables DropArea!
+        win->setProperty("readOnly", true);
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        assert(!drop->isEnabled());
+        // Plain-text document disables DropArea!
+        win->setProperty("readOnly", false);
+        win->setProperty("rich", false);
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        assert(!drop->isEnabled());
+        delete obj;
+    }
+
+    std::cout << "ALL_FOUR_REAL_DROPS_OK\\n";
+    return 0;
+}
+`,
+                );
+                const cxx = spawnSync("c++", ["-std=c++20", "-O1", cppPath, "-o", binPath, ...flags!], { encoding: "utf8" });
+                if (cxx.status !== 0)
+                    throw new Error(`abv_real_drops compile failed:\n${cxx.stderr}`);
+                const run = spawnSync(
+                    binPath,
+                    [
+                        join(ROOT, "dist/qml"),
+                        join(ROOT, "tools/qmlshot/stubs"),
+                        mailMod.rootTmpDir,
+                        notesMod.rootTmpDir,
+                        msgMod.rootTmpDir,
+                        teMod.rootTmpDir,
+                    ],
+                    { encoding: "utf8", timeout: 25000 },
+                );
+                if (run.status !== 0)
+                    throw new Error(`abv_real_drops failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                expect(run.stdout).toContain("ALL_FOUR_REAL_DROPS_OK");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+                rmSync(mailMod.rootTmpDir, { recursive: true, force: true });
+                rmSync(notesMod.rootTmpDir, { recursive: true, force: true });
+                rmSync(msgMod.rootTmpDir, { recursive: true, force: true });
+                rmSync(teMod.rootTmpDir, { recursive: true, force: true });
+            }
+        },
+        45000,
+    );
+
+    test.skipIf(!RUNNER)(
+        "Round ABV: Photos -> Files (Carried.qml text/uri-list CopyAction, Escape cancel, album/smart-album guards) & Files dropOn (Option-copy, CopyAction refuses Trash, same-folder & virtual-scheme refused, spring-loaded Escape snap-back)",
+        () => {
+            // A. PhotosWindow
+            const photosMod = buildAppModule(ROOT, "photos", "Photos", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property bool hour24: false
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    signal showRequested()
+    signal filesGiven(var files)
+    signal musicChosen(string path)
+    signal musicLibraryScanned(var tracks, bool truncated, int totalFound)
+    signal slideshowTargetChosen(string path)
+    signal hiddenAuthResult(bool ok)
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function askedView() { return ""; }
+    function takeFiles() { return []; }
+    function reveal(p) {}
+    function copyText(t) {}
+    function setDesktopPicture(p) { return true; }
+    function share(t, p) {}
+    function copySubject(p) { return false; }
+    function copyLiveText(p) { return ""; }
+    function stayAwake(on) {}
+    function chooseMusicFile() {}
+    function startMusicLibraryScan() {}
+    function chooseSlideshowTarget(n) {}
+    function authenticateHidden() {}
+}`,
+                },
+                {
+                    name: "Library",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property int revision: 1
+    property bool scanning: false
+    property string root: "/tmp/Pictures"
+    property var albums: [
+        { id: "a1", name: "Trips", count: 1 },
+        { id: "a2", name: "Favorites Trip", count: 0 }
+    ]
+    property var smartAlbums: [{ id: "sa1", name: "Smart Shots", rules: [] }]
+    property var albumFolders: []
+    property var folders: []
+    property var duplicateGroups: []
+    property var addToAlbumCalls: []
+    signal changed()
+    signal brought(int count)
+    signal slideshowExported(bool ok, string outputPath)
+    signal rescanFinished(bool ok, int count, string error)
+    signal saveError(string message)
+    function countOf(s) { return s === "library" ? 1 : 0; }
+    function setRoot(p) {}
+    function rescan() {}
+    function addresses(paths) { return Array.from(paths || []).map(p => "file://" + p); }
+    function addToAlbum(id, paths) { addToAlbumCalls = addToAlbumCalls.concat([{ id: id, paths: Array.from(paths || []) }]); }
+    function albumName(id) { const a = albums.find(x => x.id === id); return a ? a.name : ""; }
+    function smartAlbumName(id) { return "Smart Shots"; }
+    function albumFolderName(id) { return ""; }
+    function albumPhotos(id) { return id === "a1" ? ["/tmp/Pictures/beach.jpg"] : []; }
+    function isFavorite() { return false; }
+    function isHidden() { return false; }
+    function title() { return "Beach"; }
+    function caption() { return ""; }
+    function keywords() { return []; }
+    function allKeywords() { return []; }
+    function recentLibraries() { return []; }
+    function activeJobCount() { return 0; }
+    function cancelAllJobsAndWait() {}
+    function makePrintPdf() { return false; }
+}`,
+                },
+                {
+                    name: "Shelf",
+                    source: `import QtQuick
+ListModel {
+    property string source: "library"
+    property string query: ""
+    property string sort: "date"
+    property bool ascending: true
+    property var days: []
+    property var months: []
+    property var years: []
+    signal refilled()
+    Component.onCompleted: {
+        append({ path: "/tmp/Pictures/beach.jpg", key: "beach", name: "beach.jpg", video: false, duration: 0, day: "2026-12-01", width: 800, height: 600, favorite: false, hidden: false });
+    }
+    function pathAt(r) { return (r >= 0 && r < count) ? get(r).path : ""; }
+    function rowOf(p) { return p === "/tmp/Pictures/beach.jpg" ? 0 : -1; }
+    function rowAt() { return 0; }
+    function rowsIn() { return []; }
+    function dayOf(r) { return "2026-12-01"; }
+}`,
+                },
+            ]);
+            try {
+                const runPhotos = runQmlWindowTest(
+                    ROOT,
+                    photosMod.rootTmpDir,
+                    "tst_photos_dnd.qml",
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import Photos
+
+Item {
+    width: 1100; height: 720
+    ${QML_FIND_HELPER}
+
+    PhotosWindow {
+        id: photosWin
+        visible: true
+        width: 1100; height: 720
+
+        TestCase {
+            name: "PhotosDragOutAndAlbumDrop"
+            when: windowShown
+
+            function test_photos_drag_out_escape_and_album_guards() {
+                wait(80);
+                photosWin.sidebarShown = true;
+                photosWin.go("library");
+                wait(40);
+
+                // 1. startDrag populates dragPaths and dragWanted, Escape cancels cleanly!
+                photosWin.startDrag(0);
+                compare(photosWin.dragPaths.length, 1);
+                compare(photosWin.dragPaths[0], "/tmp/Pictures/beach.jpg");
+                verify(photosWin.dragWanted, "dragWanted set while Carried.qml grabs image");
+
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                verify(!photosWin.dragWanted && !photosWin.dragging, "Escape cancels pending/active Photos drag");
+                compare(photosWin.dragPaths.length, 0);
+
+                // 2. Dropping onto a user album adds photo; dropping onto current album is refused
+                photosWin.dragPaths = ["/tmp/Pictures/beach.jpg"];
+                photosWin.dropOnAlbum("a2");
+                compare(Library.addToAlbumCalls.length, 1, "drop on user album a2 accepted");
+                compare(Library.addToAlbumCalls[0].id, "a2");
+
+                photosWin.go("album:a2");
+                wait(20);
+                photosWin.dropOnAlbum("a2");
+                compare(Library.addToAlbumCalls.length, 1, "dropping onto current album a2 refused");
+            }
+        }
+    }
+}
+`,
+                );
+                if (runPhotos.status !== 0)
+                    throw new Error(`Photos DnD failed (${runPhotos.status}):\nstdout=${runPhotos.stdout}\nstderr=${runPhotos.stderr}`);
+                expect(runPhotos.stdout).toContain("PASS   : qmltestrunner::PhotosDragOutAndAlbumDrop::test_photos_drag_out_escape_and_album_guards()");
+            } finally {
+                rmSync(photosMod.rootTmpDir, { recursive: true, force: true });
+            }
+
+            // B. Files FinderWindow (Photos->Files CopyAction, Option-copy, Trash refusal, virtual refusal, spring-loaded Escape)
+            const filesMod = buildAppModule(ROOT, "files", "Files", [
+                {
+                    name: "App",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool dark: false
+    property bool active: true
+    property bool offscreen: true
+    property color accent: "#007aff"
+    property string highlightColor: "auto"
+    property bool differentiateWithoutColor: false
+    property bool reduceMotion: true
+    property bool increaseContrast: false
+    property bool showBorders: false
+    property bool reduceTransparency: false
+    property bool wallpaperTint: false
+    property string wallpaperColor: ""
+    property bool showWindowTitleIcons: true
+    property string sidebarIconSize: "medium"
+    property string folderColor: "auto"
+    property bool panelMode: false
+    property bool springLoading: true
+    property int testModifiers: 0
+    property var expand: []
+    property string select: ""
+    property string view: ""
+    property bool full: false
+    signal openRequested(url u)
+    signal showSettingsRequested()
+    function modifiers() { return testModifiers; }
+    function openWindow(u) {}
+    function openPanel(p) {}
+    function remember() {}
+    function titleBarDoubleClick(w) {}
+    function offerWindowMenu(x, y) {}
+    function decorate(w, r) {}
+    function shown(w) {}
+    function activate(w) {}
+    function exists(u) { return false; }
+    function accepts(u, f) { return true; }
+    function isLocal(u) { return String(u).indexOf("file://") === 0; }
+    function appsFor(u) { return []; }
+    function openWith(us, a) {}
+    function openUrls(us) {}
+    function tell(m) {}
+    function ask(m) { return ({}); }
+    function quickLook(u) {}
+    function recentItems() { return []; }
+    function takePendingOpen() { return []; }
+    function roomOn(u) { return "100 GB available"; }
+}`,
+                },
+                {
+                    name: "FileOps",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property bool canUndo: false
+    property bool canRedo: false
+    property string undoLabel: ""
+    property string redoLabel: ""
+    property var moveCalls: []
+    property var copyCalls: []
+    property var trashCalls: []
+    signal finished(int id, var urls, bool ok)
+    signal progressChanged()
+    function dropMoves(urls, dir) { return true; }
+    function move(urls, dir) { moveCalls = moveCalls.concat([{ urls: Array.from(urls).map(String), dir: String(dir) }]); return 1; }
+    function copy(urls, dir) { copyCalls = copyCalls.concat([{ urls: Array.from(urls).map(String), dir: String(dir) }]); return 2; }
+    function trash(urls) { trashCalls = trashCalls.concat([Array.from(urls).map(String)]); return 3; }
+    function newFolder(dir) { return 4; }
+    function newFolderNamed(dir, n) { return 5; }
+    function newFolderWithSelection() { return 6; }
+    function rename() { return 7; }
+    function duplicate() { return 8; }
+    function makeAlias() { return 9; }
+    function deletePermanently() { return 10; }
+    function cut() {}
+    function paste() { return 11; }
+    function canPaste() { return false; }
+    function copyText() {}
+    function copyPathnames() {}
+    function undo() {}
+    function redo() {}
+    function compress() { return 12; }
+    function compressWithOptions() { return 13; }
+    function expand() { return 14; }
+    function emptyTrash() {}
+    function aliasTarget() { return ""; }
+}`,
+                },
+                {
+                    name: "Prefs",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property string view: "list"
+    property bool sidebar: true
+    property bool pathBar: false
+    property bool statusBar: false
+    property bool preview: false
+    property bool showAllExtensions: false
+    property bool tintFolders: true
+    property bool openFoldersInTabs: true
+    property bool desktopHardDisks: false
+    property bool desktopExternalDisks: true
+    property bool desktopOptical: true
+    property bool desktopServers: false
+    property bool syncDesktopDocuments: false
+    property bool suggestFileNames: true
+    property bool showBorders: false
+    property bool foldersFirst: false
+    property bool keepFoldersOnTop: false
+    property bool warnExtension: false
+    property bool warnTrash: false
+    property bool springLoading: true
+    property real springDelay: 0.5
+    property bool openInTabs: true
+    property string newWindowTarget: "home"
+    property int iconSize: 64
+    property int gridSpacing: 54
+    property int iconTextSize: 12
+    property string labelPosition: "bottom"
+    property bool showItemInfo: false
+    property bool showIconPreview: true
+    property string backgroundKind: "default"
+    property string backgroundColor: "#ffffff"
+    property string backgroundPicture: ""
+    property string groupBy: "none"
+    property string sortBy: "name"
+    property bool sortAscending: true
+    property bool listRelativeDates: true
+    property bool listCalculateSizes: false
+    property bool listSmallIcons: true
+    property bool listShowDateModified: true
+    property bool listShowSize: true
+    property bool listShowKind: true
+    property var sidebarHidden: []
+    property url newWindowUrl: "file:///tmp/home/Documents"
+    signal folderViewsChanged()
+    function viewDefaults() { return ({}); }
+    function saveViewDefaults() {}
+    function folderOptions() { return ({}); }
+    function folderOptionsFor() { return ({}); }
+    function setFolderOption() {}
+    function clearFolderOptions() {}
+    function resolveFolderView() { return ({ view: "", browseIn: false }); }
+    function effectiveViewFor() { return ""; }
+    function setFolderView() {}
+    function recordRecentFolder() {}
+    function setDefaultsFromFolder() {}
+    function usedScope() {}
+    function startScope() { return "computer"; }
+    function save() {}
+}`,
+                },
+                {
+                    name: "Places",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject {
+    property string computer: "Ambrosia"
+    property url home: "file:///tmp/home"
+    property url desktop: "file:///tmp/home/Desktop"
+    property url documents: "file:///tmp/home/Documents"
+    property url downloads: "file:///tmp/home/Downloads"
+    property url applications: "file:///tmp/Applications"
+    property url recents: "recents:/"
+    property url trash: "trash:/"
+    property url icloud: "file:///tmp/home/iCloud"
+    property url network: "remote:/"
+    property var favorites: []
+    property var locations: []
+    property var icloudItems: []
+    property var sections: []
+    signal ejected(url u)
+    function volumeOf() { return ({}); }
+    function titleOf() { return "Documents"; }
+    function crumbs(u) { return [{ name: "Documents", url: u }]; }
+    function place() { return "documents"; }
+    function eject() {}
+    function urlFor() { return documents; }
+    function isTrashEmpty() { return true; }
+}`,
+                },
+                {
+                    name: "Tags",
+                    singleton: true,
+                    source: `import QtQuick
+QtObject { property var all: []; signal changed(); function colorOf() { return ""; } function add() {} function remove() {} function rename() {} function removeTag() {} }`,
+                },
+                {
+                    name: "FolderModel",
+                    source: `import QtQuick
+ListModel {
+    property url url: "file:///tmp/home/Documents"
+    property bool loading: false
+    property bool showHidden: false
+    property bool foldersFirst: false
+    property bool relativeDates: true
+    property int dateLevel: 0
+    property bool calculateSizes: false
+    property bool showAllExtensions: false
+    property bool tintFolders: true
+    property bool openFoldersInTabs: true
+    property bool desktopHardDisks: false
+    property bool desktopExternalDisks: true
+    property bool desktopOptical: true
+    property bool desktopServers: false
+    property bool syncDesktopDocuments: false
+    property bool suggestFileNames: true
+    property string newWindowTarget: ""
+    property bool grouped: false
+    property string groupBy: "none"
+    property string sortColumn: "name"
+    property bool ascending: true
+    property string filter: ""
+    property string searchQuery: ""
+    property string searchScope: "folder"
+    property string error: ""
+    property int totalCount: 0
+    property string freeSpace: "100 GB available"
+    property int loadMs: 0
+    property int firstMs: 0
+    signal loaded()
+    function reload() {}
+    function indexOf() { return -1; }
+    function rowOf() { return -1; }
+    function urlAt() { return ""; }
+    function isDirAt() { return false; }
+    function nameAt() { return ""; }
+    function infoAt() { return ({}); }
+    function rowsOf() { return []; }
+    function isExpanded() { return false; }
+    function setExpanded() {}
+    function parentRow() { return -1; }
+    function setSort() {}
+}`,
+                },
+                {
+                    name: "ItemInfo",
+                    source: `import QtQuick
+QtObject { property url url: ""; property bool exists: false; property string name: ""; property string title: ""; property string displayName: ""; property bool isDir: false; property string kind: ""; property string badge: ""; property string preview: "generic"; property url fileUrl: ""; property size pictureSize: Qt.size(0, 0); property var details: []; property string text: ""; property string where: ""; property string created: ""; property string modified: ""; property string modifiedShort: ""; property string modifiedSeconds: ""; property string lastOpened: ""; property string sizeText: ""; property var tags: []; property bool locked: false; property bool extensionHidden: false; property bool canLock: false; property bool canHideExtension: false; property string comments: ""; property var permissions: []; property string thumb: "" }`,
+                },
+                {
+                    name: "DocumentFlow",
+                    source: `import QtQuick
+QtObject { property url url: ""; property string thumb: ""; property color ink: "#000000"; property int pages: 0; property bool loading: false; property string error: ""; function pageSize() { return Qt.size(600, 800); } }`,
+                },
+            ]);
+            try {
+                const runFiles = runQmlWindowTest(
+                    ROOT,
+                    filesMod.rootTmpDir,
+                    "tst_files_dnd.qml",
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import Files
+
+Item {
+    width: 960; height: 640
+    ${QML_FIND_HELPER}
+
+    FinderWindow {
+        id: finderWin
+        visible: true
+        startUrl: "file:///tmp/home/Documents"
+        width: 960; height: 640
+
+        TestCase {
+            name: "FilesDropAndSpringLoad"
+            when: windowShown
+
+            function test_files_drop_option_copy_refused_and_spring_escape() {
+                wait(80);
+                // 1. Photos -> Files copy-only drag (Qt.CopyAction) copies into folder & refuses Trash
+                const a1 = finderWin.dropOn(["file:///tmp/Pictures/beach.jpg"], "file:///tmp/home/Documents", Qt.CopyAction);
+                compare(a1, Qt.CopyAction, "Photos CopyAction drop copies into Files folder");
+                compare(FileOps.copyCalls.length, 1);
+                compare(FileOps.moveCalls.length, 0);
+
+                const aTrashRefused = finderWin.dropOn(["file:///tmp/Pictures/beach.jpg"], "trash:/", Qt.CopyAction);
+                compare(aTrashRefused, Qt.IgnoreAction, "Copy-only Photos drag refused by Trash");
+                compare(FileOps.trashCalls.length, 0);
+
+                // 2. Same-disk Files move vs Option (Alt) copy
+                App.testModifiers = 0;
+                const aMove = finderWin.dropOn(["file:///tmp/home/Downloads/a.txt"], "file:///tmp/home/Documents", Qt.CopyAction | Qt.MoveAction);
+                compare(aMove, Qt.MoveAction, "normal Files drop moves");
+                compare(FileOps.moveCalls.length, 1);
+
+                App.testModifiers = Qt.AltModifier;
+                const aCopy = finderWin.dropOn(["file:///tmp/home/Downloads/a.txt"], "file:///tmp/home/Documents", Qt.CopyAction | Qt.MoveAction);
+                compare(aCopy, Qt.CopyAction, "Option-held Files drop copies");
+                compare(FileOps.copyCalls.length, 2);
+                App.testModifiers = 0;
+
+                // 3. Refused targets: same-folder move without Option, and virtual schemes (search:, recents:, tags:)
+                const aSame = finderWin.dropOn(["file:///tmp/home/Documents/stay.txt"], "file:///tmp/home/Documents", Qt.CopyAction | Qt.MoveAction);
+                compare(aSame, Qt.IgnoreAction, "same-folder move without Option refused");
+                compare(finderWin.dropOn(["file:///tmp/home/Downloads/a.txt"], "search:/?q=test", Qt.CopyAction | Qt.MoveAction), Qt.IgnoreAction, "search: refused");
+                compare(finderWin.dropOn(["file:///tmp/home/Downloads/a.txt"], "recents:/", Qt.CopyAction | Qt.MoveAction), Qt.IgnoreAction, "recents: refused");
+                compare(finderWin.dropOn(["file:///tmp/home/Downloads/a.txt"], "tags:/Work", Qt.CopyAction | Qt.MoveAction), Qt.IgnoreAction, "tags: refused");
+
+                // 4. Spring-loaded folders + Escape snaps back to springOrigin!
+                wait(20);
+                compare(String(finderWin.url), "file:///tmp/home/Documents");
+                finderWin.springOver("file:///tmp/home/Documents/SubFolder");
+                compare(finderWin.springTarget, "file:///tmp/home/Documents/SubFolder");
+                finderWin.springOpen();
+                wait(30);
+                compare(String(finderWin.url), "file:///tmp/home/Documents/SubFolder", "springOpen navigated into SubFolder");
+                verify(finderWin.springOrigin !== null, "springOrigin saved");
+
+                keyClick(Qt.Key_Escape);
+                wait(30);
+                compare(String(finderWin.url), "file:///tmp/home/Documents", "Escape ended spring-load and restored original folder");
+                compare(finderWin.springOrigin, null, "springOrigin cleared");
+            }
+        }
+    }
+}
+`,
+                );
+                if (runFiles.status !== 0)
+                    throw new Error(`Files DnD failed (${runFiles.status}):\nstdout=${runFiles.stdout}\nstderr=${runFiles.stderr}`);
+                expect(runFiles.stdout).toContain("PASS   : qmltestrunner::FilesDropAndSpringLoad::test_files_drop_option_copy_refused_and_spring_escape()");
+            } finally {
+                rmSync(filesMod.rootTmpDir, { recursive: true, force: true });
+            }
+        },
+        45000,
     );
 });

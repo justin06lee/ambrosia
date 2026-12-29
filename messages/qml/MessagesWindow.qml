@@ -1159,8 +1159,15 @@ Window {
             }
 
             DropArea {
+                id: chatDropArea
+                objectName: "messagesDropArea"
                 anchors.fill: parent
+                enabled: MessagesClient.activeChatGuid !== ""
                 keys: ["text/uri-list"]
+                onEntered: drag => {
+                    const urls = Array.from(drag.urls || []);
+                    drag.accepted = MessagesClient.activeChatGuid !== "" && urls.some(u => String(u).startsWith("file://"));
+                }
                 onDropped: drop => {
                     if (!drop.hasUrls || MessagesClient.activeChatGuid === "") return;
                     let sentAny = false;
@@ -1169,9 +1176,22 @@ Window {
                         if (s.startsWith("file://") && MessagesClient.sendAttachment(s))
                             sentAny = true;
                     }
-                    if (sentAny && Prefs.playSoundEffects) App.playSendSound();
-                    drop.acceptProposedAction();
+                    if (sentAny) {
+                        if (Prefs.playSoundEffects) App.playSendSound();
+                        drop.acceptProposedAction();
+                    }
                 }
+            }
+            Rectangle {
+                objectName: "messagesDropRing"
+                visible: chatDropArea.containsDrag
+                anchors.fill: parent
+                anchors.margins: 4
+                radius: 10
+                color: Qt.alpha(Theme.accent.bg, 0.06)
+                border.width: 2
+                border.color: Theme.accent.bg
+                z: 40
             }
 
             // Floating macOS 27.3 compose circle + contact header capsule
