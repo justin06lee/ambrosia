@@ -2242,6 +2242,9 @@ Window {
             Label {
                 visible: folder.error !== ""
                 anchors.centerIn: pane
+                width: Math.max(0, pane.width - 48)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
                 text: folder.error
                 color: Theme.color.label.secondary
             }

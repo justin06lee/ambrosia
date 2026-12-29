@@ -577,7 +577,7 @@ Window {
             id: sidebarWrap
             visible: win.sidebarShown
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-            width: Look.sidebarWidth
+            width: win.width >= 860 ? Look.sidebarWidth : Math.min(Look.sidebarWidth, Math.max(220, Math.round(win.width * 0.32)))
             clip: true
 
             // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
@@ -1219,8 +1219,9 @@ Window {
 
                 Rectangle {
                     id: contactCapsule
+                    readonly property real maxCapWidth: Math.max(120, parent.width - (win.sidebarShown ? 184 : 268))
                     anchors.centerIn: parent
-                    width: Math.min(parent.width - 110, headRow.implicitWidth + 28)
+                    width: Math.min(maxCapWidth, Math.max(120, headTitleText.implicitWidth + 60, headSubText.implicitWidth + 60))
                     height: 38
                     radius: 19
                     color: Look.glassPillFill
@@ -1243,7 +1244,7 @@ Window {
 
                     Row {
                         id: headRow
-                        anchors.centerIn: parent
+                        anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 8
                         Rectangle {
                             width: 24; height: 24; radius: 12
@@ -1259,8 +1260,12 @@ Window {
                             }
                         }
                         Column {
+                            width: Math.max(0, headRow.width - 32)
                             anchors.verticalCenter: parent.verticalCenter
                             Text {
+                                id: headTitleText
+                                width: parent.width
+                                elide: Text.ElideRight
                                 text: detailPane.curChat.name || "Messages"
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -1268,6 +1273,9 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
+                                id: headSubText
+                                width: parent.width
+                                elide: Text.ElideRight
                                 text: (detailPane.curChat.service || "iMessage")
                                     + ((MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid)) ? " · Alerts Hidden" : "")
                                 textFormat: Text.PlainText

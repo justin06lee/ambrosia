@@ -146,6 +146,9 @@ Window {
 
             Text {
                 anchors.centerIn: parent
+                width: Math.max(0, parent.width - 150)
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideMiddle
                 text: win.title
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont

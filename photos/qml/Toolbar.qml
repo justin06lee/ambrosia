@@ -224,8 +224,9 @@ Item {
         id: switcher
         readonly property var views: [{ key: "years", name: "Years" }, { key: "months", name: "Months" }, { key: "all", name: "All Photos" }]
         readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
-        // (Not while a search is on, nor where the field would lie over it.)
+        // (Not while a search is on, nor where the field or actions would lie over it.)
         readonly property bool shown: toolbar.window.source === "library" && !toolbar.window.viewing && !toolbar.window.searching
+            && (x + width + 8 <= actions.x)
             && (!toolbar.searchOpen || toolbar.width - (x + width) >= Look.searchEnd + Look.searchWidth + Look.barGap + actions.width + 12)
         x: Math.max(sizer.x + sizer.width + 12, Math.round((toolbar.width - width) / 2))
         y: Look.circleY
@@ -303,11 +304,11 @@ Item {
     // The open picture's day, and its time under it.
     Column {
         readonly property var photo: toolbar.viewer.photo
-        readonly property real room: actions.x - 12 - (sizer.x + sizer.width + 12)
+        readonly property real room: Math.max(0, actions.x - 12 - (sizer.x + sizer.width + 12))
         x: sizer.x + sizer.width + 12 + Math.max(0, (room - width) / 2)
         y: 10
         width: Math.min(room, Math.max(day.implicitWidth, time.implicitWidth))
-        visible: opacity > 0
+        visible: opacity > 0 && room >= 48
         opacity: toolbar.window.viewing && photo.stamp !== undefined ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
         Label {
