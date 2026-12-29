@@ -9280,10 +9280,23 @@ Item {
             compare(win.hasSampleText, true);
 
             // 3) Refused deactivate (read-only conf.d) does NOT push bogus undo step!
+            const findByTypeEarly = (root, propName) => {
+                if (!root) return null;
+                if (typeof root[propName] !== "undefined" && root !== win) return root;
+                const kids = root.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findByTypeEarly(kids[i], propName);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            const earlyAlert = findByTypeEarly(win.contentItem, "focusedIndex");
             Library.failNextSetEnabled = true;
             win.setFamilyActive("Ambrosia Sans", false);
             compare(win.canUndoFontAction, false);
             compare(Boolean(Library.disabledMap["Ambrosia Sans"]), false);
+            if (earlyAlert && earlyAlert.visible)
+                earlyAlert.answer("ok");
 
             // 4) Deactivate -> Undo activates -> Redo deactivates -> Undo activates!
             win.setFamilyActive("Ambrosia Sans", false);
@@ -9355,6 +9368,9 @@ Item {
             const fbAlert = findByType(win.contentItem, "focusedIndex");
             verify(smartSheet !== null);
             verify(fbAlert !== null);
+            // Dismiss any alerts left open from earlier steps (Round YU queued Alert preserves them).
+            while (fbAlert.visible)
+                fbAlert.answer(fbAlert.buttons[0]?.role ?? "ok");
             win.smartCollectionsCorrupt = true;
             win.newSmartCollection();
             verify(smartSheet.visible);
@@ -9391,6 +9407,62 @@ Item {
             compare(smartSheet.visible, false);
             compare(win.smartCollections.length, 1);
             compare(win.smartCollections[0].name, "Display Faces");
+
+            // 8b) Round AAQ: SmartCollectionSheet in-place ListModel preserves valInput delegate & focus
+            //     across keystrokes (repro of Repeater teardown bug), plus refused cases.
+            const findValInput = (root) => {
+                if (!root) return null;
+                if (root.toString().indexOf("QQuickTextInput") >= 0 && root.text !== smartSheet.collectionName)
+                    return root;
+                if (root.contentItem) {
+                    const hitC = findValInput(root.contentItem);
+                    if (hitC) return hitC;
+                }
+                const kids = root.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findValInput(kids[i]);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            win.newSmartCollection();
+            verify(smartSheet.visible);
+            compare(smartSheet.collectionName, "Unnamed Collection");
+            compare(smartSheet.rules.length, 1);
+            // Refused: removing the only remaining rule must be ignored
+            smartSheet.removeRuleAt(0);
+            compare(smartSheet.rules.length, 1);
+            // Accepted: typing into rule value mutates ListModel in place without destroying valInput or losing focus
+            const valInpBefore = findValInput(smartSheet);
+            verify(valInpBefore !== null);
+            win.requestActivate();
+            valInpBefore.forceActiveFocus();
+            verify(valInpBefore.focus);
+            smartSheet.updateRule(0, { value: "A" });
+            smartSheet.updateRule(0, { value: "Ambrosia" });
+            const valInpAfter = findValInput(smartSheet);
+            verify(valInpAfter === valInpBefore);
+            verify(valInpAfter.focus);
+            compare(valInpAfter.text, "Ambrosia");
+            // Accepted: add a 2nd rule, then remove it cleanly
+            smartSheet.addRuleAfter(0);
+            compare(smartSheet.rules.length, 2);
+            smartSheet.removeRuleAt(1);
+            compare(smartSheet.rules.length, 1);
+            // Refused: Cancel / dismiss does not create a smart collection
+            const countBeforeCancel = win.smartCollections.length;
+            smartSheet.dismiss();
+            compare(smartSheet.visible, false);
+            compare(win.smartCollections.length, countBeforeCancel);
+            // Refused blank name: whitespace-only name falls back to "Unnamed Collection"
+            win.newSmartCollection();
+            smartSheet.collectionName = "   ";
+            smartSheet.updateRule(0, { value: "Mono" });
+            smartSheet.submit();
+            compare(smartSheet.visible, false);
+            compare(win.smartCollections.length, countBeforeCancel + 1);
+            compare(win.smartCollections[win.smartCollections.length - 1].name, "Unnamed Collection");
+            compare(win.smartCollections[win.smartCollections.length - 1].rules[0].value, "Mono");
 
             // 9) Round WV: 0, 1, and 500 font families scale cleanly
             Library.extraFamilies = [];

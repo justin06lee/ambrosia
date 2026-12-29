@@ -11,6 +11,7 @@ Rectangle {
     property bool primary: false
     property bool onAlert: false
     property bool onFooter: false
+    property bool onSheet: false
     signal clicked()
 
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
@@ -19,6 +20,7 @@ Rectangle {
     color: !enabled ? (Theme.dark ? "#3f3a39" : "#e3e2e1")
                     : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                     : (tap.pressed ? (Theme.dark ? "#4a4746" : "#d6d5d4")
+                      : onSheet ? (Theme.dark ? "#3b3838" : "#efefef")
                       : onFooter ? (Theme.dark ? "#4d4949" : "#d9d8d7")
                       : onAlert ? (Theme.dark ? "#565656" : "#e2e2e2")
                       : (Theme.dark ? "#3d3a3a" : "#e3e2e1"))
