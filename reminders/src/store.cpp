@@ -1,4 +1,5 @@
 #include "store.h"
+#include "../../kit/docmeta.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -114,11 +115,12 @@ QVariantList Store::read() const
 
 bool Store::write(const QString &id, const QString &text)
 {
-    const QString path = file(id);
-    if (path.isEmpty() || !QDir().mkpath(m_root))
+    const QString rawPath = file(id);
+    if (rawPath.isEmpty() || !QDir().mkpath(m_root))
         return false;
+    const QString path = DocMeta::resolveSaveTarget(rawPath);
     const QFileInfo existing(path);
-    if (existing.exists() && (!existing.isFile() || existing.size() > largest))
+    if (existing.exists() && (!existing.isFile() || existing.size() > largest || !existing.isWritable()))
         return false;
     // Whole or not at all: a list is never left half written.
     QSaveFile target(path);
@@ -126,11 +128,15 @@ bool Store::write(const QString &id, const QString &text)
         return false;
     target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = text.toUtf8();
-    if (target.write(bytes) != bytes.size()) {
+    if (target.write(bytes) != bytes.size() || !target.flush()
+        || (target.handle() >= 0 && ::fsync(target.handle()) != 0)) {
         target.cancelWriting();
         return false;
     }
-    return target.commit();
+    if (!target.commit())
+        return false;
+    DocMeta::fsyncParentDir(path);
+    return true;
 }
 
 bool Store::remove(const QString &id)
@@ -169,19 +175,26 @@ QVariantList Store::readTemplates() const
 
 bool Store::writeTemplate(const QString &id, const QString &text)
 {
-    const QString path = templateFile(id);
-    if (path.isEmpty() || !QDir().mkpath(m_root + QStringLiteral("/templates")))
+    const QString rawPath = templateFile(id);
+    if (rawPath.isEmpty() || !QDir().mkpath(m_root + QStringLiteral("/templates")))
+        return false;
+    const QString path = DocMeta::resolveSaveTarget(rawPath);
+    if (DocMeta::isLocked(path))
         return false;
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
     target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = text.toUtf8();
-    if (target.write(bytes) != bytes.size()) {
+    if (target.write(bytes) != bytes.size() || !target.flush()
+        || (target.handle() >= 0 && ::fsync(target.handle()) != 0)) {
         target.cancelWriting();
         return false;
     }
-    return target.commit();
+    if (!target.commit())
+        return false;
+    DocMeta::fsyncParentDir(path);
+    return true;
 }
 
 bool Store::removeTemplate(const QString &id)
