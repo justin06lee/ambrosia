@@ -1200,6 +1200,7 @@ Window {
                     cellWidth: 184
                     cellHeight: 222
                     model: Library.albums
+                    ScrollKeeper { scopeKey: win.section + "|" + win.searchQuery }
 
                     // Empty library state
                     Column {
@@ -1343,6 +1344,7 @@ Window {
                         }
                         return Library.tracks;
                     }
+                    ScrollKeeper { scopeKey: win.section + "|" + win.selectedAlbum + "|" + win.selectedPlaylist + "|" + win.searchQuery }
 
                     readonly property int rowHeight: Prefs.listSize === "large" ? 56 : Prefs.listSize === "medium" ? 50 : 44
                     readonly property int titleFontSize: Prefs.listSize === "large" ? 15 : Prefs.listSize === "medium" ? 14 : 13
@@ -1607,6 +1609,7 @@ Window {
                         height: parent.height - 84
                         clip: true
                         model: Library.artists
+                        ScrollKeeper { scopeKey: "artists" }
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool sel: win.selectedArtist === modelData.artist
@@ -1652,6 +1655,7 @@ Window {
                         height: parent.height - 84
                         clip: true
                         model: win.selectedArtist ? Library.tracksForArtist(win.selectedArtist) : (Library.artists.length > 0 ? Library.tracksForArtist(Library.artists[0].artist) : [])
+                        ScrollKeeper { scopeKey: win.selectedArtist }
                         delegate: Rectangle {
                             required property int index
                             required property var modelData
@@ -1692,6 +1696,7 @@ Window {
                     clip: true
                     cellWidth: 184; cellHeight: 204
                     model: Library.playlists
+                    ScrollKeeper { scopeKey: "playlists" }
                     delegate: Item {
                         required property var modelData
                         width: 168; height: 192
@@ -1859,6 +1864,7 @@ Window {
                     anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 42; bottom: parent.bottom; bottomMargin: 8 }
                     clip: true
                     model: Library.queue
+                    ScrollKeeper { scopeKey: "queue" }
                     delegate: Rectangle {
                         required property int index
                         required property var modelData

@@ -28,6 +28,7 @@ Item {
         bottomMargin: 18
         spacing: Look.sampleGap
         model: pane.window.listedFamilies
+        ScrollKeeper { scopeKey: pane.window.section + "|" + pane.window.filterSource + "|" + pane.window.filterFormat + "|" + pane.window.filterStatus + "|" + (pane.window.filterMono ? "m1" : "m0") }
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         Controls.ScrollBar.vertical: ScrollThumb {}

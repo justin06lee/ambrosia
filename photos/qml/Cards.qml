@@ -54,6 +54,7 @@ Item {
         cellWidth: pane.cardWidth + Look.cardGap
         cellHeight: pane.cardHeight + Look.cardGap
         model: pane.groups
+        ScrollKeeper { scopeKey: pane.years ? "years" : "months"; active: pane.settled }
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         Controls.ScrollBar.vertical: ScrollThumb {

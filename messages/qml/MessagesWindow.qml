@@ -855,6 +855,9 @@ Window {
                     clip: true
                     spacing: 2
                     model: win.visibleChats
+                    ScrollKeeper {
+                        scopeKey: win.searchQuery + "|" + win.chatFilter
+                    }
 
                     delegate: Item {
                         id: chatRow
@@ -1601,6 +1604,10 @@ Window {
                     });
                 }
                 model: visibleMessages
+                ScrollKeeper {
+                    scopeKey: MessagesClient.activeChatGuid
+                    stickToBottom: true
+                }
                 footer: Column {
                     width: msgList.width
                     visible: win.activeScheduled.length > 0
