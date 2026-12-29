@@ -39,6 +39,16 @@ Item {
     property string awaited: ""
     // Path of the item currently being renamed inline ("" when not renaming).
     property string renaming: ""
+    property bool draggingIcon: false
+    property var stableShown: []
+    function syncStableShown() {
+        if (renaming === "" && !draggingIcon)
+            stableShown = shown;
+    }
+    onShownChanged: syncStableShown()
+    onRenamingChanged: if (renaming === "") syncStableShown()
+    onDraggingIconChanged: if (!draggingIcon) syncStableShown()
+    Component.onCompleted: stableShown = shown
     // Incremental type-to-select buffer on the Desktop.
     property string typed: ""
     Timer {
@@ -1074,7 +1084,7 @@ Item {
     }
 
     Repeater {
-        model: desk.shown
+        model: desk.stableShown
 
         Item {
             id: thing
@@ -1367,6 +1377,13 @@ Item {
                 // let go, so that several can be dragged together.
                 property bool narrow: false
                 property bool movedFree: false
+                Connections {
+                    target: area.drag
+                    function onActiveChanged() {
+                        desk.draggingIcon = area.drag.active;
+                    }
+                }
+                Component.onDestruction: if (area.drag.active) desk.draggingIcon = false
 
                 onPressed: mouse => {
                     if (thing.isStack) {

@@ -133,6 +133,7 @@ Item {
                 ListView {
                     anchors.fill: parent
                     model: root.keywords
+                    ScrollKeeper { scopeKey: "keywords" }
                     delegate: Rectangle {
                         objectName: "kwRow_" + index
                         required property var modelData

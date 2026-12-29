@@ -22,6 +22,17 @@ Item {
 
     required property var window
     readonly property bool front: window.looksActive
+    property var stableHeadings: []
+    function syncStableHeadings() {
+        if (window && window.editingSection === "")
+            stableHeadings = (window.flat || []).filter(each => each.kind === "heading");
+    }
+    Connections {
+        target: pane.window
+        function onFlatChanged() { pane.syncStableHeadings(); }
+        function onEditingSectionChanged() { pane.syncStableHeadings(); }
+    }
+    Component.onCompleted: syncStableHeadings()
 
     function take() {
         keys.forceActiveFocus();
@@ -376,7 +387,7 @@ Item {
         }
 
         Repeater {
-            model: pane.window.flat.filter(each => each.kind === "heading")
+            model: pane.stableHeadings
             Item {
                 id: heading
                 required property var modelData

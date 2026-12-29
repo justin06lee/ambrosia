@@ -24,6 +24,22 @@ Item {
         "Rock", "Small Speakers", "Spoken Word", "Treble Booster",
         "Treble Reducer", "Vocal Booster"
     ]
+    ListModel { id: presetsModel }
+    function syncPresets() {
+        const src = Array.isArray(presets) ? presets : [];
+        const common = Math.min(presetsModel.count, src.length);
+        for (let i = 0; i < common; ++i) {
+            const val = String(src[i] ?? "");
+            if (presetsModel.get(i).label !== val)
+                presetsModel.setProperty(i, "label", val);
+        }
+        while (presetsModel.count > src.length)
+            presetsModel.remove(presetsModel.count - 1);
+        for (let i = common; i < src.length; ++i)
+            presetsModel.append({ label: String(src[i] ?? "") });
+    }
+    onPresetsChanged: syncPresets()
+    Component.onCompleted: syncPresets()
     property int selectedIndex: -1
     property int editingIndex: -1
 
@@ -150,11 +166,12 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 1
                 clip: true
-                model: sheet.presets
+                model: presetsModel
                 delegate: Rectangle {
                     id: row
                     required property int index
-                    required property string modelData
+                    required property string label
+                    readonly property string modelData: label
                     readonly property bool sel: index === sheet.selectedIndex
                     width: presetList.width
                     height: 22

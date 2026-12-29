@@ -18,6 +18,18 @@ Item {
     readonly property bool front: window.looksActive
     readonly property bool dragging: false
     readonly property real rowsTop: Look.toolbar + Look.rowsTop
+    property var stableParts: []
+    function syncStableParts() {
+        if (window && window.editing === "" && window.editingSection === "")
+            stableParts = window.parts || [];
+    }
+    Connections {
+        target: columnsPane.window
+        function onPartsChanged() { columnsPane.syncStableParts(); }
+        function onEditingChanged() { columnsPane.syncStableParts(); }
+        function onEditingSectionChanged() { columnsPane.syncStableParts(); }
+    }
+    Component.onCompleted: syncStableParts()
 
     function take() {
         keys.forceActiveFocus();
@@ -169,7 +181,7 @@ Item {
             spacing: 12
 
             Repeater {
-                model: columnsPane.window.parts
+                model: columnsPane.stableParts
                 delegate: Rectangle {
                     id: colBox
                     required property var modelData
