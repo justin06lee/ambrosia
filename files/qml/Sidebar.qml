@@ -71,7 +71,7 @@ Item {
         id: pane
         anchors.fill: parent
         radius: Finder.sidebarRadius
-        material: "regular"
+        material: Theme.dark && whole ? "regular_dark" : "regular"
         visible: !Theme.reduceTransparency && panel.color.a < 1
     }
 
@@ -82,10 +82,6 @@ Item {
         color: sidebar.clear ? Finder.sidebarGlass : Finder.sidebar
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         border.color: Finder.sidebarRim
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
-        }
     }
 
     TrafficLights {

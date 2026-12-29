@@ -23,11 +23,7 @@ Item {
     readonly property bool glassy: pane.available
     readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.settings.looksActive
     readonly property int room: 24
-    property color fillTint: clear ? Look.sidebarGlass : Look.sidebar
-
-    Behavior on fillTint {
-        ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
-    }
+    readonly property color fillTint: clear ? Look.sidebarGlass : Look.sidebar
 
     // Floating-mode shadow (unused when flush).
     Item {
@@ -86,26 +82,19 @@ Item {
         width: sidebar.flush ? sidebar.width + Look.windowRadius : sidebar.width
         height: sidebar.height
         radius: sidebar.flush ? Look.windowRadius : Look.sidebarRadius
-        material: "regular"
+        material: Theme.dark && whole ? "regular_dark" : "regular"
         visible: !Theme.reduceTransparency && sidebar.fillTint.a < 1
     }
 
     // Flush sidebar fill: rounded on the left corners, square on the right.
-    Shape {
+    Rectangle {
         visible: sidebar.flush
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: sidebar.fillTint
-            PathSvg {
-                readonly property real r: Look.windowRadius
-                readonly property real w: sidebar.width
-                readonly property real h: sidebar.height
-                path: w < 4 || h < 4 ? ""
-                    : `M${r} 0H${w}V${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
-            }
-        }
+        color: sidebar.fillTint
+        topLeftRadius: Look.windowRadius
+        bottomLeftRadius: Look.windowRadius
+        topRightRadius: 0
+        bottomRightRadius: 0
     }
     Rectangle {
         visible: sidebar.flush

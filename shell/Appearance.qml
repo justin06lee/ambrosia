@@ -107,9 +107,23 @@ Singleton {
         // What GTK 3 reads may be from before this session, or another's.
         function onLoadedChanged() {
             if (Settings.loaded) {
+                if (Settings.appearance === "dark" && !Settings.dark)
+                    Settings.dark = true;
+                else if (Settings.appearance === "light" && Settings.dark)
+                    Settings.dark = false;
                 appearance.tellGtk();
                 appearance.syncAllKdeGlobals();
             }
+        }
+        // Keep Settings.dark in sync if an external tool (e.g. tenet-check.sh or
+        // hand-editing settings.json) changes only "appearance" to "light"/"dark".
+        function onAppearanceChanged() {
+            if (!Settings.loaded)
+                return;
+            if (Settings.appearance === "dark" && !Settings.dark)
+                Settings.dark = true;
+            else if (Settings.appearance === "light" && Settings.dark)
+                Settings.dark = false;
         }
         // A scheme brings its own accent, so the chosen one goes on after it.
         function onDarkChanged() {

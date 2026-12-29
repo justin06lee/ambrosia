@@ -14,14 +14,7 @@ Item {
 
     readonly property bool glassy: pane.available
     readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.finder.looksActive
-    property bool settled: false
-    Component.onCompleted: Qt.callLater(() => sidebar.settled = true)
-    property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
-
-    Behavior on fillTint {
-        enabled: sidebar.settled && !Theme.reduceMotion
-        ColorAnimation { duration: 120 }
-    }
+    readonly property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
 
     // Extend the GlassPane by windowRadius to the right under the opaque
     // content Backing so the visible glass has rounded left corners and a
@@ -33,28 +26,21 @@ Item {
         width: sidebar.width + Finder.windowRadius
         height: sidebar.height
         radius: Finder.windowRadius
-        material: "regular"
+        material: Theme.dark && whole ? "regular_dark" : "regular"
         visible: !Theme.reduceTransparency && sidebar.fillTint.a < 1
     }
 
     readonly property bool isSavePanel: sidebar.finder.isPanel && sidebar.finder.panelKind === "save"
 
     // Rounded where the window is, square against the folder.
-    Shape {
+    Rectangle {
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: sidebar.fillTint
-            PathSvg {
-                readonly property real r: sidebar.finder.full ? 0 : Finder.windowRadius
-                readonly property real w: sidebar.width
-                readonly property real h: sidebar.height
-                path: w < 4 || h < 4 ? ""
-                    : r <= 0 ? `M0 0H${w}V${h}H0Z`
-                    : `M${r} 0H${w}V${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
-            }
-        }
+        color: sidebar.fillTint
+        readonly property real r: sidebar.finder.full ? 0 : Finder.windowRadius
+        topLeftRadius: r
+        bottomLeftRadius: r
+        topRightRadius: 0
+        bottomRightRadius: 0
     }
 
     // Expanded Save panel top 32pt titlebar strip over the sidebar (close/min disabled, zoom green active)
