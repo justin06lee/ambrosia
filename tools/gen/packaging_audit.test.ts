@@ -1,0 +1,102 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dir, "../..");
+const PKGBUILD = readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8");
+const QS_PKGBUILD = readFileSync(join(ROOT, "packaging/quickshell/PKGBUILD"), "utf8");
+
+function extractFunction(src: string, fnName: string): string {
+  const re = new RegExp(`^${fnName}\\(\\)\\s*\\{([\\s\\S]*?)^\\}`, "m");
+  const m = src.match(re);
+  expect(m, `missing function ${fnName}()`).not.toBeNull();
+  return m![1]!;
+}
+
+function stripComments(block: string): string {
+  return block.replace(/#[^\n]*/g, "");
+}
+
+describe("Arch packaging audit (Round ACX)", () => {
+  test("both PKGBUILDs declare x86_64 and aarch64 and pkgver() works without .git", () => {
+    expect(PKGBUILD).toMatch(/^arch=\(x86_64 aarch64\)/m);
+    expect(QS_PKGBUILD).toMatch(/^arch=\(x86_64 aarch64\)/m);
+    const pkgverFn = extractFunction(PKGBUILD, "pkgver");
+    expect(pkgverFn).toContain("[ -d .git ]");
+    expect(pkgverFn).toContain("$pkgver");
+  });
+
+  test("every split package in pkgname=() has a matching package_*() and quickshell provides quickshell-dbusmenu-source", () => {
+    const m = PKGBUILD.match(/^pkgname=\(([\s\S]*?)\)/m);
+    expect(m).not.toBeNull();
+    const names = stripComments(m![1]!).trim().split(/\s+/).filter(Boolean);
+    expect(names.length).toBe(23);
+    for (const name of names) {
+      expect(PKGBUILD).toContain(`package_${name}()`);
+    }
+    expect(QS_PKGBUILD).toMatch(/^provides=\(quickshell-dbusmenu-source\)/m);
+  });
+
+  test("ambrosia-shell declares required runtime CLI & protocol dependencies", () => {
+    const shellBody = extractFunction(PKGBUILD, "package_ambrosia-shell");
+    const dm = shellBody.match(/depends=\(([\s\S]*?)\)/);
+    expect(dm).not.toBeNull();
+    const deps = new Set(stripComments(dm![1]!).trim().split(/\s+/).filter(Boolean));
+    for (const req of [
+      "ambrosia-theme",
+      "ambrosia-decoration",
+      "ambrosia-style",
+      "ambrosia-input",
+      "ambrosia-glass",
+      "quickshell-dbusmenu-source",
+      "wl-clipboard",
+      "libnotify",
+      "noto-fonts-emoji",
+      "python",
+    ]) {
+      expect(deps.has(req), `ambrosia-shell missing depends: ${req}`).toBe(true);
+    }
+  });
+
+  test("every session/*.desktop file is packaged by ambrosia-shell and every session symlink resolves", () => {
+    const shellBody = extractFunction(PKGBUILD, "package_ambrosia-shell");
+    const sessionDesktops = readdirSync(join(ROOT, "session")).filter((f) => f.endsWith(".desktop"));
+    expect(sessionDesktops.length).toBeGreaterThanOrEqual(15);
+    for (const file of sessionDesktops) {
+      expect(shellBody, `session/${file} not installed by package_ambrosia-shell`).toContain(`session/${file}`);
+    }
+
+    const walk = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        const st = lstatSync(full);
+        if (st.isSymbolicLink()) out.push(full);
+        else if (st.isDirectory()) out.push(...walk(full));
+      }
+      return out;
+    };
+    const symlinks = walk(join(ROOT, "session"));
+    expect(symlinks.length).toBeGreaterThan(0);
+    for (const link of symlinks) {
+      const target = resolve(dirname(link), readlinkSync(link));
+      expect(existsSync(target), `broken session symlink: ${link} -> ${target}`).toBe(true);
+    }
+  });
+
+  test("every backup=() entry corresponds to an installed /etc file in its package", () => {
+    const pkgMatches = [...PKGBUILD.matchAll(/^package_(ambrosia-[a-z0-9-]+)\(\)\s*\{([\s\S]*?)^\}/gm)];
+    let checked = 0;
+    for (const [, name, body] of pkgMatches) {
+      const bm = body!.match(/backup=\(([\s\S]*?)\)/);
+      if (!bm) continue;
+      const entries = stripComments(bm[1]!).trim().split(/\s+/).filter(Boolean);
+      for (const rel of entries) {
+        checked++;
+        const base = rel.split("/").pop()!;
+        expect(body!, `${name} backup entry ${rel} not installed in package_${name}`).toContain(base);
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(10);
+  });
+});

@@ -28,8 +28,8 @@ pkgname=(ambrosia-keyring ambrosia-theme ambrosia-decoration ambrosia-style ambr
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="A Linux desktop that looks and moves as one thing"
-# x86_64 for ambrosia-files, ambrosia-settings, ambrosia-calculator, ambrosia-preview, ambrosia-textedit, ambrosia-activity-monitor, ambrosia-fontbook, ambrosia-disk-utility, ambrosia-notes, ambrosia-reminders, ambrosia-calendar, ambrosia-photos, ambrosia-decoration, ambrosia-style, ambrosia-input and ambrosia-glass; the rest are arch=(any).
-arch=(x86_64)
+# x86_64/aarch64 for native CMake targets; the rest are arch=(any).
+arch=(x86_64 aarch64)
 url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
 makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive libcups freetype2 purpose sonnet
@@ -41,7 +41,11 @@ _root="$(realpath "$startdir/..")"
 
 pkgver() {
   cd "$_root"
-  printf '0.1.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  if [ -d .git ]; then
+    printf '0.1.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  else
+    printf '%s' "$pkgver"
+  fi
 }
 
 _cmake_build() {
@@ -197,7 +201,7 @@ package_ambrosia-shell() {
   # one and draws with the other. ambrosia-glass: the shell's QML imports
   # its module, and the session's kwinrc switches its effect on.
   depends=(ambrosia-theme ambrosia-decoration ambrosia-style ambrosia-input ambrosia-glass quickshell-dbusmenu-source kwin plasma-workspace kde-cli-tools kconfig dbus
-           qt6-svg qt6-imageformats upower dconf wl-clipboard noto-fonts-emoji python)
+           qt6-svg qt6-imageformats upower dconf wl-clipboard libnotify noto-fonts-emoji python)
   backup=(etc/xdg/ambrosia/kdeglobals etc/xdg/ambrosia/kwinrc etc/xdg/ambrosia/kwinrulesrc
           etc/xdg/ambrosia/breezerc etc/xdg/ambrosia/mimeapps.list etc/xdg/ambrosia/kcminputrc
           etc/xdg/ambrosia/konsolerc)
