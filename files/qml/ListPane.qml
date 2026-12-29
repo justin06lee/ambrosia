@@ -28,32 +28,42 @@ FocusScope {
     readonly property real effKindW: (searchColumns || finder.listShowKind) ? kindW : 0
     readonly property real effSizeW: (!searchColumns && finder.listShowSize) ? sizeW : 0
     readonly property real effDateW: (searchColumns || finder.listShowDate) ? dateW : 0
+    // Keep Name readable (matching macOS Finder's list view on narrow / half-tile
+    // windows): when secondary columns would crush Name below minNameEnd, extend
+    // the table width and allow horizontal scrolling instead of squeezing Name.
+    readonly property real minNameEnd: Finder.nameText + 180
+    readonly property real secondaryW: searchColumns ? (dateW + kindW) : (effDateW + effSizeW + effKindW)
+    readonly property real tableRight: Math.max(stripeRight - 1, minNameEnd + secondaryW)
+    readonly property real tableStripeRight: tableRight + 1
+    readonly property real maxScrollX: Math.max(0, tableStripeRight + Finder.rowInsetRight - width)
+    property real scrollX: 0
+    onMaxScrollXChanged: if (scrollX > maxScrollX) scrollX = maxScrollX
     // In Open/Save panels macOS 27.3 orders columns: Name | Size | Kind | Date Added.
-    readonly property real dateX: isPanel ? (stripeRight - 1 - effDateW) : (sizeX - effDateW)
-    readonly property real kindX: isPanel ? (dateX - effKindW) : (stripeRight - 1 - effKindW)
+    readonly property real dateX: isPanel ? (tableRight - effDateW) : (sizeX - effDateW)
+    readonly property real kindX: isPanel ? (dateX - effKindW) : (tableRight - effKindW)
     readonly property real sizeX: isPanel ? (kindX - effSizeW) : (kindX - effSizeW)
     // Search results take Finder's columns instead: Name, Kind and Date
     // Last Opened (the Date column's width, with what it shows changed).
     readonly property bool searchColumns: finder.searching
-    readonly property real openedX: stripeRight - 1 - dateW
+    readonly property real openedX: tableRight - dateW
     readonly property real kindSearchX: openedX - kindW
     readonly property real nameEnd: searchColumns ? kindSearchX : (isPanel ? sizeX : dateX)
     readonly property var columns: searchColumns ? [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: kindSearchX },
         { column: "kind", title: "Kind", left: kindSearchX, textX: kindSearchX + 7, end: openedX },
-        { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: stripeRight - 1 },
+        { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: tableRight },
     ] : isPanel ? [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: sizeX },
     ].concat(
         finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
         finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: dateX }] : [],
-        finder.listShowDate ? [{ column: "date", title: "Date Added", left: dateX, textX: dateX + 7, end: stripeRight - 1 }] : []
+        finder.listShowDate ? [{ column: "date", title: "Date Added", left: dateX, textX: dateX + 7, end: tableRight }] : []
     ) : [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
     ].concat(
         finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 5.5, end: sizeX }] : [],
         finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.0, end: kindX }] : [],
-        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 5.5, end: stripeRight - 1 }] : []
+        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 5.5, end: tableRight }] : []
     )
 
     // A divider trades width between the columns either side of it; the
@@ -66,7 +76,7 @@ FocusScope {
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         if (searchColumns) {
             if (divider === 1) {
-                const room = stripeRight - from.date - Finder.nameText - min.name;
+                const room = tableStripeRight - from.date - Finder.nameText - min.name;
                 kindW = clamp(from.kind - dx, min.kind, Math.max(min.kind, room));
             } else {
                 const d = clamp(dx, min.kind - from.kind, from.date - min.date);
@@ -76,7 +86,7 @@ FocusScope {
             return;
         }
         if (divider === 1) {
-            const room = stripeRight - from.kind - from.size - Finder.nameText - min.name;
+            const room = tableStripeRight - from.kind - from.size - Finder.nameText - min.name;
             dateW = clamp(from.date - dx, min.date, Math.max(min.date, room));
         } else if (divider === 2) {
             const d = clamp(dx, min.date - from.date, from.size - min.size);
@@ -152,112 +162,124 @@ FocusScope {
             color: pane.isPanel ? pane.panelGround : Finder.listHeaderFill
         }
 
-        Repeater {
-            model: pane.columns
+        Item {
+            id: headerColumnsClip
+            anchors.fill: parent
+            clip: true
+
             Item {
-                id: column
-                required property var modelData
-                required property int index
-                readonly property bool sorted: pane.model.sortColumn === modelData.column
-                readonly property real textX: modelData.textX
-                readonly property real end: modelData.end
-                x: modelData.left
-                width: end - x
-                height: header.height
-                activeFocusOnTab: true
-                Accessible.role: Accessible.ColumnHeader
-                Accessible.name: modelData.title + (sorted ? (pane.model.ascending ? ", sorted ascending" : ", sorted descending") : "")
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        const col = column.modelData.column;
-                        if (pane.finder && typeof pane.finder.sortBy === "function") {
-                            const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
-                            pane.finder.sortBy(col, asc);
-                        } else if (column.sorted) {
-                            pane.model.ascending = !pane.model.ascending;
-                        } else {
-                            pane.model.sortColumn = col;
+                x: -pane.scrollX
+                width: pane.tableStripeRight + Finder.rowInsetRight
+                height: parent.height
+
+                Repeater {
+                    model: pane.columns
+                    Item {
+                        id: column
+                        required property var modelData
+                        required property int index
+                        readonly property bool sorted: pane.model.sortColumn === modelData.column
+                        readonly property real textX: modelData.textX
+                        readonly property real end: modelData.end
+                        x: modelData.left
+                        width: end - x
+                        height: header.height
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.ColumnHeader
+                        Accessible.name: modelData.title + (sorted ? (pane.model.ascending ? ", sorted ascending" : ", sorted descending") : "")
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                const col = column.modelData.column;
+                                if (pane.finder && typeof pane.finder.sortBy === "function") {
+                                    const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
+                                    pane.finder.sortBy(col, asc);
+                                } else if (column.sorted) {
+                                    pane.model.ascending = !pane.model.ascending;
+                                } else {
+                                    pane.model.sortColumn = col;
+                                }
+                                event.accepted = true;
+                            }
                         }
-                        event.accepted = true;
+                        Rectangle {
+                            visible: column.activeFocus && column.focusReason === Qt.TabFocusReason
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            radius: 4
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.accent.bg
+                        }
+
+                        Label {
+                            x: column.textX - column.x
+                            width: column.width - x - (column.sorted ? 20 : 4)
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 1.5
+                            text: column.modelData.title
+                            style: Theme.text.caption
+                            elide: Text.ElideRight
+                            font.weight: column.sorted ? 700 : 600
+                            color: column.sorted ? Finder.listHeaderSortedInk : Finder.listHeaderInk
+                        }
+                        Glyph {
+                            visible: column.sorted
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 1.5
+                            name: pane.model.ascending ? "sortUp" : "sortDown"
+                            size: 12
+                            color: Finder.listHeaderSortedInk
+                        }
+                        Rectangle {
+                            visible: column.index > 0
+                            y: 8
+                            width: 1
+                            height: 16
+                            color: Finder.listHeaderDivider
+                        }
+                        TapHandler {
+                            onTapped: (point) => {
+                                if (column.index > 0 && point.position.x < 5)
+                                    return; // the divider
+                                const col = column.modelData.column;
+                                if (pane.finder && typeof pane.finder.sortBy === "function") {
+                                    const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
+                                    pane.finder.sortBy(col, asc);
+                                } else if (column.sorted) {
+                                    pane.model.ascending = !pane.model.ascending;
+                                } else {
+                                    pane.model.sortColumn = col;
+                                }
+                            }
+                        }
+                        // The divider on the column's left: drag to resize.
+                        Item {
+                            visible: column.index > 0
+                            x: -4
+                            width: 9
+                            height: parent.height
+                            HoverHandler { cursorShape: Qt.SizeHorCursor }
+                            DragHandler {
+                                target: null
+                                yAxis.enabled: false
+                                cursorShape: Qt.SizeHorCursor
+                                onActiveChanged: if (active) pane.startResize()
+                                onTranslationChanged: if (active) pane.resize(column.index, translation.x)
+                            }
+                        }
                     }
                 }
+                // Rightmost column edge divider (end of Kind column, x = tableRight).
                 Rectangle {
-                    visible: column.activeFocus && column.focusReason === Qt.TabFocusReason
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    radius: 4
-                    color: "transparent"
-                    border.width: 2
-                    border.color: Theme.accent.bg
-                }
-
-                Label {
-                    x: column.textX - column.x
-                    width: column.width - x - (column.sorted ? 20 : 4)
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 1.5
-                    text: column.modelData.title
-                    style: Theme.text.caption
-                    elide: Text.ElideRight
-                    font.weight: column.sorted ? 700 : 600
-                    color: column.sorted ? Finder.listHeaderSortedInk : Finder.listHeaderInk
-                }
-                Glyph {
-                    visible: column.sorted
-                    anchors.right: parent.right
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 1.5
-                    name: pane.model.ascending ? "sortUp" : "sortDown"
-                    size: 12
-                    color: Finder.listHeaderSortedInk
-                }
-                Rectangle {
-                    visible: column.index > 0
+                    x: pane.tableRight
                     y: 8
                     width: 1
                     height: 16
                     color: Finder.listHeaderDivider
                 }
-                TapHandler {
-                    onTapped: (point) => {
-                        if (column.index > 0 && point.position.x < 5)
-                            return; // the divider
-                        const col = column.modelData.column;
-                        if (pane.finder && typeof pane.finder.sortBy === "function") {
-                            const asc = column.sorted ? !pane.model.ascending : (col === "name" || col === "kind");
-                            pane.finder.sortBy(col, asc);
-                        } else if (column.sorted) {
-                            pane.model.ascending = !pane.model.ascending;
-                        } else {
-                            pane.model.sortColumn = col;
-                        }
-                    }
-                }
-                // The divider on the column's left: drag to resize.
-                Item {
-                    visible: column.index > 0
-                    x: -4
-                    width: 9
-                    height: parent.height
-                    HoverHandler { cursorShape: Qt.SizeHorCursor }
-                    DragHandler {
-                        target: null
-                        yAxis.enabled: false
-                        cursorShape: Qt.SizeHorCursor
-                        onActiveChanged: if (active) pane.startResize()
-                        onTranslationChanged: if (active) pane.resize(column.index, translation.x)
-                    }
-                }
             }
-        }
-        // Rightmost column edge divider (end of Kind column, x = stripeRight - 1).
-        Rectangle {
-            x: pane.stripeRight - 1
-            y: 8
-            width: 1
-            height: 16
-            color: Finder.listHeaderDivider
         }
         Rectangle {
             anchors.bottom: parent.bottom
@@ -427,11 +449,12 @@ FocusScope {
                 if (row < 0 || !pane.model.isDirAt(row))
                     return false;
                 const depth = list.itemAtIndex(row)?.depth ?? 0;
-                return Math.abs(x - (Finder.disclosureX + depth * Finder.indent)) <= 9;
+                return Math.abs((x + pane.scrollX) - (Finder.disclosureX + depth * Finder.indent)) <= 9;
             }
             function onName(row, x) {
                 const item = list.itemAtIndex(row);
-                return item !== null && x >= item.nameStart && x <= item.nameEnd;
+                const sx = x + pane.scrollX;
+                return item !== null && sx >= item.nameStart && sx <= item.nameEnd;
             }
 
             Controls.ScrollBar.vertical: Controls.ScrollBar {
@@ -473,6 +496,7 @@ FocusScope {
 
                 width: list.width
                 height: pane.rowH
+                clip: true
 
                 Rectangle {
                     x: pane.stripeLeft
@@ -486,6 +510,12 @@ FocusScope {
                 readonly property color softInk: selected && pane.finder.looksActive ? Theme.accent.fg : Finder.listSecondaryInk
 
                 readonly property real indent: depth * Finder.indent
+
+                Item {
+                    id: rowScroll
+                    x: -pane.scrollX
+                    width: pane.tableStripeRight + Finder.rowInsetRight
+                    height: parent.height
 
                 Glyph {
                     visible: rowItem.isDir
@@ -521,7 +551,7 @@ FocusScope {
                     id: nameLabel
                     visible: !rowItem.renaming
                     x: Finder.nameText + (pane.largeIcon ? 16 : 0) + rowItem.indent
-                    width: pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0)
+                    width: Math.max(0, pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0))
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     font.pixelSize: pane.rowTextSize
@@ -533,7 +563,7 @@ FocusScope {
                 Loader {
                     active: rowItem.renaming
                     x: nameLabel.x - 5
-                    width: Math.min(item ? item.implicitWidth : 0, pane.nameEnd - x - 4)
+                    width: Math.min(item ? item.implicitWidth : 0, Math.max(0, pane.nameEnd - x - 4))
                     height: Math.min(Finder.row, pane.rowH) - 2
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: RenameField {
@@ -580,6 +610,60 @@ FocusScope {
                     elide: Text.ElideMiddle
                     color: rowItem.softInk
                     TextMetrics { id: kindFull; font: kindLabel.font; text: rowItem.kind }
+                }
+                }
+            }
+        }
+        // Horizontal scrolling when the window is narrower than Name + secondary columns.
+        WheelHandler {
+            enabled: pane.maxScrollX > 0
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: (event) => {
+                let dx = event.pixelDelta.x !== 0 ? -event.pixelDelta.x
+                    : (event.angleDelta.x !== 0 ? -event.angleDelta.x / 2
+                        : ((event.modifiers & Qt.ShiftModifier) && event.angleDelta.y !== 0 ? -event.angleDelta.y / 2 : 0));
+                if (dx === 0) {
+                    event.accepted = false;
+                    return;
+                }
+                pane.scrollX = Math.max(0, Math.min(pane.maxScrollX, pane.scrollX + dx));
+                hBarFade.restart();
+                event.accepted = true;
+            }
+        }
+        Timer {
+            id: hBarFade
+            interval: 800
+        }
+        Item {
+            id: hScrollBar
+            visible: pane.maxScrollX > 0
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 8; rightMargin: 8; bottomMargin: 3 }
+            height: 8
+            z: 3
+            HoverHandler { id: hBarHover }
+            Rectangle {
+                readonly property real totalW: pane.tableStripeRight + Finder.rowInsetRight
+                readonly property real thumbW: Math.max(36, Math.round(parent.width * Math.min(1, pane.width / Math.max(1, totalW))))
+                x: pane.maxScrollX > 0 ? Math.round((parent.width - thumbW) * (pane.scrollX / pane.maxScrollX)) : 0
+                y: 1
+                width: thumbW
+                height: 6
+                radius: 3
+                color: Theme.color.label.tertiary
+                opacity: (hBarHover.hovered || hBarDrag.active || hBarFade.running) ? 0.85 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                DragHandler {
+                    id: hBarDrag
+                    target: null
+                    yAxis.enabled: false
+                    property real startScrollX: 0
+                    onActiveChanged: if (active) startScrollX = pane.scrollX
+                    onTranslationChanged: {
+                        if (!active || pane.maxScrollX <= 0) return;
+                        const track = Math.max(1, hScrollBar.width - parent.width);
+                        pane.scrollX = Math.max(0, Math.min(pane.maxScrollX, startScrollX + (translation.x / track) * pane.maxScrollX));
+                    }
                 }
             }
         }

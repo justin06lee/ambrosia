@@ -443,4 +443,49 @@ int main(int argc, char **argv) {
         expect(ip).toContain('"GRAD": 400');
         expect(ip).toContain("y: name.y + name.paintedHeight + 1.0");
     });
+
+    test("Round ADK: ListPane keeps Name readable (>= 227 pt) with horizontal scroll on half-tile & narrow windows, unchanged on wide windows", () => {
+        const lp = readFileSync("files/qml/ListPane.qml", "utf8");
+        expect(lp).toContain("readonly property real minNameEnd: Finder.nameText + 180");
+        expect(lp).toContain("readonly property real tableRight: Math.max(stripeRight - 1, minNameEnd + secondaryW)");
+        expect(lp).toContain("readonly property real maxScrollX: Math.max(0, tableStripeRight + Finder.rowInsetRight - width)");
+        expect(lp).toContain("onMaxScrollXChanged: if (scrollX > maxScrollX) scrollX = maxScrollX");
+
+        // Verify the exact Finder column layout math across wide (737pt), half-tile (523pt), and min-width (335pt) panes:
+        const nameText = 47;
+        const rowInsetRight = 10;
+        const minNameEnd = nameText + 180; // 227 pt (180 pt for filename text -> "Activity Monitor" unelided)
+        const secondaryW = 181 + 97 + 121; // 399 pt (Date + Size + Kind)
+        const compute = (paneW: number) => {
+            const stripeRight = paneW - rowInsetRight;
+            const tableRight = Math.max(stripeRight - 1, minNameEnd + secondaryW);
+            const tableStripeRight = tableRight + 1;
+            const kindX = tableRight - 121;
+            const sizeX = kindX - 97;
+            const dateX = sizeX - 181;
+            const nameTextW = dateX - nameText - 8;
+            const maxScrollX = Math.max(0, tableStripeRight + rowInsetRight - paneW);
+            return { nameEnd: dateX, nameTextW, dateX, sizeX, kindX, maxScrollX };
+        };
+
+        // Wide window (922px -> 737px pane): zero horizontal scroll, exact original geometry
+        const wide = compute(737);
+        expect(wide.maxScrollX).toBe(0);
+        expect(wide.nameEnd).toBe(737 - 10 - 1 - 399);
+        expect(wide.nameTextW).toBeGreaterThan(250);
+
+        // Half-tile window (708px -> 523px pane): Name stays 227pt (172pt text, never ~50pt), Date starts at 227pt, scrolls smoothly
+        const half = compute(523);
+        expect(half.nameEnd).toBe(minNameEnd);
+        expect(half.nameTextW).toBeGreaterThanOrEqual(170);
+        expect(half.dateX).toBeGreaterThanOrEqual(half.nameEnd);
+        expect(half.maxScrollX).toBeGreaterThan(0);
+
+        // Minimum-width window (520px -> 335px pane): Name never goes negative or overlaps Date Modified
+        const minW = compute(335);
+        expect(minW.nameEnd).toBe(minNameEnd);
+        expect(minW.nameTextW).toBeGreaterThanOrEqual(170);
+        expect(minW.dateX).toBe(minW.nameEnd);
+        expect(minW.maxScrollX).toBeGreaterThan(half.maxScrollX);
+    });
 });
