@@ -6,6 +6,7 @@ import Ambrosia
 // macOS 27.3 Notes.app FolderComposerViewController.nib).
 Item {
     id: root
+    objectName: "notesSmartComposer"
 
     property bool dark: Theme.dark
     property string folderName: "New Smart Folder"
@@ -14,6 +15,45 @@ Item {
     property bool activeControls: true
     property string editingId: ""
     property var rules: [{ kind: "tags", value: "" }]
+    property bool _syncingSnapshot: false
+
+    ListModel {
+        id: rulesModel
+    }
+
+    function syncRulesSnapshot() {
+        const out = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const r = rulesModel.get(i);
+            out.push({ kind: r.kind, value: r.value });
+        }
+        _syncingSnapshot = true;
+        rules = out;
+        _syncingSnapshot = false;
+    }
+
+    function loadRules(list) {
+        rulesModel.clear();
+        const src = Array.isArray(list) && list.length > 0 ? list : [{ kind: "tags", value: "" }];
+        for (let i = 0; i < src.length; ++i) {
+            const r = src[i] || {};
+            rulesModel.append({
+                kind: String(r.kind || "tags"),
+                value: String(r.value ?? ""),
+            });
+        }
+        syncRulesSnapshot();
+    }
+
+    onRulesChanged: {
+        if (!_syncingSnapshot)
+            loadRules(rules);
+    }
+
+    Component.onCompleted: {
+        if (rulesModel.count === 0)
+            loadRules(rules);
+    }
 
     readonly property var ruleKinds: [
         { id: "tags", label: "Tags", placeholder: "work, travel (or empty = any #tag)" },
@@ -37,31 +77,36 @@ Item {
         return hit ? hit.placeholder : "";
     }
     function cycleKind(idx) {
-        const copy = rules.map(r => Object.assign({}, r));
-        const cur = ruleKinds.findIndex(k => k.id === copy[idx].kind);
+        if (idx < 0 || idx >= rulesModel.count)
+            return;
+        const cur = ruleKinds.findIndex(k => k.id === rulesModel.get(idx).kind);
         const next = ruleKinds[(cur + 1) % ruleKinds.length];
-        copy[idx].kind = next.id;
-        if (next.id === "pinned") copy[idx].value = "true";
-        else if (next.id === "modifiedDays") copy[idx].value = "7";
-        else if (next.id === "checklists") copy[idx].value = "any";
-        else if (next.id === "attachments") copy[idx].value = "true";
-        else copy[idx].value = "";
-        rules = copy;
+        rulesModel.setProperty(idx, "kind", next.id);
+        let val = "";
+        if (next.id === "pinned") val = "true";
+        else if (next.id === "modifiedDays") val = "7";
+        else if (next.id === "checklists") val = "any";
+        else if (next.id === "attachments") val = "true";
+        rulesModel.setProperty(idx, "value", val);
+        syncRulesSnapshot();
     }
     function setRuleValue(idx, val) {
-        const copy = rules.map(r => Object.assign({}, r));
-        copy[idx].value = val;
-        rules = copy;
+        if (idx < 0 || idx >= rulesModel.count)
+            return;
+        rulesModel.setProperty(idx, "value", String(val ?? ""));
+        syncRulesSnapshot();
     }
     function addRule() {
-        if (rules.length >= 3)
+        if (rulesModel.count >= 3)
             return;
-        rules = rules.concat([{ kind: "text", value: "" }]);
+        rulesModel.append({ kind: "text", value: "" });
+        syncRulesSnapshot();
     }
     function removeRule(idx) {
-        if (rules.length <= 1)
+        if (rulesModel.count <= 1 || idx < 0 || idx >= rulesModel.count)
             return;
-        rules = rules.filter((_, i) => i !== idx);
+        rulesModel.remove(idx);
+        syncRulesSnapshot();
     }
 
     implicitWidth: 718
@@ -272,11 +317,12 @@ Item {
             width: 678
             spacing: 4
             Repeater {
-                model: root.rules
+                model: rulesModel
                 Item {
                     id: ruleRow
                     required property int index
-                    required property var modelData
+                    required property string kind
+                    required property string value
                     width: 678
                     height: 24
 
@@ -286,7 +332,7 @@ Item {
                         Text {
                             x: 10; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
-                            text: root.kindLabel(ruleRow.modelData.kind)
+                            text: root.kindLabel(ruleRow.kind)
                             color: root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12
                             renderType: Text.NativeRendering
@@ -301,10 +347,11 @@ Item {
                         border.color: root.fieldRim
                         TextInput {
                             id: sfRuleInput
+                            objectName: "notesSmartRuleInput_" + ruleRow.index
                             anchors.fill: parent
                             anchors.leftMargin: 7; anchors.rightMargin: 7
                             verticalAlignment: TextInput.AlignVCenter
-                            text: ruleRow.modelData.value ?? ""
+                            text: ruleRow.value
                             onTextEdited: root.setRuleValue(ruleRow.index, text)
                             color: root.ink
                             selectionColor: Theme.textHighlight
@@ -348,7 +395,7 @@ Item {
                             Text {
                                 visible: parent.text === ""
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.kindPlaceholder(ruleRow.modelData.kind)
+                                text: root.kindPlaceholder(ruleRow.kind)
                                 color: root.dark ? "#777777" : "#999999"
                                 font: parent.font
                                 renderType: Text.NativeRendering
@@ -359,16 +406,16 @@ Item {
                     Rectangle {
                         x: 626; y: 0; width: 24; height: 24; radius: 6
                         color: addMa.pressed ? root.btnPressed : root.btnBg
-                        opacity: root.rules.length < 3 ? 1.0 : 0.4
+                        opacity: rulesModel.count < 3 ? 1.0 : 0.4
                         Text { anchors.centerIn: parent; text: "+"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
-                        MouseArea { id: addMa; anchors.fill: parent; enabled: root.rules.length < 3; onClicked: root.addRule() }
+                        MouseArea { id: addMa; anchors.fill: parent; enabled: rulesModel.count < 3; onClicked: root.addRule() }
                     }
                     Rectangle {
                         x: 654; y: 0; width: 24; height: 24; radius: 6
                         color: remMa.pressed ? root.btnPressed : root.btnBg
-                        opacity: root.rules.length > 1 ? 1.0 : 0.4
+                        opacity: rulesModel.count > 1 ? 1.0 : 0.4
                         Text { anchors.centerIn: parent; text: "−"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
-                        MouseArea { id: remMa; anchors.fill: parent; enabled: root.rules.length > 1; onClicked: root.removeRule(ruleRow.index) }
+                        MouseArea { id: remMa; anchors.fill: parent; enabled: rulesModel.count > 1; onClicked: root.removeRule(ruleRow.index) }
                     }
                 }
             }
