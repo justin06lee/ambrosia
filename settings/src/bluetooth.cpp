@@ -37,10 +37,10 @@ public:
 
     Capability capability() const override
     {
-        // KeyboardDisplay handles all 6 BlueZ agent callbacks: RequestPasskey,
-        // RequestPinCode, RequestConfirmation, RequestAuthorization,
-        // DisplayPasskey, and DisplayPinCode.
-        return KeyboardDisplay;
+        // BluezQt::Agent::Capability offers DisplayOnly, DisplayYesNo,
+        // KeyboardOnly, and NoInputNoOutput; DisplayYesNo supports numeric
+        // comparison, confirmation, authorization, and display callbacks.
+        return DisplayYesNo;
     }
 
     void requestPasskey(DevicePtr device, const Request<quint32> &request) override
