@@ -94,10 +94,16 @@ bool read(Photo &photo, const QFileInfo &info)
         photo.taken = facts.taken > 0 ? facts.taken : photo.modified;
         return true;
     }
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (info.size() <= 0 || info.size() > kMaxImageBytes)
+        return false;
     QImageReader reader(photo.path);
     if (!reader.canRead())
         return false;
     QSize size = reader.size();
+    if (!size.isValid() || size.isEmpty() || size.width() > 32768 || size.height() > 32768
+        || qint64(size.width()) * size.height() > 200000000LL)
+        return false;
     if (reader.transformation() & QImageIOHandler::TransformationRotate90)
         size.transpose();
     photo.width = std::max(0, size.width());

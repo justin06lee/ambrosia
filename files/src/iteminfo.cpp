@@ -22,6 +22,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QSysInfo>
 #include <QThreadPool>
 
@@ -400,8 +401,11 @@ void ItemInfo::read(bool recount)
         static const QMimeDatabase mimes;
         const QMimeType mime = readable ? mimes.mimeTypeForFileNameAndData(path, &file)
                                         : mimes.mimeTypeForFile(path, QMimeDatabase::MatchExtension);
+        const bool isPdf = mime.name() == u"application/pdf";
         static const QList<QByteArray> pictures = QImageReader::supportedMimeTypes();
-        if (readable && pictures.contains(mime.name().toLatin1())) {
+        constexpr qint64 kMaxImageProbeBytes = 200LL << 20;
+        if (readable && !isPdf && m_bytes > 0 && m_bytes <= kMaxImageProbeBytes
+            && pictures.contains(mime.name().toLatin1())) {
             file.seek(0);
             QImageReader reader(&file);
             reader.setAutoTransform(true);
@@ -420,7 +424,6 @@ void ItemInfo::read(bool recount)
                 m_entryIcon = entry.readIcon();
             }
         }
-        const bool isPdf = mime.name() == u"application/pdf";
         const bool isAudio = mime.name().startsWith(u"audio/");
         const bool isVideo = mime.name().startsWith(u"video/");
         if (readable && (m_pictureSize.isValid() || isPdf || isAudio || isVideo)) {
@@ -439,7 +442,15 @@ void ItemInfo::read(bool recount)
             } else if (m_entryName.isEmpty() && mime.inherits(QStringLiteral("text/plain"))) {
                 m_preview = QStringLiteral("text");
                 file.seek(0);
-                m_text = QString::fromUtf8(file.read(128 * 1024));
+                const QByteArray raw = file.read(128 * 1024);
+                if (const auto enc = QStringConverter::encodingForData(raw)) {
+                    QStringDecoder dec(*enc);
+                    m_text = dec(raw);
+                } else {
+                    QStringDecoder utf8(QStringConverter::Utf8);
+                    QString decoded = utf8(raw);
+                    m_text = utf8.hasError() ? QString::fromLatin1(raw) : decoded;
+                }
             }
         }
         m_mimeType = mime.name();
