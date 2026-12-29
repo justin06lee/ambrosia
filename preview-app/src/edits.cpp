@@ -99,6 +99,18 @@ QImage Edits::read(const QString &path, QString *why)
             *why = QStringLiteral("Not a regular file.");
         return {};
     }
+    const qint64 bytes = QFileInfo(path).size();
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (bytes <= 0) {
+        if (why)
+            *why = QStringLiteral("The file is empty.");
+        return {};
+    }
+    if (bytes > kMaxImageBytes) {
+        if (why)
+            *why = QStringLiteral("The image file is too large to open.");
+        return {};
+    }
     QImageReader reader(path);
     reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
@@ -290,7 +302,9 @@ bool Edits::revertFromDisk(const QString &path, bool forceDrop)
         return true;
     }
     const QFileInfo fi(path);
-    if (path.isEmpty() || !fi.exists() || !fi.isFile() || !fi.isReadable() || fi.size() <= 0)
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (path.isEmpty() || !fi.exists() || !fi.isFile() || !fi.isReadable()
+        || fi.size() <= 0 || fi.size() > kMaxImageBytes)
         return false;
     QImageReader reader(path);
     reader.setDecideFormatFromContent(true);
@@ -299,7 +313,7 @@ bool Edits::revertFromDisk(const QString &path, bool forceDrop)
     if (fmt.isEmpty())
         return false;
     const QSize dims = reader.size();
-    if (dims.isValid() && (dims.width() > 32768 || dims.height() > 32768
+    if (dims.isValid() && (dims.isEmpty() || dims.width() > 32768 || dims.height() > 32768
                            || qint64(dims.width()) * dims.height() > 200000000LL))
         return false;
     // Reject truncated JPEGs that libjpeg would partially decode with a warning:
@@ -307,6 +321,8 @@ bool Edits::revertFromDisk(const QString &path, bool forceDrop)
     // EOI marker (0xFF 0xD9), allowing trailing motion-photo/MPF data while
     // ignoring any EOI inside an APP1 EXIF thumbnail.
     if (fmt == "jpeg") {
+        if (!dims.isValid() || dims.isEmpty())
+            return false;
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly) || !PictureTurn::jpegHasMainEoi(f))
             return false;
@@ -438,8 +454,13 @@ int Edits::revision(const QString &path)
 QUrl Edits::shownAs(const QString &path)
 {
     const int revision = Edits::revision(path);
-    if (revision == 0)
+    if (revision == 0) {
+        const QFileInfo fi(path);
+        constexpr qint64 kMaxImageBytes = 256ll << 20;
+        if (fi.isFile() && fi.size() > kMaxImageBytes)
+            return QUrl(QStringLiteral("image://edit/0/oversized"));
         return QUrl::fromLocalFile(path);
+    }
     return QUrl(QStringLiteral("image://edit/%1/%2").arg(revision).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals))));
 }
 

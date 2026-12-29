@@ -723,7 +723,7 @@ Item {
         z: 2
         model: viewer.shelf
         currentRow: viewer.row
-        shown: Prefs.showThumbnails && !viewer.film && viewer.zoom <= 1.01
+        shown: viewer.visible && Prefs.showThumbnails && !viewer.film && viewer.zoom <= 1.01
         onSelected: (nextRow) => {
             if (nextRow >= 0 && nextRow < viewer.shelf.count)
                 viewer.window.showing = nextRow;

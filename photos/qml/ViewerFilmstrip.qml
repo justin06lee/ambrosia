@@ -27,9 +27,15 @@ Item {
     readonly property color activeFrame: Theme.dark ? "#ffffff" : Theme.accent.bg
     readonly property color tileFallback: Theme.dark ? "#3b3939" : "#e3e3e6"
 
+    readonly property int itemCount: !strip.model
+        ? 0
+        : (typeof strip.model.count === "number"
+            ? strip.model.count
+            : (typeof strip.model.length === "number" ? strip.model.length : 0))
+
     height: 56
     visible: opacity > 0
-    opacity: shown && list.count > 1 ? 1 : 0
+    opacity: shown && itemCount > 1 ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
 
     onCurrentRowChanged: {
@@ -39,7 +45,7 @@ Item {
         }
     }
 
-    readonly property real idealStripWidth: list.count <= 0 ? 120 : ((list.count - 1) * (idleWidth + 3) + activeWidth + activeGap * 2 + 24)
+    readonly property real idealStripWidth: itemCount <= 0 ? 120 : ((itemCount - 1) * (idleWidth + 3) + activeWidth + activeGap * 2 + 24)
 
     Rectangle {
         id: capsule
@@ -73,7 +79,7 @@ Item {
             spacing: 3
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: strip.model
+            model: strip.visible ? strip.model : null
             currentIndex: strip.currentRow
             highlightMoveDuration: 150
             preferredHighlightBegin: width / 2 - strip.activeWidth / 2
@@ -109,8 +115,8 @@ Item {
 
                     Image {
                         anchors.fill: parent
-                        visible: cell.itemKey !== ""
-                        source: cell.itemKey !== "" ? strip.sourceForKey(cell.itemKey) : ""
+                        visible: strip.visible && cell.itemKey !== ""
+                        source: strip.visible && cell.itemKey !== "" ? strip.sourceForKey(cell.itemKey) : ""
                         sourceSize: Qt.size(160, 160)
                         asynchronous: true
                         cache: true

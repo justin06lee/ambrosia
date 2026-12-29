@@ -1708,7 +1708,9 @@ bool App::hasAlpha(const QUrl &file) const
     const QString local = file.toLocalFile();
     if (Edits::has(local))
         return Edits::read(local).hasAlphaChannel();
-    if (!QFileInfo(local).isFile())
+    const QFileInfo fi(local);
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (!fi.isFile() || fi.size() <= 0 || fi.size() > kMaxImageBytes)
         return false;
     QImageReader reader(local);
     const QImage::Format format = reader.imageFormat();
@@ -1782,7 +1784,9 @@ QSize App::imageSize(const QUrl &file) const
     const QString local = file.toLocalFile();
     if (Edits::has(local))
         return Edits::read(local).size();
-    if (!QFileInfo(local).isFile())
+    const QFileInfo fi(local);
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (!fi.isFile() || fi.size() <= 0 || fi.size() > kMaxImageBytes)
         return {};
     QImageReader reader(local);
     reader.setAutoTransform(true);

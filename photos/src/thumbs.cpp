@@ -25,6 +25,10 @@ QImage read(const QString &path, int side, const QSize &within)
     // A film: a still of it.
     if (Video::is(path))
         return Video::frame(path, side, within);
+    const QFileInfo fi(path);
+    constexpr qint64 kMaxImageBytes = 256ll << 20;
+    if (!fi.isFile() || fi.size() <= 0 || fi.size() > kMaxImageBytes)
+        return {};
     QImageReader reader(path);
     reader.setAutoTransform(true);
     const QSize whole = reader.size();
