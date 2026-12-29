@@ -503,6 +503,35 @@ void Library::rebuildAggregates()
     });
 }
 
+static bool looksLikeAudioFile(const QString &path)
+{
+    const QFileInfo fi(path);
+    constexpr qint64 kMaxAudioBytes = 2ll << 30;
+    if (!fi.isFile() || fi.size() < 12 || fi.size() > kMaxAudioBytes)
+        return false;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const QByteArray head = f.read(16);
+    if (head.size() < 4)
+        return false;
+    // Reject obvious wrongly-named non-audio files (PNG, JPEG, GIF, PDF, ZIP, ELF, Mach-O, HTML/XML).
+    if (head.startsWith("\x89PNG") || head.startsWith("\xFF\xD8\xFF") || head.startsWith("GIF8")
+        || head.startsWith("%PDF-") || head.startsWith("PK\x03\x04") || head.startsWith("\x7F""ELF")
+        || head.startsWith("<!DOCTYPE") || head.startsWith("<html") || head.startsWith("{\\rtf"))
+        return false;
+    // Accept known audio container/codec signatures (ID3, MPEG sync, fLaC, OggS, RIFF/WAVE, FORM/AIFF, ISO BMFF ftyp, wvpk, MAC , DSD , FRM8).
+    if (head.startsWith("ID3") || head.startsWith("fLaC") || head.startsWith("OggS")
+        || head.startsWith("RIFF") || head.startsWith("FORM") || head.startsWith("wvpk")
+        || head.startsWith("MAC ") || head.startsWith("DSD ") || head.startsWith("FRM8"))
+        return true;
+    if (head.size() >= 8 && head.mid(4, 4) == "ftyp")
+        return true;
+    if (static_cast<unsigned char>(head[0]) == 0xFF && (static_cast<unsigned char>(head[1]) & 0xE0) == 0xE0)
+        return true;
+    return false;
+}
+
 void Library::importFiles(const QStringList &paths)
 {
     QString firstImported;
@@ -515,7 +544,7 @@ void Library::importFiles(const QStringList &paths)
             importPlaylistM3u(local);
             return;
         }
-        if (!isAudioSuffix(ext))
+        if (!isAudioSuffix(ext) || !looksLikeAudioFile(local))
             return;
         const QString dst = copyIntoLibrary(local, m_root);
         if (firstImported.isEmpty())
@@ -1122,7 +1151,10 @@ QString Library::importPlaylistM3u(const QString &filePath)
     static const QRegularExpression plsFileRe(QStringLiteral("^File\\d+\\s*=\\s*(.+)$"),
                                               QRegularExpression::CaseInsensitiveOption);
     QStringList importedPaths;
-    QString content = QString::fromUtf8(f.read(4 << 20));
+    QByteArray rawBytes = f.read(4 << 20);
+    if (rawBytes.isEmpty() || rawBytes.contains('\0'))
+        return {};
+    QString content = QString::fromUtf8(rawBytes);
     if (content.startsWith(QChar(0xFEFF)))
         content.remove(0, 1);
     for (const QString &raw : content.split(QRegularExpression(QStringLiteral("\\r?\\n")))) {
@@ -1144,7 +1176,7 @@ QString Library::importPlaylistM3u(const QString &filePath)
             candidate = baseDir.absoluteFilePath(candidate);
         candidate = QDir::cleanPath(candidate);
         const QFileInfo cfi(candidate);
-        if (!cfi.isFile() || !isAudioSuffix(cfi.suffix()))
+        if (!cfi.isFile() || !isAudioSuffix(cfi.suffix()) || !looksLikeAudioFile(candidate))
             continue;
         const QString dst = copyIntoLibrary(candidate, m_root);
         if (!importedPaths.contains(dst))

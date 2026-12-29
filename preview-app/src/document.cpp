@@ -90,10 +90,13 @@ void Document::load()
         QMutexLocker locker(m_lock.get());
         if (m_source.isEmpty()) {
             m_document->close();
-        } else if (!QFileInfo(m_source.toLocalFile()).isFile()) {
-            m_document->close();
-            m_failed = true;
         } else {
+            const QFileInfo fi(m_source.toLocalFile());
+            constexpr qint64 kMaxPdfBytes = 256ll << 20;
+            if (!fi.isFile() || fi.size() == 0 || fi.size() > kMaxPdfBytes) {
+                m_document->close();
+                m_failed = true;
+            } else {
             const QPdfDocument::Error error = m_document->load(m_source.toLocalFile());
             m_locked = error == QPdfDocument::Error::IncorrectPassword;
             m_failed = error != QPdfDocument::Error::None && !m_locked;
@@ -123,6 +126,7 @@ void Document::load()
                     }
                 };
                 walk({}, 0);
+            }
             }
         }
     }

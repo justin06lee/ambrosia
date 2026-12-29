@@ -1096,21 +1096,35 @@ Window {
     }
     function importMailPaths(paths) {
         let lastId = "";
+        let importedCount = 0;
+        let firstErr = "";
         const target = (mailbox === "inbox" || mailbox === "sent" || mailbox === "drafts" || mailbox === "archive" || mailbox === "junk") ? mailbox : "inbox";
         for (let i = 0; i < paths.length; i++) {
             const p = String(paths[i] || "");
             if (p.toLowerCase().endsWith(".mbox")) {
-                MailStore.importMboxFile(p, target);
+                const n = MailStore.importMboxFile(p, target);
+                importedCount += n;
+                if (n === 0 && firstErr === "")
+                    firstErr = String(MailStore.lastImportError || "No valid Mail messages were found.");
             } else {
                 const id = MailStore.importEmlFile(p, target);
-                if (id !== "") lastId = id;
+                if (id !== "") {
+                    lastId = id;
+                    importedCount += 1;
+                } else if (firstErr === "") {
+                    firstErr = String(MailStore.lastImportError || "The message could not be imported.");
+                }
             }
         }
-        if (mailbox !== target && mailbox !== "all")
+        if (importedCount > 0 && mailbox !== target && mailbox !== "all")
             mailbox = target;
         rev += 1;
         if (lastId !== "")
             selectedId = lastId;
+        if (firstErr !== "") {
+            win.remindToastText = firstErr;
+            remindToastTimer.restart();
+        }
     }
     function exportCurrentMailbox() {
         const content = MailStore.exportMailboxMbox(mailbox);
@@ -3382,6 +3396,7 @@ Window {
                 if (!drop.hasUrls) return;
                 const attachPaths = [];
                 let imported = 0;
+                let firstImportErr = "";
                 const importTarget = (win.mailbox === "inbox" || win.mailbox === "archive" || win.mailbox === "junk" || win.mailbox === "trash" || win.mailbox.startsWith("custom:"))
                     ? win.mailbox : "inbox";
                 for (let i = 0; i < drop.urls.length; ++i) {
@@ -3393,14 +3408,22 @@ Window {
                     if (low.endsWith(".eml")) {
                         if (MailStore.importEmlFile(local, importTarget) !== "")
                             imported++;
+                        else if (firstImportErr === "")
+                            firstImportErr = String(MailStore.lastImportError || "The message could not be imported.");
                     } else if (low.endsWith(".mbox")) {
-                        imported += MailStore.importMboxFile(local, importTarget);
+                        const n = MailStore.importMboxFile(local, importTarget);
+                        imported += n;
+                        if (n === 0 && firstImportErr === "")
+                            firstImportErr = String(MailStore.lastImportError || "No valid Mail messages were found.");
                     } else {
                         attachPaths.push(local);
                     }
                 }
                 if (imported > 0) {
                     win.remindToastText = imported === 1 ? "Imported 1 message" : ("Imported " + imported + " messages");
+                    remindToastTimer.restart();
+                } else if (firstImportErr !== "") {
+                    win.remindToastText = firstImportErr;
                     remindToastTimer.restart();
                 }
                 if (attachPaths.length > 0)

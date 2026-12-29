@@ -33,6 +33,7 @@
 #include <QRandomGenerator>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUuid>
@@ -252,17 +253,38 @@ QVariantMap App::readFile(const QUrl &file) const
 {
     const QString path = file.isLocalFile() ? file.toLocalFile()
         : (file.scheme().isEmpty() ? file.toString() : QString());
-    if (path.isEmpty())
-        return {};
     const QFileInfo info(path);
-    QFile source(path);
+    const QString displayName = info.fileName().isEmpty() ? path : info.fileName();
+    if (path.isEmpty() || !info.isFile())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
     constexpr qint64 maxBytes = 16 * 1024 * 1024;
-    if (!info.isFile() || info.size() > maxBytes || !source.open(QIODevice::ReadOnly))
-        return {};
+    if (info.size() == 0)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is empty. No events have been added to your Calendar.").arg(displayName)}};
+    if (info.size() > maxBytes)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Calendar to read.").arg(displayName)}};
+    QFile source(path);
+    if (!source.open(QIODevice::ReadOnly))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
     const QByteArray raw = source.read(maxBytes + 1);
     if (raw.size() > maxBytes)
-        return {};
-    return {{QStringLiteral("name"), info.completeBaseName()}, {QStringLiteral("text"), QString::fromUtf8(raw)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Calendar to read.").arg(displayName)}};
+    const auto marked = QStringConverter::encodingForData(raw);
+    const bool isWideBom = marked.has_value()
+        && (*marked == QStringConverter::Utf16 || *marked == QStringConverter::Utf16LE
+            || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
+            || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
+    if (raw.contains('\0') && !isWideBom)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid calendar file. No events have been added to your Calendar.").arg(displayName)}};
+    QStringDecoder decoder(marked.value_or(QStringConverter::Utf8));
+    QString text = decoder.decode(raw);
+    if (decoder.hasError()) {
+        if (isWideBom)
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid calendar file. No events have been added to your Calendar.").arg(displayName)}};
+        text = QString::fromLatin1(raw);
+    }
+    if (text.contains(QChar(0)))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid calendar file. No events have been added to your Calendar.").arg(displayName)}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("name"), info.completeBaseName()}, {QStringLiteral("text"), text}};
 }
 
 void App::exportTo(QQuickWindow *window, const QString &name, const QString &text)

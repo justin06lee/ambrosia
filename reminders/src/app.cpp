@@ -24,6 +24,7 @@
 #include <QPdfWriter>
 #include <QQmlEngine>
 #include <QSaveFile>
+#include <QStringDecoder>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUuid>
@@ -466,16 +467,40 @@ QVariantMap App::readIcsFile(const QUrl &url) const
 {
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
     const QFileInfo info(path);
-    QFile file(path);
+    const QString displayName = info.fileName().isEmpty() ? path : info.fileName();
     constexpr qint64 maxBytes = 16 * 1024 * 1024;
-    if (path.isEmpty() || !info.isFile() || info.size() > maxBytes || !file.open(QIODevice::ReadOnly))
-        return {};
+    if (path.isEmpty() || !info.isFile())
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
+    if (info.size() == 0)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is empty and contains no reminders.").arg(displayName)}};
+    if (info.size() > maxBytes)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Reminders to read.").arg(displayName)}};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
     const QByteArray raw = file.read(maxBytes + 1);
     if (raw.size() > maxBytes)
-        return {};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Reminders to read.").arg(displayName)}};
+    const auto marked = QStringConverter::encodingForData(raw);
+    const bool isWideBom = marked.has_value()
+        && (*marked == QStringConverter::Utf16 || *marked == QStringConverter::Utf16LE
+            || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
+            || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
+    if (raw.contains('\0') && !isWideBom)
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
+    QStringDecoder decoder(marked.value_or(QStringConverter::Utf8));
+    QString text = decoder.decode(raw);
+    if (decoder.hasError()) {
+        if (isWideBom)
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
+        text = QString::fromLatin1(raw);
+    }
+    if (text.contains(QChar(0)))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
     return {
+        {QStringLiteral("ok"), true},
         {QStringLiteral("name"), info.completeBaseName()},
-        {QStringLiteral("text"), QString::fromUtf8(raw)},
+        {QStringLiteral("text"), text},
     };
 }
 

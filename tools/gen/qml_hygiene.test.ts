@@ -3983,7 +3983,7 @@ describe("QML runtime hygiene", () => {
         // R2431–R2433: Mail/Messages/AppleAccount/App stores & bounded JPEG/font/index reads
         const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
         const mailImap = readFileSync(join(ROOT, "mail/src/imap_client.cpp"), "utf8");
-        if (!mailImap.includes("kMaxLiteralBytes") || !mailStore.includes("cleanHeader") || !mailStore.includes("f.read(64 << 20)"))
+        if (!mailImap.includes("kMaxLiteralBytes") || !mailStore.includes("cleanHeader") || (!mailStore.includes("f.read(64 << 20)") && !mailStore.includes("f.read(kMaxMboxBytes + 1)")))
             missing.push("mail/src/{store,imap_client}.cpp missing IMAP 32 MiB cap, mbox header sanitization or bounded load");
         const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
         if (!msgClient.includes("if (!endpoint.isValid())") || !msgClient.includes("reply->read(16 << 20)"))
@@ -4941,7 +4941,8 @@ describe("QML runtime hygiene", () => {
             missing.push("photos/src/thumbs.cpp missing thumbnail cell upper bound");
         if (!readFileSync(join(ROOT, "preview-app/src/edits.cpp"), "utf8").includes("if (!QFileInfo(path).isFile())"))
             missing.push("preview-app/src/edits.cpp missing regular-file FIFO guard");
-        if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("!QFileInfo(m_source.toLocalFile()).isFile()"))
+        const prevDocSrc = readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8");
+        if (!prevDocSrc.includes("!QFileInfo(m_source.toLocalFile()).isFile()") && !prevDocSrc.includes("!fi.isFile() || fi.size() == 0 || fi.size() > kMaxPdfBytes"))
             missing.push("preview-app/src/document.cpp missing PDF regular-file FIFO guard");
         const mailStoreSrc = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
         const mailImapSrc = readFileSync(join(ROOT, "mail/src/imap_client.cpp"), "utf8");

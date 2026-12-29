@@ -357,6 +357,7 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
         return {{QStringLiteral("ok"), false},
                 {QStringLiteral("error"), QStringLiteral("The file is too large for TextEdit to open.")}};
     QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
+    const QString suffix = package ? QString() : sourceInfo.suffix().toLower();
     // A zip: a Word document's parts for docx.mjs, an OpenDocument
     // text's for odt.mjs, or nothing of ours.
     if (!package && Docx::isZip(data)) {
@@ -370,22 +371,51 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
         out[QStringLiteral("media")] = media.isEmpty() ? QString() : QUrl::fromLocalFile(media).toString();
         return out;
     }
+    if (!package && (suffix == QLatin1String("docx") || suffix == QLatin1String("odt"))) {
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+    }
     if (data.startsWith("{\\rtf")) {
         out[QStringLiteral("rtf")] = true;
         out[QStringLiteral("text")] = QString::fromLatin1(data);
         return out;
     }
     out[QStringLiteral("rtf")] = false;
+    if (!package && suffix == QLatin1String("rtf") && !data.isEmpty())
+        out[QStringLiteral("invalidRtf")] = true;
     // A web page, by its name: in the encoding it names itself (a mark at
     // its start, a meta element), UTF-8 where it names none.
     static const QRegularExpression page(QStringLiteral("\\.(html?|xhtml)$"), QRegularExpression::CaseInsensitiveOption);
     const bool html = !package && file.fileName().contains(page);
     out[QStringLiteral("html")] = html;
     const auto marked = QStringConverter::encodingForData(data);
-    QStringDecoder decoder = html ? QStringDecoder::decoderForHtml(data) : QStringDecoder(named(encoding).value_or(marked.value_or(QStringConverter::Utf8)));
+    const auto explicitEnc = named(encoding);
+    // Reject obvious binary files (NUL bytes without a UTF-16/UTF-32 BOM or
+    // explicit UTF-16 encoding) so wrongly named PNG/PDF/Mach-O files aren't
+    // opened as editable plain-text garbage.
+    const bool hasNul = data.contains('\0');
+    const bool isWideBom = marked.has_value()
+        && (*marked == QStringConverter::Utf16 || *marked == QStringConverter::Utf16LE
+            || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
+            || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
+    if (hasNul && !isWideBom && explicitEnc != QStringConverter::Utf16) {
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+    }
+    QStringDecoder decoder = html ? QStringDecoder::decoderForHtml(data) : QStringDecoder(explicitEnc.value_or(marked.value_or(QStringConverter::Utf8)));
     QString text = decoder.decode(data);
-    if (decoder.hasError())
+    if (decoder.hasError()) {
+        if (explicitEnc.has_value()) {
+            const QString encLabel = (*explicitEnc == QStringConverter::Utf8)
+                ? QStringLiteral("Unicode (UTF-8)")
+                : (*explicitEnc == QStringConverter::Utf16 ? QStringLiteral("Unicode (UTF-16)") : QStringLiteral("Western (ISO Latin 1)"));
+            return {{QStringLiteral("ok"), false},
+                    {QStringLiteral("error"), QStringLiteral("The file cannot be opened using text encoding %1.").arg(encLabel)}};
+        }
+        if (isWideBom)
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
         text = QString::fromLatin1(data);
+    }
+    if (text.contains(QChar(0)))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
     // One kind of line end inside; a file's own is not kept.
     if (text.contains(QLatin1Char('\r'))) {
         text.replace(QLatin1String("\r\n"), QLatin1String("\n"));

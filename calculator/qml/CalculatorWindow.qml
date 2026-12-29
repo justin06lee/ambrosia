@@ -731,7 +731,7 @@ Window {
         onTriggered: win.now = Date.now()
     }
     onSidebarChanged: now = Date.now()
-    onVisibilityChanged: if (visible && visibility !== Window.Minimized) now = Date.now()
+    onVisibilityChanged: (vis) => { if (visible && vis !== Window.Minimized) now = Date.now(); }
 
     function activeTextField() {
         const f = win.activeFocusItem;

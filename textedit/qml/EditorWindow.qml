@@ -641,6 +641,8 @@ Window {
             format = "html";
             lossy = true;
             sizeAsNew();
+        } else if (got.invalidRtf && !Prefs.rtfAsCode) {
+            return "The file isn’t in a format that TextEdit can open.";
         } else if (got.rtf && !Prefs.rtfAsCode) {
             // (TextEdit's Settings: an RTF file shown as its code is
             // plain text.)

@@ -21,6 +21,7 @@ class MailStore : public QObject {
     Q_PROPERTY(QString olderMailNotice READ olderMailNotice NOTIFY syncingChanged)
     Q_PROPERTY(QString skippedLargeNotice READ skippedLargeNotice NOTIFY syncingChanged)
     Q_PROPERTY(QVariantList skippedLargeMessages READ skippedLargeMessages NOTIFY syncingChanged)
+    Q_PROPERTY(QString lastImportError READ lastImportError NOTIFY lastImportErrorChanged)
 
 public:
     explicit MailStore(const QString &dataDir, QObject *parent = nullptr);
@@ -37,6 +38,7 @@ public:
     QString olderMailNotice() const { return m_olderMailNotice; }
     QString skippedLargeNotice() const { return m_skippedLargeNotice; }
     QVariantList skippedLargeMessages() const { return m_skippedLargeMessages; }
+    QString lastImportError() const { return m_lastImportError; }
 
     Q_INVOKABLE QVariantList filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const;
     Q_INVOKABLE int countFor(const QString &mailbox, bool unreadOnly) const;
@@ -80,6 +82,7 @@ Q_SIGNALS:
     void syncingChanged();
     void saveError(const QString &message);
     void syncError(const QString &message);
+    void lastImportErrorChanged();
     void messageMigrated(const QString &oldId, const QString &newId);
 
 private:
@@ -134,6 +137,7 @@ private:
     QString m_olderMailNotice;
     QString m_skippedLargeNotice;
     QVariantList m_skippedLargeMessages;
+    QString m_lastImportError;
 
     struct IndexEntry {
         QString id;

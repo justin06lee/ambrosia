@@ -1092,24 +1092,40 @@ Window {
         const taken = lists.map(l => l.id);
         let nextOrder = lists.reduce((top, l) => Math.max(top, l.order + 1), 0);
         const imported = [];
+        const errors = [];
         const nowMs = Date.now();
         for (const item of files) {
-            if (!item || !item.text)
+            if (!item)
                 continue;
-            const made = Logic.importIcsList(item.text, item.name, taken, nextOrder, nowMs);
-            if (!made)
+            if (item.ok === false || typeof item.text !== "string") {
+                errors.push({ name: String(item.name || "file"), reason: String(item.error || "The file could not be read.") });
                 continue;
+            }
+            const hasVcal = item.text.indexOf("BEGIN:VCALENDAR") >= 0 && item.text.indexOf("END:VCALENDAR") >= 0;
+            const made = hasVcal ? Logic.importIcsList(item.text, item.name, taken, nextOrder, nowMs) : null;
+            if (!made) {
+                errors.push({ name: String(item.name || "file"), reason: "No valid reminders were found in “" + String(item.name || "file") + "”." });
+                continue;
+            }
             taken.push(made.id);
             nextOrder += 1;
             imported.push(made);
         }
-        if (imported.length === 0)
-            return;
-        change(imported.map(l => l.id), () => {
-            for (const l of imported)
-                lists.push(l);
-        });
-        view = "list:" + imported[imported.length - 1].id;
+        if (imported.length > 0) {
+            change(imported.map(l => l.id), () => {
+                for (const l of imported)
+                    lists.push(l);
+            });
+            view = "list:" + imported[imported.length - 1].id;
+        }
+        if (errors.length > 0) {
+            alert.ask(
+                "Reminders can’t open “" + errors[0].name + "”.",
+                errors[0].reason,
+                [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                null
+            );
+        }
     }
     function exportCurrentListTo(url) {
         if (currentList === null)
@@ -1675,7 +1691,7 @@ Window {
                 win.now = Date.now();
         }
     }
-    onVisibilityChanged: if (visible && visibility !== Window.Minimized && editing === "" && info === "" && !dragging) now = Date.now()
+    onVisibilityChanged: (vis) => { if (visible && vis !== Window.Minimized && editing === "" && info === "" && !dragging) now = Date.now(); }
     Connections {
         target: App
         function onClockChanged() {
@@ -2014,7 +2030,7 @@ Window {
                     const s = String(u || "").toLowerCase();
                     if (!s.startsWith("file://") || !s.endsWith(".ics")) continue;
                     const one = App.readIcsFile(u);
-                    if (one && one.text)
+                    if (one && (one.text || one.error))
                         batch.push(one);
                 }
                 if (batch.length > 0) {

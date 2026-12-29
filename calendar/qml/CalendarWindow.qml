@@ -1349,27 +1349,40 @@ Window {
     function takeIn(files) {
         let last = null;
         const interactiveBatch = [];
+        const errors = [];
         for (const file of Array.from(files)) {
+            if (!file)
+                continue;
             if (file.subscribeUrl) {
                 subscribeSheet.open(file.subscribeUrl);
                 continue;
             }
-            const read = Logic.parseCalendar(file.text, file.name, Date.now());
+            if (file.ok === false || typeof file.text !== "string") {
+                errors.push(String(file.error || ("“" + (file.name || "Calendar file") + "” could not be read.")));
+                continue;
+            }
+            const rawText = file.text;
+            const hasVcal = rawText.indexOf("BEGIN:VCALENDAR") >= 0 && rawText.indexOf("END:VCALENDAR") >= 0;
+            const read = hasVcal ? Logic.parseCalendar(rawText, file.name, Date.now()) : { events: [], others: [] };
             if (file.subscriptionUrl)
                 read.subscriptionUrl = file.subscriptionUrl;
-            if (read.events.length === 0 && read.others.length === 0)
+            if (!hasVcal || (read.events.length === 0 && !file.subscriptionUrl)) {
+                errors.push("No valid events were found in “" + (file.name || "Calendar file") + "”. No events have been added to your Calendar.");
                 continue;
+            }
             const writable = calendars.filter(c => !c.subscriptionUrl && !c.readOnly);
             if (!file.subscriptionUrl && read.events.length > 0 && writable.length > 0) {
-                interactiveBatch.push({ read: read, text: file.text });
+                interactiveBatch.push({ read: read, text: rawText });
                 continue;
             }
             const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
-            if (!file.text.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
+            if (!rawText.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
                 read.color = free.value;
             const id = addCalendar(read.name, read.color, read);
             last = calendarOf(id);
         }
+        if (errors.length > 0)
+            tell("Calendar can’t read this calendar file.", errors[0]);
         if (interactiveBatch.length > 0) {
             pendingImportQueue = pendingImportQueue.concat([interactiveBatch]);
             pumpImportQueue();
@@ -1529,7 +1542,7 @@ Window {
         repeat: true
         onTriggered: win.now = Date.now()
     }
-    onVisibilityChanged: if (visible && visibility !== Window.Minimized) now = Date.now()
+    onVisibilityChanged: (vis) => { if (visible && vis !== Window.Minimized) now = Date.now(); }
     Connections {
         target: Store
         function onChanged() { win.sync(); }
@@ -2560,7 +2573,7 @@ Window {
                         }
                     } else if (s.endsWith(".ics")) {
                         const one = App.readFile(u);
-                        if (one && one.text !== undefined)
+                        if (one && (one.text !== undefined || one.error !== undefined))
                             batch.push(one);
                     }
                 }

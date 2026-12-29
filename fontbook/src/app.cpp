@@ -147,7 +147,11 @@ void App::decorate(QQuickWindow *window, int radius)
 
 void App::shown(QQuickWindow *window, bool preview)
 {
-    if (m_options.grab.isEmpty() || m_grabbed || preview != !m_options.files.isEmpty())
+    if (m_options.grab.isEmpty() || m_grabbed)
+        return;
+    // When launched on CLI font files, wait for a preview window unless the
+    // main window was shown directly (e.g. font already installed or invalid).
+    if (!preview && !m_options.files.isEmpty() && (!window || !window->isVisible()))
         return;
     m_grabbed = true;
     // A moment in, so every sample has been drawn in its font.

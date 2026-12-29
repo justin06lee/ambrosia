@@ -16,7 +16,7 @@ QtObject {
         const parsed = [];
         for (let i = 0; i < urls.length; i++) {
             const f = App.readIcsFile(urls[i]);
-            if (f && f.text) parsed.push(f);
+            if (f && (f.text || f.error)) parsed.push(f);
         }
         if (parsed.length > 0)
             main.window.importIcsFiles(parsed);
