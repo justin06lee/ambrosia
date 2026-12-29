@@ -372,7 +372,7 @@ using namespace Tables;
 void Editor::layTables()
 {
     QTextDocument *document = text_();
-    if (!document || m_laying)
+    if (!document || m_laying || m_loading)
         return;
     m_laying = true;
     bool moved = false;

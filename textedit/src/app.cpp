@@ -380,8 +380,10 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
     if (decoder.hasError())
         text = QString::fromLatin1(data);
     // One kind of line end inside; a file's own is not kept.
-    text.replace(QLatin1String("\r\n"), QLatin1String("\n"));
-    text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    if (text.contains(QLatin1Char('\r'))) {
+        text.replace(QLatin1String("\r\n"), QLatin1String("\n"));
+        text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    }
     out[QStringLiteral("text")] = text;
     return out;
 }

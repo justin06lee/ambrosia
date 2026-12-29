@@ -334,6 +334,7 @@ public:
     // end }, or nothing. How many there are. Replacing one, or all.
     Q_INVOKABLE QVariantMap find(const QString &what, int from, bool backward) const;
     Q_INVOKABLE int count(const QString &what) const;
+    Q_INVOKABLE QVariantMap stats(int start = -1, int end = -1) const;
     Q_INVOKABLE void replace(int start, int end, const QString &with);
     Q_INVOKABLE int replaceAll(const QString &what, const QString &with);
     // The document on paper, as a PDF.

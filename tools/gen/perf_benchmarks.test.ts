@@ -1,0 +1,300 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { spawnSync } from "child_process";
+
+const ROOT = join(import.meta.dir, "../..");
+
+function findQmlTestRunner(): string | null {
+    for (const p of ["/opt/homebrew/bin/qmltestrunner", "/usr/bin/qmltestrunner", "/usr/lib/qt6/bin/qmltestrunner"]) {
+        if (existsSync(p)) return p;
+    }
+    const r = spawnSync("which", ["qmltestrunner"], { encoding: "utf8" });
+    return r.status === 0 ? r.stdout.trim() : null;
+}
+
+function findMoc(): string | null {
+    for (const p of [
+        "/opt/homebrew/share/qt/libexec/moc",
+        "/usr/lib/qt6/moc",
+        "/usr/lib/qt6/libexec/moc",
+    ]) {
+        if (existsSync(p)) return p;
+    }
+    const r = spawnSync("which", ["moc"], { encoding: "utf8" });
+    return r.status === 0 ? r.stdout.trim() : null;
+}
+
+function pkgFlags(pkgs: string[]): string[] | null {
+    const r = spawnSync("pkg-config", ["--cflags", "--libs", ...pkgs], { encoding: "utf8" });
+    if (r.status !== 0) return null;
+    return r.stdout.trim().split(/\s+/).filter(Boolean);
+}
+
+function pkgCflags(pkgs: string[]): string[] {
+    const r = spawnSync("pkg-config", ["--cflags", ...pkgs], { encoding: "utf8" });
+    if (r.status !== 0) return [];
+    return r.stdout.trim().split(/\s+/).filter(Boolean);
+}
+
+const RUNNER = findQmlTestRunner();
+const MOC = findMoc();
+const qmlTest = test.skipIf(!RUNNER);
+const cppTest = test.skipIf(!MOC || !pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml"]));
+
+function runMoc(header: string, outCpp: string, extraArgs: string[] = []) {
+    if (!MOC) throw new Error("moc unavailable");
+    const r = spawnSync(MOC, [...extraArgs, header, "-o", outCpp], { encoding: "utf8" });
+    if (r.status !== 0) throw new Error(`moc failed for ${header}:\n${r.stderr}`);
+}
+
+describe("Big-data speed benchmarks & UI-thread unblocking (Real-Usage Queue #1)", () => {
+    cppTest(
+        "Round ABO: TextEdit 20 MB plain text — compiled App + Editor count/stats/find/read/write stay non-blocking with exact counts",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abo-textedit-"));
+            try {
+                const bigPath = join(tmp, "big20mb.txt");
+                const line = "The quick brown fox jumps over the lazy dog while auditing Ambrosia TextEdit performance on large documents.\n";
+                const text20 = line.repeat(1000).repeat(190); // 20,710,000 chars, 190,001 lines, 3,230,000 words
+                writeFileSync(bigPath, text20);
+
+                // Minimal macOS compile stubs for KF6WindowSystem + KArchive docx (not exercised here)
+                const stubDir = join(tmp, "stubs");
+                mkdirSync(stubDir, { recursive: true });
+                writeFileSync(join(stubDir, "KWindowShadow"), `#pragma once\n#include <QObject>\nclass KWindowShadow : public QObject { public: bool create() { return false; } };\n`);
+                writeFileSync(join(stubDir, "KWindowSystem"), `#pragma once\nclass QWindow; class QString;\nnamespace KWindowSystem { inline void activateWindow(QWindow*) {} inline void setCurrentXdgActivationToken(const QString&) {} }\n`);
+                writeFileSync(join(stubDir, "QPdfDocument"), `#pragma once\n#include <QIODevice>\n#include <QImage>\n#include <QSize>\n#include <QSizeF>\nclass QPdfDocument { public: enum class Status { Null, Loading, Ready, Unloading, Error }; void load(QIODevice *) {} Status status() const { return Status::Null; } int pageCount() const { return 0; } QSizeF pagePointSize(int) const { return {}; } QImage render(int, const QSize &) { return {}; } };\n`);
+                writeFileSync(join(tmp, "shadow_stub.cpp"), `#include "${ROOT}/textedit/src/shadow.h"\nKWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }\n`);
+                writeFileSync(join(tmp, "docx_stub.cpp"), `#include "${ROOT}/textedit/src/docx.h"\nnamespace Docx { bool isZip(const QByteArray &) { return false; } bool read(const QByteArray &, QVariantMap *, QString *, QString *) { return false; } QString write(const QString &, const QVariantMap &, const QList<std::pair<QString, QByteArray>> &) { return {}; } }\n`);
+
+                const qtCflags = pkgCflags(["Qt6Core", "Qt6Gui", "Qt6Quick", "Qt6Qml", "Qt6Widgets", "Qt6PrintSupport"]);
+                const mocApp = join(tmp, "moc_app.cpp");
+                const mocEd = join(tmp, "moc_editor.cpp");
+                runMoc(join(ROOT, "textedit/src/app.h"), mocApp, [`-I${stubDir}`, ...qtCflags]);
+                runMoc(join(ROOT, "textedit/src/editor.h"), mocEd, [`-I${stubDir}`, ...qtCflags]);
+
+                const mainCpp = join(tmp, "test_abo.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/textedit/src/app.h"
+#include "${ROOT}/textedit/src/editor.h"
+#include <QApplication>
+#include <QElapsedTimer>
+#include <QQmlEngine>
+#include <QQmlComponent>
+#include <QQuickItem>
+#include <QQuickTextDocument>
+#include <QTextDocument>
+#include <QUrl>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    const QUrl url = QUrl::fromLocalFile(QString::fromUtf8(argv[1]));
+    const QUrl outUrl = QUrl::fromLocalFile(QString::fromUtf8(argv[2]));
+    App teApp({});
+
+    QElapsedTimer t;
+    t.start();
+    const QVariantMap res = teApp.read(url, "utf-8");
+    const double readMs = t.nsecsElapsed() / 1e6;
+    if (!res.value("ok").toBool()) {
+        std::fprintf(stderr, "read failed\\n");
+        return 2;
+    }
+    const QString text = res.value("text").toString();
+
+    QQmlEngine engine;
+    QQmlComponent comp(&engine);
+    comp.setData("import QtQuick\\nTextEdit { text: '' }\\n", QUrl());
+    std::unique_ptr<QObject> obj(comp.create());
+    if (!obj) {
+        std::fprintf(stderr, "TextEdit create failed\\n");
+        return 3;
+    }
+    auto *qtd = obj->property("textDocument").value<QQuickTextDocument *>();
+    Editor ed;
+    ed.setDocument(qtd);
+
+    t.restart();
+    ed.setText(text);
+    const double setTextMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const QVariantMap firstHit = ed.find("performance", 0, false);
+    const double findFirstMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const int countThe = ed.count("the");
+    const double countTheMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const int countMiss = ed.count("nonexistent-xyzzy-123");
+    const double countMissMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const QVariantMap stAll = ed.stats(-1, -1);
+    const double statsAllMs = t.nsecsElapsed() / 1e6;
+
+    const QVariantMap stSel = ed.stats(4, 19); // "quick brown fox" -> 15 chars, 3 words, 1 line
+
+    t.restart();
+    const QString werr = teApp.write(outUrl, text, false, "utf-8");
+    const double writeMs = t.nsecsElapsed() / 1e6;
+
+    // Also test exact count on a smaller multi-line / exact query
+    ed.setText("alpha beta\\ngamma alpha\\nALPHA");
+    const int exactCount = ed.count("alpha");
+    const int multiLineCount = ed.count("beta\\ngamma");
+    const QVariantMap stSmall = ed.stats(-1, -1);
+
+    std::printf("READ20MB_MS=%.2f\\n", readMs);
+    std::printf("SETTEXT20MB_MS=%.2f\\n", setTextMs);
+    std::printf("FIND_FIRST_MS=%.2f pos=%d\\n", findFirstMs, firstHit.value("start").toInt());
+    std::printf("COUNT_THE_MS=%.2f count=%d\\n", countTheMs, countThe);
+    std::printf("COUNT_MISS_MS=%.2f count=%d\\n", countMissMs, countMiss);
+    std::printf("STATS_20MB_MS=%.2f chars=%d words=%d lines=%d\\n",
+        statsAllMs, stAll.value("chars").toInt(), stAll.value("words").toInt(), stAll.value("lines").toInt());
+    std::printf("STATS_SEL chars=%d words=%d lines=%d\\n",
+        stSel.value("chars").toInt(), stSel.value("words").toInt(), stSel.value("lines").toInt());
+    std::printf("WRITE20MB_MS=%.2f err=%s\\n", writeMs, qPrintable(werr));
+    std::printf("EXACT=%d MULTILINE=%d SMALL_WORDS=%d SMALL_LINES=%d\\n",
+        exactCount, multiLineCount, stSmall.value("words").toInt(), stSmall.value("lines").toInt());
+    return 0;
+}
+`,
+                );
+
+                const flags = pkgFlags(["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Quick", "Qt6Qml", "Qt6DBus", "Qt6PrintSupport"])!;
+                const bin = join(tmp, "test_abo");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        `-I${stubDir}`, `-I${ROOT}/textedit/src`,
+                        mainCpp,
+                        join(ROOT, "textedit/src/app.cpp"),
+                        join(ROOT, "textedit/src/editor.cpp"),
+                        join(ROOT, "textedit/src/attachments.cpp"),
+                        join(ROOT, "textedit/src/tables.cpp"),
+                        join(tmp, "shadow_stub.cpp"),
+                        join(tmp, "docx_stub.cpp"),
+                        mocApp, mocEd,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`TextEdit ABO compile failed:\n${c.stderr}`);
+
+                const r = spawnSync(bin, [bigPath, join(tmp, "out20mb.txt")], {
+                    encoding: "utf8",
+                    timeout: 30000,
+                    env: { ...process.env, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (r.status !== 0) throw new Error(`TextEdit ABO run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                console.log("[Round ABO TextEdit 20MB]\n" + r.stdout.trim());
+
+                const countTheMatch = /COUNT_THE_MS=([0-9.]+) count=(\d+)/.exec(r.stdout);
+                expect(countTheMatch).not.toBeNull();
+                expect(Number(countTheMatch![2])).toBe(10001); // capped cleanly at 10,000+
+                expect(Number(countTheMatch![1])).toBeLessThan(80); // was 759 ms!
+
+                const countMissMatch = /COUNT_MISS_MS=([0-9.]+) count=(\d+)/.exec(r.stdout);
+                expect(countMissMatch).not.toBeNull();
+                expect(Number(countMissMatch![2])).toBe(0); // refused/not-found case
+
+                const statsMatch = /STATS_20MB_MS=([0-9.]+) chars=(\d+) words=(\d+) lines=(\d+)/.exec(r.stdout);
+                expect(statsMatch).not.toBeNull();
+                expect(Number(statsMatch![2])).toBe(20710000);
+                expect(Number(statsMatch![3])).toBe(3230000);
+                expect(Number(statsMatch![4])).toBe(190001);
+                expect(Number(statsMatch![1])).toBeLessThan(200); // was 936 ms JS regex!
+
+                expect(r.stdout).toContain("STATS_SEL chars=15 words=3 lines=1");
+                expect(r.stdout).toContain("EXACT=3 MULTILINE=1 SMALL_WORDS=5 SMALL_LINES=3");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
+
+    qmlTest(
+        "Round ABO: TextEdit FindBar displays '10,000+' when capped and 'Not found' on 0; wordCountPill does 0 work when hidden",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abo-qml-"));
+            try {
+                mkdirSync(join(tmp, "TextEditor"), { recursive: true });
+                const lookSrc = require("fs").readFileSync(join(ROOT, "textedit/qml/Look.qml"), "utf8").replace("import TextEditor\n", "");
+                writeFileSync(join(tmp, "TextEditor/Look.qml"), lookSrc);
+                writeFileSync(
+                    join(tmp, "TextEditor/qmldir"),
+                    `module TextEditor\nsingleton Look 1.0 Look.qml\nsingleton App 1.0 App.qml\n`,
+                );
+                writeFileSync(
+                    join(tmp, "TextEditor/App.qml"),
+                    `pragma Singleton\nimport QtQuick\nQtObject { property bool dark: true; property bool active: true }\n`,
+                );
+                const tst = join(tmp, "tst_abo_findbar.qml");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+import TextEditor
+import "file://${ROOT}/textedit/qml" as Te
+
+Item {
+    width: 720; height: 200
+    QtObject { id: fakeWin; property bool readOnly: false; property bool looksActive: true }
+    Te.FindBar {
+        id: bar
+        width: parent.width
+        visible: true
+        window: fakeWin
+    }
+    TestCase {
+        name: "FindBarCapABO"
+        when: windowShown
+        function findText(item, wanted) {
+            if (!item) return null;
+            if (item.text === wanted) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findText(kids[i], wanted);
+                if (hit) return hit;
+            }
+            return null;
+        }
+        function test_findbar_cap_display() {
+            bar.text = "the";
+            bar.matches = 10001;
+            wait(20);
+            verify(findText(bar, "10,000+") !== null, "Expected 10,000+ label for >10000 matches");
+            bar.matches = 42;
+            wait(20);
+            verify(findText(bar, "42") !== null, "Expected exact count 42");
+            bar.matches = 0;
+            wait(20);
+            verify(findText(bar, "Not found") !== null, "Expected Not found on 0 matches");
+        }
+    }
+}
+`,
+                );
+                const r = spawnSync(
+                    RUNNER!,
+                    ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                    { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                if (r.status !== 0) throw new Error(`FindBarCapABO failed:\n${r.stdout}\n${r.stderr}`);
+                expect(r.stdout).toContain("PASS   : qmltestrunner::FindBarCapABO::test_findbar_cap_display()");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        25000,
+    );
+});

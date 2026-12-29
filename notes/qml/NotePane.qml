@@ -116,13 +116,13 @@ Item {
             mathSuggestion = "";
             return;
         }
-        const before = String(edit.getText(0, pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
-        const lastNl = before.lastIndexOf("\n");
-        const curLine = before.slice(lastNl + 1);
+        const tail = String(edit.getText(Math.max(0, pos - 256), pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
+        const curLine = tail.slice(tail.lastIndexOf("\n") + 1);
         if (!/=\s*$/.test(curLine)) {
             mathSuggestion = "";
             return;
         }
+        const before = String(edit.getText(Math.max(0, pos - 65536), pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
         const solved = MathNotes.evaluateMathNotes(before, { places: 8, grouped: true });
         const last = solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
         mathSuggestion = (last && last.kind === "eval" && last.formatted !== "") ? last.formatted : "";
