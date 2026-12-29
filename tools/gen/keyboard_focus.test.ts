@@ -251,4 +251,164 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABF: Files NewFolderSheet, Notes NewFolderNameSheet, Calendar LocalCalendarInfoSheet & Disk Utility EraseSheet trap Tab/Shift+Tab, activate Space/Return/Escape, and restore focus on close", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-kbd-abf-"));
+        try {
+            const tst = join(tmp, "tst_abf_keyboard.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "files/qml")}" as FilesQ
+import "file://${join(ROOT, "notes/qml")}" as NotesQ
+import "file://${join(ROOT, "calendar/qml")}" as CalQ
+import "file://${join(ROOT, "disk-utility/qml")}" as DuQ
+
+Item {
+    id: host
+    width: 760; height: 520
+    property string createdFolder: ""
+    property int cancelCount: 0
+
+    TextInput { id: bgInput; x: 10; y: 10; width: 120; height: 24; text: "bg" }
+
+    FilesQ.NewFolderSheet {
+        id: nfSheet
+        anchors.centerIn: parent
+        visible: false
+        parentFolderName: "Documents"
+        onAccepted: (name) => { host.createdFolder = name; visible = false; }
+        onCancelled: { host.cancelCount += 1; visible = false; }
+    }
+
+    NotesQ.NewFolderNameSheet { id: notesFolderSheet }
+    CalQ.LocalCalendarInfoSheet { id: calInfoSheet }
+    DuQ.EraseSheet { id: eraseSheet }
+
+    TestCase {
+        name: "EverydaySheetsKeyboardOnly"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_everyday_sheets_keyboard_only() {
+            Theme.reduceMotion = true;
+
+            // 1. Files NewFolderSheet: open grabs focus, Tab cycles Input -> Cancel -> Create -> Input (never bgInput!), Space on Cancel dismisses & restores bgInput!
+            bgInput.forceActiveFocus();
+            wait(20);
+            nfSheet.folderName = "";
+            nfSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            const nfIn = findByName(nfSheet, "newFolderNameInput");
+            verify(nfIn && nfIn.activeFocus);
+            // Refused: Return with empty name keeps sheet open and shows error
+            keyClick(Qt.Key_Return);
+            wait(15);
+            compare(nfSheet.visible, true);
+            verify(nfSheet.errorText.length > 0);
+            // Tab -> Cancel -> Space dismisses and restores bgInput!
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(nfSheet.visible, false);
+            compare(host.cancelCount, 1);
+            verify(bgInput.activeFocus);
+
+            // Reopen, type "Reports" + Return creates folder & restores bgInput!
+            nfSheet.folderName = "";
+            nfSheet.visible = true;
+            wait(30);
+            keyClick(Qt.Key_R);
+            keyClick(Qt.Key_E);
+            keyClick(Qt.Key_P);
+            keyClick(Qt.Key_Return);
+            wait(30);
+            compare(nfSheet.visible, false);
+            compare(host.createdFolder, "rep");
+            verify(bgInput.activeFocus);
+
+            // 2. Notes NewFolderNameSheet: Tab trapped, Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            notesFolderSheet.open("Projects", null);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 6; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(notesFolderSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 3. Calendar LocalCalendarInfoSheet: Tab trapped across Name, Color PopupButton, Description, Check, Cancel/OK; Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            calInfoSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 8; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(calInfoSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 4. Disk Utility EraseSheet: Tab trapped across Name, Format PopupButton, Scheme PopupButton; Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            eraseSheet.showScheme = true;
+            eraseSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 8; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(eraseSheet.visible, false);
+            verify(bgInput.activeFocus);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`EverydaySheetsKeyboardOnly failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::EverydaySheetsKeyboardOnly::test_everyday_sheets_keyboard_only()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

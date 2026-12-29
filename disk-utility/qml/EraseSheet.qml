@@ -456,6 +456,14 @@ Item {
         activeControls: sheet.activeControls
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: fmtPop.menuOpen || schPop.menuOpen
+        initialFocus: nameInput
+        selectInitialText: true
+    }
+
     Keys.onEscapePressed: if (!fmtPop.menuOpen && !schPop.menuOpen) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

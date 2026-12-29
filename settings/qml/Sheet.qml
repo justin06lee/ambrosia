@@ -208,4 +208,9 @@ Item {
             spacing: 8
         }
     }
+
+    FocusTrap {
+        target: panel
+        active: sheet.open && sheet.onTop
+    }
 }

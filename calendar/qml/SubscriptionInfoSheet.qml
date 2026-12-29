@@ -598,6 +598,12 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: card
+        active: sheet.visible && !sheet.matchNib
+        paused: subColPop.menuOpen || subLocPop.menuOpen || subRefPop.menuOpen
+    }
+
     Keys.onReturnPressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.submit()
     Keys.onEscapePressed: if (!subColPop.menuOpen && !subLocPop.menuOpen && !subRefPop.menuOpen) sheet.dismiss()
 }

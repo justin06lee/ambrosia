@@ -538,6 +538,8 @@ Rectangle {
 
         // Bottom Cancel & OK buttons (y=370, h=24, w=66 each).
         Rectangle {
+            id: cancelBtn
+            objectName: "previewSizeCancelBtn"
             x: 251
             y: 370
             width: 66
@@ -546,8 +548,17 @@ Rectangle {
             color: cancelArea.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : sheet.cancelBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { sheet.done(false); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.done(false); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 9
+                color: "transparent"; border.width: 2.5
+                border.color: Theme.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -563,16 +574,28 @@ Rectangle {
             MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.done(false) }
         }
         Rectangle {
+            id: okBtn
+            objectName: "previewSizeOkBtn"
             x: 329
             y: 370
             width: 66
             height: 24
             radius: 6
+            enabled: sheet.fine
             color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
+            activeFocusOnTab: sheet.fine
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
+            Keys.onSpacePressed: (event) => { sheet.done(true); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { sheet.done(true); event.accepted = true; }
+            Rectangle {
+                visible: okBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 9
+                color: "transparent"; border.width: 2.5
+                border.color: Theme.dark ? "#286d9b" : "#97b7fb"
+            }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -587,6 +610,11 @@ Rectangle {
             }
             MouseArea { id: okArea; anchors.fill: parent; enabled: sheet.fine; onClicked: sheet.done(true) }
         }
+    }
+
+    FocusTrap {
+        target: card
+        active: sheet.visible
     }
 
     Keys.onEscapePressed: sheet.done(false)

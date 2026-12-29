@@ -122,17 +122,48 @@ Item {
         }
 
         Rectangle {
+            id: cancelBtn
             x: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { root.cancelled(); event.accepted = true; }
+            Rectangle {
+                visible: cancelBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: root.dark ? "#286d9b" : "#97b7fb"
+            }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; objectName: "newFolderCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
+            id: createBtn
             x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Create"
+            Keys.onSpacePressed: (event) => { root.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
+            Rectangle {
+                visible: createBtn.activeFocus
+                anchors.fill: parent; anchors.margins: -3; radius: 10
+                color: "transparent"; border.width: 2.5
+                border.color: root.dark ? "#286d9b" : "#97b7fb"
+            }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createMa; objectName: "newFolderCreateBtn"; anchors.fill: parent; onClicked: root.submit() }
         }
+    }
+
+    FocusTrap {
+        target: root
+        active: root.visible && !root.matchNib
+        initialFocus: folderInput
+        selectInitialText: true
     }
 }
