@@ -321,7 +321,7 @@ export function scanReachability(rootDir: string): ReachabilityReport {
         if (grp === "kit" && kitDirMap.has(clean)) return kitDirMap.get(clean)!;
 
         // Shared Ambrosia QML module controls sourced from kit/
-        if (clean === "PopupButton" && kitDirMap.has("PopupButton")) return kitDirMap.get("PopupButton")!;
+        if ((clean === "PopupButton" || clean === "FocusTrap") && kitDirMap.has(clean)) return kitDirMap.get(clean)!;
 
         return null;
     };

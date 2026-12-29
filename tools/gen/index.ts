@@ -34,6 +34,7 @@ const art = Object.fromEntries(
 const icons = iconTheme(drawn, art);
 const heard = soundTheme();
 const popupButtonQml = await Bun.file(join(root, "kit/PopupButton.qml")).text();
+const focusTrapQml = await Bun.file(join(root, "kit/FocusTrap.qml")).text();
 
 const files: Record<string, string | Uint8Array> = {
   "web/tokens.css": web(r),
@@ -51,6 +52,7 @@ const files: Record<string, string | Uint8Array> = {
   "qml/Ambrosia/Theme.qml": qml(r),
   "qml/Ambrosia/ScrollTrack.qml": scrollTrackQml,
   "qml/Ambrosia/PopupButton.qml": popupButtonQml,
+  "qml/Ambrosia/FocusTrap.qml": focusTrapQml,
   "qml/Ambrosia/qmldir": qmldir,
   "kdecoration/tokens.h": kdecoration(r),
   "qstyle/tokens.h": qstyle(r),

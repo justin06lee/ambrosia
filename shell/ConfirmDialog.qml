@@ -123,6 +123,13 @@ Item {
         }
     }
 
+    FocusTrap {
+        target: dialog
+        active: dialog.visible
+        paused: accountPopup.menuOpen
+        initialFocus: dialog.confirmation?.password ? password : null
+    }
+
     Glass {
         anchors.fill: parent
         material: "clear"

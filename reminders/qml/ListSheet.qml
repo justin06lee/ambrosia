@@ -623,6 +623,12 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: flaggedRow.implicitWidth
                     height: 24
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: "Flagged"
+                    Accessible.checked: sheet.flaggedOnly
+                    Keys.onSpacePressed: (event) => { sheet.flaggedOnly = !sheet.flaggedOnly; event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { sheet.finish(true); event.accepted = true; }
                     Row {
                         id: flaggedRow
                         anchors.verticalCenter: parent.verticalCenter
@@ -671,6 +677,14 @@ Rectangle {
             enabled: sheet.hasValidName
             onClicked: sheet.finish(true)
         }
+    }
+
+    FocusTrap {
+        target: sheet
+        active: sheet.visible
+        paused: sheet._openPopups > 0 || smartFilterPane.menuOpen
+        initialFocus: name
+        selectInitialText: true
     }
 
     Shortcut {
