@@ -1296,19 +1296,25 @@ function belongs(view, reminder, now) {
 // How many each tile and each list says: the reminders not yet done.
 export function counts(lists, now) {
     const said = { today: 0, scheduled: 0, all: 0, flagged: 0, completed: 0, lists: Object.create(null) };
+    const today = dayOf(now);
     for (const list of lists) {
         let open = 0;
-        for (const reminder of list.reminders) {
+        const rems = list.reminders;
+        for (let i = 0; i < rems.length; ++i) {
+            const reminder = rems[i];
             if (reminder.completed !== 0) {
                 ++said.completed;
                 continue;
             }
             ++open;
             ++said.all;
-            for (const view of ["today", "scheduled", "flagged"]) {
-                if (belongs(view, reminder, now))
-                    ++said[view];
+            if (reminder.due !== null) {
+                ++said.scheduled;
+                if (reminder.due.date <= today)
+                    ++said.today;
             }
+            if (reminder.flagged)
+                ++said.flagged;
         }
         said.lists[list.id] = open;
     }
@@ -1328,9 +1334,14 @@ export function priorityMarks(priority) {
 
 function compare(sort) {
     const rank = (row) => [3, 0, 1, 2][["none", "high", "medium", "low"].indexOf(priorityName(row.priority))];
-    const due = (row) => row.due === null ? Infinity : dueMoment(row.due);
     switch (sort) {
-    case "due": return (a, b) => due(a) - due(b) || a.at - b.at;
+    case "due": return (a, b) => {
+        if (a.dueKey !== undefined && b.dueKey !== undefined)
+            return a.dueKey < b.dueKey ? -1 : a.dueKey > b.dueKey ? 1 : a.at - b.at;
+        const da = a.due === null ? Infinity : dueMoment(a.due);
+        const db = b.due === null ? Infinity : dueMoment(b.due);
+        return da - db || a.at - b.at;
+    };
     case "created": return (a, b) => a.created - b.created || a.at - b.at;
     case "priority": return (a, b) => rank(a) - rank(b) || a.at - b.at;
     case "title": return (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }) || a.at - b.at;
@@ -1492,21 +1503,75 @@ export function sections(lists, view, now, options) {
     const tagged = !searching && isTagView(view);
     const smartView = searching || inList !== "" || inGroup !== "" || inCustomSmartId !== "" ? "all" : view;
     const today = dayOf(now);
+    const smartTag = parseTagView(smartView);
+    const dayCache = Object.create(null);
+    const timeCache = Object.create(null);
+    const h24 = !!opts.hour24;
+    const shortDateFn = opts.shortDate;
+    const cachedDayText = (day) => {
+        const hit = dayCache[day];
+        if (hit !== undefined)
+            return hit;
+        const val = dayText(day, now, shortDateFn);
+        dayCache[day] = val;
+        return val;
+    };
+    const cachedDueText = (due) => {
+        if (!due || typeof due.date !== "string" || due.date === "")
+            return "";
+        const d = cachedDayText(due.date);
+        if (!due.time)
+            return d;
+        let t = timeCache[due.time];
+        if (t === undefined) {
+            t = timeText(due.time, h24);
+            timeCache[due.time] = t;
+        }
+        return d + ", " + t;
+    };
+    const fastLate = (reminder) => {
+        const due = reminder.due;
+        if (due === null || reminder.completed !== 0)
+            return false;
+        if (due.date < today)
+            return true;
+        if (due.date > today || due.time === "")
+            return false;
+        return dueMoment(due) < now;
+    };
+    const fastBelongs = (reminder) => {
+        if (smartTag.isTag) {
+            if (smartTag.all)
+                return reminder.tags.length > 0;
+            if (smartTag.tags.length === 0)
+                return false;
+            return smartTag.mode === "any"
+                ? smartTag.tags.some(t => hasTag(reminder, t))
+                : smartTag.tags.every(t => hasTag(reminder, t));
+        }
+        switch (smartView) {
+        case "today": return reminder.due !== null && reminder.due.date <= today;
+        case "scheduled": return reminder.due !== null;
+        case "flagged": return reminder.flagged;
+        default: return true;
+        }
+    };
     let at = 0;
 
     const row = (list, reminder) => {
-        const first = reminder.notes.split("\n").find(line => line.trim() !== "");
+        const first = reminder.notes === "" ? undefined : reminder.notes.split("\n").find(line => line.trim() !== "");
         // Elsewhere than in its own list a reminder says which it is in.
         const where = inList === "" && smartView !== "all" && !tagged ? list.name : "";
         const round = reminder.due === null || reminder.repeat === "none" ? "" : ", ↻ " + repeatName(reminder.repeat, reminder.rule);
-        const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate) + round;
+        const when = reminder.due === null ? "" : cachedDueText(reminder.due) + round;
+        const dueKey = reminder.due === null ? "\uffff" : reminder.due.date + " " + (reminder.due.time || "00:00");
         return {
-            key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due,
-            url: reminder.url ?? "", urlLabel: urlHost(reminder.url),
+            key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due, dueKey: dueKey,
+            url: reminder.url ?? "", urlLabel: reminder.url ? urlHost(reminder.url) : "",
             flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
-            created: reminder.created, late: late(reminder, now), color: list.color,
+            created: reminder.created, late: fastLate(reminder), color: list.color,
             note: first === undefined ? "" : first.trim(), info: where !== "" && when !== "" ? where + " – " + when : where + when, at: at++,
-            tags: tagText(reminder.tags), parentUid: reminder.parent, parent: "", section: reminder.section ?? "", depth: 0, kids: 0, folded: false,
+            tags: reminder.tags.length === 0 ? "" : tagText(reminder.tags), parentUid: reminder.parent, parent: "", section: reminder.section ?? "", depth: 0, kids: 0, folded: false,
         };
     };
 
@@ -1524,9 +1589,9 @@ export function sections(lists, view, now, options) {
                 if (!done)
                     continue;
             } else {
-                if (done && !opts.showCompleted && !keep.includes(keyOf(list, reminder)))
+                if (done && !opts.showCompleted && (keep.length === 0 || !keep.includes(keyOf(list, reminder))))
                     continue;
-                if (!belongs(smartView, reminder, now))
+                if (!fastBelongs(reminder))
                     continue;
                 if (inCustomSmartId !== "" && !searching && !matchesCustomSmartList(reminder, customSmartList, now))
                     continue;

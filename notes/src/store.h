@@ -43,6 +43,10 @@ public:
     // Every note: { folder, id, text, stamp } (when its file last changed,
     // in milliseconds).
     Q_INVOKABLE QVariantList read() const;
+    // Fast-path startup summary list: parses simple plain/heading/checklist notes
+    // natively in C++ and sets `fallback: true` + `text` for complex Markdown notes
+    // so notes.mjs can parse those with 100% parity.
+    Q_INVOKABLE QVariantList readSummaries() const;
     // Every note without its text: { folder, id, stamp }.
     Q_INVOKABLE QVariantList stamps() const;
     // When a note's file last changed; 0 when it isn't there.

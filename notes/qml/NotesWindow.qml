@@ -71,16 +71,18 @@ Window {
     // Now, for the list's dates: looked at again each half minute.
     property double now: Date.now()
 
-    readonly property var side: Logic.sidebar(folderNames, rows, smartFolders, collapsedFolders)
-    readonly property var allTags: Logic.allTags(rows)
+    readonly property var side: ready ? Logic.sidebar(folderNames, rows, smartFolders, collapsedFolders) : []
+    readonly property var allTags: ready ? Logic.allTags(rows) : []
     readonly property bool found: searching && query.trim() !== ""
     readonly property var listed: {
+        if (!ready)
+            return [];
         const base = found ? Logic.found(Logic.inFolder(rows, Logic.everything), query) : Logic.inFolder(rows, folder, smartFolders, now);
         if (allTagsMode)
             return base.filter(r => (r.tags ?? []).length > 0);
         return Logic.filterByTags(base, selectedTags);
     }
-    readonly property var parts: Logic.sections(listed, now, folder === Logic.deleted && !found ? "edited" : Prefs.sortBy, Prefs.grouped, folder !== Logic.deleted || found)
+    readonly property var parts: ready ? Logic.sections(listed, now, folder === Logic.deleted && !found ? "edited" : Prefs.sortBy, Prefs.grouped, folder !== Logic.deleted || found) : []
     // The keys in the order listed.
     readonly property var order: {
         const keys = [];
@@ -130,10 +132,12 @@ Window {
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
+    property double lastLoadedAt: 0
     onActiveChanged: {
         if (active) {
             menusOpen = 0;
-            sync();
+            if (Date.now() - lastLoadedAt >= 500)
+                sync();
         } else {
             flush();
         }
@@ -174,25 +178,36 @@ Window {
     // Reads everything kept; what was deleted thirty days ago goes.
     function load() {
         const made = [], stamp = Date.now();
-        for (const file of Array.from(Store.read())) {
-            const row = Logic.entryFromText(file.folder, file.id, file.text, file.stamp);
-            row.key = keyOf(file.folder, file.id);
-            row.stamp = file.stamp;
-            if (row.folder === Logic.deleted && Logic.expired([row], stamp).length > 0)
+        const items = typeof Store.readSummaries === "function" ? Array.from(Store.readSummaries()) : Array.from(Store.read());
+        const used = [];
+        for (let i = 0; i < items.length; ++i) {
+            const file = items[i];
+            const row = (file.text !== undefined && (file.fallback || file.title === undefined))
+                ? Logic.entryFromText(file.folder, file.id, file.text, file.stamp)
+                : file;
+            if (row.key === undefined)
+                row.key = keyOf(file.folder, file.id);
+            if (row.stamp === undefined)
+                row.stamp = file.stamp;
+            if (row.folder === Logic.deleted && Logic.expired([row], stamp).length > 0) {
                 Store.remove(file.folder, file.id);
-            else
+            } else {
                 made.push(row);
+                const pics = row.pictures;
+                if (pics && pics.length > 0) {
+                    for (let p = 0; p < pics.length; ++p)
+                        used.push(pics[p]);
+                }
+            }
         }
         folderNames = Array.from(Store.folders());
         smartFolders = Array.from(Store.smartFolders());
         rows = made;
+        lastLoadedAt = Date.now();
         // Pictures no note shows any more go.
-        const used = [];
-        for (const row of made)
-            for (const name of row.pictures)
-                used.push(name);
         Store.prune(used);
-        settle();
+        if (ready)
+            settle();
     }
     // What is kept, looked at again (the Store says its directories
     // changed, or the window came forward): notes another program made,
@@ -1990,13 +2005,12 @@ Window {
         sidebarShown = kept.sidebar;
         pinnedShut = kept.pinnedShut;
         viewMode = kept.viewMode === "gallery" ? "gallery" : "list";
-        folderNames = Array.from(Store.folders());
-        folder = kept.folder === Logic.everything || folderNames.includes(kept.folder) ? kept.folder : Logic.home;
         load();
-        if (!side.some(entry => entry.key === folder))
-            folder = Logic.home;
+        folder = kept.folder === Logic.everything || folderNames.includes(kept.folder) ? kept.folder : Logic.home;
         const wantChosen = String(kept.chosen || "");
         ready = true;
+        if (!side.some(entry => entry.key === folder))
+            folder = Logic.home;
         settle();
         if (wantChosen !== "" && listed.some(row => row.key === wantChosen))
             choose(wantChosen);

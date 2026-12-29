@@ -104,13 +104,13 @@ Window {
     readonly property string undoLabel: undone.length > 0 ? String(undone[undone.length - 1].label ?? "") : ""
     readonly property string redoLabel: redone.length > 0 ? String(redone[redone.length - 1].label ?? "") : ""
 
-    readonly property var order: { revision; return Logic.sorted(lists); }
-    readonly property var tally: { revision; return Logic.counts(lists, now); }
+    readonly property var order: { if (!ready) return []; revision; return Logic.sorted(lists); }
+    readonly property var tally: { if (!ready) return { today: 0, scheduled: 0, all: 0, flagged: 0, completed: 0, lists: Object.create(null) }; revision; return Logic.counts(lists, now); }
     // (The Settings window's pop-up lists them.)
-    onOrderChanged: Prefs.listNames = order.map(list => ({ text: list.name, value: list.id }))
+    onOrderChanged: if (ready) Prefs.listNames = order.map(list => ({ text: list.name, value: list.id }))
     readonly property var smartShown: Logic.smart.filter(each => Prefs.shows(each.key))
     // Every tag there is, and the active tag filter (single, multi-tag Any/All, or "*": all).
-    readonly property var tags: { revision; return Logic.allTags(lists); }
+    readonly property var tags: { if (!ready) return []; revision; return Logic.allTags(lists); }
     readonly property var tagFilter: Logic.parseTagView(view)
     readonly property var selectedTags: {
         if (!tagFilter.isTag || tagFilter.all)
@@ -120,6 +120,8 @@ Window {
     readonly property string tagMatchMode: tagFilter.mode
     readonly property string tagShown: view === "tags" ? "*" : selectedTags.length > 0 ? selectedTags[0] : ""
     readonly property var parts: {
+        if (!ready)
+            return [];
         revision;
         const shortDateCache = Object.create(null);
         return Logic.sections(lists, view, now, {
@@ -206,11 +208,15 @@ Window {
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
     readonly property real paneX: sidebarShown ? sidebarWidth : 0
+    property double lastLoadedAt: 0
     onActiveChanged: {
         if (active) {
             menusOpen = 0;
-            now = Date.now();
-            sync();
+            const t = Date.now();
+            if (t - lastLoadedAt >= 500) {
+                now = t;
+                sync();
+            }
         }
     }
 
@@ -243,8 +249,11 @@ Window {
         }
         lists = made;
         known = said;
-        ++revision;
-        settle();
+        lastLoadedAt = Date.now();
+        if (ready) {
+            ++revision;
+            settle();
+        }
     }
     // The files changed (another program's doing, or this one's own):
     // read again only if one says something else than is known. Not while
@@ -1765,9 +1774,10 @@ Window {
         }
         const wantChosen = String(kept.chosen || "");
         load();
+        ready = true;
+        settle();
         if (wantChosen !== "" && rowKeys.includes(wantChosen))
             choose(wantChosen);
-        ready = true;
         takeKeys();
     }
     onVisibleChanged: {
