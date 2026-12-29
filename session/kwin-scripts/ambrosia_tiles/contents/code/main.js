@@ -136,7 +136,12 @@ function placeRect(window, x, y, width, height) {
         window.tile = null;
     if (window.setMaximize)
         window.setMaximize(false, false);
-    window.frameGeometry = Qt.rect(Math.round(x), Math.round(y), Math.max(100, Math.round(width)), Math.max(80, Math.round(height)));
+    window.frameGeometry = {
+        x: Math.round(x),
+        y: Math.round(y),
+        width: Math.max(100, Math.round(width)),
+        height: Math.max(80, Math.round(height)),
+    };
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {
@@ -234,7 +239,12 @@ function returnPreviousSize() {
         active.tile = null;
     if (active.setMaximize)
         active.setMaximize(false, false);
-    active.frameGeometry = Qt.rect(Math.round(prev.x), Math.round(prev.y), Math.max(100, Math.round(prev.width)), Math.max(80, Math.round(prev.height)));
+    active.frameGeometry = {
+        x: Math.round(prev.x),
+        y: Math.round(prev.y),
+        width: Math.max(100, Math.round(prev.width)),
+        height: Math.max(80, Math.round(prev.height)),
+    };
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {

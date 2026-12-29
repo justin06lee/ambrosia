@@ -112,6 +112,21 @@ describe("Settings.qml content-based echo detection & 3-way merge (Round ACT)", 
         expect(({} as any).polluted).toBeUndefined();
     });
 
+    test("Round ADD: external A -> B -> A toggle is NOT dropped as stale-echo once no shell write is in flight", () => {
+        const lightJson = JSON.stringify({ welcome: false, dark: false, appearance: "light", accent: "blue", dock: ["a"] }, null, 2) + "\n";
+        const darkJson = JSON.stringify({ welcome: false, dark: true, appearance: "dark", accent: "blue", dock: ["a"] }, null, 2) + "\n";
+        let recent = SettingsSync.rememberWrite([], lightJson);
+        recent = SettingsSync.rememberWrite(recent, darkJson);
+        const curDark = { welcome: false, dark: true, appearance: "dark", accent: "blue", dock: ["a"] };
+
+        // While a shell write IS in flight, an earlier write in the burst is still treated as stale-echo.
+        expect(SettingsSync.reconcileExternalDisk(lightJson, curDark, curDark, recent, managed, true)).toEqual({ action: "stale-echo" });
+        // Once no shell write is in flight (writeInFlight=false), toggling back to Light (A -> B -> A) MUST merge!
+        const res = SettingsSync.reconcileExternalDisk(lightJson, curDark, curDark, recent, managed, false);
+        expect(res.action).toBe("merge");
+        expect(res.updates).toEqual({ dark: false, appearance: "light" });
+    });
+
     qmlTest("Round ADC: shell/Appearance.qml syncs Settings.dark when only Settings.appearance changes to light/dark (leaving auto untouched)", () => {
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-appearance-sync-"));
         try {
