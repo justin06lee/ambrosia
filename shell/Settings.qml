@@ -253,27 +253,31 @@ Singleton {
         onLoaded: {
             settings.absorbExtras(text());
             settings.lastWritten = settings.buildJson();
-            settings.reloading = false;
             settings.migrate();
+            settings.reloading = false;
+            settings.savePreservingExtras();
             Qt.callLater(() => settings.loaded = true);
         }
         onAdapterUpdated: settings.savePreservingExtras()
         onLoadFailed: error => {
-            settings.reloading = false;
-            if (error !== FileViewError.FileNotFound)
+            if (error !== FileViewError.FileNotFound) {
+                settings.reloading = false;
                 return;
+            }
             const old = before.text();
             if (old) {
                 settings.absorbExtras(old);
                 settings.lastWritten = old;
+                settings.reloading = false;
                 setText(old);
             } else {
                 // No settings at all: an account's first login. Nothing is
                 // read back after this write, so what onLoaded does is
                 // done here.
                 adapter.welcome = true;
-                settings.savePreservingExtras();
                 settings.migrate();
+                settings.reloading = false;
+                settings.savePreservingExtras();
                 Qt.callLater(() => settings.loaded = true);
             }
         }
