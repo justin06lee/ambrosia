@@ -1,0 +1,285 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dir, "../..");
+const TILES_JS = readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8");
+
+interface Rect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+interface MockWindow {
+    internalId: string;
+    normalWindow: boolean;
+    deleted: boolean;
+    minimized: boolean;
+    fullScreen: boolean;
+    skipTaskbar: boolean;
+    resizeable: boolean;
+    minSize: { width: number; height: number };
+    maxSize: { width: number; height: number };
+    frameGeometry: Rect;
+    tile: { padding: number } | null;
+    desktops: number[];
+    output: number;
+    tileChanged: { connect: (fn: () => void) => void; emit: () => void };
+    frameGeometryChanged: { connect: (fn: () => void) => void; emit: () => void };
+    closed: { connect: (fn: () => void) => void; emit: () => void };
+    setMaximize: (v: boolean, h: boolean) => void;
+}
+
+function makeSignal() {
+    const fns: Array<(...args: any[]) => void> = [];
+    return {
+        connect(fn: (...args: any[]) => void) {
+            fns.push(fn);
+        },
+        emit(...args: any[]) {
+            for (const fn of [...fns]) fn(...args);
+        },
+    };
+}
+
+function makeWindow(opts: {
+    id: string;
+    minW: number;
+    minH: number;
+    maxW?: number;
+    maxH?: number;
+    resizeable?: boolean;
+    geom?: Rect;
+    tile?: { padding: number } | null;
+}): MockWindow {
+    const maxW = opts.maxW ?? 16777215;
+    const maxH = opts.maxH ?? 16777215;
+    return {
+        internalId: opts.id,
+        normalWindow: true,
+        deleted: false,
+        minimized: false,
+        fullScreen: false,
+        skipTaskbar: false,
+        resizeable: opts.resizeable ?? !(maxW === opts.minW && maxH === opts.minH),
+        minSize: { width: opts.minW, height: opts.minH },
+        maxSize: { width: maxW, height: maxH },
+        frameGeometry: opts.geom ?? {
+            x: 100,
+            y: 100,
+            width: Math.min(Math.max(opts.minW, 600), maxW),
+            height: Math.min(Math.max(opts.minH, 500), maxH),
+        },
+        tile: opts.tile ?? null,
+        desktops: [1],
+        output: 0,
+        tileChanged: makeSignal(),
+        frameGeometryChanged: makeSignal(),
+        closed: makeSignal(),
+        setMaximize() {},
+    };
+}
+
+function loadTilesScript(area: Rect, initialWindows: MockWindow[] = []) {
+    const shortcuts: Record<string, () => void> = {};
+    const pendingTimers: Array<() => void> = [];
+    const windowAdded = makeSignal();
+    const windows = [...initialWindows];
+    const workspace = {
+        activeWindow: windows[0] ?? null as MockWindow | null,
+        currentDesktop: 1,
+        screens: [0],
+        windowList: () => windows,
+        stackingOrder: windows,
+        windowAdded,
+        clientArea: () => ({ ...area }),
+    };
+    class FakeQTimer {
+        singleShot = false;
+        private cb: (() => void) | null = null;
+        timeout = {
+            connect: (fn: () => void) => {
+                this.cb = fn;
+            },
+        };
+        start(_ms: number) {
+            if (this.cb) pendingTimers.push(this.cb);
+        }
+        destroy() {}
+    }
+    const fn = new Function(
+        "readConfig",
+        "workspace",
+        "KWin",
+        "QTimer",
+        "registerShortcut",
+        "options",
+        TILES_JS,
+    );
+    fn(
+        (_k: string, def: number) => def,
+        workspace,
+        { MaximizeArea: 2 },
+        FakeQTimer,
+        (name: string, _desc: string, _seq: string, cb: () => void) => {
+            shortcuts[name] = cb;
+        },
+        {},
+    );
+    const flushTimers = () => {
+        while (pendingTimers.length > 0) {
+            const cb = pendingTimers.shift()!;
+            cb();
+        }
+    };
+    return { workspace, shortcuts, windows, flushTimers };
+}
+
+// All 15 Ambrosia apps' real minimum/maximum sizes (verified from *Window.qml / Look.qml)
+const APPS = [
+    { name: "Files", minW: 520, minH: 300 },
+    { name: "Settings", minW: 740, minH: 420, maxW: 740 },
+    { name: "Notes", minW: 620, minH: 320 },
+    { name: "Mail", minW: 880, minH: 520 },
+    { name: "Calendar", minW: 700, minH: 440 },
+    { name: "Reminders", minW: 640, minH: 360 },
+    { name: "Photos", minW: 720, minH: 460 },
+    { name: "Music", minW: 760, minH: 480 },
+    { name: "Messages", minW: 720, minH: 460 },
+    { name: "TextEdit-rich", minW: 585, minH: 180 },
+    { name: "Preview", minW: 708, minH: 300 },
+    { name: "Calculator", minW: 230, minH: 408, maxW: 230, maxH: 408, resizeable: false },
+    { name: "Activity Monitor", minW: 690, minH: 360 },
+    { name: "Disk Utility", minW: 780, minH: 400 },
+    { name: "Font Book", minW: 640, minH: 380 },
+];
+
+describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 apps", () => {
+    const screens = [
+        { label: "1440x900 desktop", area: { x: 0, y: 28, width: 1440, height: 792 } },
+        { label: "1366x768 laptop", area: { x: 0, y: 28, width: 1366, height: 660 } },
+    ];
+    const tileActions = [
+        "Ambrosia Tile Left",
+        "Ambrosia Tile Right",
+        "Ambrosia Tile Top",
+        "Ambrosia Tile Bottom",
+        "Ambrosia Tile Top Left",
+        "Ambrosia Tile Top Right",
+        "Ambrosia Tile Bottom Left",
+        "Ambrosia Tile Bottom Right",
+        "Ambrosia Tile Fill",
+    ];
+
+    test("every app stays within [minSize, maxSize] and screen bounds on halves, quarters, and Fill (1440x900 and 1366x768)", () => {
+        for (const scr of screens) {
+            const x0 = scr.area.x + 8;
+            const y0 = scr.area.y + 8;
+            const W = scr.area.width - 16;
+            const H = scr.area.height - 16;
+            for (const app of APPS) {
+                const win = makeWindow({
+                    id: app.name,
+                    minW: app.minW,
+                    minH: app.minH,
+                    maxW: app.maxW,
+                    maxH: app.maxH,
+                    resizeable: app.resizeable,
+                });
+                const initial = { ...win.frameGeometry };
+                const env = loadTilesScript(scr.area, [win]);
+                env.flushTimers();
+                for (const action of tileActions) {
+                    env.workspace.activeWindow = win;
+                    env.shortcuts[action]!();
+                    env.flushTimers();
+                    const g = win.frameGeometry;
+                    if (app.resizeable === false) {
+                        // Refused case: fixed-size window (Calculator) is never tiled or resized
+                        expect(g, `${scr.label} ${app.name} ${action}`).toEqual(initial);
+                        continue;
+                    }
+                    expect(g.width, `${scr.label} ${app.name} ${action} width >= minW`).toBeGreaterThanOrEqual(Math.min(app.minW, W));
+                    expect(g.height, `${scr.label} ${app.name} ${action} height >= minH`).toBeGreaterThanOrEqual(Math.min(app.minH, H));
+                    if (app.maxW) {
+                        expect(g.width, `${scr.label} ${app.name} ${action} width <= maxW`).toBeLessThanOrEqual(app.maxW);
+                    }
+                    expect(g.x, `${scr.label} ${app.name} ${action} inside left`).toBeGreaterThanOrEqual(x0);
+                    expect(g.y, `${scr.label} ${app.name} ${action} inside top`).toBeGreaterThanOrEqual(y0);
+                    expect(g.x + g.width, `${scr.label} ${app.name} ${action} inside right`).toBeLessThanOrEqual(x0 + W);
+                    expect(g.y + g.height, `${scr.label} ${app.name} ${action} inside bottom`).toBeLessThanOrEqual(y0 + H);
+                }
+            }
+        }
+    });
+
+    test("System Settings (fixed 740w) anchors cleanly at 740w on Left/Right/Fill, and self-heals KWin Quick Tile & 708px restored session", () => {
+        const area = { x: 0, y: 28, width: 1440, height: 792 };
+        const settings = makeWindow({
+            id: "settings-restored",
+            minW: 740,
+            minH: 420,
+            maxW: 740,
+            geom: { x: 8, y: 36, width: 708, height: 776 },
+            tile: { padding: 8 },
+        });
+        const env = loadTilesScript(area, [settings]);
+        // Initial watch timer self-heals a restored 708px tiled Settings window to 740px untiled!
+        env.flushTimers();
+        expect(settings.tile).toBeNull();
+        expect(settings.frameGeometry).toEqual({ x: 8, y: 36, width: 740, height: 776 });
+
+        // Right half anchors flush right at 740px wide
+        env.shortcuts["Ambrosia Tile Right"]!();
+        env.flushTimers();
+        expect(settings.frameGeometry).toEqual({ x: 1440 - 8 - 740, y: 36, width: 740, height: 776 });
+
+        // Fill centers fixed-width Settings at 740px wide (never stretched to 1424px)
+        env.shortcuts["Ambrosia Tile Fill"]!();
+        env.flushTimers();
+        expect(settings.frameGeometry).toEqual({ x: Math.round((1440 - 740) / 2), y: 36, width: 740, height: 776 });
+
+        // Simulated KWin built-in Quick Tile Left (Meta+Left) forcing 708px immediately untiles & heals to 740px!
+        settings.frameGeometry = { x: 0, y: 28, width: 708, height: 776 };
+        settings.tile = { padding: 0 };
+        settings.tileChanged.emit();
+        env.flushTimers();
+        expect(settings.tile).toBeNull();
+        expect(settings.frameGeometry.width).toBe(740);
+        expect(settings.frameGeometry.x).toBe(8);
+    });
+
+    test("Calculator (fixed 230x408) refuses tiles & KWin Quick Tile but still centers cleanly", () => {
+        const area = { x: 0, y: 28, width: 1440, height: 792 };
+        const calc = makeWindow({
+            id: "calc",
+            minW: 230,
+            minH: 408,
+            maxW: 230,
+            maxH: 408,
+            resizeable: false,
+            geom: { x: 120, y: 120, width: 230, height: 408 },
+        });
+        const env = loadTilesScript(area, [calc]);
+        env.flushTimers();
+
+        env.shortcuts["Ambrosia Tile Left"]!();
+        env.flushTimers();
+        expect(calc.frameGeometry).toEqual({ x: 120, y: 120, width: 230, height: 408 });
+
+        env.shortcuts["Ambrosia Tile Center"]!();
+        env.flushTimers();
+        expect(calc.frameGeometry).toEqual({ x: Math.round((1440 - 230) / 2), y: 28 + Math.round((792 - 408) / 2), width: 230, height: 408 });
+
+        // If KWin quick-tiles Calculator, it is untiled and kept at 230x408
+        calc.tile = { padding: 0 };
+        calc.frameGeometry = { x: 0, y: 28, width: 708, height: 776 };
+        calc.tileChanged.emit();
+        env.flushTimers();
+        expect(calc.tile).toBeNull();
+        expect(calc.frameGeometry.width).toBe(230);
+        expect(calc.frameGeometry.height).toBe(408);
+    });
+});
