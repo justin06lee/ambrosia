@@ -43,6 +43,7 @@ Window {
     property string folder: Logic.home
     property string chosen: ""
     property var open: null
+    property double openStamp: 0
     property bool dirty: false
     // Session-unlocked passwords keyed by note key (folder/id); cleared on Close All Locked Notes.
     property var unlockedPasswords: ({})
@@ -261,6 +262,8 @@ Window {
     function putBack(note) {
         const at = pane.edit.cursorPosition, top = pane.scrolled;
         open = note;
+        const r = rowOf(chosen);
+        openStamp = (note && note._diskStamp) ? note._diskStamp : (r ? (r.stamp || 0) : 0);
         hands.setParagraphs(note.paragraphs);
         pane.edit.cursorPosition = Math.min(at, pane.edit.length);
         pane.scrolled = top;
@@ -304,13 +307,17 @@ Window {
         App.activate(made);
     }
     // A window's note, written: listed anew, and shown here as it now is
-    // if it is the one chosen. Returns false if disk write failed.
+    // if it is the one chosen. Returns false if disk write failed or conflicted.
     function keepFrom(from) {
         const row = rowOf(from.key);
         if (!row)
             return false;
-        if (!keep(row, from.open, false))
+        const expected = (from.openStamp && from.openStamp > 0) ? from.openStamp : (row.stamp || 0);
+        if (!keep(row, from.open, false, false, false, expected, from))
             return false;
+        const updated = rowOf(from.key);
+        if (updated && from.openStamp !== undefined)
+            from.openStamp = updated.stamp || 0;
         if (from.key === chosen && !dirty) {
             const note = read(row);
             if (note)
@@ -408,6 +415,7 @@ Window {
         if (file.text === undefined)
             return null;
         const parsed = Logic.parse(file.text, file.stamp);
+        parsed._diskStamp = file.stamp || 0;
         if (parsed.locked && parsed.lockPayload) {
             const pw = unlockedPasswords[keyOf(row.folder, row.id)];
             if (pw) {
@@ -421,6 +429,7 @@ Window {
                     plain.from = parsed.from;
                     plain.lockHint = parsed.lockHint;
                     plain.locked = false;
+                    plain._diskStamp = file.stamp || 0;
                     return plain;
                 }
             }
@@ -445,7 +454,10 @@ Window {
         }
         open.paragraphs = Array.from(hands.paragraphs());
         open.modified = Date.now();
-        if (keep(row, open, false)) {
+        const expected = openStamp > 0 ? openStamp : (row.stamp || 0);
+        if (keep(row, open, false, false, false, expected, null)) {
+            const updated = rowOf(row.key);
+            openStamp = updated ? (updated.stamp || 0) : 0;
             dirty = false;
             openChanged();
             echo(row.key);
@@ -454,11 +466,87 @@ Window {
         dirty = true;
         return false;
     }
+    function promptNoteConflict(row, note, fromWindow) {
+        const key = keyOf(row.folder, row.id);
+        const title = row.title || Logic.titleOf(note) || "Untitled";
+        const tag = "noteConflict:" + key;
+        const isMain = !fromWindow && key === chosen;
+        saver.stop();
+        alert.ask(
+            "The note “" + title + "” has been changed outside this window.",
+            "Another application or window saved newer changes to this note. You can keep both versions as separate notes, overwrite the version on disk, or revert to the version on disk.",
+            [
+                { text: "Keep Both", role: "both", primary: true },
+                { text: "Overwrite", role: "overwrite", discard: true },
+                { text: "Revert to Disk", role: "revert", cancel: true }
+            ],
+            (role) => {
+                const curRow = rowOf(key) || row;
+                if (role === "both") {
+                    const copyId = freeId(curRow.folder, curRow.id + "-conflict");
+                    const copyRow = { folder: curRow.folder, id: copyId, stamp: 0, lockHint: curRow.lockHint || "" };
+                    if (keep(copyRow, note, false, false, true, 0, null)) {
+                        const diskNote = read(curRow);
+                        if (diskNote) {
+                            const refreshed = makeRow(curRow.folder, curRow.id, diskNote);
+                            refreshed.stamp = Store.stampOf(curRow.folder, curRow.id);
+                            rows = rows.map(e => e.key === key ? refreshed : e);
+                            if (isMain) {
+                                dirty = false;
+                                putBack(diskNote);
+                            }
+                            echo(key);
+                        }
+                        if (fromWindow && typeof fromWindow.reread === "function")
+                            fromWindow.reread();
+                    }
+                } else if (role === "overwrite") {
+                    if (keep(curRow, note, false, false, true, 0, fromWindow)) {
+                        const updated = rowOf(key);
+                        if (isMain) {
+                            openStamp = updated ? (updated.stamp || 0) : 0;
+                            dirty = false;
+                            openChanged();
+                        }
+                        if (fromWindow) {
+                            if (fromWindow.openStamp !== undefined)
+                                fromWindow.openStamp = updated ? (updated.stamp || 0) : 0;
+                            fromWindow.dirty = false;
+                        }
+                        echo(key);
+                    }
+                } else if (role === "revert") {
+                    const diskNote = read(curRow);
+                    if (diskNote) {
+                        const refreshed = makeRow(curRow.folder, curRow.id, diskNote);
+                        refreshed.stamp = Store.stampOf(curRow.folder, curRow.id);
+                        rows = rows.map(e => e.key === key ? refreshed : e);
+                        if (isMain) {
+                            dirty = false;
+                            putBack(diskNote);
+                        }
+                        if (fromWindow && typeof fromWindow.reread === "function")
+                            fromWindow.reread();
+                        echo(key);
+                    }
+                }
+            },
+            tag);
+    }
     // A note put on disk and in the list. If the note is unlocked in memory
     // (has an entry in unlockedPasswords), re-encrypt before writing so plaintext
-    // never touches disk while locked. Returns false if disk write fails.
-    function keep(row, note, unsaved, alreadyWritten) {
+    // never touches disk while locked. Returns false if disk write fails or conflicts.
+    function keep(row, note, unsaved, alreadyWritten, forceOverwrite, expectedStamp, fromWindow) {
         const key = keyOf(row.folder, row.id);
+        if (!unsaved && !alreadyWritten && !forceOverwrite && expectedStamp !== undefined && expectedStamp > 0) {
+            if (typeof Store.stampOf === "function") {
+                const liveStamp = Store.stampOf(row.folder, row.id);
+                if (liveStamp > 0 && liveStamp !== expectedStamp) {
+                    promptNoteConflict(row, note, fromWindow || null);
+                    return false;
+                }
+            }
+        }
         let toStore = note;
         const pw = unlockedPasswords[key];
         if (!unsaved && pw && note && !note.locked) {
@@ -635,6 +723,8 @@ Window {
     function show(key, note) {
         chosen = key;
         open = note;
+        const r = rowOf(key);
+        openStamp = (note && note._diskStamp) ? note._diskStamp : (r ? (r.stamp || 0) : 0);
         dirty = false;
         hands.setParagraphs(note && !note.locked ? note.paragraphs : []);
         pane.toTop();

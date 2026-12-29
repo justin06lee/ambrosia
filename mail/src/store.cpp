@@ -3,6 +3,7 @@
 #include "smtp_url.h"
 #include "unsubscribe.h"
 #include "../../kit/clock.h"
+#include "../../kit/docmeta.h"
 
 #include <QDateTime>
 #include <QDBusConnection>
@@ -374,21 +375,29 @@ bool MailStore::save()
         Q_EMIT saveError(QStringLiteral("Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
+    const QString targetPath = DocMeta::resolveSaveTarget(m_msgFile);
+    if (DocMeta::isLocked(targetPath)) {
+        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store: messages.json is locked or read-only."));
+        return false;
+    }
     QJsonArray arr;
     for (const QVariant &v : m_messages)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Compact);
-    QSaveFile f(m_msgFile);
+    QSaveFile f(targetPath);
     if (!f.open(QIODevice::WriteOnly)) {
         Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-    if (f.write(raw) != raw.size() || !f.commit()) {
+    if (f.write(raw) != raw.size() || !f.flush()
+        || (f.handle() >= 0 && ::fsync(f.handle()) != 0)
+        || !f.commit()) {
         f.cancelWriting();
         Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
+    DocMeta::fsyncParentDir(targetPath);
     m_lastMsgBytes = raw;
     invalidateIndex();
     return true;

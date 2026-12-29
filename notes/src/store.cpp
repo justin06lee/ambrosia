@@ -1,5 +1,6 @@
 #include "store.h"
 #include "crypto.h"
+#include "../../kit/docmeta.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -211,8 +212,11 @@ QVariantMap Store::one(const QString &folder, const QString &id) const
 
 bool Store::write(const QString &folder, const QString &id, const QString &text)
 {
-    const QString path = file(folder, id);
-    if (path.isEmpty() || !QDir().mkpath(dir(folder)))
+    const QString rawPath = file(folder, id);
+    if (rawPath.isEmpty() || !QDir().mkpath(dir(folder)))
+        return false;
+    const QString path = DocMeta::resolveSaveTarget(rawPath);
+    if (DocMeta::isLocked(path))
         return false;
     // Whole or not at all: a note is never left half written.
     QSaveFile target(path);
@@ -220,11 +224,15 @@ bool Store::write(const QString &folder, const QString &id, const QString &text)
         return false;
     target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = text.toUtf8();
-    if (target.write(bytes) != bytes.size()) {
+    if (target.write(bytes) != bytes.size() || !target.flush()
+        || (target.handle() >= 0 && ::fsync(target.handle()) != 0)) {
         target.cancelWriting();
         return false;
     }
-    return target.commit();
+    if (!target.commit())
+        return false;
+    DocMeta::fsyncParentDir(path);
+    return true;
 }
 
 bool Store::move(const QString &id, const QString &from, const QString &to)
@@ -319,16 +327,23 @@ bool Store::saveSmartFolders(const QVariantList &list)
         if (err.error != QJsonParseError::NoError || !doc.isArray())
             return false;
     }
-    QSaveFile target(path);
+    const QString targetPath = DocMeta::resolveSaveTarget(path);
+    if (DocMeta::isLocked(targetPath))
+        return false;
+    QSaveFile target(targetPath);
     if (!target.open(QIODevice::WriteOnly))
         return false;
     target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented);
-    if (target.write(bytes) != bytes.size()) {
+    if (target.write(bytes) != bytes.size() || !target.flush()
+        || (target.handle() >= 0 && ::fsync(target.handle()) != 0)) {
         target.cancelWriting();
         return false;
     }
-    return target.commit();
+    if (!target.commit())
+        return false;
+    DocMeta::fsyncParentDir(targetPath);
+    return true;
 }
 
 QString Store::encryptNote(const QString &plaintext, const QString &password) const

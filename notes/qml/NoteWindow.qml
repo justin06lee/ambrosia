@@ -22,6 +22,7 @@ Window {
     required property var main
     property string key: ""
     property var open: null
+    property double openStamp: 0
     property bool dirty: false
     property bool closingForSure: false
     readonly property bool alertOpen: alert.visible
@@ -79,6 +80,7 @@ Window {
         const first = open === null;
         const at = pane.edit.cursorPosition, top = pane.scrolled;
         open = note;
+        openStamp = (note && note._diskStamp) ? note._diskStamp : (row ? (row.stamp || 0) : 0);
         dirty = false;
         hands.setParagraphs(note.paragraphs);
         if (first) {
