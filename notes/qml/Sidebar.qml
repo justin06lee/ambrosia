@@ -16,6 +16,17 @@ Item {
     required property var window
     readonly property var folders: window.side
     readonly property bool front: window.looksActive
+    property var stableFolders: []
+    function syncStableFolders() {
+        if (window && window.renaming === "")
+            stableFolders = folders || [];
+    }
+    onFoldersChanged: syncStableFolders()
+    Connections {
+        target: sidebar.window
+        function onRenamingChanged() { sidebar.syncStableFolders(); }
+    }
+    Component.onCompleted: syncStableFolders()
 
     width: Look.sidebarWidth
 
@@ -95,7 +106,7 @@ Item {
             }
 
             Repeater {
-                model: sidebar.folders
+                model: sidebar.stableFolders
 
                 Item {
                     id: row

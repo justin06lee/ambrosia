@@ -243,6 +243,7 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: highlightsPanel.visible ? sidebar.window.currentHighlights : []
+                ScrollKeeper { scopeKey: "highlights" }
             Controls.ScrollBar.vertical: ScrollThumb {}
 
             delegate: Item {
@@ -374,6 +375,7 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: bookmarksPanel.visible ? sidebar.window.currentBookmarks : []
+                ScrollKeeper { scopeKey: "bookmarks" }
             Controls.ScrollBar.vertical: ScrollThumb {}
 
             delegate: Item {

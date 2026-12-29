@@ -446,6 +446,7 @@ Item {
                         anchors.fill: parent
                         clip: true
                         model: sheet.favorites
+                ScrollKeeper { scopeKey: "favorites" }
                         delegate: Rectangle {
                             required property string modelData
                             required property int index

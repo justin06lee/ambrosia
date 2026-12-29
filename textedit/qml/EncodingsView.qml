@@ -145,6 +145,7 @@ Rectangle {
                 anchors.rightMargin: 13
                 clip: true
                 model: view.encodingsList
+            ScrollKeeper { scopeKey: "encodings" }
                 delegate: Item {
                     required property var modelData
                     required property int index

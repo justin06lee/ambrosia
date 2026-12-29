@@ -360,6 +360,7 @@ Item {
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: contentHeight > height
                     model: sheet.sourceOptions
+                    ScrollKeeper { scopeKey: "sources" }
                     Controls.ScrollBar.vertical: Controls.ScrollBar {
                         policy: sourceMenuList.contentHeight > sourceMenuList.height ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AsNeeded
                     }

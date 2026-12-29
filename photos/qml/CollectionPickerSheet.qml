@@ -271,6 +271,7 @@ Rectangle {
             anchors.margins: 4
             clip: true
             model: root.items
+                ScrollKeeper { scopeKey: "collections" }
             delegate: Item {
                 required property string modelData
                 required property int index

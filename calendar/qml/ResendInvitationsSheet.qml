@@ -160,6 +160,7 @@ Item {
                 height: parent.height - 28
                 clip: true
                 model: sheet.invitees
+                ScrollKeeper { scopeKey: "invitees" }
                 delegate: Item {
                     required property var modelData
                     required property int index

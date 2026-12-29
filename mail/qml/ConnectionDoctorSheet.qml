@@ -249,6 +249,7 @@ Item {
                     anchors.fill: parent
                     clip: true
                     model: sheet.entries
+                ScrollKeeper { scopeKey: "doctor" }
                     delegate: Item {
                         required property int index
                         required property var modelData

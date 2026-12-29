@@ -176,6 +176,7 @@ Rectangle {
         topMargin: sidebar.searchShown ? 4 : 10
         boundsBehavior: Flickable.StopAtBounds
         model: sidebar.listed
+                ScrollKeeper { scopeKey: "history" }
         delegate: Item {
             id: row
             required property var modelData

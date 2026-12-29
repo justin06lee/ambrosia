@@ -333,6 +333,7 @@ Item {
             x: 0; y: 63.5; width: parent.width - 1; height: 211.5
             clip: true
             model: sheet.filtered
+                ScrollKeeper { scopeKey: "recipients" }
             delegate: Rectangle {
                 id: rRow
                 required property int index

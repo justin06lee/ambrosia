@@ -159,6 +159,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 1
             model: root.filteredItems
+            ScrollKeeper { scopeKey: root.searchQuery }
             clip: true
             delegate: Rectangle {
                 required property var modelData

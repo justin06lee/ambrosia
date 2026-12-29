@@ -15,6 +15,17 @@ Rectangle {
 
     required property var window
     readonly property bool front: window.looksActive
+    property var stableOrder: []
+    function syncStableOrder() {
+        if (window && window.renaming === "")
+            stableOrder = window.order || [];
+    }
+    Connections {
+        target: sidebar.window
+        function onOrderChanged() { sidebar.syncStableOrder(); }
+        function onRenamingChanged() { sidebar.syncStableOrder(); }
+    }
+    Component.onCompleted: syncStableOrder()
     // The month the small month shows: the view's, until its chevrons
     // turn it.
     property string month: window.day
@@ -73,7 +84,7 @@ Rectangle {
         }
 
         Repeater {
-            model: sidebar.window.order
+            model: sidebar.stableOrder
 
             Item {
                 id: row

@@ -520,6 +520,7 @@ Window {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: panel.listed
+                            ScrollKeeper { scopeKey: panel.collection + "|" + panel.wanted }
                 Accessible.role: Accessible.List
                 Accessible.name: "Families"
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
@@ -1087,6 +1088,7 @@ Window {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: panel.faces
+                            ScrollKeeper { scopeKey: panel.family }
             Accessible.role: Accessible.List
             Accessible.name: "Typefaces"
             Controls.ScrollBar.vertical: Controls.ScrollBar {

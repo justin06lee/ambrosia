@@ -189,6 +189,7 @@ Rectangle {
             x: 1; y: 30; width: 429; height: 111
             clip: true
             model: root.servers
+                    ScrollKeeper { scopeKey: "smtp" }
             delegate: Item {
                 required property var modelData
                 required property int index

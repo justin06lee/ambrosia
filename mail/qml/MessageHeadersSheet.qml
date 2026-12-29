@@ -139,6 +139,7 @@ Item {
                 width: 304; height: parent.height - 31
                 clip: true
                 model: root.headers
+                ScrollKeeper { scopeKey: "headers" }
                 delegate: Item {
                     required property string modelData
                     required property int index
