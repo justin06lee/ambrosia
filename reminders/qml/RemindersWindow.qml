@@ -2024,19 +2024,41 @@ Window {
 
         DropArea {
             anchors.fill: parent
-            keys: ["text/uri-list"]
+            keys: ["text/uri-list", "application/x-ambrosia-uri-list"]
+            function dropFileUrls(ev) {
+                const out = [];
+                const raw = ev.urls;
+                if (raw && raw.length > 0) {
+                    for (let i = 0; i < raw.length; ++i) out.push(String(raw[i] || ""));
+                }
+                if (out.length === 0 && typeof ev.getDataAsString === "function") {
+                    const rawList = String(ev.getDataAsString("text/uri-list") || ev.getDataAsString("application/x-ambrosia-uri-list") || "");
+                    const lines = rawList.split(/\r?\n/);
+                    for (let i = 0; i < lines.length; ++i) {
+                        const s = lines[i].trim();
+                        if (s !== "" && !s.startsWith("#")) out.push(s);
+                    }
+                }
+                return out;
+            }
             onEntered: function(drag) {
+                const fmts = drag.formats || [];
+                const hasUri = drag.hasUrls || fmts.indexOf("text/uri-list") >= 0 || fmts.indexOf("application/x-ambrosia-uri-list") >= 0;
+                if (!hasUri) { drag.accepted = false; return; }
                 const urls = drag.urls || [];
-                drag.accepted = urls.some(u => {
+                drag.accepted = urls.length === 0 || urls.some(u => {
                     const s = String(u).toLowerCase();
                     return s.startsWith("file://") && s.endsWith(".ics");
                 });
             }
             onDropped: function(drop) {
-                if (!drop.hasUrls) return;
+                const fmts = drop.formats || [];
+                const hasUri = drop.hasUrls || fmts.indexOf("text/uri-list") >= 0 || fmts.indexOf("application/x-ambrosia-uri-list") >= 0;
+                if (!hasUri) return;
                 const batch = [];
-                for (let i = 0; i < drop.urls.length; ++i) {
-                    const u = drop.urls[i];
+                const urls = dropFileUrls(drop);
+                for (let i = 0; i < urls.length; ++i) {
+                    const u = urls[i];
                     const s = String(u || "").toLowerCase();
                     if (!s.startsWith("file://") || !s.endsWith(".ics")) continue;
                     const one = App.readIcsFile(u);

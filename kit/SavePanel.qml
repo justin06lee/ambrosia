@@ -394,6 +394,7 @@ Window {
             topRightRadius: 15
             color: panel.titleBar
             Words {
+                visible: panel.taken === ""
                 x: 19
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
@@ -752,6 +753,8 @@ Window {
                             visible: line.kind === "popup"
                             x: own.names + 6
                             height: 26
+                            dark: panel.dark
+                            color: panel.push
                             // Every pop-up as wide as the widest thing.
                             readonly property real natural: Math.max(150, Math.min(250, implicitWidth + 16))
                             width: Math.max(natural, own.things)

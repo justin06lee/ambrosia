@@ -42,7 +42,7 @@ Rectangle {
     signal chosenIndex(int index, var value)
 
     readonly property var normalizedItems: {
-        const src = Array.isArray(items) ? items : [];
+        const src = (items && typeof items !== "string" && typeof items.length === "number") ? items : [];
         const out = [];
         for (let i = 0; i < src.length; ++i) {
             const raw = src[i];

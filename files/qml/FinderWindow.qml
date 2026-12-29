@@ -1483,7 +1483,10 @@ Window {
         Drag.dragType: Drag.Automatic
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
         Drag.proposedAction: Qt.MoveAction
-        Drag.mimeData: ({ "text/uri-list": win.dragUrls.map(u => u.toString()).join("\r\n") })
+        Drag.mimeData: ({
+            "text/uri-list": win.dragUrls.map(u => u.toString()).join("\r\n"),
+            "application/x-ambrosia-uri-list": win.dragUrls.map(u => u.toString()).join("\r\n")
+        })
         Drag.imageSourceSize: Qt.size(48, 48)
         Drag.onDragFinished: win.dragging = false
     }

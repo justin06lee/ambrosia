@@ -24,8 +24,18 @@ Rectangle {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property int currentIndex: Array.isArray(items) ? items.findIndex(item => item && item.value === current) : -1
-    readonly property string text: currentIndex >= 0 && items[currentIndex] ? (items[currentIndex].text ?? "") : ""
+    // Accept both plain JS Arrays and Qt QVariantList sequences (which have
+    // numeric .length and indexed access, though Array.isArray() returns false).
+    readonly property int itemCount: (items && typeof items !== "string" && typeof items.length === "number") ? items.length : 0
+    readonly property int currentIndex: {
+        for (let i = 0; i < itemCount; ++i) {
+            const item = items[i];
+            if (item && item.value === current)
+                return i;
+        }
+        return -1;
+    }
+    readonly property string text: currentIndex >= 0 && currentIndex < itemCount && items[currentIndex] ? (items[currentIndex].text ?? "") : ""
 
     implicitWidth: label.implicitWidth + 48
     height: small ? 20 : 24
@@ -61,7 +71,7 @@ Rectangle {
     property bool below: false
 
     function open() {
-        if (!button.enabled || !Array.isArray(items) || items.length === 0)
+        if (!button.enabled || itemCount === 0)
             return;
         if (below)
             menu.open(under);

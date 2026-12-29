@@ -14,10 +14,13 @@ Item {
 
     readonly property bool glassy: pane.available
     readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.finder.looksActive
+    property bool settled: false
+    Component.onCompleted: Qt.callLater(() => sidebar.settled = true)
     property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
 
     Behavior on fillTint {
-        ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
+        enabled: sidebar.settled && !Theme.reduceMotion
+        ColorAnimation { duration: 120 }
     }
 
     // Extend the GlassPane by windowRadius to the right under the opaque
