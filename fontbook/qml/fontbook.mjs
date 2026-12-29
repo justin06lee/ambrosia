@@ -112,12 +112,12 @@ export function typefacesText(count) {
 }
 
 export const smartFields = [
-    { text: "Family Name", value: "family" },
-    { text: "Style Name", value: "style" },
+    { text: "Family name", value: "family" },
+    { text: "Style name", value: "style" },
     { text: "Format", value: "format" },
     { text: "Language", value: "language" },
     { text: "Script", value: "script" },
-    { text: "Design Style", value: "design" },
+    { text: "Design style", value: "design" },
 ];
 export const smartOps = [
     { text: "contains", value: "contains" },
@@ -197,7 +197,7 @@ export function matchesSmartCollection(family, sc) {
 }
 
 export function saveSmartCollection(list, id, name, match, rules) {
-    const clean = String(name ?? "").trim() || "Untitled Smart Collection";
+    const clean = String(name ?? "").trim() || "Unnamed Collection";
     const next = (list || []).slice();
     const entry = {
         id: id || ("sc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6)),

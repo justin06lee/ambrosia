@@ -1,74 +1,148 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
 
-// File ▸ New Smart Collection… (⌥⌘N) / Edit Smart Collection… sheet.
+// File ▸ New Smart Collection… (⌥⌘N) / Edit Smart Collection… sheet,
+// pixel-matched to macOS 27.3 Golden Gate Font Book (650×400 pt).
 Item {
     id: sheet
 
     required property var window
     property bool dark: Look.dark
     property string editingId: ""
-    property string collectionName: "Untitled Smart Collection"
+    property string collectionName: "Unnamed Collection"
     property string matchMode: "all"
-    property var rules: [{ field: "family", op: "contains", value: "" }]
+    // Mirror of rulesModel for external inspection/tests without driving the Repeater.
+    property var rules: [{ field: "family", op: "is", value: "" }]
 
     signal saved(string id, string name, string match, var rules)
 
+    ListModel {
+        id: rulesModel
+    }
+
+    function syncRulesSnapshot() {
+        const out = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const row = rulesModel.get(i);
+            out.push({ field: row.field, op: row.op, value: row.value });
+        }
+        rules = out;
+    }
+
+    function loadRules(list) {
+        rulesModel.clear();
+        const src = (Array.isArray(list) && list.length > 0)
+            ? list
+            : [{ field: "family", op: "is", value: "" }];
+        for (let i = 0; i < src.length; ++i) {
+            const r = src[i] || {};
+            rulesModel.append({
+                field: String(r.field || "family"),
+                op: String(r.op || "is"),
+                value: String(r.value ?? ""),
+            });
+        }
+        syncRulesSnapshot();
+    }
+
     function openNew() {
         editingId = "";
-        collectionName = "Untitled Smart Collection";
+        collectionName = "Unnamed Collection";
         matchMode = "all";
-        rules = [{ field: "family", op: "contains", value: "" }];
+        loadRules([{ field: "family", op: "is", value: "" }]);
         visible = true;
         nameInput.forceActiveFocus();
         nameInput.selectAll();
     }
+
     function openEdit(sc) {
         if (!sc)
             return;
         editingId = sc.id || "";
-        collectionName = sc.name || "Untitled Smart Collection";
+        collectionName = sc.name || "Unnamed Collection";
         matchMode = sc.match === "any" ? "any" : "all";
-        rules = (sc.rules && sc.rules.length > 0)
-            ? sc.rules.map(r => ({ field: r.field || "family", op: r.op || "contains", value: r.value || "" }))
-            : [{ field: "family", op: "contains", value: "" }];
+        const initial = (sc.rules && sc.rules.length > 0)
+            ? sc.rules.map(r => ({ field: r.field || "family", op: r.op || "is", value: r.value || "" }))
+            : [{ field: "family", op: "is", value: "" }];
+        loadRules(initial);
         visible = true;
         nameInput.forceActiveFocus();
         nameInput.selectAll();
     }
+
     function dismiss() {
         visible = false;
         if (window && window.takeKeys)
             window.takeKeys();
     }
+
+    // Mutate ListModel in place so the Repeater never destroys/recreates the
+    // focused TextInput delegate on keystrokes.
     function updateRule(idx, patch) {
-        const next = rules.slice();
-        next[idx] = Object.assign({}, next[idx], patch);
-        rules = next;
-    }
-    function addRuleAfter(idx) {
-        const next = rules.slice();
-        next.splice(idx + 1, 0, { field: "family", op: "contains", value: "" });
-        rules = next;
-    }
-    function removeRuleAt(idx) {
-        if (rules.length <= 1)
+        if (idx < 0 || idx >= rulesModel.count || !patch)
             return;
-        const next = rules.slice();
-        next.splice(idx, 1);
-        rules = next;
+        if (patch.field !== undefined)
+            rulesModel.setProperty(idx, "field", String(patch.field));
+        if (patch.op !== undefined)
+            rulesModel.setProperty(idx, "op", String(patch.op));
+        if (patch.value !== undefined)
+            rulesModel.setProperty(idx, "value", String(patch.value));
+        syncRulesSnapshot();
     }
+
+    function addRuleAfter(idx) {
+        const at = Math.max(0, Math.min(rulesModel.count, idx + 1));
+        rulesModel.insert(at, { field: "family", op: "is", value: "" });
+        syncRulesSnapshot();
+    }
+
+    function removeRuleAt(idx) {
+        if (rulesModel.count <= 1 || idx < 0 || idx >= rulesModel.count)
+            return;
+        rulesModel.remove(idx);
+        syncRulesSnapshot();
+    }
+
     function submit() {
-        const clean = collectionName.trim() || "Untitled Smart Collection";
-        const payload = rules.map(r => ({ field: r.field, op: r.op, value: String(r.value ?? "").trim() }));
+        const clean = collectionName.trim() || "Unnamed Collection";
+        const payload = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const r = rulesModel.get(i);
+            payload.push({ field: r.field, op: r.op, value: String(r.value ?? "").trim() });
+        }
         const id = editingId;
         const mode = matchMode;
         saved(id, clean, mode, payload);
     }
+
+    Component.onCompleted: {
+        if (rulesModel.count === 0)
+            loadRules(rules);
+    }
+
+    readonly property color cardBg: dark ? "#292424" : "#ffffff"
+    readonly property color rowBg: dark ? "#2d2c2b" : "#ffffff"
+    readonly property color boxBorder: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#413f3f" : "#e9e9e9")
+    readonly property color rowSepTop: dark ? "#413f40" : "#f0f0f0"
+    readonly property color rowSep: dark ? "#51504e" : "#dddddd"
+    readonly property color controlFill: dark ? "#4b4949" : "#ececec"
+    readonly property color controlPress: dark ? "#5a5858" : "#dcdcdc"
+    readonly property color fieldBg: dark ? "#191919" : "#ffffff"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#3f3d3d" : "#e6e6e6")
+    readonly property color focusRing: Theme.accentName === "blue"
+        ? (dark ? "#276c9b" : "#97b7fb")
+        : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    readonly property color inkPrimary: dark ? "#e2e1e1" : "#262626"
+    readonly property color inkRow: dark ? "#e5e5e5" : "#2c2c2c"
 
     anchors.fill: parent
     visible: false
@@ -88,14 +162,14 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 520
-        height: body.implicitHeight + 36
+        width: 650
+        height: 400
         radius: 14
-        color: sheet.dark ? "#282726" : "#f6f6f6"
+        color: sheet.cardBg
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (sheet.dark ? "#92908e" : "#6e6e6e")
-            : (sheet.dark ? "#464544" : "#d4d4d4")
+            : (sheet.dark ? "#454242" : "#d8d8d8")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -108,221 +182,436 @@ Item {
 
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
-        Column {
-            id: body
-            x: 20
-            y: 18
-            width: parent.width - 40
-            spacing: 12
+        // Top row: "Collection name:" + focused text input
+        Label {
+            x: 16
+            y: 19.5
+            text: "Collection name:"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
+        }
 
-            Label {
-                text: sheet.editingId === "" ? "New Smart Collection" : "Edit Smart Collection"
-                font.pixelSize: 13
-                font.weight: 700
-                color: sheet.dark ? "#fbfbfb" : "#050505"
+        Rectangle {
+            id: nameBox
+            x: 125.5
+            y: 15.5
+            width: 508
+            height: 24
+            radius: 5.5
+            color: sheet.dark ? "#191818" : "#ffffff"
+            border.width: 1
+            border.color: nameInput.activeFocus ? "transparent" : sheet.fieldBorder
+
+            Rectangle {
+                visible: nameInput.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: parent.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: sheet.focusRing
             }
 
-            Row {
-                width: parent.width
-                spacing: 8
-                Label {
-                    width: 112
-                    anchors.verticalCenter: parent.verticalCenter
-                    horizontalAlignment: Text.AlignRight
-                    text: "Collection Name:"
-                    font.pixelSize: 12
-                    color: sheet.dark ? "#e5e5e5" : "#262626"
-                }
-                Rectangle {
-                    width: parent.width - 120
-                    height: 24
-                    radius: 5
-                    color: sheet.dark ? "#171717" : "#ffffff"
-                    border.width: 1
-                    border.color: nameInput.activeFocus
-                        ? Theme.accent.bg
-                        : ((Theme.increaseContrast || Theme.showBorders)
-                            ? (sheet.dark ? "#8e8c8a" : "#707070")
-                            : (sheet.dark ? "#3f3e3e" : "#dcdcdc"))
-                    TextInput {
-                        id: nameInput
-                        anchors.fill: parent
-                        anchors.leftMargin: 7
-                        anchors.rightMargin: 7
-                        verticalAlignment: TextInput.AlignVCenter
-                        clip: true
-                        text: sheet.collectionName
-                        font.family: Theme.uiFont
-                        font.pixelSize: 12
-                        color: sheet.dark ? "#fbfbfb" : "#111111"
-                        selectionColor: Theme.textHighlight
-                        selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
-                        selectByMouse: true
-                        renderType: Text.NativeRendering
-                        onTextEdited: sheet.collectionName = text
-                        Keys.onReturnPressed: sheet.submit()
-                        Keys.onEnterPressed: sheet.submit()
-                        Keys.onEscapePressed: sheet.dismiss()
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.RightButton
-                            onPressed: (mouse) => {
-                                if (mouse.button === Qt.RightButton) {
-                                    nameInput.forceActiveFocus();
-                                    nameCtxMenu.open();
-                                }
-                            }
-                        }
-                        Platform.Menu {
-                            id: nameCtxMenu
-                            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
-                            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                            Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.collectionName = nameInput.text; } }
-                            Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.collectionName = nameInput.text; } }
-                            Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.collectionName = nameInput.text; } }
-                            Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.collectionName = nameInput.text; } }
-                            Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                text: sheet.collectionName
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
+                color: sheet.dark ? "#fbfbfb" : "#111111"
+                selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"
+                selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                onTextEdited: sheet.collectionName = text
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            nameInput.forceActiveFocus();
+                            nameCtxMenu.open();
                         }
                     }
                 }
-            }
-
-            Row {
-                spacing: 6
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Match"
-                    font.pixelSize: 12
-                    color: sheet.dark ? "#e5e5e5" : "#262626"
+                Platform.Menu {
+                    id: nameCtxMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.collectionName = nameInput.text; } }
+                    Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.collectionName = nameInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.collectionName = nameInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.collectionName = nameInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                 }
+            }
+        }
+
+        // Bordered NSRuleEditor well (x=15.5..634, y=55..343.5)
+        Rectangle {
+            id: ruleBox
+            x: 15.5
+            y: 55
+            width: 618.5
+            height: 288.5
+            color: sheet.cardBg
+            border.width: 1
+            border.color: sheet.boxBorder
+            clip: true
+
+            // Compound header row (Row 0, height 40 pt)
+            Rectangle {
+                id: matchRow
+                x: 1
+                y: 1
+                width: parent.width - 2
+                height: 39.5
+                color: sheet.rowBg
+
                 PrefPopup {
-                    width: 72
+                    x: 6.5
+                    y: 9.5
+                    width: 74
                     small: true
                     dark: sheet.dark
-                    items: [{ text: "all", value: "all" }, { text: "any", value: "any" }]
+                    color: sheet.controlFill
+                    textInset: 9
+                    items: [{ text: "All", value: "all" }, { text: "Any", value: "any" }]
                     current: sheet.matchMode
                     onChosen: (v) => sheet.matchMode = v
                 }
+
                 Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "of the following conditions:"
-                    font.pixelSize: 12
-                    color: sheet.dark ? "#e5e5e5" : "#262626"
+                    x: 88.5
+                    y: 12.5
+                    text: "of the following are true"
+                    textFormat: Text.PlainText
+                    font.pixelSize: 11
+                    font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(11)
+                    font.variableAxes: Theme.axesFor(11, sheet.dark)
+                    color: sheet.inkRow
+                }
+
+                // Right-aligned [ + ] button on Row 0 (adds a new criterion at end)
+                Rectangle {
+                    id: topAddBtn
+                    x: parent.width - 41
+                    y: 9.5
+                    width: 32
+                    height: 20
+                    radius: 5
+                    color: topAddTap.pressed ? sheet.controlPress : sheet.controlFill
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Add condition"
+                    Keys.onSpacePressed: sheet.addRuleAfter(rulesModel.count - 1)
+                    Keys.onReturnPressed: sheet.addRuleAfter(rulesModel.count - 1)
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 10
+                        height: 10
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: sheet.dark ? "#e5e5e5" : "#444444"
+                            strokeWidth: 1.15
+                            fillColor: "transparent"
+                            capStyle: ShapePath.RoundCap
+                            startX: 5; startY: 1.5
+                            PathLine { x: 5; y: 8.5 }
+                        }
+                        ShapePath {
+                            strokeColor: sheet.dark ? "#e5e5e5" : "#444444"
+                            strokeWidth: 1.15
+                            fillColor: "transparent"
+                            capStyle: ShapePath.RoundCap
+                            startX: 1.5; startY: 5
+                            PathLine { x: 8.5; y: 5 }
+                        }
+                    }
+                    MouseArea {
+                        id: topAddTap
+                        anchors.fill: parent
+                        onClicked: sheet.addRuleAfter(rulesModel.count - 1)
+                    }
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 0.5
+                    height: 0.5
+                    color: sheet.rowSepTop
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 0.5
+                    color: sheet.rowSep
                 }
             }
 
-            Column {
-                width: parent.width
-                spacing: 6
-                Repeater {
-                    model: sheet.rules
-                    delegate: Row {
-                        id: ruleRow
-                        required property int index
-                        required property var modelData
-                        width: parent.width
-                        spacing: 6
+            // Scrollable criterion rows inside the bordered well
+            Flickable {
+                x: 1
+                y: matchRow.y + matchRow.height
+                width: parent.width - 2
+                height: parent.height - y - 1
+                contentWidth: width
+                contentHeight: rowsCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                        PrefPopup {
-                            width: 118
-                            small: true
-                            dark: sheet.dark
-                            items: Book.smartFields
-                            current: ruleRow.modelData.field
-                            onChosen: (v) => sheet.updateRule(ruleRow.index, { field: v })
-                        }
-                        PrefPopup {
-                            width: 124
-                            small: true
-                            dark: sheet.dark
-                            items: Book.smartOps
-                            current: ruleRow.modelData.op
-                            onChosen: (v) => sheet.updateRule(ruleRow.index, { op: v })
-                        }
-                        Rectangle {
-                            width: parent.width - 118 - 124 - 52 - 24
-                            height: 22
-                            radius: 5
-                            color: sheet.dark ? "#171717" : "#ffffff"
-                            border.width: 1
-                            border.color: valInput.activeFocus
-                                ? Theme.accent.bg
-                                : ((Theme.increaseContrast || Theme.showBorders)
-                                    ? (sheet.dark ? "#8e8c8a" : "#707070")
-                                    : (sheet.dark ? "#3f3e3e" : "#dcdcdc"))
-                            TextInput {
-                                id: valInput
-                                anchors.fill: parent
-                                anchors.leftMargin: 6
-                                anchors.rightMargin: 6
-                                verticalAlignment: TextInput.AlignVCenter
-                                clip: true
-                                text: ruleRow.modelData.value
-                                font.family: Theme.uiFont
-                                font.pixelSize: 12
-                                color: sheet.dark ? "#fbfbfb" : "#111111"
-                                selectionColor: Theme.textHighlight
-                                selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
-                                selectByMouse: true
-                                renderType: Text.NativeRendering
-                                onTextEdited: sheet.updateRule(ruleRow.index, { value: text })
-                                Keys.onReturnPressed: sheet.submit()
-                                Keys.onEnterPressed: sheet.submit()
-                                Keys.onEscapePressed: sheet.dismiss()
-                                MouseArea {
+                Column {
+                    id: rowsCol
+                    width: parent.width
+                    spacing: 0
+
+                    Repeater {
+                        model: rulesModel
+                        delegate: Rectangle {
+                            id: ruleRow
+                            required property int index
+                            required property string field
+                            required property string op
+                            required property string value
+
+                            width: rowsCol.width
+                            height: 40
+                            color: sheet.rowBg
+
+                            PrefPopup {
+                                id: fieldPop
+                                x: 36.5
+                                y: 10
+                                width: 119
+                                small: true
+                                dark: sheet.dark
+                                color: sheet.controlFill
+                                textInset: 9.5
+                                items: Book.smartFields
+                                current: ruleRow.field
+                                onChosen: (v) => sheet.updateRule(ruleRow.index, { field: v })
+                            }
+
+                            PrefPopup {
+                                id: opPop
+                                x: fieldPop.x + fieldPop.width + 6
+                                y: 10
+                                width: Math.max(69, implicitWidth - 18)
+                                small: true
+                                dark: sheet.dark
+                                color: sheet.controlFill
+                                textInset: 9.5
+                                items: Book.smartOps
+                                current: ruleRow.op
+                                onChosen: (v) => sheet.updateRule(ruleRow.index, { op: v })
+                            }
+
+                            Rectangle {
+                                id: valBox
+                                x: opPop.x + opPop.width + 5.5
+                                y: 10
+                                width: Math.min(161, Math.max(100, rowRemoveBtn.visible ? (rowRemoveBtn.x - x - 12) : (rowAddBtn.x - x - 12)))
+                                height: 20
+                                radius: 5
+                                color: sheet.fieldBg
+                                border.width: 1
+                                border.color: valInput.activeFocus ? "transparent" : sheet.fieldBorder
+
+                                Rectangle {
+                                    visible: valInput.activeFocus
                                     anchors.fill: parent
-                                    acceptedButtons: Qt.RightButton
-                                    onPressed: (mouse) => {
-                                        if (mouse.button === Qt.RightButton) {
-                                            valInput.forceActiveFocus();
-                                            valCtxMenu.open();
+                                    anchors.margins: -3
+                                    radius: parent.radius + 3
+                                    color: "transparent"
+                                    border.width: 3
+                                    border.color: sheet.focusRing
+                                }
+
+                                TextInput {
+                                    id: valInput
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 6
+                                    anchors.rightMargin: 6
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
+                                    text: ruleRow.value
+                                    font.family: Theme.uiFont
+                                    font.pixelSize: 11
+                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.variableAxes: Theme.axesFor(11, sheet.dark)
+                                    color: sheet.dark ? "#e1e1e1" : "#262626"
+                                    selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"
+                                    selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
+                                    selectByMouse: true
+                                    renderType: Text.NativeRendering
+                                    onTextEdited: sheet.updateRule(ruleRow.index, { value: text })
+                                    Keys.onReturnPressed: sheet.submit()
+                                    Keys.onEnterPressed: sheet.submit()
+                                    Keys.onEscapePressed: sheet.dismiss()
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        acceptedButtons: Qt.RightButton
+                                        onPressed: (mouse) => {
+                                            if (mouse.button === Qt.RightButton) {
+                                                valInput.forceActiveFocus();
+                                                valCtxMenu.open();
+                                            }
                                         }
                                     }
-                                }
-                                Platform.Menu {
-                                    id: valCtxMenu
-                                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
-                                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                    Platform.MenuItem { text: "Undo"; enabled: valInput.canUndo; onTriggered: { valInput.undo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
-                                    Platform.MenuItem { text: "Redo"; enabled: valInput.canRedo; onTriggered: { valInput.redo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
-                                    Platform.MenuSeparator {}
-                                    Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: { valInput.cut(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
-                                    Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
-                                    Platform.MenuItem { text: "Paste"; enabled: valInput.canPaste; onTriggered: { valInput.paste(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
-                                    Platform.MenuSeparator {}
-                                    Platform.MenuItem { text: "Select All"; enabled: valInput.text.length > 0; onTriggered: valInput.selectAll() }
+                                    Platform.Menu {
+                                        id: valCtxMenu
+                                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                                        Platform.MenuItem { text: "Undo"; enabled: valInput.canUndo; onTriggered: { valInput.undo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                        Platform.MenuItem { text: "Redo"; enabled: valInput.canRedo; onTriggered: { valInput.redo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                        Platform.MenuSeparator {}
+                                        Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: { valInput.cut(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                        Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
+                                        Platform.MenuItem { text: "Paste"; enabled: valInput.canPaste; onTriggered: { valInput.paste(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                        Platform.MenuSeparator {}
+                                        Platform.MenuItem { text: "Select All"; enabled: valInput.text.length > 0; onTriggered: valInput.selectAll() }
+                                    }
                                 }
                             }
-                        }
-                        PushButton {
-                            width: 22; height: 22
-                            text: "−"
-                            enabled: sheet.rules.length > 1
-                            onClicked: sheet.removeRuleAt(ruleRow.index)
-                        }
-                        PushButton {
-                            width: 22; height: 22
-                            text: "+"
-                            onClicked: sheet.addRuleAfter(ruleRow.index)
+
+                            // [ − ] button (shown when more than one criterion exists)
+                            Rectangle {
+                                id: rowRemoveBtn
+                                visible: rulesModel.count > 1
+                                x: rowAddBtn.x - 38
+                                y: 10
+                                width: 32
+                                height: 20
+                                radius: 5
+                                color: rmTap.pressed ? sheet.controlPress : sheet.controlFill
+                                activeFocusOnTab: visible
+                                Accessible.role: Accessible.Button
+                                Accessible.name: "Remove condition"
+                                Keys.onSpacePressed: sheet.removeRuleAt(ruleRow.index)
+                                Keys.onReturnPressed: sheet.removeRuleAt(ruleRow.index)
+                                Shape {
+                                    anchors.centerIn: parent
+                                    width: 10
+                                    height: 10
+                                    preferredRendererType: Shape.CurveRenderer
+                                    ShapePath {
+                                        strokeColor: sheet.dark ? "#e5e5e5" : "#444444"
+                                        strokeWidth: 1.15
+                                        fillColor: "transparent"
+                                        capStyle: ShapePath.RoundCap
+                                        startX: 1; startY: 5
+                                        PathLine { x: 9; y: 5 }
+                                    }
+                                }
+                                MouseArea {
+                                    id: rmTap
+                                    anchors.fill: parent
+                                    onClicked: sheet.removeRuleAt(ruleRow.index)
+                                }
+                            }
+
+                            // [ + ] button
+                            Rectangle {
+                                id: rowAddBtn
+                                x: parent.width - 41
+                                y: 10
+                                width: 32
+                                height: 20
+                                radius: 5
+                                color: addTap.pressed ? sheet.controlPress : sheet.controlFill
+                                activeFocusOnTab: true
+                                Accessible.role: Accessible.Button
+                                Accessible.name: "Add condition"
+                                Keys.onSpacePressed: sheet.addRuleAfter(ruleRow.index)
+                                Keys.onReturnPressed: sheet.addRuleAfter(ruleRow.index)
+                                Shape {
+                                    anchors.centerIn: parent
+                                    width: 10
+                                    height: 10
+                                    preferredRendererType: Shape.CurveRenderer
+                                    ShapePath {
+                                        strokeColor: sheet.dark ? "#e5e5e5" : "#444444"
+                                        strokeWidth: 1.15
+                                        fillColor: "transparent"
+                                        capStyle: ShapePath.RoundCap
+                                        startX: 5; startY: 1.5
+                                        PathLine { x: 5; y: 8.5 }
+                                    }
+                                    ShapePath {
+                                        strokeColor: sheet.dark ? "#e5e5e5" : "#444444"
+                                        strokeWidth: 1.15
+                                        fillColor: "transparent"
+                                        capStyle: ShapePath.RoundCap
+                                        startX: 1.5; startY: 5
+                                        PathLine { x: 8.5; y: 5 }
+                                    }
+                                }
+                                MouseArea {
+                                    id: addTap
+                                    anchors.fill: parent
+                                    onClicked: sheet.addRuleAfter(ruleRow.index)
+                                }
+                            }
+
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 0.5
+                                height: 0.5
+                                color: sheet.rowSepTop
+                            }
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                height: 0.5
+                                color: sheet.rowSep
+                            }
                         }
                     }
                 }
             }
+        }
 
-            Item {
-                width: parent.width
-                height: 26
-                Row {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 8
-                    PushButton { width: 72; height: 24; text: "Cancel"; onClicked: sheet.dismiss() }
-                    PushButton { width: 64; height: 24; text: "OK"; primary: true; onClicked: sheet.submit() }
-                }
-            }
+        // Bottom buttons: Cancel (98×24) and OK (94×24)
+        PushButton {
+            x: 434
+            y: 359.5
+            width: 98
+            height: 24
+            text: "Cancel"
+            onSheet: true
+            onClicked: sheet.dismiss()
+        }
+        PushButton {
+            x: 540
+            y: 359.5
+            width: 94
+            height: 24
+            text: "OK"
+            primary: true
+            onClicked: sheet.submit()
         }
     }
 
@@ -332,5 +621,4 @@ Item {
         enabled: sheet.visible
         onActivated: sheet.dismiss()
     }
-
 }
