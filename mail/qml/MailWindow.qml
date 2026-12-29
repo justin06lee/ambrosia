@@ -372,8 +372,17 @@ Window {
         }
         if (sortOrder === "oldest")
             arr.sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
-        else if (sortOrder === "newest")
-            arr.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+        else if (sortOrder === "newest") {
+            let sortedDesc = true;
+            for (let i = 1; i < arr.length; ++i) {
+                if (Number(arr[i - 1].timestamp || 0) < Number(arr[i].timestamp || 0)) {
+                    sortedDesc = false;
+                    break;
+                }
+            }
+            if (!sortedDesc)
+                arr.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+        }
         else if (sortOrder === "sender")
             arr.sort((a, b) => String(a.sender || "").localeCompare(String(b.sender || "")));
         else if (sortOrder === "subject")
@@ -2076,10 +2085,27 @@ Window {
                         Accessible.name: "Search Mail"
                         anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
-                        onTextChanged: win.searchQuery = text
-                        Keys.onEscapePressed: { text = ""; win.searchOpen = false; }
+                        Timer {
+                            id: mailSearchDebounce
+                            interval: 80
+                            onTriggered: win.searchQuery = searchInput.text
+                        }
+                        onTextChanged: {
+                            if (text === "") {
+                                mailSearchDebounce.stop();
+                                win.searchQuery = "";
+                            } else {
+                                mailSearchDebounce.restart();
+                            }
+                        }
+                        Keys.onReturnPressed: {
+                            mailSearchDebounce.stop();
+                            win.searchQuery = text;
+                        }
+                        Keys.onEscapePressed: { mailSearchDebounce.stop(); text = ""; win.searchOpen = false; }
                         Keys.onPressed: (event) => {
                             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                mailSearchDebounce.stop();
                                 text = "";
                                 win.searchOpen = false;
                                 event.accepted = true;

@@ -524,4 +524,170 @@ int main(int argc, char **argv) {
         },
         30000,
     );
+
+    cppTest(
+        "Round ABQ: Mail 5,000-message compiled MailStore — indexed search, O(1) counts & messageById, compact JSON save, and cache invalidation on markRead/VIP",
+        () => {
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abq-mail-"));
+            try {
+                const compatH = join(tmp, "macos_compat.h");
+                writeFileSync(
+                    compatH,
+                    `#pragma once\n#include <cstddef>\ninline void explicit_bzero(void *p, size_t n) { volatile unsigned char *v = static_cast<volatile unsigned char *>(p); while (n--) *v++ = 0; }\n`,
+                );
+                const mocStore = join(tmp, "moc_store.cpp");
+                const mocImap = join(tmp, "moc_imap.cpp");
+                runMoc(join(ROOT, "mail/src/store.h"), mocStore);
+                runMoc(join(ROOT, "mail/src/imap_client.h"), mocImap);
+                const mainCpp = join(tmp, "bench_abq_mail.cpp");
+                writeFileSync(
+                    mainCpp,
+                    `#include "${ROOT}/mail/src/store.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <cstdio>
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString dataDir = QString::fromUtf8(argv[1]);
+    QDir().mkpath(dataDir);
+    QJsonArray arr;
+    const qint64 now = 1767000000;
+    const QStringList cats = {"primary", "transactions", "updates", "promotions"};
+    const QString bodyChunk = QStringLiteral("Hello team, here is the weekly engineering update covering Q4 metrics, roadmap milestones, infrastructure latency, and customer notes. ").repeated(6);
+    for (int i = 0; i < 5000; ++i) {
+        QJsonObject o;
+        o["id"] = QString("msg-%1").arg(i);
+        o["mailbox"] = (i < 4200) ? "inbox" : (i < 4600 ? "sent" : (i < 4800 ? "archive" : "trash"));
+        o["category"] = cats[i % 4];
+        o["sender"] = QString("Sender %1").arg(i % 200);
+        o["from"] = QString("user%1@example.com").arg(i % 200);
+        o["to"] = "me@ambrosia.local";
+        o["subject"] = (i % 97 == 0)
+            ? QString("Quarterly Budget Review #%1").arg(i)
+            : QString("Project Update Thread #%1").arg(i);
+        o["body"] = (i % 53 == 0)
+            ? (bodyChunk + " Please review the quarterly budget numbers before Friday.")
+            : bodyChunk;
+        o["preview"] = bodyChunk.left(140);
+        o["timestamp"] = now - qint64(i) * 300;
+        o["dateLabel"] = "12/29/26";
+        o["read"] = (i % 5 != 0);
+        o["flagged"] = (i % 40 == 0);
+        o["account"] = "On My Mac";
+        arr.append(o);
+    }
+    {
+        QFile f(dataDir + "/messages.json");
+        if (!f.open(QIODevice::WriteOnly)) return 2;
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Compact));
+    }
+
+    QElapsedTimer t;
+    t.start();
+    MailStore store(dataDir);
+    const double loadMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const QVariantList inboxPrimary = store.filtered("inbox", "primary", "", false);
+    const double inboxMs = t.nsecsElapsed() / 1e6;
+
+    // First search builds search index lazily
+    t.restart();
+    const QVariantList searchCold = store.filtered("inbox", "all", "quarterly budget", false);
+    const double searchColdMs = t.nsecsElapsed() / 1e6;
+
+    // Subsequent 5 keystrokes hit pre-lowercased SearchEntry index!
+    t.restart();
+    for (int k = 0; k < 5; ++k)
+        (void)store.filtered("inbox", "all", QString("quarterly budget").left(4 + k * 2), false);
+    const double search5WarmMs = t.nsecsElapsed() / 1e6;
+
+    // Refused / zero-match search
+    const QVariantList searchMiss = store.filtered("inbox", "all", "nonexistent-xyzzy-123", false);
+
+    // Warm up and measure repeated countFor x 8 mailboxes
+    int totalCounts1 = 0;
+    for (const QString &mb : {"inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash"})
+        totalCounts1 += store.countFor(mb, true);
+    t.restart();
+    int totalCounts2 = 0;
+    for (const QString &mb : {"inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash"})
+        totalCounts2 += store.countFor(mb, true);
+    const double counts8CachedMs = t.nsecsElapsed() / 1e6;
+
+    t.restart();
+    const QVariantMap lastMsg = store.messageById("msg-4999");
+    const double byIdMs = t.nsecsElapsed() / 1e6;
+
+    // Verify cache invalidation on markRead & toggleVip
+    const int inboxUnreadBefore = store.countFor("inbox", true);
+    t.restart();
+    store.markRead("msg-0", true);
+    const double markReadSaveMs = t.nsecsElapsed() / 1e6;
+    const int inboxUnreadAfter = store.countFor("inbox", true);
+
+    store.toggleVip("user1@example.com");
+    const int vipCountAfter = store.countFor("vip", false);
+
+    std::printf("MAIL_LOAD_MS=%.2f (count=%d)\\n", loadMs, int(store.messages().size()));
+    std::printf("MAIL_INBOX_MS=%.2f (rows=%d)\\n", inboxMs, int(inboxPrimary.size()));
+    std::printf("MAIL_SEARCH_COLD_MS=%.2f (hits=%d)\\n", searchColdMs, int(searchCold.size()));
+    std::printf("MAIL_SEARCH_5WARM_MS=%.2f (miss=%d)\\n", search5WarmMs, int(searchMiss.size()));
+    std::printf("MAIL_COUNTS8_CACHED_MS=%.3f (sum1=%d sum2=%d)\\n", counts8CachedMs, totalCounts1, totalCounts2);
+    std::printf("MAIL_BYID_MS=%.4f (ok=%d)\\n", byIdMs, lastMsg.isEmpty() ? 0 : 1);
+    std::printf("MAIL_MARKREAD_SAVE_MS=%.2f (unread %d->%d vip=%d)\\n",
+        markReadSaveMs, inboxUnreadBefore, inboxUnreadAfter, vipCountAfter);
+    return (searchCold.size() == 123 && searchMiss.isEmpty()
+            && totalCounts1 == totalCounts2
+            && inboxUnreadAfter == inboxUnreadBefore - 1
+            && vipCountAfter > 0
+            && !lastMsg.isEmpty()) ? 0 : 1;
+}
+`,
+                );
+                const flags = pkgFlags(["Qt6Core", "Qt6Network", "Qt6DBus", "Qt6Gui", "Qt6Qml"])!;
+                const bin = join(tmp, "bench_abq_mail");
+                const c = spawnSync(
+                    "clang++",
+                    [
+                        "-std=c++20", "-O2",
+                        "-include", compatH,
+                        `-I${ROOT}/mail/src`,
+                        mainCpp,
+                        join(ROOT, "mail/src/store.cpp"),
+                        join(ROOT, "mail/src/imap_client.cpp"),
+                        mocStore, mocImap,
+                        "-o", bin, ...flags,
+                    ],
+                    { encoding: "utf8" },
+                );
+                if (c.status !== 0) throw new Error(`Mail ABQ compile failed:\n${c.stderr}`);
+                const mailHome = join(tmp, "home");
+                mkdirSync(mailHome, { recursive: true });
+                const r = spawnSync(bin, [join(tmp, "data")], {
+                    encoding: "utf8",
+                    timeout: 30000,
+                    env: { ...process.env, HOME: mailHome, XDG_CONFIG_HOME: join(mailHome, ".config"), XDG_DATA_HOME: join(mailHome, ".local/share") },
+                });
+                if (r.status !== 0) throw new Error(`Mail ABQ run failed (${r.status}):\n${r.stderr}\n${r.stdout}`);
+                console.log("[Round ABQ Mail 5000]\n" + r.stdout.trim());
+
+                const warmSearch = /MAIL_SEARCH_5WARM_MS=([0-9.]+)/.exec(r.stdout);
+                expect(warmSearch).not.toBeNull();
+                expect(Number(warmSearch![1])).toBeLessThan(30); // was 80.77 ms!
+                const cachedCounts = /MAIL_COUNTS8_CACHED_MS=([0-9.]+)/.exec(r.stdout);
+                expect(cachedCounts).not.toBeNull();
+                expect(Number(cachedCounts![1])).toBeLessThan(1.0); // was 3.49 ms!
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

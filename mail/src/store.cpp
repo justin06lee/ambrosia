@@ -197,6 +197,7 @@ void MailStore::loadVips()
         if (!k.isEmpty() && !m_vips.contains(k))
             m_vips.append(k);
     }
+    invalidateIndex();
 }
 
 bool MailStore::saveVips()
@@ -243,7 +244,88 @@ void MailStore::toggleVip(const QString &sender)
         m_vips = prev;
         return;
     }
+    invalidateIndex();
     Q_EMIT changed();
+}
+
+void MailStore::invalidateIndex() const
+{
+    m_indexBuilt = false;
+    m_searchIndexBuilt = false;
+    m_index.clear();
+    m_searchIndex.clear();
+    m_idToRow.clear();
+    m_countCache.clear();
+    m_unreadCountCache.clear();
+}
+
+void MailStore::ensureIndex() const
+{
+    if (m_indexBuilt)
+        return;
+    const int n = int(m_messages.size());
+    m_index.clear();
+    m_index.reserve(n);
+    m_idToRow.clear();
+    m_idToRow.reserve(n);
+    m_countCache.clear();
+    m_unreadCountCache.clear();
+
+    QSet<QString> vipSet(m_vips.cbegin(), m_vips.cend());
+    const bool hasVips = !vipSet.isEmpty();
+
+    for (int i = 0; i < n; ++i) {
+        const QVariantMap m = m_messages.at(i).toMap();
+        IndexEntry e;
+        e.id = m.value(QStringLiteral("id")).toString();
+        e.mailbox = m.value(QStringLiteral("mailbox")).toString();
+        e.category = m.value(QStringLiteral("category")).toString();
+        e.account = m.value(QStringLiteral("account")).toString();
+        e.timestamp = m.value(QStringLiteral("timestamp")).toLongLong();
+        e.read = m.value(QStringLiteral("read")).toBool();
+        e.flagged = m.value(QStringLiteral("flagged")).toBool();
+        if (hasVips) {
+            const QString fromK = normalizeVipKey(m.value(QStringLiteral("from")).toString());
+            const QString senderK = normalizeVipKey(m.value(QStringLiteral("sender")).toString());
+            e.vip = (!fromK.isEmpty() && vipSet.contains(fromK)) || (!senderK.isEmpty() && vipSet.contains(senderK));
+        }
+        if (!e.id.isEmpty() && !m_idToRow.contains(e.id))
+            m_idToRow.insert(e.id, i);
+        m_index.append(std::move(e));
+    }
+    m_indexBuilt = true;
+}
+
+void MailStore::ensureSearchIndex() const
+{
+    ensureIndex();
+    if (m_searchIndexBuilt)
+        return;
+    const int n = int(m_messages.size());
+    m_searchIndex.clear();
+    m_searchIndex.reserve(n);
+    for (int i = 0; i < n; ++i) {
+        const QVariantMap m = m_messages.at(i).toMap();
+        SearchEntry s;
+        s.sender = m.value(QStringLiteral("sender")).toString().toLower();
+        s.from = m.value(QStringLiteral("from")).toString().toLower();
+        s.to = m.value(QStringLiteral("to")).toString().toLower();
+        s.cc = m.value(QStringLiteral("cc")).toString().toLower();
+        s.subject = m.value(QStringLiteral("subject")).toString().toLower();
+        s.body = m.value(QStringLiteral("body")).toString().toLower();
+        const QVariantList attachments = m.value(QStringLiteral("attachments")).toList();
+        s.hasAttachments = !attachments.isEmpty();
+        if (s.hasAttachments) {
+            s.attachmentNames.reserve(attachments.size());
+            for (const QVariant &av : attachments) {
+                s.attachmentNames.append(av.typeId() == QMetaType::QVariantMap
+                    ? av.toMap().value(QStringLiteral("name")).toString().toLower()
+                    : av.toString().toLower());
+            }
+        }
+        m_searchIndex.append(std::move(s));
+    }
+    m_searchIndexBuilt = true;
 }
 
 void MailStore::load()
@@ -276,11 +358,14 @@ void MailStore::load()
     }
     m_messagesCorrupt = false;
     m_lastMsgBytes = raw;
+    const QJsonArray arr = doc.array();
     m_messages.clear();
-    for (const QJsonValue &v : doc.array()) {
+    m_messages.reserve(arr.size());
+    for (const QJsonValue &v : arr) {
         if (v.isObject())
             m_messages.append(v.toObject().toVariantMap());
     }
+    invalidateIndex();
 }
 
 bool MailStore::save()
@@ -292,7 +377,7 @@ bool MailStore::save()
     QJsonArray arr;
     for (const QVariant &v : m_messages)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
-    const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Compact);
     QSaveFile f(m_msgFile);
     if (!f.open(QIODevice::WriteOnly)) {
         Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
@@ -305,6 +390,7 @@ bool MailStore::save()
         return false;
     }
     m_lastMsgBytes = raw;
+    invalidateIndex();
     return true;
 }
 
@@ -575,42 +661,41 @@ QStringList tokenizeSearchQuery(const QString &query)
 QVariantList MailStore::filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const
 {
     const QStringList tokens = tokenizeSearchQuery(query.trimmed().toLower());
-    QVariantList out;
-    for (const QVariant &v : m_messages) {
-        const QVariantMap m = v.toMap();
-        const QString mb = m.value(QStringLiteral("mailbox")).toString();
+    if (tokens.isEmpty())
+        ensureIndex();
+    else
+        ensureSearchIndex();
+
+    const bool isAccountBox = mailbox.startsWith(QLatin1String("account:"));
+    const QString accountTarget = isAccountBox ? mailbox.mid(8) : QString();
+    const bool checkCategory = (mailbox == QLatin1String("inbox") && !category.isEmpty() && category != QLatin1String("all"));
+
+    QList<int> hitIndices;
+    const int n = int(m_index.size());
+    hitIndices.reserve(tokens.isEmpty() ? qMin(n, 1024) : qMin(n, 256));
+
+    for (int i = 0; i < n; ++i) {
+        const IndexEntry &e = m_index.at(i);
         bool matchBox = false;
         if (mailbox == QLatin1String("flagged"))
-            matchBox = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+            matchBox = e.flagged && e.mailbox != QLatin1String("trash");
         else if (mailbox == QLatin1String("vip"))
-            matchBox = (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
-                && mb != QLatin1String("trash") && mb != QLatin1String("junk");
+            matchBox = e.vip && e.mailbox != QLatin1String("trash") && e.mailbox != QLatin1String("junk");
         else if (mailbox == QLatin1String("unread"))
-            matchBox = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
-        else if (mailbox.startsWith(QLatin1String("account:")))
-            matchBox = m.value(QStringLiteral("account")).toString() == mailbox.mid(8) && mb != QLatin1String("trash");
+            matchBox = !e.read && e.mailbox == QLatin1String("inbox");
+        else if (isAccountBox)
+            matchBox = e.account == accountTarget && e.mailbox != QLatin1String("trash");
         else
-            matchBox = (mb == mailbox);
+            matchBox = (e.mailbox == mailbox);
 
         if (!matchBox)
             continue;
-        if (mailbox == QLatin1String("inbox") && !category.isEmpty() && category != QLatin1String("all")) {
-            if (m.value(QStringLiteral("category")).toString() != category)
-                continue;
-        }
-        if (unreadOnly && m.value(QStringLiteral("read")).toBool())
+        if (checkCategory && e.category != category)
+            continue;
+        if (unreadOnly && e.read)
             continue;
         if (!tokens.isEmpty()) {
-            const QString sender = m.value(QStringLiteral("sender")).toString().toLower();
-            const QString from = m.value(QStringLiteral("from")).toString().toLower();
-            const QString to = m.value(QStringLiteral("to")).toString().toLower();
-            const QString cc = m.value(QStringLiteral("cc")).toString().toLower();
-            const QString subject = m.value(QStringLiteral("subject")).toString().toLower();
-            const QString body = m.value(QStringLiteral("body")).toString().toLower();
-            const QVariantList attachments = m.value(QStringLiteral("attachments")).toList();
-            const bool isRead = m.value(QStringLiteral("read")).toBool();
-            const bool isFlagged = m.value(QStringLiteral("flagged")).toBool();
-            const bool vipMatch = isVip(from) || isVip(sender);
+            const SearchEntry &s = m_searchIndex.at(i);
             bool allMatch = true;
             for (QString tok : tokens) {
                 bool negate = false;
@@ -621,36 +706,33 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
                 bool hit = false;
                 if (tok.startsWith(QLatin1String("from:"))) {
                     const QString val = tok.mid(5);
-                    hit = val.isEmpty() || sender.contains(val) || from.contains(val);
+                    hit = val.isEmpty() || s.sender.contains(val) || s.from.contains(val);
                 } else if (tok.startsWith(QLatin1String("to:"))) {
                     const QString val = tok.mid(3);
-                    hit = val.isEmpty() || to.contains(val) || cc.contains(val);
+                    hit = val.isEmpty() || s.to.contains(val) || s.cc.contains(val);
                 } else if (tok.startsWith(QLatin1String("cc:"))) {
                     const QString val = tok.mid(3);
-                    hit = val.isEmpty() || cc.contains(val);
+                    hit = val.isEmpty() || s.cc.contains(val);
                 } else if (tok.startsWith(QLatin1String("subject:"))) {
                     const QString val = tok.mid(8);
-                    hit = val.isEmpty() || subject.contains(val);
+                    hit = val.isEmpty() || s.subject.contains(val);
                 } else if (tok == QLatin1String("is:unread")) {
-                    hit = !isRead;
+                    hit = !e.read;
                 } else if (tok == QLatin1String("is:read")) {
-                    hit = isRead;
+                    hit = e.read;
                 } else if (tok == QLatin1String("is:flagged")) {
-                    hit = isFlagged;
+                    hit = e.flagged;
                 } else if (tok == QLatin1String("is:unflagged")) {
-                    hit = !isFlagged;
+                    hit = !e.flagged;
                 } else if (tok == QLatin1String("is:vip")) {
-                    hit = vipMatch;
+                    hit = e.vip;
                 } else if (tok == QLatin1String("has:attachment") || tok == QLatin1String("has:attachments")) {
-                    hit = !attachments.isEmpty();
+                    hit = s.hasAttachments;
                 } else {
-                    hit = sender.contains(tok) || from.contains(tok) || to.contains(tok)
-                        || cc.contains(tok) || subject.contains(tok) || body.contains(tok);
-                    if (!hit && !attachments.isEmpty()) {
-                        for (const QVariant &av : attachments) {
-                            const QString attName = av.typeId() == QMetaType::QVariantMap
-                                ? av.toMap().value(QStringLiteral("name")).toString().toLower()
-                                : av.toString().toLower();
+                    hit = s.sender.contains(tok) || s.from.contains(tok) || s.to.contains(tok)
+                        || s.cc.contains(tok) || s.subject.contains(tok) || s.body.contains(tok);
+                    if (!hit && s.hasAttachments) {
+                        for (const QString &attName : s.attachmentNames) {
                             if (attName.contains(tok)) {
                                 hit = true;
                                 break;
@@ -668,50 +750,58 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
             if (!allMatch)
                 continue;
         }
-        out.append(m);
+        hitIndices.append(i);
     }
-    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value(QStringLiteral("timestamp")).toLongLong() >
-               b.toMap().value(QStringLiteral("timestamp")).toLongLong();
+    std::sort(hitIndices.begin(), hitIndices.end(), [this](int a, int b) {
+        return m_index.at(a).timestamp > m_index.at(b).timestamp;
     });
+    QVariantList out;
+    out.reserve(hitIndices.size());
+    for (int idx : hitIndices)
+        out.append(m_messages.at(idx));
     return out;
 }
 
 int MailStore::countFor(const QString &mailbox, bool unreadOnly) const
 {
+    ensureIndex();
+    auto &cache = unreadOnly ? m_unreadCountCache : m_countCache;
+    if (auto it = cache.constFind(mailbox); it != cache.cend())
+        return it.value();
+
+    const bool isAccountBox = mailbox.startsWith(QLatin1String("account:"));
+    const QString accountTarget = isAccountBox ? mailbox.mid(8) : QString();
     int count = 0;
-    for (const QVariant &v : m_messages) {
-        const QVariantMap m = v.toMap();
-        const QString mb = m.value(QStringLiteral("mailbox")).toString();
+    for (const IndexEntry &e : std::as_const(m_index)) {
+        if (unreadOnly && e.read)
+            continue;
         bool match = false;
         if (mailbox == QLatin1String("flagged"))
-            match = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+            match = e.flagged && e.mailbox != QLatin1String("trash");
         else if (mailbox == QLatin1String("vip"))
-            match = (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
-                && mb != QLatin1String("trash") && mb != QLatin1String("junk");
+            match = e.vip && e.mailbox != QLatin1String("trash") && e.mailbox != QLatin1String("junk");
         else if (mailbox == QLatin1String("unread"))
-            match = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
-        else if (mailbox.startsWith(QLatin1String("account:")))
-            match = m.value(QStringLiteral("account")).toString() == mailbox.mid(8) && mb != QLatin1String("trash");
+            match = !e.read && e.mailbox == QLatin1String("inbox");
+        else if (isAccountBox)
+            match = e.account == accountTarget && e.mailbox != QLatin1String("trash");
         else
-            match = (mb == mailbox);
-        if (!match)
-            continue;
-        if (unreadOnly && m.value(QStringLiteral("read")).toBool())
-            continue;
-        count++;
+            match = (e.mailbox == mailbox);
+        if (match)
+            ++count;
     }
+    cache.insert(mailbox, count);
     return count;
 }
 
 QVariantMap MailStore::messageById(const QString &id) const
 {
+    ensureIndex();
     const QString target = m_migratedIds.value(id, id);
-    for (const QVariant &v : m_messages) {
-        const QVariantMap m = v.toMap();
-        const QString cur = m.value(QStringLiteral("id")).toString();
-        if (cur == target || cur == id)
-            return m;
+    if (auto it = m_idToRow.constFind(target); it != m_idToRow.cend())
+        return m_messages.at(it.value()).toMap();
+    if (target != id) {
+        if (auto it = m_idToRow.constFind(id); it != m_idToRow.cend())
+            return m_messages.at(it.value()).toMap();
     }
     return {};
 }
