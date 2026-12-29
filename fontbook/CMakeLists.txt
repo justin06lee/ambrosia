@@ -26,7 +26,7 @@ else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(FONTCONFIG REQUIRED IMPORTED_TARGET fontconfig)
     pkg_check_modules(FREETYPE REQUIRED IMPORTED_TARGET freetype2)
-    pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../kit/cups.cmake")
 endif()
 qt_standard_project_setup(REQUIRES 6.8)
 

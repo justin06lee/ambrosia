@@ -17,7 +17,7 @@ find_package(KF6BluezQt REQUIRED)
 find_package(KF6Screen REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../kit/cups.cmake")
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-settings
@@ -25,6 +25,10 @@ qt_add_executable(ambrosia-settings
 )
 target_compile_definitions(ambrosia-settings PRIVATE SETTINGS_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml qml/Panes.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.12)
+    # Qt 6.12 qmlcachegen crashes with SIGSEGV during AOT compilation of BluetoothPage.qml (--only-bytecode succeeds).
+    set_source_files_properties(qml/BluetoothPage.qml PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
+endif()
 # The About panel every app of ours shows, from one source (../kit).
 # Aliased to AboutPanel so it never collides with C++ singleton `About` (General › About).
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
@@ -36,6 +40,7 @@ set_source_files_properties(../kit/HelpMark.qml PROPERTIES QT_RESOURCE_ALIAS Hel
 qt_add_qml_module(ambrosia-settings
     URI Settings
     VERSION 1.0
+    NO_CACHEGEN
     SOURCES
         ../kit/screencolor.h
         src/app.h src/app.cpp

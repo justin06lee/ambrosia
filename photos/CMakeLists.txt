@@ -13,7 +13,7 @@ find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 # What a camera wrote in a JPEG: when it was taken, with what (LGPL).
 pkg_check_modules(EXIF REQUIRED IMPORTED_TARGET libexif)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../kit/cups.cmake")
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-photos

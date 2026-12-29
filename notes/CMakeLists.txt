@@ -22,7 +22,7 @@ else()
     find_package(KF6WindowSystem REQUIRED)
     find_package(KF6Sonnet REQUIRED)
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../kit/cups.cmake")
 endif()
 qt_standard_project_setup(REQUIRES 6.8)
 

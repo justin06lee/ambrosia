@@ -8,6 +8,9 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+namespace BluezQt {
+class PendingCall;
+}
 class BluetoothPairingAgent;
 
 // Bluetooth, on BlueZ (BluezQt): the radio on or off; this computer's name

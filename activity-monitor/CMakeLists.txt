@@ -12,7 +12,7 @@ find_package(KF6WindowSystem REQUIRED)
 # The launcher's apps: a process running an app's file takes its name and icon.
 find_package(KF6Service REQUIRED)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../kit/cups.cmake")
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-activity-monitor
