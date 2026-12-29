@@ -70,7 +70,7 @@ Window {
     readonly property var span: view === "month" ? [weeks[0][0], weeks[5][6]] : view === "week" ? [week[0], week[week.length - 1]] : view === "day" ? [day, day] : null
     readonly property var events: {
         revision;
-        if (span === null)
+        if (!ready || span === null)
             return [];
         const own = Logic.shown(calendars, span[0], span[1], hidden);
         const withRem = remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
@@ -112,13 +112,16 @@ Window {
     property real sidebarOut: sidebarShown ? 1 : 0
     Behavior on sidebarOut { enabled: win.ready && !Theme.reduceMotion; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
     readonly property real paneX: Math.round(Look.sidebarWidth * sidebarOut)
+    property double lastLoadedAt: 0
     onActiveChanged: {
         if (active) {
             menusOpen = 0;
             now = Date.now();
-            sync();
-            loadReminders();
-            loadBirthdays();
+            if (now - lastLoadedAt >= 500) {
+                sync();
+                loadReminders();
+                loadBirthdays();
+            }
         }
     }
 
@@ -702,8 +705,8 @@ Window {
     }
     // Where the event stands in the view, for its card to stand beside.
     function eventRect(key) {
-        const item = view === "month" ? monthView : view === "year" ? null : weekView;
-        const at = item === null ? null : item.rectOf(key);
+        const item = view === "month" ? monthView : view === "year" ? null : weekViewLoader.item;
+        const at = item === null || item === undefined ? null : item.rectOf(key);
         return at === null ? null : item.mapToItem(frame, at.x, at.y, at.width, at.height);
     }
     function place() {
@@ -905,7 +908,7 @@ Window {
     property string dragHoverCalId: ""
     property bool dragCopyMode: false
     property bool dragAborted: false
-    readonly property bool dragActive: dragEventKey !== "" || monthView.dragging !== "" || weekView.dragging !== ""
+    readonly property bool dragActive: dragEventKey !== "" || monthView.dragging !== "" || (weekViewLoader.item !== null && weekViewLoader.item.dragging !== "")
 
     function isCalendarWritable(cal) {
         return cal !== null && cal !== undefined
@@ -929,10 +932,12 @@ Window {
         dragAborted = true;
         monthView.dragging = "";
         monthView.dragTo = "";
-        weekView.dragging = "";
-        weekView.dragDays = 0;
-        weekView.dragMinutes = 0;
-        weekView.stretching = false;
+        if (weekViewLoader.item !== null) {
+            weekViewLoader.item.dragging = "";
+            weekViewLoader.item.dragDays = 0;
+            weekViewLoader.item.dragMinutes = 0;
+            weekViewLoader.item.stretching = false;
+        }
     }
     function updateSidebarDrop(fromItem, x, y) {
         if (!sidebar.visible || !fromItem || dragEventKey === "") {
@@ -1601,6 +1606,7 @@ Window {
         if (kept.listChosen && calendarOf(kept.listChosen) !== null)
             listChosen = kept.listChosen;
         takeIn(App.takeFiles());
+        lastLoadedAt = Date.now();
         ready = true;
         takeKeys();
     }
@@ -1750,21 +1756,32 @@ Window {
                 height: parent.height - y
                 window: win
             }
-            WeekView {
-                id: weekView
-                visible: win.view === "week" || win.view === "day"
+            Loader {
+                id: weekViewLoader
+                active: win.view === "week" || win.view === "day"
+                visible: active
                 y: Look.viewTop
                 width: parent.width
                 height: parent.height - y
-                window: win
-                days: win.view === "day" ? [win.day] : win.week
+                sourceComponent: Component {
+                    WeekView {
+                        window: win
+                        days: win.view === "day" ? [win.day] : win.week
+                    }
+                }
             }
-            YearView {
-                visible: win.view === "year"
+            Loader {
+                id: yearViewLoader
+                active: win.view === "year"
+                visible: active
                 y: Look.viewTop
                 width: parent.width
                 height: parent.height - y
-                window: win
+                sourceComponent: Component {
+                    YearView {
+                        window: win
+                    }
+                }
             }
 
             // The title: what is bold and what is regular, side by side.

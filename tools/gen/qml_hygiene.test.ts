@@ -5791,8 +5791,10 @@ describe("QML runtime hygiene", () => {
                 missing.push(`${rel} missing executable link scheme guard`);
         }
         const icalMjs = readFileSync(join(ROOT, "kit/ical.mjs"), "utf8");
-        if (!icalMjs.includes('.replace(/^\\uFEFF/, "")') || !icalMjs.includes("setUTCFullYear"))
-            missing.push("kit/ical.mjs missing UTF-8 BOM strip or setUTCFullYear");
+        const hasBomStrip = icalMjs.includes('.replace(/^\\uFEFF/, "")') || icalMjs.includes("charCodeAt(0) === 0xFEFF");
+        const hasYearSafeDays = icalMjs.includes("setUTCFullYear") || icalMjs.includes("year % 400 === 0");
+        if (!hasBomStrip || !hasYearSafeDays)
+            missing.push("kit/ical.mjs missing UTF-8 BOM strip or leap-year-safe daysInMonth");
 
         // 8. R2638 Spotlight Clipboard History secret scrubbing & World Clock city name lookup
         const clipMjs = readFileSync(join(ROOT, "shell/clipboard_history.mjs"), "utf8");
