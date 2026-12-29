@@ -83,7 +83,7 @@ Rectangle {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.matchNib
+        enabled: (root.visible && !root.matchNib) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelled()
     }
     Shortcut {

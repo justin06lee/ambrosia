@@ -61,8 +61,8 @@ Item {
         Accessible.role: Accessible.Button
         Accessible.name: name
         Keys.onSpacePressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
-        Keys.onReturnPressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
-        Keys.onEnterPressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
         Rectangle {
             anchors.centerIn: parent
             width: parent.width - 2

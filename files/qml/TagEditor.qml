@@ -131,11 +131,11 @@ Controls.Popup {
                     selectionColor: Theme.textHighlight
                     selectedTextColor: Theme.color.label.primary
                     selectByMouse: true
-                    Keys.onReturnPressed: {
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         editor.add(text);
                         text = "";
                     }
-                    Keys.onEnterPressed: Keys.returnPressed(event)
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } Keys.returnPressed(event); }
                     Keys.onPressed: (event) => {
                         if (event.key === Qt.Key_Backspace && text === "" && editor.common.length > 0) {
                             Tags.remove(editor.urls, editor.common[editor.common.length - 1]);

@@ -190,9 +190,9 @@ Flickable {
                                     selectedTextColor: Theme.color.label.primary
                                     selectByMouse: true
                                     renderType: Text.NativeRendering
-                                    Keys.onReturnPressed: field.end(true)
-                                    Keys.onEnterPressed: field.end(true)
-                                    Keys.onEscapePressed: field.end(false)
+                                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.end(true); }
+                                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.end(true); }
+                                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.end(false); }
                                     onActiveFocusChanged: if (!activeFocus) field.end(true)
                                     Component.onCompleted: {
                                         forceActiveFocus();

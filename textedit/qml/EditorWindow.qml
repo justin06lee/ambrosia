@@ -1806,6 +1806,10 @@ Window {
                 onDoubleTapped: (point) => win.openAttachmentAt(point.position.x, point.position.y)
             }
             Keys.onPressed: (event) => {
+                if (inputMethodComposing) {
+                    event.accepted = false;
+                    return;
+                }
                 // A list's keys: Return in an empty item ends the list,
                 // Tab and Shift-Tab move an item a level.
                 const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
@@ -1863,6 +1867,10 @@ Window {
             }
             onCursorPositionChanged: win.refreshMathSuggestion()
             Keys.onPressed: (event) => {
+                if (inputMethodComposing) {
+                    event.accepted = false;
+                    return;
+                }
                 if (hands.largeMode && !win.readOnly && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
                         && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Z) {
                     if (event.modifiers & Qt.ShiftModifier)

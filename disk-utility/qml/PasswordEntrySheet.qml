@@ -165,9 +165,9 @@ Item {
                 clip: true
                 onTextChanged: sheet.errorText = ""
                 KeyNavigation.tab: verInput
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -205,9 +205,9 @@ Item {
                 clip: true
                 onTextChanged: sheet.errorText = ""
                 KeyNavigation.tab: hintInput
-                Keys.onEscapePressed: sheet.dismiss()
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -304,7 +304,7 @@ Item {
                     color: sheet.labelInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                     selectByMouse: true
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton

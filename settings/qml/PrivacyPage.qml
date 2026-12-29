@@ -128,8 +128,8 @@ Page {
                 Accessible.role: row.modelData.portal ? Accessible.Button : Accessible.StaticText
                 Accessible.name: row.modelData.portal ? row.modelData.name : qsTr("%1: Not available").arg(row.modelData.name)
                 Keys.onSpacePressed: (event) => { if (row.modelData.portal) { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; } }
-                Keys.onReturnPressed: (event) => { if (row.modelData.portal) { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; } }
-                Keys.onEnterPressed: (event) => { if (row.modelData.portal) { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (row.modelData.portal) { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (row.modelData.portal) { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; } }
                 Rectangle {
                     visible: row.activeFocus
                     anchors.fill: parent
@@ -274,8 +274,8 @@ Page {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Disk Encryption")
             Keys.onSpacePressed: (event) => { securitySheet.open = true; event.accepted = true; }
-            Keys.onReturnPressed: (event) => { securitySheet.open = true; event.accepted = true; }
-            Keys.onEnterPressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } securitySheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } securitySheet.open = true; event.accepted = true; }
             Rectangle {
                 visible: encryptionRow.activeFocus
                 anchors.fill: parent; anchors.margins: 2; radius: 6

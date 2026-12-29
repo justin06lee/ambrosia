@@ -56,7 +56,7 @@ class App : public QObject
     Q_PROPERTY(QVariantList recents READ recents NOTIFY recentsChanged)
     // Edit ▸ Speech: whether TextEdit is currently speaking text aloud.
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
 
 public:
     struct Options {
@@ -188,6 +188,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void OpenNew(const QString &token);
 
 Q_SIGNALS:
+    void clockChanged();
     void appearanceChanged();
     void openRequested(const QStringList &files);
     void newDocumentRequested();

@@ -143,9 +143,9 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onReturnPressed: alert.answer(alert.buttons[0].role)
-        Keys.onEnterPressed: alert.answer(alert.buttons[0].role)
-        Keys.onEscapePressed: {
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.answer(alert.buttons[0].role); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } alert.answer(alert.buttons[0].role); }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
             const cancel = alert.buttons.find(button => button.cancel);
             if (cancel)
                 alert.answer(cancel.role);

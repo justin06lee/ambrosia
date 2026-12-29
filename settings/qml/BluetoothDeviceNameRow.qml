@@ -55,8 +55,8 @@ Item {
                 root.nameEdited(text);
             }
             onEditingFinished: root.committed(text)
-            Keys.onReturnPressed: (event) => { root.committed(text); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { root.committed(text); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.committed(text); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.committed(text); event.accepted = true; }
         }
     }
 }

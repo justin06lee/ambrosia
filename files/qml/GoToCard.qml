@@ -205,9 +205,9 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 onTextChanged: sheet.selectedRow = 0
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onUpPressed: {
                     const maxRow = sheet.recentVisible.length;
                     if (maxRow > 0)

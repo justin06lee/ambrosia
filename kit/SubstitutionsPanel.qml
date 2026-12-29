@@ -44,8 +44,8 @@ Rectangle {
         Accessible.name: subChk.label
         Accessible.checked: subChk.checked
         Keys.onSpacePressed: event => { subChk.toggled(); event.accepted = true; }
-        Keys.onReturnPressed: event => { subChk.toggled(); event.accepted = true; }
-        Keys.onEnterPressed: event => { subChk.toggled(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } subChk.toggled(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } subChk.toggled(); event.accepted = true; }
 
         Rectangle {
             width: 14; height: 14; radius: 3.5
@@ -109,8 +109,8 @@ Rectangle {
         Accessible.name: qPop.accessibleName
         Accessible.description: qPop.label
         Keys.onSpacePressed: event => { qMenu.open(qPop); event.accepted = true; }
-        Keys.onReturnPressed: event => { qMenu.open(qPop); event.accepted = true; }
-        Keys.onEnterPressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } qMenu.open(qPop); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } qMenu.open(qPop); event.accepted = true; }
         Keys.onDownPressed: event => { qMenu.open(qPop); event.accepted = true; }
         Keys.onUpPressed: event => { qMenu.open(qPop); event.accepted = true; }
         Rectangle {
@@ -192,8 +192,8 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: subBtn.label
         Keys.onSpacePressed: event => { subBtn.clicked(); event.accepted = true; }
-        Keys.onReturnPressed: event => { subBtn.clicked(); event.accepted = true; }
-        Keys.onEnterPressed: event => { subBtn.clicked(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } subBtn.clicked(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } subBtn.clicked(); event.accepted = true; }
         Rectangle {
             visible: subBtn.activeFocus
             anchors.fill: parent

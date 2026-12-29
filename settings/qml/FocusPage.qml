@@ -146,8 +146,8 @@ Page {
         Accessible.role: Accessible.Button
         Accessible.name: row.badge !== "" ? (row.name + ", " + row.badge) : row.name
         Keys.onSpacePressed: (event) => { row.clicked(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { row.clicked(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { row.clicked(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } row.clicked(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } row.clicked(); event.accepted = true; }
 
         Rectangle {
             visible: row.activeFocus

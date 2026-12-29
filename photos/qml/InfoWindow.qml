@@ -285,7 +285,7 @@ Window {
                         }
                         focus = false;
                     }
-                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -331,7 +331,7 @@ Window {
                         }
                         focus = false;
                     }
-                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -379,7 +379,7 @@ Window {
                         }
                         focus = false;
                     }
-                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -461,7 +461,7 @@ Window {
                     }
                     Component.onCompleted: fill()
                     onEditingFinished: keep()
-                    Keys.onEscapePressed: { text = was; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = was; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -546,7 +546,7 @@ Window {
                     }
                     Component.onCompleted: fill()
                     onActiveFocusChanged: if (!activeFocus) keep()
-                    Keys.onEscapePressed: { text = was; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = was; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -812,7 +812,7 @@ Window {
                     }
                     Component.onCompleted: fill()
                     onEditingFinished: keep()
-                    Keys.onEscapePressed: { text = was; focus = false; }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = was; focus = false; }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton

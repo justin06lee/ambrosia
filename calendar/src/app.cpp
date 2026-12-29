@@ -56,6 +56,7 @@ App::App(const Options &options)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     kitWatchPalette(this, [this] { emit appearanceChanged(); });
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
+    kitWatchClock(this, [this] { emit clockChanged(); });
     // Reminders' lists: where Reminders keeps them. Its directory says
     // when a list is made, renamed or removed, which is how they are
     // saved; several changes that come together are told of once.

@@ -156,9 +156,9 @@ Item {
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Quick Event"
-                    Keys.onReturnPressed: pop.commit()
-                    Keys.onEnterPressed: pop.commit()
-                    Keys.onEscapePressed: pop.dismiss()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.commit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.commit(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.dismiss(); }
                     Keys.onPressed: (event) => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             pop.dismiss();

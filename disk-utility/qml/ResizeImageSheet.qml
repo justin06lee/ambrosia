@@ -197,9 +197,9 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onUpPressed: {
                     const v = parseFloat(text);
                     if (!isNaN(v)) text = String(Math.round((v + 1) * 100) / 100);
@@ -391,7 +391,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sheet.unitMenuOpen) sheet.unitMenuOpen = false;
         else sheet.dismiss();
     }

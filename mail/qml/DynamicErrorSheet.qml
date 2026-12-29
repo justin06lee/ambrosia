@@ -285,7 +285,7 @@ Item {
         active: sheet.visible && !sheet.matchNib
         target: card
     }
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib

@@ -36,8 +36,8 @@ Rectangle {
             Accessible.name: modelData.key
             Accessible.checked: !!modelData.on
             Keys.onSpacePressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } group.tapped(segment.modelData.key); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } group.tapped(segment.modelData.key); event.accepted = true; }
 
             Rectangle {
                 anchors.fill: parent

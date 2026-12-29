@@ -114,7 +114,7 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Search"
                 onTextEdited: toolbar.window.query = text
-                Keys.onEscapePressed: {
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     text = "";
                     toolbar.window.query = "";
                     toolbar.window.takeKeys();
@@ -127,7 +127,7 @@ Item {
                         event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: toolbar.window.takeKeys()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } toolbar.window.takeKeys(); }
                 Keys.onDownPressed: toolbar.window.takeKeys()
                 Label {
                     visible: field.text === ""

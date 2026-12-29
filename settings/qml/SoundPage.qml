@@ -68,8 +68,8 @@ Page {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Play sound")
                     Keys.onSpacePressed: (event) => { Sound.playAlert(); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { Sound.playAlert(); event.accepted = true; }
-                    Keys.onEnterPressed: (event) => { Sound.playAlert(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Sound.playAlert(); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Sound.playAlert(); event.accepted = true; }
                     Rectangle {
                         visible: playAlertBtn.activeFocus
                         anchors.fill: parent

@@ -88,14 +88,14 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onEscapePressed: {
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
             if (sheet.colorMenuOpen)
                 sheet.colorMenuOpen = false;
             else
                 sheet.finish(false);
         }
-        Keys.onReturnPressed: sheet.finish(true)
-        Keys.onEnterPressed: sheet.finish(true)
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); }
 
         Image {
             id: calSheetIcon

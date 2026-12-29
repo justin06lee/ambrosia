@@ -37,8 +37,8 @@ Page {
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Firewall: ") + (!page.firewallAvailable ? qsTr("Not available") : page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
             Keys.onSpacePressed: (event) => { firewallSheet.open = true; event.accepted = true; }
-            Keys.onReturnPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
-            Keys.onEnterPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } firewallSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } firewallSheet.open = true; event.accepted = true; }
             Rectangle {
                 visible: firewallRow.activeFocus
                 anchors.fill: parent

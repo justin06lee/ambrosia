@@ -223,7 +223,7 @@ Item {
                                     }
                                     onAccepted: sidebar.window.finishRenaming(row.modelData.collection, text)
                                     onActiveFocusChanged: if (!activeFocus && row.renaming) sidebar.window.finishRenaming(row.modelData.collection, text)
-                                    Keys.onEscapePressed: sidebar.window.finishRenaming(row.modelData.collection, row.modelData.collection)
+                                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sidebar.window.finishRenaming(row.modelData.collection, row.modelData.collection); }
                                 }
                             }
                         }

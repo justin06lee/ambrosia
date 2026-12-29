@@ -1102,7 +1102,7 @@ Item {
                     Accessible.role: Accessible.ComboBox
                     Accessible.name: "Background color"
                     Keys.onSpacePressed: (event) => { bgColorPop.open(); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { bgColorPop.open(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bgColorPop.open(); event.accepted = true; }
                     Keys.onDownPressed: (event) => { bgColorPop.open(); event.accepted = true; }
 
                     AmbrosiaKit.PopupButton {

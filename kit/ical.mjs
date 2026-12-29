@@ -280,6 +280,8 @@ export function zoneHere() {
 
 // Minutes east of UTC a named zone stands at a moment; null: not known.
 export function zoneOffset(name, at) {
+    if (name === "UTC")
+        return 0;
     if (zones === null || name === "")
         return null;
     const by = Number(zones.offset(name, at));

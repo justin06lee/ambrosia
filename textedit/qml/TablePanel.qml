@@ -92,7 +92,7 @@ Window {
                 panel.close();
         }
     }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
+    Shortcut { enabled: !(panel.activeFocusItem && panel.activeFocusItem.inputMethodComposing); sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
 
     component Title: Text {
         font.family: Theme.uiFont

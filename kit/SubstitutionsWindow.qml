@@ -71,7 +71,7 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
+    Shortcut { enabled: !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing); sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
 
     Rectangle {
         anchors.fill: parent

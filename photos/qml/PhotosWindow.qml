@@ -1776,7 +1776,7 @@ Window {
         // albums' rows).
         Shortcut {
             sequences: ["Escape", "Ctrl+.", "Meta+."]
-            enabled: win.dragWanted || win.dragging
+            enabled: (win.dragWanted || win.dragging) && !(win.activeFocusItem && win.activeFocusItem.inputMethodComposing)
             onActivated: win.cancelDrag()
         }
         DropArea {

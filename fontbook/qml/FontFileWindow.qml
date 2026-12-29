@@ -86,9 +86,9 @@ Window {
         Item {
             id: keys
             focus: true
-            Keys.onReturnPressed: win.install()
-            Keys.onEnterPressed: win.install()
-            Keys.onEscapePressed: win.close()
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.install(); }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.install(); }
+            Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.close(); }
         }
 
         // The title bar: the window moves by it.

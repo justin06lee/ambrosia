@@ -53,7 +53,7 @@ Window {
                 panel.close();
         }
     }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
+    Shortcut { enabled: !(panel.activeFocusItem && panel.activeFocusItem.inputMethodComposing); sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
 
     Rectangle {
         anchors.fill: parent
@@ -169,8 +169,8 @@ Window {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Select"
                 Keys.onSpacePressed: panel.select()
-                Keys.onReturnPressed: panel.select()
-                Keys.onEnterPressed: panel.select()
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } panel.select(); }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } panel.select(); }
                 Text {
                     anchors.centerIn: parent
                     text: "Select"

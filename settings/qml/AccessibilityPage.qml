@@ -133,8 +133,8 @@ Page {
                             }
                         }
                         Keys.onSpacePressed: (event) => { row.activate(); event.accepted = true; }
-                        Keys.onReturnPressed: (event) => { row.activate(); event.accepted = true; }
-                        Keys.onEnterPressed: (event) => { row.activate(); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } row.activate(); event.accepted = true; }
+                        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } row.activate(); event.accepted = true; }
                         Rectangle {
                             visible: row.activeFocus
                             anchors.fill: parent

@@ -21,7 +21,7 @@ Item {
     Accessible.name: "Desktop View Options"
     property string openPopup: ""
 
-    Keys.onEscapePressed: (event) => {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (hud.openPopup !== "") hud.openPopup = "";
         else Popups.close();
         event.accepted = true;
@@ -111,8 +111,8 @@ Item {
         Accessible.role: Accessible.ComboBox
         Accessible.name: label || popupId
         Keys.onSpacePressed: (event) => { if (mp.canClick) { hud.openPopup = (hud.openPopup === mp.popupId ? "" : mp.popupId); event.accepted = true; } }
-        Keys.onReturnPressed: (event) => { if (mp.canClick) { hud.openPopup = (hud.openPopup === mp.popupId ? "" : mp.popupId); event.accepted = true; } }
-        Keys.onEnterPressed: (event) => { if (mp.canClick) { hud.openPopup = (hud.openPopup === mp.popupId ? "" : mp.popupId); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (mp.canClick) { hud.openPopup = (hud.openPopup === mp.popupId ? "" : mp.popupId); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (mp.canClick) { hud.openPopup = (hud.openPopup === mp.popupId ? "" : mp.popupId); event.accepted = true; } }
 
         Rectangle {
             anchors.fill: parent
@@ -341,8 +341,8 @@ Item {
         Accessible.name: text
         Accessible.checked: checked
         Keys.onSpacePressed: (event) => { rd.selected(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { rd.selected(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { rd.selected(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } rd.selected(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } rd.selected(); event.accepted = true; }
 
         Rectangle {
             id: ring
@@ -387,8 +387,8 @@ Item {
         Accessible.name: text
         Accessible.checked: checked
         Keys.onSpacePressed: (event) => { chk.toggled(); event.accepted = true; }
-        Keys.onReturnPressed: (event) => { chk.toggled(); event.accepted = true; }
-        Keys.onEnterPressed: (event) => { chk.toggled(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } chk.toggled(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } chk.toggled(); event.accepted = true; }
 
         Rectangle {
             id: cbBox
@@ -462,8 +462,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Close Desktop View Options"
             Keys.onSpacePressed: (event) => { Popups.close(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { Popups.close(); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { Popups.close(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
             color: hud.activeControls
                 ? (closeMa.pressed ? "#b83b33" : (Theme.dark ? "#d4554c" : "#de463c"))
                 : (Theme.dark ? "#585656" : "#efeff3")

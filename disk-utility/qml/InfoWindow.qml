@@ -113,7 +113,7 @@ Window {
         Item {
             id: keys
             focus: true
-            Keys.onEscapePressed: win.close()
+            Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.close(); }
         }
 
         Flickable {

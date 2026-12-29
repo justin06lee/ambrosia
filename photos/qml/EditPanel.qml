@@ -204,7 +204,7 @@ Rectangle {
                     Accessible.name: "Black & White"
                     Accessible.checked: !!panel.params.bw
                     Keys.onSpacePressed: (e) => { panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
-                    Keys.onReturnPressed: (e) => { panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
                     Label { visible: !!panel.params.bw; anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; font.weight: 700; color: "#ffffff" }
                     MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ bw: !panel.params.bw }) }
                 }
@@ -239,7 +239,7 @@ Rectangle {
                     Accessible.name: modelData
                     Accessible.checked: active
                     Keys.onSpacePressed: (e) => { panel.commitPatch({ filter: modelData }); e.accepted = true; }
-                    Keys.onReturnPressed: (e) => { panel.commitPatch({ filter: modelData }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ filter: modelData }); e.accepted = true; }
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
@@ -286,7 +286,7 @@ Rectangle {
                     Accessible.name: modelData.label
                     Accessible.checked: active
                     Keys.onSpacePressed: (e) => { panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
-                    Keys.onReturnPressed: (e) => { panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter

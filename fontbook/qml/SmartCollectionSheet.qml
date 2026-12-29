@@ -234,9 +234,9 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 onTextEdited: sheet.collectionName = text
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -322,7 +322,7 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Add condition"
                     Keys.onSpacePressed: sheet.addRuleAfter(rulesModel.count - 1)
-                    Keys.onReturnPressed: sheet.addRuleAfter(rulesModel.count - 1)
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.addRuleAfter(rulesModel.count - 1); }
                     Shape {
                         anchors.centerIn: parent
                         width: 10
@@ -465,9 +465,9 @@ Item {
                                     selectByMouse: true
                                     renderType: Text.NativeRendering
                                     onTextEdited: sheet.updateRule(ruleRow.index, { value: text })
-                                    Keys.onReturnPressed: sheet.submit()
-                                    Keys.onEnterPressed: sheet.submit()
-                                    Keys.onEscapePressed: sheet.dismiss()
+                                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                                     MouseArea {
                                         anchors.fill: parent
                                         acceptedButtons: Qt.RightButton
@@ -508,7 +508,7 @@ Item {
                                 Accessible.role: Accessible.Button
                                 Accessible.name: "Remove condition"
                                 Keys.onSpacePressed: sheet.removeRuleAt(ruleRow.index)
-                                Keys.onReturnPressed: sheet.removeRuleAt(ruleRow.index)
+                                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.removeRuleAt(ruleRow.index); }
                                 Shape {
                                     anchors.centerIn: parent
                                     width: 10
@@ -543,7 +543,7 @@ Item {
                                 Accessible.role: Accessible.Button
                                 Accessible.name: "Add condition"
                                 Keys.onSpacePressed: sheet.addRuleAfter(ruleRow.index)
-                                Keys.onReturnPressed: sheet.addRuleAfter(ruleRow.index)
+                                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.addRuleAfter(ruleRow.index); }
                                 Shape {
                                     anchors.centerIn: parent
                                     width: 10
@@ -622,7 +622,7 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

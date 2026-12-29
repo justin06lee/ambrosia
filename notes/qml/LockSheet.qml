@@ -187,10 +187,10 @@ Item {
                 selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
-                Keys.onReturnPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
-                Keys.onEnterPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit(); }
                 Keys.onTabPressed: if (sheet.isSet) verifyInput.forceActiveFocus()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         sheet.dismiss();
@@ -255,10 +255,10 @@ Item {
                 selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
                 Keys.onTabPressed: hintInput.forceActiveFocus()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         sheet.dismiss();
@@ -317,9 +317,9 @@ Item {
                 selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         sheet.dismiss();
@@ -422,7 +422,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

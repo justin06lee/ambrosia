@@ -45,8 +45,8 @@ Capsule {
                 Accessible.name: modelData.title
                 Accessible.selected: chosen
                 Keys.onSpacePressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
-                Keys.onEnterPressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
                 Keys.onLeftPressed: (event) => {
                     const prev = (tab.index - 1 + Monitor.tabs.length) % Monitor.tabs.length;
                     tabs.window.tabKey = Monitor.tabs[prev].key;

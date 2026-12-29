@@ -498,7 +498,7 @@ Item {
                     }
                     onAccepted: pane.window.renameSection(heading.modelData.sectionId, text)
                     onActiveFocusChanged: if (!activeFocus && heading.renaming) pane.window.renameSection(heading.modelData.sectionId, text)
-                    Keys.onEscapePressed: pane.window.editingSection = ""
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pane.window.editingSection = ""; }
                 }
                 // Quick "+" button to add a reminder straight into this section.
                 Rectangle {
@@ -933,9 +933,9 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Title"
                 onTextEdited: { pane.window.draft = text; pane.window.editSaveFailed = false; }
-                Keys.onReturnPressed: editor.next()
-                Keys.onEnterPressed: editor.next()
-                Keys.onEscapePressed: editor.done()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.done(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         editor.done();
@@ -977,9 +977,9 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Notes"
                 onTextEdited: { pane.window.draftNotes = text; pane.window.editSaveFailed = false; }
-                Keys.onReturnPressed: editor.next()
-                Keys.onEnterPressed: editor.next()
-                Keys.onEscapePressed: editor.done()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.done(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         editor.done();

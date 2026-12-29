@@ -415,7 +415,7 @@ Item {
         paused: quotaPop.menuOpen
         target: card
     }
-    Keys.onEscapePressed: if (!quotaPop.menuOpen) dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!quotaPop.menuOpen) dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && !quotaPop.menuOpen

@@ -308,9 +308,9 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton

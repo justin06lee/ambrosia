@@ -40,7 +40,7 @@ TextInput {
         text = value;
         focus = false;
     }
-    Keys.onEscapePressed: revert()
+    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } revert(); }
     Keys.onPressed: (event) => {
         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
             revert();

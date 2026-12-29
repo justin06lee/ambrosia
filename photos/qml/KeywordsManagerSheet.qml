@@ -256,8 +256,8 @@ Item {
                     if (v !== "" || m === "shortcut")
                         root.editCommitted(m, v);
                 }
-                Keys.onReturnPressed: (event) => { commitInline(); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { commitInline(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commitInline(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commitInline(); event.accepted = true; }
             }
         }
 

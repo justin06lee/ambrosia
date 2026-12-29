@@ -292,8 +292,8 @@ Item {
         }
     }
 
-    Keys.onReturnPressed: sheet.dismiss()
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
 
     FocusTrap {
         active: sheet.visible && !sheet.matchNib

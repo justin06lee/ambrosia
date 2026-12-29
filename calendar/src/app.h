@@ -45,13 +45,13 @@ class App : public QObject
     // nothing there, so windows leave their corner masks off.
     Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     // The clock has twenty-four hours here, not twice twelve.
-    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool hour24 READ hour24 NOTIFY clockChanged)
     // A date is written day first here (10/12/26), not month first.
-    Q_PROPERTY(bool dayFirst READ dayFirst CONSTANT)
+    Q_PROPERTY(bool dayFirst READ dayFirst NOTIFY clockChanged)
     // The weekday a week starts on here: 0 is Sunday.
-    Q_PROPERTY(int firstWeekday READ firstWeekday CONSTANT)
+    Q_PROPERTY(int firstWeekday READ firstWeekday NOTIFY clockChanged)
     // This computer's time zone by name ("Europe/Berlin").
-    Q_PROPERTY(QString zoneHere READ zoneHere CONSTANT)
+    Q_PROPERTY(QString zoneHere READ zoneHere NOTIFY clockChanged)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
     Q_PROPERTY(QUrl calendarIcon READ calendarIcon CONSTANT)
 
@@ -154,6 +154,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Go(const QString &day);
 
 Q_SIGNALS:
+    void clockChanged();
     void appearanceChanged();
     void showRequested();
     void newEventRequested();

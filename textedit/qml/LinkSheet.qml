@@ -117,9 +117,9 @@ Rectangle {
                 selectedTextColor: Theme.color.label.primary
                 renderType: Text.NativeRendering
                 selectByMouse: true
-                Keys.onReturnPressed: sheet.answer(field.text)
-                Keys.onEnterPressed: sheet.answer(field.text)
-                Keys.onEscapePressed: sheet.answer(null)
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.answer(field.text); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.answer(field.text); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.answer(null); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         sheet.answer(null);

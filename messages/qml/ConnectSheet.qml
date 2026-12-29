@@ -111,15 +111,15 @@ Rectangle {
                     Accessible.name: il.placeholder || (il.secret ? "Password" : "Text Field")
                     Accessible.passwordEdit: il.secret
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     Keys.onPressed: (event) => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             sheet.dismiss();
                             event.accepted = true;
                         }
                     }
-                    Keys.onReturnPressed: il.submitted()
-                    Keys.onEnterPressed: il.submitted()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } il.submitted(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } il.submitted(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -174,8 +174,8 @@ Rectangle {
                     border.width: activeFocus ? 2 : 0
                     border.color: Look.focusRing
                     Keys.onSpacePressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
-                    Keys.onReturnPressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
-                    Keys.onEnterPressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
+                    Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
+                    Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
                     Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
                     MouseArea {
                         anchors.fill: parent
@@ -196,8 +196,8 @@ Rectangle {
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
-                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
+                        Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
@@ -210,8 +210,8 @@ Rectangle {
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
-                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
-                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
+                        Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitConnect(); }
+                        Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitConnect(); }
                         Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
@@ -229,7 +229,7 @@ Rectangle {
         target: card
         initialFocus: urlIn.input
     }
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible

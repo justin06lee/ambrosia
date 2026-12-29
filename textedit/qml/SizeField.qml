@@ -74,7 +74,7 @@ Rectangle {
                 field.chosen(value);
             field.done();
         }
-        Keys.onEscapePressed: field.done()
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.done(); }
         Keys.onUpPressed: (event) => {
             const step = (event.modifiers & Qt.ShiftModifier) ? 5 : 1;
             const cur = Number(text.replace(",", ".")) || field.size || 12;

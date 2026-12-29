@@ -95,8 +95,8 @@ Rectangle {
     Accessible.name: accessibleLabel !== "" ? (accessibleLabel + ": " + text) : text
 
     Keys.onSpacePressed: (event) => { open(); event.accepted = true; }
-    Keys.onReturnPressed: (event) => { open(); event.accepted = true; }
-    Keys.onEnterPressed: (event) => { open(); event.accepted = true; }
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } open(); event.accepted = true; }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } open(); event.accepted = true; }
     Keys.onDownPressed: (event) => { open(); event.accepted = true; }
     Keys.onUpPressed: (event) => { open(); event.accepted = true; }
 
@@ -369,10 +369,10 @@ Rectangle {
             focus: true
             Keys.onUpPressed: (event) => { button.stepHighlight(-1); event.accepted = true; }
             Keys.onDownPressed: (event) => { button.stepHighlight(1); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { button.commitIndex(button.highlightedIndex); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { button.commitIndex(button.highlightedIndex); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } button.commitIndex(button.highlightedIndex); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } button.commitIndex(button.highlightedIndex); event.accepted = true; }
             Keys.onSpacePressed: (event) => { button.commitIndex(button.highlightedIndex); event.accepted = true; }
-            Keys.onEscapePressed: (event) => { popup.close(); event.accepted = true; }
+            Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } popup.close(); event.accepted = true; }
             Keys.onPressed: (event) => {
                 const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
                 if (cmd && event.key === Qt.Key_Period) {

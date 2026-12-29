@@ -294,7 +294,7 @@ Item {
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: "Filter validation results: " + sheet.filterLabel
                 Keys.onSpacePressed: filterMenu.open(filterAnchor)
-                Keys.onReturnPressed: filterMenu.open(filterAnchor)
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } filterMenu.open(filterAnchor); }
 
                 Item { id: filterAnchor; x: 0; y: parent.height + 2; width: 1; height: 1 }
 
@@ -426,7 +426,7 @@ Item {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     onTextEdited: sheet.searchQuery = text
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (text.length > 0) sheet.searchQuery = "";
                         else sheet.dismiss();
                     }
@@ -907,7 +907,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Font Validation Help"
             Keys.onSpacePressed: sheet.helpOpen = !sheet.helpOpen
-            Keys.onReturnPressed: sheet.helpOpen = !sheet.helpOpen
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.helpOpen = !sheet.helpOpen; }
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -968,7 +968,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Remove Checked"
             Keys.onSpacePressed: if (canRemove) sheet.removeChecked()
-            Keys.onReturnPressed: if (canRemove) sheet.removeChecked()
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (canRemove) sheet.removeChecked(); }
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5

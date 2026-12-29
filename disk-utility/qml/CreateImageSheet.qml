@@ -172,9 +172,9 @@ Item {
                     renderType: Text.NativeRendering
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
-                    Keys.onReturnPressed: sheet.submit()
-                    Keys.onEnterPressed: sheet.submit()
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -244,9 +244,9 @@ Item {
                     renderType: Text.NativeRendering
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
-                    Keys.onReturnPressed: sheet.submit()
-                    Keys.onEnterPressed: sheet.submit()
-                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -490,7 +490,7 @@ Item {
         paused: imgFmtPop.menuOpen || imgEncPop.menuOpen || imgPartPop.menuOpen || imgKindPop.menuOpen
     }
 
-    Keys.onEscapePressed: if (!imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen) dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen) dismiss(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib && !imgFmtPop.menuOpen && !imgEncPop.menuOpen && !imgPartPop.menuOpen && !imgKindPop.menuOpen

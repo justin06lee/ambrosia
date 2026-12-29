@@ -153,9 +153,9 @@ Item {
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEnterPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -237,7 +237,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dismiss(); }
 
     FocusTrap {
         active: sheet.visible && !sheet.matchNib

@@ -272,7 +272,7 @@ Window {
         Item {
             id: keys
             focus: true
-            Keys.onEscapePressed: {
+            Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
                 if (win.showingSample)
                     win.showingSample = false;
                 else

@@ -123,8 +123,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Font Style"
                 Keys.onSpacePressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } stylesMenu.open(stylesUnder); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } stylesMenu.open(stylesUnder); event.accepted = true; }
                 Keys.onDownPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
@@ -201,8 +201,8 @@ Item {
                 Accessible.name: toolbar.window.infoShown ? "Hide Font Info" : "Show Font Info"
                 Accessible.checked: toolbar.window.infoShown
                 Keys.onSpacePressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
-                Keys.onEnterPressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
                     width: 28

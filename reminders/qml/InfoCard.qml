@@ -152,7 +152,7 @@ Item {
         width: 300
         height: column.height + 26
 
-        Keys.onEscapePressed: card.close()
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } card.close(); }
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 card.close();
@@ -252,8 +252,8 @@ Item {
                         focus = false;
                         box.forceActiveFocus();
                     }
-                    Keys.onReturnPressed: done()
-                    Keys.onEnterPressed: done()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
                     onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                     MouseArea {
                         anchors.fill: parent
@@ -321,8 +321,8 @@ Item {
                     focus = false;
                     box.forceActiveFocus();
                 }
-                Keys.onReturnPressed: done()
-                Keys.onEnterPressed: done()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                 MouseArea {
                     anchors.fill: parent
@@ -360,8 +360,8 @@ Item {
                         focus = false;
                         box.forceActiveFocus();
                     }
-                    Keys.onReturnPressed: done()
-                    Keys.onEnterPressed: done()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } done(); }
                     onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                     MouseArea {
                         anchors.fill: parent

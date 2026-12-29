@@ -169,7 +169,7 @@ Item {
                 clip: true
                 Keys.onUpPressed: sheet.lineCount = String(Math.min(50, (parseInt(sheet.lineCount, 10) || 1) + 1))
                 Keys.onDownPressed: sheet.lineCount = String(Math.max(1, (parseInt(sheet.lineCount, 10) || 1) - 1))
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -221,7 +221,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dismiss(); }
 
     FocusTrap {
         active: sheet.visible && !sheet.matchNib

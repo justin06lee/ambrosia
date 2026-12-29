@@ -444,8 +444,8 @@ Rectangle {
                     id: ti
                     anchors { left: lbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
                     font.family: Theme.uiFont; font.pixelSize: 13; color: fr.warning ? (Look.dark ? "#ff453a" : "#ff3b30") : Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
-                    Keys.onReturnPressed: fr.accepted()
-                    Keys.onEnterPressed: fr.accepted()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } fr.accepted(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } fr.accepted(); }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
@@ -812,6 +812,10 @@ Rectangle {
                             }
                         }
                         Keys.onPressed: (event) => {
+                            if (inputMethodComposing) {
+                                event.accepted = false;
+                                return;
+                            }
                             if ((event.key === Qt.Key_Space || event.key === Qt.Key_Tab) && bodyArea.mathHint !== "") {
                                 if (bodyArea.acceptMathHint()) {
                                     if (event.key === Qt.Key_Space)

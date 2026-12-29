@@ -381,9 +381,9 @@ Item {
                                     forceActiveFocus();
                                     selectAll();
                                 }
-                                Keys.onReturnPressed: finish(true)
-                                Keys.onEnterPressed: finish(true)
-                                Keys.onEscapePressed: finish(false)
+                                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(false); }
                                 // (Not as it goes away: nothing else is there by then.)
                                 onActiveFocusChanged: if (!activeFocus && !done && sidebar.window.active) finish(true)
                             }
@@ -568,9 +568,9 @@ Item {
                                             sidebar.window.takeKeys();
                                         }
                                         Component.onCompleted: { forceActiveFocus(); selectAll(); }
-                                        Keys.onReturnPressed: finish(true)
-                                        Keys.onEnterPressed: finish(true)
-                                        Keys.onEscapePressed: finish(false)
+                                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(true); }
+                                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } finish(false); }
                                         onActiveFocusChanged: if (!activeFocus && !done && sidebar.window.active) finish(true)
                                     }
                                 }

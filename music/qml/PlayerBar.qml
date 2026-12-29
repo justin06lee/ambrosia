@@ -94,8 +94,8 @@ Item {
                 Accessible.name: label || glyph
                 Accessible.checked: active
                 Keys.onSpacePressed: (event) => { cb.triggered(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { cb.triggered(); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { cb.triggered(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cb.triggered(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cb.triggered(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent
                     radius: 15
@@ -390,7 +390,7 @@ Item {
                 Accessible.name: "Lyrics"
                 Accessible.checked: playerBar.lyricsOpen
                 Keys.onSpacePressed: (event) => { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent; radius: 15
                     color: playerBar.lyricsOpen ? Look.accentSoft : (lyrMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
@@ -412,8 +412,8 @@ Item {
                 Accessible.name: "Playing Next"
                 Accessible.checked: playerBar.queueOpen
                 Keys.onSpacePressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.toggleQueue(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.toggleQueue(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent
                     radius: 15
@@ -440,7 +440,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Audio Output"
                 Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent; radius: 15
                     color: apMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent"
@@ -461,8 +461,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: Library.muted ? "Unmute" : "Volume"
                 Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
-                Keys.onReturnPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
-                Keys.onEnterPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Library.muted = !Library.muted; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Library.muted = !Library.muted; event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent; radius: 15
                     color: playerBar.volumeOpen ? Look.accentSoft : (volBtnMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
@@ -528,7 +528,7 @@ Item {
                     }
                     Keys.onLeftPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
                     Keys.onRightPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
-                    Keys.onEscapePressed: (event) => { playerBar.volumeOpen = false; event.accepted = true; }
+                    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.volumeOpen = false; event.accepted = true; }
                     Rectangle {
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                         height: 3.5; radius: 1.75

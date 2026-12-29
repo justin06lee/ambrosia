@@ -61,9 +61,9 @@ Rectangle {
                 ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
                 : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         focus: true
-        Keys.onReturnPressed: sheet.accepted()
-        Keys.onEnterPressed: sheet.accepted()
-        Keys.onEscapePressed: sheet.cancelled()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.accepted(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.accepted(); }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.cancelled(); }
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 sheet.cancelled();

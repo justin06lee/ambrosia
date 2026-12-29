@@ -716,8 +716,8 @@ Window {
                         else
                             commit();
                     }
-                    Keys.onReturnPressed: { commit(); selectAll(); }
-                    Keys.onEnterPressed: { commit(); selectAll(); }
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commit(); selectAll(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commit(); selectAll(); }
                     Keys.onUpPressed: { commit(); panel.chooseSize(panel.size + 1); text = sizeField.shownSize; selectAll(); }
                     Keys.onDownPressed: { commit(); panel.chooseSize(panel.size - 1); text = sizeField.shownSize; selectAll(); }
                     MouseArea {
@@ -990,7 +990,7 @@ Window {
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Search Fonts"
                     onTextChanged: panel.wanted = text
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         text = "";
                         panel.searching = false;
                         keys.forceActiveFocus();

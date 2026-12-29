@@ -231,8 +231,8 @@ Controls.Popup {
         focus: true
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)
-        Keys.onReturnPressed: menu.run(menu.lit)
-        Keys.onEnterPressed: menu.run(menu.lit)
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.run(menu.lit); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.run(menu.lit); }
         Keys.onSpacePressed: menu.run(menu.lit)
         Keys.onRightPressed: {
             if (menu.items[menu.lit]?.submenu && menu.items[menu.lit].enabled !== false)
@@ -244,7 +244,7 @@ Controls.Popup {
                 menu.close();
             }
         }
-        Keys.onEscapePressed: (event) => {
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
             if (menu.above) {
                 menu.why = "left";
                 menu.close();

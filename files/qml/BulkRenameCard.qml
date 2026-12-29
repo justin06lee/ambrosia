@@ -180,9 +180,9 @@ Item {
             clip: true
             selectByMouse: true
             renderType: Text.NativeRendering
-            Keys.onReturnPressed: sheet.applyRename()
-            Keys.onEnterPressed: sheet.applyRename()
-            Keys.onEscapePressed: sheet.dismiss()
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyRename(); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyRename(); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
             Keys.onPressed: event => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     sheet.dismiss();
@@ -456,7 +456,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Cancel"
                 Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { sheet.dismiss(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); event.accepted = true; }
                 Rectangle {
                     visible: cancelBtn.activeFocus
                     anchors.fill: parent; anchors.margins: -3; radius: 9
@@ -492,7 +492,7 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Rename"
                 Keys.onSpacePressed: (event) => { sheet.applyRename(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { sheet.applyRename(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.applyRename(); event.accepted = true; }
                 Rectangle {
                     visible: renameBtn.activeFocus
                     anchors.fill: parent; anchors.margins: -3; radius: 9
@@ -518,5 +518,5 @@ Item {
         initialFocus: findInput.input
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); }
 }

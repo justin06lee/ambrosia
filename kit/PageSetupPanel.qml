@@ -157,8 +157,8 @@ Window {
         Accessible.name: name
         Accessible.description: text
         Keys.onSpacePressed: menu.open(under)
-        Keys.onReturnPressed: menu.open(under)
-        Keys.onEnterPressed: menu.open(under)
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.open(under); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.open(under); }
         Keys.onDownPressed: menu.open(under)
         Keys.onUpPressed: menu.open(under)
 
@@ -292,8 +292,8 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: text
         Keys.onSpacePressed: pressed()
-        Keys.onReturnPressed: pressed()
-        Keys.onEnterPressed: pressed()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pressed(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pressed(); }
         Rectangle {
             visible: button.activeFocus
             anchors.fill: parent

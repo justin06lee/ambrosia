@@ -420,9 +420,9 @@ Item {
                 selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.applyNow()
-                Keys.onEnterPressed: sheet.applyNow()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyNow(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyNow(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 onTextEdited: {
                     const next = sheet.partitions.slice();
                     if (next[sheet.selectedIndex]) {
@@ -502,9 +502,9 @@ Item {
                 selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onReturnPressed: sheet.applyNow()
-                Keys.onEnterPressed: sheet.applyNow()
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyNow(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.applyNow(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 Keys.onUpPressed: {
                     const v = parseFloat(text);
                     if (!isNaN(v)) { text = String(Math.round((v + 1) * 100) / 100); textEdited(); }
@@ -676,7 +676,7 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
         if (sheet.openPopup !== "") sheet.openPopup = "";
         else if (sheet.helpOpen) sheet.helpOpen = false;
         else sheet.dismiss();

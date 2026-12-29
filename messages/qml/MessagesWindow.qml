@@ -701,7 +701,7 @@ Window {
                         Accessible.role: Accessible.Button
                         Accessible.name: "Filter Messages"
                         Keys.onSpacePressed: (event) => { filterMenu.open(); event.accepted = true; }
-                        Keys.onReturnPressed: (event) => { filterMenu.open(); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } filterMenu.open(); event.accepted = true; }
                         Glyph {
                             anchors.centerIn: parent
                             name: "filter"
@@ -773,7 +773,7 @@ Window {
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: "Search Messages"
                                 onTextChanged: win.searchQuery = text
-                                Keys.onEscapePressed: { text = ""; focus = false; }
+                                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                                 Keys.onPressed: (event) => {
                                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                         text = "";
@@ -822,7 +822,7 @@ Window {
                         Accessible.name: "Filter Unread Messages"
                         Accessible.checked: win.unreadOnly
                         Keys.onSpacePressed: (event) => { win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
-                        Keys.onReturnPressed: (event) => { win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
                         Rectangle {
                             anchors.centerIn: parent
                             width: 8; height: 8; radius: 4
@@ -1294,7 +1294,7 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: "New Message"
                     Keys.onSpacePressed: (event) => { win.openNewChat(); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { win.openNewChat(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.openNewChat(); event.accepted = true; }
                     Glyph {
                         anchors.centerIn: parent
                         name: "compose"
@@ -1646,8 +1646,8 @@ Window {
                             if (win.threadFindMatches.length > 0)
                                 msgList.positionViewAtIndex(win.threadFindMatches[0], ListView.Center);
                         }
-                        Keys.onReturnPressed: win.stepThreadFind(1)
-                        Keys.onEscapePressed: { win.threadFindOpen = false; win.threadFindQuery = ""; }
+                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.stepThreadFind(1); }
+                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.threadFindOpen = false; win.threadFindQuery = ""; }
                         Keys.onPressed: (event) => {
                             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                 win.threadFindOpen = false;
@@ -2504,6 +2504,10 @@ Window {
                         }
                     }
                     Keys.onPressed: event => {
+                        if (inputMethodComposing) {
+                            event.accepted = false;
+                            return;
+                        }
                         if (event.key === Qt.Key_Tab && composeMathPill.answer !== "") {
                             if (composeMathPill.accept()) {
                                 event.accepted = true;
@@ -2515,7 +2519,7 @@ Window {
                             event.accepted = true;
                         }
                     }
-                    Keys.onReturnPressed: win.dispatchComposer()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.dispatchComposer(); }
                     Text {
                         visible: composeInput.text === ""
                         text: detailPane.isImessage ? "iMessage" : "Text Message · SMS"

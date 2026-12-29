@@ -102,13 +102,13 @@ Rectangle {
                     text = text.slice(idx + 1).replace(/^\s+/, "");
                 }
             }
-            Keys.onReturnPressed: {
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 if (text.trim() !== "")
                     commitTyped(text);
                 text = "";
             }
-            Keys.onEnterPressed: Keys.returnPressed(event)
-            Keys.onEscapePressed: {
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } Keys.returnPressed(event); }
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 text = "";
                 focus = false;
             }

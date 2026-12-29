@@ -151,15 +151,15 @@ Rectangle {
             clip: true
             Accessible.role: Accessible.EditableText
             Accessible.name: field.hint
-            Keys.onEscapePressed: bar.done()
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } bar.done(); }
             Keys.onPressed: (event) => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     bar.done();
                     event.accepted = true;
                 }
             }
-            Keys.onReturnPressed: (event) => field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1)
-            Keys.onEnterPressed: (event) => field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1)
+            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1); }
+            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1); }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.RightButton

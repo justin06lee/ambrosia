@@ -30,8 +30,8 @@ Item {
     Accessible.name: text
     Accessible.checked: chosen
     Keys.onSpacePressed: picked()
-    Keys.onReturnPressed: picked()
-    Keys.onEnterPressed: picked()
+    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } picked(); }
+    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } picked(); }
 
     Rectangle {
         visible: control.activeFocus

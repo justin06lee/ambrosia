@@ -128,9 +128,9 @@ Item {
                 Accessible.name: "Note password"
                 Accessible.passwordEdit: true
                 onTextEdited: view.errorText = ""
-                Keys.onReturnPressed: view.tryUnlock()
-                Keys.onEnterPressed: view.tryUnlock()
-                Keys.onEscapePressed: { pw.text = ""; view.errorText = ""; }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } view.tryUnlock(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } view.tryUnlock(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pw.text = ""; view.errorText = ""; }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         pw.text = "";

@@ -64,8 +64,8 @@ Rectangle {
         Accessible.role: Accessible.Button
         Accessible.name: sBtn.label
         Keys.onSpacePressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
-        Keys.onReturnPressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
-        Keys.onEnterPressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
         Rectangle {
             visible: sBtn.activeFocus
             anchors.fill: parent
@@ -237,8 +237,8 @@ Rectangle {
         Accessible.name: "Spelling Language"
         Accessible.description: root.language
         Keys.onSpacePressed: event => { langMenu.open(langPop); event.accepted = true; }
-        Keys.onReturnPressed: event => { langMenu.open(langPop); event.accepted = true; }
-        Keys.onEnterPressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } langMenu.open(langPop); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } langMenu.open(langPop); event.accepted = true; }
         Keys.onDownPressed: event => { langMenu.open(langPop); event.accepted = true; }
         Keys.onUpPressed: event => { langMenu.open(langPop); event.accepted = true; }
         Rectangle {
@@ -326,8 +326,8 @@ Rectangle {
         Accessible.name: "Check grammar"
         Accessible.checked: root.checkGrammar
         Keys.onSpacePressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
-        Keys.onReturnPressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
-        Keys.onEnterPressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.checkGrammar = !root.checkGrammar; event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.checkGrammar = !root.checkGrammar; event.accepted = true; }
 
         Rectangle {
             width: 14; height: 14; radius: 3.5

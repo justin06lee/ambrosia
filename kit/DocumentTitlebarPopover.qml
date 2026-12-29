@@ -157,7 +157,7 @@ Rectangle {
             Accessible.name: "Name"
             KeyNavigation.tab: tagsInput
             onAccepted: root.committed()
-            Keys.onEscapePressed: root.cancelled()
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.cancelled(); }
             Keys.onPressed: event => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     root.cancelled();
@@ -224,7 +224,7 @@ Rectangle {
             KeyNavigation.backtab: nameInput
             KeyNavigation.tab: whereBtn.enabled ? whereBtn : lockBtn
             onAccepted: root.committed()
-            Keys.onEscapePressed: root.cancelled()
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.cancelled(); }
             Keys.onPressed: event => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     root.cancelled();
@@ -267,10 +267,10 @@ Rectangle {
         Accessible.role: Accessible.ComboBox
         Accessible.name: "Where: " + root.locationLabel
         Keys.onSpacePressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
-        Keys.onReturnPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
-        Keys.onEnterPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (root.canMove) { root.locationClicked(); event.accepted = true; } }
         Keys.onDownPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
-        Keys.onEscapePressed: event => { root.cancelled(); event.accepted = true; }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
         Keys.onPressed: event => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 root.cancelled();
@@ -381,9 +381,9 @@ Rectangle {
         Accessible.name: "Locked"
         Accessible.checked: root.locked
         Keys.onSpacePressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
-        Keys.onReturnPressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
-        Keys.onEnterPressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
-        Keys.onEscapePressed: event => { root.cancelled(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
+        Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
         Keys.onPressed: event => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 root.cancelled();

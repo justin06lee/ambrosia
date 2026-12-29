@@ -182,15 +182,15 @@ Item {
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 clip: true
-                Keys.onReturnPressed: {
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     root.accepted(root.folderName, root.makeSmart, root.matchMode);
                     root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                 }
-                Keys.onEnterPressed: {
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     root.accepted(root.folderName, root.makeSmart, root.matchMode);
                     root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                 }
-                Keys.onEscapePressed: root.cancelled()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.cancelled(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -227,7 +227,7 @@ Item {
             Accessible.name: "Make into Smart Folder"
             Accessible.checked: root.makeSmart
             Keys.onSpacePressed: (event) => { root.makeSmart = !root.makeSmart; event.accepted = true; }
-            Keys.onReturnPressed: (event) => {
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
                 root.accepted(root.folderName, root.makeSmart, root.matchMode);
                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                 event.accepted = true;
@@ -365,15 +365,15 @@ Item {
                             font.family: Theme.uiFont; font.pixelSize: 12
                             renderType: Text.NativeRendering
                             clip: true
-                            Keys.onReturnPressed: {
+                            Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                 root.accepted(root.folderName, root.makeSmart, root.matchMode);
                                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                             }
-                            Keys.onEnterPressed: {
+                            Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                                 root.accepted(root.folderName, root.makeSmart, root.matchMode);
                                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                             }
-                            Keys.onEscapePressed: root.cancelled()
+                            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.cancelled(); }
                             MouseArea {
                                 anchors.fill: parent
                                 acceptedButtons: Qt.RightButton
@@ -437,7 +437,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { root.cancelled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
             Rectangle {
                 visible: cancelBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 9
@@ -463,7 +463,7 @@ Item {
                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                 event.accepted = true;
             }
-            Keys.onReturnPressed: (event) => {
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
                 root.accepted(root.folderName, root.makeSmart, root.matchMode);
                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
                 event.accepted = true;
@@ -493,7 +493,7 @@ Item {
         selectInitialText: true
     }
 
-    Keys.onEscapePressed: if (root._openPopups === 0) root.cancelled()
+    Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (root._openPopups === 0) root.cancelled(); }
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: root.visible && root._openPopups === 0

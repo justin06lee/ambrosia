@@ -72,7 +72,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.matchNib
+        enabled: (root.visible && !root.matchNib) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelled()
     }
     Shortcut {
@@ -189,8 +189,8 @@ Item {
                 clip: true
                 selectByMouse: true
                 onTextEdited: root.errorText = ""
-                Keys.onReturnPressed: root.commitDraftHeader()
-                Keys.onEnterPressed: root.commitDraftHeader()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.commitDraftHeader(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.commitDraftHeader(); }
                 Text {
                     visible: headerInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter

@@ -174,8 +174,8 @@ Page {
             Accessible.name: qsTr("Summarize notifications")
             Accessible.checked: page.summarizeOn
             Keys.onSpacePressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
             Rectangle {
                 visible: summarizeRow.activeFocus
                 anchors.fill: parent
@@ -239,8 +239,8 @@ Page {
                 Accessible.role: Accessible.Button
                 Accessible.name: row.modelData.name
                 Keys.onSpacePressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
                 Rectangle {
                     visible: row.activeFocus
                     anchors.fill: parent

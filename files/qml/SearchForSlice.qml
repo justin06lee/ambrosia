@@ -106,7 +106,7 @@ Rectangle {
                 root.showSuggestions = false;
                 root.accepted(text);
             }
-            Keys.onEscapePressed: (event) => {
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 if (root.showSuggestions)
                     root.showSuggestions = false;
                 else

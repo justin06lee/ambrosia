@@ -57,7 +57,7 @@ Rectangle {
         selectByMouse: true
         Accessible.role: Accessible.EditableText
         Accessible.name: "Search Settings"
-        Keys.onEscapePressed: {
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
             if (text !== "") text = "";
             else { focus = false; field.cancelled(); }
         }

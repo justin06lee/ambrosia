@@ -480,7 +480,7 @@ Page {
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
                     clip: true; selectByMouse: true; activeFocusOnTab: true
-                    Keys.onReturnPressed: repValField.forceActiveFocus()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } repValField.forceActiveFocus(); }
                     Keys.onTabPressed: repValField.forceActiveFocus()
                     MouseArea {
                         anchors.fill: parent
@@ -517,7 +517,7 @@ Page {
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
                     clip: true; selectByMouse: true; activeFocusOnTab: true
-                    Keys.onReturnPressed: replacementsSheet.addCurrent()
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } replacementsSheet.addCurrent(); }
                     Keys.onBacktabPressed: repKeyField.forceActiveFocus()
                     MouseArea {
                         anchors.fill: parent

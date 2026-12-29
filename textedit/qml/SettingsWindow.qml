@@ -297,8 +297,8 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: text
         Keys.onSpacePressed: if (enabled) push.clicked()
-        Keys.onReturnPressed: if (enabled) push.clicked()
-        Keys.onEnterPressed: if (enabled) push.clicked()
+        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (enabled) push.clicked(); }
+        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (enabled) push.clicked(); }
         Rectangle {
             visible: push.activeFocus
             anchors.fill: parent

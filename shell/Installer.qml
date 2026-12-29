@@ -819,7 +819,7 @@ PanelWindow {
             KeyNavigation.backtab: field.KeyNavigation.backtab
             onAccepted: field.accepted()
             onTextEdited: field.edited()
-            Keys.onEscapePressed: installer.back()
+            Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } installer.back(); }
             Keys.onUpPressed: installer.move(-1)
             Keys.onDownPressed: installer.move(1)
         }

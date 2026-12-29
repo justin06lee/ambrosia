@@ -343,8 +343,8 @@ Item {
                     Accessible.name: modelData.name
                     Accessible.selected: chosen
                     Keys.onSpacePressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
-                    Keys.onReturnPressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
-                    Keys.onEnterPressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toolbar.window.show(part.modelData.key); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toolbar.window.show(part.modelData.key); event.accepted = true; }
                     Keys.onLeftPressed: (event) => {
                         const prev = (switcher.at - 1 + switcher.views.length) % switcher.views.length;
                         toolbar.window.show(switcher.views[prev].key);
@@ -425,14 +425,14 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Search"
                 onTextEdited: toolbar.window.query = text
-                Keys.onEscapePressed: toolbar.closeSearch()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } toolbar.closeSearch(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         toolbar.closeSearch();
                         event.accepted = true;
                     }
                 }
-                Keys.onReturnPressed: {
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     if (toolbar.window.results.length > 0)
                         toolbar.window.reveal(toolbar.window.results[0]);
                 }

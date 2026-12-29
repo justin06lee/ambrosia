@@ -223,8 +223,8 @@ Window {
                         Accessible.name: modelData.title
                         Accessible.selected: tab.chosen
                         Keys.onSpacePressed: prefs.current = tab.index
-                        Keys.onReturnPressed: prefs.current = tab.index
-                        Keys.onEnterPressed: prefs.current = tab.index
+                        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.current = tab.index; }
+                        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.current = tab.index; }
                         Keys.onLeftPressed: prefs.stepTab(-1)
                         Keys.onRightPressed: prefs.stepTab(1)
 
@@ -411,8 +411,8 @@ Window {
                             Accessible.role: Accessible.Button
                             Accessible.name: "Done"
                             Keys.onSpacePressed: prefs.dismissHelp()
-                            Keys.onReturnPressed: prefs.dismissHelp()
-                            Keys.onEnterPressed: prefs.dismissHelp()
+                            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }
+                            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }
                             Text {
                                 anchors.centerIn: parent
                                 text: "Done"
@@ -444,7 +444,7 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: prefs.close() }
-    Shortcut { sequences: ["Escape", "Ctrl+.", "Meta+."]; onActivated: prefs.helpTitle !== "" ? prefs.dismissHelp() : prefs.close() }
+    Shortcut { enabled: !(prefs.activeFocusItem && prefs.activeFocusItem.inputMethodComposing); sequences: ["Escape", "Ctrl+.", "Meta+."]; onActivated: prefs.helpTitle !== "" ? prefs.dismissHelp() : prefs.close() }
     Shortcut { sequences: ["Ctrl+Shift+]", "Meta+Shift+]", "Ctrl+Tab"]; onActivated: prefs.stepTab(1) }
     Shortcut { sequences: ["Ctrl+Shift+[", "Meta+Shift+[", "Ctrl+Shift+Tab", "Ctrl+Backtab"]; onActivated: prefs.stepTab(-1) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: prefs.selectTab(0) }

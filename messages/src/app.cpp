@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
@@ -47,6 +48,7 @@ App::App(const Options &options, QObject *parent)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
     kitWatchPalette(this, [this] { emit accentChanged(); });
     kitWatchHighlight(this, [this] { emit accentChanged(); });
+    kitWatchClock(this, [this] { emit clockChanged(); });
 }
 
 QColor App::accent() const

@@ -37,8 +37,8 @@ Capsule {
                 Accessible.name: modelData.key
                 Accessible.selected: on
                 Keys.onSpacePressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } segments.chosen(segment.modelData.key); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } segments.chosen(segment.modelData.key); event.accepted = true; }
                 Keys.onLeftPressed: (event) => {
                     const prev = (segment.index - 1 + segments.items.length) % segments.items.length;
                     segments.chosen(segments.items[prev].key);

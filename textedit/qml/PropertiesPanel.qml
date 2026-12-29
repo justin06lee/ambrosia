@@ -60,7 +60,7 @@ Window {
                 panel.close();
         }
     }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape", "Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: panel.close() }
+    Shortcut { enabled: !(panel.activeFocusItem && panel.activeFocusItem.inputMethodComposing); sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape", "Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: panel.close() }
 
     Platform.Menu {
         id: propEditMenu

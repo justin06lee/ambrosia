@@ -442,9 +442,9 @@ PreferencesWindow {
                                             if (take) page.rename(row.name, text);
                                             else { page.editing = ""; page.forceActiveFocus(); }
                                         }
-                                        Keys.onReturnPressed: end(true)
-                                        Keys.onEnterPressed: end(true)
-                                        Keys.onEscapePressed: end(false)
+                                        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } end(true); }
+                                        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } end(true); }
+                                        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } end(false); }
                                         Keys.onPressed: (event) => {
                                             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                                                 end(false);

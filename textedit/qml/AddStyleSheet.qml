@@ -171,9 +171,9 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 renderType: Text.NativeRendering
-                Keys.onReturnPressed: root.submit()
-                Keys.onEnterPressed: root.submit()
-                Keys.onEscapePressed: root.dismiss()
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.submit(); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.submit(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.dismiss(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         root.dismiss();

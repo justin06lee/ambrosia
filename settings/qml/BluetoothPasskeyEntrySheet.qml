@@ -29,7 +29,7 @@ Rectangle {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.hostedInSheet
+        enabled: (root.visible && !root.hostedInSheet) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelClicked()
     }
 
@@ -66,8 +66,8 @@ Rectangle {
                 text: root.passkey; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 onTextEdited: root.passkey = text
-                Keys.onReturnPressed: (event) => { if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
-                Keys.onEnterPressed: (event) => { if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } if (!root.hostedInSheet) { root.submit(); event.accepted = true; } }
             }
         }
     }

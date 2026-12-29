@@ -123,9 +123,9 @@ Rectangle {
                 clip: true
                 IntValidator { id: numericValidator; bottom: 1; top: 99999 }
                 validator: sheet.useLogical ? null : numericValidator
-                Keys.onReturnPressed: sheet.done(true)
-                Keys.onEnterPressed: sheet.done(true)
-                Keys.onEscapePressed: sheet.done(false)
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(true); }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(true); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(false); }
                 Keys.onUpPressed: {
                     const cur = Math.max(1, Math.min(sheet.pages, (sheet.resolvePage(text) || 1) + 1));
                     text = sheet.useLogical ? sheet.window.pageLabelFor(cur - 1) : String(cur);

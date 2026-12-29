@@ -36,7 +36,7 @@ Item {
 
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: root.visible && !root.matchNib
+        enabled: (root.visible && !root.matchNib) && !(root.Window.window && root.Window.window.activeFocusItem && root.Window.window.activeFocusItem.inputMethodComposing)
         onActivated: root.cancelled()
     }
 
@@ -96,8 +96,8 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
                 onTextEdited: { root.folderName = text; root.errorText = ""; }
-                Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
-                Keys.onEnterPressed: (event) => { root.submit(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.submit(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.submit(); event.accepted = true; }
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -129,7 +129,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { root.cancelled(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
             Rectangle {
                 visible: cancelBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 10
@@ -148,7 +148,7 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Create"
             Keys.onSpacePressed: (event) => { root.submit(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { root.submit(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.submit(); event.accepted = true; }
             Rectangle {
                 visible: createBtn.activeFocus
                 anchors.fill: parent; anchors.margins: -3; radius: 10

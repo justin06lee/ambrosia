@@ -137,8 +137,8 @@ Item {
             Accessible.role: Accessible.Button
             Accessible.name: "Format"
             Keys.onSpacePressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
-            Keys.onReturnPressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
-            Keys.onEnterPressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width - 6
@@ -325,7 +325,7 @@ Item {
                         searchDebounce.restart();
                     }
                 }
-                Keys.onEscapePressed: { searchDebounce.stop(); toolbar.window.endSearch(); }
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } searchDebounce.stop(); toolbar.window.endSearch(); }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         searchDebounce.stop();
@@ -337,7 +337,7 @@ Item {
                     if (searchDebounce.running) { searchDebounce.stop(); toolbar.window.query = field.text; }
                     toolbar.window.focusList();
                 }
-                Keys.onReturnPressed: {
+                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     if (searchDebounce.running) { searchDebounce.stop(); toolbar.window.query = field.text; }
                     toolbar.window.focusList();
                 }

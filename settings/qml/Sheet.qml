@@ -54,7 +54,7 @@ Item {
     // closes; Return keeps what's typed, then presses the default button.
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.open && sheet.onTop && sheet.closeOnEscape
+        enabled: (sheet.open && sheet.onTop && sheet.closeOnEscape) && !(Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)
         onActivated: {
             const field = sheet.settings.activeFocusItem;
             if (field && typeof field.revert === "function")

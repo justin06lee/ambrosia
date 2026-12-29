@@ -257,7 +257,7 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
-                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
