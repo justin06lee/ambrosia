@@ -614,6 +614,16 @@ Window {
                           : off + " duplicate font files were deactivated.", "");
         }
     }
+    function removeValidatedFiles(files) {
+        if (!Array.isArray(files) || files.length === 0)
+            return;
+        const gone = Library.removeFiles(files);
+        if (gone === 0)
+            say("No font files could be moved to the Trash.", "System fonts and read-only locations cannot be removed.");
+        else
+            say(gone === 1 ? "1 font file was moved to the Trash."
+                           : gone + " font files were moved to the Trash.", "");
+    }
 
     // A key that is also a menu item's shortcut is handed to one of the two
     // in turn, the window's own marked ambiguous: either way it runs, once.
@@ -1218,6 +1228,7 @@ Window {
             anchors.fill: parent
             window: win
             onResolveRequested: (files) => win.resolveDuplicates(files)
+            onRemoveCheckedRequested: (files) => win.removeValidatedFiles(files)
         }
 
         // Floating typeface drag pill for dragging families onto sidebar collections.

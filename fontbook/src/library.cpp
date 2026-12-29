@@ -1154,6 +1154,7 @@ QVariantMap Library::validate(const QStringList &files) const
             {QStringLiteral("style"), style},
             {QStringLiteral("status"), status},
             {QStringLiteral("issues"), issues},
+            {QStringLiteral("user"), isUser(path)},
         });
     }
     return {
