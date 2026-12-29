@@ -4,7 +4,12 @@ import Ambrosia
 // Text in the Ambrosia type scale; `style` is one of Theme.text's styles.
 Text {
     property QtObject style: Theme.text.body
-    readonly property int _opsz: font.pixelSize > 0 ? font.pixelSize : (style?.size ?? 13)
+    property int _opsz: style?.size ?? 13
+    onFontChanged: function(f) {
+        const sz = f.pixelSize > 0 ? f.pixelSize : (style?.size ?? 13);
+        if (_opsz !== sz)
+            _opsz = sz;
+    }
 
     font.family: Theme.uiFont
     font.pixelSize: style.size

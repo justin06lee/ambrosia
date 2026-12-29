@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "focus_schedule.mjs" as FocusSched
+import "settings_sync.mjs" as SettingsSync
 
 // The shell's settings, kept in ~/.config/ambrosia/settings.json, which the
 // Settings app reads and writes too: a change from either reaches the other.
@@ -226,23 +227,92 @@ Singleton {
         return JSON.stringify(merged, null, 4) + "\n";
     }
     property bool dirtyWhileReloading: false
-    property int selfWritesPending: 0
+    property var recentWrites: []
+    property var syncedSnapshot: null
+    property var pendingSnapshot: null
+    property bool writeInFlight: false
     Timer {
-        id: selfWriteDecay
-        interval: 600
-        onTriggered: settings.selfWritesPending = 0
+        id: partialRetry
+        interval: 150
+        onTriggered: settings.handleDiskChange(false)
     }
     function savePreservingExtras() {
         if (reloading) {
             dirtyWhileReloading = true;
             return;
         }
+        // Read-before-write 3-way merge: if an external writer (System Settings,
+        // `ambrosia` CLI, or hand edit) modified settings.json milliseconds before
+        // our save and inotify hasn't delivered fileChanged yet, absorb its
+        // changes first so our atomic rename never overwrites them.
+        if (loaded) {
+            probe.reload();
+            const onDisk = probe.text();
+            const curManaged = SettingsSync.snapshotManaged(adapter, managedKeys);
+            const pre = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys);
+            if (pre.action === "merge") {
+                partialRetry.stop();
+                reloading = true;
+                extraKeys = pre.extraKeys;
+                hasExplicitSaveHistory = pre.hasExplicitSaveHistory;
+                const keys = Object.keys(pre.updates);
+                for (let i = 0; i < keys.length; i++)
+                    adapter[keys[i]] = pre.updates[keys[i]];
+                syncedSnapshot = pre.mergedManaged;
+                recentWrites = SettingsSync.rememberWrite(recentWrites, onDisk);
+                reloading = false;
+                dirtyWhileReloading = false;
+            }
+        }
         const json = buildJson();
         if (json === lastWritten) return;
         lastWritten = json;
-        selfWritesPending += 1;
-        selfWriteDecay.restart();
+        recentWrites = SettingsSync.rememberWrite(recentWrites, json);
+        pendingSnapshot = SettingsSync.snapshotManaged(adapter, managedKeys);
+        writeInFlight = true;
         file.setText(json);
+    }
+    function handleDiskChange(allowRetry) {
+        if (!loaded && reloading)
+            return;
+        probe.reload();
+        const onDisk = probe.text();
+        const curManaged = SettingsSync.snapshotManaged(adapter, managedKeys);
+        const res = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys);
+        if (res.action === "echo") {
+            partialRetry.stop();
+            writeInFlight = false;
+            if (pendingSnapshot !== null)
+                syncedSnapshot = pendingSnapshot;
+            return;
+        }
+        if (res.action === "stale-echo")
+            return;
+        if (res.action === "ignore") {
+            if (allowRetry)
+                partialRetry.restart();
+            return;
+        }
+        partialRetry.stop();
+        reloading = true;
+        extraKeys = res.extraKeys;
+        hasExplicitSaveHistory = res.hasExplicitSaveHistory;
+        const keys = Object.keys(res.updates);
+        for (let i = 0; i < keys.length; i++)
+            adapter[keys[i]] = res.updates[keys[i]];
+        syncedSnapshot = res.mergedManaged;
+        const afterJson = buildJson();
+        recentWrites = SettingsSync.rememberWrite(recentWrites, onDisk);
+        if (!res.needsWriteBack) {
+            lastWritten = afterJson;
+            recentWrites = SettingsSync.rememberWrite(recentWrites, afterJson);
+        }
+        reloading = false;
+        if (res.needsWriteBack || dirtyWhileReloading) {
+            dirtyWhileReloading = false;
+            lastWritten = "";
+            savePreservingExtras();
+        }
     }
 
     // Where they were before: the first start here takes them from there.
@@ -253,22 +323,35 @@ Singleton {
         printErrors: false
     }
 
+    // Read-only probe used by onFileChanged so content-based echo detection
+    // inspects disk without clobbering adapter or dropping concurrent edits.
+    FileView {
+        id: probe
+        path: file.path
+        preload: false
+        blockAllReads: true
+        printErrors: false
+    }
+
     FileView {
         id: file
         path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/settings.json"
         watchChanges: true
         printErrors: false
-        onFileChanged: {
-            if (settings.selfWritesPending > 0) {
-                settings.selfWritesPending -= 1;
-                return;
-            }
-            settings.reloading = true;
-            reload();
+        onFileChanged: settings.handleDiskChange(true)
+        onSaved: {
+            settings.writeInFlight = false;
+            if (settings.pendingSnapshot !== null)
+                settings.syncedSnapshot = settings.pendingSnapshot;
         }
+        onSaveFailed: settings.writeInFlight = false
         onLoaded: {
-            settings.absorbExtras(text());
+            const raw = text();
+            settings.absorbExtras(raw);
+            settings.syncedSnapshot = SettingsSync.snapshotManaged(adapter, settings.managedKeys);
             settings.lastWritten = settings.buildJson();
+            settings.recentWrites = SettingsSync.rememberWrite(settings.recentWrites, raw);
+            settings.recentWrites = SettingsSync.rememberWrite(settings.recentWrites, settings.lastWritten);
             settings.migrate();
             settings.reloading = false;
             if (settings.dirtyWhileReloading) {
@@ -288,7 +371,9 @@ Singleton {
             const old = before.text();
             if (old) {
                 settings.absorbExtras(old);
+                settings.syncedSnapshot = SettingsSync.snapshotManaged(adapter, settings.managedKeys);
                 settings.lastWritten = old;
+                settings.recentWrites = SettingsSync.rememberWrite(settings.recentWrites, old);
                 settings.reloading = false;
                 setText(old);
             } else {
@@ -297,6 +382,7 @@ Singleton {
                 // done here.
                 adapter.welcome = true;
                 settings.migrate();
+                settings.syncedSnapshot = SettingsSync.snapshotManaged(adapter, settings.managedKeys);
                 settings.reloading = false;
                 settings.savePreservingExtras();
                 Qt.callLater(() => settings.loaded = true);
