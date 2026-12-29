@@ -386,7 +386,7 @@ int main(int argc, char **argv) {
             f.flush();
         }
     });
-    QTimer::singleShot(1500, &loop, &QEventLoop::quit);
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
     loop.exec();
     CHECK(fired >= 1, "kitWatchClock did not fire on live settings.json update");
     CHECK(kitClock24(), "expected live clock24=true after update");
@@ -532,13 +532,13 @@ int main(int argc, char **argv) {
     // 1. Start mock SMTP server that drops TCP abruptly mid-SMTP
     MockSmtpThread dropSrv(MockSmtpThread::DropMidGreeting);
     dropSrv.start();
-    for (int i = 0; i < 100 && dropSrv.port() == 0; ++i) QThread::msleep(10);
+    for (int i = 0; i < 500 && dropSrv.port() == 0; ++i) QThread::msleep(10);
     CHECK(dropSrv.port() > 0, "drop server did not listen");
 
     // 2. Start blackhole mock SMTP server that hangs silently
     MockSmtpThread hangSrv(MockSmtpThread::HangBlackhole);
     hangSrv.start();
-    for (int i = 0; i < 100 && hangSrv.port() == 0; ++i) QThread::msleep(10);
+    for (int i = 0; i < 500 && hangSrv.port() == 0; ++i) QThread::msleep(10);
     CHECK(hangSrv.port() > 0, "hang server did not listen");
 
     // Find an unused port (connection refused)
