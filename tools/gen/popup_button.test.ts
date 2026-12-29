@@ -355,4 +355,217 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABA: Mail, Music, Photos & Notes Smart-Rule sheets open real PopupButton menus (never step on click, Escape leaves value & sheet intact, type/Return selects)", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-smart-rule-popups-"));
+        try {
+            const mailMod = join(tmp, "Mail");
+            spawnSync("mkdir", ["-p", mailMod]);
+            writeFileSync(join(mailMod, "Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(mailMod, "qmldir"), "module Mail\nDummy 1.0 Dummy.qml\n");
+            const tst = join(tmp, "tst_smart_rule_popups.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "mail/qml")}" as MailQ
+import "file://${join(ROOT, "music/qml")}" as MusicQ
+import "file://${join(ROOT, "photos/qml")}" as PhotosQ
+import "file://${join(ROOT, "notes/qml")}" as NotesQ
+
+Item {
+    id: host
+    width: 820; height: 460
+    property int notesCancelCount: 0
+
+    MailQ.SmartMailboxSheet { id: mailSheet }
+    MusicQ.SmartPlaylistSheet { id: musicSheet }
+    PhotosQ.SmartAlbumSheet { id: photosSheet }
+    NotesQ.SmartFolderComposerSheet {
+        id: notesSheet
+        anchors.centerIn: parent
+        visible: false
+        makeSmart: true
+        onCancelled: host.notesCancelCount += 1
+    }
+
+    TestCase {
+        name: "SmartRuleRealPopups"
+        when: windowShown
+
+        function findByName(item, want) {
+            if (!item) return null;
+            if (item.objectName === want) return item;
+            const kids = item.children || [];
+            for (let i = 0; i < kids.length; ++i) {
+                const hit = findByName(kids[i], want);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function test_all_four_smart_rule_sheets() {
+            Theme.reduceMotion = true;
+
+            // 1. Mail SmartMailboxSheet: Field, Op & Match popups open without stepping; Escape keeps sheet & value; type+Return selects
+            mailSheet.open();
+            wait(25);
+            const mailField = findByName(mailSheet, "mailSmartRuleField_0");
+            const mailOp = findByName(mailSheet, "mailSmartRuleOp_0");
+            const mailMatch = findByName(mailSheet, "mailSmartMatchPopup");
+            verify(mailField && mailOp && mailMatch);
+            compare(mailSheet.rules[0].field, "From");
+            mouseClick(mailField, mailField.width / 2, mailField.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(mailField.menuOpen, true);
+            compare(mailSheet.rules[0].field, "From"); // NOT stepped on click!
+            keyClick(Qt.Key_Down);
+            wait(10);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(mailField.menuOpen, false);
+            compare(mailSheet.visible, true); // Escape closed popup ONLY, NOT sheet!
+            compare(mailSheet.rules[0].field, "From");
+            // Type "s" -> Subject + Return
+            mailField.open();
+            wait(20);
+            keyClick(Qt.Key_S);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(mailSheet.rules[0].field, "Subject");
+            // Operator popup: click outside closes with zero change, then select "ends with"
+            mailOp.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            mouseClick(host, 10, 10, Qt.LeftButton);
+            wait(25);
+            compare(mailOp.menuOpen, false);
+            compare(mailSheet.rules[0].op, "contains");
+            mailOp.open();
+            wait(20);
+            keyClick(Qt.Key_E);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(mailSheet.rules[0].op, "ends with");
+            mailSheet.dismiss();
+            wait(15);
+
+            // 2. Music SmartPlaylistSheet: Field, Op, Media, Match, Unit, Sort popups
+            musicSheet.open();
+            wait(25);
+            const musField = findByName(musicSheet, "musicSmartRuleField_0");
+            const musOp = findByName(musicSheet, "musicSmartRuleOp_0");
+            const musSort = findByName(musicSheet, "musicSmartSortPopup");
+            verify(musField && musOp && musSort);
+            mouseClick(musField, musField.width / 2, musField.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(musField.menuOpen, true);
+            compare(musicSheet.rules[0].field, "Artist"); // NOT stepped on click!
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(musField.menuOpen, false);
+            compare(musicSheet.visible, true);
+            compare(musicSheet.rules[0].field, "Artist");
+            musField.open();
+            wait(20);
+            keyClick(Qt.Key_G);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(musicSheet.rules[0].field, "Genre");
+            musSort.open();
+            wait(20);
+            keyClick(Qt.Key_H);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(musicSheet.sortBy, "highest rating");
+            musicSheet.dismiss();
+            wait(15);
+
+            // 3. Photos SmartAlbumSheet: Field, Op & multi-rule Match popups
+            photosSheet.open();
+            wait(25);
+            const phField = findByName(photosSheet, "photosSmartRuleField_0");
+            const phOp = findByName(photosSheet, "photosSmartRuleOp_0");
+            verify(phField && phOp);
+            mouseClick(phField, phField.width / 2, phField.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(phField.menuOpen, true);
+            compare(photosSheet.rules[0].field, "Photo"); // NOT stepped!
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(phField.menuOpen, false);
+            compare(photosSheet.visible, true);
+            compare(photosSheet.rules[0].field, "Photo");
+            phField.open();
+            wait(20);
+            keyClick(Qt.Key_C);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(photosSheet.rules[0].field, "Camera Model");
+            photosSheet.addRule(0);
+            wait(15);
+            const phMatch = findByName(photosSheet, "photosSmartMatchPopup");
+            verify(phMatch && phMatch.visible);
+            phMatch.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(photosSheet.matchMode, "any");
+            photosSheet.dismiss();
+            wait(15);
+
+            // 4. Notes SmartFolderComposerSheet: Match [all|any] & Kind popups
+            notesSheet.visible = true;
+            wait(25);
+            const nMatch = findByName(notesSheet, "notesSmartMatchPopup");
+            const nKind = findByName(notesSheet, "notesSmartRuleKind_0");
+            verify(nMatch && nKind);
+            mouseClick(nMatch, nMatch.width / 2, nMatch.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(nMatch.menuOpen, true);
+            compare(notesSheet.matchMode, "all"); // NOT stepped!
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Escape);
+            wait(25);
+            compare(nMatch.menuOpen, false);
+            compare(host.notesCancelCount, 0);
+            compare(notesSheet.matchMode, "all");
+            nMatch.open();
+            wait(20);
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(notesSheet.matchMode, "any");
+            nKind.open();
+            wait(20);
+            keyClick(Qt.Key_P);
+            keyClick(Qt.Key_Return);
+            wait(25);
+            compare(notesSheet.rules[0].kind, "pinned");
+            compare(notesSheet.rules[0].value, "true");
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`SmartRuleRealPopups failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::SmartRuleRealPopups::test_all_four_smart_rule_sheets()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

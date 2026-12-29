@@ -21,6 +21,9 @@ Item {
     property alias cardItem: card
     property string matchMode: "any"
     property bool matchMenuOpen: false
+    property int _openPopups: 0
+    readonly property var fieldOptions: ["From", "To", "Subject", "Entire Message", "Date Received"]
+    readonly property var opOptions: ["contains", "does not contain", "begins with", "ends with", "is equal to"]
     property bool includeTrash: false
     property bool includeSent: false
     property var rules: [{ field: "From", op: "contains", value: "" }]
@@ -148,19 +151,15 @@ Item {
         syncRulesSnapshot();
     }
 
-    function cycleRuleField(idx) {
+    function setRuleField(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const fields = ["From", "To", "Subject", "Entire Message", "Date Received"];
-        const cur = fields.indexOf(rulesModel.get(idx).field);
-        rulesModel.setProperty(idx, "field", fields[(cur + 1) % fields.length]);
+        rulesModel.setProperty(idx, "field", String(val || "From"));
         syncRulesSnapshot();
     }
 
-    function cycleRuleOp(idx) {
+    function setRuleOp(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const ops = ["contains", "does not contain", "begins with", "ends with", "is equal to"];
-        const cur = ops.indexOf(rulesModel.get(idx).op);
-        rulesModel.setProperty(idx, "op", ops[(cur + 1) % ops.length]);
+        rulesModel.setProperty(idx, "op", String(val || "contains"));
         syncRulesSnapshot();
     }
 
@@ -282,100 +281,20 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // [any | all] pop-up (x=215, y=56, w=69, h=24, r=6.5)
-        Rectangle {
+        // [any | all] pop-up (x=215, y=56, w=69, h=24, r=7)
+        PopupButton {
             id: matchBtn
+            objectName: "mailSmartMatchPopup"
             x: 215; y: 56; width: 69; height: 24; radius: 7
-            color: matchMa.pressed ? sheet.btnPressed : sheet.btnFace
-
-            Text {
-                x: 12
-                anchors.verticalCenter: parent.verticalCenter
-                text: sheet.matchMode
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: 400
-                font.variableAxes: ({ opsz: 13 })
-                color: sheet.bodyInk
-                renderType: Text.NativeRendering
-            }
-
-            Canvas {
-                x: parent.width - 19.5; y: 4.5
-                width: 12; height: 15
-                property color inkColor: sheet.bodyInk
-                onInkColorChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.45;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.8, 6.0);
-                    ctx.lineTo(6.0, 2.8);
-                    ctx.lineTo(9.2, 6.0);
-                    ctx.moveTo(2.8, 9.4);
-                    ctx.lineTo(6.0, 12.6);
-                    ctx.lineTo(9.2, 9.4);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: matchMa
-                anchors.fill: parent
-                onClicked: sheet.matchMenuOpen = !sheet.matchMenuOpen
-            }
-        }
-
-        // Dropdown menu for [any | all]
-        Rectangle {
-            visible: sheet.matchMenuOpen
-            z: 30
-            x: 215; y: 66; width: 69; height: 52
-            radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
-            border.width: 1
-            border.color: Theme.dark ? "#464646" : "#d8d8d8"
-
-            Column {
-                x: 4; y: 4; width: parent.width - 8
-                Repeater {
-                    model: ["any", "all"]
-                    delegate: Rectangle {
-                        required property string modelData
-                        width: parent.width; height: 22; radius: 4
-                        color: mMa.containsMouse ? "#017aff" : "transparent"
-                        Text {
-                            x: 16; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            color: mMa.containsMouse ? "#ffffff" : sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        Text {
-                            visible: modelData === sheet.matchMode
-                            x: 4; anchors.verticalCenter: parent.verticalCenter
-                            text: "✓"
-                            font.family: Theme.uiFont; font.pixelSize: 11
-                            color: mMa.containsMouse ? "#ffffff" : sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea {
-                            id: mMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                sheet.matchMode = modelData;
-                                sheet.matchMenuOpen = false;
-                            }
-                        }
-                    }
-                }
-            }
+            dark: sheet.dark
+            fillColor: sheet.btnFace
+            pressedColor: sheet.btnPressed
+            inkColor: sheet.bodyInk
+            accessibleLabel: "Match mode"
+            items: ["any", "all"]
+            current: sheet.matchMode
+            onChosen: (v) => sheet.matchMode = v
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
 
         // "of the following conditions:" (x=292, y=60.5)
@@ -413,32 +332,34 @@ Item {
                         height: 22
                         spacing: 6
 
-                        Rectangle {
-                            width: 124; height: 20; radius: 5
+                        PopupButton {
+                            objectName: "mailSmartRuleField_" + ruleRow.index
+                            width: 124; height: 20; small: true; radius: 5
                             anchors.verticalCenter: parent.verticalCenter
-                            color: sheet.btnFace
-                            Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
-                                text: ruleRow.field
-                                font.family: Theme.uiFont; font.pixelSize: 12
-                                color: sheet.bodyInk
-                                renderType: Text.NativeRendering
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(ruleRow.index) }
+                            dark: sheet.dark
+                            fillColor: sheet.btnFace
+                            pressedColor: sheet.btnPressed
+                            inkColor: sheet.bodyInk
+                            accessibleLabel: "Condition field"
+                            items: sheet.fieldOptions
+                            current: ruleRow.field
+                            onChosen: (v) => sheet.setRuleField(ruleRow.index, v)
+                            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                         }
 
-                        Rectangle {
-                            width: 120; height: 20; radius: 5
+                        PopupButton {
+                            objectName: "mailSmartRuleOp_" + ruleRow.index
+                            width: 120; height: 20; small: true; radius: 5
                             anchors.verticalCenter: parent.verticalCenter
-                            color: sheet.btnFace
-                            Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
-                                text: ruleRow.op
-                                font.family: Theme.uiFont; font.pixelSize: 12
-                                color: sheet.bodyInk
-                                renderType: Text.NativeRendering
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(ruleRow.index) }
+                            dark: sheet.dark
+                            fillColor: sheet.btnFace
+                            pressedColor: sheet.btnPressed
+                            inkColor: sheet.bodyInk
+                            accessibleLabel: "Condition operator"
+                            items: sheet.opOptions
+                            current: ruleRow.op
+                            onChosen: (v) => sheet.setRuleOp(ruleRow.index, v)
+                            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                         }
 
                         Rectangle {
@@ -645,10 +566,10 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 

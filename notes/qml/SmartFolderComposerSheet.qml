@@ -16,6 +16,8 @@ Item {
     property string editingId: ""
     property var rules: [{ kind: "tags", value: "" }]
     property bool _syncingSnapshot: false
+    property int _openPopups: 0
+    readonly property var ruleKindItems: ruleKinds.map(k => ({ text: k.label, value: k.id }))
 
     ListModel {
         id: rulesModel
@@ -76,11 +78,10 @@ Item {
         const hit = ruleKinds.find(k => k.id === id);
         return hit ? hit.placeholder : "";
     }
-    function cycleKind(idx) {
+    function setRuleKind(idx, kindId) {
         if (idx < 0 || idx >= rulesModel.count)
             return;
-        const cur = ruleKinds.findIndex(k => k.id === rulesModel.get(idx).kind);
-        const next = ruleKinds[(cur + 1) % ruleKinds.length];
+        const next = ruleKinds.find(k => k.id === kindId) || ruleKinds[0];
         rulesModel.setProperty(idx, "kind", next.id);
         let val = "";
         if (next.id === "pinned") val = "true";
@@ -268,32 +269,18 @@ Item {
         }
 
         // all / any popup (169.5, 159, 69x24, r=6)
-        Rectangle {
+        PopupButton {
+            objectName: "notesSmartMatchPopup"
             x: 169.5; y: 159; width: 69; height: 24; radius: 6
-            color: popMa.pressed ? root.btnPressed : root.btnBg
-            Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
-                text: root.matchMode
-                color: root.ink
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
-                renderType: Text.NativeRendering
-            }
-            Canvas {
-                x: parent.width - 20; y: 4.5; width: 12; height: 15
-                property color s: root.ink; onSChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
-                    c.beginPath();
-                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
-                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
-                    c.stroke();
-                }
-            }
-            MouseArea { id: popMa; anchors.fill: parent; onClicked: root.matchMode = (root.matchMode === "all" ? "any" : "all") }
+            dark: root.dark
+            fillColor: root.btnBg
+            pressedColor: root.btnPressed
+            inkColor: root.ink
+            accessibleLabel: "Match mode"
+            items: ["all", "any"]
+            current: root.matchMode
+            onChosen: (v) => root.matchMode = v
+            onMenuOpenChanged: root._openPopups += menuOpen ? 1 : -1
         }
 
         Text {
@@ -326,18 +313,18 @@ Item {
                     width: 678
                     height: 24
 
-                    Rectangle {
-                        x: 0; y: 0; width: 168; height: 24; radius: 6
-                        color: kMa.pressed ? root.btnPressed : root.btnBg
-                        Text {
-                            x: 10; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            text: root.kindLabel(ruleRow.kind)
-                            color: root.ink
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea { id: kMa; anchors.fill: parent; onClicked: root.cycleKind(ruleRow.index) }
+                    PopupButton {
+                        objectName: "notesSmartRuleKind_" + ruleRow.index
+                        x: 0; y: 0; width: 168; height: 24; small: true; radius: 6
+                        dark: root.dark
+                        fillColor: root.btnBg
+                        pressedColor: root.btnPressed
+                        inkColor: root.ink
+                        accessibleLabel: "Filter kind"
+                        items: root.ruleKindItems
+                        current: ruleRow.kind
+                        onChosen: (v) => root.setRuleKind(ruleRow.index, v)
+                        onMenuOpenChanged: root._openPopups += menuOpen ? 1 : -1
                     }
 
                     Rectangle {
@@ -446,10 +433,10 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: root.cancelled()
+    Keys.onEscapePressed: if (root._openPopups === 0) root.cancelled()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: root.visible
+        enabled: root.visible && root._openPopups === 0
         onActivated: root.cancelled()
     }
 

@@ -28,6 +28,13 @@ Item {
     property bool liveUpdating: true
     property string openMenu: ""
     property bool helpOpen: false
+    property int _openPopups: 0
+    readonly property var fieldOptions: ["Artist", "Album", "Genre", "Name", "Year", "Rating", "Plays"]
+    readonly property var opOptions: ["contains", "does not contain", "is", "is not", "begins with", "ends with"]
+    readonly property var mediaOptions: ["music", "movies", "TV shows", "podcasts", "audiobooks", "all media"]
+    readonly property var modeOptions: ["all", "any"]
+    readonly property var unitOptions: ["minutes", "hours", "MB", "GB", "items"]
+    readonly property var sortOptions: ["random", "album", "artist", "genre", "name", "highest rating", "most recently played", "most often played", "most recently added"]
     property var rules: [{ field: "Artist", op: "contains", value: "" }]
     property bool _syncingSnapshot: false
     property string editingId: ""
@@ -193,19 +200,15 @@ Item {
         syncRulesSnapshot();
     }
 
-    function cycleRuleField(idx) {
+    function setRuleField(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const fields = ["Artist", "Album", "Genre", "Name", "Year", "Rating", "Plays"];
-        const cur = fields.indexOf(rulesModel.get(idx).field);
-        rulesModel.setProperty(idx, "field", fields[(cur + 1) % fields.length]);
+        rulesModel.setProperty(idx, "field", String(val || "Artist"));
         syncRulesSnapshot();
     }
 
-    function cycleRuleOp(idx) {
+    function setRuleOp(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const ops = ["contains", "does not contain", "is", "is not", "begins with", "ends with"];
-        const cur = ops.indexOf(rulesModel.get(idx).op);
-        rulesModel.setProperty(idx, "op", ops[(cur + 1) % ops.length]);
+        rulesModel.setProperty(idx, "op", String(val || "contains"));
         syncRulesSnapshot();
     }
 
@@ -304,64 +307,6 @@ Item {
             }
         }
 
-        component PopBtn: Rectangle {
-            id: pb
-            property string value: ""
-            property string menuKey: ""
-            property bool centerText: false
-            height: 24; radius: 7
-            color: pbMa.pressed ? sheet.btnPressed : sheet.btnFace
-
-            Text {
-                x: pb.centerText ? 0 : 11.5
-                width: pb.centerText ? (pb.width - 20) : (pb.width - 28)
-                horizontalAlignment: pb.centerText ? Text.AlignHCenter : Text.AlignLeft
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
-                elide: Text.ElideRight
-                text: pb.value
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                font.variableAxes: ({ opsz: 13 })
-                color: sheet.bodyInk
-                renderType: Text.NativeRendering
-            }
-
-            Canvas {
-                x: parent.width - 20; y: 4.5
-                width: 12; height: 15
-                property color inkColor: sheet.bodyInk
-                onInkColorChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.45;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.8, 6.0);
-                    ctx.lineTo(6.0, 2.8);
-                    ctx.lineTo(9.2, 6.0);
-                    ctx.moveTo(2.8, 9.4);
-                    ctx.lineTo(6.0, 12.6);
-                    ctx.lineTo(9.2, 9.4);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: pbMa
-                anchors.fill: parent
-                onClicked: {
-                    sheet.helpOpen = false;
-                    sheet.openMenu = (sheet.openMenu === pb.menuKey) ? "" : pb.menuKey;
-                }
-            }
-        }
-
         // Row 1: [✓] Match [music ▾] for [all ▾] of the following rules:
         CheckItem {
             x: 20; y: 24; width: 62
@@ -369,11 +314,19 @@ Item {
             checked: sheet.matchEnabled
             onToggled: sheet.matchEnabled = !sheet.matchEnabled
         }
-        PopBtn {
-            x: 84; y: 20; width: 117.5
-            value: sheet.mediaKind
-            menuKey: "media"
+        PopupButton {
+            objectName: "musicSmartMediaPopup"
+            x: 84; y: 20; width: 117.5; height: 24; radius: 7
+            dark: sheet.dark
+            fillColor: sheet.btnFace
+            pressedColor: sheet.btnPressed
+            inkColor: sheet.bodyInk
             centerText: true
+            accessibleLabel: "Media kind"
+            items: sheet.mediaOptions
+            current: sheet.mediaKind
+            onChosen: (v) => sheet.mediaKind = v
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 205.5; y: 24.5
@@ -383,11 +336,19 @@ Item {
             color: sheet.ink
             renderType: Text.NativeRendering
         }
-        PopBtn {
-            x: 226.5; y: 20; width: 69
-            value: sheet.matchMode
-            menuKey: "mode"
+        PopupButton {
+            objectName: "musicSmartMatchPopup"
+            x: 226.5; y: 20; width: 69; height: 24; radius: 7
+            dark: sheet.dark
+            fillColor: sheet.btnFace
+            pressedColor: sheet.btnPressed
+            inkColor: sheet.bodyInk
             centerText: true
+            accessibleLabel: "Match mode"
+            items: sheet.modeOptions
+            current: sheet.matchMode
+            onChosen: (v) => sheet.matchMode = v
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 299.5; y: 24.5
@@ -426,32 +387,34 @@ Item {
                     height: 24
                     spacing: 6
 
-                    Rectangle {
-                        width: 118; height: 22; radius: 5.5
+                    PopupButton {
+                        objectName: "musicSmartRuleField_" + ruleRow.index
+                        width: 118; height: 22; small: true; radius: 5.5
                         anchors.verticalCenter: parent.verticalCenter
-                        color: sheet.btnFace
-                        Text {
-                            x: 9; anchors.verticalCenter: parent.verticalCenter
-                            text: ruleRow.field
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            color: sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(ruleRow.index) }
+                        dark: sheet.dark
+                        fillColor: sheet.btnFace
+                        pressedColor: sheet.btnPressed
+                        inkColor: sheet.bodyInk
+                        accessibleLabel: "Rule field"
+                        items: sheet.fieldOptions
+                        current: ruleRow.field
+                        onChosen: (v) => sheet.setRuleField(ruleRow.index, v)
+                        onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                     }
 
-                    Rectangle {
-                        width: 122; height: 22; radius: 5.5
+                    PopupButton {
+                        objectName: "musicSmartRuleOp_" + ruleRow.index
+                        width: 122; height: 22; small: true; radius: 5.5
                         anchors.verticalCenter: parent.verticalCenter
-                        color: sheet.btnFace
-                        Text {
-                            x: 9; anchors.verticalCenter: parent.verticalCenter
-                            text: ruleRow.op
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            color: sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(ruleRow.index) }
+                        dark: sheet.dark
+                        fillColor: sheet.btnFace
+                        pressedColor: sheet.btnPressed
+                        inkColor: sheet.bodyInk
+                        accessibleLabel: "Rule operator"
+                        items: sheet.opOptions
+                        current: ruleRow.op
+                        onChosen: (v) => sheet.setRuleOp(ruleRow.index, v)
+                        onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                     }
 
                     Rectangle {
@@ -591,10 +554,18 @@ Item {
                 }
             }
         }
-        PopBtn {
-            x: 138.5; y: 80 + sheet.rulesHeight; width: 96
-            value: sheet.limitUnit
-            menuKey: "unit"
+        PopupButton {
+            objectName: "musicSmartUnitPopup"
+            x: 138.5; y: 80 + sheet.rulesHeight; width: 96; height: 24; radius: 7
+            dark: sheet.dark
+            fillColor: sheet.btnFace
+            pressedColor: sheet.btnPressed
+            inkColor: sheet.bodyInk
+            accessibleLabel: "Limit unit"
+            items: sheet.unitOptions
+            current: sheet.limitUnit
+            onChosen: (v) => sheet.limitUnit = v
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 239; y: 84.5 + sheet.rulesHeight
@@ -604,10 +575,18 @@ Item {
             color: sheet.ink
             renderType: Text.NativeRendering
         }
-        PopBtn {
-            x: 312.5; y: 80 + sheet.rulesHeight; width: 174
-            value: sheet.sortBy
-            menuKey: "sort"
+        PopupButton {
+            objectName: "musicSmartSortPopup"
+            x: 312.5; y: 80 + sheet.rulesHeight; width: 174; height: 24; radius: 7
+            dark: sheet.dark
+            fillColor: sheet.btnFace
+            pressedColor: sheet.btnPressed
+            inkColor: sheet.bodyInk
+            accessibleLabel: "Selected by"
+            items: sheet.sortOptions
+            current: sheet.sortBy
+            onChosen: (v) => sheet.sortBy = v
+            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
 
         // Checkboxes (y=112 & y=140)
@@ -699,71 +678,12 @@ Item {
             }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
-
-        // Shared pop-up dropdown menu
-        Rectangle {
-            readonly property var menuConfig: {
-                if (sheet.openMenu === "media") return { x: 84, y: 46, w: 126, cur: sheet.mediaKind, items: ["music", "movies", "TV shows", "podcasts", "audiobooks", "all media"], pick: (v) => sheet.mediaKind = v };
-                if (sheet.openMenu === "mode") return { x: 226.5, y: 46, w: 72, cur: sheet.matchMode, items: ["all", "any"], pick: (v) => sheet.matchMode = v };
-                if (sheet.openMenu === "unit") return { x: 138.5, y: 106 + sheet.rulesHeight, w: 102, cur: sheet.limitUnit, items: ["minutes", "hours", "MB", "GB", "items"], pick: (v) => sheet.limitUnit = v };
-                if (sheet.openMenu === "sort") return { x: 312.5, y: 106 + sheet.rulesHeight, w: 184, cur: sheet.sortBy, items: ["random", "album", "artist", "genre", "name", "highest rating", "most recently played", "most often played", "most recently added"], pick: (v) => sheet.sortBy = v };
-                return null;
-            }
-            visible: menuConfig !== null
-            z: 35
-            x: menuConfig ? menuConfig.x : 0
-            y: menuConfig ? menuConfig.y : 0
-            width: menuConfig ? menuConfig.w : 100
-            height: popCol.implicitHeight + 8
-            radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
-            border.width: 1
-            border.color: Theme.dark ? "#464646" : "#d8d8d8"
-
-            Column {
-                id: popCol
-                x: 4; y: 4; width: parent.width - 8
-                Repeater {
-                    model: parent.parent.menuConfig ? parent.parent.menuConfig.items : []
-                    delegate: Rectangle {
-                        required property string modelData
-                        width: parent.width; height: 22; radius: 4
-                        color: itemMa.containsMouse ? "#017aff" : "transparent"
-                        Text {
-                            x: 16; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        Text {
-                            visible: parent.parent.parent.menuConfig && modelData === parent.parent.parent.menuConfig.cur
-                            x: 4; anchors.verticalCenter: parent.verticalCenter
-                            text: "✓"
-                            font.family: Theme.uiFont; font.pixelSize: 11
-                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea {
-                            id: itemMa
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                if (parent.parent.parent.menuConfig)
-                                    parent.parent.parent.menuConfig.pick(modelData);
-                                sheet.openMenu = "";
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 

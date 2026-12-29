@@ -24,6 +24,7 @@ Item {
     property string matchMode: "all" // "all" | "any"
     property var rules: [{ field: "Photo", op: "is", value: "favorite" }]
     property bool _syncingSnapshot: false
+    property int _openPopups: 0
 
     ListModel {
         id: rulesModel
@@ -132,17 +133,15 @@ Item {
         syncRulesSnapshot();
     }
 
-    function cycleField(idx) {
+    function setRuleField(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const cur = fieldChoices.indexOf(rulesModel.get(idx).field);
-        rulesModel.setProperty(idx, "field", fieldChoices[(cur + 1) % fieldChoices.length]);
+        rulesModel.setProperty(idx, "field", String(val || "Photo"));
         syncRulesSnapshot();
     }
 
-    function cycleOp(idx) {
+    function setRuleOp(idx, val) {
         if (idx < 0 || idx >= rulesModel.count) return;
-        const cur = opChoices.indexOf(rulesModel.get(idx).op);
-        rulesModel.setProperty(idx, "op", opChoices[(cur + 1) % opChoices.length]);
+        rulesModel.setProperty(idx, "op", String(val || "is"));
         syncRulesSnapshot();
     }
 
@@ -263,20 +262,48 @@ Item {
             }
         }
 
-        // Row 2: Match condition label
+        // Row 2: Match condition label (or real [all|any] PopupButton when multiple rules exist)
         Text {
+            visible: !(sheet.showRules && rulesModel.count > 1)
             x: 20; y: 48.5; width: 340
-            text: (sheet.showRules && rulesModel.count > 1)
-                ? ("Match " + sheet.matchMode + " of the following conditions:")
-                : "Match the following condition:"
+            text: "Match the following condition:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            MouseArea {
-                enabled: sheet.showRules && rulesModel.count > 1
-                anchors.fill: parent
-                onClicked: sheet.matchMode = (sheet.matchMode === "all" ? "any" : "all")
+        }
+        Row {
+            visible: sheet.showRules && rulesModel.count > 1
+            x: 20; y: 45; spacing: 6
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Match"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.headingInk
+                renderType: Text.NativeRendering
+            }
+            PopupButton {
+                objectName: "photosSmartMatchPopup"
+                width: 64; height: 22; small: true; radius: 6
+                anchors.verticalCenter: parent.verticalCenter
+                dark: sheet.dark
+                fillColor: sheet.ctrlFill
+                pressedColor: sheet.ctrlPressed
+                inkColor: sheet.labelInk
+                accessibleLabel: "Match mode"
+                items: ["all", "any"]
+                current: sheet.matchMode
+                onChosen: (v) => sheet.matchMode = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "of the following conditions:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.headingInk
+                renderType: Text.NativeRendering
             }
         }
 
@@ -301,42 +328,34 @@ Item {
                         required property string value
                         width: parent.width; height: 24
 
-                        // Field selector pill
-                        Rectangle {
-                            x: 0; y: 0; width: 132; height: 24; radius: 6.5
-                            color: sheet.ctrlFill
-                            Text {
-                                x: 10; anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 26; elide: Text.ElideRight
-                                text: ruleRow.field
-                                font.family: Theme.uiFont; font.pixelSize: 12
-                                color: sheet.labelInk; renderType: Text.NativeRendering
-                            }
-                            Text {
-                                anchors.right: parent.right; anchors.rightMargin: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "↕"; font.pixelSize: 10; color: sheet.labelInk
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleField(ruleRow.index) }
+                        // Field selector pop-up
+                        PopupButton {
+                            objectName: "photosSmartRuleField_" + ruleRow.index
+                            x: 0; y: 0; width: 132; height: 24; small: true; radius: 6.5
+                            dark: sheet.dark
+                            fillColor: sheet.ctrlFill
+                            pressedColor: sheet.ctrlPressed
+                            inkColor: sheet.labelInk
+                            accessibleLabel: "Condition field"
+                            items: sheet.fieldChoices
+                            current: ruleRow.field
+                            onChosen: (v) => sheet.setRuleField(ruleRow.index, v)
+                            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                         }
 
-                        // Operator selector pill
-                        Rectangle {
-                            x: 140; y: 0; width: 132; height: 24; radius: 6.5
-                            color: sheet.ctrlFill
-                            Text {
-                                x: 10; anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 26; elide: Text.ElideRight
-                                text: ruleRow.op
-                                font.family: Theme.uiFont; font.pixelSize: 12
-                                color: sheet.labelInk; renderType: Text.NativeRendering
-                            }
-                            Text {
-                                anchors.right: parent.right; anchors.rightMargin: 8
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "↕"; font.pixelSize: 10; color: sheet.labelInk
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleOp(ruleRow.index) }
+                        // Operator selector pop-up
+                        PopupButton {
+                            objectName: "photosSmartRuleOp_" + ruleRow.index
+                            x: 140; y: 0; width: 132; height: 24; small: true; radius: 6.5
+                            dark: sheet.dark
+                            fillColor: sheet.ctrlFill
+                            pressedColor: sheet.ctrlPressed
+                            inkColor: sheet.labelInk
+                            accessibleLabel: "Condition operator"
+                            items: sheet.opChoices
+                            current: ruleRow.op
+                            onChosen: (v) => sheet.setRuleOp(ruleRow.index, v)
+                            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                         }
 
                         // Value field
@@ -452,10 +471,10 @@ Item {
         }
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    Keys.onEscapePressed: if (sheet._openPopups === 0) sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !sheet.matchNib
+        enabled: sheet.visible && !sheet.matchNib && sheet._openPopups === 0
         onActivated: sheet.dismiss()
     }
 
