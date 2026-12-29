@@ -5913,6 +5913,7 @@ QtObject {
     function exportIcs(u, t) { return true; }
     function timeZones() { return ["UTC", "America/New_York"]; }
     function systemTimeZone() { return "UTC"; }
+    function shortDate(d) { return String(d || ""); }
 }`,
             },
             {
@@ -5931,7 +5932,7 @@ QtObject {
             id: "reminders",
             stamp: 1700000000000,
             text: "BEGIN:VCALENDAR\\r\\nVERSION:2.0\\r\\nX-WR-CALNAME:Reminders\\r\\n"
-                + "BEGIN:VTODO\\r\\nUID:r1\\r\\nSUMMARY:Standup\\r\\nDUE;VALUE=DATE:20261228\\r\\nRRULE:FREQ=WEEKLY\\r\\nEND:VTODO\\r\\n"
+                + "BEGIN:VTODO\\r\\nUID:r1\\r\\nSUMMARY:Standup\\r\\nDUE;VALUE=DATE:20291231\\r\\nRRULE:FREQ=WEEKLY\\r\\nEND:VTODO\\r\\n"
                 + "BEGIN:VTODO\\r\\nUID:r2\\r\\nSUMMARY:Buy milk\\r\\nEND:VTODO\\r\\n"
                 + "END:VCALENDAR\\r\\n"
         }, {
@@ -6066,6 +6067,26 @@ Item {
                 compare(filterPane.matchIndex, 0);
                 keyClick(Qt.Key_Escape);
                 tryCompare(listSheet, "visible", false);
+
+                // Round AAT: ListSheet macOS 27.3 blank-name refusal & valid submission
+                const nameIn = findByName(remWin, "remListNameInput");
+                verify(nameIn !== null);
+                const beforeLists = remWin.lists.length;
+                listSheet.make();
+                tryCompare(listSheet, "visible", true);
+                compare(listSheet.canSwitchType, true);
+                // Refused: clearing Name disables OK and finish(true) keeps sheet open without creating a blank list
+                nameIn.text = "   ";
+                compare(okBtn.enabled, false);
+                listSheet.finish(true);
+                compare(listSheet.visible, true);
+                compare(remWin.lists.length, beforeLists);
+                // Accepted: entering a real name enables OK and creates the list
+                nameIn.text = "Errands";
+                compare(okBtn.enabled, true);
+                listSheet.finish(true);
+                tryCompare(listSheet, "visible", false);
+                compare(remWin.lists.length, beforeLists + 1);
 
                 // Round US: Atomic multi-list move + undo rollback on read-only list + bounded error banner + empty list!
                 const remErr = findByName(remWin, "remSaveErrorBanner");

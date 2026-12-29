@@ -15,11 +15,12 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
+    color: !enabled ? (Theme.dark ? "#383737" : "#e5e5e5")
+                   : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#383737" : "#efefef")))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444")
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : 0.6
     activeFocusOnTab: enabled
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -43,7 +44,7 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         font.weight: button.onAlert ? 500 : style.weight
-        color: button.primary ? Theme.accent.fg : Theme.color.label.primary
+        color: !button.enabled ? Theme.color.label.primary : (button.primary ? Theme.accent.fg : Theme.color.label.primary)
     }
     MouseArea {
         id: tap
