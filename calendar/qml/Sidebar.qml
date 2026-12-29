@@ -452,7 +452,7 @@ Rectangle {
                     required property var modelData
                     text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checkable: true
-                    checked: menu.aboutCal !== null && menu.aboutCal.color === modelData.value
+                    checked: Boolean(menu.aboutCal) && menu.aboutCal.color === modelData.value
                     onTriggered: sidebar.window.setCalendarColor(menu.about, modelData.value)
                 }
                 onObjectAdded: (index, object) => colorMenu.insertItem(index, object)

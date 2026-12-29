@@ -5,8 +5,9 @@
 // transparent corners.
 
 #include "shadow.h"
+#include "../../kit/kwin_compat.h"
 
-#include <KWindowShadow>
+#ifdef KIT_HAS_KWINDOWSHADOW
 
 #include <QImage>
 #include <QPainter>
@@ -115,3 +116,6 @@ KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal dpr)
     shadow->setWindow(window);
     return shadow;
 }
+#else
+KWindowShadow *makeShadow(QQuickWindow *, int, qreal) { return nullptr; }
+#endif

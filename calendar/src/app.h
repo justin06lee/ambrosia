@@ -53,6 +53,7 @@ class App : public QObject
     // This computer's time zone by name ("Europe/Berlin").
     Q_PROPERTY(QString zoneHere READ zoneHere CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
+    Q_PROPERTY(QUrl calendarIcon READ calendarIcon CONSTANT)
 
 public:
     struct Options {
@@ -140,6 +141,7 @@ public:
     // Contact vCard files from local address books (~/.local/share/{ambrosia/birthdays.vcf,contacts,kpeoplevcard,evolution/addressbook/system}).
     Q_INVOKABLE QStringList contactVcards() const;
     bool speaking() const { return m_speech.speaking(); }
+    QUrl calendarIcon() const;
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
     Q_INVOKABLE bool takeNewEvent();

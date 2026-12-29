@@ -49,15 +49,23 @@ function unescapeParam(text) {
 
 // One content line: NAME;PARAM=value;PARAM="quoted: value":the value.
 function line(text) {
-    let at = 0;
+    const colon = text.indexOf(":");
+    if (colon <= 0)
+        return null;
+    const semi = text.indexOf(";");
+    // Fast path (~95% of iCalendar lines have no parameters before ':').
+    if (semi < 0 || semi > colon) {
+        return { name: text.slice(0, colon).toUpperCase(), params: [], value: text.slice(colon + 1) };
+    }
+    let at = semi;
     const end = text.length;
+    const name = text.slice(0, semi).toUpperCase();
     const stop = (chars) => {
         const from = at;
         while (at < end && !chars.includes(text[at]))
             ++at;
         return text.slice(from, at);
     };
-    const name = stop(";:").toUpperCase();
     const params = [];
     while (at < end && text[at] === ";") {
         ++at;

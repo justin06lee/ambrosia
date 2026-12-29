@@ -5,8 +5,7 @@
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
-#include <KWindowShadow>
-#include <KWindowSystem>
+#include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
 #include <QDateTime>
@@ -152,7 +151,7 @@ void App::shown(QQuickWindow *window, bool preview)
         return;
     m_grabbed = true;
     // A moment in, so every sample has been drawn in its font.
-    QTimer::singleShot(1500, window, [this, window] {
+    QTimer::singleShot(kitGrabDelayMs(1500), window, [this, window] {
         window->grabWindow().save(m_options.grab);
         QGuiApplication::quit();
     });

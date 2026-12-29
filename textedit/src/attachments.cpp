@@ -18,7 +18,10 @@
 #include <QMimeData>
 #include <QMimeDatabase>
 #include <QPaintDevice>
+#if __has_include(<QPdfDocument>)
 #include <QPdfDocument>
+#define TEXTEDIT_HAS_PDF 1
+#endif
 #include <QPainter>
 #include <QProcess>
 #include <QRandomGenerator>
@@ -90,6 +93,10 @@ QSizeF pointsOf(const QImage &image)
 // point of the page two dots here.
 QImage pdfPage(const QByteArray &bytes)
 {
+#ifndef TEXTEDIT_HAS_PDF
+    Q_UNUSED(bytes);
+    return {};
+#else
     if (!bytes.startsWith("%PDF"))
         return {};
     QByteArray copy = bytes;
@@ -117,6 +124,7 @@ QImage pdfPage(const QByteArray &bytes)
     image.setDotsPerMeterX(qRound(144 / 0.0254));
     image.setDotsPerMeterY(qRound(144 / 0.0254));
     return image;
+#endif
 }
 
 QImage decoded(const QByteArray &bytes)

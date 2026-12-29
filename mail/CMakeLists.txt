@@ -7,10 +7,20 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network Pdf)
-find_package(KF6WindowSystem REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+# AMBROSIA_MAC_DEPS: Linux keeps all KF6/CUPS/Pdf deps strictly REQUIRED; macOS uses SDK libcups and optional Qt6Pdf/KF6.
+if(APPLE)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network)
+    find_package(Qt6 QUIET COMPONENTS Pdf)
+    find_package(KF6WindowSystem QUIET)
+    find_library(CUPS_LIBRARY cups REQUIRED)
+    add_library(PkgConfig::CUPS INTERFACE IMPORTED)
+    set_target_properties(PkgConfig::CUPS PROPERTIES INTERFACE_LINK_LIBRARIES "${CUPS_LIBRARY}")
+else()
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network Pdf)
+    find_package(KF6WindowSystem REQUIRED)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-mail
@@ -159,8 +169,14 @@ qt_add_qml_module(ambrosia-mail
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
 target_link_libraries(ambrosia-mail PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network PkgConfig::CUPS
 )
+if(TARGET Qt6::Pdf)
+    target_link_libraries(ambrosia-mail PRIVATE Qt6::Pdf)
+endif()
+if(TARGET KF6::WindowSystem)
+    target_link_libraries(ambrosia-mail PRIVATE KF6::WindowSystem)
+endif()
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)
 if(TARGET Qt6::GuiPrivate)
     target_link_libraries(ambrosia-mail PRIVATE Qt6::GuiPrivate)

@@ -1793,39 +1793,52 @@ export function busyDays(calendars, from, to, hidden) {
 // slot, bar, head, tail }], more: [how many a day leaves out] }; `head`
 // and `tail` say the bar starts and ends in this week.
 export function weekLayout(days, all, rows) {
-    const first = days[0], last = days[days.length - 1];
+    const nDays = days.length;
+    const first = days[0], last = days[nDays - 1];
     const here = all.filter(each => each.start.date <= last && each.last >= first);
     const bar = (each) => !each.reminder && (each.allDay || each.last !== each.start.date);
     here.sort((a, b) => (bar(a) === bar(b) ? 0 : bar(a) ? -1 : 1) || byStart(a, b));
     const taken = days.map(() => []);
-    const items = [];
+    const counts = days.map(() => 0);
+    const more = days.map(() => 0);
+    const candidates = [];
     for (const each of here) {
         const from = Math.max(0, daysBetween(first, each.start.date));
-        const to = Math.min(days.length - 1, daysBetween(first, each.last));
+        const to = Math.min(nDays - 1, daysBetween(first, each.last));
+        for (let column = from; column <= to; ++column)
+            ++counts[column];
+        // Only slots < rows can ever be rendered; anything beyond goes directly into `more`.
         let slot = 0;
-        for (;; ++slot) {
+        for (; slot < rows; ++slot) {
             let free = true;
             for (let column = from; column <= to; ++column) {
-                if (taken[column][slot])
+                if (taken[column][slot]) {
                     free = false;
+                    break;
+                }
             }
             if (free)
                 break;
         }
-        for (let column = from; column <= to; ++column)
-            taken[column][slot] = true;
-        items.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: bar(each), head: each.start.date >= first, tail: each.last <= last });
+        if (slot < rows) {
+            for (let column = from; column <= to; ++column)
+                taken[column][slot] = true;
+            candidates.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: bar(each), head: each.start.date >= first, tail: each.last <= last });
+        } else {
+            for (let column = from; column <= to; ++column)
+                ++more[column];
+        }
     }
-    const counts = days.map((day, column) => items.filter(item => item.column <= column && column < item.column + item.span).length);
-    const more = days.map(() => 0);
     const kept = [];
-    for (const item of items) {
+    for (const item of candidates) {
         let fits = item.slot < rows - 1;
         if (!fits && item.slot === rows - 1) {
             fits = true;
             for (let column = item.column; column < item.column + item.span; ++column) {
-                if (counts[column] > rows)
+                if (counts[column] > rows) {
                     fits = false;
+                    break;
+                }
             }
         }
         if (fits) {

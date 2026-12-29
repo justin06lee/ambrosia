@@ -8,13 +8,25 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Pdf: the Print panel's pages (on Arch it comes with qt6-webengine).
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
-find_package(KF6WindowSystem REQUIRED)
-find_package(KF6Sonnet REQUIRED)
-# A Word document is a zip (src/docx.cpp).
-find_package(KF6Archive REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+# AMBROSIA_MAC_DEPS: Linux keeps all KF6/CUPS/Pdf deps strictly REQUIRED; macOS uses SDK libcups and optional Qt6Pdf/KF6.
+if(APPLE)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus)
+    find_package(Qt6 QUIET COMPONENTS Pdf)
+    find_package(KF6WindowSystem QUIET)
+    find_package(KF6Sonnet QUIET)
+    find_package(KF6Archive QUIET)
+    find_library(CUPS_LIBRARY cups REQUIRED)
+    add_library(PkgConfig::CUPS INTERFACE IMPORTED)
+    set_target_properties(PkgConfig::CUPS PROPERTIES INTERFACE_LINK_LIBRARIES "${CUPS_LIBRARY}")
+else()
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
+    find_package(KF6WindowSystem REQUIRED)
+    find_package(KF6Sonnet REQUIRED)
+    # A Word document is a zip (src/docx.cpp).
+    find_package(KF6Archive REQUIRED)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-textedit
@@ -23,6 +35,10 @@ qt_add_executable(ambrosia-textedit
 )
 target_compile_definitions(ambrosia-textedit PRIVATE TEXTEDIT_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.12)
+    # Qt 6.12 qmlcachegen crashes with SIGSEGV during AOT compilation of EditorWindow.qml (--only-bytecode succeeds).
+    set_source_files_properties(qml/EditorWindow.qml PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
+endif()
 # The module is TextEditor: TextEdit is Qt Quick's own type.
 # The About panel every app of ours shows, from one source (../kit).
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
@@ -192,8 +208,20 @@ qt_add_qml_module(ambrosia-textedit
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-textedit PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem KF6::SonnetCore KF6::Archive PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus PkgConfig::CUPS
 )
+if(TARGET Qt6::Pdf)
+    target_link_libraries(ambrosia-textedit PRIVATE Qt6::Pdf)
+endif()
+if(TARGET KF6::WindowSystem)
+    target_link_libraries(ambrosia-textedit PRIVATE KF6::WindowSystem)
+endif()
+if(TARGET KF6::SonnetCore)
+    target_link_libraries(ambrosia-textedit PRIVATE KF6::SonnetCore)
+endif()
+if(TARGET KF6::Archive)
+    target_link_libraries(ambrosia-textedit PRIVATE KF6::Archive)
+endif()
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)

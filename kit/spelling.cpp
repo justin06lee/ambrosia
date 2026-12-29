@@ -1,6 +1,22 @@
 #include "spelling.h"
 
+#if __has_include(<Sonnet/Speller>)
 #include <Sonnet/Speller>
+#define KIT_SPELLING_SONNET 1
+#else
+namespace Sonnet {
+class Speller {
+public:
+    bool isValid() const { return false; }
+    void setLanguage(const QString &) {}
+    QStringList availableLanguages() const { return {}; }
+    QStringList suggest(const QString &) const { return {}; }
+    bool isMisspelled(const QString &) const { return false; }
+    void addToSession(const QString &) {}
+    void addToPersonal(const QString &) {}
+};
+}
+#endif
 
 #include <QAbstractTextDocumentLayout>
 #include <QLocale>

@@ -613,7 +613,7 @@ void Disks::erase(const QString &block, const QStringList &filesystems, const QS
 // volume over the whole of it.
 void Disks::make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made done, int securityLevel, const QString &passphrase)
 {
-    const DiskErasePlan::Plan plan = DiskErasePlan::build(format, name, scheme, securityLevel, passphrase, Owned);
+    const DiskErasePlan::Plan plan = DiskErasePlan::build(format, name, scheme, securityLevel, passphrase, QSet<QString>(Owned.cbegin(), Owned.cend()));
 
     // The new volume is mounted, as a Mac leaves one; that failing is no
     // failure of the erase.
