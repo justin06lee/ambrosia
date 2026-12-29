@@ -314,4 +314,8 @@ Item {
             }
         }
     }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
 }

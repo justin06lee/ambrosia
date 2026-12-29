@@ -201,6 +201,11 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: themePop.menuOpen
+        target: card
+    }
     Keys.onEscapePressed: if (!themePop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

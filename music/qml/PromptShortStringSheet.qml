@@ -169,12 +169,19 @@ Item {
 
         // Cancel button (182, 59, 66×24, r=7)
         Rectangle {
+            objectName: "cancelBtn"
             x: 182
             y: 59
             width: 66
             height: 24
             radius: 7
+            activeFocusOnTab: true
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#017aff"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
 
             Text {
                 anchors.centerIn: parent
@@ -196,11 +203,18 @@ Item {
 
         // OK button (256, 59, 84×24, r=7)
         Rectangle {
+            objectName: "okBtn"
             x: 256
             y: 59
             width: 84
             height: 24
             radius: 7
+            activeFocusOnTab: true
+            border.width: activeFocus ? 2 : 0
+            border.color: "#93b3f7"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             color: !sheet.activeControls
                 ? (okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
                 : (okArea.pressed ? sheet.accentPressed : sheet.accentBlue)
@@ -225,5 +239,9 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
     Keys.onEscapePressed: dismiss()
 }

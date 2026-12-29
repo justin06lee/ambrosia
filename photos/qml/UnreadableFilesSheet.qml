@@ -299,6 +299,10 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
     Keys.onReturnPressed: sheet.dismiss()
     Keys.onEscapePressed: sheet.dismiss()
     Shortcut {

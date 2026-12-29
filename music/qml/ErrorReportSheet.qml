@@ -200,6 +200,10 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
     Keys.onEscapePressed: dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

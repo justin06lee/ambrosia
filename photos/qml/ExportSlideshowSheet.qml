@@ -197,7 +197,13 @@ Item {
             width: 76
             height: 24
             radius: 7
+            activeFocusOnTab: true
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#017aff"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.cancel(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.cancel(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.cancel(); }
 
             Text {
                 anchors.centerIn: parent
@@ -220,6 +226,10 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+    }
     Keys.onEscapePressed: sheet.cancel()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

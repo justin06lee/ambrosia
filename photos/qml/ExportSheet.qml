@@ -88,6 +88,27 @@ Item {
         visible = true;
     }
 
+    function submit() {
+        const opts = {
+            photoKind: sheet.photoKind,
+            jpegQuality: sheet.jpegQuality,
+            sixteenBit: sheet.sixteenBit,
+            colorProfile: sheet.colorProfile,
+            sizeChoice: sheet.sizeChoice,
+            customDimension: sheet.customDimension,
+            customPixels: sheet.customPixels,
+            movieQuality: sheet.movieQuality,
+            exportXmp: sheet.exportXmp,
+            includeMetadata: sheet.includeMetadata,
+            includeLocation: sheet.includeLocation,
+            fileNameFormat: sheet.fileNameFormat,
+            sequentialPrefix: sheet.sequentialPrefix,
+            subfolderFormat: sheet.subfolderFormat
+        };
+        sheet.dismiss();
+        sheet.confirmed(opts);
+    }
+
     function dismiss() {
         openMenu = "";
         visible = false;
@@ -364,8 +385,11 @@ Item {
                         id: pxInput
                         anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                         verticalAlignment: Text.AlignVCenter
+                        enabled: sheet.matchNib || sheet.sizeChoice === "Custom"
                         text: sheet.customPixels
                         onTextEdited: sheet.customPixels = text
+                        Keys.onReturnPressed: if (sheet.openMenu === "") sheet.submit()
+                        Keys.onEnterPressed: if (sheet.openMenu === "") sheet.submit()
                         font.family: Theme.uiFont; font.pixelSize: 13
                         font.variableAxes: ({ opsz: 13 })
                         renderType: Text.NativeRendering
@@ -529,8 +553,11 @@ Item {
                     id: seqInput
                     anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                     verticalAlignment: Text.AlignVCenter
+                    enabled: sheet.matchNib || sheet.fileNameFormat === "Sequential"
                     text: sheet.sequentialPrefix
                     onTextEdited: sheet.sequentialPrefix = text
+                    Keys.onReturnPressed: if (sheet.openMenu === "") sheet.submit()
+                    Keys.onEnterPressed: if (sheet.openMenu === "") sheet.submit()
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
@@ -583,10 +610,15 @@ Item {
 
         // Bottom buttons: Cancel & Export
         Rectangle {
+            objectName: "cancelBtn"
             x: 322; y: 695; width: 94; height: 24; radius: 7
+            activeFocusOnTab: true
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.outerFieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#017aff" : sheet.outerFieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -599,12 +631,17 @@ Item {
         }
 
         Rectangle {
+            objectName: "exportBtn"
             x: 428; y: 695; width: 94; height: 24; radius: 7
+            activeFocusOnTab: true
             color: expMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.outerFieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#93b3f7" : sheet.outerFieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -615,26 +652,7 @@ Item {
             }
             MouseArea {
                 id: expMa; anchors.fill: parent
-                onClicked: {
-                    const opts = {
-                        photoKind: sheet.photoKind,
-                        jpegQuality: sheet.jpegQuality,
-                        sixteenBit: sheet.sixteenBit,
-                        colorProfile: sheet.colorProfile,
-                        sizeChoice: sheet.sizeChoice,
-                        customDimension: sheet.customDimension,
-                        customPixels: sheet.customPixels,
-                        movieQuality: sheet.movieQuality,
-                        exportXmp: sheet.exportXmp,
-                        includeMetadata: sheet.includeMetadata,
-                        includeLocation: sheet.includeLocation,
-                        fileNameFormat: sheet.fileNameFormat,
-                        sequentialPrefix: sheet.sequentialPrefix,
-                        subfolderFormat: sheet.subfolderFormat
-                    };
-                    sheet.dismiss();
-                    sheet.confirmed(opts);
-                }
+                onClicked: sheet.submit()
             }
         }
 
@@ -706,6 +724,11 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.openMenu !== ""
+        target: card
+    }
     Keys.onEscapePressed: {
         if (sheet.openMenu !== "") sheet.openMenu = "";
         else sheet.dismiss();

@@ -67,7 +67,11 @@ Item {
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib
-        onActivated: sheet.dismiss()
+        onActivated: {
+            if (sheet.openMenu !== "") sheet.openMenu = "";
+            else if (sheet.helpOpen) sheet.helpOpen = false;
+            else sheet.dismiss();
+        }
     }
 
     Rectangle {
@@ -456,5 +460,10 @@ Item {
                 }
             }
         }
+    }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.openMenu !== "" || sheet.helpOpen
+        target: card
     }
 }

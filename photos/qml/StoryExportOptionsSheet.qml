@@ -230,6 +230,11 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet._openPopups > 0
+        target: card
+    }
     Keys.onEscapePressed: if (sheet._openPopups === 0) dismiss()
     Keys.onReturnPressed: if (sheet._openPopups === 0) submit()
     Shortcut {
