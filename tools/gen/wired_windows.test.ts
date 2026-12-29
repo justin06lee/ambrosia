@@ -4035,7 +4035,11 @@ QtObject {
     function renameAlbumFolder(id, n) {}
     function deleteAlbumFolder(id) {}
     function albumFolderName(id) { return ""; }
-    function newSmartAlbum(n, m, r) { return "s1"; }
+    function newSmartAlbum(n, m, r) {
+        const id = "s" + (smartAlbums.length + 1);
+        smartAlbums = smartAlbums.concat([{ id: id, name: n, matchMode: m, rules: r }]);
+        return id;
+    }
     function updateSmartAlbum(id, n, m, r) {}
     function renameSmartAlbum(id, n) {}
     property var trashedPaths: ({})
@@ -4793,6 +4797,72 @@ Item {
                 wait(25);
                 compare(Library.title("/tmp/Pictures/beach.jpg"), "Sunset Cove");
                 compare(Library.caption("/tmp/Pictures/beach.jpg"), "Taken at golden hour");
+
+                // Round AAX: SmartAlbumSheet in-place ListModel preserves rule TextInput delegate & activeFocus across real keyClicks!
+                photosWin.requestActivate();
+                photosWin.newSmartAlbum();
+                wait(30);
+                const saSheet = findByName(photosWin, "photosSmartAlbumSheet");
+                verify(saSheet !== null && saSheet.visible);
+                // Refused: removing the only rule stays at 1
+                saSheet.removeRule(0);
+                compare(saSheet.rules.length, 1);
+                const saRule0 = findByName(saSheet, "photosSmartRuleInput_0");
+                verify(saRule0 !== null);
+                saRule0.text = "";
+                saRule0.forceActiveFocus();
+                wait(20);
+                verify(saRule0.activeFocus);
+                keyClick(Qt.Key_S);
+                keyClick(Qt.Key_U);
+                keyClick(Qt.Key_N);
+                wait(20);
+                verify(findByName(saSheet, "photosSmartRuleInput_0") === saRule0);
+                verify(saRule0.activeFocus);
+                compare(saRule0.text, "sun");
+                compare(saSheet.rules[0].value, "sun");
+                // Add a 2nd rule, type into it with real keyClick, remove it, and verify 1st rule survived
+                saSheet.addRule(0);
+                wait(15);
+                compare(saSheet.rules.length, 2);
+                const saRule1 = findByName(saSheet, "photosSmartRuleInput_1");
+                verify(saRule1 !== null);
+                saRule1.forceActiveFocus();
+                wait(15);
+                keyClick(Qt.Key_B);
+                keyClick(Qt.Key_E);
+                keyClick(Qt.Key_A);
+                keyClick(Qt.Key_C);
+                keyClick(Qt.Key_H);
+                wait(15);
+                verify(findByName(saSheet, "photosSmartRuleInput_1") === saRule1);
+                verify(saRule1.activeFocus);
+                compare(saSheet.rules[1].value, "beach");
+                saSheet.removeRule(1);
+                compare(saSheet.rules.length, 1);
+                compare(saSheet.rules[0].value, "sun");
+                // Refused: Escape cancels without creating a smart album
+                const smartBefore = Library.smartAlbums.length;
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                compare(saSheet.visible, false);
+                compare(Library.smartAlbums.length, smartBefore);
+                // Accepted: reopen, type rule value, submit creates Smart Album
+                photosWin.newSmartAlbum();
+                wait(25);
+                const saR0 = findByName(saSheet, "photosSmartRuleInput_0");
+                saR0.text = "";
+                saR0.forceActiveFocus();
+                wait(15);
+                keyClick(Qt.Key_S);
+                keyClick(Qt.Key_K);
+                keyClick(Qt.Key_Y);
+                wait(15);
+                saSheet.submit();
+                wait(20);
+                compare(saSheet.visible, false);
+                compare(Library.smartAlbums.length, smartBefore + 1);
+                compare(Library.smartAlbums[Library.smartAlbums.length - 1].rules[0].value, "sky");
 
                 // Round YK: closing while an export runs refuses close and asks Keep Running vs Cancel & Quit
                 Library.preparingEdits = true;
