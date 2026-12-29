@@ -1,20 +1,21 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Qt.labs.platform as Platform
 import Ambrosia
 import Reminders
 import "reminders.mjs" as Logic
 
-// A list's name and color, on a card over the dimmed window: for a new
-// list (Add List) and for one there is (Show List Info). Return keeps
-// what it says, Escape leaves the list as it was. (Ours, in a Mac's
-// manner; a Mac's also offers a glyph for the list.)
+// Reminders Add List / List Info / New Smart List sheet, pixel-matched to
+// macOS 27.3 Golden Gate Reminders TTRMListDetailViewController (483×283 pt
+// standard, expanding to 483×440 pt when List Type is Smart List).
 Rectangle {
     id: sheet
     objectName: "remListSheet"
 
     required property var window
-    // The list it is about; none: one to be made.
+    property bool dark: Theme.dark
+    // The list it is about; empty: a new list to be made.
     property string about: ""
     property string tint: Logic.blue
     property bool smartMode: false
@@ -23,6 +24,12 @@ Rectangle {
     property string dateFilter: "any"
     property string priorityFilter: "any"
     property bool flaggedOnly: false
+    // Optional icon preview choice (cycles between list/star/flag/bookmark/gear).
+    property string iconName: "list"
+    readonly property var iconChoices: ["list", "flag", "today", "scheduled", "folder", "clock"]
+
+    readonly property bool hasValidName: name.text.trim().length > 0
+    readonly property bool canSwitchType: about === "" && editingSmartId === ""
 
     readonly property var dateChoices: [
         { key: "any", label: "Any Date" },
@@ -52,6 +59,7 @@ Rectangle {
         editingSmartId = "";
         smartMode = false;
         tint = Logic.blue;
+        iconName = "list";
         matchMode = "all";
         dateFilter = "any";
         priorityFilter = "any";
@@ -83,6 +91,7 @@ Rectangle {
         editingSmartId = "";
         smartMode = false;
         tint = list.color;
+        iconName = "list";
         name.text = list.name;
         tagsField.text = "";
         textField.text = "";
@@ -112,8 +121,13 @@ Rectangle {
     function finish(keep) {
         if (!visible)
             return;
-        visible = false;
         const wanted = name.text.trim();
+        if (keep && wanted === "") {
+            // Refuse blank-name submission: keep sheet open and focus Name.
+            name.forceActiveFocus();
+            return;
+        }
+        visible = false;
         if (keep && wanted !== "") {
             if (smartMode) {
                 const spec = {
@@ -136,36 +150,43 @@ Rectangle {
                 window.updateList(about, wanted, tint);
             }
         }
-        window.takeKeys();
+        if (window && window.takeKeys)
+            window.takeKeys();
     }
 
+    readonly property color cardGround: dark ? "#262424" : "#f5f5f5"
+    readonly property color sepColor: dark ? "#403e3e" : "#dadada"
+    readonly property color popFill: dark ? "#3a3838" : "#e3e3e3"
+    readonly property color popPress: dark ? "#4a4848" : "#d4d4d4"
+    readonly property color inkPrimary: dark ? "#ececec" : "#1c1c1e"
+    readonly property color inkSub: dark ? "#d4d3d3" : "#262626"
+
     visible: false
-    radius: window.corner
+    radius: window ? window.corner : 14
     color: Look.dim
-    // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: sheet.smartMode ? 464 : 420
-        height: sheet.smartMode ? 378 : (sheet.about === "" ? 204 : 176)
-        radius: 16
-        color: Look.cardFill
-        border.width: 1
+        width: 483
+        height: sheet.smartMode ? 440 : 283
+        radius: 14
+        color: sheet.cardGround
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : Look.formRim
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#444242" : "#d4d4d4")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: 0.3
+            shadowOpacity: sheet.dark ? 0.5 : 0.26
             shadowBlur: 1
             shadowVerticalOffset: 8
-            blurMax: 48
+            blurMax: 44
         }
         Keys.onEscapePressed: {
             if (smartFilterPane.menuOpen)
@@ -176,31 +197,48 @@ Rectangle {
         Keys.onReturnPressed: sheet.finish(true)
         Keys.onEnterPressed: sheet.finish(true)
 
+        // Headline ("New List" / "Edit Smart List" / "“X” Info") at (20, 20)
         Label {
-            x: 22
-            y: 18
-            width: parent.width - 44
+            x: 20
+            y: 20
+            width: parent.width - 40
             elide: Text.ElideRight
             text: sheet.editingSmartId !== "" ? "Edit Smart List"
                 : sheet.smartMode ? "New Smart List"
-                : sheet.about === "" ? "New List" : "“" + (sheet.window.listOf(sheet.about)?.name ?? "") + "” Info"
-            style: Theme.text.headline
+                : sheet.about === "" ? "New List" : "“" + (sheet.window?.listOf(sheet.about)?.name ?? "") + "” Info"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 700
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
         }
+
+        // Name row: "Name:" (20, 60) + input (71.5, 56, 391.5×24)
         Label {
-            x: 84 - width
-            y: 59 - height / 2
+            x: 20
+            y: 60
             text: "Name:"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
         }
         Rectangle {
             id: nameBox
-            x: 92
-            y: 47
-            width: parent.width - x - 22
+            x: 71.5
+            y: 56
+            width: 391.5
             height: 24
             radius: 6
-            color: Look.field
+            color: sheet.dark ? "#1d1c1c" : "#ffffff"
             border.width: 1
-            border.color: name.activeFocus ? "transparent" : Look.fieldRim
+            border.color: name.activeFocus ? "transparent"
+                : ((Theme.increaseContrast || Theme.showBorders)
+                    ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+                    : (sheet.dark ? "#424040" : "#c8c8c8"))
             Rectangle {
                 visible: name.activeFocus
                 anchors.fill: parent
@@ -212,19 +250,24 @@ Rectangle {
             }
             TextInput {
                 id: name
+                objectName: "remListNameInput"
                 x: 7
                 width: parent.width - 14
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: Look.text
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
+                color: sheet.inkPrimary
                 selectionColor: Look.selection
-                selectedTextColor: Look.text
+                selectedTextColor: sheet.inkPrimary
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Name"
+                Keys.onReturnPressed: sheet.finish(true)
+                Keys.onEnterPressed: sheet.finish(true)
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -251,30 +294,41 @@ Rectangle {
                 }
             }
         }
+
+        // Color & Icon row (y=96..136)
         Label {
-            x: 84 - width
-            y: 96 - height / 2
+            x: 23
+            y: 96
             text: "Color:"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
         }
-        Row {
-            x: 92
-            y: 85
-            spacing: 4
+        Grid {
+            x: 71.5
+            y: 96
+            width: 168
+            height: 40
+            columns: 6
+            columnSpacing: 10
+            rowSpacing: 4
             Repeater {
                 model: Logic.colors
                 Item {
                     id: dot
                     required property var modelData
                     readonly property bool chosen: modelData.value === sheet.tint
-                    width: 22
-                    height: 22
+                    width: 18
+                    height: 18
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: modelData.name
                     Accessible.checked: chosen
-                    // The chosen one stands in a ring of its color.
                     Rectangle {
                         anchors.fill: parent
-                        radius: 11
+                        radius: 9
                         color: "transparent"
                         border.width: 2
                         border.color: Look.shown(dot.modelData.value)
@@ -282,49 +336,191 @@ Rectangle {
                     }
                     Rectangle {
                         anchors.centerIn: parent
-                        width: dot.chosen ? 14 : 18
+                        width: dot.chosen ? 11 : 16
                         height: width
                         radius: width / 2
                         color: Look.shown(dot.modelData.value)
                     }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.tint = dot.modelData.value }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: sheet.tint = dot.modelData.value
+                    }
                 }
             }
         }
-        // "Make into Smart List" toggle (shown when creating a new list).
-        Row {
-            visible: sheet.about === "" && sheet.editingSmartId === ""
-            x: 92
-            y: 118
-            spacing: 7
-            Rectangle {
-                width: 16; height: 16; radius: 4
-                anchors.verticalCenter: parent.verticalCenter
-                color: sheet.smartMode ? Theme.accent.bg : Look.field
-                border.width: sheet.smartMode ? 0 : 1
-                border.color: Look.fieldRim
-                Glyph { visible: sheet.smartMode; anchors.centerIn: parent; name: "check"; size: 11; color: "#ffffff" }
+
+        // Vertical divider between Color and Icon (x=280, y=96, h=40)
+        Rectangle {
+            x: 280
+            y: 96
+            width: 1
+            height: 40
+            color: sheet.sepColor
+        }
+
+        Label {
+            x: 320.5
+            y: 96
+            text: "Icon:"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
+        }
+
+        // Live 40×40 circular icon preview badge matching macOS Reminders
+        Rectangle {
+            x: 362
+            y: 96
+            width: 40
+            height: 40
+            radius: 20
+            color: Look.shown(sheet.tint)
+            Glyph {
+                anchors.centerIn: parent
+                name: sheet.smartMode ? "smart" : sheet.iconName
+                size: 20
+                color: "#ffffff"
             }
-            Label { anchors.verticalCenter: parent.verticalCenter; text: "Make into Smart List" }
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: sheet.smartMode = !sheet.smartMode
+                onClicked: {
+                    if (!sheet.smartMode) {
+                        const i = sheet.iconChoices.indexOf(sheet.iconName);
+                        sheet.iconName = sheet.iconChoices[(i + 1) % sheet.iconChoices.length];
+                    }
+                }
             }
         }
-        // Smart List filter rules section
+
+        // Horizontal divider 1 (x=20, y=152, w=443)
+        Rectangle {
+            x: 20
+            y: 152
+            width: 443
+            height: 1
+            color: sheet.sepColor
+        }
+
+        // List Type row (y=161)
+        Label {
+            x: 20
+            y: 165
+            text: "List Type:"
+            textFormat: Text.PlainText
+            font.pixelSize: 13
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
+            color: sheet.inkPrimary
+        }
+
+        Rectangle {
+            id: typePopup
+            objectName: "remListTypePopup"
+            x: 87
+            y: 161
+            width: 110
+            height: 24
+            radius: 6
+            color: typeTap.pressed ? sheet.popPress : sheet.popFill
+            opacity: sheet.canSwitchType ? 1 : 0.5
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.dark ? "#8e8d8b" : "#5c5b5a"
+            activeFocusOnTab: sheet.canSwitchType
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: "List Type: " + (sheet.smartMode ? "Smart List" : "Standard")
+            Keys.onSpacePressed: if (sheet.canSwitchType) listTypeMenu.open(typeAnchor)
+            Keys.onReturnPressed: if (sheet.canSwitchType) listTypeMenu.open(typeAnchor)
+
+            Item { id: typeAnchor; x: 0; y: parent.height + 2; width: 1; height: 1 }
+
+            Label {
+                x: 12
+                width: parent.width - 30
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: sheet.smartMode ? "Smart List" : "Standard"
+                textFormat: Text.PlainText
+                font.pixelSize: 13
+                font.weight: 400
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
+                color: sheet.inkPrimary
+            }
+            Shape {
+                x: parent.width - 19
+                anchors.verticalCenter: parent.verticalCenter
+                width: 11
+                height: 12
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: sheet.inkPrimary
+                    strokeWidth: 1.45
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M2.8 4.4L5.5 1.8l2.7 2.6M2.8 7.6L5.5 10.2l2.7-2.6" }
+                }
+            }
+            MouseArea {
+                id: typeTap
+                anchors.fill: parent
+                enabled: sheet.canSwitchType
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: listTypeMenu.open(typeAnchor)
+            }
+            Platform.Menu {
+                id: listTypeMenu
+                onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                Platform.MenuItem {
+                    text: "Standard"
+                    checkable: true
+                    checked: !sheet.smartMode
+                    onTriggered: sheet.smartMode = false
+                }
+                Platform.MenuItem {
+                    text: "Smart List"
+                    checkable: true
+                    checked: sheet.smartMode
+                    onTriggered: sheet.smartMode = true
+                }
+            }
+        }
+
+        // Standard mode subtitle ("Organize using tags and other filters.")
+        Label {
+            visible: !sheet.smartMode
+            x: 20
+            y: 189
+            width: 443
+            text: "Organize using tags and other filters."
+            textFormat: Text.PlainText
+            font.pixelSize: 11
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
+            font.variableAxes: Theme.axesFor(11, sheet.dark)
+            color: sheet.inkSub
+        }
+
+        // Smart List filter rules section (visible when List Type is Smart List)
         Column {
             visible: sheet.smartMode
-            x: 22
-            y: sheet.editingSmartId !== "" ? 120 : 146
-            width: parent.width - 44
+            x: 20
+            y: 198
+            width: 443
             spacing: 10
 
             SmartListFilterPane {
                 id: smartFilterPane
                 objectName: "smartListFilterPane"
                 embedded: true
-                dark: Theme.dark
+                dark: sheet.dark
                 width: parent.width
                 height: 36
                 z: 10
@@ -341,7 +537,7 @@ Rectangle {
                         id: tagsField
                         objectName: "remListTagsInput"
                         anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-                        verticalAlignment: Text.AlignVCenter; clip: true
+                        verticalAlignment: TextInput.AlignVCenter; clip: true
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
                         renderType: Text.NativeRendering
@@ -399,7 +595,7 @@ Rectangle {
                     TextInput {
                         id: textField
                         anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-                        verticalAlignment: Text.AlignVCenter; clip: true
+                        verticalAlignment: TextInput.AlignVCenter; clip: true
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
                         renderType: Text.NativeRendering
@@ -450,14 +646,40 @@ Rectangle {
                 }
             }
         }
-        Row {
-            x: parent.width - width - 22
-            y: parent.height - 24 - 20
-            spacing: 10
-            PushButton { objectName: "remListCancelBtn"; text: "Cancel"; implicitWidth: 72; onClicked: sheet.finish(false) }
-            PushButton { objectName: "remListOkBtn"; text: "OK"; implicitWidth: 72; primary: true; onClicked: sheet.finish(true) }
+
+        // Horizontal divider 2 (x=20, y=height-57, w=443)
+        Rectangle {
+            x: 20
+            y: parent.height - 57
+            width: 443
+            height: 1
+            color: sheet.sepColor
+        }
+
+        // Bottom buttons: Cancel (319, h-40, 66×24) & OK (397, h-40, 66×24)
+        PushButton {
+            objectName: "remListCancelBtn"
+            x: 319
+            y: parent.height - 40
+            width: 66
+            height: 24
+            text: "Cancel"
+            onAlert: true
+            onClicked: sheet.finish(false)
+        }
+        PushButton {
+            objectName: "remListOkBtn"
+            x: 397
+            y: parent.height - 40
+            width: 66
+            height: 24
+            text: "OK"
+            primary: true
+            enabled: sheet.hasValidName
+            onClicked: sheet.finish(true)
         }
     }
+
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible
@@ -468,5 +690,4 @@ Rectangle {
                 sheet.finish(false);
         }
     }
-
 }
