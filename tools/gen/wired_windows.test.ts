@@ -5700,6 +5700,65 @@ Item {
                 compare(notesWin.smartSheetOpen, false);
                 compare(notesWin.smartFolders.length, 1);
 
+                // Round AAW: SmartFolderComposerSheet in-place ListModel preserves rule TextInput delegate & activeFocus across real keyClicks!
+                notesWin.requestActivate();
+                notesWin.newSmartFolder();
+                wait(25);
+                const sfComp = findByName(notesWin, "notesSmartComposer");
+                verify(sfComp !== null && notesWin.smartSheetOpen);
+                // Refused: removing the only rule stays at 1; adding beyond 3 caps at 3
+                sfComp.removeRule(0);
+                compare(sfComp.rules.length, 1);
+                const sfRule0 = findByName(sfComp, "notesSmartRuleInput_0");
+                verify(sfRule0 !== null);
+                sfRule0.forceActiveFocus();
+                wait(15);
+                verify(sfRule0.activeFocus);
+                keyClick(Qt.Key_W);
+                keyClick(Qt.Key_O);
+                keyClick(Qt.Key_R);
+                keyClick(Qt.Key_K);
+                wait(20);
+                verify(findByName(sfComp, "notesSmartRuleInput_0") === sfRule0);
+                verify(sfRule0.activeFocus);
+                compare(sfRule0.text, "work");
+                compare(sfComp.rules[0].value, "work");
+                // Add 2nd & 3rd rules, verify 4th is refused (max 3), type into 2nd rule, remove 2nd & 3rd
+                sfComp.addRule();
+                sfComp.addRule();
+                sfComp.addRule();
+                wait(15);
+                compare(sfComp.rules.length, 3);
+                const sfRule1 = findByName(sfComp, "notesSmartRuleInput_1");
+                verify(sfRule1 !== null);
+                sfRule1.forceActiveFocus();
+                wait(15);
+                keyClick(Qt.Key_Q);
+                keyClick(Qt.Key_4);
+                wait(15);
+                verify(findByName(sfComp, "notesSmartRuleInput_1") === sfRule1);
+                verify(sfRule1.activeFocus);
+                compare(sfComp.rules[1].value, "q4");
+                sfComp.removeRule(2);
+                sfComp.removeRule(1);
+                compare(sfComp.rules.length, 1);
+                compare(sfComp.rules[0].value, "work");
+                // Refused: Escape cancels without adding a smart folder
+                keyClick(Qt.Key_Escape);
+                wait(20);
+                compare(notesWin.smartSheetOpen, false);
+                compare(notesWin.smartFolders.length, 1);
+                // Accepted: editSmartFolder assigns rules externally -> onRulesChanged loads rulesModel cleanly
+                notesWin.editSmartFolder(notesWin.smartFolders[0].id);
+                wait(20);
+                compare(notesWin.smartSheetOpen, true);
+                compare(sfComp.rules[0].value, "work");
+                const editRule0 = findByName(sfComp, "notesSmartRuleInput_0");
+                verify(editRule0 !== null && editRule0.text === "work");
+                keyClick(Qt.Key_Escape);
+                wait(15);
+                compare(notesWin.smartSheetOpen, false);
+
                 notesWin.close();
             }
         }
