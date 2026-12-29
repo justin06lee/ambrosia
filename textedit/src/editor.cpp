@@ -601,7 +601,7 @@ void Editor::setDark(bool dark)
 {
     if (m_dark == dark)
         return;
-    if (text_())
+    if (text_() && !m_largeMode)
         recolor(dark);
     m_dark = dark;
     if (!m_dark)

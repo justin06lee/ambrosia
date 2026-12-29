@@ -1615,12 +1615,14 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             if (!authOk)
                 return QStringLiteral("Could not write temporary authentication config.");
             QProcess proc;
+            const int connTimeoutSec = qBound(1, qEnvironmentVariableIntValue("AMBROSIA_MAIL_CONNECT_TIMEOUT_S") > 0 ? qEnvironmentVariableIntValue("AMBROSIA_MAIL_CONNECT_TIMEOUT_S") : 10, 30);
+            const int maxTimeSec = qBound(2, qEnvironmentVariableIntValue("AMBROSIA_MAIL_MAX_TIME_S") > 0 ? qEnvironmentVariableIntValue("AMBROSIA_MAIL_MAX_TIME_S") : 15, 60);
             QStringList args = {QStringLiteral("--silent"), QStringLiteral("--show-error"),
                                 QStringLiteral("--ssl-reqd"),
                                 QStringLiteral("--proto"), QStringLiteral("=smtp,smtps"),
                                 QStringLiteral("--max-redirs"), QStringLiteral("0"),
-                                QStringLiteral("--connect-timeout"), QStringLiteral("10"),
-                                QStringLiteral("--max-time"), QStringLiteral("15"),
+                                QStringLiteral("--connect-timeout"), QString::number(connTimeoutSec),
+                                QStringLiteral("--max-time"), QString::number(maxTimeSec),
                                 QStringLiteral("--config"), authCfg.fileName(),
                                 QStringLiteral("--url"), smtpUrl,
                                 QStringLiteral("--mail-from"), cleanEmail};
@@ -1641,21 +1643,31 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 return QStringLiteral("Could not start curl to send message.");
             proc.write(rawPayload);
             proc.closeWriteChannel();
-            if (!proc.waitForFinished(15000)) {
+            if (!proc.waitForFinished((maxTimeSec + 2) * 1000)) {
                 proc.kill();
                 proc.waitForFinished(2000);
-                return QStringLiteral("Timed out sending message.");
+                return QStringLiteral("The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
             }
             if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
                 proc.setReadChannel(QProcess::StandardError);
                 QString err = QString::fromUtf8(proc.read(64 * 1024)).trimmed();
                 if (!pass.isEmpty())
                     err.replace(pass, QStringLiteral("***"));
-                if (err.isEmpty()) {
-                    err = (proc.exitStatus() == QProcess::CrashExit)
-                        ? QStringLiteral("Couldn’t send message (curl terminated unexpectedly).")
-                        : QStringLiteral("Couldn’t send message (curl exited with code %1).").arg(proc.exitCode());
+                const int code = proc.exitCode();
+                if (proc.exitStatus() == QProcess::CrashExit) {
+                    return QStringLiteral("The connection to the server “%1” was interrupted while sending. Your message has been saved in Drafts.").arg(smtp);
                 }
+                if (code == 6 || code == 7) {
+                    return QStringLiteral("Cannot connect to the server “%1”. Check your network connection; your message has been saved in Drafts.").arg(smtp);
+                }
+                if (code == 28) {
+                    return QStringLiteral("The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
+                }
+                if (code == 35 || code == 52 || code == 55 || code == 56) {
+                    return QStringLiteral("The connection to the server “%1” was lost while sending. Your message has been saved in Drafts.").arg(smtp);
+                }
+                if (err.isEmpty())
+                    err = QStringLiteral("Couldn’t send message via “%1” (error %2). Your message has been saved in Drafts.").arg(smtp).arg(code);
                 return err;
             }
         }
