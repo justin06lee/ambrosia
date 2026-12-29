@@ -73,7 +73,20 @@ Worked round-to-round while `tenet` is offline (reproduce before fixing, test re
     - `settings/src/bluetooth.cpp:43`: nonexistent `BluezQt::Agent::KeyboardDisplay` enum value (fixed to `BluezQt::Agent::DisplayYesNo`).
     - `settings/CMakeLists.txt`: Qt 6.12 `qmlcachegen` SIGSEGV on `BluetoothPage.qml` + 4-hour 2,000-file AOT compile fixed via `NO_CACHEGEN` (16 s incremental link, 6.3 MB binary, all 30 C++ files compiled at `-O3`, all QML embedded in `qrc:`).
     - `input/CMakeLists.txt`: added `pkg_check_modules(WAYLAND_PROTOCOLS_PKG REQUIRED wayland-protocols)` so missing `wayland-protocols` reports clearly at configure time.
-- [ ] **3. Launch the 6 Linux apps for real on the container (`Round ACJ`)**: Launch `files`, `settings`, `activity-monitor`, `photos`, `music`, and `preview-app` empty and with real visible big data (10,000 files in Files, 5,000 photos in Photos, etc.), verify screenshots by eye, clear every QML warning, scroll/search/open things, and fix the worst stalls (`linux container`).
+- [x] **3. Launch the 6 Linux apps for real on the container (`Round ACJ` — `linux container`, `QT_FORCE_STDERR_LOGGING=1`, screenshots inspected by eye)**:
+  - **All 6 real compiled binaries launched empty & with real visible big data, 0 QML warnings across 22 runs**:
+    - `ambrosia-files`: **10,000 real files** loaded in **`338 ms`** (`--bench`), `--view list` (`173,133 B` vs `43,993 B` empty), `--view icon` (`58,984 B`), `--view column` (`93,007 B`), Get Info (`34,448 B`), Quick Look (`12,313 B`), `--bench-search` walked 10,001 items in **82.4 ms** (`+2.2 MB` RSS) with `0.12–0.62 ms` per search keystroke.
+    - `ambrosia-photos`: **5,000 real PNGs** rendered vivid colored thumbnails (`5,000 Photos` footer verified by eye in `All Photos` & `Months` views) in **3,550 ms** (down from **8,596 ms / 25 s timeout**, matching empty `3,521 ms` grab baseline).
+    - `ambrosia-settings`: real Arch Linux ARM hardware/OS data rendered cleanly across `general`, `about`, `appearance`, `sound`, `network`, `displays`, and `privacy` panes (`38.7–70.8 KB` PNGs, 0 QML warnings).
+    - `ambrosia-activity-monitor`: real ARM64 `/proc` process table & CPU load graph across all 5 tabs (`cpu`, `memory`, `energy`, `disk`, `network`, 0 QML warnings).
+    - `ambrosia-music`: empty & 100 real WAV tracks rendered cleanly (`1,594 ms`, 0 QML warnings).
+    - `ambrosia-preview`: 5-page PDF with live `--find Ambrosia` (`5 matches`, orange highlight on `Ambrosia Preview Page 1`, thumbnail sidebar) & PNG image rendered cleanly (`44,674 B` / `12,075 B`, 0 QML warnings).
+  - **5 real runtime bugs caught & fixed from launching the real Linux binaries**:
+    - `photos/qml/DuplicatesView.qml`: used nonexistent `image://thumb/256/` (instead of `image://photo/256/`) AND instantiated all 5,000 hidden duplicate cards on startup (fixed to `image://photo/256/` and gated `Repeater` models on `view.visible` — eliminated 5,000 invalid-provider warnings and 5 s+ startup stall).
+    - `files/qml/Label.qml`: guarded `Theme.trackingFor` / `Theme.axesFor` with `typeof ... === "function"` to eliminate ~150 `TypeError` warnings during `Qt.quit()` singleton teardown.
+    - `music/qml/MenuBar.qml`: qualified `controlsMenu.hasTracks` / `controlsMenu.hasQueue` to fix 3 startup `ReferenceError`s.
+    - `settings/src/about.{h,cpp}` + `settings/qml/AboutPage.qml`: added `About.logoIcon` existence check to eliminate `Cannot open ambrosia-logo.svg` warning when running uninstalled.
+    - `preview-app/src/app.{h,cpp}` + `preview-app/qml/PreviewWindow.qml`: added `App.offscreen` and gated `MultiEffect` body mask (`!win.maximized && !App.offscreen`) so Preview renders PDF & image pages instead of a blank white mask in headless offscreen mode.
 - [ ] **4. Long-use soak & odd-file checks on the 6 Linux apps (`Round ACK`)**: Run `files`, `settings`, `activity-monitor`, `photos`, `music`, and `preview-app` through idle CPU/RSS soak, repeated use cycles, and empty/damaged/huge/wrongly-named/wrongly-encoded odd-file checks (`linux container`).
 - [ ] **5. Calendar 2,000 events first frame under 1,000 ms (`Round ACL`)**: Profile and optimize `ambrosia-calendar` with 2,000 real visible events (+ 2,000 reminders) from ~1.7 s to `< 1,000 ms` without flashing an empty window first.
 

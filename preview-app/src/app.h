@@ -44,6 +44,7 @@ class App : public QObject
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
     // Draw windows as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
+    Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     // The files asked for on the command line, as URLs.
     Q_PROPERTY(QStringList files READ files CONSTANT)
     // File ▸ Open Recent: the documents last opened, newest first, each
@@ -92,6 +93,7 @@ public:
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }
+    bool offscreen() const;
     QStringList files() const { return m_options.files; }
     QString find() const { return m_options.find; }
     QString sidebar() const { return m_options.sidebar; }

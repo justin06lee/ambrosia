@@ -9,12 +9,14 @@
 #include <QDBusPendingReply>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QTextStream>
+#include <QUrl>
 
 #include <cmath>
 
@@ -383,6 +385,12 @@ void About::copySummary() const
     lines << QStringLiteral("Storage: %1 (%2)").arg(m_volumeName, volumeSpace());
     if (QClipboard *cb = QGuiApplication::clipboard())
         cb->setText(lines.join(QLatin1Char('\n')));
+}
+
+QString About::logoIcon() const
+{
+    static const QString path = QStringLiteral("/usr/share/icons/hicolor/scalable/apps/ambrosia-logo.svg");
+    return QFileInfo::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
 }
 
 void About::refresh()

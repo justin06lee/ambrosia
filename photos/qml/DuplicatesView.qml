@@ -164,9 +164,9 @@ Item {
                 }
             }
 
-            // Per-cluster cards.
+            // Per-cluster cards (gated on visible so hidden DuplicatesView never instantiates thousands of cards on startup).
             Repeater {
-                model: view.groups
+                model: view.visible ? view.groups : []
 
                 Rectangle {
                     id: card
@@ -262,7 +262,7 @@ Item {
                             spacing: 12
 
                             Repeater {
-                                model: card.items
+                                model: view.visible ? card.items : []
 
                                 Item {
                                     id: tile
@@ -286,9 +286,9 @@ Item {
                                             Image {
                                                 anchors.fill: parent
                                                 anchors.margins: 1
-                                                source: tile.modelData.previewUrl
+                                                source: !view.visible ? "" : (tile.modelData.previewUrl
                                                     ? tile.modelData.previewUrl
-                                                    : (tile.modelData.key ? "image://thumb/256/" + tile.modelData.key : "")
+                                                    : (tile.modelData.key ? "image://photo/256/" + tile.modelData.key : ""))
                                                 sourceSize: Qt.size(296, 244)
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
