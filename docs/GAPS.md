@@ -55,7 +55,27 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Polish, Clipboard, Settings Race, 15-App Visual Audit, Multi-Screen, A11y/Korean & Real Packages (`Rounds ACS–ACX`)
+### Next — Full Test Suite Green & Real KWin VM Verification (`Rounds ACY–ADD`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` now means the **full repo test run** + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, real kernel, systemd, logind, `/dev/dri/card0`, software OpenGL, passwordless sudo, `bun`, `spectacle`, `ydotool`): **`kwin vm`** (add `"kwin vm"` results next to `T1–T10` in `docs/TENET-CHECKLIST.md` where applicable, leaving the `[ ]` `T` checkboxes unmarked for `tenet`).
+
+- [x] **0. Full repo test sweep green (`Round ACY` — `72/72` test files, `1,001` pass, `0` fail, `0` skip under plain `bun test` + `bun run build`)**:
+  - Swept all 72 `*.test.ts` files across the entire repo one by one; initial baseline had `970 pass / 31 fail` across 4 files (`files_advanced_homes`, `typography_widths`, `wired_windows`, `security_controls`).
+  - **Real code fixes**:
+    - `mail/qml/RemindMeSheet.qml`: selecting a past date dimmed the `Schedule` button (`enabled: root.canSchedule`) without showing `"Choose a future date and time."` in `validationError` (`pastErrorLabel`), and clicking the disabled button never triggered `attemptSchedule()`; updated `onSelectedEpochMsChanged` & `onIsPastSelectionChanged` to surface `"Choose a future date and time."` immediately when a past date is selected and clear it when a future date is chosen.
+    - `mail/src/store.cpp` & `mail/src/imap_client.cpp`: guarded macOS `#if defined(__APPLE__) && !defined(explicit_bzero)` so any external macro override cannot clash with the built-in volatile-loop `explicit_bzero`.
+  - **Test fixes (zero checks loosened)**:
+    - `tools/gen/security_controls.test.ts`: removed 9 obsolete `-Dexplicit_bzero*` / `bzero_shim.h` overrides so all 9 real compiled Mail/Photos/Notes/Calendar/Messages C++ data-safety tests (`UL`, `UQ+UV+UW`, `VD`, `VE`, `UR`, `VS+WK`, `VT`, `XE`, `XJ`) compile and pass against the real production `explicit_bzero`; updated Round `SO` to assert all **6** crash-safe pre-send (`attempted: true`) + post-send checkpoints; added `shell/settings_sync.mjs` + `preload`/`saved`/`saveFailed` stub members to Round `VR`; updated Round `WA` static check to qualified `controlsMenu.hasTracks`/`controlsMenu.hasQueue`; updated Round `XB` FontBook stub & clicked OK to dismiss the first queued alert (Round `YU`) so the second queued alert displays; added explicit `60000` per-test timeouts on the 22 slow compiled-C++/qmltestrunner tests.
+    - `tools/gen/wired_windows.test.ts`: completed the fake `App`/`MailStore` stubs for Mail (`decorate`, `shown`, `initialAttachments`, `initialMailto`, `isMailFileArg`, `saveError`, `syncError`) and added explicit `60000` timeouts to multi-sheet `qmltestrunner` tests (`18/18` pass).
+    - `tools/gen/files_advanced_homes.test.ts`: updated `m_settings.sync()` check to assert `prefs.cpp` calls `FolderViewPrefs::syncIfContentsChanged(` AND `files/src/folderview.h` calls `settings.sync();` (`9/9` pass).
+    - `tools/gen/typography_widths.test.ts`: accepted `shell/Label.qml`'s binding-loop-free `property int _opsz:` alongside `readonly property int _opsz:` (`4/4` pass).
+- [ ] **1. Single VM session screenshot/drive command (`Round ACZ` — `kwin vm`)**: One command in `tools/` (like `sway-shot.sh`) that starts the real session through `startambrosia`, runs a mouse/keyboard script (`ydotool`), and captures a picture (`spectacle`).
+- [ ] **2. Real Arch packages in VM `/` (`Round ADA` — `kwin vm`)**: Build all 24 packages in the VM, install into `/` with `sudo`, let live hooks and keyring run, reboot into the login screen and log in, upgrade, reboot again, remove, and reinstall so all subsequent work runs from installed packages (not `~/stage`).
+- [ ] **3. Real KWin interactions sway couldn't show (`Round ADB` — `kwin vm`)**: `Tab`/`Escape` in Control Center & Notification Center, `Cmd-Tab`, Mission Control, minimise to Dock, full screen, snapping, resizing, inactive windows, shortcuts, screenshots, lock & unlock, log out, and `ambrosia-input` typing into real apps with real mouse & keys.
+- [ ] **4. Real KWin Liquid Glass (`Round ADC` — `kwin vm`)**: Verify `ambrosia_glass` loads and draws behind windows, bars, menus, and Dock in Light & Dark over a busy wallpaper; compare with `out/ref/` macOS references (ignoring frame rate).
+- [ ] **5. `docs/TENET-CHECKLIST.md` sweep (`Round ADD` — `kwin vm`)**: Run every item the KWin VM can answer, fix failures, and record `kwin vm` results beside `T1–T10` while keeping the `T` checkboxes unmarked for `tenet`.
+
+### Completed — Polish, Clipboard, Settings Race, 15-App Visual Audit, Multi-Screen, A11y/Korean & Real Packages (`Rounds ACS–ACX`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kind for headless software Wayland runs (`sway` + `pixman` + `grim` + `swaymsg` + `wtype` + `wl-clipboard` + `noto-fonts-emoji` on `alarm@100.74.137.16:2223`): **`sway container`** (`T1–T10` stay unmarked).
 

@@ -8,7 +8,7 @@
 #include <cstring>
 #include <strings.h>
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(explicit_bzero)
 static inline void explicit_bzero(void *ptr, size_t len)
 {
     volatile unsigned char *p = static_cast<volatile unsigned char *>(ptr);

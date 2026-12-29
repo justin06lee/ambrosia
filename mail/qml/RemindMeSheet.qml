@@ -33,7 +33,19 @@ Item {
     readonly property bool isPastSelection: disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now())
     readonly property bool canSchedule: !isPastSelection
 
-    onSelectedEpochMsChanged: if (!isPastSelection && validationError !== "") validationError = ""
+    onSelectedEpochMsChanged: {
+        const past = disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now());
+        if (past)
+            validationError = "Choose a future date and time.";
+        else if (validationError !== "")
+            validationError = "";
+    }
+    onIsPastSelectionChanged: {
+        if (isPastSelection)
+            validationError = "Choose a future date and time.";
+        else if (validationError !== "")
+            validationError = "";
+    }
 
     function attemptSchedule() {
         if (disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now())) {
