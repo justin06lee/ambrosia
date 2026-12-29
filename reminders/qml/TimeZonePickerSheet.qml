@@ -306,20 +306,39 @@ Item {
 
         // Cancel (515, 378, 72×24)
         Rectangle {
+            objectName: "cancelBtn"
             x: 515; y: 378; width: 72; height: 24; radius: 7
+            activeFocusOnTab: true
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#017aff"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK (599, 378, 72×24)
         Rectangle {
+            objectName: "okBtn"
             x: 599; y: 378; width: 72; height: 24; radius: 7
+            activeFocusOnTab: true
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: activeFocus ? 2 : 0
+            border.color: "#017aff"
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
 
-    Keys.onEscapePressed: dismiss()
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.dropdownOpen
+        target: card
+    }
+    Keys.onEscapePressed: { if (sheet.dropdownOpen) sheet.dropdownOpen = false; else dismiss(); }
 }

@@ -586,9 +586,13 @@ Item {
             x: 182.5; y: 283
             width: 66; height: 24
             radius: 6
+            activeFocusOnTab: true
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: root.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#017aff" : root.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; root.cancelled(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; root.cancelled(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; root.cancelled(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -630,10 +634,15 @@ Item {
             x: 256.5; y: 283
             width: 80.5; height: 24
             radius: 5.5
+            enabled: root.canSchedule
+            activeFocusOnTab: true
             opacity: root.canSchedule ? 1.0 : 0.45
             color: schedMa.pressed && root.canSchedule ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: root.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#93b3f7" : root.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; root.attemptSchedule(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -654,9 +663,13 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: root.visible
+        target: root
+    }
     Keys.onEscapePressed: root.cancelled()
     Keys.onReturnPressed: root.attemptSchedule()
-    Keys.onEnterPressed: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+    Keys.onEnterPressed: root.attemptSchedule()
     Keys.onLeftPressed: root.stepDay(-1)
     Keys.onRightPressed: root.stepDay(1)
     Keys.onUpPressed: root.stepMinute(1)

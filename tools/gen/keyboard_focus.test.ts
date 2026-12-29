@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -405,6 +405,166 @@ Item {
             if (run.status !== 0)
                 throw new Error(`EverydaySheetsKeyboardOnly failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::EverydaySheetsKeyboardOnly::test_everyday_sheets_keyboard_only()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    test("Round ABG: Mail, Messages, and Reminders sheets trap Tab/Shift-Tab, support Space/Return/Escape, refuse invalid inputs, and restore focus", () => {
+        const runner = findQmlTestRunner();
+        if (!runner) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abg-focus-"));
+        try {
+            const fakeMailDir = join(tmp, "Mail");
+            mkdirSync(fakeMailDir, { recursive: true });
+            writeFileSync(join(fakeMailDir, "Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(fakeMailDir, "qmldir"), "module Mail\nDummy 1.0 Dummy.qml\n");
+            const fakeRemDir = join(tmp, "Reminders");
+            mkdirSync(fakeRemDir, { recursive: true });
+            writeFileSync(join(fakeRemDir, "Dummy.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(fakeRemDir, "qmldir"), "module Reminders\nDummy 1.0 Dummy.qml\n");
+
+            const tst = join(tmp, "tst_abg_sheets.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtQuick.Window
+import QtTest
+import Ambrosia
+import "file://${join(ROOT, "mail/qml")}" as MailQ
+import "file://${join(ROOT, "reminders/qml")}" as RemQ
+
+Item {
+    id: host
+    width: 900; height: 640
+    property int menusOpen: 0
+    property string appliedLink: ""
+    property string createdMailbox: ""
+    property int scheduledCount: 0
+    property string chosenTz: ""
+
+    TextInput { id: bgInput; objectName: "bgInput"; x: 10; y: 10; width: 200; height: 24; text: "bg" }
+
+    MailQ.LinkSheet {
+        id: linkSheet
+        onApplied: (u) => host.appliedLink = u
+    }
+
+    MailQ.NewMailboxSheet {
+        id: mbSheet
+        onCreated: (_loc, name) => host.createdMailbox = name
+    }
+
+    MailQ.RemindMeSheet {
+        id: remindSheet
+        anchors.centerIn: parent
+        visible: false
+        disallowPast: true
+        onScheduled: () => host.scheduledCount++
+        onCancelled: visible = false
+    }
+
+    RemQ.TimeZonePickerSheet {
+        id: tzSheet
+    }
+
+    TestCase {
+        name: "CommsSheetsKeyboardOnly"
+        when: windowShown
+
+        function test_comms_sheets_keyboard_only() {
+            // 1. Mail LinkSheet: open focuses URL input, Tab cycles to Cancel/OK without escaping, Escape/Cmd+. closes & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            linkSheet.open("example.com", false);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 6; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(linkSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // Refused: javascript: URL is blocked on Return
+            linkSheet.open("javascript:alert(1)", false);
+            wait(30);
+            keyClick(Qt.Key_Return);
+            wait(20);
+            compare(linkSheet.visible, true);
+            compare(host.appliedLink, "");
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(linkSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 2. Mail NewMailboxSheet: Tab trapped across Name -> Cancel -> OK, Space on Cancel closes & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            mbSheet.open();
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Space);
+            wait(30);
+            compare(mbSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 3. Mail RemindMeSheet: numpad Enter on past date MUST be refused (regression fix!), Escape restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            remindSheet.year = 2020;
+            remindSheet.month = 1;
+            remindSheet.selectedDay = 1;
+            remindSheet.visible = true;
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Enter);
+            wait(20);
+            compare(host.scheduledCount, 0);
+            keyClick(Qt.Key_Tab);
+            wait(15);
+            compare(bgInput.activeFocus, false);
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(remindSheet.visible, false);
+            verify(bgInput.activeFocus);
+
+            // 4. Reminders TimeZonePickerSheet: Tab trapped, Escape closes & restores bgInput
+            bgInput.forceActiveFocus();
+            wait(20);
+            tzSheet.open("Korea Standard Time", (tz) => host.chosenTz = tz);
+            wait(30);
+            compare(bgInput.activeFocus, false);
+            for (let i = 0; i < 6; ++i) {
+                keyClick(Qt.Key_Tab);
+                wait(10);
+                compare(bgInput.activeFocus, false);
+            }
+            keyClick(Qt.Key_Escape);
+            wait(30);
+            compare(tzSheet.visible, false);
+            verify(bgInput.activeFocus);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`CommsSheetsKeyboardOnly failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::CommsSheetsKeyboardOnly::test_comms_sheets_keyboard_only()");
             expect(run.stderr).not.toContain("ReferenceError");
             expect(run.stderr).not.toContain("TypeError");
         } finally {

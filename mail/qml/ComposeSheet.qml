@@ -329,10 +329,9 @@ Rectangle {
     }
     Shortcut {
         sequences: ["Escape", "Ctrl+.", "Meta+."]
-        enabled: sheet.visible && !linkSheet.visible
+        enabled: sheet.visible && !linkSheet.visible && !sheet.customScheduleOpen
         onActivated: {
-            if (sheet.customScheduleOpen) sheet.customScheduleOpen = false;
-            else if (sheet.closeConfirmOpen) { sheet.closeConfirmOpen = false; sheet.closeCancelled(); }
+            if (sheet.closeConfirmOpen) { sheet.closeConfirmOpen = false; sheet.closeCancelled(); }
             else if (sheet.fromMenuOpen) sheet.fromMenuOpen = false;
             else if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
             else sheet.closeWithoutSending();
@@ -342,6 +341,7 @@ Rectangle {
     MouseArea { anchors.fill: parent; onClicked: {} }
 
     Rectangle {
+        id: card
         anchors.centerIn: parent
         width: 560
         height: 440
@@ -1034,5 +1034,12 @@ Rectangle {
                 drop.acceptProposedAction();
             }
         }
+    }
+
+    FocusTrap {
+        active: sheet.visible
+        paused: sheet.fromMenuOpen || sheet.sendLaterMenuOpen || sheet.closeConfirmOpen || sheet.customScheduleOpen || linkSheet.visible || bodyEdit.activeFocus
+        target: card
+        initialFocus: toField
     }
 }

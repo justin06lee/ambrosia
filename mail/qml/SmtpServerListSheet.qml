@@ -422,4 +422,8 @@ Rectangle {
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { objectName: "smtpOkBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
+    FocusTrap {
+        active: root.visible && !root.matchNib
+        target: root
+    }
 }

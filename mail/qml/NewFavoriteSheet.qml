@@ -326,4 +326,9 @@ Item {
             }
         }
     }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.menuOpen || sheet.helpOpen
+        target: card
+    }
 }

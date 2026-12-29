@@ -165,12 +165,18 @@ Item {
 
         // Remove Link button (x=20, y=108, w=101, h=24, r=7)
         Rectangle {
+            objectName: "removeLinkBtn"
             x: 20; y: 108; width: 101; height: 24; radius: 7
+            enabled: sheet.canRemove
+            activeFocusOnTab: true
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canRemove ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#017aff" : sheet.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; if (sheet.canRemove) { sheet.visible = false; sheet.removed(); } }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; if (sheet.canRemove) { sheet.visible = false; sheet.removed(); } }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; if (sheet.canRemove) { sheet.visible = false; sheet.removed(); } }
             Text {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -1
@@ -197,10 +203,15 @@ Item {
 
         // Cancel button (x=189, y=108, w=72, h=24, r=7)
         Rectangle {
+            objectName: "cancelBtn"
             x: 189; y: 108; width: 72; height: 24; radius: 7
+            activeFocusOnTab: true
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#017aff" : sheet.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -221,12 +232,18 @@ Item {
 
         // OK button (x=273, y=108, w=72, h=24, r=7)
         Rectangle {
+            objectName: "okBtn"
             x: 273; y: 108; width: 72; height: 24; radius: 7
+            enabled: sheet.canConfirm
+            activeFocusOnTab: true
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#93b3f7" : sheet.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -248,5 +265,16 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        target: card
+        initialFocus: urlInput
+        selectInitialText: true
+    }
     Keys.onEscapePressed: sheet.dismiss()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
 }

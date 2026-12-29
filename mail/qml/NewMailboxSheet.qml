@@ -399,10 +399,15 @@ Item {
 
         // Cancel button (x=254, y=172, w=66, h=24, radius=7)
         Rectangle {
+            objectName: "cancelBtn"
             x: 254; y: 172; width: 66; height: 24; radius: 7
+            activeFocusOnTab: true
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#017aff" : sheet.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -423,12 +428,18 @@ Item {
 
         // OK button (x=332, y=172, w=66, h=24, radius=7)
         Rectangle {
+            objectName: "okBtn"
             x: 332; y: 172; width: 66; height: 24; radius: 7
+            enabled: sheet.canCreate
+            activeFocusOnTab: true
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canCreate ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-            border.color: sheet.fieldRim
+            border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: activeFocus ? "#93b3f7" : sheet.fieldRim
+            Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
+            Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
@@ -450,6 +461,12 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.locOpen || sheet.helpOpen
+        target: card
+        initialFocus: nameInput
+    }
     Keys.onEscapePressed: {
         if (sheet.locOpen) sheet.locOpen = false;
         else if (sheet.helpOpen) sheet.helpOpen = false;

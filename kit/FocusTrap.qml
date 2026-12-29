@@ -152,7 +152,10 @@ Item {
     function restoreSavedFocus() {
         const prev = _savedFocus;
         _savedFocus = null;
-        if (!returnFocusOnClose || !prev)
+        if (!returnFocusOnClose || !prev || menusBusy)
+            return;
+        const cur = Window.window ? Window.window.activeFocusItem : null;
+        if (cur && !isInsideTarget(cur))
             return;
         try {
             if (prev.visible && prev.enabled && typeof prev.forceActiveFocus === "function")
@@ -168,7 +171,7 @@ Item {
             const cur = Window.window ? Window.window.activeFocusItem : null;
             _savedFocus = (cur && !isInsideTarget(cur)) ? cur : null;
             Qt.callLater(() => {
-                if (trap.active && !trap.hasFocusInside)
+                if (trap.active && !trap.paused && !trap.menusBusy && !trap.hasFocusInside)
                     trap.focusFirst();
             });
         } else if (!active && _wasActive) {
@@ -184,7 +187,7 @@ Item {
         if (active && !_wasActive) {
             _wasActive = true;
             Qt.callLater(() => {
-                if (trap.active && !trap.hasFocusInside)
+                if (trap.active && !trap.paused && !trap.menusBusy && !trap.hasFocusInside)
                     trap.focusFirst();
             });
         }
