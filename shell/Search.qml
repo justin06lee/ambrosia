@@ -1067,11 +1067,13 @@ PanelWindow {
         pointer = undefined;
         if (open) {
             field.forceActiveFocus();
+            Qt.callLater(() => { if (search.open) field.forceActiveFocus(); });
             if (!localScanner.running) localScanner.running = true;
             if (!sysStatusReader.running) sysStatusReader.running = true;
             if (!entropyReader.running) entropyReader.running = true;
         }
     }
+    onVisibleChanged: if (visible && open) field.forceActiveFocus()
     onResultsChanged: current = 0
 
     MouseArea {

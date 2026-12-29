@@ -756,12 +756,13 @@ Item {
         }
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -2
+            anchors.margins: -3
+            z: 5
             visible: mod.focused
-            radius: mod.radius + 2
+            radius: mod.radius + 3
             color: "transparent"
-            border.width: 2
-            border.color: Qt.rgba(1, 1, 1, 0.85)
+            border.width: 2.5
+            border.color: Theme.accent.bg
         }
     }
 
@@ -893,12 +894,13 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -2
+            anchors.margins: -3
+            z: 5
             visible: circ.focused
-            radius: (circ.width + 4) / 2
+            radius: (circ.width + 6) / 2
             color: "transparent"
-            border.width: 2
-            border.color: Qt.rgba(1, 1, 1, 0.85)
+            border.width: 2.5
+            border.color: Theme.accent.bg
         }
 
         Glass {

@@ -262,8 +262,8 @@ QS_BIN="$STAGE/usr/bin/quickshell"
 [ -x "$QS_BIN" ] || QS_BIN="$(command -v quickshell || command -v qs)"
 SHELL_PATH="$STAGE/usr/share/ambrosia/shell"
 
-export LANG=C.UTF-8
-export LC_ALL=C.UTF-8
+export LANG="${AMBROSIA_LANG:-C.UTF-8}"
+export LC_ALL="${AMBROSIA_LANG:-C.UTF-8}"
 export HOME="$SCRATCH_HOME"
 export XDG_CONFIG_HOME="$SCRATCH_HOME/.config"
 export XDG_DATA_HOME="$SCRATCH_HOME/.local/share"

@@ -927,9 +927,10 @@ PanelWindow {
         return clockDatePart === "" ? time : clockDatePart + "  " + time;
     }
     readonly property string clockDisplayText: {
+        const loc = Qt.locale();
         if (Settings.clockAnalog)
-            return clockDatePart === "" ? "" : Qt.formatDateTime(clock.date, clockDatePart);
-        const formatted = Qt.formatDateTime(clock.date, clockFormat);
+            return clockDatePart === "" ? "" : loc.toString(clock.date, clockDatePart);
+        const formatted = loc.toString(clock.date, clockFormat);
         if (Settings.clockFlash && (clock.date.getSeconds() % 2 === 1))
             return formatted.replace(/:/g, "\u2008");
         return formatted;
