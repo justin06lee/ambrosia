@@ -387,7 +387,7 @@ Item {
         readonly property bool wide: toolbar.searchOpen
         x: toolbar.width - Look.searchEnd - width
         y: Look.circleY
-        width: wide ? Math.min(Look.searchWidth, toolbar.width - (switcher.x + switcher.width) - 20) : Look.circle
+        width: wide ? Math.max(Look.circle, Math.min(Look.searchWidth, toolbar.width - (switcher.x + switcher.width) - 20)) : Look.circle
         height: Look.circle
         Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
         Item {
@@ -412,7 +412,7 @@ Item {
                 id: field
                 visible: finder.wide
                 x: 35
-                width: parent.width - x - 30
+                width: Math.max(0, parent.width - x - 30)
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: Theme.uiFont

@@ -101,7 +101,7 @@ Item {
             TextInput {
                 id: field
                 x: 35
-                width: parent.width - x - 30
+                width: Math.max(0, parent.width - x - 30)
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: Theme.uiFont

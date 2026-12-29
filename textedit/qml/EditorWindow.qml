@@ -2659,7 +2659,7 @@ Window {
                 text: win.name
                 font.weight: 700
                 elide: Text.ElideMiddle
-                width: Math.min(implicitWidth, win.width - parent.x - 104)
+                width: Math.min(implicitWidth, Math.max(0, win.width - parent.x - (win.edited ? 120 : 60)))
                 color: win.looksActive ? Look.title : Look.titleInactive
                 MouseArea {
                     anchors.fill: parent

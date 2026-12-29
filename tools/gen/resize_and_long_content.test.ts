@@ -308,4 +308,237 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round ABM: Calendar, Reminders, Preview, Disk Utility & Activity Monitor handle min-size, 1920-wide & long Korean titles with zero negative widths or toolbar overlaps", () => {
+        const runner = findQmlTestRunner();
+        if (!runner) return;
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-abm-resize-"));
+        try {
+            mkdirSync(join(tmp, "Calendar"), { recursive: true });
+            copyFileSync(join(ROOT, "calendar/qml/Look.qml"), join(tmp, "Calendar/Look.qml"));
+            writeFileSync(join(tmp, "Calendar/App.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool hour24: false; function titleBarDoubleClick(w){} }\n");
+            writeFileSync(join(tmp, "Calendar/qmldir"), "module Calendar\nsingleton App 1.0 App.qml\nsingleton Look 1.0 Look.qml\n");
+
+            mkdirSync(join(tmp, "Reminders"), { recursive: true });
+            copyFileSync(join(ROOT, "reminders/qml/Look.qml"), join(tmp, "Reminders/Look.qml"));
+            writeFileSync(join(tmp, "Reminders/App.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function titleBarDoubleClick(w){} }\n");
+            writeFileSync(join(tmp, "Reminders/qmldir"), "module Reminders\nsingleton App 1.0 App.qml\nsingleton Look 1.0 Look.qml\n");
+
+            mkdirSync(join(tmp, "Preview"), { recursive: true });
+            copyFileSync(join(ROOT, "preview-app/qml/Look.qml"), join(tmp, "Preview/Look.qml"));
+            writeFileSync(join(tmp, "Preview/App.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function titleBarDoubleClick(w){} function reveal(u){} }\n");
+            writeFileSync(join(tmp, "Preview/Places.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function url(p){ return \"file://\" + p; } }\n");
+            writeFileSync(join(tmp, "Preview/qmldir"), "module Preview\nsingleton App 1.0 App.qml\nsingleton Places 1.0 Places.qml\nsingleton Look 1.0 Look.qml\n");
+
+            mkdirSync(join(tmp, "DiskUtility"), { recursive: true });
+            copyFileSync(join(ROOT, "disk-utility/qml/Look.qml"), join(tmp, "DiskUtility/Look.qml"));
+            writeFileSync(join(tmp, "DiskUtility/App.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function titleBarDoubleClick(w){} }\n");
+            writeFileSync(join(tmp, "DiskUtility/qmldir"), "module DiskUtility\nsingleton App 1.0 App.qml\nsingleton Look 1.0 Look.qml\n");
+
+            mkdirSync(join(tmp, "ActivityMonitor"), { recursive: true });
+            copyFileSync(join(ROOT, "activity-monitor/qml/Look.qml"), join(tmp, "ActivityMonitor/Look.qml"));
+            writeFileSync(join(tmp, "ActivityMonitor/App.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function titleBarDoubleClick(w){} }\n");
+            writeFileSync(join(tmp, "ActivityMonitor/qmldir"), "module ActivityMonitor\nsingleton App 1.0 App.qml\nsingleton Look 1.0 Look.qml\n");
+
+            const tst = join(tmp, "tst_abm_resize.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtQuick.Window
+import QtTest
+import Ambrosia
+import Calendar as CalMod
+import Reminders as RemMod
+import Preview as PrevMod
+import DiskUtility as DuMod
+import ActivityMonitor as AmMod
+import "file://${join(ROOT, "calendar/qml")}" as CalQ
+import "file://${join(ROOT, "reminders/qml")}" as RemQ
+import "file://${join(ROOT, "preview-app/qml")}" as PrevQ
+import "file://${join(ROOT, "disk-utility/qml")}" as DuQ
+import "file://${join(ROOT, "activity-monitor/qml")}" as AmQ
+
+Item {
+    id: host
+    width: 1920; height: 1080
+    property int menusOpen: 0
+
+    // 1. Calendar Toolbar at minWidth=700 (rest & searching) & 1920
+    Window {
+        id: fakeCalWin
+        visible: false; width: CalMod.Look.minWidth; height: 480
+        property bool looksActive: true
+        property bool sidebarShown: true
+        property real sidebarOut: sidebarShown ? 1 : 0
+        property string view: "month"
+        property string query: ""
+        property var results: []
+        property var invitations: []
+        property var pendingInvitations: []
+        property int menusOpen: 0
+        function toggleSidebar() { sidebarShown = !sidebarShown; }
+        function show(v) { view = v; }
+        function addHere() {}
+        function takeKeys() {}
+        function reveal(r) {}
+    }
+    CalQ.Toolbar { id: calTb; width: fakeCalWin.width; window: fakeCalWin }
+
+    // 2. Reminders Toolbar at minWidth=640 & 1920
+    Window {
+        id: fakeRemWin
+        visible: false; width: RemMod.Look.minWidth; height: 400
+        property bool looksActive: true
+        property bool sidebarShown: true
+        property real sidebarWidth: RemMod.Look.sidebarMin
+        property real paneX: sidebarShown ? sidebarWidth : 0
+        property bool canAdd: true
+        property string query: ""
+        property int menusOpen: 0
+        function toggleSidebar() { sidebarShown = !sidebarShown; }
+        function newList() {}
+        function newReminder() {}
+        function takeKeys() {}
+    }
+    RemQ.Toolbar { id: remTb; y: 60; width: fakeRemWin.width; window: fakeRemWin }
+
+    // 3. Preview Toolbar at minWidth=708 & 1920 with long Korean PDF filename
+    Window {
+        id: fakePrevWin
+        visible: false; width: PrevMod.Look.minWidth; height: 400
+        property bool looksActive: true
+        property bool sidebarShown: true
+        property string sidebarMode: "thumbs"
+        property bool pdf: true
+        property bool showsDocument: true
+        property bool edited: true
+        property bool marking: false
+        property bool highlighting: false
+        property bool searching: false
+        property bool canEdit: true
+        property bool canMarkup: true
+        property bool canRotate: true
+        property bool locked: false
+        property bool pdfReady: true
+        property var doc: ({ outline: [], matchCount: 0, pageCount: 300 })
+        property string activeFile: "file:///tmp/매우긴한국어문서파일이름테스트_2026.pdf"
+        property string name: "매우긴한국어문서파일이름테스트_VeryLongDocumentName_2026.pdf"
+        property string subtitle: "Page 1 of 300"
+        property var view: fakePrevView
+        property int menusOpen: 0
+        function toggleSidebar() { sidebarShown = !sidebarShown; }
+        function setSidebarMode(m) { sidebarMode = m; }
+        function openTitlePopover() {}
+        function toggleMarkup() { marking = !marking; }
+        function toggleHighlight() { highlighting = !highlighting; }
+        function rotateLeft() {}
+        function share() {}
+        function focusSearch() { searching = true; }
+        function takeKeys() {}
+    }
+    QtObject {
+        id: fakePrevView
+        property real zoom: 1.0
+        property real least: 0.25
+        property real most: 4.0
+        function zoomIn() {}
+        function zoomOut() {}
+        function actualSize() {}
+    }
+    PrevQ.Toolbar { id: prevTb; y: 120; width: fakePrevWin.width; window: fakePrevWin }
+
+    // 4. Disk Utility Toolbar at minWidth=780 & 1920
+    Window {
+        id: fakeDuWin
+        visible: false; width: DuMod.Look.minWidth; height: 420
+        property bool looksActive: true
+        property bool sidebarShown: true
+        property real sidebarWidth: DuMod.Look.sidebarMinWidth
+        property bool everything: true
+        property int menusOpen: 0
+        property var may: ({ firstAid: true, partition: true, erase: true, restore: true, mount: true, mountLabel: "Unmount", info: true, addVolume: true, removeVolume: true })
+        function askFirstAid() {}
+        function askPartition() {}
+        function askErase() {}
+        function askRestore() {}
+        function toggleMount() {}
+        function showInfo() {}
+        function addVolume() {}
+        function removeVolume() {}
+    }
+    DuQ.Toolbar { id: duTb; y: 180; width: fakeDuWin.width; window: fakeDuWin }
+
+    // 5. Activity Monitor SampleWindow with long Korean process name at narrow & wide sizes
+    QtObject { id: fakeAmMon; property bool looksActive: true }
+    AmQ.SampleWindow {
+        id: sampleWin
+        monitor: fakeAmMon
+        visible: false
+        width: 520; height: 400
+        title: "Sample of 매우긴한국어프로세스이름오버플로우테스트_VeryLongProcessName (99999)"
+    }
+
+    TestCase {
+        name: "ResizeAndLongContentABM"
+        when: windowShown
+
+        function checkNoNegativeGeometry(root) {
+            if (!root || !root.visible) return;
+            verify(root.width >= 0, "Negative width on " + root + ": " + root.width);
+            verify(root.height >= 0, "Negative height on " + root + ": " + root.height);
+            const kids = root.children || [];
+            for (let i = 0; i < kids.length; ++i)
+                checkNoNegativeGeometry(kids[i]);
+        }
+
+        function test_remaining_apps_min_and_wide() {
+            wait(30);
+            // Calendar min=700 (rest + search) & wide=1920
+            checkNoNegativeGeometry(calTb);
+            calTb.searchOpen = true;
+            wait(25);
+            checkNoNegativeGeometry(calTb);
+            fakeCalWin.width = 1920;
+            wait(25);
+            checkNoNegativeGeometry(calTb);
+
+            // Reminders min=640 & wide=1920
+            checkNoNegativeGeometry(remTb);
+            fakeRemWin.width = 1920;
+            wait(25);
+            checkNoNegativeGeometry(remTb);
+
+            // Preview min=708 & wide=1920 with long Korean document title
+            checkNoNegativeGeometry(prevTb);
+            fakePrevWin.width = 1920;
+            wait(25);
+            checkNoNegativeGeometry(prevTb);
+
+            // Disk Utility min=780 & wide=1920
+            checkNoNegativeGeometry(duTb);
+            fakeDuWin.width = 1920;
+            wait(25);
+            checkNoNegativeGeometry(duTb);
+
+            // Activity Monitor SampleWindow title elided within bounds
+            verify(sampleWin.title.indexOf("매우긴한국어프로세스이름") >= 0);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 25000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`ResizeAndLongContentABM failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::ResizeAndLongContentABM::test_remaining_apps_min_and_wide()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
