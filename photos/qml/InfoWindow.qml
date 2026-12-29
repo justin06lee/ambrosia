@@ -5,20 +5,19 @@ import Ambrosia
 import Photos
 import "photos.mjs" as Logic
 
-// Info (Window ▸ Info, ⌘I): a small panel that says what the chosen
-// picture is, as a Mac's does: a title that can be given it, its file's
-// name, when it was taken; in a well what took it and how (the camera
-// and lens, its size in pixels and on disk, and the exposure: only what
-// its file says); and the folder it lies in. With several chosen, or
-// none, it says so. The layout is ours in a Mac's manner (its own was
-// not measured).
+// Info (Window ▸ Info, ⌘I): floating metadata inspector matched to macOS 27.3
+// Golden Gate Photos' IPXInfoSummaryContainerView & IPXMetadataEditor* nibs
+// (280 pt wide: Title + Favorite heart, Caption, Date + Adjust, Filename,
+// 260 pt borderless camera/EXIF summary box, Keywords & folder path).
 Window {
     id: panel
+    objectName: "photoInfoWindow"
 
     // The PhotosWindow it is about.
     required property var window
     readonly property var paths: { window.pickRevision; window.showing; return visible ? window.targets() : []; }
     readonly property var about: { Library.revision; return paths.length === 1 ? Library.info(paths[0]) : ({}); }
+    readonly property bool isFavorite: { Library.revision; return one && panel.about.path ? Boolean(Library.isFavorite(panel.about.path)) : false; }
     readonly property var multiSummary: {
         Library.revision;
         if (paths.length <= 1)
@@ -49,9 +48,28 @@ Window {
     readonly property var exposure: [about.iso, about.focal, about.ev, about.aperture, about.shutter].filter(each => each !== undefined)
     property int menusOpen: 0
     readonly property bool looksActive: active || menusOpen > 0 || App.active
-    onActiveChanged: if (active) menusOpen = 0
+    property bool flushing: false
+    function flushEdits() {
+        if (flushing)
+            return;
+        flushing = true;
+        try {
+            title.keep();
+            captionField.keep();
+            kwInput.keep();
+        } finally {
+            flushing = false;
+        }
+    }
+    onActiveChanged: {
+        if (active)
+            menusOpen = 0;
+        else
+            flushEdits();
+    }
+    onClosing: flushEdits()
     readonly property int bar: 32
-    readonly property int tall: bar + (one ? column.height + 28 : many ? multiColumn.height + 28 : 96)
+    readonly property int tall: bar + (one ? column.implicitHeight + 20 : many ? multiColumn.implicitHeight + 20 : 96)
 
     // As tall as what it says, and no other size (as Preview's inspector).
     function fit() {
@@ -67,10 +85,10 @@ Window {
     // KWin keeps its place under this name (../kit/placing.h).
     property string frameName: "info"
 
-    width: 300
+    width: 280
     height: 200
-    minimumWidth: 300
-    maximumWidth: 300
+    minimumWidth: 280
+    maximumWidth: 280
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     title: "Info"
@@ -389,23 +407,27 @@ Window {
         Column {
             id: column
             visible: panel.one
-            x: 16
-            y: panel.bar + 10
-            width: parent.width - 32
-            spacing: 2
+            x: 10
+            y: panel.bar + 8
+            width: parent.width - 20
+            spacing: 4
 
-            // The title: typed here, kept by the library.
+            // Title + Favorite heart (IPXMetadataEditorTitleViewController)
             Item {
                 width: parent.width
-                height: 24
+                height: 22
                 TextInput {
                     id: title
-                    width: parent.width
+                    objectName: "photoInfoTitleInput"
+                    x: 4
+                    width: parent.width - 30
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     font.family: Theme.uiFont
-                    font.pixelSize: 15
-                    font.weight: 700
+                    font.pixelSize: 13
+                    font.weight: 600
+                    font.letterSpacing: Theme.trackingFor(13)
+                    font.variableAxes: Theme.axesFor(13, Look.dark)
                     color: Look.title
                     selectionColor: Look.selection
                     selectedTextColor: Look.title
@@ -413,8 +435,6 @@ Window {
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Title"
-                    // What the field was filled with: only words typed
-                    // since are kept.
                     property string was: ""
                     property string whose: ""
                     function fill() {
@@ -431,6 +451,8 @@ Window {
                     Connections {
                         target: panel
                         function onAboutChanged() {
+                            if (panel.flushing)
+                                return;
                             if (title.whose !== (panel.about.path ?? ""))
                                 title.keep();
                             if (!title.activeFocus || title.whose !== (panel.about.path ?? ""))
@@ -453,133 +475,46 @@ Window {
                         renderType: Text.NativeRendering
                     }
                 }
+                Item {
+                    id: favBtn
+                    objectName: "photoInfoFavBtn"
+                    anchors.right: parent.right
+                    anchors.rightMargin: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 22
+                    Accessible.role: Accessible.Button
+                    Accessible.name: panel.isFavorite ? "Remove from Favorites" : "Add to Favorites"
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: panel.isFavorite ? "heartFill" : "heart"
+                        size: 14
+                        color: panel.isFavorite ? "#ff3b30" : (favHover.hovered ? Look.text : Look.second)
+                    }
+                    HoverHandler { id: favHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: panel.window.toggleFavorite() }
+                }
             }
-            Words {
-                width: parent.width
-                elide: Text.ElideMiddle
-                text: panel.about.name ?? ""
-            }
-            Words {
-                width: parent.width
-                elide: Text.ElideRight
-                visible: panel.about.taken !== undefined
-                text: panel.about.taken !== undefined ? Logic.dayTitle(panel.about.taken) + "  " + Logic.timeText(panel.about.taken, App.hour24) : ""
-                color: dateRowHover.hovered ? Look.text : Look.second
-                HoverHandler { id: dateRowHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: panel.window.openAdjustDateTime() }
-            }
-            Item { width: 1; height: 8 }
 
-            // What took it, and how.
+            // Caption right below Title (IPXMetadataEditorCaptionViewController)
             Rectangle {
                 width: parent.width
-                height: well.height
-                radius: 10
-                color: Look.well
-                border.width: 1
-                border.color: Look.wellLine
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    onClicked: photoInfoMenu.open()
-                }
-                Column {
-                    id: well
-                    width: parent.width
-                    Item {
-                        width: parent.width
-                        height: 30
-                        Label {
-                            x: 10
-                            width: parent.width - 20 - kind.width - 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            text: panel.about.camera ?? "No camera information"
-                            font.weight: 600
-                            color: panel.about.camera !== undefined ? Look.text : Look.second
-                        }
-                        // The file's kind, on a small plate.
-                        Rectangle {
-                            id: kind
-                            x: parent.width - width - 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: kindWords.implicitWidth + 10
-                            height: 16
-                            radius: 4
-                            color: Look.wellLine
-                            Words {
-                                id: kindWords
-                                anchors.centerIn: parent
-                                text: panel.about.kind ?? ""
-                                font.pixelSize: 10
-                                font.weight: 600
-                                color: Look.text
-                            }
-                        }
-                    }
-                    Words {
-                        x: 10
-                        width: parent.width - 20
-                        height: visible ? 18 : 0
-                        visible: panel.about.lens !== undefined
-                        elide: Text.ElideRight
-                        text: panel.about.lens ?? ""
-                    }
-                    Words {
-                        x: 10
-                        width: parent.width - 20
-                        height: 22
-                        elide: Text.ElideRight
-                        text: {
-                            const parts = [];
-                            // (A film: how long it is, not how many pixels.)
-                            if ((panel.about.duration ?? 0) > 0)
-                                parts.push(Logic.clock(panel.about.duration));
-                            else if ((panel.about.width ?? 0) > 0)
-                                parts.push(Logic.megapixels(panel.about.width, panel.about.height));
-                            if ((panel.about.width ?? 0) > 0)
-                                parts.push(panel.about.width + " × " + panel.about.height);
-                            parts.push(panel.about.bytes ?? "");
-                            return parts.join("    ");
-                        }
-                    }
-                    // The exposure, side by side under a line.
-                    Rectangle { visible: panel.exposure.length > 0; width: parent.width; height: 1; color: Look.wellLine }
-                    Row {
-                        visible: panel.exposure.length > 0
-                        width: parent.width
-                        height: visible ? 28 : 0
-                        Repeater {
-                            model: panel.exposure
-                            Item {
-                                required property string modelData
-                                required property int index
-                                width: well.width / Math.max(1, panel.exposure.length)
-                                height: 28
-                                Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.wellLine }
-                                Words { anchors.centerIn: parent; text: parent.modelData; color: Look.text }
-                            }
-                        }
-                    }
-                }
-            }
-            Item { width: 1; height: 8 }
-            // Caption (persisted in library.json and searchable)
-            Rectangle {
-                width: parent.width
-                height: Math.max(28, captionField.contentHeight + 10)
-                radius: 7
-                color: Look.well
-                border.width: 1
-                border.color: captionField.activeFocus ? Theme.accent.bg : Look.wellLine
+                height: Math.max(24, captionField.contentHeight + 8)
+                radius: 6
+                color: captionField.activeFocus ? Look.well : "transparent"
+                border.width: captionField.activeFocus ? 1 : 0
+                border.color: Theme.accent.bg
                 TextEdit {
                     id: captionField
-                    x: 8
-                    y: 5
-                    width: parent.width - 16
+                    objectName: "photoInfoCaptionInput"
+                    x: 4
+                    y: 4
+                    width: parent.width - 8
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.letterSpacing: Theme.trackingFor(12)
+                    font.variableAxes: Theme.axesFor(12, Look.dark)
                     color: Look.text
                     selectionColor: Look.selection
                     selectedTextColor: Look.text
@@ -601,6 +536,8 @@ Window {
                     Connections {
                         target: panel
                         function onAboutChanged() {
+                            if (panel.flushing)
+                                return;
                             if (captionField.whose !== (panel.about.path ?? ""))
                                 captionField.keep();
                             if (!captionField.activeFocus || captionField.whose !== (panel.about.path ?? ""))
@@ -624,7 +561,207 @@ Window {
                     }
                 }
             }
-            Item { width: 1; height: 6 }
+
+            // Date + explicit "Adjust" button (IPXMetadataEditorDateViewController)
+            Item {
+                visible: panel.about.taken !== undefined
+                width: parent.width
+                height: 18
+                Words {
+                    x: 4
+                    width: parent.width - adjustBtn.width - 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    color: Look.text
+                    text: panel.about.taken !== undefined ? Logic.dayTitle(panel.about.taken) + " at " + Logic.timeText(panel.about.taken, App.hour24) : ""
+                }
+                Words {
+                    id: adjustBtn
+                    objectName: "photoInfoAdjustBtn"
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Adjust"
+                    font.pixelSize: 11
+                    font.weight: 500
+                    color: adjustHover.hovered ? Theme.accent.bg : Look.second
+                    HoverHandler { id: adjustHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: panel.window.openAdjustDateTime() }
+                }
+            }
+
+            // Filename (IPXMetadataEditorFilenameViewController)
+            Words {
+                x: 4
+                width: parent.width - 8
+                elide: Text.ElideMiddle
+                font.pixelSize: 12
+                color: Look.second
+                text: panel.about.name ?? ""
+            }
+            Item { width: 1; height: 4 }
+
+            // Camera / EXIF summary box matched to macOS 27.3 IPXInfoSummaryContainerView (260 pt, soft borderless card)
+            Rectangle {
+                id: summaryCard
+                width: parent.width
+                height: well.height + 12
+                radius: 10
+                color: Look.dark ? "#2f2d2c" : "#ebebeb"
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Look.dark ? "#6e6c6a" : "#8c8c8c"
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onClicked: photoInfoMenu.open()
+                }
+                Column {
+                    id: well
+                    x: 6
+                    y: 6
+                    width: parent.width - 12
+                    spacing: 2
+
+                    Item {
+                        width: parent.width
+                        height: 18
+                        Text {
+                            x: 0
+                            width: parent.width - kind.width - 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: panel.about.camera ?? "No camera information"
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            font.weight: 400
+                            font.letterSpacing: Theme.trackingFor(12)
+                            font.variableAxes: Theme.axesFor(12, Look.dark)
+                            color: panel.about.camera !== undefined ? (Look.dark ? "#f2f2f2" : "#111111") : Look.second
+                            renderType: Text.NativeRendering
+                        }
+                        Rectangle {
+                            id: kind
+                            visible: (panel.about.kind ?? "") !== ""
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: kindWords.implicitWidth + 8
+                            height: 15
+                            radius: 3.5
+                            color: Look.dark ? "#464443" : "#dcdcdc"
+                            Words {
+                                id: kindWords
+                                anchors.centerIn: parent
+                                text: panel.about.kind ?? ""
+                                font.pixelSize: 9
+                                font.weight: 600
+                                color: Look.dark ? "#f0f0f0" : "#222222"
+                            }
+                        }
+                    }
+
+                    Text {
+                        width: parent.width
+                        height: visible ? 17 : 0
+                        visible: panel.about.lens !== undefined
+                        elide: Text.ElideRight
+                        text: panel.about.lens ?? ""
+                        textFormat: Text.PlainText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.weight: 400
+                        font.letterSpacing: Theme.trackingFor(12)
+                        font.variableAxes: Theme.axesFor(12, Look.dark)
+                        color: Look.dark ? "#f2f2f2" : "#111111"
+                        renderType: Text.NativeRendering
+                    }
+
+                    Row {
+                        width: parent.width
+                        height: 18
+                        spacing: 12
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: text !== ""
+                            text: (panel.about.duration ?? 0) > 0
+                                ? Logic.clock(panel.about.duration)
+                                : ((panel.about.width ?? 0) > 0 ? Logic.megapixels(panel.about.width, panel.about.height) : "")
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            font.weight: 400
+                            font.letterSpacing: Theme.trackingFor(12)
+                            font.variableAxes: Theme.axesFor(12, Look.dark)
+                            color: Look.dark ? "#f2f2f2" : "#111111"
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: (panel.about.width ?? 0) > 0
+                            text: (panel.about.width ?? 0) > 0 ? (panel.about.width + " x " + panel.about.height) : ""
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            font.weight: 400
+                            font.letterSpacing: Theme.trackingFor(12)
+                            font.variableAxes: Theme.axesFor(12, Look.dark)
+                            color: Look.dark ? "#f2f2f2" : "#111111"
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: (panel.about.bytes ?? "") !== ""
+                            text: panel.about.bytes ?? ""
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            font.weight: 400
+                            font.letterSpacing: Theme.trackingFor(12)
+                            font.variableAxes: Theme.axesFor(12, Look.dark)
+                            color: Look.dark ? "#f2f2f2" : "#111111"
+                            renderType: Text.NativeRendering
+                        }
+                    }
+
+                    // Exposure row (ISO / focal / EV / aperture / shutter, 10 pt)
+                    Rectangle {
+                        visible: panel.exposure.length > 0
+                        width: parent.width
+                        height: 0.5
+                        color: Look.dark ? "#434140" : "#dadada"
+                    }
+                    Row {
+                        visible: panel.exposure.length > 0
+                        width: parent.width
+                        height: visible ? 17 : 0
+                        spacing: 0
+                        Repeater {
+                            model: panel.exposure
+                            Item {
+                                required property string modelData
+                                required property int index
+                                width: well.width / Math.max(1, panel.exposure.length)
+                                height: 17
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: parent.modelData
+                                    textFormat: Text.PlainText
+                                    font.family: Theme.uiFont
+                                    font.pixelSize: 10
+                                    font.weight: 400
+                                    font.letterSpacing: Theme.trackingFor(10)
+                                    font.variableAxes: Theme.axesFor(10, Look.dark)
+                                    color: Look.dark ? "#f2f2f2" : "#111111"
+                                    renderType: Text.NativeRendering
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Item { width: 1; height: 4 }
             // Keywords (comma-separated, rendered as chips & searchable)
             Rectangle {
                 width: parent.width
@@ -665,6 +802,8 @@ Window {
                     Connections {
                         target: panel
                         function onAboutChanged() {
+                            if (panel.flushing)
+                                return;
                             if (kwInput.whose !== (panel.about.path ?? ""))
                                 kwInput.keep();
                             if (!kwInput.activeFocus || kwInput.whose !== (panel.about.path ?? ""))
