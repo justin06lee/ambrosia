@@ -682,56 +682,13 @@ Item {
         }
         Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : (nc.open ? Theme.fade.base : Theme.fade.fast) } }
 
-        // macOS 26 Notification Center header: sleek "Notification Center" title + circular × clear button
-        // (only shown when notifications exist; no Do Not Disturb capsule cluttering the top).
-        Item {
-            id: topRow
-            visible: NotificationStore.history.length > 0
-            width: parent.width
-            height: visible ? 28 : 0
-
-            Label {
-                x: 4
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Notification Center"
-                font.pixelSize: 16
-                font.weight: Font.DemiBold
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.96)
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.42)
-                    shadowBlur: 0.45
-                    shadowVerticalOffset: 1
-                }
-            }
-
-            Capsule {
-                id: clearAll
-                visible: NotificationStore.history.length > 0
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: 24
-                height: 24
-                onClicked: NotificationStore.clearAll()
-
-                Icon {
-                    anchors.centerIn: parent
-                    name: "close"
-                    size: 11
-                    weight: 2.2
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.65)
-                }
-            }
-        }
-
         Flickable {
             id: flick
             // Room above for the close buttons, which stand out past a card's
             // corner, and to the sides and below for the cards' shadows: cut
             // any closer, their edge shows as a straight line.
             readonly property int bleed: Theme.space.s12
-            y: topRow.visible ? topRow.height + 6 - 8 : -8
+            y: -8
             x: -bleed
             width: parent.width + bleed + Theme.space.s2
             height: Math.min(column.height + 8 + bleed, Math.max(0, nc.maxHeight - y))
@@ -1215,38 +1172,67 @@ Item {
                     }
                 }
 
-                // macOS "Edit Widgets" / "Done" floating Liquid Glass pill at the foot.
+                // macOS 27.3 "Edit Widgets" pill + circular × Clear All button side-by-side at the foot.
                 Item {
                     width: nc.width
                     height: 36
 
-                    Capsule {
-                        id: editWidgetsPill
+                    Row {
                         anchors.centerIn: parent
-                        width: editWidgetsLabel.implicitWidth + 32
-                        height: 28
-                        activeFocusOnTab: true
-                        Accessible.role: Accessible.Button
-                        Accessible.name: nc.editingWidgets ? "Done editing widgets" : "Edit Widgets"
-                        Keys.onPressed: (event) => {
-                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        spacing: 8
+
+                        Capsule {
+                            id: editWidgetsPill
+                            width: editWidgetsLabel.implicitWidth + 32
+                            height: 28
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: nc.editingWidgets ? "Done editing widgets" : "Edit Widgets"
+                            Keys.onPressed: (event) => {
+                                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                    nc.editingWidgets = !nc.editingWidgets;
+                                    nc.moved();
+                                    event.accepted = true;
+                                }
+                            }
+                            onClicked: {
                                 nc.editingWidgets = !nc.editingWidgets;
                                 nc.moved();
-                                event.accepted = true;
+                            }
+
+                            Label {
+                                id: editWidgetsLabel
+                                anchors.centerIn: parent
+                                text: nc.editingWidgets ? "Done" : "Edit Widgets"
+                                style: Theme.text.callout
+                                font.weight: Font.Medium
+                                color: Theme.color.label.primary
                             }
                         }
-                        onClicked: {
-                            nc.editingWidgets = !nc.editingWidgets;
-                            nc.moved();
-                        }
 
-                        Label {
-                            id: editWidgetsLabel
-                            anchors.centerIn: parent
-                            text: nc.editingWidgets ? "Done" : "Edit Widgets"
-                            style: Theme.text.callout
-                            font.weight: Font.Medium
-                            color: Theme.color.label.primary
+                        Capsule {
+                            id: clearAll
+                            visible: NotificationStore.history.length > 0
+                            width: 28
+                            height: 28
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Clear All Notifications"
+                            Keys.onPressed: (event) => {
+                                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                    NotificationStore.clearAll();
+                                    event.accepted = true;
+                                }
+                            }
+                            onClicked: NotificationStore.clearAll()
+
+                            Icon {
+                                anchors.centerIn: parent
+                                name: "close"
+                                size: 11
+                                weight: 2.2
+                                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.68)
+                            }
                         }
                     }
                 }
