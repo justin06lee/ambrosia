@@ -293,4 +293,4 @@ Item {
 }
 `;
 
-export const qmldir = "module Ambrosia\nsingleton Theme 1.0 Theme.qml\nScrollTrack 1.0 ScrollTrack.qml\n";
+export const qmldir = "module Ambrosia\nsingleton Theme 1.0 Theme.qml\nScrollTrack 1.0 ScrollTrack.qml\nPopupButton 1.0 PopupButton.qml\n";
