@@ -4,13 +4,16 @@ import QtQuick.Window
 import Ambrosia
 import Files
 
-// Finder's Edit ▸ Show Clipboard live floating window (macOS 27.3).
+// Finder's Edit ▸ Show Clipboard live floating window, pixel-matched to
+// macOS 27.3 Golden Gate Finder (488×365 pt: 32 pt title bar with left-aligned
+// title after active traffic lights + 333 pt body and 20.5 pt left-aligned status bar).
 Window {
     id: win
 
-    readonly property bool looksActive: active
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property Appearance appearance: Appearance {}
-    readonly property int barHeight: 28
+    readonly property int barHeight: 32
 
     width: 488
     height: 333 + barHeight
@@ -38,7 +41,7 @@ Window {
         id: shell
         anchors.fill: parent
         radius: Finder.infoRadius
-        color: App.dark ? "#242222" : "#ffffff"
+        color: App.dark ? "#1e1e1e" : "#ffffff"
         clip: true
         layer.enabled: !App.offscreen
         layer.effect: MultiEffect {
@@ -46,14 +49,14 @@ Window {
             maskSource: shellMask
         }
 
-        // Title bar
+        // 32 pt macOS 27.3 Finder Clipboard title bar
         Rectangle {
             id: titleBar
             width: parent.width
             height: win.barHeight
             topLeftRadius: Finder.infoRadius
             topRightRadius: Finder.infoRadius
-            color: App.dark ? "#312e2d" : "#f5f5f5"
+            color: App.dark ? "#2c2b2a" : "#ffffff"
 
             DragHandler {
                 target: null
@@ -62,20 +65,25 @@ Window {
 
             TrafficLights {
                 x: 9
-                anchors.verticalCenter: parent.verticalCenter
+                y: 9
                 window: win
-                zoomEnabled: false
+                zoomEnabled: true
             }
 
             Text {
-                anchors.centerIn: parent
+                x: 84
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: "Clipboard"
+                textFormat: Text.PlainText
                 color: win.looksActive
-                    ? (App.dark ? "#ececeb" : "#262626")
+                    ? (App.dark ? "#a8a7a7" : "#646464")
                     : (App.dark ? "#7d7c7a" : "#a6a6a6")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 600
+                font.weight: 700
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, App.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -83,8 +91,8 @@ Window {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 1
-                color: App.dark ? "#3a3837" : "#e5e5e5"
+                height: 0.5
+                color: App.dark ? "#323232" : "#e8e8e8"
             }
         }
 
