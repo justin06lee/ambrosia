@@ -1216,6 +1216,21 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
         }
         clearPendingMessage(chatGuid, tempGuid);
         clearFailedMessage(chatGuid, tempGuid);
+        if (chatGuid == m_activeChatGuid) {
+            for (int i = 0; i < m_activeMessages.size(); ++i) {
+                QVariantMap m = m_activeMessages[i].toMap();
+                if (m.value(QStringLiteral("guid")).toString() == tempGuid) {
+                    m[QStringLiteral("delivered")] = true;
+                    m[QStringLiteral("sending")] = false;
+                    m[QStringLiteral("failed")] = false;
+                    m[QStringLiteral("timedOut")] = false;
+                    m[QStringLiteral("errorText")] = QString();
+                    m_activeMessages[i] = m;
+                    break;
+                }
+            }
+            Q_EMIT messagesChanged();
+        }
         Q_EMIT sendFinished(chatGuid, tempGuid, QString(), true, false, QString());
         if (!m_connected)
             return;

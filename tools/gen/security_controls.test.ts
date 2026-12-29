@@ -10891,22 +10891,34 @@ int main(int argc, char **argv) {
     QStringList saveErrors;
     QObject::connect(&client, &MessagesClient::saveError, &client, [&](const QString &m) { saveErrors.append(m); });
 
-    auto spin = [](int ms) {
+    auto waitForSignal = [&](auto signal, auto trigger, auto done, int timeoutMs = 5000) {
         QEventLoop loop;
-        QTimer::singleShot(ms, &loop, &QEventLoop::quit);
-        loop.exec();
+        QTimer timer;
+        timer.setSingleShot(true);
+        QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+        auto conn = QObject::connect(&client, signal, &loop, [&]() {
+            if (done())
+                loop.quit();
+        }, Qt::QueuedConnection);
+        timer.start(timeoutMs);
+        trigger();
+        if (!done())
+            loop.exec();
+        QObject::disconnect(conn);
     };
 
     const QString url = QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort());
-    client.connectServer(url, QStringLiteral("s3cr3tPass"));
-    spin(350);
+    waitForSignal(&MessagesClient::messagesChanged,
+                  [&]() { client.connectServer(url, QStringLiteral("s3cr3tPass")); },
+                  [&]() { return client.connected() && client.activeMessages().size() == 1; });
     if (!client.connected()) { std::fprintf(stderr, "connect failed: %s\\n", qPrintable(client.statusText())); return 11; }
     if (client.activeMessages().size() != 1) { std::fprintf(stderr, "expected 1 msg, got %lld\\n", (long long)client.activeMessages().size()); return 12; }
 
     // 1) Tapback 500 -> rolled back + saveError emitted without password leak
     saveErrors.clear();
-    client.sendTapback(QStringLiteral("m1"), QStringLiteral("❤️"));
-    spin(250);
+    waitForSignal(&MessagesClient::saveError,
+                  [&]() { client.sendTapback(QStringLiteral("m1"), QStringLiteral("❤️")); },
+                  [&]() { return !saveErrors.isEmpty(); });
     const QStringList rxAfter = client.activeMessages().first().toMap().value(QStringLiteral("reactions")).toStringList();
     if (!rxAfter.isEmpty()) { std::fprintf(stderr, "tapback was NOT rolled back\\n"); return 13; }
     if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("reaction"))) { std::fprintf(stderr, "missing tapback error\\n"); return 14; }
@@ -10914,29 +10926,45 @@ int main(int argc, char **argv) {
 
     // 2) startNewChat 500 -> saveError emitted
     saveErrors.clear();
-    client.startNewChat(QStringLiteral("+15559999"), QStringLiteral("hey"));
-    spin(250);
+    waitForSignal(&MessagesClient::saveError,
+                  [&]() { client.startNewChat(QStringLiteral("+15559999"), QStringLiteral("hey")); },
+                  [&]() { return !saveErrors.isEmpty(); });
     if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("conversation"))) { std::fprintf(stderr, "missing startNewChat error\\n"); return 16; }
 
     // 3) openAttachment 404 -> saveError emitted
     saveErrors.clear();
-    client.openAttachment(QStringLiteral("att-404"), QStringLiteral("doc.pdf"), QString());
-    spin(250);
+    waitForSignal(&MessagesClient::saveError,
+                  [&]() { client.openAttachment(QStringLiteral("att-404"), QStringLiteral("doc.pdf"), QString()); },
+                  [&]() { return !saveErrors.isEmpty(); });
     if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("attachment"))) { std::fprintf(stderr, "missing attachment error\\n"); return 17; }
 
     // 4) refreshChats 503 twice -> emits saveError ONCE (no poll spam), updates statusText, recovers on 200
     saveErrors.clear();
     failChats = true;
-    client.refreshChats();
-    spin(250);
-    client.refreshChats();
-    spin(250);
+    int connTicks = 0;
+    QObject::connect(&client, &MessagesClient::connectionChanged, &client, [&]() { ++connTicks; });
+    {
+        const int target = connTicks + 1;
+        waitForSignal(&MessagesClient::connectionChanged,
+                      [&]() { client.refreshChats(); },
+                      [&]() { return connTicks >= target; });
+    }
+    {
+        const int target = connTicks + 1;
+        waitForSignal(&MessagesClient::connectionChanged,
+                      [&]() { client.refreshChats(); },
+                      [&]() { return connTicks >= target; });
+    }
     if (saveErrors.size() != 1) { std::fprintf(stderr, "expected 1 refresh error, got %lld\\n", (long long)saveErrors.size()); return 18; }
     if (!client.statusText().contains(QStringLiteral("refresh"))) { std::fprintf(stderr, "statusText not updated: %s\\n", qPrintable(client.statusText())); return 19; }
 
     failChats = false;
-    client.refreshChats();
-    spin(250);
+    {
+        const int target = connTicks + 1;
+        waitForSignal(&MessagesClient::connectionChanged,
+                      [&]() { client.refreshChats(); },
+                      [&]() { return connTicks >= target; });
+    }
     if (client.statusText().contains(QStringLiteral("refresh"))) { std::fprintf(stderr, "statusText did not recover: %s\\n", qPrintable(client.statusText())); return 20; }
 
     std::printf("XC_MESSAGES_OK\\n");
@@ -10969,16 +10997,26 @@ int main(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
-    auto spin = [](int ms) {
+    auto waitIdle = [](AppleAccount &a, auto trigger, int timeoutMs = 10000) {
         QEventLoop loop;
-        QTimer::singleShot(ms, &loop, &QEventLoop::quit);
-        loop.exec();
+        QTimer timer;
+        timer.setSingleShot(true);
+        QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
+        auto conn = QObject::connect(&a, &AppleAccount::busyChanged, &loop, [&]() {
+            if (!a.busy())
+                loop.quit();
+        }, Qt::QueuedConnection);
+        timer.start(timeoutMs);
+        trigger();
+        if (a.busy())
+            loop.exec();
+        QObject::disconnect(conn);
+        QCoreApplication::processEvents();
     };
 
     // Case A: non-zero exit with stderr during syncNow()
     AppleAccount acc;
-    acc.syncNow();
-    spin(300);
+    waitIdle(acc, [&]() { acc.syncNow(); });
     if (!acc.lastError().contains(QStringLiteral("Simulated iCloud sync crash"))) {
         std::fprintf(stderr, "expected stderr in lastError, got: %s\\n", qPrintable(acc.lastError()));
         return 30;
@@ -10987,8 +11025,7 @@ int main(int argc, char **argv) {
     // Case B: FailedToStart (non-executable helper) during syncNow()
     qputenv("AMBROSIA_ICLOUD_BIN", qgetenv("XC_NOEXEC_BIN"));
     AppleAccount acc2;
-    acc2.syncNow();
-    spin(300);
+    waitIdle(acc2, [&]() { acc2.syncNow(); });
     if (acc2.lastError().isEmpty()) {
         std::fprintf(stderr, "expected non-empty lastError on FailedToStart\\n");
         return 31;
@@ -11007,8 +11044,7 @@ int main(int argc, char **argv) {
             std::fprintf(stderr, "expected stateCorrupt=true & lastError on corrupt icloud.json\\n");
             return 32;
         }
-        acc3.signOut();
-        spin(600);
+        waitIdle(acc3, [&]() { acc3.signOut(); });
         if (acc3.stateCorrupt() || acc3.signedIn() || !acc3.lastError().isEmpty()) {
             std::fprintf(stderr, "expected clean recovery after signOut, corrupt=%d signedIn=%d err=%s\\n",
                          int(acc3.stateCorrupt()), int(acc3.signedIn()), qPrintable(acc3.lastError()));
@@ -11018,8 +11054,7 @@ int main(int argc, char **argv) {
         { QFile f(cfgPath); if (f.open(QIODevice::WriteOnly)) f.write("{corrupt again"); }
         { QFile f(cfgDir + "/mail-accounts.json"); if (f.open(QIODevice::WriteOnly)) f.write("{broken mail"); }
         AppleAccount acc4;
-        acc4.signOut();
-        spin(600);
+        waitIdle(acc4, [&]() { acc4.signOut(); });
         if (!acc4.lastError().contains(QStringLiteral("could not clear"))) {
             std::fprintf(stderr, "expected cleanup warning in lastError, got: %s\\n", qPrintable(acc4.lastError()));
             return 34;
@@ -11188,7 +11223,12 @@ int main(int argc, char **argv) {
     }
     int fired = 0;
     QObject owner;
-    kitWatchHighlight(&owner, [&]() { ++fired; });
+    QEventLoop loop;
+    kitWatchHighlight(&owner, [&]() {
+        ++fired;
+        if (kitFolderColor() == QLatin1String("pink"))
+            loop.quit();
+    });
 
     // Rewrite atomically with EXACT same byte length ("blue" -> "pink") AND identical mtime!
     QTimer::singleShot(80, &app, [&]() {
@@ -11200,8 +11240,7 @@ int main(int argc, char **argv) {
             ::utime(settingsPath.toUtf8().constData(), &ut);
         }
     });
-    QEventLoop loop;
-    QTimer::singleShot(500, &loop, &QEventLoop::quit);
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
     loop.exec();
 
     if (fired < 1) {
@@ -11273,7 +11312,11 @@ int main(int argc, char **argv) {
     settle.exec();
 
     int changes = 0;
-    QObject::connect(&store, &Store::changed, &store, [&]() { ++changes; });
+    QEventLoop waitLoop;
+    QObject::connect(&store, &Store::changed, &store, [&]() {
+        ++changes;
+        waitLoop.quit();
+    });
 
     // Edit the existing .ics file IN PLACE (no rename) to simulate an external editor/app!
     QTimer::singleShot(50, &app, [&]() {
@@ -11284,8 +11327,7 @@ int main(int argc, char **argv) {
             f.close();
         }
     });
-    QEventLoop waitLoop;
-    QTimer::singleShot(600, &waitLoop, &QEventLoop::quit);
+    QTimer::singleShot(5000, &waitLoop, &QEventLoop::quit);
     waitLoop.exec();
     if (changes < 1) {
         std::fprintf(stderr, "%s Store missed in-place .ics edit (changes=%d)\\n", "${tag}", changes);
@@ -11768,18 +11810,46 @@ int main(int argc, char **argv) {
     MessagesClient client;
     QStringList saveErrors;
     QObject::connect(&client, &MessagesClient::saveError, &client, [&](const QString &m) { saveErrors.append(m); });
-    auto spin = [](int ms) { QEventLoop l; QTimer::singleShot(ms, &l, &QEventLoop::quit); l.exec(); };
+    int sendTicks = 0;
+    QObject::connect(&client, &MessagesClient::sendFinished, &client, [&]() { ++sendTicks; });
+    int connTicks = 0;
+    QObject::connect(&client, &MessagesClient::connectionChanged, &client, [&]() { ++connTicks; });
+    int msgTicks = 0;
+    QObject::connect(&client, &MessagesClient::messagesChanged, &client, [&]() { ++msgTicks; });
 
-    client.connectServer(QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort()), QStringLiteral("pw"));
-    spin(300);
+    auto waitForSignal = [&](auto signal, auto trigger, auto done, int timeoutMs = 5000) {
+        QEventLoop l;
+        QTimer timer;
+        timer.setSingleShot(true);
+        QObject::connect(&timer, &QTimer::timeout, &l, &QEventLoop::quit);
+        auto conn = QObject::connect(&client, signal, &l, [&]() {
+            if (done())
+                l.quit();
+        }, Qt::QueuedConnection);
+        timer.start(timeoutMs);
+        trigger();
+        if (!done())
+            l.exec();
+        QObject::disconnect(conn);
+    };
+
+    waitForSignal(&MessagesClient::messagesChanged,
+                  [&]() { client.connectServer(QStringLiteral("http://127.0.0.1:%1").arg(srv.serverPort()), QStringLiteral("pw")); },
+                  [&]() { return client.connected() && !client.activeMessages().isEmpty(); });
     if (!client.connected()) return 11;
 
     // 1) Attachment upload fails (500) -> retryMessage MUST POST /attachment (NOT /text)!
     const QString attPath = tmpDir + QStringLiteral("/doc.txt");
     { QFile f(attPath); f.open(QIODevice::WriteOnly); f.write("hello attachment"); }
     textPosts = 0; attPosts = 0; failAttachment = true;
-    if (!client.sendAttachmentTo(QStringLiteral("iMessage;-;+15551234"), attPath)) return 12;
-    spin(250);
+    bool sentAtt = false;
+    {
+        const int target = sendTicks + 1;
+        waitForSignal(&MessagesClient::sendFinished,
+                      [&]() { sentAtt = client.sendAttachmentTo(QStringLiteral("iMessage;-;+15551234"), attPath); },
+                      [&]() { return !sentAtt || sendTicks >= target; });
+    }
+    if (!sentAtt) return 12;
     if (attPosts != 1 || textPosts != 0) return 13;
     QString failedAttGuid;
     for (const QVariant &v : client.activeMessages()) {
@@ -11792,16 +11862,22 @@ int main(int argc, char **argv) {
     // Delete file -> retry must refuse with "no longer available" and make 0 HTTP calls!
     QFile::remove(attPath);
     saveErrors.clear();
-    client.retryMessage(failedAttGuid);
-    spin(150);
+    waitForSignal(&MessagesClient::saveError,
+                  [&]() { client.retryMessage(failedAttGuid); },
+                  [&]() { return !saveErrors.isEmpty(); });
     if (textPosts != 0 || attPosts != 1) return 15;
     if (saveErrors.isEmpty() || !saveErrors.last().contains(QStringLiteral("no longer available"))) return 16;
 
     // Restore file -> retry MUST POST /attachment and succeed (0 text posts)!
     { QFile f(attPath); f.open(QIODevice::WriteOnly); f.write("hello attachment"); }
     failAttachment = false;
-    client.retryMessage(failedAttGuid);
-    spin(250);
+    {
+        const int targetSend = sendTicks + 1;
+        const int targetMsg = msgTicks + 2; // 1 for immediate delivered update + 1 for post-send fetchMessages
+        waitForSignal(&MessagesClient::messagesChanged,
+                      [&]() { client.retryMessage(failedAttGuid); },
+                      [&]() { return sendTicks >= targetSend && msgTicks >= targetMsg; });
+    }
     if (attPosts != 2 || textPosts != 0) return 17;
 
     // 2) Unreadable file in sendAttachmentTo -> returns false AND leaves 0 stuck "Sending…" bubbles!
@@ -11818,18 +11894,34 @@ int main(int argc, char **argv) {
     // 3) Separate sync failure flags: chats fails (503) while messages succeeds (200) -> NO error spam!
     saveErrors.clear();
     failChats = true;
-    client.refreshChats();
-    spin(200);
-    client.selectChat(QStringLiteral("iMessage;-;+15551234")); // triggers fetchMessages (200)
-    spin(200);
-    client.refreshChats(); // still 503 -> must NOT re-emit saveError!
-    spin(200);
+    {
+        const int target = connTicks + 1;
+        waitForSignal(&MessagesClient::connectionChanged,
+                      [&]() { client.refreshChats(); },
+                      [&]() { return connTicks >= target; });
+    }
+    {
+        const int target = msgTicks + 1;
+        waitForSignal(&MessagesClient::messagesChanged,
+                      [&]() { client.selectChat(QStringLiteral("iMessage;-;+15551234")); }, // triggers fetchMessages (200)
+                      [&]() { return msgTicks >= target; });
+    }
+    {
+        const int target = connTicks + 1;
+        waitForSignal(&MessagesClient::connectionChanged,
+                      [&]() { client.refreshChats(); }, // still 503 -> must NOT re-emit saveError!
+                      [&]() { return connTicks >= target; });
+    }
     if (saveErrors.size() != 1) { std::fprintf(stderr, "expected 1 chat err, got %lld\\n", (long long)saveErrors.size()); return 20; }
     failChats = false;
 
     // 4) Timestamp ordering: failed bubble sits BEFORE a newer server message!
-    client.sendTextTo(QStringLiteral("iMessage;-;+15551234"), QStringLiteral("Failed Earlier"));
-    spin(200);
+    {
+        const int target = sendTicks + 1;
+        waitForSignal(&MessagesClient::sendFinished,
+                      [&]() { client.sendTextTo(QStringLiteral("iMessage;-;+15551234"), QStringLiteral("Failed Earlier")); },
+                      [&]() { return sendTicks >= target; });
+    }
     qint64 failedTs = 0;
     for (const QVariant &v : client.activeMessages()) {
         const QVariantMap m = v.toMap();
@@ -11838,8 +11930,9 @@ int main(int argc, char **argv) {
     }
     newerTs = failedTs + 60000;
     returnNewerMsg = true;
-    client.selectChat(QStringLiteral("iMessage;-;+15551234"));
-    spin(250);
+    waitForSignal(&MessagesClient::messagesChanged,
+                  [&]() { client.selectChat(QStringLiteral("iMessage;-;+15551234")); },
+                  [&]() { return client.activeMessages().size() >= 3; });
     const QVariantList msgs = client.activeMessages();
     if (msgs.size() < 3) return 21;
     // Order must be: Older (1700000000000), Failed Earlier (failedTs), Newer (failedTs + 60000)
