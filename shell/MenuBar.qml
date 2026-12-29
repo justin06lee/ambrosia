@@ -745,7 +745,7 @@ PanelWindow {
                     { text: "Kind", checked: grp === "kind", action: () => { Settings.desktopStackGroup = "kind"; } },
                     { text: "Date Last Opened", checked: grp === "opened", action: () => { Settings.desktopStackGroup = "opened"; } },
                     { text: "Date Added", checked: grp === "added", action: () => { Settings.desktopStackGroup = "added"; } },
-                    { text: "Date Modified", checked: grp === "modified", action: () => { Settings.desktopStackGroup = "modified"; } },
+                    { text: "Date Modified", checked: grp === "date" || grp === "modified", action: () => { Settings.desktopStackGroup = "date"; } },
                     { text: "Date Created", checked: grp === "created", action: () => { Settings.desktopStackGroup = "created"; } },
                     { text: "Tags", checked: grp === "tags", action: () => { Settings.desktopStackGroup = "tags"; } },
                 ],

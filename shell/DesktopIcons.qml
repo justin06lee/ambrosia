@@ -219,13 +219,18 @@ Item {
         return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
     }
     readonly property int iconSize: Settings.desktopIconSize > 0
-        ? Math.max(32, Math.min(128, Settings.desktopIconSize))
+        ? Math.max(16, Math.min(128, Settings.desktopIconSize))
         : Theme.size.desktop.icon
+    readonly property bool labelRight: Settings.desktopLabelPosition === "right"
     readonly property int iconDelta: iconSize - Theme.size.desktop.icon
     readonly property int spacingDelta: Math.max(-16, Math.min(32, Settings.desktopGridSpacing || 0))
     readonly property int infoExtra: Settings.desktopShowItemInfo ? 16 : 0
-    readonly property int cellWidth: Math.max(76, Theme.size.desktop.cellWidth + iconDelta + spacingDelta)
-    readonly property int cellHeight: Math.max(82, Theme.size.desktop.cellHeight + iconDelta + spacingDelta + infoExtra)
+    readonly property int cellWidth: labelRight
+        ? Math.max(148, iconSize + 108 + spacingDelta)
+        : Math.max(76, Theme.size.desktop.cellWidth + iconDelta + spacingDelta)
+    readonly property int cellHeight: labelRight
+        ? Math.max(44, iconSize + 14 + spacingDelta)
+        : Math.max(82, Theme.size.desktop.cellHeight + iconDelta + spacingDelta + infoExtra)
     readonly property int margin: Theme.size.desktop.margin
     readonly property int rows: Math.max(1, Math.floor((height - insetTop - insetBottom - 2 * margin) / cellHeight))
     // Down the first column at the right, then the next to its left (or custom free position when Sort By is None).
@@ -1111,8 +1116,8 @@ Item {
 
             Item {
                 id: frame
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Theme.space.s1_5
+                x: desk.labelRight ? Theme.space.s1_5 : Math.round((parent.width - width) / 2)
+                y: desk.labelRight ? Math.round((parent.height - height) / 2) : Theme.space.s1_5
                 width: thing.icon
                 height: thing.icon
 
@@ -1191,7 +1196,8 @@ Item {
             // file extensions, as macOS Finder does): white on the picture, or
             // on the accent pill when chosen.
             Rectangle {
-                anchors.centerIn: name
+                x: desk.labelRight ? (name.x - Theme.space.s1 - 2) : Math.round((parent.width - width) / 2)
+                y: name.y - 1.5
                 width: Math.min(name.width, name.contentWidth) + 2 * Theme.space.s1 + 4
                 height: name.contentHeight + 3
                 radius: 5
@@ -1201,10 +1207,12 @@ Item {
             Label {
                 id: name
                 visible: !thing.editing
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: frame.y + frame.height + Theme.space.s1_5
-                width: parent.width - Theme.space.s2
-                horizontalAlignment: Text.AlignHCenter
+                x: desk.labelRight ? (frame.x + frame.width + 8) : Theme.space.s1
+                y: desk.labelRight
+                    ? Math.round((parent.height - (contentHeight + (Settings.desktopShowItemInfo && thing.infoText !== "" ? 14 : 0))) / 2)
+                    : (frame.y + frame.height + Theme.space.s1_5)
+                width: desk.labelRight ? Math.max(48, parent.width - (frame.x + frame.width + 12)) : (parent.width - Theme.space.s2)
+                horizontalAlignment: desk.labelRight ? Text.AlignLeft : Text.AlignHCenter
                 verticalAlignment: Text.AlignTop
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 2
@@ -1228,10 +1236,10 @@ Item {
             }
             Label {
                 visible: Settings.desktopShowItemInfo && !thing.editing && thing.infoText !== ""
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: desk.labelRight ? name.x : Theme.space.s1
                 y: name.y + name.contentHeight + 1
-                width: parent.width - Theme.space.s2
-                horizontalAlignment: Text.AlignHCenter
+                width: name.width
+                horizontalAlignment: desk.labelRight ? Text.AlignLeft : Text.AlignHCenter
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 text: thing.infoText
@@ -1251,8 +1259,8 @@ Item {
             // Colored Finder tag dots above the filename (only shown when item has user.xdg.tags).
             Row {
                 visible: !thing.editing && Array.isArray(thing.modelData.tags) && thing.modelData.tags.length > 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: frame.y + frame.height - 4
+                x: desk.labelRight ? name.x : Math.round((parent.width - width) / 2)
+                y: desk.labelRight ? Math.max(2, name.y - 8) : (frame.y + frame.height - 4)
                 spacing: -2
                 z: 4
                 Repeater {

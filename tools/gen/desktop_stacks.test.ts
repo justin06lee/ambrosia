@@ -60,6 +60,22 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(grouped[0].stackCount).toBe(2);
         expect(grouped[1].isStack).toBe(true);
         expect(grouped[1].stackCount).toBe(2);
+
+        // Round AAO regression: MenuBar's "modified"/"added"/"created"/"opened" aliases must
+        // normalize to date grouping rather than silently falling back to Kind, while invalid
+        // group keys refuse cleanly by falling back to "kind".
+        expect(Stacks.normalizeStackGroup("modified")).toBe("date");
+        expect(Stacks.normalizeStackGroup("added")).toBe("date");
+        expect(Stacks.normalizeStackGroup("created")).toBe("date");
+        expect(Stacks.normalizeStackGroup("opened")).toBe("date");
+        expect(Stacks.normalizeStackGroup("tags")).toBe("tags");
+        expect(Stacks.normalizeStackGroup("bogus")).toBe("kind");
+        expect(Stacks.normalizeStackGroup("")).toBe("kind");
+        expect(Stacks.normalizeStackGroup(null)).toBe("kind");
+        const groupedViaMenuBar = Stacks.buildDesktopItems([], files, true, {}, "modified", now);
+        expect(groupedViaMenuBar.map((x: any) => x.name)).toEqual(["Today", "Previous 7 Days", "old.txt"]);
+        const groupedFallback = Stacks.buildDesktopItems([], files, true, {}, "not-a-group", now);
+        expect(groupedFallback.map((x: any) => x.name)).toEqual(["Documents", "w1.pdf", "Images"]);
     });
 
     test("extracts mounted external drives from lsblk JSON and excludes system partitions", () => {

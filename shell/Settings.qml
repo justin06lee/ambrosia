@@ -120,6 +120,7 @@ Singleton {
     property alias desktopIconSize: adapter.desktopIconSize
     property alias desktopGridSpacing: adapter.desktopGridSpacing
     property alias desktopTextSize: adapter.desktopTextSize
+    property alias desktopLabelPosition: adapter.desktopLabelPosition
     property alias desktopShowItemInfo: adapter.desktopShowItemInfo
     property alias desktopShowPreview: adapter.desktopShowPreview
     property alias desktopShowItems: adapter.desktopShowItems
@@ -184,7 +185,7 @@ Singleton {
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsNoBadge", "notificationsMuteSound", "notificationsAlerts", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
-        "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "searchClipboard", "searchClipboardDuration", "searchClipboardClearedAt", "searchSaveHistory", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
+        "searchOff", "searchExcludedPaths", "searchHistory", "searchRelatedContent", "searchQuickKeys", "searchClipboard", "searchClipboardDuration", "searchClipboardClearedAt", "searchSaveHistory", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopLabelPosition", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "speechRate", "speechVolume", "globeKeyAction", "a11yShortcut", "a11yShortcutFeature", "welcome", "migrated", "dockRecents", "stackSort",
@@ -367,6 +368,7 @@ Singleton {
             property int desktopIconSize: 0
             property int desktopGridSpacing: 0
             property int desktopTextSize: 0
+            property string desktopLabelPosition: "bottom"
             property bool desktopShowItemInfo: false
             property bool desktopShowPreview: true
             property bool desktopShowItems: true

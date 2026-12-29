@@ -91,16 +91,26 @@ export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
     return d.getFullYear() < now.getFullYear() ? String(d.getFullYear()) : "Earlier";
 }
 
+export function normalizeStackGroup(groupBy) {
+    const key = String(groupBy ?? "").trim().toLowerCase();
+    if (key === "date" || key === "modified" || key === "added" || key === "created" || key === "opened")
+        return "date";
+    if (key === "tags")
+        return "tags";
+    return "kind";
+}
+
 // Build the displayed desktop item list from drives + files.
 // Drives always sit first at the top-right column (as on macOS).
 // When `useStacks` is true, non-folder files sharing a group with 2+ items
 // collapse into a Stack entry (or expand inline with a collapse header when open).
-// `groupBy`: "kind" (default) or "date".
+// `groupBy`: "kind" (default), "date" (or "modified"/"added"/"created"/"opened"), or "tags".
 export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy = "kind", nowMs = Date.now()) {
     const out = (drives ?? []).slice();
     if (!useStacks)
         return out.concat(files ?? []);
 
+    const mode = normalizeStackGroup(groupBy);
     const folders = [];
     const groups = new Map();
     for (const item of (files ?? [])) {
@@ -108,9 +118,9 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             if (item) folders.push(item);
             continue;
         }
-        const cat = groupBy === "date"
+        const cat = mode === "date"
             ? stackDateBucket(item.modified, nowMs)
-            : groupBy === "tags"
+            : mode === "tags"
                 ? ((Array.isArray(item.tags) && item.tags.length > 0) ? String(item.tags[0]) : "No Tags")
                 : stackCategory(item);
         if (!cat) {
@@ -127,7 +137,7 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
 
     const open = openStacks ?? {};
     const entries = Array.from(groups.entries());
-    if (groupBy === "date") {
+    if (mode === "date") {
         const rank = (label) => {
             if (label === "Today") return 0;
             if (label === "Yesterday") return 1;
@@ -141,7 +151,7 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             return 9999;
         };
         entries.sort((a, b) => rank(a[0]) - rank(b[0]));
-    } else if (groupBy === "tags") {
+    } else if (mode === "tags") {
         entries.sort((a, b) => {
             if (a[0] === "No Tags") return 1;
             if (b[0] === "No Tags") return -1;
