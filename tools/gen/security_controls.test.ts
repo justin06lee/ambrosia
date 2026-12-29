@@ -9021,8 +9021,11 @@ import Ambrosia
 import Music
 
 Item {
+    id: host
+    property var hostWin: Window.window
     width: 1000; height: 700
     MusicWindow { id: win; visible: true }
+    SmartPlaylistSheet { id: keySheet; visible: false }
 
     TestCase {
         name: "MusicUndoAndGuards"
@@ -9112,7 +9115,90 @@ Item {
             Library.queue = [];
             Library.currentTrack = ({});
             compare(win.printableTracks().length, 0);
+
+            // 6) Round AAY: SmartPlaylistSheet in-place ListModel preserves rule TextInput delegate & focus
+            function findNamed(item, want) {
+                if (!item) return null;
+                if (item.objectName === want) return item;
+                const kids = item.children || [];
+                for (let i = 0; i < kids.length; ++i) {
+                    const hit = findNamed(kids[i], want);
+                    if (hit) return hit;
+                }
+                if (item.contentItem) {
+                    const hit = findNamed(item.contentItem, want);
+                    if (hit) return hit;
+                }
+                return null;
+            }
+            win.openSmartPlaylist();
+            wait(25);
+            const spSheet = findNamed(win.contentItem, "musicSmartPlaylistSheet");
+            verify(spSheet !== null && spSheet.visible);
+            // Refused: removing the only rule stays at 1
+            spSheet.removeRule(0);
+            compare(spSheet.rules.length, 1);
+            const spRule0 = findNamed(spSheet, "musicSmartRuleInput_0");
+            verify(spRule0 !== null);
+            win.requestActivate();
+            spRule0.forceActiveFocus();
+            wait(15);
+            verify(spRule0.focus);
+            spSheet.setRuleValue(0, "j");
+            spSheet.setRuleValue(0, "jazz");
+            wait(15);
+            verify(findNamed(spSheet, "musicSmartRuleInput_0") === spRule0);
+            verify(spRule0.focus);
+            compare(spRule0.text, "jazz");
+            compare(spSheet.rules[0].value, "jazz");
+            // Add a 2nd rule, edit, remove, dismiss (refused: does not create)
+            spSheet.addRule(0);
+            wait(15);
+            compare(spSheet.rules.length, 2);
+            spSheet.setRuleValue(1, "rock");
+            spSheet.removeRule(1);
+            compare(spSheet.rules.length, 1);
+            compare(spSheet.rules[0].value, "jazz");
+            const splBefore = win.smartPlaylists.length;
+            spSheet.dismiss();
+            wait(15);
+            compare(spSheet.visible, false);
+            compare(win.smartPlaylists.length, splBefore);
+            // Accepted: reopen, fill rule, submit creates Smart Playlist
+            win.openSmartPlaylist();
+            wait(20);
+            spSheet.setRuleValue(0, "Ambient");
+            spSheet.submit();
+            wait(20);
+            compare(spSheet.visible, false);
+            compare(win.smartPlaylists.length, splBefore + 1);
+            compare(win.smartPlaylists[win.smartPlaylists.length - 1].name, "Ambient");
+            compare(win.smartPlaylists[win.smartPlaylists.length - 1].spec.rules[0].value, "Ambient");
+
             win.close();
+            wait(20);
+
+            // Real Qt keyClick() typing test inside TestCase's own active window (exact bug repro!)
+            if (host.hostWin)
+                host.hostWin.requestActivate();
+            wait(25);
+            keySheet.open();
+            wait(20);
+            const keyRule0 = findNamed(keySheet, "musicSmartRuleInput_0");
+            verify(keyRule0 !== null);
+            keyRule0.forceActiveFocus();
+            wait(20);
+            verify(keyRule0.activeFocus);
+            keyClick(Qt.Key_J);
+            keyClick(Qt.Key_A);
+            keyClick(Qt.Key_Z);
+            keyClick(Qt.Key_Z);
+            wait(20);
+            verify(findNamed(keySheet, "musicSmartRuleInput_0") === keyRule0);
+            verify(keyRule0.activeFocus);
+            compare(keyRule0.text, "jazz");
+            compare(keySheet.rules[0].value, "jazz");
+            keySheet.dismiss();
         }
     }
 }

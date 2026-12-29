@@ -9,6 +9,7 @@ import Ambrosia
 // [order], Match only checked items, Live updating, ? help, Cancel / OK).
 Item {
     id: sheet
+    objectName: "musicSmartPlaylistSheet"
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -28,12 +29,52 @@ Item {
     property string openMenu: ""
     property bool helpOpen: false
     property var rules: [{ field: "Artist", op: "contains", value: "" }]
+    property bool _syncingSnapshot: false
     property string editingId: ""
     property string editingName: ""
     signal created(string name, var spec)
     signal updated(string id, string name, var spec)
 
-    readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
+    ListModel {
+        id: rulesModel
+    }
+
+    function syncRulesSnapshot() {
+        const out = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const r = rulesModel.get(i);
+            out.push({ field: r.field, op: r.op, value: r.value });
+        }
+        _syncingSnapshot = true;
+        rules = out;
+        _syncingSnapshot = false;
+    }
+
+    function loadRules(list) {
+        rulesModel.clear();
+        const src = Array.isArray(list) && list.length > 0 ? list : [{ field: "Artist", op: "contains", value: "" }];
+        for (let i = 0; i < src.length; ++i) {
+            const r = src[i] || {};
+            rulesModel.append({
+                field: String(r.field || "Artist"),
+                op: String(r.op || "contains"),
+                value: String(r.value || ""),
+            });
+        }
+        syncRulesSnapshot();
+    }
+
+    onRulesChanged: {
+        if (!_syncingSnapshot)
+            loadRules(rules);
+    }
+
+    Component.onCompleted: {
+        if (rulesModel.count === 0)
+            loadRules(rules);
+    }
+
+    readonly property int rulesHeight: showRules ? (Math.max(1, rulesModel.count) * 28 + 8) : 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color dividerColor: Theme.increaseContrast
         ? (dark ? "#787676" : "#8e8e8e")
@@ -68,7 +109,7 @@ Item {
         liveUpdating = true;
         openMenu = "";
         helpOpen = false;
-        rules = [{ field: "Artist", op: "contains", value: "" }];
+        loadRules([{ field: "Artist", op: "contains", value: "" }]);
         visible = true;
     }
 
@@ -89,7 +130,7 @@ Item {
         openMenu = "";
         helpOpen = false;
         const src = Array.isArray(spec.rules) && spec.rules.length > 0 ? spec.rules : [{ field: "Artist", op: "contains", value: "" }];
-        rules = src.map(r => ({ field: String(r.field || "Artist"), op: String(r.op || "contains"), value: String(r.value || "") }));
+        loadRules(src);
         visible = true;
     }
 
@@ -109,7 +150,11 @@ Item {
         const prevName = editingName;
         editingId = "";
         editingName = "";
-        const copyRules = rules.map(r => ({ field: String(r.field || "Artist"), op: String(r.op || "contains"), value: String(r.value || "") }));
+        const copyRules = [];
+        for (let i = 0; i < rulesModel.count; ++i) {
+            const r = rulesModel.get(i);
+            copyRules.push({ field: String(r.field || "Artist"), op: String(r.op || "contains"), value: String(r.value || "") });
+        }
         const firstVal = copyRules.length > 0 ? copyRules[0].value.trim() : "";
         const plName = id !== "" ? (prevName || firstVal || "Smart Playlist") : (firstVal !== "" ? firstVal : "Smart Playlist");
         const spec = {
@@ -130,33 +175,38 @@ Item {
             created(plName, spec);
     }
 
+    function setRuleValue(idx, val) {
+        if (idx < 0 || idx >= rulesModel.count) return;
+        rulesModel.setProperty(idx, "value", String(val ?? ""));
+        syncRulesSnapshot();
+    }
+
     function addRule(afterIdx) {
-        const next = rules.slice();
-        next.splice(afterIdx + 1, 0, { field: "Genre", op: "contains", value: "" });
-        rules = next;
+        const at = Math.max(0, Math.min(rulesModel.count, afterIdx + 1));
+        rulesModel.insert(at, { field: "Genre", op: "contains", value: "" });
+        syncRulesSnapshot();
     }
 
     function removeRule(idx) {
-        if (rules.length <= 1) return;
-        const next = rules.slice();
-        next.splice(idx, 1);
-        rules = next;
+        if (rulesModel.count <= 1 || idx < 0 || idx >= rulesModel.count) return;
+        rulesModel.remove(idx);
+        syncRulesSnapshot();
     }
 
     function cycleRuleField(idx) {
+        if (idx < 0 || idx >= rulesModel.count) return;
         const fields = ["Artist", "Album", "Genre", "Name", "Year", "Rating", "Plays"];
-        const next = rules.slice();
-        const cur = fields.indexOf(next[idx].field);
-        next[idx] = Object.assign({}, next[idx], { field: fields[(cur + 1) % fields.length] });
-        rules = next;
+        const cur = fields.indexOf(rulesModel.get(idx).field);
+        rulesModel.setProperty(idx, "field", fields[(cur + 1) % fields.length]);
+        syncRulesSnapshot();
     }
 
     function cycleRuleOp(idx) {
+        if (idx < 0 || idx >= rulesModel.count) return;
         const ops = ["contains", "does not contain", "is", "is not", "begins with", "ends with"];
-        const next = rules.slice();
-        const cur = ops.indexOf(next[idx].op);
-        next[idx] = Object.assign({}, next[idx], { op: ops[(cur + 1) % ops.length] });
-        rules = next;
+        const cur = ops.indexOf(rulesModel.get(idx).op);
+        rulesModel.setProperty(idx, "op", ops[(cur + 1) % ops.length]);
+        syncRulesSnapshot();
     }
 
     anchors.fill: parent
@@ -366,10 +416,13 @@ Item {
             x: 38; y: 64; width: 664
             spacing: 4
             Repeater {
-                model: sheet.rules
+                model: rulesModel
                 delegate: Row {
+                    id: ruleRow
                     required property int index
-                    required property var modelData
+                    required property string field
+                    required property string op
+                    required property string value
                     height: 24
                     spacing: 6
 
@@ -379,12 +432,12 @@ Item {
                         color: sheet.btnFace
                         Text {
                             x: 9; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.field
+                            text: ruleRow.field
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: sheet.bodyInk
                             renderType: Text.NativeRendering
                         }
-                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(index) }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(ruleRow.index) }
                     }
 
                     Rectangle {
@@ -393,12 +446,12 @@ Item {
                         color: sheet.btnFace
                         Text {
                             x: 9; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData.op
+                            text: ruleRow.op
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: sheet.bodyInk
                             renderType: Text.NativeRendering
                         }
-                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(index) }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(ruleRow.index) }
                     }
 
                     Rectangle {
@@ -409,6 +462,7 @@ Item {
                         border.color: splValInput.activeFocus ? "#017aff" : sheet.fieldRim
                         TextInput {
                             id: splValInput
+                            objectName: "musicSmartRuleInput_" + ruleRow.index
                             anchors.fill: parent
                             anchors.leftMargin: 6; anchors.rightMargin: 6
                             verticalAlignment: Text.AlignVCenter
@@ -418,12 +472,8 @@ Item {
                             selectedTextColor: sheet.ink
                             selectByMouse: true
                             clip: true
-                            text: modelData.value
-                            onTextEdited: {
-                                const next = sheet.rules.slice();
-                                next[index] = Object.assign({}, next[index], { value: text });
-                                sheet.rules = next;
-                            }
+                            text: ruleRow.value
+                            onTextEdited: sheet.setRuleValue(ruleRow.index, text)
                             Keys.onReturnPressed: sheet.submit()
                             Keys.onEnterPressed: sheet.submit()
                             Keys.onEscapePressed: sheet.dismiss()
@@ -441,12 +491,12 @@ Item {
                                 id: splValCtxMenu
                                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                Platform.MenuItem { text: "Undo"; enabled: splValInput.canUndo; onTriggered: { splValInput.undo(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
-                                Platform.MenuItem { text: "Redo"; enabled: splValInput.canRedo; onTriggered: { splValInput.redo(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
+                                Platform.MenuItem { text: "Undo"; enabled: splValInput.canUndo; onTriggered: { splValInput.undo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
+                                Platform.MenuItem { text: "Redo"; enabled: splValInput.canRedo; onTriggered: { splValInput.redo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Cut"; enabled: splValInput.selectedText.length > 0; onTriggered: { splValInput.cut(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
+                                Platform.MenuItem { text: "Cut"; enabled: splValInput.selectedText.length > 0; onTriggered: { splValInput.cut(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
                                 Platform.MenuItem { text: "Copy"; enabled: splValInput.selectedText.length > 0; onTriggered: splValInput.copy() }
-                                Platform.MenuItem { text: "Paste"; enabled: splValInput.canPaste; onTriggered: { splValInput.paste(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
+                                Platform.MenuItem { text: "Paste"; enabled: splValInput.canPaste; onTriggered: { splValInput.paste(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
                                 Platform.MenuSeparator {}
                                 Platform.MenuItem { text: "Select All"; enabled: splValInput.text.length > 0; onTriggered: splValInput.selectAll() }
                             }
@@ -457,13 +507,13 @@ Item {
                         width: 22; height: 22; radius: 11
                         anchors.verticalCenter: parent.verticalCenter
                         color: sheet.btnFace
-                        opacity: sheet.rules.length > 1 ? 1.0 : 0.45
+                        opacity: rulesModel.count > 1 ? 1.0 : 0.45
                         Text {
                             anchors.centerIn: parent; text: "−"
                             font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk
                             renderType: Text.NativeRendering
                         }
-                        MouseArea { anchors.fill: parent; enabled: sheet.rules.length > 1; onClicked: sheet.removeRule(index) }
+                        MouseArea { anchors.fill: parent; enabled: rulesModel.count > 1; onClicked: sheet.removeRule(ruleRow.index) }
                     }
 
                     Rectangle {
@@ -475,7 +525,7 @@ Item {
                             font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk
                             renderType: Text.NativeRendering
                         }
-                        MouseArea { anchors.fill: parent; onClicked: sheet.addRule(index) }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.addRule(ruleRow.index) }
                     }
                 }
             }
