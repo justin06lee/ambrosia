@@ -55,7 +55,29 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Real-Data Verification, Full Arch Linux Container Build & 6-App Audit (`Rounds ACG–ACL`)
+### Next — Full Wayland Shell Session (`sway container`), Patched Quickshell, Real Shell Driving & Perf (`Rounds ACM–ACR`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kind for the headless software Wayland session (`sway` + `pixman` + `grim` + `swaymsg` + `wtype` on `alarm@100.74.137.16:2223`): **`sway container`** (proves shell layout, behaviour, IPC and Wayland apps; does **NOT** prove KWin decorations/shadows/effects/window list/shortcuts, Liquid Glass/blur behind windows, or real-hardware speed; `T1–T10` stay unmarked).
+
+- [ ] **1. Proper staged Wayland session + patched Quickshell + 19/19 `input` + `noto-fonts-cjk` Hangul + `tools/sway-shot.sh` (`Round ACN` — `sway container` + `linux container`)**:
+  - Build our patched Quickshell (`packaging/quickshell`: `v0.3.2` + `dbusmenu-source.patch` + `popup-grab.patch`) on the container, stage all files in `packaging/PKGBUILD` layout (`~/stage`), add `tools/sway-shot.sh`, clear every warning that is ours (not container-only), and record 19/19 `input` build & `noto-fonts-cjk` Hangul Quick Look.
+- [ ] **2. Drive the whole shell for real, one surface at a time (`Rounds ACO–ACP` — `sway container`)**:
+  - Welcome to the end, menu bar & its menus, Dock (add, remove, reorder, stacks, Trash), Spotlight, Control Center, Notification Center & banners, desktop icons, emoji picker, clipboard history, Force Quit, screenshots bar, lock & login screens where they can run. Mouse & keyboard both; inspect every picture; fix broken things worst first.
+- [ ] **3. Compare shell captures against real macOS references (`Round ACQ` — `sway container`)**:
+  - Compare against `out/ref/` (`a1-menubar`, `a2-dock`, `a4-control-center`, `a5-menus`, `a6-notification-center`, `a7-spotlight`) for sizes, spacing, type, states (skipping glass/KWin-dependent items); fix mismatches.
+- [ ] **4. Apps inside the real Wayland session at normal window size (`Round ACR` — `sway container`)**:
+  - Menus from the menu bar (`DBusMenuSource`), open & save panels, drag & drop between two apps, copy & paste between apps, Korean input.
+- [ ] **5. Shell long use, broken/missing config & crash-restart recovery (`Round ACS` — `sway container`)**:
+  - Repeated open/close of all shell surfaces with notifications arriving (memory, idle CPU, slowdowns), plus missing/corrupt `settings.json` and mid-use `SIGKILL` + restart recovery.
+- [x] **6. `notes-5000` & `reminders-2000` clearly under `1,000 ms` (`Round ACM` — `full app offscreen` + `linux container` build)**:
+  - **Measured drop (`tools/gen/real_apps_launch.test.ts`, `AMBROSIA_GRAB_DELAY_MS=0`, tightened `maxMs: 1000` on both)**:
+    - `notes-5000`: **1,112 ms → 795 ms** (`png=112,824 B` vs `21,235 B` empty, `+91,589 B`, 0 warnings; frame-1 PNG inspected by eye showing `Notes 5000`, `#tag0`–`#tag19`, `5000 notes`, `Quarterly Note 4992` selected & open).
+    - `reminders-2000`: **1,133 ms → 509 ms** (**2.2× faster**, `png=84,394 B` vs `34,506 B` empty, `+49,888 B`, 0 warnings; frame-1 PNG inspected by eye showing `Today 1600`, `Scheduled 1600`, `All 1600`, `Tasks 1600`, and visible `Task item 28`… rows).
+  - **Root causes fixed**:
+    - `notes/src/store.{h,cpp}` + `notes/qml/{NotesWindow.qml,notes.mjs}`: added native C++ `Store::readSummaries()` fast path (parses frontmatter, locked payloads, headings, checklists, bullets, and Unicode `#tags` natively in C++, falling back to `Logic.entryFromText` for any complex Markdown with 100% parity); gated `side`/`allTags`/`listed`/`parts` on `ready`; removed duplicate `Store.folders()`/`settle()` calls on startup and guarded `onActiveChanged` `sync()` within `500 ms` of initial load; O(N) folder counting in `Logic.sidebar()`.
+    - `reminders/qml/{RemindersWindow.qml,reminders.mjs}`: gated `order`/`tally`/`tags`/`parts` on `ready` and removed redundant startup `++revision` double-compute; guarded `onActiveChanged` `now`/`sync()` within `500 ms` of initial load; hoisted `dayOf(now)`, `parseTagView`, date/time caches, fast `late` check, and string `dueKey` sorting inside `Logic.counts()` and `Logic.sections()`.
+
+### Completed — Real-Data Verification, Full Arch Linux Container Build & 6-App Audit (`Rounds ACG–ACL`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole, master always green). Proof kinds: `full app offscreen` (macOS), `linux container` (Arch ARM container `alarm@100.74.137.16:2223` — proves compiling, launching offscreen and behaviour, not glass, KWin on a real screen, or speed on real hardware), `compiled C++`, `qmltestrunner harness`, or `tenet live` (`T1–T10` stay unmarked).
 

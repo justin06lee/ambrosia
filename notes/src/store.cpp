@@ -166,6 +166,301 @@ QVariantList Store::read() const
     return notes;
 }
 
+namespace
+{
+bool hasComplexMarkdown(QStringView line)
+{
+    const qsizetype n = line.size();
+    for (qsizetype i = 0; i < n; ++i) {
+        const QChar c = line[i];
+        switch (c.unicode()) {
+        case '!':
+        case '\\':
+        case '|':
+        case '<':
+        case '*':
+        case '_':
+        case '~':
+        case '=':
+        case '`':
+            return true;
+        case ']':
+            if (i + 1 < n && line[i + 1] == QLatin1Char('('))
+                return true;
+            break;
+        case '[':
+            if (i + 1 < n && line[i + 1] == QLatin1Char('['))
+                return true;
+            break;
+        case 'h':
+        case 'H':
+            if (line.mid(i).startsWith(u"http://", Qt::CaseInsensitive)
+                || line.mid(i).startsWith(u"https://", Qt::CaseInsensitive))
+                return true;
+            break;
+        default:
+            break;
+        }
+    }
+    return false;
+}
+
+double parseIsoTimestamp(QStringView value, double fallback)
+{
+    const QString s = value.toString();
+    QDateTime dt = QDateTime::fromString(s, Qt::ISODateWithMs);
+    if (!dt.isValid())
+        dt = QDateTime::fromString(s, Qt::ISODate);
+    return dt.isValid() ? double(dt.toMSecsSinceEpoch()) : fallback;
+}
+
+bool isTagLead(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z')
+        || (u >= 0x00C0 && u <= 0x024F) || (u >= 0x0370 && u <= 0x1FFF)
+        || (u >= 0x3040 && u <= 0x30FF) || (u >= 0x3400 && u <= 0x9FFF)
+        || (u >= 0xAC00 && u <= 0xD7AF);
+}
+
+bool isTagBody(QChar ch)
+{
+    const ushort u = ch.unicode();
+    return isTagLead(ch) || (u >= '0' && u <= '9') || u == '_' || u == '-';
+}
+
+void scanTags(QStringView line, QStringList &tags, QSet<QString> &seen)
+{
+    const qsizetype n = line.size();
+    for (qsizetype j = 0; j < n; ++j) {
+        if (line[j] != QLatin1Char('#'))
+            continue;
+        if (j > 0) {
+            const QChar prev = line[j - 1];
+            if (!prev.isSpace() && prev != QLatin1Char('(') && prev != QLatin1Char('['))
+                continue;
+        }
+        if (j + 1 >= n || !isTagLead(line[j + 1]))
+            continue;
+        qsizetype end = j + 2;
+        while (end < n && isTagBody(line[end]))
+            ++end;
+        const QString name = line.mid(j + 1, end - (j + 1)).toString();
+        const QString low = name.toLower();
+        if (!seen.contains(low)) {
+            seen.insert(low);
+            tags.append(name);
+        }
+        j = end - 1;
+    }
+}
+} // namespace
+
+QVariantList Store::readSummaries() const
+{
+    QVariantList out;
+    const QStringList names = folders();
+    const QStringList filters{QLatin1Char('*') + suffix};
+    const QVariantList emptyList;
+    for (const QString &folder : names) {
+        QDirIterator it(dir(folder), filters, QDir::Files | QDir::Readable);
+        while (it.hasNext()) {
+            it.next();
+            const QFileInfo info = it.fileInfo();
+            if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+                continue;
+            QFile source(info.absoluteFilePath());
+            if (!source.open(QIODevice::ReadOnly))
+                continue;
+            const QByteArray raw = source.read(largest + 1);
+            if (raw.size() > largest)
+                continue;
+            const QString id = info.completeBaseName();
+            const double stamp = double(info.lastModified().toMSecsSinceEpoch());
+            QString text = QString::fromUtf8(raw);
+            if (text.contains(QLatin1Char('\r'))) {
+                text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+                text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+            }
+            QList<QStringView> lines = QStringView(text).split(QLatin1Char('\n'));
+            if (!lines.isEmpty() && lines.last().isEmpty())
+                lines.removeLast();
+
+            double created = stamp, modified = stamp, del = 0;
+            bool pinned = false, isLocked = false;
+            QString from, lockTitle, lockHint;
+            qsizetype at = 0;
+            if (!lines.isEmpty() && lines[0] == u"---") {
+                qsizetype end = 1;
+                while (end < lines.size() && lines[end] != u"---")
+                    ++end;
+                if (end < lines.size()) {
+                    for (qsizetype k = 1; k < end; ++k) {
+                        const QStringView line = lines[k];
+                        const qsizetype colon = line.indexOf(QLatin1Char(':'));
+                        if (colon <= 0)
+                            continue;
+                        const QStringView key = line.left(colon);
+                        const QStringView val = line.mid(colon + 1).trimmed();
+                        if (key == u"created")
+                            created = parseIsoTimestamp(val, created);
+                        else if (key == u"modified")
+                            modified = parseIsoTimestamp(val, modified);
+                        else if (key == u"deleted")
+                            del = parseIsoTimestamp(val, del);
+                        else if (key == u"pinned")
+                            pinned = (val == u"true");
+                        else if (key == u"folder")
+                            from = val.toString();
+                        else if (key == u"locked")
+                            isLocked = (val == u"true");
+                        else if (key == u"lock-title")
+                            lockTitle = val.toString();
+                        else if (key == u"lock-hint")
+                            lockHint = val.toString();
+                    }
+                    at = end + 1;
+                }
+            }
+            if (isLocked) {
+                QString lockPayload;
+                for (; at < lines.size(); ++at) {
+                    const QStringView cand = lines[at].trimmed();
+                    if (cand.startsWith(u"v1:")) {
+                        lockPayload = cand.toString();
+                        break;
+                    }
+                }
+                const QString t = lockTitle.isEmpty() ? QStringLiteral("Locked Note") : lockTitle;
+                out.append(QVariantMap{
+                    {QStringLiteral("folder"), folder},
+                    {QStringLiteral("id"), id},
+                    {QStringLiteral("key"), folder + QLatin1Char('/') + id},
+                    {QStringLiteral("stamp"), stamp},
+                    {QStringLiteral("created"), created},
+                    {QStringLiteral("modified"), modified},
+                    {QStringLiteral("pinned"), pinned},
+                    {QStringLiteral("deleted"), del},
+                    {QStringLiteral("from"), from},
+                    {QStringLiteral("locked"), true},
+                    {QStringLiteral("lockHint"), lockHint},
+                    {QStringLiteral("lockPayload"), lockPayload},
+                    {QStringLiteral("title"), t},
+                    {QStringLiteral("snippet"), QStringLiteral("Locked")},
+                    {QStringLiteral("plain"), lockTitle.toLower()},
+                    {QStringLiteral("pictures"), emptyList},
+                    {QStringLiteral("links"), emptyList},
+                    {QStringLiteral("tags"), emptyList},
+                    {QStringLiteral("hasChecklist"), false},
+                    {QStringLiteral("hasUnchecked"), false},
+                });
+                continue;
+            }
+
+            bool fallback = false;
+            QString title, snippet;
+            bool hasChecklist = false, hasUnchecked = false;
+            QStringList tags;
+            QSet<QString> seenTags;
+            QString plain;
+            plain.reserve(text.size());
+
+            for (qsizetype i = at; i < lines.size(); ++i) {
+                QStringView line = lines[i];
+                if (hasComplexMarkdown(line)) {
+                    fallback = true;
+                    break;
+                }
+                if (line == u">")
+                    line = {};
+                else if (line.startsWith(u"> "))
+                    line = line.mid(2);
+
+                qsizetype indent = 0;
+                while (indent < line.size() && line[indent] == QLatin1Char(' '))
+                    ++indent;
+                const QStringView trimmedLead = indent >= 2 ? line.mid(qMin((indent / 2) * 2, qsizetype(16))) : line;
+
+                if (trimmedLead.size() >= 6 && trimmedLead.startsWith(u"- [")
+                    && (trimmedLead[3] == QLatin1Char(' ') || trimmedLead[3] == QLatin1Char('x') || trimmedLead[3] == QLatin1Char('X'))
+                    && trimmedLead[4] == QLatin1Char(']') && trimmedLead[5] == QLatin1Char(' ')) {
+                    hasChecklist = true;
+                    if (trimmedLead[3] == QLatin1Char(' '))
+                        hasUnchecked = true;
+                    line = trimmedLead.mid(6);
+                } else if (line.startsWith(u"# ")) {
+                    line = line.mid(2);
+                } else if (line.startsWith(u"## ")) {
+                    line = line.mid(3);
+                } else if (line.startsWith(u"### ")) {
+                    line = line.mid(4);
+                } else if (trimmedLead.startsWith(u"- ") || trimmedLead.startsWith(u"\u2022 ")) {
+                    line = trimmedLead.mid(2);
+                } else if (!trimmedLead.isEmpty() && trimmedLead[0].isDigit()) {
+                    qsizetype d = 0;
+                    while (d < trimmedLead.size() && trimmedLead[d].isDigit())
+                        ++d;
+                    if (d + 1 < trimmedLead.size() && trimmedLead[d] == QLatin1Char('.') && trimmedLead[d + 1] == QLatin1Char(' '))
+                        line = trimmedLead.mid(d + 2);
+                }
+
+                if (line.contains(QLatin1Char('#')))
+                    scanTags(line, tags, seenTags);
+
+                if (i > at)
+                    plain.append(QLatin1Char('\n'));
+                plain.append(line);
+
+                if (title.isEmpty() || snippet.isEmpty()) {
+                    const QString cleaned = line.toString().remove(QChar(0xFFFC)).simplified();
+                    if (!cleaned.isEmpty()) {
+                        if (title.isEmpty())
+                            title = cleaned;
+                        else
+                            snippet = cleaned;
+                    }
+                }
+            }
+
+            if (fallback) {
+                out.append(QVariantMap{
+                    {QStringLiteral("fallback"), true},
+                    {QStringLiteral("folder"), folder},
+                    {QStringLiteral("id"), id},
+                    {QStringLiteral("text"), text},
+                    {QStringLiteral("stamp"), stamp},
+                });
+                continue;
+            }
+
+            plain.remove(QChar(0xFFFC));
+            out.append(QVariantMap{
+                {QStringLiteral("folder"), folder},
+                {QStringLiteral("id"), id},
+                {QStringLiteral("key"), folder + QLatin1Char('/') + id},
+                {QStringLiteral("stamp"), stamp},
+                {QStringLiteral("created"), created},
+                {QStringLiteral("modified"), modified},
+                {QStringLiteral("pinned"), pinned},
+                {QStringLiteral("deleted"), del},
+                {QStringLiteral("from"), from},
+                {QStringLiteral("locked"), false},
+                {QStringLiteral("lockHint"), QString()},
+                {QStringLiteral("lockPayload"), QString()},
+                {QStringLiteral("title"), title.isEmpty() ? QStringLiteral("New Note") : title},
+                {QStringLiteral("snippet"), snippet.isEmpty() ? QStringLiteral("No additional text") : snippet},
+                {QStringLiteral("plain"), plain.toLower()},
+                {QStringLiteral("pictures"), emptyList},
+                {QStringLiteral("links"), emptyList},
+                {QStringLiteral("tags"), tags},
+                {QStringLiteral("hasChecklist"), hasChecklist},
+                {QStringLiteral("hasUnchecked"), hasUnchecked},
+            });
+        }
+    }
+    return out;
+}
+
 QVariantList Store::stamps() const
 {
     QVariantList notes;

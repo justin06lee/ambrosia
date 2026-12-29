@@ -1511,13 +1511,21 @@ export function matchesSmartFolder(row, smart, now) {
 // The sidebar's rows: all of them when there is more than one folder,
 // Notes, nested user folders in tree order, smart folders, and Recently Deleted.
 export function sidebar(names, rows, smartFolders, collapsedFolders) {
-    const count = (name) => rows.filter(row => row.folder === name).length;
+    const byFolder = Object.create(null);
+    let nonDeleted = 0;
+    for (let i = 0; i < rows.length; ++i) {
+        const f = rows[i].folder;
+        byFolder[f] = (byFolder[f] || 0) + 1;
+        if (f !== deleted)
+            ++nonDeleted;
+    }
+    const count = (name) => byFolder[name] || 0;
     const others = names.filter(name => name !== home && name !== deleted && !name.startsWith("."));
     const smarts = Array.isArray(smartFolders) ? smartFolders : [];
     const closed = Array.isArray(collapsedFolders) ? collapsedFolders : [];
     const made = [];
     if (others.length > 0 || smarts.length > 0)
-        made.push({ key: everything, name: "All On My Computer", glyph: "folder", count: rows.filter(row => row.folder !== deleted).length, fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
+        made.push({ key: everything, name: "All On My Computer", glyph: "folder", count: nonDeleted, fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
     made.push({ key: home, name: home, glyph: "folder", count: count(home), fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
 
     // Build parent -> sorted child folder tree so subfolders appear indented under their parent.
