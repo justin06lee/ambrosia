@@ -1,18 +1,21 @@
 import Quickshell
 import QtQuick
+import QtQuick.Effects
 import Ambrosia
 
 // macOS 27.3 Desktop View Options floating utility panel (right-click Desktop ▸
 // Show View Options, or ⌘J on Desktop), pixel-matched to macOS 27.3 Golden Gate
-// Finder's ViewOptionsWindow (236 pt wide utility panel: 24 pt title bar, inline
+// Finder's Desktop ViewOptionsWindow (236 pt wide utility panel: 24 pt title bar,
 // Stack By / Sort By pop-ups, ticked Icon size & Grid spacing sliders flanked by
-// page/grid glyphs, Text size pop-up, Show item info / Show icon preview, and
-// centered Use Defaults button). Every control updates ~/Desktop live.
+// shaded folded-page and rounded-grid icons, Text size pop-up, Label position
+// Bottom/Right radios, and Show item info / Show icon preview checkboxes).
+// Every control updates ~/Desktop live.
 Item {
     id: hud
 
     width: 236
-    height: 368
+    height: 326
+    property bool activeControls: true
     readonly property Region blurArea: Region { item: hud; radius: 17 }
     Accessible.role: Accessible.Dialog
     Accessible.name: "Desktop View Options"
@@ -36,28 +39,37 @@ Item {
     readonly property int curSpacing: Settings.desktopGridSpacing || 0
     readonly property int curTextSize: Settings.desktopTextSize > 0 ? Settings.desktopTextSize : Theme.text.callout.size
     readonly property string curStack: Settings.desktopStacks ? (Settings.desktopStackGroup || "kind") : "none"
+    readonly property bool curLabelRight: Settings.desktopLabelPosition === "right"
 
-    readonly property string stackLabel: curStack === "kind" ? "Kind"
-        : curStack === "date" ? "Date Modified"
-        : curStack === "tags" ? "Tags" : "None"
+    readonly property string stackLabel: {
+        if (curStack === "kind") return "Kind";
+        if (curStack === "date" || curStack === "modified" || curStack === "added" || curStack === "created" || curStack === "opened")
+            return "Date Modified";
+        if (curStack === "tags") return "Tags";
+        return "None";
+    }
     readonly property string sortLabel: Settings.desktopSort === "name" ? "Name"
         : Settings.desktopSort === "kind" ? "Kind"
         : Settings.desktopSort === "date" ? "Date Modified"
         : Settings.desktopSort === "tags" ? "Tags" : "None"
 
-    // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder ViewOptionsWindow.
-    readonly property color titleFill: Theme.dark ? "#2e2d2c" : "#ffffff"
-    readonly property color titleSep: Theme.dark ? "#383737" : "#e8e8e8"
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: Theme.dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: Theme.dark ? "#444343" : "#dcdcdc"
-    readonly property color cbOff: Theme.dark ? "#393838" : "#e6e6e6"
+    // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder Desktop ViewOptionsWindow.
+    readonly property color titleFill: Theme.dark ? "#2f2c2b" : "#ffffff"
+    readonly property color titleSep: Theme.dark ? "#383735" : "#e8e8e8"
+    readonly property color ground: Theme.dark ? "#262322" : "#ffffff"
+    readonly property color sepColor: Theme.dark ? "#464342" : "#e8e8e8"
+    readonly property color ctrlFill: Theme.dark ? "#393737" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#474545" : "#dcdcdc"
+    readonly property color cbOff: Theme.dark ? "#3f3e3e" : "#e9e9e9"
+    readonly property color cbOnBg: activeControls ? Theme.accent.bg : (Theme.dark ? "#494848" : "#e0e0e0")
+    readonly property color cbOnInk: activeControls ? Theme.accent.fg : (Theme.dark ? "#e3e2e2" : "#212121")
+    readonly property color trackFill: activeControls ? Theme.accent.bg : (Theme.dark ? "#585656" : "#cbcbcb")
     readonly property color trackBg: Theme.dark ? "#393838" : "#e6e6e6"
-    readonly property color tickColor: Theme.dark ? "#5c5c5c" : "#d0d0d0"
-    readonly property color iconGlyph: Theme.dark ? "#a7a7a7" : "#808080"
-    readonly property color ink: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: Theme.dark ? "#e0e0e0" : "#242424"
+    readonly property color tickColor: Theme.dark ? "#636262" : "#c5c5c5"
+    readonly property color iconGlyph: Theme.dark ? "#a7a7a7" : "#8b8b8b"
+    readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color bodyInk: Theme.dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color titleInk: activeControls ? ink : (Theme.dark ? "#71706f" : "#bbbbbb")
     readonly property color disabledInk: Theme.dark ? "#6d6d6d" : "#b8b8b8"
 
     Glass {
@@ -112,8 +124,10 @@ Item {
             Label {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 26
+                anchors.verticalCenterOffset: 0.5
+                width: parent.width - 28
                 elide: Text.ElideRight
+                style: Theme.text.caption
                 text: mp.current
                 font.pixelSize: 11
                 font.weight: 400
@@ -121,11 +135,11 @@ Item {
             }
 
             Canvas {
-                width: 9; height: 12
+                width: 10; height: 11
                 anchors.right: parent.right
                 anchors.rightMargin: 6.5
                 anchors.verticalCenter: parent.verticalCenter
-                property color inkColor: hud.ink
+                property color inkColor: hud.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
@@ -136,12 +150,12 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5);
-                    ctx.lineTo(4.5, 2.0);
-                    ctx.lineTo(7.0, 4.5);
-                    ctx.moveTo(2.0, 7.5);
-                    ctx.lineTo(4.5, 10.0);
-                    ctx.lineTo(7.0, 7.5);
+                    ctx.moveTo(2.6, 4.35);
+                    ctx.lineTo(5.0, 2.15);
+                    ctx.lineTo(7.4, 4.35);
+                    ctx.moveTo(2.6, 7.15);
+                    ctx.lineTo(5.0, 9.35);
+                    ctx.lineTo(7.4, 7.15);
                     ctx.stroke();
                 }
             }
@@ -242,33 +256,43 @@ Item {
                 x: 0; y: 0
                 width: Math.max(4, sl.thumbX + sl.thumbW / 2)
                 height: 4; radius: 2
-                color: Theme.accent.bg
+                color: hud.trackFill
             }
         }
 
-        // Tick dots below track (y = 14 pt)
+        // Tick dots below track (2×2 pt circles, center y = 15.0 pt)
         Repeater {
             model: sl.ticks
             delegate: Rectangle {
                 required property int index
-                x: 4.5 + (sl.ticks > 1 ? index * (sl.width - 10.5) / (sl.ticks - 1) : 0)
-                y: 14
-                width: 1.5; height: 1.5; radius: 0.75
+                x: 3.75 + (sl.ticks > 1 ? index * (sl.width - 10.0) / (sl.ticks - 1) : 0)
+                y: 14.0
+                width: 2; height: 2; radius: 1
                 color: hud.tickColor
             }
         }
 
-        // macOS 27 vertical capsule thumb (10 × 18 pt)
+        // macOS 27.3 vertical capsule thumb (borderless raised white glass pill)
         Rectangle {
             id: slKnob
             x: Math.round(sl.thumbX * 2) / 2
-            y: -1
+            y: 0
             width: sl.thumbW
             height: sl.thumbH
             radius: sl.thumbW / 2
             color: "#ffffff"
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Theme.dark ? 0 : 0.5)
-            border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.55) : (Theme.dark ? "transparent" : "#d8d8d8")
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.55) : "transparent"
+            layer.enabled: !Theme.dark
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#000000"
+                shadowOpacity: 0.14
+                shadowBlur: 0.58
+                shadowVerticalOffset: 1.5
+                blurMax: 14
+                paddingRect: Qt.rect(6, 4, 6, 10)
+            }
         }
         Rectangle {
             visible: sl.activeFocus
@@ -305,6 +329,52 @@ Item {
         }
     }
 
+    component OptionRadio: Item {
+        id: rd
+        property string text: ""
+        property bool checked: false
+        signal selected()
+        height: 14
+        width: Math.max(56, 20 + rdLbl.implicitWidth)
+        activeFocusOnTab: true
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: text
+        Accessible.checked: checked
+        Keys.onSpacePressed: (event) => { rd.selected(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { rd.selected(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { rd.selected(); event.accepted = true; }
+
+        Rectangle {
+            id: ring
+            x: 0; y: 0; width: 14; height: 14; radius: 7
+            color: rd.checked ? hud.cbOnBg : hud.cbOff
+            border.width: rd.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: rd.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(0, 0, 0, 0.28))
+
+            Rectangle {
+                visible: rd.checked
+                x: 4.5; y: 4.5; width: 5; height: 5; radius: 2.5
+                color: hud.cbOnInk
+            }
+        }
+        Label {
+            id: rdLbl
+            x: 18
+            anchors.verticalCenter: ring.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            style: Theme.text.caption
+            text: rd.text
+            font.pixelSize: 11
+            font.weight: 400
+            color: hud.bodyInk
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { hud.openPopup = ""; rd.selected(); }
+        }
+    }
+
     component OptionCheck: Item {
         id: chk
         property string text: ""
@@ -323,21 +393,21 @@ Item {
         Rectangle {
             id: cbBox
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
-            color: chk.checked ? Theme.accent.bg : hud.cbOff
+            color: chk.checked ? hud.cbOnBg : hud.cbOff
             border.width: chk.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: chk.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(0, 0, 0, 0.28))
 
             Canvas {
                 visible: chk.checked
                 anchors.fill: parent
-                property color stroke: Theme.accent.fg
+                property color stroke: hud.cbOnInk
                 onStrokeChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = stroke;
-                    ctx.lineWidth = 1.65;
+                    ctx.lineWidth = 2.05;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -351,6 +421,8 @@ Item {
         Label {
             x: 18
             anchors.verticalCenter: cbBox.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            style: Theme.text.caption
             text: chk.text
             font.pixelSize: 11
             font.weight: 400
@@ -363,7 +435,7 @@ Item {
         }
     }
 
-    // 24 pt macOS 27.3 utility title bar with top-left red close button & centered "Desktop"
+    // 24 pt macOS 27.3 utility title bar with spherical close button & centered "Desktop"
     Item {
         id: titleBar
         x: 0; y: 0
@@ -382,7 +454,7 @@ Item {
         Rectangle {
             id: closeHudBtn
             x: 8
-            y: 7
+            y: 8
             width: 10
             height: 10
             radius: 5
@@ -392,9 +464,26 @@ Item {
             Keys.onSpacePressed: (event) => { Popups.close(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { Popups.close(); event.accepted = true; }
             Keys.onEnterPressed: (event) => { Popups.close(); event.accepted = true; }
-            color: closeMa.pressed ? "#d64840" : "#ff5f57"
-            border.width: closeHudBtn.activeFocus ? 1.5 : 0.5
-            border.color: closeHudBtn.activeFocus ? Theme.accent.bg : "#e0443e"
+            color: hud.activeControls
+                ? (closeMa.pressed ? "#b83b33" : (Theme.dark ? "#d4554c" : "#de463c"))
+                : (Theme.dark ? "#585656" : "#efeff3")
+            border.width: closeHudBtn.activeFocus ? 1.5 : (!hud.activeControls ? 0.5 : 0)
+            border.color: closeHudBtn.activeFocus ? Theme.accent.bg : (Theme.dark ? "#9a9999" : "#d0d0d5")
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: hud.activeControls ? (Theme.dark ? "#fa6a5f" : "#ff736a") : (Theme.dark ? "#5e5b5a" : "#f5f5f9") }
+                    GradientStop { position: 0.55; color: hud.activeControls ? (Theme.dark ? "#f55a50" : "#fb746e") : (Theme.dark ? "#585656" : "#efeff3") }
+                    GradientStop { position: 1.0; color: hud.activeControls ? (Theme.dark ? "#ef6b63" : "#f78b84") : (Theme.dark ? "#545352" : "#f1f2f5") }
+                }
+            }
+            Rectangle {
+                visible: hud.activeControls
+                x: 2.0; y: 1.3; width: parent.width - 4.0; height: 2.2; radius: 1.1
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
+            }
             MouseArea {
                 id: closeMa
                 anchors.fill: parent
@@ -407,10 +496,13 @@ Item {
 
         Label {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
+            style: Theme.text.caption
             text: "Desktop"
-            font.pixelSize: 12
-            font.weight: 600
-            color: hud.ink
+            font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: hud.activeControls ? Theme.axesFor(11, Theme.dark, 400) : ({ "opsz": 11, "GRAD": Theme.dark ? 480 : 465 })
+            color: hud.titleInk
         }
     }
     Rectangle {
@@ -419,16 +511,17 @@ Item {
         color: hud.titleSep
     }
 
-    // Body — macOS 27.3 ViewOptionsWindow exact vertical cadence
+    // Body — exact macOS 27.3 Desktop ViewOptionsWindow coordinates (236 × 302 pt)
     Item {
         id: body
         x: 0; y: 24
         width: 236
-        height: 344
+        height: 302
 
-        // Stack By & Sort By (y = 0..66)
+        // Stack By & Sort By (y = 0..63.5)
         Label {
-            x: 20; y: 14
+            x: 20; y: 11.5
+            style: Theme.text.caption
             text: "Stack By:"
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
@@ -437,7 +530,7 @@ Item {
             popupId: "stackBy"
             label: "Stack By"
             z: hud.openPopup === "stackBy" ? 30 : 2
-            x: 82; y: 11; width: 134
+            x: 82; y: 8; width: 134
             current: hud.stackLabel
             items: ["None", "Kind", "Date Modified", "Tags"]
             onPicked: v => {
@@ -450,7 +543,8 @@ Item {
         }
 
         Label {
-            x: 20; y: 42
+            x: 20; y: 39.5
+            style: Theme.text.caption
             text: "Sort By:"
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
@@ -459,7 +553,7 @@ Item {
             popupId: "sortBy"
             label: "Sort By"
             z: hud.openPopup === "sortBy" ? 30 : 2
-            x: 82; y: 39; width: 134
+            x: 82; y: 36; width: 134
             current: hud.sortLabel
             canClick: !Settings.desktopStacks
             items: ["None", "Name", "Kind", "Date Modified", "Tags"]
@@ -468,61 +562,113 @@ Item {
             }
         }
 
-        HSep { y: 66.5 }
+        HSep { y: 63.5 }
 
-        // Icon size (y = 76..118)
+        // Icon size (y = 73.5..112)
         Label {
-            x: 20; y: 76
+            x: 20; y: 73.5
+            style: Theme.text.caption
             text: "Icon size:"
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         Label {
-            x: 78; y: 76
+            x: 78; y: 73.5
+            style: Theme.text.caption
             text: hud.curIconSize + "×" + hud.curIconSize
             font.pixelSize: 11; font.weight: 400
+            font.features: ({ "tnum": 1 })
+            font.letterSpacing: 0.35
             color: hud.ink
         }
 
-        // Small folded-page icon left of Icon size slider
+        // Small shaded folded-page icon left of Icon size slider (macOS 27.3)
         Canvas {
-            x: 22; y: 95; width: 12; height: 14
+            x: 21.5; y: 91.5; width: 13.5; height: 17.5
             property bool isDark: Theme.dark
             onIsDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                const fold = 4.2;
-                ctx.beginPath();
-                ctx.moveTo(0.8, 0.8);
-                ctx.lineTo(width - fold, 0.8);
-                ctx.lineTo(width - 0.8, fold);
-                ctx.lineTo(width - 0.8, height - 0.8);
-                ctx.lineTo(0.8, height - 0.8);
-                ctx.closePath();
-                ctx.fillStyle = "#f4f4f4";
-                ctx.fill();
+                const ox = 0.5, oy = 0.5, pw = 12.2, ph = 14.3, r = 1.0, fold = 4.5;
+                const tracePage = () => {
+                    ctx.beginPath();
+                    ctx.moveTo(ox + r, oy);
+                    ctx.lineTo(ox + pw - fold, oy);
+                    ctx.lineTo(ox + pw, oy + fold);
+                    ctx.lineTo(ox + pw, oy + ph - r);
+                    ctx.quadraticCurveTo(ox + pw, oy + ph, ox + pw - r, oy + ph);
+                    ctx.lineTo(ox + r, oy + ph);
+                    ctx.quadraticCurveTo(ox, oy + ph, ox, oy + ph - r);
+                    ctx.lineTo(ox, oy + r);
+                    ctx.quadraticCurveTo(ox, oy, ox + r, oy);
+                    ctx.closePath();
+                };
                 if (!isDark) {
-                    ctx.strokeStyle = "#d4d4d4";
-                    ctx.lineWidth = 0.7;
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.4, oy + ph - 0.3, pw - 0.8, 1.5, 0.7, 0.7);
+                    ctx.fill();
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.5, oy + ph - 0.5, pw - 1.0, 1.0, 0.5, 0.5);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.4, oy + ph - 0.3, pw - 0.8, 1.0, 0.5, 0.5);
+                    ctx.fill();
+                }
+                tracePage();
+                const grad = ctx.createLinearGradient(0, oy, 0, oy + ph);
+                grad.addColorStop(0.0, "#ececec");
+                grad.addColorStop(0.5, "#f3f3f3");
+                grad.addColorStop(1.0, "#f9f9f9");
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.save();
+                tracePage();
+                ctx.clip();
+                if (!isDark) {
+                    ctx.strokeStyle = "#e6e6e6";
+                    ctx.lineWidth = 1.0;
                     ctx.stroke();
                 }
+                const fx = ox + pw - fold, fy = oy + fold;
+                const shB = ctx.createLinearGradient(0, fy, 0, fy + 1.8);
+                shB.addColorStop(0.0, "rgba(0, 0, 0, 0.19)");
+                shB.addColorStop(0.5, "rgba(0, 0, 0, 0.06)");
+                shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                ctx.fillStyle = shB;
+                ctx.fillRect(fx, fy, fold + 0.4, 1.8);
+                const shL = ctx.createLinearGradient(fx, 0, fx - 1.8, 0);
+                shL.addColorStop(0.0, "rgba(0, 0, 0, 0.18)");
+                shL.addColorStop(0.55, "rgba(0, 0, 0, 0.05)");
+                shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                ctx.fillStyle = shL;
+                ctx.fillRect(fx - 1.8, oy, 1.8, fold);
                 ctx.beginPath();
-                ctx.moveTo(width - fold, 0.8);
-                ctx.lineTo(width - fold, fold);
-                ctx.lineTo(width - 0.8, fold);
+                ctx.moveTo(fx, oy);
+                ctx.lineTo(fx, fy - 0.6);
+                ctx.quadraticCurveTo(fx, fy, fx + 0.6, fy);
+                ctx.lineTo(ox + pw, fy);
                 ctx.closePath();
-                ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                const fg = ctx.createLinearGradient(fx, fy, fx + fold * 0.65, oy + fold * 0.35);
+                fg.addColorStop(0.0, "#fefefe");
+                fg.addColorStop(0.6, "#f4f4f4");
+                fg.addColorStop(1.0, "#ebebeb");
+                ctx.fillStyle = fg;
                 ctx.fill();
+                ctx.restore();
             }
         }
 
         OptionSlider {
-            x: 44; y: 93
+            x: 44; y: 90
             label: "Icon size"
-            minVal: 32
-            maxVal: 96
+            minVal: 16
+            maxVal: 128
             defaultVal: Theme.size.desktop.icon
             stepSize: 4
             ticks: 9
@@ -530,43 +676,92 @@ Item {
             onMoved: nextVal => Settings.desktopIconSize = Math.round(nextVal)
         }
 
-        // Large folded-page icon right of Icon size slider
+        // Large shaded folded-page icon right of Icon size slider (macOS 27.3)
         Canvas {
-            x: 189; y: 88; width: 22; height: 28
+            x: 188.5; y: 84.5; width: 23.5; height: 32.0
             property bool isDark: Theme.dark
             onIsDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                const fold = 7.5;
-                ctx.beginPath();
-                ctx.moveTo(0.8, 0.8);
-                ctx.lineTo(width - fold, 0.8);
-                ctx.lineTo(width - 0.8, fold);
-                ctx.lineTo(width - 0.8, height - 0.8);
-                ctx.lineTo(0.8, height - 0.8);
-                ctx.closePath();
-                ctx.fillStyle = "#f4f4f4";
-                ctx.fill();
+                const ox = 0.5, oy = 0.5, pw = 22.2, ph = 28.0, r = 1.5, fold = 8.2;
+                const tracePage = () => {
+                    ctx.beginPath();
+                    ctx.moveTo(ox + r, oy);
+                    ctx.lineTo(ox + pw - fold, oy);
+                    ctx.lineTo(ox + pw, oy + fold);
+                    ctx.lineTo(ox + pw, oy + ph - r);
+                    ctx.quadraticCurveTo(ox + pw, oy + ph, ox + pw - r, oy + ph);
+                    ctx.lineTo(ox + r, oy + ph);
+                    ctx.quadraticCurveTo(ox, oy + ph, ox, oy + ph - r);
+                    ctx.lineTo(ox, oy + r);
+                    ctx.quadraticCurveTo(ox, oy, ox + r, oy);
+                    ctx.closePath();
+                };
                 if (!isDark) {
-                    ctx.strokeStyle = "#d4d4d4";
-                    ctx.lineWidth = 0.8;
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.5, oy + ph - 0.3, pw - 1.0, 2.0, 1.0, 1.0);
+                    ctx.fill();
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.19)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.6, oy + ph - 0.5, pw - 1.2, 1.2, 0.6, 0.6);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+                    ctx.beginPath();
+                    ctx.roundedRect(ox + 0.5, oy + ph - 0.3, pw - 1.0, 1.2, 0.6, 0.6);
+                    ctx.fill();
+                }
+                tracePage();
+                const grad = ctx.createLinearGradient(0, oy, 0, oy + ph);
+                grad.addColorStop(0.0, "#ececec");
+                grad.addColorStop(0.5, "#f3f3f3");
+                grad.addColorStop(1.0, "#fafafa");
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.save();
+                tracePage();
+                ctx.clip();
+                if (!isDark) {
+                    ctx.strokeStyle = "#e6e6e6";
+                    ctx.lineWidth = 1.0;
                     ctx.stroke();
                 }
+                const fx = ox + pw - fold, fy = oy + fold;
+                const shB = ctx.createLinearGradient(0, fy, 0, fy + 2.8);
+                shB.addColorStop(0.0, "rgba(0, 0, 0, 0.18)");
+                shB.addColorStop(0.55, "rgba(0, 0, 0, 0.05)");
+                shB.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                ctx.fillStyle = shB;
+                ctx.fillRect(fx, fy, fold + 0.4, 2.8);
+                const shL = ctx.createLinearGradient(fx, 0, fx - 2.8, 0);
+                shL.addColorStop(0.0, "rgba(0, 0, 0, 0.17)");
+                shL.addColorStop(0.55, "rgba(0, 0, 0, 0.05)");
+                shL.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+                ctx.fillStyle = shL;
+                ctx.fillRect(fx - 2.8, oy, 2.8, fold);
                 ctx.beginPath();
-                ctx.moveTo(width - fold, 0.8);
-                ctx.lineTo(width - fold, fold);
-                ctx.lineTo(width - 0.8, fold);
+                ctx.moveTo(fx, oy);
+                ctx.lineTo(fx, fy - 0.8);
+                ctx.quadraticCurveTo(fx, fy, fx + 0.8, fy);
+                ctx.lineTo(ox + pw, fy);
                 ctx.closePath();
-                ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                const fg = ctx.createLinearGradient(fx, fy, fx + fold * 0.65, oy + fold * 0.35);
+                fg.addColorStop(0.0, "#fefefe");
+                fg.addColorStop(0.6, "#f4f4f4");
+                fg.addColorStop(1.0, "#ebebeb");
+                ctx.fillStyle = fg;
                 ctx.fill();
+                ctx.restore();
             }
         }
 
-        // Grid spacing (y = 122..164)
+        // Grid spacing (y = 118.5..160)
         Label {
-            x: 20; y: 122
+            x: 20; y: 118.5
+            style: Theme.text.caption
             text: "Grid spacing:"
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
@@ -574,7 +769,7 @@ Item {
 
         // Small 2×2 grid icon
         Canvas {
-            x: 22.5; y: 141.5; width: 12; height: 12
+            x: 22.5; y: 137.5; width: 12; height: 12
             property color stroke: hud.iconGlyph
             onStrokeChanged: requestPaint()
             onPaint: {
@@ -582,7 +777,7 @@ Item {
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = stroke;
-                ctx.lineWidth = 1.1;
+                ctx.lineWidth = 0.90;
                 const s = 4.6, g = 6.2;
                 for (let r = 0; r < 2; r++) {
                     for (let c = 0; c < 2; c++) {
@@ -595,12 +790,12 @@ Item {
         }
 
         OptionSlider {
-            x: 44; y: 139
+            x: 44; y: 135
             label: "Grid spacing"
-            minVal: -12
-            maxVal: 28
+            minVal: -16
+            maxVal: 14
             defaultVal: 0
-            stepSize: 4
+            stepSize: 2
             ticks: 8
             value: hud.curSpacing
             onMoved: nextVal => Settings.desktopGridSpacing = Math.round(nextVal)
@@ -608,7 +803,7 @@ Item {
 
         // Large 3×3 grid icon
         Canvas {
-            x: 187.5; y: 135.5; width: 25; height: 25
+            x: 187.0; y: 131.0; width: 26.5; height: 26.5
             property color stroke: hud.iconGlyph
             onStrokeChanged: requestPaint()
             onPaint: {
@@ -616,8 +811,8 @@ Item {
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = stroke;
-                ctx.lineWidth = 1.5;
-                const s = 6.0, step = 8.4;
+                ctx.lineWidth = 1.85;
+                const s = 5.9, step = 9.0;
                 for (let r = 0; r < 3; r++) {
                     for (let c = 0; c < 3; c++) {
                         ctx.beginPath();
@@ -628,11 +823,12 @@ Item {
             }
         }
 
-        HSep { y: 170.5 }
+        HSep { y: 167.5 }
 
-        // Text size pop-up (y = 180..204)
+        // Text size & Label position (y = 177..247.5)
         Label {
-            x: 20; y: 185
+            x: 20; y: 180.5
+            style: Theme.text.caption
             text: "Text size:"
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
@@ -641,7 +837,7 @@ Item {
             popupId: "textSize"
             label: "Text size"
             z: hud.openPopup === "textSize" ? 30 : 2
-            x: 82; y: 182; width: 64
+            x: 77.5; y: 177; width: 64
             current: String(hud.curTextSize)
             items: ["10", "11", "12", "13", "14", "15", "16"]
             onPicked: v => {
@@ -650,62 +846,40 @@ Item {
             }
         }
 
-        // Checkboxes (y = 218..260)
+        Label {
+            x: 20; y: 205.5
+            style: Theme.text.caption
+            text: "Label position:"
+            font.pixelSize: 11; font.weight: 400
+            color: hud.ink
+        }
+        OptionRadio {
+            x: 20; y: 226
+            text: "Bottom"
+            checked: !hud.curLabelRight
+            onSelected: Settings.desktopLabelPosition = "bottom"
+        }
+        OptionRadio {
+            x: 84.5; y: 226
+            text: "Right"
+            checked: hud.curLabelRight
+            onSelected: Settings.desktopLabelPosition = "right"
+        }
+
+        HSep { y: 247.5 }
+
+        // Checkboxes (y = 257..295)
         OptionCheck {
-            x: 20; y: 218
+            x: 20; y: 257
             text: "Show item info"
             checked: Settings.desktopShowItemInfo
             onToggled: Settings.desktopShowItemInfo = !Settings.desktopShowItemInfo
         }
         OptionCheck {
-            x: 20; y: 242
+            x: 20; y: 277
             text: "Show icon preview"
             checked: Settings.desktopShowPreview
             onToggled: Settings.desktopShowPreview = !Settings.desktopShowPreview
-        }
-
-        HSep { y: 274.5 }
-
-        // Centered "Use Defaults" button (y = 298, matching macOS 27.3 ViewOptionsWindow)
-        Rectangle {
-            id: resetBtn
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 298
-            width: 122
-            height: 22
-            radius: 6
-            activeFocusOnTab: true
-            Accessible.role: Accessible.Button
-            Accessible.name: "Use Defaults"
-            Keys.onSpacePressed: (event) => { resetMa.clicked(null); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { resetMa.clicked(null); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { resetMa.clicked(null); event.accepted = true; }
-            color: resetMa.pressed ? hud.ctrlPressed : hud.ctrlFill
-            border.width: resetBtn.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
-            border.color: resetBtn.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.32))
-            Label {
-                anchors.centerIn: parent
-                text: "Use Defaults"
-                font.pixelSize: 11
-                font.weight: 500
-                color: hud.bodyInk
-            }
-            MouseArea {
-                id: resetMa
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    hud.openPopup = "";
-                    Settings.desktopStacks = false;
-                    Settings.desktopStackGroup = "kind";
-                    Settings.desktopSort = "name";
-                    Settings.desktopIconSize = 0;
-                    Settings.desktopGridSpacing = 0;
-                    Settings.desktopTextSize = 0;
-                    Settings.desktopShowItemInfo = false;
-                    Settings.desktopShowPreview = true;
-                }
-            }
         }
     }
 }
