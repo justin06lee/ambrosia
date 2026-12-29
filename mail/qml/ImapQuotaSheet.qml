@@ -410,6 +410,11 @@ Item {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: quotaPop.menuOpen
+        target: card
+    }
     Keys.onEscapePressed: if (!quotaPop.menuOpen) dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

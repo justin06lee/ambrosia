@@ -327,4 +327,10 @@ Item {
             }
         }
     }
+    FocusTrap {
+        active: sheet.visible
+        target: card
+        initialFocus: sheet.mode === "save" ? nameInput : null
+        selectInitialText: sheet.mode === "save"
+    }
 }

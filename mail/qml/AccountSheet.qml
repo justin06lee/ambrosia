@@ -31,6 +31,7 @@ Rectangle {
     MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
 
     Rectangle {
+        id: card
         anchors.centerIn: parent
         width: 410
         height: sheetCol.implicitHeight + 40
@@ -168,17 +169,28 @@ Rectangle {
                     anchors { right: parent.right; bottom: parent.bottom }
                     spacing: 10
                     Rectangle {
+                        objectName: "cancelBtn"
                         width: 76; height: 24; radius: 12; color: Look.formPush
-                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-                        border.color: Look.fieldRim
+                        activeFocusOnTab: true
+                        border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                        border.color: activeFocus ? Look.focusRing : Look.fieldRim
+                        Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
+                        objectName: "signInBtn"
                         width: 84; height: 24; radius: 12; color: Look.accent
                         opacity: emailIn.text.trim() !== "" ? 1 : 0.45
-                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-                        border.color: Look.fieldRim
+                        enabled: emailIn.text.trim() !== ""
+                        activeFocusOnTab: true
+                        border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                        border.color: activeFocus ? Look.focusRing : Look.fieldRim
+                        Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitSignIn(); }
+                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submitSignIn(); }
+                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submitSignIn(); }
                         Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
@@ -191,6 +203,11 @@ Rectangle {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible
+        target: card
+        initialFocus: nameIn.input
+    }
     Keys.onEscapePressed: sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]

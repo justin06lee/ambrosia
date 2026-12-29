@@ -505,4 +505,9 @@ Item {
             }
         }
     }
+    FocusTrap {
+        active: sheet.visible && !sheet.matchNib
+        paused: sheet.menuOpen
+        target: card
+    }
 }

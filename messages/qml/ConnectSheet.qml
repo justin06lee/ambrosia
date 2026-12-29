@@ -51,6 +51,7 @@ Rectangle {
     MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
 
     Rectangle {
+        id: card
         anchors.centerIn: parent
         width: 430
         height: sheetCol.implicitHeight + 40
@@ -169,6 +170,12 @@ Rectangle {
                     visible: MessagesClient.connected
                     anchors { left: parent.left; bottom: parent.bottom }
                     width: 90; height: 24; radius: 12; color: Look.formPush
+                    activeFocusOnTab: true
+                    border.width: activeFocus ? 2 : 0
+                    border.color: Look.focusRing
+                    Keys.onSpacePressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
+                    Keys.onReturnPressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
+                    Keys.onEnterPressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
                     Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
                     MouseArea {
                         anchors.fill: parent
@@ -183,17 +190,28 @@ Rectangle {
                     anchors { right: parent.right; bottom: parent.bottom }
                     spacing: 10
                     Rectangle {
+                        objectName: "cancelBtn"
                         width: 76; height: 24; radius: 12; color: Look.formPush
-                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-                        border.color: Look.fieldRim
+                        activeFocusOnTab: true
+                        border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                        border.color: activeFocus ? Look.focusRing : Look.fieldRim
+                        Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
+                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
+                        objectName: "connectBtn"
                         width: 84; height: 24; radius: 12; color: Look.imessageBlue
                         opacity: MessagesClient.busy ? 0.55 : 1
-                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-                        border.color: Look.fieldRim
+                        enabled: !MessagesClient.busy && urlIn.text.trim() !== ""
+                        activeFocusOnTab: true
+                        border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                        border.color: activeFocus ? Look.focusRing : Look.fieldRim
+                        Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
+                        Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
+                        Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
                         Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
@@ -206,6 +224,11 @@ Rectangle {
         }
     }
 
+    FocusTrap {
+        active: sheet.visible
+        target: card
+        initialFocus: urlIn.input
+    }
     Keys.onEscapePressed: sheet.dismiss()
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
