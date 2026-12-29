@@ -96,13 +96,13 @@ Platform.MenuBar {
         title: "Edit"
         // In a field the words typed are undone; elsewhere the last change.
         Platform.MenuItem {
-            text: "Undo"
+            text: bar.field === null && bar.calendar.undoLabel !== "" ? ("Undo " + bar.calendar.undoLabel) : "Undo"
             shortcut: "Ctrl+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.calendar.undone.length > 0
             onTriggered: bar.calendar.act("undo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.undo() : undefined) : bar.calendar.undo())
         }
         Platform.MenuItem {
-            text: "Redo"
+            text: bar.field === null && bar.calendar.redoLabel !== "" ? ("Redo " + bar.calendar.redoLabel) : "Redo"
             shortcut: "Ctrl+Shift+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.calendar.redone.length > 0
             onTriggered: bar.calendar.act("redo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.redo() : undefined) : bar.calendar.redo())

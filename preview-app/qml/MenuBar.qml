@@ -92,13 +92,13 @@ Platform.MenuBar {
         }
         readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: "Undo"
+            text: editMenu.field === null && (bar.view?.undoLabel ?? "") !== "" ? ("Undo " + bar.view.undoLabel) : "Undo"
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : (bar.view?.canUndo ?? false)
             onTriggered: editMenu.field !== null ? (editMenu.field.canUndo ? editMenu.field.undo() : undefined) : bar.preview.act("undo", () => bar.view.undo())
         }
         Platform.MenuItem {
-            text: "Redo"
+            text: editMenu.field === null && (bar.view?.redoLabel ?? "") !== "" ? ("Redo " + bar.view.redoLabel) : "Redo"
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : (bar.view?.canRedo ?? false)
             onTriggered: editMenu.field !== null ? (editMenu.field.canRedo ? editMenu.field.redo() : undefined) : bar.preview.act("redo", () => bar.view.redo())

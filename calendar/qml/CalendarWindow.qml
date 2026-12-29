@@ -56,6 +56,8 @@ Window {
     // changed said before ({ before: { name: text or null } }).
     property var undone: []
     property var redone: []
+    readonly property string undoLabel: undone.length > 0 ? String(undone[undone.length - 1].label ?? "") : ""
+    readonly property string redoLabel: redone.length > 0 ? String(redone[redone.length - 1].label ?? "") : ""
 
     readonly property int firstWeekday: Prefs.weekStart < 0 || Prefs.weekStart > 6 ? App.firstWeekday : Prefs.weekStart
     readonly property var hidden: Prefs.hiddenList
@@ -415,7 +417,7 @@ Window {
     // `deed` changes the calendars named (in place, or `calendars`
     // itself); they are written, and what they said before is kept for
     // Undo.
-    function change(ids, deed) {
+    function change(ids, deed, label) {
         const before = {};
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
@@ -478,7 +480,7 @@ Window {
         const after = {};
         for (const id of ids)
             after[id] = known[id] === undefined ? null : known[id];
-        undone = undone.concat([{ before: before, after: after }]).slice(-60);
+        undone = undone.concat([{ before: before, after: after, label: label || "" }]).slice(-60);
         redone = [];
         return true;
     }
@@ -600,7 +602,7 @@ Window {
         calendars = next;
         ++revision;
         settle();
-        return { before: inverse, after: targets };
+        return { before: inverse, after: targets, label: entry.label || "" };
     }
     function undo() {
         while (undone.length > 0) {
@@ -769,7 +771,7 @@ Window {
         const at = typeof onDay === "string" && onDay !== "" ? onDay : inView || view === "year" ? today : day;
         const from = typeof time === "string" ? time : at === today ? Logic.nextHour(Date.now()) : String(Prefs.dayStart).padStart(2, "0") + ":00";
         const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration, { alert: Prefs.alertFor(from === "") });
-        change([calendar.id], () => Logic.insert(calendar, fresh));
+        change([calendar.id], () => Logic.insert(calendar, fresh), "New Event");
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || at < span[0] || at > span[1])
@@ -792,7 +794,7 @@ Window {
             fresh.location = parsed.location;
             Prefs.noteLocation(parsed.location);
         }
-        change([calendar.id], () => Logic.insert(calendar, fresh));
+        change([calendar.id], () => Logic.insert(calendar, fresh), "New Event");
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || parsed.day < span[0] || parsed.day > span[1])
@@ -833,7 +835,7 @@ Window {
     // Returns true/false synchronously when applied immediately, or "pending"
     // when waiting for the repeating-event scope prompt (in which case
     // `onDone(status)` is called with "ok", "failed", or "cancelled").
-    function alter(key, deed, which, onDone) {
+    function alter(key, deed, which, onDone, label) {
         const at = find(key);
         if (at === null || !isCalendarWritable(at.calendar)) {
             if (onDone)
@@ -848,7 +850,7 @@ Window {
                     target = scope === "one" ? Logic.detach(at.calendar, at.event, at.day) : Logic.splitAt(at.calendar, at.event, at.day, stamp);
                 deed(target);
                 Logic.touch(target, stamp);
-            });
+            }, label || "Change Event");
             if (!ok)
                 return false;
             const next = Logic.keyOf(at.calendar, target, target.start.date);
@@ -892,11 +894,11 @@ Window {
             moveReminder(key, days, minutes);
             return;
         }
-        alter(key, (each) => Logic.shift(each, days, minutes));
+        alter(key, (each) => Logic.shift(each, days, minutes), undefined, undefined, "Move Event");
     }
     function resizeBy(key, minutes) {
         if (minutes !== 0)
-            alter(key, (each) => Logic.stretch(each, minutes));
+            alter(key, (each) => Logic.stretch(each, minutes), undefined, undefined, "Resize Event");
     }
     // Drag-to-Sidebar calendar target, Option-drag duplication & Escape cancellation.
     property string dragEventKey: ""
@@ -965,7 +967,7 @@ Window {
             let dup = null;
             if (!change([to.id], () => {
                 dup = Logic.duplicate(to, at.event, at.day, Date.now());
-            }))
+            }, "Duplicate Event"))
                 return false;
             card = "";
             if (dup !== null)
@@ -992,7 +994,7 @@ Window {
         if (!change([at.calendar.id], () => {
             copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now());
             Logic.shift(copy, days, minutes);
-        }))
+        }, "Duplicate Event"))
             return;
         card = "";
         if (copy !== null)
@@ -1007,7 +1009,7 @@ Window {
         if (at === null)
             return;
         const gone = (deed) => {
-            if (!change([at.calendar.id], deed))
+            if (!change([at.calendar.id], deed, "Delete Event"))
                 return;
             card = "";
             chosen = "";
@@ -1026,7 +1028,7 @@ Window {
         if (at === null)
             return;
         let copy = null;
-        if (!change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now())))
+        if (!change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now()), "Duplicate Event"))
             return;
         card = "";
         chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
@@ -1061,7 +1063,7 @@ Window {
         const inView = span !== null && today >= span[0] && today <= span[1];
         const at = picked !== "" ? picked : inView || view === "year" ? today : day;
         let copy = null;
-        if (!change([calendar.id], () => copy = Logic.dropped(calendar, staged.event, at, Date.now())))
+        if (!change([calendar.id], () => copy = Logic.dropped(calendar, staged.event, at, Date.now()), "Paste Event"))
             return;
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
@@ -1080,7 +1082,7 @@ Window {
             const moving = at.calendar.events.filter(each => each.uid === at.event.uid);
             at.calendar.events = at.calendar.events.filter(each => each.uid !== at.event.uid);
             to.events = to.events.concat(moving);
-        });
+        }, "Move Event");
         if (!ok)
             return false;
         const next = Logic.keyOf(to, at.event, at.day);
@@ -1151,7 +1153,7 @@ Window {
         made.id = id;
         made.name = name;
         made.order = calendars.reduce((most, each) => Math.max(most, each.order), 0) + 1;
-        if (!change([id], () => calendars = calendars.concat([made])))
+        if (!change([id], () => calendars = calendars.concat([made]), "New Calendar"))
             return "";
         return id;
     }
@@ -1205,7 +1207,7 @@ Window {
             return;
         const gone = () => {
             card = "";
-            if (!change([id], () => calendars = calendars.filter(each => each.id !== id)))
+            if (!change([id], () => calendars = calendars.filter(each => each.id !== id), "Delete Calendar"))
                 return;
             Prefs.setHidden(id, false);
             if (Prefs.defaultCalendar === id)

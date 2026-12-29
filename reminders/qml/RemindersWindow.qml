@@ -101,6 +101,8 @@ Window {
     // changed said before ({ before: { name: text or null }, fresh }).
     property var undone: []
     property var redone: []
+    readonly property string undoLabel: undone.length > 0 ? String(undone[undone.length - 1].label ?? "") : ""
+    readonly property string redoLabel: redone.length > 0 ? String(redone[redone.length - 1].label ?? "") : ""
 
     readonly property var order: { revision; return Logic.sorted(lists); }
     readonly property var tally: { revision; return Logic.counts(lists, now); }
@@ -344,7 +346,7 @@ Window {
     // `deed` changes the lists named (in place, or `lists` itself); they
     // are written, and what they said before is kept for Undo. `fresh` is
     // the key of a reminder just made with nothing in it yet.
-    function change(ids, deed, fresh) {
+    function change(ids, deed, fresh, label) {
         const before = {};
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
@@ -356,7 +358,7 @@ Window {
         const after = {};
         for (const id of ids)
             after[id] = known[id] === undefined ? null : known[id];
-        undone = undone.concat([{ before: before, after: after, fresh: fresh ?? "" }]).slice(-60);
+        undone = undone.concat([{ before: before, after: after, fresh: fresh ?? "", label: label || "" }]).slice(-60);
         redone = [];
         return true;
     }
@@ -535,7 +537,7 @@ Window {
         lists = next;
         ++revision;
         settle();
-        return { before: inverse, after: targets, fresh: "" };
+        return { before: inverse, after: targets, fresh: "", label: entry.label || "" };
     }
     function undo() {
         commitEdit();
@@ -688,7 +690,7 @@ Window {
         if (besideRow !== null && beside.list === list && besideRow.depth === 1)
             fresh.parent = besideRow.parent;
         const key = Logic.keyOf(list, fresh);
-        if (!change([list.id], () => Logic.insert(list, fresh, targetSec === "" && beside !== null && beside.list === list ? beside.reminder.uid : ""), key))
+        if (!change([list.id], () => Logic.insert(list, fresh, targetSec === "" && beside !== null && beside.list === list ? beside.reminder.uid : ""), key, "New Reminder"))
             return;
         chosen = key;
         info = "";
@@ -791,7 +793,7 @@ Window {
                         Logic.touch(at.reminder, Date.now());
                     };
                     // (One just made: making it and naming it are one.)
-                    const ok = fresh ? amend([at.list.id], deed) : change([at.list.id], deed);
+                    const ok = fresh ? amend([at.list.id], deed) : change([at.list.id], deed, "", "Edit Reminder");
                     if (!ok) {
                         editSaveFailed = true;
                         return "";
@@ -843,7 +845,7 @@ Window {
             undone = undone.slice(0, -1);
             return true;
         }
-        return change([at.list.id], () => Logic.removeWith(at.list, at.reminder.uid));
+        return change([at.list.id], () => Logic.removeWith(at.list, at.reminder.uid), "", "Delete Reminder");
     }
     // The chosen ones go, each with what is under it: asked first where
     // that takes subtasks not chosen themselves.
@@ -861,7 +863,7 @@ Window {
             if (keys.length === 1)
                 drop(keys[0]);
             else
-                change(unique(found.map(at => at.list.id)), () => found.forEach(at => Logic.removeWith(at.list, at.reminder.uid)));
+                change(unique(found.map(at => at.list.id)), () => found.forEach(at => Logic.removeWith(at.list, at.reminder.uid)), "", "Delete Reminders");
             choose(next);
             activePane.take();
         };
@@ -878,7 +880,7 @@ Window {
                   });
     }
     // Reminders changed by `deed`, which is given each: one change.
-    function alterAll(keys, deed) {
+    function alterAll(keys, deed, label) {
         const found = keys.map(key => find(key)).filter(at => at !== null);
         if (found.length === 0)
             return;
@@ -886,10 +888,10 @@ Window {
         change(unique(found.map(at => at.list.id)), () => found.forEach(at => {
             deed(at.reminder);
             Logic.touch(at.reminder, stamp);
-        }));
+        }), "", label || "Edit Reminder");
     }
-    function alter(key, deed) {
-        alterAll([key], deed);
+    function alter(key, deed, label) {
+        alterAll([key], deed, label);
     }
     function toggleDone(key) {
         if (editing === key && commitEdit() === "")
@@ -908,7 +910,7 @@ Window {
             keep = keep.filter(each => each !== key);
         }
         // (One that repeats stays, due the next time round.)
-        change([at.list.id], () => done ? Logic.complete(at.list, at.reminder, Date.now()) : Logic.setCompleted(at.reminder, false, Date.now()));
+        change([at.list.id], () => done ? Logic.complete(at.list, at.reminder, Date.now()) : Logic.setCompleted(at.reminder, false, Date.now()), "", done ? "Complete Reminder" : "Mark Incomplete");
     }
     // The chosen ones ticked; all of them done already: not done.
     function markDone() {
@@ -935,7 +937,7 @@ Window {
                 else if (at.reminder.completed === 0)
                     Logic.complete(at.list, at.reminder, stamp);
             }
-        });
+        }, "", open.length > 0 ? "Complete Reminders" : "Mark Incomplete");
     }
     function postpone(to) {
         alterAll(targets, (reminder) => reminder.due = Logic.postponed(reminder.due, to, Date.now()));
@@ -972,18 +974,19 @@ Window {
             change(late.map(list => list.id), () => Logic.overdueToToday(lists, Date.now()));
     }
     function toggleFlag(key) {
-        alter(key, (reminder) => reminder.flagged = !reminder.flagged);
+        const was = Boolean(find(key)?.reminder.flagged);
+        alter(key, (reminder) => reminder.flagged = !reminder.flagged, was ? "Unflag Reminder" : "Flag Reminder");
     }
     // The chosen ones flagged; all of them flagged already: not.
     function flagPicked() {
         const all = targets.every(key => find(key)?.reminder.flagged ?? true);
-        alterAll(targets, (reminder) => reminder.flagged = !all);
+        alterAll(targets, (reminder) => reminder.flagged = !all, all ? "Unflag Reminders" : "Flag Reminders");
     }
     function setPriority(key, name) {
-        alter(key, (reminder) => reminder.priority = Logic.priorityValue(name));
+        alter(key, (reminder) => reminder.priority = Logic.priorityValue(name), "Change Priority");
     }
     function priorityPicked(name) {
-        alterAll(targets, (reminder) => reminder.priority = Logic.priorityValue(name));
+        alterAll(targets, (reminder) => reminder.priority = Logic.priorityValue(name), "Change Priority");
     }
     // Reminders put into another list, last there, each with what is
     // under it. Where they are still listed they stay chosen.
@@ -994,7 +997,7 @@ Window {
             return;
         const from = found.map(at => Logic.keyOf(at.list, at.reminder));
         const lead = find(chosen), card = find(info);
-        change(unique([id].concat(found.map(at => at.list.id))), () => Logic.place(lists, from, { list: id, parent: "", before: "" }, Date.now()));
+        change(unique([id].concat(found.map(at => at.list.id))), () => Logic.place(lists, from, { list: id, parent: "", before: "" }, Date.now()), "", found.length === 1 ? "Move Reminder" : "Move Reminders");
         rechoose(found.map(at => Logic.keyOf(target, at.reminder)), lead !== null && found.some(at => at.reminder === lead.reminder) ? Logic.keyOf(target, lead.reminder) : "");
         if (card !== null && rowKeys.includes(Logic.keyOf(target, card.reminder)))
             info = Logic.keyOf(target, card.reminder);
@@ -1512,7 +1515,7 @@ Window {
     function addList(name, color) {
         const id = Logic.listId(name, lists.map(each => each.id));
         const made = Logic.freshList(id, name, color, lists.reduce((most, each) => Math.max(most, each.order), 0) + 1);
-        change([id], () => lists = lists.concat([made]));
+        change([id], () => lists = lists.concat([made]), "", "New List");
         show("list:" + id);
     }
     function updateList(id, name, color) {
@@ -1522,7 +1525,7 @@ Window {
         change([id], () => {
             list.name = name;
             list.color = color;
-        });
+        }, "", "Edit List");
     }
     function renameList(id, name) {
         renaming = "";
@@ -1583,7 +1586,7 @@ Window {
         if (list === null || lists.length < 2)
             return;
         const go = () => {
-            if (!change([id], () => lists = lists.filter(each => each.id !== id)))
+            if (!change([id], () => lists = lists.filter(each => each.id !== id), "", "Delete List"))
                 return;
             if (Prefs.defaultList === id)
                 Prefs.defaultList = "";
