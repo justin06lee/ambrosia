@@ -101,6 +101,18 @@ describe("ISO installer safety & refusal guards (Round ADP)", () => {
     expect(codeOnly).toContain("-lname");
   });
 
+  test("Round AEM: refuses aarch64 non-UEFI installs BEFORE wipefs/sgdisk outside explicit test opt-in", () => {
+    const src = readFileSync(INSTALL_SYS, "utf8");
+    const wipeIdx = src.indexOf('wipefs --all --force "$disk"');
+    expect(wipeIdx).toBeGreaterThan(0);
+    const preWipe = src.slice(0, wipeIdx);
+    expect(preWipe).toContain('arch=$(uname -m)');
+    expect(preWipe).toContain('[[ "$arch" == aarch64 && "$firmware" != uefi && "${AMBROSIA_INSTALL_ALLOW_NO_BOOTLOADER:-0}" != 1 ]]');
+    expect(preWipe).toContain("refusing to install on aarch64 without UEFI firmware");
+    const postWipe = src.slice(wipeIdx);
+    expect(postWipe).toContain('if [[ "${AMBROSIA_INSTALL_ALLOW_NO_BOOTLOADER:-0}" != 1 ]]; then');
+  });
+
   test("ambrosia-install progress() translates real installer output into monotonic 0..1 progress lines", () => {
     const src = readFileSync(INSTALL, "utf8");
     const start = src.indexOf("progress() {");
