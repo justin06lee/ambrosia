@@ -86,8 +86,13 @@ export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
         return "Previous 7 Days";
     if (ms >= startToday - 30 * dayMs)
         return "Previous 30 Days";
-    if (d.getFullYear() === now.getFullYear())
+    if (d.getFullYear() === now.getFullYear()) {
+        if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+            const lm = Qt.locale().monthName(d.getMonth(), 0);
+            if (lm && lm.length > 0) return lm;
+        }
         return STACK_MONTHS[d.getMonth()] || "Earlier";
+    }
     return d.getFullYear() < now.getFullYear() ? String(d.getFullYear()) : "Earlier";
 }
 

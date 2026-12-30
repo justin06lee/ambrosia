@@ -101,7 +101,13 @@ PreferencesWindow {
                 x: 289; y: 85.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
-                items: [{ text: "System Setting (Sunday)", value: -1 }, {}, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }, { text: "Saturday", value: 6 }]
+                items: [
+                    { text: "System Setting (" + Logic.localeWeekday(App.firstWeekday, "long") + ")", value: -1 },
+                    {},
+                    { text: Logic.localeWeekday(0, "long"), value: 0 },
+                    { text: Logic.localeWeekday(1, "long"), value: 1 },
+                    { text: Logic.localeWeekday(6, "long"), value: 6 }
+                ]
                 current: [-1, 0, 1, 6].includes(Prefs.weekStart) ? Prefs.weekStart : -1
                 onChosen: (value) => Prefs.weekStart = value
             }

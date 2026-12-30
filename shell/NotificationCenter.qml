@@ -26,6 +26,8 @@ import "focus_schedule.mjs" as FocusSched
 // the edge, as the banners do, and scrolls when it's taller than the screen.
 Item {
     id: nc
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
 
     property bool open: false
     Accessible.role: Accessible.Pane
@@ -101,7 +103,7 @@ Item {
         { id: "calendar",   name: "Calendar",    detail: "Today & Month",     accent: "#ff3b30" },
         { id: "weather",    name: "Weather",     detail: "Current & Hourly",  accent: "#38a5ff" },
         { id: "reminders",  name: "Reminders",   detail: "Due & Overdue",     accent: "#007aff" },
-        { id: "batteries",  name: "Batteries",   detail: "Mac & Accessories", accent: "#34c759" },
+        { id: "batteries",  name: "Batteries",   detail: "Computer & Accessories", accent: "#34c759" },
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
         { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
         { id: "mail",       name: "Mail",        detail: "Inbox",             accent: "#007aff" },

@@ -41,7 +41,7 @@ Flickable {
             height: 150
             Label {
                 x: 9
-                text: Logic.months[month.index]
+                text: Logic.localeMonth(month.index, false)
                 font.pixelSize: 16
                 weight: 400
                 font.variableAxes: ({ "opsz": 16 })

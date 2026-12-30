@@ -4,6 +4,14 @@
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+function shortMonth(idx) {
+    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+        const s = Qt.locale().monthName(idx, 1);
+        if (s && s.length > 0) return s;
+    }
+    return MONTHS[idx] || "";
+}
+
 function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
     const ts = Number(tsSec);
     if (!Number.isFinite(ts) || ts <= 0)
@@ -28,7 +36,7 @@ function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
         && d.getMonth() === yest.getMonth()
         && d.getDate() === yest.getDate())
         return "Yesterday";
-    return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+    return `${shortMonth(d.getMonth())} ${d.getDate()}`;
 }
 
 export function parseInboxSummary(rawJson, limit, nowDate, clock24) {

@@ -19,6 +19,8 @@ import "focus_schedule.mjs" as FocusSched
 // on-states first, then fades the modules.
 Item {
     id: cc
+    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.childrenInherit: true
 
     property bool open: false
     // Up while open and while fading out.

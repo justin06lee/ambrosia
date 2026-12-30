@@ -16,7 +16,9 @@ export function formatPhotoDate(epochSec) {
     const d = new Date(sec * 1000);
     if (!Number.isFinite(d.getTime()))
         return "";
-    return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    const mon = (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function" && Qt.locale().monthName(d.getMonth(), 1))
+        || MONTHS[d.getMonth()];
+    return `${mon} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 export function parseFeaturedPhotos(rawText, limit = 12) {

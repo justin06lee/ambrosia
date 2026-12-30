@@ -2039,6 +2039,8 @@ Window {
 
     Rectangle {
         id: frame
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: win.full ? 0 : Finder.windowRadius
         // Under the sidebar's glass the window is open to the desktop,

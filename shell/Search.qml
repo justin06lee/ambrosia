@@ -1198,6 +1198,8 @@ PanelWindow {
 
     Item {
         id: panel
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         readonly property bool expanded: search.results.length > 0
         // macOS 27 Spotlight: full Liquid Glass capsule (radius = height/2) when
         // compact, 26 pt corners when expanded with results.

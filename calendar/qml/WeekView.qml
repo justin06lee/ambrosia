@@ -228,7 +228,7 @@ Item {
         visible: week.single
         x: 15
         y: Look.dayNameY - Look.viewTop
-        text: week.single && week.days.length > 0 ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
+        text: week.single && week.days.length > 0 ? Logic.localeWeekday(Logic.weekdayOf(week.days[0]), "long") : ""
         font.pixelSize: 20
         font.variableAxes: ({ "opsz": 20 })
         color: Look.title
@@ -252,7 +252,7 @@ Item {
                 spacing: 5
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Logic.weekdays[head.weekday].slice(0, 3)
+                    text: Logic.localeWeekday(head.weekday, "short")
                     font.pixelSize: 16
                     font.variableAxes: ({ "opsz": 16 })
                     color: head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
