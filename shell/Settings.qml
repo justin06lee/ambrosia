@@ -227,10 +227,33 @@ Singleton {
         return JSON.stringify(merged, null, 4) + "\n";
     }
     property bool dirtyWhileReloading: false
+    property bool corrupt: false
+    property bool corruptNotified: false
+    property bool probeReadable: true
     property var recentWrites: []
     property var syncedSnapshot: null
     property var pendingSnapshot: null
     property bool writeInFlight: false
+    function notifyCorruptOnce() {
+        if (corruptNotified)
+            return;
+        corruptNotified = true;
+        corruptNoticeTimer.restart();
+    }
+    Timer {
+        id: corruptNoticeTimer
+        interval: 1500
+        onTriggered: {
+            if (!settings.corrupt)
+                return;
+            Quickshell.execDetached([
+                "notify-send",
+                "-a", "System Settings",
+                "Settings File Couldn’t Be Read",
+                "Your settings.json file is damaged and was left unchanged. Fix or remove it to save changes."
+            ]);
+        }
+    }
     Timer {
         id: partialRetry
         interval: 150
@@ -241,15 +264,30 @@ Singleton {
             dirtyWhileReloading = true;
             return;
         }
-        // Read-before-write 3-way merge: if an external writer (System Settings,
-        // `ambrosia` CLI, or hand edit) modified settings.json milliseconds before
-        // our save and inotify hasn't delivered fileChanged yet, absorb its
-        // changes first so our atomic rename never overwrites them.
-        if (loaded) {
+        // Read-before-write 3-way merge & corrupt-file guard: never overwrite an
+        // unreadable or corrupt settings.json on disk with defaults, and absorb
+        // any concurrent external edit (System Settings, `ambrosia` CLI, or hand
+        // edit) before writing.
+        if (loaded || corrupt) {
             probe.reload();
             const onDisk = probe.text();
+            if (!probeReadable || SettingsSync.isCorruptDiskText(onDisk)) {
+                corrupt = true;
+                notifyCorruptOnce();
+                return;
+            }
+            if (corrupt) {
+                // Disk was repaired or removed by the user: allow saving again.
+                corrupt = false;
+                corruptNotified = false;
+            }
             const curManaged = SettingsSync.snapshotManaged(adapter, managedKeys);
             const pre = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys, writeInFlight);
+            if (pre.action === "ignore" && pre.reason === "invalid-json") {
+                corrupt = true;
+                notifyCorruptOnce();
+                return;
+            }
             if (pre.action === "merge") {
                 partialRetry.stop();
                 reloading = true;
@@ -282,6 +320,8 @@ Singleton {
         if (res.action === "echo") {
             partialRetry.stop();
             writeInFlight = false;
+            corrupt = false;
+            corruptNotified = false;
             recentWrites = [onDisk];
             if (pendingSnapshot !== null)
                 syncedSnapshot = pendingSnapshot;
@@ -290,11 +330,17 @@ Singleton {
         if (res.action === "stale-echo")
             return;
         if (res.action === "ignore") {
-            if (allowRetry)
+            if (allowRetry) {
                 partialRetry.restart();
+            } else if (res.reason === "invalid-json") {
+                corrupt = true;
+                notifyCorruptOnce();
+            }
             return;
         }
         partialRetry.stop();
+        corrupt = false;
+        corruptNotified = false;
         reloading = true;
         extraKeys = res.extraKeys;
         hasExplicitSaveHistory = res.hasExplicitSaveHistory;
@@ -333,6 +379,8 @@ Singleton {
         preload: false
         blockAllReads: true
         printErrors: false
+        onLoaded: settings.probeReadable = true
+        onLoadFailed: error => settings.probeReadable = (error === FileViewError.FileNotFound)
     }
 
     FileView {
@@ -351,6 +399,17 @@ Singleton {
         onSaveFailed: settings.writeInFlight = false
         onLoaded: {
             const raw = text();
+            if (SettingsSync.isCorruptDiskText(raw)) {
+                settings.corrupt = true;
+                settings.reloading = false;
+                settings.dirtyWhileReloading = false;
+                settings.lastWritten = "";
+                settings.notifyCorruptOnce();
+                Qt.callLater(() => settings.loaded = true);
+                return;
+            }
+            settings.corrupt = false;
+            settings.corruptNotified = false;
             settings.absorbExtras(raw);
             settings.syncedSnapshot = SettingsSync.snapshotManaged(adapter, settings.managedKeys);
             settings.lastWritten = settings.buildJson();
@@ -368,7 +427,9 @@ Singleton {
         onAdapterUpdated: settings.savePreservingExtras()
         onLoadFailed: error => {
             if (error !== FileViewError.FileNotFound) {
+                settings.corrupt = true;
                 settings.reloading = false;
+                settings.notifyCorruptOnce();
                 Qt.callLater(() => settings.loaded = true);
                 return;
             }

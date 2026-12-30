@@ -61,6 +61,12 @@ export function parseJsonObject(rawText) {
     }
 }
 
+export function isCorruptDiskText(rawText) {
+    if (typeof rawText !== "string" || rawText.trim() === "")
+        return false;
+    return !parseJsonObject(rawText).ok;
+}
+
 export function extractExtras(parsed, managedKeys) {
     const kept = Object.create(null);
     if (!parsed || typeof parsed !== "object")

@@ -224,4 +224,12 @@ if [ -r /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf ]; then
   set +a
 fi
 
+# Clear any stale WAYLAND_DISPLAY / DISPLAY left in systemd's user manager after
+# an unclean compositor crash (SIGKILL/OOM), otherwise kwin_wayland_wrapper sees
+# WAYLAND_DISPLAY and tries to run nested instead of opening DRM on tty login.
+if [ -z "${WAYLAND_DISPLAY:-}" ] || [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${WAYLAND_DISPLAY}" ]; then
+  unset WAYLAND_DISPLAY DISPLAY
+  systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY 2>/dev/null || true
+fi
+
 exec /usr/bin/startplasma-wayland "$@"
