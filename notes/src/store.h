@@ -47,6 +47,9 @@ public:
     // natively in C++ and sets `fallback: true` + `text` for complex Markdown notes
     // so notes.mjs can parse those with 100% parity.
     Q_INVOKABLE QVariantList readSummaries() const;
+    // Ultra-fast startup summary payload as a single compact JSON array string,
+    // avoiding 100k+ QVariantMap/QVariant crossings over the QML/V4 bridge.
+    Q_INVOKABLE QString readSummariesJson() const;
     // Every note without its text: { folder, id, stamp }.
     Q_INVOKABLE QVariantList stamps() const;
     // When a note's file last changed; 0 when it isn't there.

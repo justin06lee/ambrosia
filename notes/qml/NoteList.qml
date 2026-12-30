@@ -44,9 +44,19 @@ Item {
     // during scrolling is O(headings) instead of scanning all 5,000+ rows.
     readonly property var headings: {
         const out = [];
-        for (let i = 0; i < flat.length; ++i) {
-            if (flat[i].heading)
-                out.push(flat[i]);
+        let y = Look.listTop;
+        const parts = window.parts;
+        for (let at = 0; at < parts.length; ++at) {
+            const part = parts[at];
+            if (part.title !== "") {
+                if (at > 0)
+                    y += Look.listSectionGap;
+                out.push({ heading: true, title: part.title, key: part.key, top: y, tall: Look.listHeading, gap: at > 0 ? Look.listSectionGap : 0, shut: part.key === "pinned" && window.pinnedShut });
+                y += Look.listHeading;
+                if (part.key === "pinned" && window.pinnedShut)
+                    continue;
+            }
+            y += part.rows.length * Look.listRow;
         }
         return out;
     }
