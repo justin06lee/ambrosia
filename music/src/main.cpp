@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
@@ -33,6 +34,7 @@ int main(int argc, char *argv[])
 #endif
     KitPlacing placing(argc, argv, "org.ambrosia.music");
     QApplication app(argc, argv);
+    kitInstallTranslator(&app, QStringLiteral("ambrosia-music"));
     takeFirstShortcutId(&app);
     kitScrolling(&app);
     kitPlacing(&app);

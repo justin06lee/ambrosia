@@ -218,7 +218,7 @@ Item {
                 y: 6 - height / 2
                 width: parent.width - x
                 elide: Text.ElideRight
-                text: modelData.name
+                text: qsTr(modelData.name)
                 font.pixelSize: 11
                 font.weight: 600
                 color: Look.text
@@ -279,7 +279,7 @@ Item {
                             x: column.index === 0 ? Look.tablePad : Look.tablePad - 0.5
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
-                            text: row.modelData[0]
+                            text: qsTr(row.modelData[0])
                             font.pixelSize: 11
                             font.weight: 400
                             color: Look.text
@@ -291,7 +291,7 @@ Item {
                             anchors.verticalCenterOffset: 0.5
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
-                            text: row.modelData[1]
+                            text: qsTr(row.modelData[1])
                             textFormat: Text.PlainText
                             font.pixelSize: 11
                             font.weight: 400
@@ -329,28 +329,28 @@ Item {
         onAboutToShow: page.window.menusOpen += 1
         onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
-            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&") + "”") : "Copy Value"
+            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&") + "”") : qsTr("Copy Value")
             enabled: rowMenu.fieldValue !== ""
             onTriggered: App.copyText(rowMenu.fieldValue)
         }
         Platform.MenuItem {
-            text: "Copy Row"
+            text: qsTr("Copy Row")
             enabled: rowMenu.fieldName !== "" && rowMenu.fieldValue !== ""
             onTriggered: App.copyText(rowMenu.fieldName + ": " + rowMenu.fieldValue)
         }
         Platform.MenuItem {
             visible: rowMenu.fieldName.indexOf("Mount Point") === 0 && rowMenu.fieldValue.startsWith("/")
-            text: "Show in Files"
+            text: qsTr("Show in Files")
             onTriggered: App.reveal(rowMenu.fieldValue)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Copy All Disk Info"
+            text: qsTr("Copy All Disk Info")
             enabled: page.window.item !== null
             onTriggered: page.window.copySelected()
         }
         Platform.MenuItem {
-            text: "Save Disk Info…"
+            text: qsTr("Save Disk Info…")
             enabled: page.window.item !== null
             onTriggered: page.window.saveDiskInfo()
         }

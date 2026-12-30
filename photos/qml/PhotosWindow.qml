@@ -562,7 +562,7 @@ Window {
     }
 
     function say(title, detail) {
-        alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        alert.ask(title, detail, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function toggleFavorite() {
         const all = targets();
@@ -572,7 +572,7 @@ Window {
         const nextOn = !prevStates.every(s => s.on);
         Library.setFavorite(all, nextOn);
         if (all.every(p => Boolean(Library.isFavorite(p)) === nextOn))
-            pushPhotoUndo({ kind: "favorite", label: nextOn ? "Favorite" : "Unfavorite", paths: all, prevStates: prevStates, nextOn: nextOn });
+            pushPhotoUndo({ kind: qsTr("favorite"), label: nextOn ? qsTr("Favorite") : "Unfavorite", paths: all, prevStates: prevStates, nextOn: nextOn });
     }
     property var adjustTargets: []
     function openAdjustDateTime() {
@@ -592,7 +592,7 @@ Window {
             return;
         const turnedPaths = Array.from(Library.rotatePaths(all, left) || []);
         if (turnedPaths.length > 0)
-            pushPhotoUndo({ kind: "rotate", label: left ? "Rotate Left" : "Rotate Right", paths: turnedPaths, left: left });
+            pushPhotoUndo({ kind: qsTr("rotate"), label: left ? qsTr("Rotate Left") : qsTr("Rotate Right"), paths: turnedPaths, left: left });
         if (turnedPaths.length < all.length) {
             const reason = (typeof Library.lastRotateError === "function") ? String(Library.lastRotateError() || "") : "";
             say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turnedPaths.length) + " photos couldn’t be rotated."),
@@ -642,7 +642,7 @@ Window {
         const prevStates = all.map(p => ({ path: p, on: Boolean(Library.isHidden(p)) }));
         Library.setHidden(all, hide);
         if (all.every(p => Boolean(Library.isHidden(p)) === hide))
-            pushPhotoUndo({ kind: "hidden", label: hide ? "Hide" : "Unhide", paths: all, prevStates: prevStates, nextOn: hide });
+            pushPhotoUndo({ kind: "hidden", label: hide ? qsTr("Hide") : qsTr("Unhide"), paths: all, prevStates: prevStates, nextOn: hide });
     }
     // Delete: out of an album, when one is shown; else to the Trash, asked
     // first. With Command, to the Trash from anywhere.
@@ -659,12 +659,12 @@ Window {
                     removedEntries.push({ path: cur[i], index: i });
             }
             if (removedEntries.length > 0 && Library.removeFromAlbum(albumId, removedEntries.map(e => e.path)))
-                pushPhotoUndo({ kind: "removeFromAlbum", label: "Remove from Album", albumId: albumId, entries: removedEntries });
+                pushPhotoUndo({ kind: "removeFromAlbum", label: qsTr("Remove from Album"), albumId: albumId, entries: removedEntries });
             return;
         }
         alert.ask(named(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?"),
                   all.length === 1 ? "Its file will be moved to the Trash." : "Their files will be moved to the Trash.",
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
                   (role) => {
                       if (role !== "delete")
                           return;
@@ -702,7 +702,7 @@ Window {
     function deleteAlbumFolder(id) {
         alert.ask("Are you sure you want to delete the folder “" + Library.albumFolderName(id) + "”?",
             "Albums inside this folder will be moved to the top level of Albums.",
-            [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
             (role) => {
                 if (role !== "delete")
                     return;
@@ -718,7 +718,7 @@ Window {
         const existing = Array.from(Library.albumPhotos(id) || []);
         const reallyNew = all.filter(p => !existing.includes(p));
         if (reallyNew.length > 0 && Library.addToAlbum(id, reallyNew))
-            pushPhotoUndo({ kind: "addToAlbum", label: "Add to Album", albumId: id, paths: reallyNew });
+            pushPhotoUndo({ kind: "addToAlbum", label: qsTr("Add to Album"), albumId: id, paths: reallyNew });
     }
     function openAddToAlbumPicker() {
         const all = targets();
@@ -746,7 +746,7 @@ Window {
     function deleteAlbum(id) {
         alert.ask("Are you sure you want to delete the album “" + Library.albumName(id) + "”?",
                   "The photos in it stay in your library.",
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
                   (role) => {
                       if (role !== "delete")
                           return;
@@ -768,7 +768,7 @@ Window {
             return;
         alert.ask("Merge all duplicate items?",
                   "The highest quality version of each duplicate set will be kept and the extra copies moved to Trash.",
-                  [{ text: "Merge All", role: "merge", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  [{ text: "Merge All", role: "merge", primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
                   (role) => {
                       if (role === "merge")
                           Library.mergeAllDuplicates();
@@ -1328,7 +1328,7 @@ Window {
 
     Platform.FileDialog {
         id: importer
-        title: "Import"
+        title: qsTr("Import")
         fileMode: Platform.FileDialog.OpenFiles
         nameFilters: ["Pictures and videos (*.jpg *.jpeg *.png *.heic *.heif *.webp *.gif *.tif *.tiff *.bmp *.avif *.mp4 *.m4v *.mov *.mkv *.webm *.avi)", "All files (*)"]
         onAccepted: win.bringIn(files)
@@ -1342,7 +1342,7 @@ Window {
     Platform.FolderDialog {
         id: exporter
         property var pendingOptions: ({})
-        title: "Export"
+        title: qsTr("Export")
         acceptLabel: "Export"
         onAccepted: {
             const all = win.targets();
@@ -1369,22 +1369,22 @@ Window {
         id: photoMenu
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-        Platform.MenuItem { text: "Get Info"; onTriggered: info.show() }
+        Platform.MenuItem { text: qsTr("Get Info"); onTriggered: info.show() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Edit Photo"; visible: !win.filmOpen; onTriggered: win.toggleEditMode() }
-        Platform.MenuItem { text: "Auto Enhance"; visible: !win.filmOpen; onTriggered: win.autoEnhancePicked() }
-        Platform.MenuItem { text: "Copy Adjustments"; visible: !win.filmOpen; onTriggered: win.copyAdjustments() }
-        Platform.MenuItem { text: "Paste Adjustments"; visible: !win.filmOpen && win.copiedAdjustments !== null; onTriggered: win.pasteAdjustments() }
-        Platform.MenuItem { text: "Revert to Original"; visible: !win.filmOpen; onTriggered: win.revertEditsPicked() }
+        Platform.MenuItem { text: qsTr("Edit Photo"); visible: !win.filmOpen; onTriggered: win.toggleEditMode() }
+        Platform.MenuItem { text: qsTr("Auto Enhance"); visible: !win.filmOpen; onTriggered: win.autoEnhancePicked() }
+        Platform.MenuItem { text: qsTr("Copy Adjustments"); visible: !win.filmOpen; onTriggered: win.copyAdjustments() }
+        Platform.MenuItem { text: qsTr("Paste Adjustments"); visible: !win.filmOpen && win.copiedAdjustments !== null; onTriggered: win.pasteAdjustments() }
+        Platform.MenuItem { text: qsTr("Revert to Original"); visible: !win.filmOpen; onTriggered: win.revertEditsPicked() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: win.targetFavorite ? "Unfavorite" : "Favorite"; onTriggered: win.toggleFavorite() }
-        Platform.MenuItem { text: "Rotate Left"; onTriggered: win.rotate(true) }
-        Platform.MenuItem { text: "Rotate Right"; onTriggered: win.rotate(false) }
+        Platform.MenuItem { text: win.targetFavorite ? "Unfavorite" : qsTr("Favorite"); onTriggered: win.toggleFavorite() }
+        Platform.MenuItem { text: qsTr("Rotate Left"); onTriggered: win.rotate(true) }
+        Platform.MenuItem { text: qsTr("Rotate Right"); onTriggered: win.rotate(false) }
         Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Duplicate 1 Photo" : "Duplicate " + win.targetCount + " Photos"); onTriggered: win.duplicatePicked() }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addMenu
-            title: "Add to"
+            title: qsTr("Add to")
             Instantiator {
                 model: Library.albums
                 delegate: Platform.MenuItem {
@@ -1396,29 +1396,29 @@ Window {
                 onObjectRemoved: (index, object) => addMenu.removeItem(object)
             }
             Platform.MenuSeparator { visible: Library.albums.length > 0 }
-            Platform.MenuItem { text: "Choose Album…"; onTriggered: win.openAddToAlbumPicker() }
-            Platform.MenuItem { text: "New Album"; onTriggered: win.newAlbum() }
+            Platform.MenuItem { text: qsTr("Choose Album…"); onTriggered: win.openAddToAlbumPicker() }
+            Platform.MenuItem { text: qsTr("New Album"); onTriggered: win.newAlbum() }
         }
         Platform.MenuItem {
             visible: win.source.startsWith("album:") && !win.searching
-            text: "Remove from Album"
+            text: qsTr("Remove from Album")
             onTriggered: win.deletePicked(false)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Copy"; onTriggered: win.copyPicked() }
-        Platform.MenuItem { text: "Copy Subject"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copySubjectPicked() }
-        Platform.MenuItem { text: "Copy Live Text"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copyLiveTextPicked() }
+        Platform.MenuItem { text: qsTr("Copy"); onTriggered: win.copyPicked() }
+        Platform.MenuItem { text: qsTr("Copy Subject"); visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copySubjectPicked() }
+        Platform.MenuItem { text: qsTr("Copy Live Text"); visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copyLiveTextPicked() }
         Platform.Menu {
-            title: "Share"
+            title: qsTr("Share")
             Platform.MenuItem { text: "Mail"; onTriggered: win.sharePicked("mail") }
             Platform.MenuItem { text: "Messages"; onTriggered: win.sharePicked("messages") }
             Platform.MenuItem { text: "Notes"; onTriggered: win.sharePicked("notes") }
         }
         Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"); onTriggered: win.exportPicked() }
-        Platform.MenuItem { text: "Set Desktop Picture"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.setDesktopPicture() }
-        Platform.MenuItem { text: "Play Slideshow"; visible: win.canPlay; onTriggered: win.playSlideshow() }
-        Platform.MenuItem { text: "Show in Files"; onTriggered: win.reveal() }
-        Platform.MenuItem { text: "Print…"; onTriggered: win.printPicked() }
+        Platform.MenuItem { text: qsTr("Set Desktop Picture"); visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.setDesktopPicture() }
+        Platform.MenuItem { text: qsTr("Play Slideshow"); visible: win.canPlay; onTriggered: win.playSlideshow() }
+        Platform.MenuItem { text: qsTr("Show in Files"); onTriggered: win.reveal() }
+        Platform.MenuItem { text: qsTr("Print…"); onTriggered: win.printPicked() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: win.named(win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
@@ -1426,7 +1426,7 @@ Window {
             onTriggered: win.setHidden(win.source !== "hidden")
         }
         Platform.MenuItem {
-            text: win.named(win.targetCount === 1 ? "Delete Photo" : "Delete " + win.targetCount + " Photos")
+            text: win.named(win.targetCount === 1 ? qsTr("Delete Photo") : "Delete " + win.targetCount + " Photos")
             onTriggered: win.deletePicked(true)
         }
     }
@@ -1639,7 +1639,7 @@ Window {
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: "This Album is Locked"
+                        text: qsTr("This Album is Locked")
                         style: Theme.text.headline
                         font.weight: 600
                         color: Look.text
@@ -1648,7 +1648,7 @@ Window {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
-                        text: "Authenticate to view your hidden photos."
+                        text: qsTr("Authenticate to view your hidden photos.")
                         style: Theme.text.body
                         color: Look.second
                     }
@@ -1707,7 +1707,7 @@ Window {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: win.searching ? "No Results" : Library.scanning ? "Looking for Photos…" : win.source === "library" ? "No Photos" : "No Photos in “" + win.sourceName + "”"
+                    text: win.searching ? qsTr("No Results") : Library.scanning ? qsTr("Looking for Photos…") : win.source === "library" ? qsTr("No Photos") : "No Photos in “" + win.sourceName + "”"
                     font.pixelSize: 20
                     font.weight: 700
                     color: Look.second
@@ -1717,7 +1717,7 @@ Window {
                     visible: !win.searching && !Library.scanning && win.source === "library"
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: "The pictures in your Pictures folder show here. To bring in others, drop them on this window or choose File ▸ Import."
+                    text: qsTr("The pictures in your Pictures folder show here. To bring in others, drop them on this window or choose File ▸ Import.")
                     color: Look.faint
                 }
             }
@@ -2299,7 +2299,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: Font.Medium
@@ -2350,7 +2350,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: Font.Medium

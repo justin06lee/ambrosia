@@ -27,9 +27,9 @@ Platform.MenuBar {
         onAboutToShow: bar.photos.shellOpen = true
         onAboutToHide: bar.photos.shellOpen = false
         title: "Photos"
-        Platform.MenuItem { text: "About Photos"; onTriggered: About.show("Photos", "org.ambrosia.photos") }
+        Platform.MenuItem { text: qsTr("About Photos"); onTriggered: About.show("Photos", "org.ambrosia.photos") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: bar.photos.act("settings", bar.photos.showSettings) }
+        Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.photos.act("settings", bar.photos.showSettings) }
     }
 
     component Menu: Platform.Menu {
@@ -38,60 +38,60 @@ Platform.MenuBar {
     }
 
     Menu {
-        title: "File"
+        title: qsTr("File")
         Platform.MenuItem {
-            text: bar.some > 0 && !bar.photos.viewing ? "New Album with Selection (" + bar.count("1 Photo", "% Photos") + ")" : "New Album"
+            text: bar.some > 0 && !bar.photos.viewing ? "New Album with Selection (" + bar.count("1 Photo", "% Photos") + ")" : qsTr("New Album")
             shortcut: "Ctrl+N"
             onTriggered: bar.photos.act("new", bar.photos.newAlbum)
         }
         Platform.MenuItem {
-            text: "New Smart Album…"
+            text: qsTr("New Smart Album…")
             shortcut: "Ctrl+Alt+N"
             onTriggered: bar.photos.act("newSmartAlbum", bar.photos.newSmartAlbum)
         }
         Platform.MenuItem {
-            text: "New Folder"
+            text: qsTr("New Folder")
             shortcut: "Ctrl+Shift+N"
             onTriggered: bar.photos.act("newAlbumFolder", bar.photos.newAlbumFolder)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
-        Platform.MenuItem { text: "Choose Library…"; onTriggered: bar.photos.act("chooseLibrary", bar.photos.openLibraryChooser) }
+        Platform.MenuItem { text: qsTr("Import…"); shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
+        Platform.MenuItem { text: qsTr("Choose Library…"); onTriggered: bar.photos.act("chooseLibrary", bar.photos.openLibraryChooser) }
         Platform.MenuItem {
-            text: bar.some === 0 ? "Export…" : bar.count("Export 1 Photo…", "Export % Photos…")
+            text: bar.some === 0 ? qsTr("Export…") : bar.count("Export 1 Photo…", "Export % Photos…")
             shortcut: "Ctrl+Shift+E"
             enabled: bar.some > 0
             onTriggered: bar.photos.act("export", bar.photos.exportPicked)
         }
         Platform.MenuItem {
-            text: bar.some === 0 ? "Export Unmodified Original…" : bar.count("Export Unmodified Original for 1 Photo…", "Export Unmodified Original for % Photos…")
+            text: bar.some === 0 ? qsTr("Export Unmodified Original…") : bar.count("Export Unmodified Original for 1 Photo…", "Export Unmodified Original for % Photos…")
             enabled: bar.some > 0
             onTriggered: bar.photos.act("exportOriginal", bar.photos.exportOriginals)
         }
-        Platform.MenuItem { text: "Play Slideshow"; enabled: bar.photos.canPlay; onTriggered: bar.photos.playSlideshow() }
-        Platform.MenuItem { text: "Slideshow Settings…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.openSlideshowAuthor() }
-        Platform.MenuItem { text: "Export Slideshow…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.act("exportSlideshow", bar.photos.exportSlideshow) }
+        Platform.MenuItem { text: qsTr("Play Slideshow"); enabled: bar.photos.canPlay; onTriggered: bar.photos.playSlideshow() }
+        Platform.MenuItem { text: qsTr("Slideshow Settings…"); enabled: bar.photos.canPlay; onTriggered: bar.photos.openSlideshowAuthor() }
+        Platform.MenuItem { text: qsTr("Export Slideshow…"); enabled: bar.photos.canPlay; onTriggered: bar.photos.act("exportSlideshow", bar.photos.exportSlideshow) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
-        Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.some === 1 && !bar.photos.filmOpen; onTriggered: bar.photos.setDesktopPicture() }
+        Platform.MenuItem { text: qsTr("Show in Files"); enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
+        Platform.MenuItem { text: qsTr("Set Desktop Picture"); enabled: bar.some === 1 && !bar.photos.filmOpen; onTriggered: bar.photos.setDesktopPicture() }
         Menu {
-            title: "Share"
+            title: qsTr("Share")
             enabled: bar.some > 0
             Platform.MenuItem { text: "Mail"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("mail") }
             Platform.MenuItem { text: "Messages"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("messages") }
             Platform.MenuItem { text: "Notes"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("notes") }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
+        Platform.MenuItem { text: qsTr("Print…"); shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.photos.act("close", bar.photos.closeFront) }
+        Platform.MenuItem { text: qsTr("Close"); shortcut: "Ctrl+W"; onTriggered: bar.photos.act("close", bar.photos.closeFront) }
     }
     Menu {
         id: editMenu
-        title: "Edit"
+        title: qsTr("Edit")
         // In a field, its words; elsewhere the chosen pictures.
         Platform.MenuItem {
-            text: bar.field === null && bar.photos.undoPhotoActionLabel !== "" ? ("Undo " + bar.photos.undoPhotoActionLabel) : "Undo"
+            text: bar.field === null && bar.photos.undoPhotoActionLabel !== "" ? ("Undo " + bar.photos.undoPhotoActionLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.photos.canUndoPhotoAction
             onTriggered: {
@@ -100,7 +100,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: bar.field === null && bar.photos.redoPhotoActionLabel !== "" ? ("Redo " + bar.photos.redoPhotoActionLabel) : "Redo"
+            text: bar.field === null && bar.photos.redoPhotoActionLabel !== "" ? ("Redo " + bar.photos.redoPhotoActionLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.photos.canRedoPhotoAction
             onTriggered: {
@@ -110,71 +110,71 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && !editMenu.secretField && !bar.field.readOnly && bar.field.selectedText !== ""; onTriggered: { if (!editMenu.secretField && !bar.field.readOnly) bar.field.cut(); } }
+        Platform.MenuItem { text: qsTr("Cut"); shortcut: "Ctrl+X"; enabled: bar.field !== null && !editMenu.secretField && !bar.field.readOnly && bar.field.selectedText !== ""; onTriggered: { if (!editMenu.secretField && !bar.field.readOnly) bar.field.cut(); } }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             shortcut: "Ctrl+C"
             enabled: bar.field !== null ? (!editMenu.secretField && bar.field.selectedText !== "") : bar.some > 0
             onTriggered: bar.field !== null ? (!editMenu.secretField ? bar.field.copy() : undefined) : bar.photos.act("copy", bar.photos.copyPicked)
         }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null && !bar.field.readOnly && Boolean(bar.field.canPaste); onTriggered: { if (!bar.field.readOnly) bar.field.paste(); } }
+        Platform.MenuItem { text: qsTr("Paste"); shortcut: "Ctrl+V"; enabled: bar.field !== null && !bar.field.readOnly && Boolean(bar.field.canPaste); onTriggered: { if (!bar.field.readOnly) bar.field.paste(); } }
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             shortcut: "Ctrl+A"
             enabled: bar.field !== null || (!bar.photos.viewing && !bar.photos.cards)
             onTriggered: bar.field !== null ? bar.field.selectAll() : bar.photos.act("all", bar.photos.pickAll)
         }
         Platform.MenuItem {
-            text: "Deselect All"
+            text: qsTr("Deselect All")
             shortcut: "Ctrl+Alt+A"
             enabled: bar.field === null && bar.photos.pickedCount > 0 && !bar.photos.viewing
             onTriggered: bar.photos.act("none", bar.photos.clearPicked)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.photos.act("search", bar.photos.search) }
+        Platform.MenuItem { text: qsTr("Search"); shortcut: "Ctrl+F"; onTriggered: bar.photos.act("search", bar.photos.search) }
     }
     Menu {
-        title: "Image"
-        Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("left", () => bar.photos.rotate(true)) }
-        Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+Alt+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("right", () => bar.photos.rotate(false)) }
+        title: qsTr("Image")
+        Platform.MenuItem { text: qsTr("Rotate Left"); shortcut: "Ctrl+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("left", () => bar.photos.rotate(true)) }
+        Platform.MenuItem { text: qsTr("Rotate Right"); shortcut: "Ctrl+Alt+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("right", () => bar.photos.rotate(false)) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Auto Enhance"; shortcut: "Ctrl+E"; enabled: bar.some > 0; onTriggered: bar.photos.act("autoEnhance", bar.photos.autoEnhancePicked) }
-        Platform.MenuItem { text: "Edit Photo"; shortcut: "Ctrl+Return"; enabled: bar.some > 0; onTriggered: bar.photos.act("editPhoto", bar.photos.toggleEditMode) }
-        Platform.MenuItem { text: "Copy Adjustments"; shortcut: "Ctrl+Shift+C"; enabled: bar.some > 0; onTriggered: bar.photos.act("copyAdj", bar.photos.copyAdjustments) }
-        Platform.MenuItem { text: "Paste Adjustments"; shortcut: "Ctrl+Shift+V"; enabled: bar.some > 0 && bar.photos.copiedAdjustments !== null; onTriggered: bar.photos.act("pasteAdj", bar.photos.pasteAdjustments) }
-        Platform.MenuItem { text: "Revert to Original"; enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
+        Platform.MenuItem { text: qsTr("Auto Enhance"); shortcut: "Ctrl+E"; enabled: bar.some > 0; onTriggered: bar.photos.act("autoEnhance", bar.photos.autoEnhancePicked) }
+        Platform.MenuItem { text: qsTr("Edit Photo"); shortcut: "Ctrl+Return"; enabled: bar.some > 0; onTriggered: bar.photos.act("editPhoto", bar.photos.toggleEditMode) }
+        Platform.MenuItem { text: qsTr("Copy Adjustments"); shortcut: "Ctrl+Shift+C"; enabled: bar.some > 0; onTriggered: bar.photos.act("copyAdj", bar.photos.copyAdjustments) }
+        Platform.MenuItem { text: qsTr("Paste Adjustments"); shortcut: "Ctrl+Shift+V"; enabled: bar.some > 0 && bar.photos.copiedAdjustments !== null; onTriggered: bar.photos.act("pasteAdj", bar.photos.pasteAdjustments) }
+        Platform.MenuItem { text: qsTr("Revert to Original"); enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
         Platform.MenuItem {
-            text: bar.some === 0 ? "Duplicate Photo" : bar.count("Duplicate 1 Photo", "Duplicate % Photos")
+            text: bar.some === 0 ? qsTr("Duplicate Photo") : bar.count("Duplicate 1 Photo", "Duplicate % Photos")
             shortcut: "Ctrl+D"
             enabled: bar.some > 0
             onTriggered: bar.photos.act("duplicate", bar.photos.duplicatePicked)
         }
         Platform.MenuItem {
-            text: "Copy Subject"
+            text: qsTr("Copy Subject")
             enabled: bar.some === 1 && !bar.photos.filmOpen
             onTriggered: bar.photos.copySubjectPicked()
         }
         Platform.MenuItem {
-            text: "Copy Live Text"
+            text: qsTr("Copy Live Text")
             enabled: bar.some === 1 && !bar.photos.filmOpen
             onTriggered: bar.photos.copyLiveTextPicked()
         }
-        Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
+        Platform.MenuItem { text: qsTr("Adjust Date and Time…"); enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
         Platform.MenuItem {
-            text: "Show Duplicates"
+            text: qsTr("Show Duplicates")
             enabled: Library.countOf("duplicates") > 0
             onTriggered: { bar.photos.source = "duplicates"; bar.photos.query = ""; bar.photos.showing = -1; }
         }
         Platform.MenuSeparator {}
         // (Space, with no field in use: the window's keys have it.)
         Platform.MenuItem {
-            text: bar.photos.viewing ? "Close Viewer" : "Open Viewer"
+            text: bar.photos.viewing ? qsTr("Close Viewer") : qsTr("Open Viewer")
             enabled: bar.photos.viewing || (bar.photos.cursor >= 0 && !bar.photos.cards)
             onTriggered: bar.photos.toggleViewer()
         }
         // (A film open large: Space too.)
         Platform.MenuItem {
-            text: bar.photos.filmPlaying ? "Stop Playback" : "Start Playback"
+            text: bar.photos.filmPlaying ? qsTr("Stop Playback") : qsTr("Start Playback")
             shortcut: "Alt+Space"
             enabled: bar.photos.filmOpen
             onTriggered: bar.photos.act("play", bar.photos.togglePlay)
@@ -189,7 +189,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addMenu
-            title: "Add to"
+            title: qsTr("Add to")
             enabled: bar.some > 0
             Instantiator {
                 model: Library.albums
@@ -202,8 +202,8 @@ Platform.MenuBar {
                 onObjectRemoved: (index, object) => addMenu.removeItem(object)
             }
             Platform.MenuSeparator { visible: Library.albums.length > 0 }
-            Platform.MenuItem { text: "Choose Album…"; onTriggered: bar.photos.openAddToAlbumPicker() }
-            Platform.MenuItem { text: "New Album"; onTriggered: bar.photos.newAlbum() }
+            Platform.MenuItem { text: qsTr("Choose Album…"); onTriggered: bar.photos.openAddToAlbumPicker() }
+            Platform.MenuItem { text: qsTr("New Album"); onTriggered: bar.photos.newAlbum() }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
@@ -222,49 +222,49 @@ Platform.MenuBar {
         }
     }
     Menu {
-        title: "View"
+        title: qsTr("View")
         Platform.MenuItem {
-            text: "Aspect Ratio Grid"
+            text: qsTr("Aspect Ratio Grid")
             shortcut: "Alt+T"
             checkable: true
             checked: Prefs.whole
             onTriggered: bar.photos.act("whole", () => Prefs.whole = !Prefs.whole)
         }
         Platform.MenuItem {
-            text: Prefs.showThumbnails ? "Hide Thumbnails" : "Show Thumbnails"
+            text: Prefs.showThumbnails ? qsTr("Hide Thumbnails") : qsTr("Show Thumbnails")
             shortcut: "Ctrl+Alt+T"
             enabled: bar.photos.viewing
             onTriggered: bar.photos.act("thumbnails", () => Prefs.showThumbnails = !Prefs.showThumbnails)
         }
         Platform.MenuItem {
-            text: "Loop Video"
+            text: qsTr("Loop Video")
             checkable: true
             checked: Prefs.loopVideo
             enabled: bar.photos.viewing
             onTriggered: bar.photos.act("loopVideo", () => Prefs.loopVideo = !Prefs.loopVideo)
         }
         Platform.MenuItem {
-            text: bar.photos.pipActive ? "Exit Picture in Picture" : "Enter Picture in Picture"
+            text: bar.photos.pipActive ? qsTr("Exit Picture in Picture") : qsTr("Enter Picture in Picture")
             shortcut: "Ctrl+Shift+P"
             enabled: bar.photos.filmOpen || bar.photos.pipActive
             onTriggered: bar.photos.act("pip", bar.photos.togglePip)
         }
         Platform.MenuSeparator {}
         Platform.Menu {
-            title: "Go to"
-            Platform.MenuItem { text: "Library"; shortcut: "Ctrl+1"; checkable: true; checked: bar.photos.source === "library"; onTriggered: bar.photos.act("go-library", () => bar.photos.go("library")) }
-            Platform.MenuItem { text: "Favorites"; shortcut: "Ctrl+2"; checkable: true; checked: bar.photos.source === "favorites"; onTriggered: bar.photos.act("go-favorites", () => bar.photos.go("favorites")) }
-            Platform.MenuItem { text: "Recently Saved"; shortcut: "Ctrl+3"; checkable: true; checked: bar.photos.source === "recents"; onTriggered: bar.photos.act("go-recents", () => bar.photos.go("recents")) }
-            Platform.MenuItem { text: "Videos"; shortcut: "Ctrl+4"; checkable: true; checked: bar.photos.source === "videos"; onTriggered: bar.photos.act("go-videos", () => bar.photos.go("videos")) }
-            Platform.MenuItem { text: "Screenshots"; shortcut: "Ctrl+5"; checkable: true; checked: bar.photos.source === "screenshots"; onTriggered: bar.photos.act("go-screenshots", () => bar.photos.go("screenshots")) }
+            title: qsTr("Go to")
+            Platform.MenuItem { text: qsTr("Library"); shortcut: "Ctrl+1"; checkable: true; checked: bar.photos.source === "library"; onTriggered: bar.photos.act("go-library", () => bar.photos.go("library")) }
+            Platform.MenuItem { text: qsTr("Favorites"); shortcut: "Ctrl+2"; checkable: true; checked: bar.photos.source === "favorites"; onTriggered: bar.photos.act("go-favorites", () => bar.photos.go("favorites")) }
+            Platform.MenuItem { text: qsTr("Recently Saved"); shortcut: "Ctrl+3"; checkable: true; checked: bar.photos.source === "recents"; onTriggered: bar.photos.act("go-recents", () => bar.photos.go("recents")) }
+            Platform.MenuItem { text: qsTr("Videos"); shortcut: "Ctrl+4"; checkable: true; checked: bar.photos.source === "videos"; onTriggered: bar.photos.act("go-videos", () => bar.photos.go("videos")) }
+            Platform.MenuItem { text: qsTr("Screenshots"); shortcut: "Ctrl+5"; checkable: true; checked: bar.photos.source === "screenshots"; onTriggered: bar.photos.act("go-screenshots", () => bar.photos.go("screenshots")) }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
-        Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }
-        Platform.MenuItem { text: bar.photos.viewing ? "Actual Size" : "Reset Zoom"; shortcut: "Ctrl+0"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("zoomReset", bar.photos.zoomReset) }
+        Platform.MenuItem { text: qsTr("Zoom In"); shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
+        Platform.MenuItem { text: qsTr("Zoom Out"); shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }
+        Platform.MenuItem { text: bar.photos.viewing ? qsTr("Actual Size") : qsTr("Reset Zoom"); shortcut: "Ctrl+0"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("zoomReset", bar.photos.zoomReset) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.photos.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+            text: bar.photos.sidebarShown ? qsTr("Hide Sidebar") : qsTr("Show Sidebar")
             shortcut: "Meta+Ctrl+S"
             onTriggered: bar.photos.act("sidebar", bar.photos.toggleSidebar)
         }
@@ -272,17 +272,17 @@ Platform.MenuBar {
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.
         Platform.MenuItem {
-            text: bar.photos.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"
+            text: bar.photos.visibility === Window.FullScreen ? qsTr("Exit Full Screen") : qsTr("Enter Full Screen")
             shortcut: "Meta+Ctrl+F"
             onTriggered: bar.photos.visibility === Window.FullScreen ? bar.photos.showNormal() : bar.photos.showFullScreen()
         }
     }
     Menu {
-        title: "Window"
-        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.photos.act("minimize", bar.photos.showMinimized) }
-        Platform.MenuItem { text: "Zoom"; onTriggered: bar.photos.toggleZoom() }
+        title: qsTr("Window")
+        Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; onTriggered: bar.photos.act("minimize", bar.photos.showMinimized) }
+        Platform.MenuItem { text: qsTr("Zoom"); onTriggered: bar.photos.toggleZoom() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Info"; shortcut: "Ctrl+I"; enabled: bar.some > 0; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
-        Platform.MenuItem { text: "Keyword Manager"; shortcut: "Ctrl+K"; onTriggered: bar.photos.act("keywords", bar.photos.openKeywordsManager) }
+        Platform.MenuItem { text: qsTr("Info"); shortcut: "Ctrl+I"; enabled: bar.some > 0; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
+        Platform.MenuItem { text: qsTr("Keyword Manager"); shortcut: "Ctrl+K"; onTriggered: bar.photos.act("keywords", bar.photos.openKeywordsManager) }
     }
 }

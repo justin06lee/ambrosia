@@ -270,8 +270,8 @@ int main(int argc, char **argv) {
         expect(duWin).toContain("Converting to APFS is not available.");
 
         const duMenu = readFileSync(join(ROOT, "disk-utility/qml/MenuBar.qml"), "utf8");
-        expect(duMenu).toContain('text: "Add APFS Volume…"; enabled: false');
-        expect(duMenu).toContain('text: "Convert to APFS…"; enabled: false');
+        expect(duMenu).toMatch(/text:\s*(?:qsTr\()?"Add APFS Volume…"\)?;\s*enabled:\s*false/);
+        expect(duMenu).toMatch(/text:\s*(?:qsTr\()?"Convert to APFS…"\)?;\s*enabled:\s*false/);
 
         const duTb = readFileSync(join(ROOT, "disk-utility/qml/Toolbar.qml"), "utf8");
         expect(duTb).toContain("readonly property bool canAdd: false");
@@ -290,8 +290,8 @@ int main(int argc, char **argv) {
 
         expect(duWin).not.toContain("RAID setup complete.");
         expect(duWin).toContain("RAID Assistant is not available.");
-        expect(duMenu).toContain('text: "RAID Assistant…"; enabled: false');
-        expect(duMenu).toContain('text: "Delete RAID Set…"; enabled: false');
+        expect(duMenu).toMatch(/text:\s*(?:qsTr\()?"RAID Assistant…"\)?;\s*enabled:\s*false/);
+        expect(duMenu).toMatch(/text:\s*(?:qsTr\()?"Delete RAID Set…"\)?;\s*enabled:\s*false/);
 
         const resizeSheet = readFileSync(join(ROOT, "disk-utility/qml/ResizeImageSheet.qml"), "utf8");
         expect(resizeSheet).toContain("property real minBytes: 0");

@@ -6462,7 +6462,7 @@ describe("QML runtime hygiene", () => {
 
         // 6. R2709: Music Cmd+L albumKey fix, Go to Album/Artist & flagship context menu menusOpen tracking
         const musWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
-        if (!musWin.includes("function goToTrackAlbum(") || !musWin.includes("function goToTrackArtist(") || !musWin.includes('text: "Go to Album"'))
+        if (!musWin.includes("function goToTrackAlbum(") || !musWin.includes("function goToTrackArtist(") || !/text:\s*(?:qsTr\()?"Go to Album"\)?/.test(musWin))
             missing.push("music/qml/MusicWindow.qml missing goToTrackAlbum/goToTrackArtist or Go to Album menu item");
         for (const rel of [
             "music/qml/MusicWindow.qml",

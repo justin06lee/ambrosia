@@ -404,6 +404,7 @@ package_ambrosia-activity-monitor() {
   # (it asks for an administrator's password). The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem kservice polkit libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-activity-monitor"
+  _install_translations ambrosia-activity-monitor
 }
 
 package_ambrosia-fontbook() {
@@ -413,6 +414,7 @@ package_ambrosia-fontbook() {
   # a font file's own names and characters. The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem fontconfig freetype2 libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-fontbook"
+  _install_translations ambrosia-fontbook
 }
 
 package_ambrosia-disk-utility() {
@@ -426,6 +428,7 @@ package_ambrosia-disk-utility() {
   optdepends=('btrfs-progs: erase as Btrfs' 'xfsprogs: erase as XFS' 'ntfs-3g: erase as NTFS'
               'cryptsetup: open encrypted (LUKS) volumes')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-disk-utility"
+  _install_translations ambrosia-disk-utility
 }
 
 package_ambrosia-notes() {
@@ -485,12 +488,14 @@ package_ambrosia-photos() {
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia qt6-webengine kwindowsystem inter-font libcups libexif libjpeg-turbo ffmpeg)
   optdepends=('kimageformats: HEIF, AVIF, JPEG XL and camera raw pictures')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-photos"
+  _install_translations ambrosia-photos
 }
 
 package_ambrosia-music() {
   pkgdesc="Music, Ambrosia's: native macOS-style music library, Apple Music streaming, and audio player"
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia qt6-webengine kwindowsystem libcups inter-font taglib)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-music"
+  _install_translations ambrosia-music
 }
 
 package_ambrosia-mail() {
@@ -504,6 +509,7 @@ package_ambrosia-messages() {
   pkgdesc="Messages, Ambrosia's: native macOS-style iMessage & SMS client via BlueBubbles"
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-messages"
+  _install_translations ambrosia-messages
 }
 
 package_ambrosia-desktop() {
