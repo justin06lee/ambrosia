@@ -370,7 +370,7 @@ Item {
                 Label {
                     x: date.x + date.width + 8
                     y: Look.listLineBase - baselineOffset
-                    width: parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0)
+                    width: Math.max(0, parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0))
                     elide: Text.ElideRight
                     text: cell.modelData.heading ? "" : cell.modelData.row.snippet
                     style: Theme.text.callout
