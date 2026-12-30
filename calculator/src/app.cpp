@@ -172,12 +172,7 @@ void App::Show(const QString &token)
     }
     if (!win)
         return;
-    if (win->visibility() == QWindow::Minimized)
-        win->showNormal();
-    win->show();
-    win->raise();
-    win->requestActivate();
-    KWindowSystem::activateWindow(win);
+    kitActivateWindow(win);
 }
 
 void App::copy(const QString &text)

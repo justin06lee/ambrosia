@@ -240,13 +240,16 @@ int main(int argc, char *argv[])
             bus.call(call);
             return 0;
         }
+        QStringList sendUrls = urls;
+        if (sendUrls.isEmpty() && parser.isSet(newWindow))
+            sendUrls << QStringLiteral("ambrosia:new-window");
         QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
                                                            QStringLiteral("org.ambrosia.Files"), QStringLiteral("OpenWithToken"));
-        call << urls << token;
+        call << sendUrls << token;
         if (bus.call(call).type() == QDBusMessage::ErrorMessage) {
             QDBusMessage fallback = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
                                                                    QStringLiteral("org.ambrosia.Files"), QStringLiteral("Open"));
-            fallback << urls;
+            fallback << sendUrls;
             bus.call(fallback);
         }
         return 0;

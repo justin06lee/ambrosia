@@ -170,9 +170,48 @@ ShellRoot {
         }
     }
 
+    // Fast private FIFO command channel ($XDG_RUNTIME_DIR/ambrosia-shell.cmd, 0600)
+    // so /usr/bin/ambrosia and running native apps can invoke shell actions (Search,
+    // activateApp, Control Center, etc.) in <2 ms without cold-starting a 70 MB
+    // quickshell ipc client process.
+    Process {
+        id: cmdFifo
+        running: String(Quickshell.env("XDG_RUNTIME_DIR") || "") !== ""
+        command: ["sh", "-c",
+            'umask 077; rt="${XDG_RUNTIME_DIR:-}"; [ -n "$rt" ] && [ -d "$rt" ] || exit 0; '
+            + 'fifo="$rt/ambrosia-shell.cmd"; rm -f -- "$fifo"; mkfifo -m 600 -- "$fifo" || exit 0; '
+            + 'exec 3<>"$fifo"; while IFS= read -r line <&3; do printf "%s\\n" "$line"; done']
+        stdout: SplitParser {
+            onRead: line => {
+                const raw = String(line ?? "");
+                if (raw === "" || raw.length > 1024) return;
+                const parts = raw.split("\t");
+                const cmd = parts[0] || "";
+                if (cmd === "search") shellIpc.search();
+                else if (cmd === "controlCenter") shellIpc.controlCenter();
+                else if (cmd === "notificationCenter") shellIpc.notificationCenter();
+                else if (cmd === "quickNote") shellIpc.quickNote();
+                else if (cmd === "sleepDisplay") shellIpc.sleepDisplay();
+                else if (cmd === "forceQuit") shellIpc.forceQuit();
+                else if (cmd === "logOut") shellIpc.logOut();
+                else if (cmd === "emoji") shellIpc.emoji();
+                else if (cmd === "globe") shellIpc.globe();
+                else if (cmd === "accessibilityShortcut") shellIpc.accessibilityShortcut();
+                else if (cmd === "welcome") shellIpc.welcome();
+                else if (cmd === "install") shellIpc.install();
+                else if (cmd === "quit") shellIpc.quit();
+                else if (cmd === "screenshot") shellIpc.screenshot(parts[1] || "screen");
+                else if (cmd === "windowMenu") shellIpc.windowMenu(parseInt(parts[1] || "0", 10) || 0, parseInt(parts[2] || "0", 10) || 0);
+                else if (cmd === "windowMenuLocal") shellIpc.windowMenuLocal(parseInt(parts[1] || "0", 10) || 0, parseInt(parts[2] || "0", 10) || 0);
+                else if (cmd === "activateApp") shellIpc.activateApp(parts[1] || "", parts[2] || "");
+            }
+        }
+    }
+
     // `ambrosia search`, `ambrosia control-center`, `ambrosia force-quit`
     // and the rest (see session/ambrosia): what the keyboard shortcuts run.
     IpcHandler {
+        id: shellIpc
         target: "shell"
 
         function primaryScreen() {
@@ -272,6 +311,11 @@ ShellRoot {
             const gx = (g ? g.x : 0) + lx;
             const gy = (g ? g.y : 0) + ly;
             windowMenu(gx, gy);
+        }
+        // Brings an already-running app forward (un-minimising it if all its
+        // windows are minimised), without re-launching if it has no windows.
+        function activateApp(entryId: string, title: string): void {
+            Apps.activateEntry(entryId, false, title);
         }
     }
 }

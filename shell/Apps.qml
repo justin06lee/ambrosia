@@ -222,34 +222,50 @@ Singleton {
         return list;
     }
 
-    // Brings every window of the app forward, the one used last on top, as
-    // clicking an app in the Dock does on a Mac. Starts it if it isn't running.
-    function activate(row) {
+    // Brings every non-minimized window of the app forward (or un-minimizes
+    // its windows if every window of the app is minimized, matching macOS),
+    // the one used last (or matching `preferTitle`) on top. Starts it if not running.
+    function activate(row, preferTitle) {
         const windows = windowsOf(row);
         if (windows.length === 0) {
             tasksModel.requestActivate(tasksModel.makeModelIndex(row));
             return;
         }
-        // An app with every window put away is hidden, or as good as: its
-        // windows come back at once, as a hidden app's do on a Mac, not one
-        // by one out of the Dock. KWin is told first and given a moment.
-        if (windows.every(window => get(window, TaskManager.AbstractTasksModel.IsMinimized))) {
+        const pref = String(preferTitle || "");
+        // An app with every window put away is hidden, or has only minimized
+        // windows: its windows come back at once, as on a Mac.
+        if (windows.every(window => get(window, TaskManager.AbstractTasksModel.IsMinimized) === true)) {
             kwin("Ambrosia Show Without Motion");
             reveal.row = row;
+            reveal.preferTitle = pref;
             reveal.restart();
             return;
         }
-        raise(windows);
+        // When the app has both open and minimized windows, bring forward only
+        // its non-minimized windows so separately minimized ones stay in the Dock.
+        const shown = windows.filter(window => get(window, TaskManager.AbstractTasksModel.IsMinimized) !== true);
+        raise(shown.length > 0 ? shown : windows, pref);
     }
-    function raise(windows) {
-        windows.sort((a, b) => Number(get(a, TaskManager.AbstractTasksModel.LastActivated) || 0) - Number(get(b, TaskManager.AbstractTasksModel.LastActivated) || 0));
-        for (const window of windows) tasksModel.requestActivate(window);
+    function raise(windows, preferTitle) {
+        const pref = String(preferTitle || "");
+        const ordered = windows.slice();
+        ordered.sort((a, b) => {
+            if (pref !== "") {
+                const am = windowTitle(a, "") === pref;
+                const bm = windowTitle(b, "") === pref;
+                if (am !== bm) return am ? 1 : -1;
+            }
+            return Number(get(a, TaskManager.AbstractTasksModel.LastActivated) || 0)
+                - Number(get(b, TaskManager.AbstractTasksModel.LastActivated) || 0);
+        });
+        for (const window of ordered) tasksModel.requestActivate(window);
     }
     Timer {
         id: reveal
         property int row: -1
+        property string preferTitle: ""
         interval: 100
-        onTriggered: apps.raise(apps.windowsOf(row))
+        onTriggered: apps.raise(apps.windowsOf(row), preferTitle)
     }
     // Activates a specific window QModelIndex returned by windowsOf(row).
     function activateWindow(windowIndex) {
@@ -260,19 +276,23 @@ Singleton {
         const t = String(get(windowIndex, Qt.DisplayRole) ?? "").trim();
         return t !== "" ? t : (fallback || "");
     }
-    // The app of a desktop entry brought forward, or started if no window of
-    // it is open (a notification's app, clicked in the center).
-    function activateEntry(entryId) {
-        const id = String(entryId || "").replace(/\.desktop$/, "");
-        if (!id) return;
+    // The app of a desktop entry brought forward (un-minimized if all its
+    // windows are minimized), or started if no window of it is open (unless
+    // launchIfClosed is false, used when a running app asks the shell to raise it).
+    function activateEntry(entryId, launchIfClosed, preferTitle) {
+        const id = String(entryId || "").replace(/\.desktop$/, "").trim();
+        if (!id) return false;
+        const lowId = id.toLowerCase();
         for (let row = 0; row < tasksModel.rowCount(); row++) {
-            const appId = (get(tasksModel.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
-            if (appId === id && windowsOf(row).length > 0) {
-                activate(row);
-                return;
+            const appId = String(get(tasksModel.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "").trim();
+            if ((appId === id || appId.toLowerCase() === lowId) && windowsOf(row).length > 0) {
+                activate(row, preferTitle);
+                return true;
             }
         }
-        Session.launch(id);
+        if (launchIfClosed !== false)
+            Session.launch(id);
+        return false;
     }
     function newWindow(row) {
         tasksModel.requestNewInstance(tasksModel.makeModelIndex(row));

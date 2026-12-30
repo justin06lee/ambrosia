@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/docmeta.h"
 #include "../../kit/highlight.h"
+#include "../../kit/kwin_compat.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/placing.h"
@@ -194,11 +195,7 @@ void App::activate(QQuickWindow *window)
 {
     if (!window)
         return;
-    if (window->visibility() == QWindow::Minimized)
-        window->showNormal();
-    window->raise();
-    window->requestActivate();
-    KWindowSystem::activateWindow(window);
+    kitActivateWindow(window);
 }
 
 void App::copy(const QString &text)
@@ -2045,10 +2042,23 @@ void App::Open(const QStringList &files, const QString &token)
 {
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
-    if (files.isEmpty())
-        chooseFiles();
-    else
+    if (files.isEmpty()) {
+        QQuickWindow *target = nullptr;
+        const auto tops = QGuiApplication::topLevelWindows();
+        for (auto it = tops.rbegin(); it != tops.rend(); ++it) {
+            auto *qw = qobject_cast<QQuickWindow *>(*it);
+            if (qw && (qw->isVisible() || qw->visibility() == QWindow::Minimized)) {
+                target = qw;
+                break;
+            }
+        }
+        if (target)
+            activate(target);
+        else
+            chooseFiles();
+    } else {
         Q_EMIT openRequested(files);
+    }
 }
 
 void App::OpenMarkup(const QStringList &files, const QString &token)

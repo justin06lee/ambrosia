@@ -2,6 +2,7 @@
 #include "library.h"
 #include "../../kit/clock.h"
 #include "../../kit/highlight.h"
+#include "../../kit/kwin_compat.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/share.h"
@@ -169,14 +170,7 @@ void App::shown(QQuickWindow *window)
 
 void App::activate(QQuickWindow *window)
 {
-    if (!window)
-        return;
-    if (window->visibility() == QWindow::Minimized)
-        window->showNormal();
-    window->show();
-    window->raise();
-    window->requestActivate();
-    KWindowSystem::activateWindow(window);
+    kitActivateWindow(window);
 }
 
 QList<QUrl> App::takeFiles()

@@ -3075,7 +3075,7 @@ describe("QML runtime hygiene", () => {
         if (!teApp.includes(".ambrosia-replace-") || !teApp.includes("target.cancelWriting()"))
             missing.push("textedit/src/app.cpp missing atomic relocate staging or write cancelWriting()");
         const msgApp = readFileSync(join(ROOT, "messages/src/app.cpp"), "utf8");
-        if (!msgApp.includes("safeKey") || !msgApp.includes("KWindowSystem::activateWindow") || !msgApp.includes("out.cancelWriting()"))
+        if (!msgApp.includes("safeKey") || (!msgApp.includes("KWindowSystem::activateWindow") && !msgApp.includes("kitActivateWindow")) || !msgApp.includes("out.cancelWriting()"))
             missing.push("messages/src/app.cpp missing sound key guard, Wayland activate, or cancelWriting()");
         const aaCpp = readFileSync(join(ROOT, "settings/src/appleaccount.cpp"), "utf8");
         if (!aaCpp.includes('scheme == QLatin1String("https")'))
@@ -3109,7 +3109,7 @@ describe("QML runtime hygiene", () => {
                 missing.push(`${rel} missing QSaveFile cancelWriting() guard on short write`);
         }
         const musApp = readFileSync(join(ROOT, "music/src/app.cpp"), "utf8");
-        if (!musApp.includes('QStringLiteral("--")') || !musApp.includes("KWindowSystem::activateWindow"))
+        if (!musApp.includes('QStringLiteral("--")') || (!musApp.includes("KWindowSystem::activateWindow") && !musApp.includes("kitActivateWindow")))
             missing.push("music/src/app.cpp missing notify-send -- guard or Wayland activate");
         const fbApp = readFileSync(join(ROOT, "fontbook/src/app.cpp"), "utf8");
         if (!fbApp.includes("QFileInfo(target).absoluteFilePath()"))

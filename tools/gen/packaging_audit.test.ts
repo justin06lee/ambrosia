@@ -191,4 +191,29 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(appQml).toMatch(/Component\.onCompleted:\s*\{[\s\S]*?syncAllKdeGlobals\(\)/);
     expect(appQml).toContain("(Settings.dark ? Theme.darkColors : Theme.lightColors).accents");
   });
+
+  test("Round ADR: Spotlight, Notification Center, shell FIFO, and all 15 apps raise & un-minimise running apps cleanly", () => {
+    const search = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+    expect(search).not.toContain("Session.launch(");
+    expect(search).toContain("Apps.activateEntry(entry.id)");
+    const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+    expect(nc).not.toContain("Session.launch(");
+    expect(nc).toContain('Apps.activateEntry("org.ambrosia.mail")');
+    const appsQml = readFileSync(join(ROOT, "shell/Apps.qml"), "utf8");
+    expect(appsQml).toContain("function activateEntry(entryId, launchIfClosed, preferTitle)");
+    expect(appsQml).toContain("const shown = windows.filter(");
+    const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+    expect(shellQml).toContain("ambrosia-shell.cmd");
+    expect(shellQml).toContain("function activateApp(entryId: string, title: string): void");
+
+    const allApps = [
+      "files", "mail", "notes", "calendar", "reminders", "photos", "music",
+      "messages", "textedit", "preview-app", "settings", "calculator",
+      "disk-utility", "activity-monitor", "fontbook",
+    ];
+    for (const app of allApps) {
+      const cpp = readFileSync(join(ROOT, app, "src/app.cpp"), "utf8");
+      expect(cpp, `${app}/src/app.cpp missing kitActivateWindow`).toContain("kitActivateWindow(");
+    }
+  });
 });
