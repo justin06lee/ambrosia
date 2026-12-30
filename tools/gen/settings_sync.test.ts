@@ -220,7 +220,23 @@ Item {
         expect(SettingsSync.isCorruptDiskText("   \n")).toBe(false);
     });
 
-    qmlTest("Round AEB: shell/Settings.qml never overwrites a corrupt settings.json and resumes cleanly once repaired", () => {
+    test("Round AEK: plain-language quarantine backup name & recovery notification helpers", () => {
+        const d = new Date(2026, 11, 30, 9, 5, 7);
+        expect(SettingsSync.corruptBackupName(d)).toBe("settings.json.corrupt-20261230-090507");
+        const restored = SettingsSync.corruptRecoveryNotification("settings.json.corrupt-20261230-090507", true);
+        expect(restored.title).toBe("Settings Restored");
+        expect(restored.body).toContain("settings.json.corrupt-20261230-090507");
+        expect(restored.body.toLowerCase()).not.toContain("json file");
+        expect(restored.body.toLowerCase()).not.toContain("fix or remove");
+        const defaults = SettingsSync.corruptRecoveryNotification("settings.json.corrupt-20261230-090507", false);
+        expect(defaults.title).toBe("Settings Reset to Defaults");
+        expect(defaults.body).toContain("settings.json.corrupt-20261230-090507");
+        const unreadable = SettingsSync.unreadableCorruptNotification();
+        expect(unreadable.title).toContain("Couldn’t Be Opened");
+        expect(unreadable.body.toLowerCase()).not.toContain("json");
+    });
+
+    qmlTest("Round AEK: shell/Settings.qml quarantines corrupt settings.json (restoring .last-good or defaults), keeps saving, and still refuses when unreadable/unmovable", () => {
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-settings-corrupt-"));
         try {
             const qsDir = join(tmp, "Quickshell");
@@ -234,8 +250,12 @@ import QtQuick
 QtObject {
     property var execs: []
     property string diskText: '{"dark": true, "accent": "purple", BROKEN'
+    property string lastGoodText: '{"welcome": false, "dark": true, "appearance": "dark", "accent": "purple", "extraSaved": "kept"}'
     property bool diskUnreadable: false
+    property bool quarantineCanMove: true
+    property var quarantineRuns: []
     property var writes: []
+    property var lastGoodWrites: []
     function env(name) { return name === "XDG_CONFIG_HOME" ? "${tmp}/cfg" : "${tmp}"; }
     function statePath(name) { return "${tmp}/state/" + name; }
     function execDetached(cmd) { execs = execs.concat([cmd]); }
@@ -247,6 +267,37 @@ QtObject {
             writeFileSync(
                 join(qsIoDir, "FileViewError.qml"),
                 "import QtQuick\nQtObject { enum Kind { FileNotFound = 2, PermissionDenied = 5 } }\n",
+            );
+            writeFileSync(
+                join(qsIoDir, "StdioCollector.qml"),
+                "import QtQuick\nQtObject { property string text: '' }\n",
+            );
+            writeFileSync(
+                join(qsIoDir, "Process.qml"),
+                `import QtQuick
+import Quickshell
+QtObject {
+    id: proc
+    property bool running: false
+    property var command: []
+    property var stdout: null
+    signal exited(int exitCode, int exitStatus)
+    onRunningChanged: {
+        if (!running) return;
+        Quickshell.quarantineRuns = Quickshell.quarantineRuns.concat([command]);
+        Qt.callLater(() => {
+            proc.running = false;
+            if (Quickshell.quarantineCanMove && !Quickshell.diskUnreadable) {
+                if (proc.stdout) proc.stdout.text = "settings.json.corrupt-20261230-120000\\n";
+                proc.exited(0, 0);
+            } else {
+                if (proc.stdout) proc.stdout.text = "";
+                proc.exited(1, 0);
+            }
+        });
+    }
+}
+`,
             );
             writeFileSync(
                 join(qsIoDir, "FileView.qml"),
@@ -266,12 +317,22 @@ QtObject {
     signal saveFailed(int error)
     signal adapterUpdated()
     signal loadFailed(int error)
-    function text() { return Quickshell.diskUnreadable ? "" : Quickshell.diskText; }
+    function text() {
+        if (path.endsWith(".last-good")) return Quickshell.lastGoodText;
+        return Quickshell.diskUnreadable ? "" : Quickshell.diskText;
+    }
     function reload() {
+        if (path.endsWith(".last-good")) { loaded(); return; }
         if (Quickshell.diskUnreadable) loadFailed(5);
         else loaded();
     }
     function setText(t) {
+        if (path.endsWith(".last-good")) {
+            Quickshell.lastGoodWrites = Quickshell.lastGoodWrites.concat([t]);
+            Quickshell.lastGoodText = t;
+            saved();
+            return;
+        }
         Quickshell.writes = Quickshell.writes.concat([t]);
         Quickshell.diskText = t;
         saved();
@@ -285,7 +346,7 @@ QtObject {
 `,
             );
             writeFileSync(join(qsIoDir, "JsonAdapter.qml"), "import QtQuick\nQtObject {}\n");
-            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nFileViewError 1.0 FileViewError.qml\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\n");
+            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nFileViewError 1.0 FileViewError.qml\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\n");
             spawnSync("cp", [join(ROOT, "shell/Settings.qml"), join(shDir, "Settings.qml")]);
             spawnSync("cp", [join(ROOT, "shell/settings_sync.mjs"), join(shDir, "settings_sync.mjs")]);
             spawnSync("cp", [join(ROOT, "shell/focus_schedule.mjs"), join(shDir, "focus_schedule.mjs")]);
@@ -303,29 +364,51 @@ Item {
     TestCase {
         name: "SettingsCorruptGuard"
         when: windowShown
-        function test_corrupt_never_overwritten_and_recovers() {
-            tryVerify(() => Settings.loaded, 2000);
-            compare(Settings.corrupt, true);
-            compare(Quickshell.writes.length, 0);
-            // Attempting to change a setting while settings.json is corrupt MUST NOT overwrite disk.
-            Settings.accent = "red";
-            Settings.savePreservingExtras();
-            compare(Quickshell.writes.length, 0);
-            verify(Quickshell.diskText.indexOf("BROKEN") >= 0);
-            // Unreadable file (chmod 000) also MUST NOT be overwritten.
-            Quickshell.diskUnreadable = true;
-            Settings.savePreservingExtras();
-            compare(Quickshell.writes.length, 0);
-            // Once user repairs settings.json to valid JSON, saving resumes cleanly.
-            Quickshell.diskUnreadable = false;
-            Quickshell.diskText = '{"welcome": false, "dark": true, "appearance": "dark", "accent": "green"}';
-            Settings.handleDiskChange(false);
-            compare(Settings.corrupt, false);
-            compare(Settings.accent, "green");
+        function test_quarantine_restore_and_refused_cases() {
+            // 1. Corrupt readable/movable settings.json with valid .last-good -> quarantines & restores!
+            tryVerify(() => Settings.loaded && !Settings.corrupt && Quickshell.writes.length > 0, 2000);
+            compare(Quickshell.quarantineRuns.length, 1);
+            compare(Settings.accent, "purple");
+            compare(Settings.dark, true);
+            compare(Settings.pendingNoticeTitle, "Settings Restored");
+            verify(Settings.pendingNoticeBody.indexOf("settings.json.corrupt-20261230-120000") >= 0);
+            verify(Quickshell.diskText.indexOf('"extraSaved": "kept"') >= 0);
+
+            // Subsequent changes keep saving!
+            const wBefore = Quickshell.writes.length;
             Settings.accent = "orange";
             Settings.savePreservingExtras();
-            verify(Quickshell.writes.length > 0);
+            verify(Quickshell.writes.length > wBefore);
             verify(Quickshell.diskText.indexOf('"accent": "orange"') >= 0);
+            verify(Quickshell.lastGoodText.indexOf('"accent": "orange"') >= 0);
+
+            // 2. Corrupt readable/movable settings.json WITHOUT valid .last-good -> defaults & keeps saving!
+            Quickshell.lastGoodText = "";
+            Quickshell.diskText = "{ TRUNCATED";
+            const wBefore2 = Quickshell.writes.length;
+            Settings.handleDiskChange(false);
+            tryVerify(() => !Settings.quarantineInFlight && Quickshell.writes.length > wBefore2, 2000);
+            compare(Settings.corrupt, false);
+            compare(Settings.pendingNoticeTitle, "Settings Reset to Defaults");
+
+            // 3. Refused case A: Unmovable corrupt settings.json (e.g. chmod 555 parent dir) -> stays corrupt & never overwrites!
+            Quickshell.quarantineCanMove = false;
+            Quickshell.diskText = "{ LOCKED_DIR_CORRUPT";
+            const wBefore3 = Quickshell.writes.length;
+            Settings.handleDiskChange(false);
+            tryVerify(() => !Settings.quarantineInFlight && Settings.corrupt, 2000);
+            Settings.accent = "red";
+            Settings.savePreservingExtras();
+            compare(Quickshell.writes.length, wBefore3);
+            verify(Quickshell.diskText.indexOf("LOCKED_DIR_CORRUPT") >= 0);
+            compare(Settings.pendingNoticeTitle, "Settings Couldn’t Be Opened");
+
+            // 4. Refused case B: Unreadable settings.json (chmod 000) -> never overwrites!
+            Quickshell.quarantineCanMove = true;
+            Quickshell.diskUnreadable = true;
+            Settings.savePreservingExtras();
+            compare(Quickshell.writes.length, wBefore3);
+            compare(Settings.corrupt, true);
         }
     }
 }
@@ -338,7 +421,7 @@ Item {
             );
             if (run.status !== 0)
                 throw new Error(`SettingsCorruptGuard failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
-            expect(run.stdout).toContain("PASS   : qmltestrunner::SettingsCorruptGuard::test_corrupt_never_overwritten_and_recovers()");
+            expect(run.stdout).toContain("PASS   : qmltestrunner::SettingsCorruptGuard::test_quarantine_restore_and_refused_cases()");
             expect(run.stderr).not.toContain("ReferenceError");
         } finally {
             rmSync(tmp, { recursive: true, force: true });

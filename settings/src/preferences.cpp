@@ -62,6 +62,92 @@ QString settingsJsonPath()
     const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     return (cfg.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfg) + QStringLiteral("/ambrosia/settings.json");
 }
+
+void writeLastGoodCopy(const QString &path, const QByteArray &payload)
+{
+    if (payload.isEmpty())
+        return;
+    const QString lgPath = path + QStringLiteral(".last-good");
+    const QFileInfo lgInfo(lgPath);
+    if (lgInfo.isSymLink())
+        return;
+    if (lgInfo.exists() && lgInfo.size() == payload.size()) {
+        QFile existing(lgPath);
+        if (existing.open(QIODevice::ReadOnly) && existing.read(payload.size() + 1) == payload)
+            return;
+    }
+    QSaveFile lg(lgPath);
+    if (!lg.open(QIODevice::WriteOnly))
+        return;
+    lg.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    if (lg.write(payload) != payload.size()) {
+        lg.cancelWriting();
+        return;
+    }
+    lg.commit();
+}
+
+bool quarantineCorruptFile(const QString &path, QString *outBackupName, QJsonObject *outRestored, bool *outFromLastGood)
+{
+    const QFileInfo fi(path);
+    if (!fi.exists() || !fi.isFile() || fi.isSymLink())
+        return false;
+    // Refuse to move a file we cannot read (e.g. chmod 000).
+    {
+        QFile probe(path);
+        if (!probe.open(QIODevice::ReadOnly))
+            return false;
+    }
+    const QDir dir = fi.dir();
+    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    QString bakName = QStringLiteral("settings.json.corrupt-%1").arg(stamp);
+    QString bakPath = dir.filePath(bakName);
+    for (int n = 1; QFileInfo::exists(bakPath) && n < 1000; ++n) {
+        bakName = QStringLiteral("settings.json.corrupt-%1-%2").arg(stamp).arg(n);
+        bakPath = dir.filePath(bakName);
+    }
+    if (!QFile::rename(path, bakPath))
+        return false;
+
+    bool fromLastGood = false;
+    QJsonObject restored;
+    const QString lgPath = path + QStringLiteral(".last-good");
+    const QFileInfo lgFi(lgPath);
+    constexpr qint64 kMaxBytes = 1 << 20;
+    if (lgFi.exists() && lgFi.isFile() && !lgFi.isSymLink() && lgFi.size() > 0 && lgFi.size() <= kMaxBytes) {
+        QFile lg(lgPath);
+        if (lg.open(QIODevice::ReadOnly)) {
+            QJsonParseError err{};
+            const QJsonDocument doc = QJsonDocument::fromJson(lg.read(kMaxBytes + 1), &err);
+            if (err.error == QJsonParseError::NoError && doc.isObject()) {
+                restored = doc.object();
+                fromLastGood = true;
+            }
+        }
+    }
+    if (!fromLastGood)
+        restored.insert(QStringLiteral("welcome"), false);
+    if (outBackupName)
+        *outBackupName = bakName;
+    if (outRestored)
+        *outRestored = restored;
+    if (outFromLastGood)
+        *outFromLastGood = fromLastGood;
+    return true;
+}
+
+void notifySettingsRecovery(const QString &bakName, bool fromLastGood)
+{
+    if (qEnvironmentVariableIntValue("AMBROSIA_NO_NOTIFY") == 1)
+        return;
+    const QString title = fromLastGood
+        ? QStringLiteral("Settings Restored")
+        : QStringLiteral("Settings Reset to Defaults");
+    const QString body = fromLastGood
+        ? QStringLiteral("Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.").arg(bakName)
+        : QStringLiteral("Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.").arg(bakName);
+    QProcess::startDetached(QStringLiteral("notify-send"), {QStringLiteral("-a"), QStringLiteral("System Settings"), title, body});
+}
 }
 
 Preferences::Preferences(QObject *parent)
@@ -83,39 +169,65 @@ void Preferences::read()
         m_corrupt = false;
         return;
     }
-    if (!fi.isFile()) {
+    if (!fi.isFile() || fi.isSymLink()) {
         m_corrupt = true;
         return;
     }
     if (!m_watcher.files().contains(m_path))
         m_watcher.addPath(m_path);
     constexpr qint64 kMaxBytes = 1 << 20;
-    if (fi.size() > kMaxBytes) {
-        m_corrupt = true;
-        return;
+    bool damaged = fi.size() > kMaxBytes;
+    QByteArray raw;
+    if (!damaged) {
+        QFile file(m_path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            m_corrupt = true;
+            return;
+        }
+        raw = file.read(kMaxBytes + 1);
+        if (raw.size() > kMaxBytes)
+            damaged = true;
     }
-    QFile file(m_path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        m_corrupt = true;
-        return;
-    }
-    const QByteArray raw = file.read(kMaxBytes + 1);
-    if (raw.size() > kMaxBytes) {
-        m_corrupt = true;
-        return;
-    }
-    if (raw == m_lastBytes && !m_settings.isEmpty()) {
+    if (!damaged && raw == m_lastBytes && !m_settings.isEmpty()) {
         m_corrupt = false;
         return;
     }
     QJsonParseError err{};
-    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
-    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
-        m_corrupt = true;
+    QJsonDocument doc;
+    if (!damaged) {
+        doc = QJsonDocument::fromJson(raw, &err);
+        if (err.error != QJsonParseError::NoError || !doc.isObject())
+            damaged = true;
+    }
+    if (damaged) {
+        QString bakName;
+        QJsonObject restored;
+        bool fromLastGood = false;
+        if (!quarantineCorruptFile(m_path, &bakName, &restored, &fromLastGood)) {
+            m_corrupt = true;
+            return;
+        }
+        m_corrupt = false;
+        m_settings = restored;
+        m_committedSettings = restored;
+        const QByteArray payload = QJsonDocument(m_settings).toJson();
+        QSaveFile out(m_path);
+        if (out.open(QIODevice::WriteOnly)) {
+            out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            if (out.write(payload) == payload.size() && out.commit()) {
+                m_lastBytes = payload;
+                writeLastGoodCopy(m_path, payload);
+            } else {
+                out.cancelWriting();
+            }
+        }
+        notifySettingsRecovery(bakName, fromLastGood);
+        Q_EMIT changed();
         return;
     }
     m_corrupt = false;
     m_lastBytes = raw;
+    writeLastGoodCopy(m_path, raw);
     const QJsonObject settings = doc.object();
     if (settings.isEmpty() || settings == m_settings) {
         if (!settings.isEmpty())
@@ -131,7 +243,7 @@ bool Preferences::write()
 {
     if (m_corrupt) {
         m_settings = m_committedSettings;
-        Q_EMIT saveError(QStringLiteral("Couldn’t save settings: settings.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QStringLiteral("Couldn’t save settings: your settings file couldn’t be read or moved and was left unchanged."));
         Q_EMIT changed();
         return false;
     }
@@ -159,6 +271,7 @@ bool Preferences::write()
     if (ok) {
         m_committedSettings = m_settings;
         m_lastBytes = payload;
+        writeLastGoodCopy(m_path, payload);
     } else {
         m_settings = m_committedSettings;
         Q_EMIT saveError(QStringLiteral("Couldn’t save settings (%1). Check disk space and permissions.").arg(err));
