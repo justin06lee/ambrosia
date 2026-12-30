@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -122,10 +124,6 @@ describe("Arch packaging audit (Round ACX)", () => {
   });
 
   test("Round ADO: startambrosia bypasses broken non-virgl virtio-gpu render nodes while leaving hardware/virgl GPUs untouched", () => {
-    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require("node:fs");
-    const { tmpdir } = require("node:os");
-    const { spawnSync } = require("node:child_process");
-
     const script = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
     // Extract the KWIN_RENDER_NODES detection block and run it in real /bin/sh against synthetic sysfs trees.
     const startIdx = script.indexOf('if [ -z "${KWIN_RENDER_NODES+x}" ]; then');
