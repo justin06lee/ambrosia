@@ -727,12 +727,12 @@ Window {
                             id: filterMenu
                             onAboutToShow: win.menusOpen += 1
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                            Platform.MenuItem { text: "All Messages"; checkable: true; checked: win.chatFilter === "all"; onTriggered: win.chatFilter = "all" }
-                            Platform.MenuItem { text: "Known Senders"; checkable: true; checked: win.chatFilter === "known"; onTriggered: win.chatFilter = "known" }
-                            Platform.MenuItem { text: "Unknown Senders"; checkable: true; checked: win.chatFilter === "unknown"; onTriggered: win.chatFilter = "unknown" }
-                            Platform.MenuItem { text: "Unread Messages"; checkable: true; checked: win.chatFilter === "unread"; onTriggered: win.chatFilter = "unread" }
+                            Platform.MenuItem { text: qsTr("All Messages"); checkable: true; checked: win.chatFilter === "all"; onTriggered: win.chatFilter = "all" }
+                            Platform.MenuItem { text: qsTr("Known Senders"); checkable: true; checked: win.chatFilter === "known"; onTriggered: win.chatFilter = "known" }
+                            Platform.MenuItem { text: qsTr("Unknown Senders"); checkable: true; checked: win.chatFilter === "unknown"; onTriggered: win.chatFilter = "unknown" }
+                            Platform.MenuItem { text: qsTr("Unread Messages"); checkable: true; checked: win.chatFilter === "unread"; onTriggered: win.chatFilter = "unread" }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Connection Settings…"; onTriggered: win.openConnect() }
+                            Platform.MenuItem { text: qsTr("Connection Settings…"); onTriggered: win.openConnect() }
                         }
                     }
                 }
@@ -766,7 +766,7 @@ Window {
                         Row {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                             spacing: 6
-                            Glyph { name: "search"; width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
+                            Glyph { name: qsTr("search"); width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
                             TextInput {
                                 id: searchInput
                                 width: parent.width - 20
@@ -794,16 +794,16 @@ Window {
                                     id: msgSearchMenu
                                     onAboutToShow: win.menusOpen += 1
                                     onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                                    Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
-                                    Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
-                                    Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
+                                    Platform.MenuItem { text: qsTr("Cut"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
+                                    Platform.MenuItem { text: qsTr("Copy"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                                    Platform.MenuItem { text: qsTr("Paste"); enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
                                     Platform.MenuSeparator {}
-                                    Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
-                                    Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
+                                    Platform.MenuItem { text: qsTr("Select All"); enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                                    Platform.MenuItem { text: qsTr("Clear"); enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
                                 }
                                 Text {
                                     visible: searchInput.text === ""
-                                    text: "Search"
+                                    text: qsTr("Search")
                                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                                 }
                             }
@@ -1051,23 +1051,23 @@ Window {
                     onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
                     Platform.MenuItem {
-                        text: chatContextMenu.pinned ? "Unpin" : "Pin"
+                        text: chatContextMenu.pinned ? qsTr("Unpin") : qsTr("Pin")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: MessagesClient.togglePin(chatContextMenu.guid)
                     }
                     Platform.MenuItem {
-                        text: chatContextMenu.muted ? "Show Alerts" : "Hide Alerts"
+                        text: chatContextMenu.muted ? qsTr("Show Alerts") : qsTr("Hide Alerts")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: MessagesClient.toggleMute(chatContextMenu.guid)
                     }
                     Platform.MenuItem {
-                        text: chatContextMenu.chat.unread === true ? "Mark as Read" : "Mark as Unread"
+                        text: chatContextMenu.chat.unread === true ? qsTr("Mark as Read") : qsTr("Mark as Unread")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: MessagesClient.toggleUnread(chatContextMenu.guid)
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: "Show Details"
+                        text: qsTr("Show Details")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: {
                             MessagesClient.selectChat(chatContextMenu.guid);
@@ -1075,12 +1075,12 @@ Window {
                         }
                     }
                     Platform.MenuItem {
-                        text: "Copy Contact"
+                        text: qsTr("Copy Contact")
                         enabled: chatContextMenu.guid !== "" && String(chatContextMenu.chat.address || chatContextMenu.chat.name || "") !== ""
                         onTriggered: App.copyText(String(chatContextMenu.chat.address || chatContextMenu.chat.name || ""))
                     }
                     Platform.MenuItem {
-                        text: "Export Transcript…"
+                        text: qsTr("Export Transcript…")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: {
                             MessagesClient.selectChat(chatContextMenu.guid);
@@ -1088,7 +1088,7 @@ Window {
                         }
                     }
                     Platform.MenuItem {
-                        text: "Print…"
+                        text: qsTr("Print…")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: {
                             MessagesClient.selectChat(chatContextMenu.guid);
@@ -1097,7 +1097,7 @@ Window {
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: "Delete…"
+                        text: qsTr("Delete…")
                         enabled: chatContextMenu.guid !== ""
                         onTriggered: MessagesClient.deleteChat(chatContextMenu.guid)
                     }
@@ -1112,7 +1112,7 @@ Window {
                     onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
                     Platform.Menu {
-                        title: "Tapback"
+                        title: qsTr("Tapback")
                         enabled: bubbleContextMenu.guid !== ""
                         Platform.MenuItem { text: "Love ❤️"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❤️") }
                         Platform.MenuItem { text: "Like 👍"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👍") }
@@ -1122,7 +1122,7 @@ Window {
                         Platform.MenuItem { text: "Question ❓"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❓") }
                     }
                     Platform.MenuItem {
-                        text: "Reply"
+                        text: qsTr("Reply")
                         enabled: bubbleContextMenu.bodyText !== ""
                         onTriggered: {
                             const snippet = bubbleContextMenu.bodyText.length > 60
@@ -1148,23 +1148,23 @@ Window {
                     }
                     Platform.MenuSeparator { visible: bubbleContextMenu.bodyText.trim() !== "" }
                     Platform.MenuItem {
-                        text: "Copy"
+                        text: qsTr("Copy")
                         enabled: bubbleContextMenu.bodyText !== ""
                         onTriggered: App.copyText(bubbleContextMenu.bodyText)
                     }
                     Platform.MenuItem {
-                        text: "Start Speaking"
+                        text: qsTr("Start Speaking")
                         enabled: bubbleContextMenu.bodyText !== ""
                         onTriggered: App.speak(bubbleContextMenu.bodyText)
                     }
                     Platform.MenuItem {
-                        text: "Stop Speaking"
+                        text: qsTr("Stop Speaking")
                         visible: App.speaking
                         onTriggered: App.stopSpeaking()
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: "Delete"
+                        text: qsTr("Delete")
                         enabled: bubbleContextMenu.guid !== ""
                         onTriggered: MessagesClient.deleteMessage(bubbleContextMenu.guid)
                     }
@@ -1190,7 +1190,7 @@ Window {
                                    || String(MessagesClient.statusText || "").indexOf("failed") >= 0
                                    || String(MessagesClient.statusText || "").indexOf("Couldn’t") >= 0)
                                 ? MessagesClient.statusText
-                                : "Connect Mac Relay…"
+                                : qsTr("Connect Mac Relay…")
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: Look.secondary
@@ -1214,8 +1214,8 @@ Window {
             readonly property string bgKey: (Prefs.conversationBackgrounds && Prefs.chatBackgroundsJson !== "")
                 ? Prefs.backgroundFor(MessagesClient.activeChatGuid) : "none"
             readonly property var bgPresets: [
-                { key: "none", label: "None", topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
-                { key: "sky", label: "Sky", topDark: "#14263f", botDark: "#1b1d2a", topLight: "#d8ecff", botLight: "#eef6ff", swatch: "#5ac8fa" },
+                { key: qsTr("none"), label: qsTr("None"), topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
+                { key: "sky", label: qsTr("Sky"), topDark: "#14263f", botDark: "#1b1d2a", topLight: "#d8ecff", botLight: "#eef6ff", swatch: "#5ac8fa" },
                 { key: "aurora", label: "Aurora", topDark: "#1b1a3a", botDark: "#13292d", topLight: "#e4dcff", botLight: "#d8f5ec", swatch: "#bf5af2" },
                 { key: "sunset", label: "Sunset", topDark: "#381c22", botDark: "#271b2e", topLight: "#ffe3d6", botLight: "#f5dcff", swatch: "#ff9f0a" },
                 { key: "water", label: "Water", topDark: "#112b33", botDark: "#17202b", topLight: "#d4f3f7", botLight: "#e6f2ff", swatch: "#32ade6" },
@@ -1323,7 +1323,7 @@ Window {
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.openNewChat(); event.accepted = true; }
                     Glyph {
                         anchors.centerIn: parent
-                        name: "compose"
+                        name: qsTr("compose")
                         width: 19; height: 19
                         color: win.looksActive ? Look.pillGlyph : Look.pillGlyphInactive
                     }
@@ -1442,7 +1442,7 @@ Window {
                         width: 32; height: 32; radius: 16
                         color: refMouse.containsMouse ? Look.pillFill : Look.glassPillFill
                         border.width: 0.5; border.color: Look.pillRim
-                        Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
+                        Glyph { anchors.centerIn: parent; name: qsTr("refresh"); width: 15; height: 15; color: Look.ink }
                         MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
                     }
                 }
@@ -1501,7 +1501,7 @@ Window {
                             }
                         }
                         Text {
-                            text: "×"
+                            text: qsTr("×")
                             font.pixelSize: 16; color: Look.secondary
                             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: win.detailsOpen = false }
                         }
@@ -1518,7 +1518,7 @@ Window {
                             color: pinned ? Look.imessageBlue : Look.pillFill
                             Text {
                                 anchors.centerIn: parent
-                                text: parent.pinned ? "Unpin" : "Pin"
+                                text: parent.pinned ? qsTr("Unpin") : qsTr("Pin")
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                                 color: parent.pinned ? "#ffffff" : Look.ink
                                 renderType: Text.NativeRendering
@@ -1531,7 +1531,7 @@ Window {
                             color: muted ? Look.imessageBlue : Look.pillFill
                             Text {
                                 anchors.centerIn: parent
-                                text: parent.muted ? "Show Alerts" : "Hide Alerts"
+                                text: parent.muted ? qsTr("Show Alerts") : qsTr("Hide Alerts")
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                                 color: parent.muted ? "#ffffff" : Look.ink
                                 renderType: Text.NativeRendering
@@ -1545,7 +1545,7 @@ Window {
                         width: parent.width
                         spacing: 6
                         Text {
-                            text: "Background"
+                            text: qsTr("Background")
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                             color: Look.secondary; renderType: Text.NativeRendering
                         }
@@ -1582,7 +1582,7 @@ Window {
                         width: parent.width
                         spacing: 4
                         Text {
-                            text: "Shared Links"
+                            text: qsTr("Shared Links")
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                             color: Look.secondary; renderType: Text.NativeRendering
                         }
@@ -1619,7 +1619,7 @@ Window {
                             color: Look.pillFill
                             Text {
                                 anchors.centerIn: parent
-                                text: "Mark Unread"
+                                text: qsTr("Mark Unread")
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.ink; renderType: Text.NativeRendering
                             }
@@ -1633,7 +1633,7 @@ Window {
                             color: Look.pillFill
                             Text {
                                 anchors.centerIn: parent
-                                text: "Delete"
+                                text: qsTr("Delete")
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                                 color: "#ff453a"; renderType: Text.NativeRendering
                             }
@@ -1683,7 +1683,7 @@ Window {
                         }
                         Text {
                             visible: threadFindInput.text === ""
-                            text: "Find in conversation…"
+                            text: qsTr("Find in conversation…")
                             font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary
                         }
                     }
@@ -1706,7 +1706,7 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "×"
+                        text: qsTr("×")
                         font.pixelSize: 14; color: Look.secondary
                         MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: { win.threadFindOpen = false; win.threadFindQuery = ""; } }
                     }
@@ -1795,7 +1795,7 @@ Window {
                                         anchors.right: parent.right
                                         spacing: 8
                                         Text {
-                                            text: modelData.failed === true ? "Retry" : "Send Now"
+                                            text: modelData.failed === true ? qsTr("Retry") : "Send Now"
                                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                                             color: modelData.failed === true ? "#ff453a" : Look.imessageBlue; renderType: Text.NativeRendering
                                             MouseArea {
@@ -1804,7 +1804,7 @@ Window {
                                             }
                                         }
                                         Text {
-                                            text: "Cancel"
+                                            text: qsTr("Cancel")
                                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                                             color: Look.secondary; renderType: Text.NativeRendering
                                             MouseArea {
@@ -1974,18 +1974,18 @@ Window {
                         onAboutToShow: win.menusOpen += 1
                         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Platform.MenuItem {
-                            text: "Open Attachment"
+                            text: qsTr("Open Attachment")
                             enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
                             onTriggered: MessagesClient.openAttachment(msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
                         }
                         Platform.MenuItem {
-                            text: "Save Attachment…"
+                            text: qsTr("Save Attachment…")
                             enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
                             onTriggered: MessagesClient.saveAttachment(win, msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
                         }
                         Platform.MenuSeparator {}
                         Platform.MenuItem {
-                            text: "Reveal in Files"
+                            text: qsTr("Reveal in Files")
                             enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
                             onTriggered: MessagesClient.revealAttachment(msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
                         }
@@ -2069,7 +2069,7 @@ Window {
                                 color: copyMa.containsMouse ? Look.pillFill : "transparent"
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Copy"
+                                    text: qsTr("Copy")
                                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                                     color: Look.ink; renderType: Text.NativeRendering
                                 }
@@ -2194,7 +2194,7 @@ Window {
                         Text {
                             id: attBtnLbl
                             anchors.centerIn: parent
-                            text: "Attach File…"
+                            text: qsTr("Attach File…")
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: attBtnMa.containsMouse ? "#ffffff" : Look.ink
                             renderType: Text.NativeRendering
@@ -2211,7 +2211,7 @@ Window {
                     Rectangle { width: 1; height: 14; anchors.verticalCenter: parent.verticalCenter; color: Look.pillRim }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Send Later:"
+                        text: qsTr("Send Later:")
                         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                         color: Look.secondary; renderType: Text.NativeRendering
                     }
@@ -2273,7 +2273,7 @@ Window {
                 Text {
                     id: schedErrClose
                     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                    text: "×"
+                    text: qsTr("×")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
                     color: Look.secondary; renderType: Text.NativeRendering
                     MouseArea {
@@ -2306,7 +2306,7 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "×"
+                        text: qsTr("×")
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
                         color: Look.secondary; renderType: Text.NativeRendering
                         MouseArea {
@@ -2493,37 +2493,37 @@ Window {
                             onTriggered: if (sel !== "") App.openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
                         }
                         Platform.MenuSeparator { visible: (composeInput.selectedText || "").trim() !== "" }
-                        Platform.MenuItem { text: "Undo"; enabled: composeInput.canUndo; onTriggered: composeInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: composeInput.canRedo; onTriggered: composeInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: composeInput.canUndo; onTriggered: composeInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: composeInput.canRedo; onTriggered: composeInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: composeInput.canPaste; onTriggered: composeInput.paste() }
-                        Platform.MenuItem { text: "Select All"; enabled: composeInput.text.length > 0; onTriggered: composeInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: composeInput.canPaste; onTriggered: composeInput.paste() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: composeInput.text.length > 0; onTriggered: composeInput.selectAll() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Send Later…"; enabled: MessagesClient.activeChatGuid !== ""; onTriggered: win.openSendLater() }
+                        Platform.MenuItem { text: qsTr("Send Later…"); enabled: MessagesClient.activeChatGuid !== ""; onTriggered: win.openSendLater() }
                         Platform.Menu {
-                            title: "Substitutions"
-                            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
-                            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
-                            Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+                            title: qsTr("Substitutions")
+                            Platform.MenuItem { text: qsTr("Smart Quotes"); checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+                            Platform.MenuItem { text: qsTr("Smart Dashes"); checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+                            Platform.MenuItem { text: qsTr("Text Replacement"); checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
                         }
                         Platform.Menu {
-                            title: "Transformations"
+                            title: qsTr("Transformations")
                             enabled: composeInput.selectedText.length > 0
-                            Platform.MenuItem { text: "Make Upper Case"; onTriggered: composeInput.transformSel("upper") }
-                            Platform.MenuItem { text: "Make Lower Case"; onTriggered: composeInput.transformSel("lower") }
-                            Platform.MenuItem { text: "Capitalize"; onTriggered: composeInput.transformSel("capitalize") }
+                            Platform.MenuItem { text: qsTr("Make Upper Case"); onTriggered: composeInput.transformSel("upper") }
+                            Platform.MenuItem { text: qsTr("Make Lower Case"); onTriggered: composeInput.transformSel("lower") }
+                            Platform.MenuItem { text: qsTr("Capitalize"); onTriggered: composeInput.transformSel("capitalize") }
                         }
                         Platform.Menu {
-                            title: "Speech"
+                            title: qsTr("Speech")
                             Platform.MenuItem {
-                                text: "Start Speaking"
+                                text: qsTr("Start Speaking")
                                 enabled: (composeInput.selectedText.trim() || composeInput.text.trim()) !== ""
                                 onTriggered: App.speak(composeInput.selectedText.trim() || composeInput.text.trim())
                             }
                             Platform.MenuItem {
-                                text: "Stop Speaking"
+                                text: qsTr("Stop Speaking")
                                 enabled: App.speaking
                                 onTriggered: App.stopSpeaking()
                             }
@@ -2548,7 +2548,7 @@ Window {
                     Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.dispatchComposer(); }
                     Text {
                         visible: composeInput.text === ""
-                        text: detailPane.isImessage ? "iMessage" : "Text Message · SMS"
+                        text: detailPane.isImessage ? qsTr("iMessage") : "Text Message · SMS"
                         font.family: Theme.uiFont; font.pixelSize: 14; color: Look.tertiary
                     }
                 }
@@ -2633,7 +2633,7 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12

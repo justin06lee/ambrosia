@@ -43,7 +43,7 @@ Capsule {
     Glyph {
         x: field.collapsed ? (field.width - width) / 2 : 9.5
         anchors.verticalCenter: parent.verticalCenter
-        name: "search"
+        name: qsTr("search")
         size: 16.5
         color: !field.enabled ? Look.glyphOff : field.window.looksActive ? Look.subtitle : Look.glyphInactive
     }
@@ -85,12 +85,12 @@ Capsule {
             id: searchMenu
             onAboutToShow: if (field.window) field.window.menusOpen++
             onAboutToHide: if (field.window) field.window.menusOpen = Math.max(0, field.window.menusOpen - 1)
-            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
-            Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            Platform.MenuItem { text: qsTr("Clear"); enabled: input.text.length > 0; onTriggered: input.text = "" }
         }
     }
     Label {
@@ -98,7 +98,7 @@ Capsule {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         visible: input.text === "" && !field.collapsed
-        text: "Search"
+        text: qsTr("Search")
         font.weight: 500
         font.variableAxes: Theme.axesFor(13, undefined, 500)
         color: field.window.looksActive ? (Look.dark ? "#b5b5b4" : Look.subtitle) : Look.glyphInactive

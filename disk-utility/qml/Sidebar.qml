@@ -169,7 +169,7 @@ Item {
                         Label {
                             x: 16
                             y: 22.5 - height / 2
-                            text: part.modelData.title
+                            text: qsTr(part.modelData.title)
                             font.pixelSize: 11
                             font.weight: 600
                             color: sidebar.window.looksActive ? Look.sidebarHeading : Look.sidebarHeadingInactive
@@ -264,7 +264,7 @@ Item {
                                 height: parent.height
                                 Glyph {
                                     anchors.centerIn: parent
-                                    name: "eject"
+                                    name: qsTr("eject")
                                     size: 14.5
                                     color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarEject : Look.sidebarHeadingInactive
                                 }
@@ -287,26 +287,26 @@ Item {
         id: menu
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Get Info"; enabled: sidebar.window.may.info; onTriggered: sidebar.window.showInfo() }
-        Platform.MenuItem { text: "Save Disk Info…"; enabled: sidebar.window.item !== null; onTriggered: sidebar.window.saveDiskInfo() }
-        Platform.MenuItem { text: "Rename"; enabled: sidebar.window.may.rename; onTriggered: sidebar.window.startRename() }
-        Platform.MenuItem { text: "Show in Files"; enabled: sidebar.window.item?.mounted ?? false; onTriggered: sidebar.window.reveal() }
+        Platform.MenuItem { text: qsTr("Get Info"); enabled: sidebar.window.may.info; onTriggered: sidebar.window.showInfo() }
+        Platform.MenuItem { text: qsTr("Save Disk Info…"); enabled: sidebar.window.item !== null; onTriggered: sidebar.window.saveDiskInfo() }
+        Platform.MenuItem { text: qsTr("Rename"); enabled: sidebar.window.may.rename; onTriggered: sidebar.window.startRename() }
+        Platform.MenuItem { text: qsTr("Show in Files"); enabled: sidebar.window.item?.mounted ?? false; onTriggered: sidebar.window.reveal() }
         Platform.MenuItem {
-            text: "Copy Device Path"
+            text: qsTr("Copy Device Path")
             enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.device)
             onTriggered: App.copyText(sidebar.window.item.block.device)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: sidebar.window.may.mountLabel; enabled: sidebar.window.may.mount; onTriggered: sidebar.window.toggleMount() }
-        Platform.MenuItem { text: "Eject"; enabled: sidebar.window.may.eject; onTriggered: sidebar.window.eject(sidebar.window.chosen) }
+        Platform.MenuItem { text: qsTr(sidebar.window.may.mountLabel); enabled: sidebar.window.may.mount; onTriggered: sidebar.window.toggleMount() }
+        Platform.MenuItem { text: qsTr("Eject"); enabled: sidebar.window.may.eject; onTriggered: sidebar.window.eject(sidebar.window.chosen) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Run First Aid…"; enabled: sidebar.window.may.firstAid; onTriggered: sidebar.window.askFirstAid() }
-        Platform.MenuItem { text: "Erase…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askErase() }
-        Platform.MenuItem { text: "Partition…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askPartition() }
-        Platform.MenuItem { text: "Restore…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askRestore() }
+        Platform.MenuItem { text: qsTr("Run First Aid…"); enabled: sidebar.window.may.firstAid; onTriggered: sidebar.window.askFirstAid() }
+        Platform.MenuItem { text: qsTr("Erase…"); enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askErase() }
+        Platform.MenuItem { text: qsTr("Partition…"); enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askPartition() }
+        Platform.MenuItem { text: qsTr("Restore…"); enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askRestore() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: sidebar.window.item ? ("Image from “" + String(sidebar.window.item.name ?? "").replace(/&/g, "&&") + "”…") : "Image from Device…"
+            text: sidebar.window.item ? ("Image from “" + String(sidebar.window.item.name ?? "").replace(/&/g, "&&") + "”…") : qsTr("Image from Device…")
             enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.path)
             onTriggered: sidebar.window.askImageFromDevice()
         }

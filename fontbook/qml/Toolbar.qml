@@ -70,7 +70,7 @@ Item {
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
-        text: toolbar.page ? toolbar.window.opened : Book.sectionTitle(toolbar.window.section, Library.languages, toolbar.window.smartCollections)
+        text: toolbar.page ? toolbar.window.opened : qsTr(Book.sectionTitle(toolbar.window.section, Library.languages, toolbar.window.smartCollections))
         style: Theme.text.headline
         weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
@@ -225,7 +225,7 @@ Item {
                 }
                 Glyph {
                     anchors.centerIn: parent
-                    name: "info"
+                    name: qsTr("info")
                     size: 21.5
                     color: toolbar.window.infoShown && toolbar.window.looksActive
                         ? Theme.accent.fg
@@ -253,9 +253,9 @@ Item {
         id: filterMenu
         onAboutToShow: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen++
         onAboutToHide: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
-        Platform.MenuItem { text: "All Fonts"; onTriggered: toolbar.window.section = "all" }
-        Platform.MenuItem { text: "My Fonts"; onTriggered: toolbar.window.section = "user" }
-        Platform.MenuItem { text: "Fixed Width"; onTriggered: toolbar.window.section = "fixed" }
+        Platform.MenuItem { text: qsTr("All Fonts"); onTriggered: toolbar.window.section = "all" }
+        Platform.MenuItem { text: qsTr("My Fonts"); onTriggered: toolbar.window.section = "user" }
+        Platform.MenuItem { text: qsTr("Fixed Width"); onTriggered: toolbar.window.section = "fixed" }
     }
     Platform.Menu {
         id: stylesMenu

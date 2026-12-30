@@ -128,7 +128,7 @@ Rectangle {
                         visible: row.head
                         x: Look.listHeadX
                         y: parent.height - height - 5
-                        text: row.modelData.head ?? ""
+                        text: qsTr(row.modelData.head ?? "")
                         style: Theme.text.footnote
                         font.weight: 600
                         color: Look.sidebarHead
@@ -209,7 +209,9 @@ Rectangle {
                         width: parent.width - x - Look.listInset - 6
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
-                        text: row.modelData.name ?? ""
+                        text: (row.modelData.album === undefined && row.modelData.folder === undefined && row.modelData.smart === undefined && row.modelData.albumFolder === undefined)
+                            ? qsTr(row.modelData.name ?? "")
+                            : (row.modelData.name ?? "")
                         font.weight: row.chosen ? Font.DemiBold : Font.Medium
                         color: sidebar.front ? Look.text : Look.textInactive
                     }
@@ -291,7 +293,7 @@ Rectangle {
         readonly property bool playableSource: about !== null && (album || smart || ["library", "favorites", "recents", "screenshots", "videos"].includes(about.source ?? ""))
         Platform.MenuItem {
             visible: menu.playableSource
-            text: "Play Slideshow"
+            text: qsTr("Play Slideshow")
             onTriggered: {
                 if (menu.about?.source)
                     sidebar.window.go(menu.about.source);
@@ -300,7 +302,7 @@ Rectangle {
         }
         Platform.MenuItem {
             visible: menu.playableSource
-            text: "Export Slideshow…"
+            text: qsTr("Export Slideshow…")
             onTriggered: {
                 if (menu.about?.source)
                     sidebar.window.go(menu.about.source);
@@ -309,18 +311,18 @@ Rectangle {
         }
         Platform.MenuItem {
             visible: menu.isDuplicates
-            text: "Merge All Duplicates…"
+            text: qsTr("Merge All Duplicates…")
             enabled: Library.countOf("duplicates") > 0
             onTriggered: sidebar.window.mergeAllDuplicatesConfirmed()
         }
-        Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: if (menu.album && menu.about) sidebar.window.renaming = menu.about.album }
-        Platform.MenuItem { visible: menu.album; text: "Duplicate Album"; onTriggered: if (menu.album && menu.about) sidebar.window.duplicateAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.album; text: qsTr("Rename Album"); onTriggered: if (menu.album && menu.about) sidebar.window.renaming = menu.about.album }
+        Platform.MenuItem { visible: menu.album; text: qsTr("Duplicate Album"); onTriggered: if (menu.album && menu.about) sidebar.window.duplicateAlbum(menu.about.album) }
         Platform.Menu {
             id: moveFolderMenu
             visible: menu.album && Library.albumFolders.length > 0
-            title: "Move to Folder"
+            title: qsTr("Move to Folder")
             Platform.MenuItem {
-                text: "None (Top Level)"
+                text: qsTr("None (Top Level)")
                 enabled: menu.album && !!(menu.about.albumFolderId)
                 onTriggered: if (menu.album && menu.about) Library.moveAlbumToFolder(menu.about.album, "")
             }
@@ -336,15 +338,15 @@ Rectangle {
                 onObjectRemoved: (idx, obj) => moveFolderMenu.removeItem(obj)
             }
         }
-        Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: if (menu.album && menu.about) sidebar.window.deleteAlbum(menu.about.album) }
-        Platform.MenuItem { visible: menu.albumFolder; text: "Rename Folder"; onTriggered: if (menu.albumFolder && menu.about) sidebar.window.renaming = "af:" + menu.about.albumFolder }
-        Platform.MenuItem { visible: menu.albumFolder; text: "Delete Folder"; onTriggered: if (menu.albumFolder && menu.about) sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
-        Platform.MenuItem { visible: menu.smart; text: "Edit Smart Album…"; onTriggered: if (menu.smart && menu.about) sidebar.window.editSmartAlbum(menu.about.smart) }
-        Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: if (menu.smart && menu.about) sidebar.window.deleteSmartAlbum(menu.about.smart) }
-        Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: if (menu.folder && menu.about) App.reveal(menu.about.folder) }
+        Platform.MenuItem { visible: menu.album; text: qsTr("Delete Album"); onTriggered: if (menu.album && menu.about) sidebar.window.deleteAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.albumFolder; text: qsTr("Rename Folder"); onTriggered: if (menu.albumFolder && menu.about) sidebar.window.renaming = "af:" + menu.about.albumFolder }
+        Platform.MenuItem { visible: menu.albumFolder; text: qsTr("Delete Folder"); onTriggered: if (menu.albumFolder && menu.about) sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
+        Platform.MenuItem { visible: menu.smart; text: qsTr("Edit Smart Album…"); onTriggered: if (menu.smart && menu.about) sidebar.window.editSmartAlbum(menu.about.smart) }
+        Platform.MenuItem { visible: menu.smart; text: qsTr("Delete Smart Album"); onTriggered: if (menu.smart && menu.about) sidebar.window.deleteSmartAlbum(menu.about.smart) }
+        Platform.MenuItem { visible: menu.folder; text: qsTr("Show in Files"); onTriggered: if (menu.folder && menu.about) App.reveal(menu.about.folder) }
         Platform.MenuSeparator { visible: menu.album || menu.albumFolder || menu.smart || menu.folder }
-        Platform.MenuItem { text: "New Album"; onTriggered: sidebar.window.newAlbum() }
-        Platform.MenuItem { text: "New Smart Album…"; onTriggered: sidebar.window.newSmartAlbum() }
-        Platform.MenuItem { text: "New Folder"; onTriggered: sidebar.window.newAlbumFolder() }
+        Platform.MenuItem { text: qsTr("New Album"); onTriggered: sidebar.window.newAlbum() }
+        Platform.MenuItem { text: qsTr("New Smart Album…"); onTriggered: sidebar.window.newSmartAlbum() }
+        Platform.MenuItem { text: qsTr("New Folder"); onTriggered: sidebar.window.newAlbumFolder() }
     }
 }

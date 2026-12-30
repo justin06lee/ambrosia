@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ko_KR">
+<context>
+    <name>Ambrosia</name>
+    <message>
+        <source>About Disk Utility</source>
+        <translation>Disk Utility에 관하여</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>파일</translation>
+    </message>
+    <message>
+        <source>New Image</source>
+        <translation>새로운 이미지</translation>
+    </message>
+    <message>
+        <source>Blank Image…</source>
+        <translation>빈 이미지…</translation>
+    </message>
+    <message>
+        <source>Image from Folder…</source>
+        <translation>폴더에서 이미지 생성…</translation>
+    </message>
+    <message>
+        <source>Image from Device…</source>
+        <translation>기기에서 이미지 생성…</translation>
+    </message>
+    <message>
+        <source>Open Disk Image…</source>
+        <translation>디스크 이미지 열기…</translation>
+    </message>
+    <message>
+        <source>RAID Assistant…</source>
+        <translation>RAID 지원…</translation>
+    </message>
+    <message>
+        <source>Delete RAID Set…</source>
+        <translation>RAID 세트 삭제…</translation>
+    </message>
+    <message>
+        <source>Run First Aid…</source>
+        <translation>검사/복구 실행…</translation>
+    </message>
+    <message>
+        <source>Get Info</source>
+        <translation>정보 가져오기</translation>
+    </message>
+    <message>
+        <source>Save Disk Info…</source>
+        <translation>디스크 정보 저장…</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>프린트…</translation>
+    </message>
+    <message>
+        <source>Encrypt…</source>
+        <translation>암호화…</translation>
+    </message>
+    <message>
+        <source>Change Password…</source>
+        <translation>암호 변경…</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>이름 변경</translation>
+    </message>
+    <message>
+        <source>Show in Files</source>
+        <translation>파일에서 보기</translation>
+    </message>
+    <message>
+        <source>Unmount</source>
+        <translation>마운트 해제</translation>
+    </message>
+    <message>
+        <source>Eject</source>
+        <translation>추출</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>실행 복귀</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>오려두기</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사하기</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>전체 선택</translation>
+    </message>
+    <message>
+        <source>Erase…</source>
+        <translation>지우기…</translation>
+    </message>
+    <message>
+        <source>Partition…</source>
+        <translation>파티션…</translation>
+    </message>
+    <message>
+        <source>Restore…</source>
+        <translation>복원…</translation>
+    </message>
+    <message>
+        <source>Add APFS Volume…</source>
+        <translation>APFS 볼륨 추가…</translation>
+    </message>
+    <message>
+        <source>Convert to APFS…</source>
+        <translation>APFS로 변환…</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>이미지</translation>
+    </message>
+    <message>
+        <source>Verify…</source>
+        <translation>확인…</translation>
+    </message>
+    <message>
+        <source>Scan Image for Restore…</source>
+        <translation>복원을 위한 이미지 스캔…</translation>
+    </message>
+    <message>
+        <source>Convert…</source>
+        <translation>변환…</translation>
+    </message>
+    <message>
+        <source>Resize…</source>
+        <translation>크기 조절…</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>Show Only Volumes</source>
+        <translation>볼륨만 보기</translation>
+    </message>
+    <message>
+        <source>Show All Devices</source>
+        <translation>모든 기기 보기</translation>
+    </message>
+    <message>
+        <source>Hide Sidebar</source>
+        <translation>사이드바 가리기</translation>
+    </message>
+    <message>
+        <source>Show Sidebar</source>
+        <translation>사이드바 보기</translation>
+    </message>
+    <message>
+        <source>Hide APFS Snapshots</source>
+        <translation>APFS 스냅샷 가리기</translation>
+    </message>
+    <message>
+        <source>Show APFS Snapshots</source>
+        <translation>APFS 스냅샷 보기</translation>
+    </message>
+    <message>
+        <source>Exit Full Screen</source>
+        <translation>전체 화면 종료</translation>
+    </message>
+    <message>
+        <source>Enter Full Screen</source>
+        <translation>전체 화면 시작</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>윈도우</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>최소화</translation>
+    </message>
+    <message>
+        <source>Zoom</source>
+        <translation>확대/축소</translation>
+    </message>
+    <message>
+        <source>eject</source>
+        <translation>추출</translation>
+    </message>
+    <message>
+        <source>Copy Device Path</source>
+        <translation>기기 경로 복사</translation>
+    </message>
+    <message>
+        <source>sidebar</source>
+        <translation>사이드바</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>볼륨</translation>
+    </message>
+    <message>
+        <source>First Aid</source>
+        <translation>검사/복구</translation>
+    </message>
+    <message>
+        <source>Partition</source>
+        <translation>파티션</translation>
+    </message>
+    <message>
+        <source>Erase</source>
+        <translation>지우기</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>복원</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>Copy Value</source>
+        <translation>값 복사</translation>
+    </message>
+    <message>
+        <source>Copy Row</source>
+        <translation>행 복사</translation>
+    </message>
+    <message>
+        <source>Copy All Disk Info</source>
+        <translation>모든 디스크 정보 복사</translation>
+    </message>
+    <message>
+        <source>Internal</source>
+        <translation>내장</translation>
+    </message>
+    <message>
+        <source>External</source>
+        <translation>외장</translation>
+    </message>
+    <message>
+        <source>Disk Images</source>
+        <translation>디스크 이미지</translation>
+    </message>
+    <message>
+        <source>Mount</source>
+        <translation>마운트</translation>
+    </message>
+    <message>
+        <source>Mount Point:</source>
+        <translation>마운트 포인트:</translation>
+    </message>
+    <message>
+        <source>Mount Point (Read-Only):</source>
+        <translation>마운트 포인트(읽기 전용):</translation>
+    </message>
+    <message>
+        <source>Capacity:</source>
+        <translation>용량:</translation>
+    </message>
+    <message>
+        <source>Available:</source>
+        <translation>사용 가능:</translation>
+    </message>
+    <message>
+        <source>Used:</source>
+        <translation>사용됨:</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>유형:</translation>
+    </message>
+    <message>
+        <source>Owners:</source>
+        <translation>소유자:</translation>
+    </message>
+    <message>
+        <source>Connection:</source>
+        <translation>연결:</translation>
+    </message>
+    <message>
+        <source>Device:</source>
+        <translation>기기:</translation>
+    </message>
+    <message>
+        <source>Location:</source>
+        <translation>위치:</translation>
+    </message>
+    <message>
+        <source>Partition Map:</source>
+        <translation>파티션 맵:</translation>
+    </message>
+    <message>
+        <source>S.M.A.R.T. status:</source>
+        <translation>S.M.A.R.T. 상태:</translation>
+    </message>
+    <message>
+        <source>Child count:</source>
+        <translation>하위 항목 수:</translation>
+    </message>
+    <message>
+        <source>Image Path:</source>
+        <translation>이미지 경로:</translation>
+    </message>
+    <message>
+        <source>Used</source>
+        <translation>사용됨</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>여유 공간</translation>
+    </message>
+    <message>
+        <source>Free Space</source>
+        <translation>여유 공간</translation>
+    </message>
+    <message>
+        <source>Uninitialized</source>
+        <translation>초기화되지 않음</translation>
+    </message>
+    <message>
+        <source>Not Mounted</source>
+        <translation>마운트되지 않음</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>활성화됨</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>비활성화됨</translation>
+    </message>
+</context>
+</TS>

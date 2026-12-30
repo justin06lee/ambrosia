@@ -136,7 +136,7 @@ Item {
                 Glyph {
                     x: 8.5
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "sidebar"
+                    name: qsTr("sidebar")
                     size: 20
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
@@ -158,7 +158,7 @@ Item {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Look.labelY - height / 2
-            text: "View"
+            text: qsTr("View")
             font.pixelSize: 11
             font.weight: 400
             color: toolbar.window.looksActive ? Look.toolLabel : Look.toolLabelInactive
@@ -299,7 +299,7 @@ Item {
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Look.labelY - height / 2
-                text: "Volume"
+                text: qsTr("Volume")
                 font.pixelSize: 11
                 font.weight: 400
                 color: volumeTool.usable
@@ -309,7 +309,7 @@ Item {
         }
         Tool {
             glyph: "firstAid"
-            name: "First Aid"
+            name: qsTr("First Aid")
             glyphSize: 22
             slotWidth: 70
             usable: toolbar.window.may.firstAid
@@ -317,14 +317,14 @@ Item {
         }
         Tool {
             glyph: "partition"
-            name: "Partition"
+            name: qsTr("Partition")
             slotWidth: 54
             usable: !!(toolbar.window.may && (toolbar.window.may.partition !== undefined ? toolbar.window.may.partition : toolbar.window.may.erase))
             onClicked: if (toolbar.window.askPartition) toolbar.window.askPartition()
         }
         Tool {
             glyph: "erase"
-            name: "Erase"
+            name: qsTr("Erase")
             glyphSize: 22
             slotWidth: 56
             usable: toolbar.window.may.erase
@@ -332,7 +332,7 @@ Item {
         }
         Tool {
             glyph: "restore"
-            name: "Restore"
+            name: qsTr("Restore")
             glyphSize: 21
             slotWidth: 50
             usable: !!(toolbar.window.may && (toolbar.window.may.restore !== undefined ? toolbar.window.may.restore : toolbar.window.may.erase))
@@ -340,7 +340,7 @@ Item {
         }
         Tool {
             glyph: toolbar.window.may.mountLabel === "Mount" ? "mount" : "unmount"
-            name: toolbar.window.may.mountLabel
+            name: qsTr(toolbar.window.may.mountLabel)
             glyphSize: 22
             slotWidth: 78
             usable: toolbar.window.may.mount
@@ -348,7 +348,7 @@ Item {
         }
         Tool {
             glyph: "info"
-            name: "Info"
+            name: qsTr("Info")
             slotWidth: 36
             usable: toolbar.window.may.info
             onClicked: toolbar.window.showInfo()
@@ -359,9 +359,9 @@ Item {
         id: viewMenu
         onAboutToShow: toolbar.window.menusOpen += 1
         onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
-        Platform.MenuItem { text: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; onTriggered: toolbar.window.sidebarShown = !toolbar.window.sidebarShown }
+        Platform.MenuItem { text: toolbar.window.sidebarShown ? qsTr("Hide Sidebar") : qsTr("Show Sidebar"); onTriggered: toolbar.window.sidebarShown = !toolbar.window.sidebarShown }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Show Only Volumes"; checkable: true; checked: !toolbar.window.everything; onTriggered: toolbar.window.everything = false }
-        Platform.MenuItem { text: "Show All Devices"; checkable: true; checked: toolbar.window.everything; onTriggered: toolbar.window.everything = true }
+        Platform.MenuItem { text: qsTr("Show Only Volumes"); checkable: true; checked: !toolbar.window.everything; onTriggered: toolbar.window.everything = false }
+        Platform.MenuItem { text: qsTr("Show All Devices"); checkable: true; checked: toolbar.window.everything; onTriggered: toolbar.window.everything = true }
     }
 }

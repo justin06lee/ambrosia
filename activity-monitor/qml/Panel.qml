@@ -151,16 +151,16 @@ Item {
                 anchors.fill: parent
                 ruled: 2
                 rows: [
-                    { label: "System:", value: Monitor.percent(panel.stats.cpu.system, 2) + "%", color: Look.red },
-                    { label: "User:", value: Monitor.percent(panel.stats.cpu.user, 2) + "%", color: Look.blue },
-                    { label: "Idle:", value: Monitor.percent(panel.stats.cpu.idle, 2) + "%" },
+                    { label: qsTr("System:"), value: Monitor.percent(panel.stats.cpu.system, 2) + "%", color: Look.red },
+                    { label: qsTr("User:"), value: Monitor.percent(panel.stats.cpu.user, 2) + "%", color: Look.blue },
+                    { label: qsTr("Idle:"), value: Monitor.percent(panel.stats.cpu.idle, 2) + "%" },
                 ]
             }
         }
         GraphPane {
             visible: panel.tabKey === "cpu"
             place: 1
-            title: "CPU LOAD"
+            title: qsTr("CPU LOAD")
             kind: "stack"
             most: 100
             history: panel.stats.cpuHistory
@@ -172,8 +172,8 @@ Item {
                 anchors.fill: parent
                 ruled: 2
                 rows: [
-                    { label: "Threads:", value: Monitor.count(panel.stats.threads) },
-                    { label: "Processes:", value: Monitor.count(panel.stats.count) },
+                    { label: qsTr("Threads:"), value: Monitor.count(panel.stats.threads) },
+                    { label: qsTr("Processes:"), value: Monitor.count(panel.stats.count) },
                 ]
             }
         }
@@ -182,7 +182,7 @@ Item {
         GraphPane {
             visible: panel.tabKey === "memory"
             place: 0
-            title: "MEMORY PRESSURE"
+            title: qsTr("MEMORY PRESSURE")
             kind: "area"
             most: 1
             up: panel.stats.memory.level === "critical" ? Look.red : panel.stats.memory.level === "warning" ? Look.yellow : Look.green
@@ -198,10 +198,10 @@ Item {
                 anchors.fill: parent
                 ruled: 3
                 rows: [
-                    { label: "Physical Memory:", value: Monitor.bytes(panel.stats.memory.physical), bold: true },
-                    { label: "Memory Used:", value: Monitor.bytes(panel.stats.memory.used) },
-                    { label: "Cached Files:", value: Monitor.bytes(panel.stats.memory.cached) },
-                    { label: "Swap Used:", value: Monitor.bytes(panel.stats.memory.swapUsed) },
+                    { label: qsTr("Physical Memory:"), value: Monitor.bytes(panel.stats.memory.physical), bold: true },
+                    { label: qsTr("Memory Used:"), value: Monitor.bytes(panel.stats.memory.used) },
+                    { label: qsTr("Cached Files:"), value: Monitor.bytes(panel.stats.memory.cached) },
+                    { label: qsTr("Swap Used:"), value: Monitor.bytes(panel.stats.memory.swapUsed) },
                 ]
             }
         }
@@ -215,9 +215,9 @@ Item {
                 leftPad: 12.5
                 rightPad: 13
                 rows: [
-                    { label: "App Memory:", value: Monitor.bytes(panel.stats.memory.app) },
-                    { label: "Wired Memory:", value: Monitor.bytes(panel.stats.memory.wired) },
-                    { label: "Compressed:", value: Monitor.bytes(panel.stats.memory.compressed) },
+                    { label: qsTr("App Memory:"), value: Monitor.bytes(panel.stats.memory.app) },
+                    { label: qsTr("Wired Memory:"), value: Monitor.bytes(panel.stats.memory.wired) },
+                    { label: qsTr("Compressed:"), value: Monitor.bytes(panel.stats.memory.compressed) },
                 ]
             }
         }
@@ -259,7 +259,7 @@ Item {
         GraphPane {
             visible: panel.tabKey === "energy"
             place: 0
-            title: "ENERGY IMPACT"
+            title: qsTr("ENERGY IMPACT")
             kind: "area"
             most: Monitor.ceiling(panel.stats.energyHistory, 20)
             history: panel.stats.energyHistory
@@ -267,7 +267,7 @@ Item {
         GraphPane {
             visible: panel.tabKey === "energy"
             place: 1
-            title: panel.stats.battery.present ? "BATTERY LEVEL" : "POWER SOURCE"
+            title: panel.stats.battery.present ? qsTr("BATTERY LEVEL") : qsTr("POWER SOURCE")
             kind: "area"
             most: 100
             up: panel.stats.battery.present && panel.stats.battery.percent <= 15 && panel.stats.battery.status === "Discharging"
@@ -286,10 +286,10 @@ Item {
                 leftPad: 13
                 rightPad: 13
                 rows: [
-                    { label: "Remaining Charge:", value: panel.stats.battery.present ? (Math.round(panel.stats.battery.percent) + "%") : "No Battery" },
-                    { label: "Time Remaining:", value: Monitor.formatBatteryTime(panel.stats.battery.minutesRemaining, panel.stats.battery.status, panel.stats.battery.present, panel.stats.battery.acOnline) },
-                    { label: "Power Draw:", value: Monitor.formatWatts(panel.stats.battery.watts) },
-                    { label: "Power Source:", value: panel.stats.battery.acOnline ? "AC Power" : "Battery" },
+                    { label: qsTr("Remaining Charge:"), value: panel.stats.battery.present ? (Math.round(panel.stats.battery.percent) + "%") : qsTr("No Battery") },
+                    { label: qsTr("Time Remaining:"), value: Monitor.formatBatteryTime(panel.stats.battery.minutesRemaining, panel.stats.battery.status, panel.stats.battery.present, panel.stats.battery.acOnline) },
+                    { label: qsTr("Power Draw:"), value: Monitor.formatWatts(panel.stats.battery.watts) },
+                    { label: qsTr("Power Source:"), value: panel.stats.battery.acOnline ? qsTr("AC Power") : qsTr("Battery") },
                 ]
             }
         }
@@ -303,18 +303,18 @@ Item {
                 ruled: 3
                 readonly property bool drawn: panel.window.diskGraph === "io"
                 rows: [
-                    { label: "Reads in:", value: Monitor.count(panel.stats.now.reads) },
-                    { label: "Writes out:", value: Monitor.count(panel.stats.now.writes) },
-                    { label: "Reads in/sec:", value: Monitor.count(panel.stats.rates.reads), color: drawn ? Look.blue : Look.statText },
-                    { label: "Writes out/sec:", value: Monitor.count(panel.stats.rates.writes), color: drawn ? Look.red : Look.statText },
+                    { label: qsTr("Reads in:"), value: Monitor.count(panel.stats.now.reads) },
+                    { label: qsTr("Writes out:"), value: Monitor.count(panel.stats.now.writes) },
+                    { label: qsTr("Reads in/sec:"), value: Monitor.count(panel.stats.rates.reads), color: drawn ? Look.blue : Look.statText },
+                    { label: qsTr("Writes out/sec:"), value: Monitor.count(panel.stats.rates.writes), color: drawn ? Look.red : Look.statText },
                 ]
             }
         }
         GraphPane {
             visible: panel.tabKey === "disk"
             place: 1
-            title: panel.window.diskGraph === "io" ? "IO" : "DATA"
-            choices: [{ text: "IO", value: "io" }, { text: "Data", value: "data" }]
+            title: panel.window.diskGraph === "io" ? qsTr("IO") : qsTr("DATA")
+            choices: [{ text: qsTr("IO"), value: "io" }, { text: qsTr("Data"), value: "data" }]
             choice: panel.window.diskGraph
             onChosen: (value) => panel.window.diskGraph = value
             kind: "mirror"
@@ -331,10 +331,10 @@ Item {
                 rightPad: 13
                 readonly property bool drawn: panel.window.diskGraph === "data"
                 rows: [
-                    { label: "Data read:", value: Monitor.bytes(panel.stats.now.readBytes) },
-                    { label: "Data written:", value: Monitor.bytes(panel.stats.now.writtenBytes) },
-                    { label: "Data read/sec:", value: Monitor.bytes(panel.stats.rates.readBytes), color: drawn ? Look.blue : Look.statText },
-                    { label: "Data written/sec:", value: Monitor.bytes(panel.stats.rates.writtenBytes), color: drawn ? Look.red : Look.statText },
+                    { label: qsTr("Data read:"), value: Monitor.bytes(panel.stats.now.readBytes) },
+                    { label: qsTr("Data written:"), value: Monitor.bytes(panel.stats.now.writtenBytes) },
+                    { label: qsTr("Data read/sec:"), value: Monitor.bytes(panel.stats.rates.readBytes), color: drawn ? Look.blue : Look.statText },
+                    { label: qsTr("Data written/sec:"), value: Monitor.bytes(panel.stats.rates.writtenBytes), color: drawn ? Look.red : Look.statText },
                 ]
             }
         }
@@ -348,18 +348,18 @@ Item {
                 ruled: 3
                 readonly property bool drawn: panel.window.networkGraph === "packets"
                 rows: [
-                    { label: "Packets in:", value: Monitor.count(panel.stats.now.packetsIn) },
-                    { label: "Packets out:", value: Monitor.count(panel.stats.now.packetsOut) },
-                    { label: "Packets in/sec:", value: Monitor.count(panel.stats.rates.packetsIn), color: drawn ? Look.blue : Look.statText },
-                    { label: "Packets out/sec:", value: Monitor.count(panel.stats.rates.packetsOut), color: drawn ? Look.red : Look.statText },
+                    { label: qsTr("Packets in:"), value: Monitor.count(panel.stats.now.packetsIn) },
+                    { label: qsTr("Packets out:"), value: Monitor.count(panel.stats.now.packetsOut) },
+                    { label: qsTr("Packets in/sec:"), value: Monitor.count(panel.stats.rates.packetsIn), color: drawn ? Look.blue : Look.statText },
+                    { label: qsTr("Packets out/sec:"), value: Monitor.count(panel.stats.rates.packetsOut), color: drawn ? Look.red : Look.statText },
                 ]
             }
         }
         GraphPane {
             visible: panel.tabKey === "network"
             place: 1
-            title: panel.window.networkGraph === "packets" ? "PACKETS" : "DATA"
-            choices: [{ text: "Packets", value: "packets" }, { text: "Data", value: "data" }]
+            title: panel.window.networkGraph === "packets" ? qsTr("PACKETS") : qsTr("DATA")
+            choices: [{ text: qsTr("Packets"), value: "packets" }, { text: qsTr("Data"), value: "data" }]
             choice: panel.window.networkGraph
             onChosen: (value) => panel.window.networkGraph = value
             kind: "mirror"
@@ -376,10 +376,10 @@ Item {
                 rightPad: 13
                 readonly property bool drawn: panel.window.networkGraph === "data"
                 rows: [
-                    { label: "Data received:", value: Monitor.bytes(panel.stats.now.bytesIn) },
-                    { label: "Data sent:", value: Monitor.bytes(panel.stats.now.bytesOut) },
-                    { label: "Download:", value: Monitor.bitRate(panel.stats.rates.bytesIn), color: drawn ? Look.blue : Look.statText },
-                    { label: "Upload:", value: Monitor.bitRate(panel.stats.rates.bytesOut), color: drawn ? Look.red : Look.statText },
+                    { label: qsTr("Data received:"), value: Monitor.bytes(panel.stats.now.bytesIn) },
+                    { label: qsTr("Data sent:"), value: Monitor.bytes(panel.stats.now.bytesOut) },
+                    { label: qsTr("Download:"), value: Monitor.bitRate(panel.stats.rates.bytesIn), color: drawn ? Look.blue : Look.statText },
+                    { label: qsTr("Upload:"), value: Monitor.bitRate(panel.stats.rates.bytesOut), color: drawn ? Look.red : Look.statText },
                 ]
             }
         }

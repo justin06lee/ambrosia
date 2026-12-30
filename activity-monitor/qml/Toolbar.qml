@@ -40,7 +40,7 @@ Item {
         y: 25.5
         width: title.width
         elide: Text.ElideRight
-        text: Monitor.categoryTitle(toolbar.window.category)
+        text: qsTr(Monitor.categoryTitle(toolbar.window.category))
         font.pixelSize: 11
         font.weight: 500
         font.variableAxes: Theme.axesFor(11, undefined, 500)
@@ -111,7 +111,7 @@ Item {
                 Glyph {
                     x: 7.5
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "more"
+                    name: qsTr("more")
                     size: 20.5
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
@@ -144,7 +144,7 @@ Item {
     }
     PopupMenu {
         id: viewsMenu
-        items: Monitor.categories.map(category => ({ text: category.title, value: category.key }))
+        items: Monitor.categories.map(category => ({ text: qsTr(category.title), value: category.key }))
         current: toolbar.window.category
         onChosen: (value) => toolbar.window.view(value)
         onClosed: toolbar.window.takeKeys()

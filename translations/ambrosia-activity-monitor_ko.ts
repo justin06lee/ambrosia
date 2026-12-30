@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ko_KR">
+<context>
+    <name>Ambrosia</name>
+    <message>
+        <source>About Activity Monitor</source>
+        <translation>Activity Monitor에 관하여</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>파일</translation>
+    </message>
+    <message>
+        <source>Export Process List…</source>
+        <translation>프로세스 목록 내보내기…</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>프린트…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>실행 복귀</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>오려두기</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사하기</translation>
+    </message>
+    <message>
+        <source>Copy All Visible Processes</source>
+        <translation>보이는 모든 프로세스 복사</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>붙여넣기</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>전체 선택</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>열</translation>
+    </message>
+    <message>
+        <source>Update Frequency</source>
+        <translation>업데이트 빈도</translation>
+    </message>
+    <message>
+        <source>Very often (1 sec)</source>
+        <translation>매우 자주(1초)</translation>
+    </message>
+    <message>
+        <source>Often (2 sec)</source>
+        <translation>자주(2초)</translation>
+    </message>
+    <message>
+        <source>Normally (5 sec)</source>
+        <translation>보통(5초)</translation>
+    </message>
+    <message>
+        <source>Dock Icon</source>
+        <translation>Dock 아이콘</translation>
+    </message>
+    <message>
+        <source>Show CPU Usage</source>
+        <translation>CPU 사용량 보기</translation>
+    </message>
+    <message>
+        <source>Show CPU History</source>
+        <translation>CPU 기록 보기</translation>
+    </message>
+    <message>
+        <source>Show Network Usage</source>
+        <translation>네트워크 사용량 보기</translation>
+    </message>
+    <message>
+        <source>Show Disk Activity</source>
+        <translation>디스크 활성 상태 보기</translation>
+    </message>
+    <message>
+        <source>Show Application Icon</source>
+        <translation>응용 프로그램 아이콘 보기</translation>
+    </message>
+    <message>
+        <source>Refresh Now</source>
+        <translation>지금 새로고침</translation>
+    </message>
+    <message>
+        <source>All Processes</source>
+        <translation>모든 프로세스</translation>
+    </message>
+    <message>
+        <source>All Processes, Hierarchically</source>
+        <translation>모든 프로세스(계층적으로)</translation>
+    </message>
+    <message>
+        <source>My Processes</source>
+        <translation>나의 프로세스</translation>
+    </message>
+    <message>
+        <source>System Processes</source>
+        <translation>시스템 프로세스</translation>
+    </message>
+    <message>
+        <source>Other Users’ Processes</source>
+        <translation>다른 사용자의 프로세스</translation>
+    </message>
+    <message>
+        <source>Active Processes</source>
+        <translation>활성 프로세스</translation>
+    </message>
+    <message>
+        <source>Inactive Processes</source>
+        <translation>비활성 프로세스</translation>
+    </message>
+    <message>
+        <source>Windowed Processes</source>
+        <translation>윈도우가 있는 프로세스</translation>
+    </message>
+    <message>
+        <source>GPU Processes</source>
+        <translation>GPU 프로세스</translation>
+    </message>
+    <message>
+        <source>Selected Processes</source>
+        <translation>선택된 프로세스</translation>
+    </message>
+    <message>
+        <source>Filter Processes</source>
+        <translation>프로세스 필터링</translation>
+    </message>
+    <message>
+        <source>Inspect Process</source>
+        <translation>프로세스 정보 보기</translation>
+    </message>
+    <message>
+        <source>Sample Process</source>
+        <translation>프로세스 샘플 추출</translation>
+    </message>
+    <message>
+        <source>Run Spindump</source>
+        <translation>Spindump 실행</translation>
+    </message>
+    <message>
+        <source>Run System Diagnostics…</source>
+        <translation>시스템 진단 실행…</translation>
+    </message>
+    <message>
+        <source>Send Signal to Process</source>
+        <translation>프로세스에 신호 보내기</translation>
+    </message>
+    <message>
+        <source>Quit Process</source>
+        <translation>프로세스 종료</translation>
+    </message>
+    <message>
+        <source>Exit Full Screen</source>
+        <translation>전체 화면 종료</translation>
+    </message>
+    <message>
+        <source>Enter Full Screen</source>
+        <translation>전체 화면 시작</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>윈도우</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>최소화</translation>
+    </message>
+    <message>
+        <source>Zoom</source>
+        <translation>확대/축소</translation>
+    </message>
+    <message>
+        <source>CPU Usage</source>
+        <translation>CPU 사용량</translation>
+    </message>
+    <message>
+        <source>CPU History</source>
+        <translation>CPU 기록</translation>
+    </message>
+    <message>
+        <source>GPU History</source>
+        <translation>GPU 기록</translation>
+    </message>
+    <message>
+        <source>more</source>
+        <translation>기타</translation>
+    </message>
+    <message>
+        <source>Quit Process…</source>
+        <translation>프로세스 종료…</translation>
+    </message>
+    <message>
+        <source>Force Quit…</source>
+        <translation>강제 종료…</translation>
+    </message>
+    <message>
+        <source>Send Signal</source>
+        <translation>신호 보내기</translation>
+    </message>
+    <message>
+        <source>Show in Files</source>
+        <translation>파일에서 보기</translation>
+    </message>
+    <message>
+        <source>System:</source>
+        <translation>시스템:</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>사용자:</translation>
+    </message>
+    <message>
+        <source>Idle:</source>
+        <translation>대기:</translation>
+    </message>
+    <message>
+        <source>CPU LOAD</source>
+        <translation>CPU 로드</translation>
+    </message>
+    <message>
+        <source>Threads:</source>
+        <translation>스레드:</translation>
+    </message>
+    <message>
+        <source>Processes:</source>
+        <translation>프로세스:</translation>
+    </message>
+    <message>
+        <source>MEMORY PRESSURE</source>
+        <translation>메모리 압력</translation>
+    </message>
+    <message>
+        <source>Physical Memory:</source>
+        <translation>물리적 메모리:</translation>
+    </message>
+    <message>
+        <source>Memory Used:</source>
+        <translation>사용된 메모리:</translation>
+    </message>
+    <message>
+        <source>Cached Files:</source>
+        <translation>캐시된 파일:</translation>
+    </message>
+    <message>
+        <source>Swap Used:</source>
+        <translation>사용된 스왑 공간:</translation>
+    </message>
+    <message>
+        <source>App Memory:</source>
+        <translation>앱 메모리:</translation>
+    </message>
+    <message>
+        <source>Wired Memory:</source>
+        <translation>와이어드 메모리:</translation>
+    </message>
+    <message>
+        <source>Compressed:</source>
+        <translation>압축됨:</translation>
+    </message>
+    <message>
+        <source>ENERGY IMPACT</source>
+        <translation>에너지 영향도</translation>
+    </message>
+    <message>
+        <source>BATTERY LEVEL</source>
+        <translation>배터리 잔량</translation>
+    </message>
+    <message>
+        <source>POWER SOURCE</source>
+        <translation>전원</translation>
+    </message>
+    <message>
+        <source>Remaining Charge:</source>
+        <translation>남은 충전량:</translation>
+    </message>
+    <message>
+        <source>No Battery</source>
+        <translation>배터리 없음</translation>
+    </message>
+    <message>
+        <source>Time Remaining:</source>
+        <translation>남은 시간:</translation>
+    </message>
+    <message>
+        <source>Power Draw:</source>
+        <translation>소비 전력:</translation>
+    </message>
+    <message>
+        <source>Power Source:</source>
+        <translation>전원:</translation>
+    </message>
+    <message>
+        <source>AC Power</source>
+        <translation>AC 전원</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>배터리</translation>
+    </message>
+    <message>
+        <source>Reads in:</source>
+        <translation>읽기:</translation>
+    </message>
+    <message>
+        <source>Writes out:</source>
+        <translation>쓰기:</translation>
+    </message>
+    <message>
+        <source>Reads in/sec:</source>
+        <translation>읽기/초:</translation>
+    </message>
+    <message>
+        <source>Writes out/sec:</source>
+        <translation>쓰기/초:</translation>
+    </message>
+    <message>
+        <source>IO</source>
+        <translation>IO</translation>
+    </message>
+    <message>
+        <source>DATA</source>
+        <translation>데이터</translation>
+    </message>
+    <message>
+        <source>Data</source>
+        <translation>데이터</translation>
+    </message>
+    <message>
+        <source>Data read:</source>
+        <translation>데이터 읽기:</translation>
+    </message>
+    <message>
+        <source>Data written:</source>
+        <translation>데이터 쓰기:</translation>
+    </message>
+    <message>
+        <source>Data read/sec:</source>
+        <translation>데이터 읽기/초:</translation>
+    </message>
+    <message>
+        <source>Data written/sec:</source>
+        <translation>데이터 쓰기/초:</translation>
+    </message>
+    <message>
+        <source>Packets in:</source>
+        <translation>패킷 입력:</translation>
+    </message>
+    <message>
+        <source>Packets out:</source>
+        <translation>패킷 출력:</translation>
+    </message>
+    <message>
+        <source>Packets in/sec:</source>
+        <translation>패킷 입력/초:</translation>
+    </message>
+    <message>
+        <source>Packets out/sec:</source>
+        <translation>패킷 출력/초:</translation>
+    </message>
+    <message>
+        <source>PACKETS</source>
+        <translation>패킷</translation>
+    </message>
+    <message>
+        <source>Packets</source>
+        <translation>패킷</translation>
+    </message>
+    <message>
+        <source>Data received:</source>
+        <translation>데이터 수신:</translation>
+    </message>
+    <message>
+        <source>Data sent:</source>
+        <translation>데이터 전송:</translation>
+    </message>
+    <message>
+        <source>Download:</source>
+        <translation>다운로드:</translation>
+    </message>
+    <message>
+        <source>Upload:</source>
+        <translation>업로드:</translation>
+    </message>
+    <message>
+        <source>search</source>
+        <translation>검색</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>지우기</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>검색</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>메모리</translation>
+    </message>
+    <message>
+        <source>Energy</source>
+        <translation>에너지</translation>
+    </message>
+    <message>
+        <source>Disk</source>
+        <translation>디스크</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>네트워크</translation>
+    </message>
+    <message>
+        <source>Process Name</source>
+        <translation>프로세스 이름</translation>
+    </message>
+    <message>
+        <source>App Name</source>
+        <translation>앱 이름</translation>
+    </message>
+    <message>
+        <source>% CPU</source>
+        <translation>% CPU</translation>
+    </message>
+    <message>
+        <source>CPU Time</source>
+        <translation>CPU 시간</translation>
+    </message>
+    <message>
+        <source>Threads</source>
+        <translation>스레드</translation>
+    </message>
+    <message>
+        <source>Idle Wake Ups</source>
+        <translation>대기 상태 깨움</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>종류</translation>
+    </message>
+    <message>
+        <source>% GPU</source>
+        <translation>% GPU</translation>
+    </message>
+    <message>
+        <source>GPU Time</source>
+        <translation>GPU 시간</translation>
+    </message>
+    <message>
+        <source>PID</source>
+        <translation>PID</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>사용자</translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation>포트</translation>
+    </message>
+    <message>
+        <source>Energy Impact</source>
+        <translation>에너지 영향도</translation>
+    </message>
+    <message>
+        <source>Preventing Sleep</source>
+        <translation>잠자기 방지</translation>
+    </message>
+    <message>
+        <source>Bytes Written</source>
+        <translation>쓴 바이트</translation>
+    </message>
+    <message>
+        <source>Bytes Read</source>
+        <translation>읽은 바이트</translation>
+    </message>
+    <message>
+        <source>Sent Bytes</source>
+        <translation>송신된 바이트</translation>
+    </message>
+    <message>
+        <source>Rcvd Bytes</source>
+        <translation>수신된 바이트</translation>
+    </message>
+    <message>
+        <source>Sent Packets</source>
+        <translation>송신된 패킷</translation>
+    </message>
+    <message>
+        <source>Rcvd Packets</source>
+        <translation>수신된 패킷</translation>
+    </message>
+</context>
+</TS>

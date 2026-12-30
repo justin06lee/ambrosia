@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ar_SA">
+<context>
+    <name>Ambrosia</name>
+    <message>
+        <source>About Activity Monitor</source>
+        <translation>حول Activity Monitor</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>ملف</translation>
+    </message>
+    <message>
+        <source>Export Process List…</source>
+        <translation>تصدير قائمة العمليات…</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>طباعة…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>إغلاق</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>تحرير</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>إعادة</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>قص</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>نسخ</translation>
+    </message>
+    <message>
+        <source>Copy All Visible Processes</source>
+        <translation>نسخ كل العمليات المرئية</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>لصق</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>تحديد الكل</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>عرض</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>الأعمدة</translation>
+    </message>
+    <message>
+        <source>Update Frequency</source>
+        <translation>تكرار التحديث</translation>
+    </message>
+    <message>
+        <source>Very often (1 sec)</source>
+        <translation>كثيرًا جدًا (١ ثانية)</translation>
+    </message>
+    <message>
+        <source>Often (2 sec)</source>
+        <translation>كثيرًا (٢ ثانية)</translation>
+    </message>
+    <message>
+        <source>Normally (5 sec)</source>
+        <translation>عادي (٥ ثوانٍ)</translation>
+    </message>
+    <message>
+        <source>Dock Icon</source>
+        <translation>أيقونة شريط الأيقونات</translation>
+    </message>
+    <message>
+        <source>Show CPU Usage</source>
+        <translation>إظهار استخدام وحدة المعالجة المركزية (CPU)</translation>
+    </message>
+    <message>
+        <source>Show CPU History</source>
+        <translation>إظهار سجل تاريخ وحدة المعالجة المركزية (CPU)</translation>
+    </message>
+    <message>
+        <source>Show Network Usage</source>
+        <translation>إظهار استخدام الشبكة</translation>
+    </message>
+    <message>
+        <source>Show Disk Activity</source>
+        <translation>إظهار نشاط القرص</translation>
+    </message>
+    <message>
+        <source>Show Application Icon</source>
+        <translation>إظهار أيقونة التطبيق</translation>
+    </message>
+    <message>
+        <source>Refresh Now</source>
+        <translation>تحديث الآن</translation>
+    </message>
+    <message>
+        <source>All Processes</source>
+        <translation>كل العمليات</translation>
+    </message>
+    <message>
+        <source>All Processes, Hierarchically</source>
+        <translation>كل العمليات، هرميًا</translation>
+    </message>
+    <message>
+        <source>My Processes</source>
+        <translation>عملياتي</translation>
+    </message>
+    <message>
+        <source>System Processes</source>
+        <translation>عمليات النظام</translation>
+    </message>
+    <message>
+        <source>Other Users’ Processes</source>
+        <translation>عمليات المستخدمين الآخرين</translation>
+    </message>
+    <message>
+        <source>Active Processes</source>
+        <translation>العمليات النشطة</translation>
+    </message>
+    <message>
+        <source>Inactive Processes</source>
+        <translation>العمليات غير النشطة</translation>
+    </message>
+    <message>
+        <source>Windowed Processes</source>
+        <translation>عمليات النوافذ</translation>
+    </message>
+    <message>
+        <source>GPU Processes</source>
+        <translation>عمليات GPU</translation>
+    </message>
+    <message>
+        <source>Selected Processes</source>
+        <translation>العمليات المحددة</translation>
+    </message>
+    <message>
+        <source>Filter Processes</source>
+        <translation>تصفية العمليات</translation>
+    </message>
+    <message>
+        <source>Inspect Process</source>
+        <translation>فحص العملية</translation>
+    </message>
+    <message>
+        <source>Sample Process</source>
+        <translation>أخذ عينة من العملية</translation>
+    </message>
+    <message>
+        <source>Run Spindump</source>
+        <translation>تشغيل Spindump</translation>
+    </message>
+    <message>
+        <source>Run System Diagnostics…</source>
+        <translation>تشغيل تشخيص النظام…</translation>
+    </message>
+    <message>
+        <source>Send Signal to Process</source>
+        <translation>إرسال إشارة إلى العملية</translation>
+    </message>
+    <message>
+        <source>Quit Process</source>
+        <translation>إنهاء العملية</translation>
+    </message>
+    <message>
+        <source>Exit Full Screen</source>
+        <translation>إنهاء وضع ملء الشاشة</translation>
+    </message>
+    <message>
+        <source>Enter Full Screen</source>
+        <translation>دخول وضع ملء الشاشة</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation>نافذة</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>تصغير</translation>
+    </message>
+    <message>
+        <source>Zoom</source>
+        <translation>تكبير/تصغير</translation>
+    </message>
+    <message>
+        <source>CPU Usage</source>
+        <translation>استخدام CPU</translation>
+    </message>
+    <message>
+        <source>CPU History</source>
+        <translation>سجل تاريخ CPU</translation>
+    </message>
+    <message>
+        <source>GPU History</source>
+        <translation>سجل تاريخ GPU</translation>
+    </message>
+    <message>
+        <source>more</source>
+        <translation>المزيد</translation>
+    </message>
+    <message>
+        <source>Quit Process…</source>
+        <translation>إنهاء العملية…</translation>
+    </message>
+    <message>
+        <source>Force Quit…</source>
+        <translation>إنهاء إجباري…</translation>
+    </message>
+    <message>
+        <source>Send Signal</source>
+        <translation>إرسال إشارة</translation>
+    </message>
+    <message>
+        <source>Show in Files</source>
+        <translation>إظهار في الملفات</translation>
+    </message>
+    <message>
+        <source>System:</source>
+        <translation>النظام:</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>المستخدم:</translation>
+    </message>
+    <message>
+        <source>Idle:</source>
+        <translation>خامل:</translation>
+    </message>
+    <message>
+        <source>CPU LOAD</source>
+        <translation>حمل CPU</translation>
+    </message>
+    <message>
+        <source>Threads:</source>
+        <translation>سلاسل العمليات:</translation>
+    </message>
+    <message>
+        <source>Processes:</source>
+        <translation>العمليات:</translation>
+    </message>
+    <message>
+        <source>MEMORY PRESSURE</source>
+        <translation>ضغط الذاكرة</translation>
+    </message>
+    <message>
+        <source>Physical Memory:</source>
+        <translation>الذاكرة الفعلية:</translation>
+    </message>
+    <message>
+        <source>Memory Used:</source>
+        <translation>الذاكرة المستخدمة:</translation>
+    </message>
+    <message>
+        <source>Cached Files:</source>
+        <translation>الملفات المخزنة بالذاكرة المؤقتة:</translation>
+    </message>
+    <message>
+        <source>Swap Used:</source>
+        <translation>المبادلة المستخدمة:</translation>
+    </message>
+    <message>
+        <source>App Memory:</source>
+        <translation>ذاكرة التطبيق:</translation>
+    </message>
+    <message>
+        <source>Wired Memory:</source>
+        <translation>الذاكرة المضمّنة:</translation>
+    </message>
+    <message>
+        <source>Compressed:</source>
+        <translation>مضغوط:</translation>
+    </message>
+    <message>
+        <source>ENERGY IMPACT</source>
+        <translation>التأثير على الطاقة</translation>
+    </message>
+    <message>
+        <source>BATTERY LEVEL</source>
+        <translation>مستوى البطارية</translation>
+    </message>
+    <message>
+        <source>POWER SOURCE</source>
+        <translation>مصدر الطاقة</translation>
+    </message>
+    <message>
+        <source>Remaining Charge:</source>
+        <translation>الشحن المتبقي:</translation>
+    </message>
+    <message>
+        <source>No Battery</source>
+        <translation>لا توجد بطارية</translation>
+    </message>
+    <message>
+        <source>Time Remaining:</source>
+        <translation>الوقت المتبقي:</translation>
+    </message>
+    <message>
+        <source>Power Draw:</source>
+        <translation>استهلاك الطاقة:</translation>
+    </message>
+    <message>
+        <source>Power Source:</source>
+        <translation>مصدر الطاقة:</translation>
+    </message>
+    <message>
+        <source>AC Power</source>
+        <translation>طاقة التيار المتردد</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>البطارية</translation>
+    </message>
+    <message>
+        <source>Reads in:</source>
+        <translation>عمليات القراءة الواردة:</translation>
+    </message>
+    <message>
+        <source>Writes out:</source>
+        <translation>عمليات الكتابة الصادرة:</translation>
+    </message>
+    <message>
+        <source>Reads in/sec:</source>
+        <translation>عمليات القراءة الواردة/ثانية:</translation>
+    </message>
+    <message>
+        <source>Writes out/sec:</source>
+        <translation>عمليات الكتابة الصادرة/ثانية:</translation>
+    </message>
+    <message>
+        <source>IO</source>
+        <translation>الإدخال/الإخراج</translation>
+    </message>
+    <message>
+        <source>DATA</source>
+        <translation>البيانات</translation>
+    </message>
+    <message>
+        <source>Data</source>
+        <translation>البيانات</translation>
+    </message>
+    <message>
+        <source>Data read:</source>
+        <translation>البيانات المقروءة:</translation>
+    </message>
+    <message>
+        <source>Data written:</source>
+        <translation>البيانات المكتوبة:</translation>
+    </message>
+    <message>
+        <source>Data read/sec:</source>
+        <translation>البيانات المقروءة/ثانية:</translation>
+    </message>
+    <message>
+        <source>Data written/sec:</source>
+        <translation>البيانات المكتوبة/ثانية:</translation>
+    </message>
+    <message>
+        <source>Packets in:</source>
+        <translation>الحزم الواردة:</translation>
+    </message>
+    <message>
+        <source>Packets out:</source>
+        <translation>الحزم الصادرة:</translation>
+    </message>
+    <message>
+        <source>Packets in/sec:</source>
+        <translation>الحزم الواردة/ثانية:</translation>
+    </message>
+    <message>
+        <source>Packets out/sec:</source>
+        <translation>الحزم الصادرة/ثانية:</translation>
+    </message>
+    <message>
+        <source>PACKETS</source>
+        <translation>الحزم</translation>
+    </message>
+    <message>
+        <source>Packets</source>
+        <translation>الحزم</translation>
+    </message>
+    <message>
+        <source>Data received:</source>
+        <translation>البيانات المستلمة:</translation>
+    </message>
+    <message>
+        <source>Data sent:</source>
+        <translation>البيانات المرسلة:</translation>
+    </message>
+    <message>
+        <source>Download:</source>
+        <translation>التنزيل:</translation>
+    </message>
+    <message>
+        <source>Upload:</source>
+        <translation>الرفع:</translation>
+    </message>
+    <message>
+        <source>search</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation>بحث</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>الذاكرة</translation>
+    </message>
+    <message>
+        <source>Energy</source>
+        <translation>الطاقة</translation>
+    </message>
+    <message>
+        <source>Disk</source>
+        <translation>القرص</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>الشبكة</translation>
+    </message>
+    <message>
+        <source>Process Name</source>
+        <translation>اسم العملية</translation>
+    </message>
+    <message>
+        <source>App Name</source>
+        <translation>اسم التطبيق</translation>
+    </message>
+    <message>
+        <source>% CPU</source>
+        <translation>% CPU</translation>
+    </message>
+    <message>
+        <source>CPU Time</source>
+        <translation>وقت CPU</translation>
+    </message>
+    <message>
+        <source>Threads</source>
+        <translation>سلاسل العمليات</translation>
+    </message>
+    <message>
+        <source>Idle Wake Ups</source>
+        <translation>عمليات التنبيه من الخمول</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>النوع</translation>
+    </message>
+    <message>
+        <source>% GPU</source>
+        <translation>% GPU</translation>
+    </message>
+    <message>
+        <source>GPU Time</source>
+        <translation>وقت GPU</translation>
+    </message>
+    <message>
+        <source>PID</source>
+        <translation>PID</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>المستخدم</translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation>المنافذ</translation>
+    </message>
+    <message>
+        <source>Energy Impact</source>
+        <translation>التأثير على الطاقة</translation>
+    </message>
+    <message>
+        <source>Preventing Sleep</source>
+        <translation>منع الإسبات</translation>
+    </message>
+    <message>
+        <source>Bytes Written</source>
+        <translation>وحدات البايت المكتوبة</translation>
+    </message>
+    <message>
+        <source>Bytes Read</source>
+        <translation>وحدات البايت المقروءة</translation>
+    </message>
+    <message>
+        <source>Sent Bytes</source>
+        <translation>وحدات البايت المرسلة</translation>
+    </message>
+    <message>
+        <source>Rcvd Bytes</source>
+        <translation>وحدات البايت المستلمة</translation>
+    </message>
+    <message>
+        <source>Sent Packets</source>
+        <translation>الحزم المرسلة</translation>
+    </message>
+    <message>
+        <source>Rcvd Packets</source>
+        <translation>الحزم المستلمة</translation>
+    </message>
+</context>
+</TS>

@@ -94,7 +94,7 @@ Item {
                 : heading.side === "center" ? Text.AlignHCenter
                 : Text.AlignRight
             elide: Text.ElideRight
-            text: heading.title
+            text: qsTr(heading.title)
             font.family: Theme.uiFont
             font.pixelSize: Look.textSize
             font.weight: heading.sorting ? 700 : 500
@@ -124,7 +124,7 @@ Item {
     // while it shows (View ▸ Columns, where a Mac has it at hand).
     PopupMenu {
         id: columnsMenu
-        items: table.tab.columns.map(column => ({ text: column.title, value: column.key,
+        items: table.tab.columns.map(column => ({ text: qsTr(column.title), value: column.key,
                                                    checked: !table.window.hiddenColumns.includes(table.window.tabKey + "/" + column.key) }))
         onChosen: (value) => table.window.toggleColumn(value)
         onClosed: table.window.takeKeys()
@@ -272,29 +272,29 @@ Item {
             onAboutToShow: table.window.menusOpen += 1
             onAboutToHide: table.window.menusOpen = Math.max(0, table.window.menusOpen - 1)
             Platform.MenuItem {
-                text: "Inspect Process"
+                text: qsTr("Inspect Process")
                 enabled: table.window.selected >= 0
                 onTriggered: table.window.inspectSelected()
             }
             Platform.MenuItem {
-                text: "Sample Process"
+                text: qsTr("Sample Process")
                 enabled: table.window.selected > 0
                 onTriggered: table.window.sampleSelected()
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: "Quit Process…"
+                text: qsTr("Quit Process…")
                 enabled: table.window.canQuit
                 onTriggered: table.window.quitSelected()
             }
             Platform.MenuItem {
-                text: "Force Quit…"
+                text: qsTr("Force Quit…")
                 enabled: table.window.canQuit
                 onTriggered: table.window.sendSignalToSelected(9, "SIGKILL")
             }
             Platform.Menu {
                 id: ctxSignalMenu
-                title: "Send Signal"
+                title: qsTr("Send Signal")
                 enabled: table.window.canQuit
                 Instantiator {
                     model: Monitor.signals
@@ -310,12 +310,12 @@ Item {
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: "Copy"
+                text: qsTr("Copy")
                 enabled: table.window.selected >= 0
                 onTriggered: table.window.copy()
             }
             Platform.MenuItem {
-                text: "Show in Files"
+                text: qsTr("Show in Files")
                 enabled: rowContextMenu.exePath !== ""
                 onTriggered: App.reveal(rowContextMenu.exePath)
             }

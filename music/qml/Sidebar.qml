@@ -197,19 +197,19 @@ Item {
                 width: parent.width
                 spacing: 1
 
-                NavRow { key: "search"; iconName: "search"; label: "Search" }
-                NavRow { key: "home"; iconName: "home"; label: "Home" }
+                NavRow { key: qsTr("search"); iconName: qsTr("search"); label: qsTr("Search") }
+                NavRow { key: qsTr("home"); iconName: qsTr("home"); label: qsTr("Home") }
                 NavRow { visible: Prefs.showAppleMusic; key: "applemusic"; iconName: "songs"; label: "Apple Music" }
-                NavRow { visible: Prefs.showAppleMusic; key: "radio"; iconName: "albums"; label: "Radio" }
+                NavRow { visible: Prefs.showAppleMusic; key: "radio"; iconName: "albums"; label: qsTr("Radio") }
 
-                SectionHead { text: "Library" }
-                NavRow { key: "recent"; iconName: "clock"; label: "Recently Added" }
-                NavRow { key: "artists"; iconName: "artist"; label: "Artists" }
-                NavRow { key: "albums"; iconName: "albums"; label: "Albums" }
-                NavRow { key: "songs"; iconName: "songs"; label: "Songs" }
+                SectionHead { text: qsTr("Library") }
+                NavRow { key: "recent"; iconName: "clock"; label: qsTr("Recently Added") }
+                NavRow { key: "artists"; iconName: "artist"; label: qsTr("Artists") }
+                NavRow { key: "albums"; iconName: "albums"; label: qsTr("Albums") }
+                NavRow { key: "songs"; iconName: "songs"; label: qsTr("Songs") }
 
-                SectionHead { text: "Playlists" }
-                NavRow { key: "playlists"; iconName: "playlists"; label: "All Playlists" }
+                SectionHead { text: qsTr("Playlists") }
+                NavRow { key: "playlists"; iconName: "playlists"; label: qsTr("All Playlists") }
 
                 Repeater {
                     model: sidebar.smartPlaylists
@@ -245,7 +245,7 @@ Item {
                         spacing: 9
                         Glyph { name: "plus"; width: 15; height: 15; color: Look.secondary; anchors.verticalCenter: parent.verticalCenter }
                         Text {
-                            text: "New Playlist"
+                            text: qsTr("New Playlist")
                             font.family: Theme.uiFont
                             font.pixelSize: 13
                             color: Look.secondary
@@ -311,7 +311,7 @@ Item {
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Play"
+            text: qsTr("Play")
             enabled: playlistMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistMenu.targetId);
@@ -319,7 +319,7 @@ Item {
             }
         }
         Platform.MenuItem {
-            text: "Shuffle"
+            text: qsTr("Shuffle")
             enabled: playlistMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistMenu.targetId);
@@ -331,7 +331,7 @@ Item {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Play Next"
+            text: qsTr("Play Next")
             enabled: playlistMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistMenu.targetId);
@@ -340,7 +340,7 @@ Item {
             }
         }
         Platform.MenuItem {
-            text: "Play Later"
+            text: qsTr("Play Later")
             enabled: playlistMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistMenu.targetId);
@@ -350,18 +350,18 @@ Item {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Rename Playlist…"
+            text: qsTr("Rename Playlist…")
             enabled: playlistMenu.targetId !== ""
             onTriggered: sidebar.renamePlaylistRequested(playlistMenu.targetId, playlistMenu.targetName)
         }
         Platform.MenuItem {
-            text: "Export Playlist…"
+            text: qsTr("Export Playlist…")
             enabled: playlistMenu.targetId !== ""
             onTriggered: sidebar.exportPlaylistRequested(playlistMenu.targetId)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Delete Playlist"
+            text: qsTr("Delete Playlist")
             enabled: playlistMenu.targetId !== ""
             onTriggered: {
                 const id = playlistMenu.targetId;
@@ -383,7 +383,7 @@ Item {
             return (spl && sidebar.smartTracksFn) ? sidebar.smartTracksFn(spl) : [];
         }
         Platform.MenuItem {
-            text: "Play"
+            text: qsTr("Play")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: {
                 const list = smartPlaylistMenu.smartList();
@@ -391,7 +391,7 @@ Item {
             }
         }
         Platform.MenuItem {
-            text: "Shuffle"
+            text: qsTr("Shuffle")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: {
                 const list = smartPlaylistMenu.smartList();
@@ -403,7 +403,7 @@ Item {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Play Next"
+            text: qsTr("Play Next")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: {
                 const list = smartPlaylistMenu.smartList();
@@ -412,7 +412,7 @@ Item {
             }
         }
         Platform.MenuItem {
-            text: "Play Later"
+            text: qsTr("Play Later")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: {
                 const list = smartPlaylistMenu.smartList();
@@ -422,18 +422,18 @@ Item {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Edit Smart Playlist…"
+            text: qsTr("Edit Smart Playlist…")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: sidebar.editSmartPlaylistRequested(smartPlaylistMenu.targetId)
         }
         Platform.MenuItem {
-            text: "Rename Smart Playlist…"
+            text: qsTr("Rename Smart Playlist…")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: sidebar.renameSmartPlaylistRequested(smartPlaylistMenu.targetId, smartPlaylistMenu.targetName)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Delete Smart Playlist"
+            text: qsTr("Delete Smart Playlist")
             enabled: smartPlaylistMenu.targetId !== ""
             onTriggered: sidebar.deleteSmartPlaylistRequested(smartPlaylistMenu.targetId)
         }

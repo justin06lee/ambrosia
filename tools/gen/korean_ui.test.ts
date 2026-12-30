@@ -33,6 +33,12 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         { name: "calendar-ko", lang: "ko_KR", file: "translations/ambrosia-calendar_ko.ts", minCount: 80 },
         { name: "reminders-ko", lang: "ko_KR", file: "translations/ambrosia-reminders_ko.ts", minCount: 75 },
         { name: "mail-ko", lang: "ko_KR", file: "translations/ambrosia-mail_ko.ts", minCount: 100 },
+        { name: "messages-ko", lang: "ko_KR", file: "translations/ambrosia-messages_ko.ts", minCount: 75 },
+        { name: "music-ko", lang: "ko_KR", file: "translations/ambrosia-music_ko.ts", minCount: 100 },
+        { name: "photos-ko", lang: "ko_KR", file: "translations/ambrosia-photos_ko.ts", minCount: 100 },
+        { name: "activity-monitor-ko", lang: "ko_KR", file: "translations/ambrosia-activity-monitor_ko.ts", minCount: 110 },
+        { name: "disk-utility-ko", lang: "ko_KR", file: "translations/ambrosia-disk-utility_ko.ts", minCount: 75 },
+        { name: "fontbook-ko", lang: "ko_KR", file: "translations/ambrosia-fontbook_ko.ts", minCount: 50 },
         { name: "shell-ar", lang: "ar_SA", file: "translations/ambrosia-shell_ar.ts", minCount: 220 },
         { name: "settings-ar", lang: "ar_SA", file: "translations/ambrosia-settings_ar.ts", minCount: 130 },
         { name: "files-ar", lang: "ar_SA", file: "translations/ambrosia-files_ar.ts", minCount: 85 },
@@ -43,9 +49,15 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         { name: "calendar-ar", lang: "ar_SA", file: "translations/ambrosia-calendar_ar.ts", minCount: 80 },
         { name: "reminders-ar", lang: "ar_SA", file: "translations/ambrosia-reminders_ar.ts", minCount: 75 },
         { name: "mail-ar", lang: "ar_SA", file: "translations/ambrosia-mail_ar.ts", minCount: 100 },
+        { name: "messages-ar", lang: "ar_SA", file: "translations/ambrosia-messages_ar.ts", minCount: 75 },
+        { name: "music-ar", lang: "ar_SA", file: "translations/ambrosia-music_ar.ts", minCount: 100 },
+        { name: "photos-ar", lang: "ar_SA", file: "translations/ambrosia-photos_ar.ts", minCount: 100 },
+        { name: "activity-monitor-ar", lang: "ar_SA", file: "translations/ambrosia-activity-monitor_ar.ts", minCount: 110 },
+        { name: "disk-utility-ar", lang: "ar_SA", file: "translations/ambrosia-disk-utility_ar.ts", minCount: 75 },
+        { name: "fontbook-ar", lang: "ar_SA", file: "translations/ambrosia-fontbook_ar.ts", minCount: 50 },
     ];
 
-    test("all six ko/ar .ts catalogs parse cleanly, have non-empty translations, matching placeholders, and zero Mac/맥/ماك leaks", () => {
+    test("all 32 ko/ar .ts catalogs parse cleanly, have non-empty translations, matching placeholders, and zero Mac/맥/ماك leaks", () => {
         for (const c of catalogs) {
             const full = join(ROOT, c.file);
             const xml = readFileSync(full, "utf8");
@@ -122,6 +134,10 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(trQml).toContain("isKorean");
         expect(trQml).toContain("AMBROSIA_LANG");
 
+        // Native app names (other than Files / System Settings) must stay untranslated in MenuBar
+        const menuBarQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuBarQml).toContain('Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName');
+
         const pkgbuild = readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8");
         expect(pkgbuild).toContain("qt6-tools");
         expect(pkgbuild).toContain("translations/ambrosia-shell_*.ts");
@@ -138,7 +154,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(filesKoMap.get("Orange")).toBe("주황색");
         expect(filesKoMap.get("Gray")).toBe("회색");
 
-        // Round AFD: first 7 native apps wire kitInstallTranslator & PKGBUILD _install_translations
+        // Round AFD & AFE: all 13 native apps wire kitInstallTranslator & PKGBUILD _install_translations
         for (const [dir, domain] of [
             ["notes", "ambrosia-notes"],
             ["textedit", "ambrosia-textedit"],
@@ -147,6 +163,12 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             ["calendar", "ambrosia-calendar"],
             ["reminders", "ambrosia-reminders"],
             ["mail", "ambrosia-mail"],
+            ["messages", "ambrosia-messages"],
+            ["music", "ambrosia-music"],
+            ["photos", "ambrosia-photos"],
+            ["activity-monitor", "ambrosia-activity-monitor"],
+            ["disk-utility", "ambrosia-disk-utility"],
+            ["fontbook", "ambrosia-fontbook"],
         ]) {
             const mainCpp = readFileSync(join(ROOT, `${dir}/src/main.cpp`), "utf8");
             expect(mainCpp).toContain('kit/i18n.h"');

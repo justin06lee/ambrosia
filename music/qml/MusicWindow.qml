@@ -635,7 +635,7 @@ Window {
         if (!Library.toggleFavorite(path)) return false;
         const now = Boolean(Library.isFavorite(path));
         if (now === prev) return false;
-        pushMusicUndo({ kind: "favorite", label: now ? "Favorite" : "Undo Favorite", path: path, from: prev, to: now });
+        pushMusicUndo({ kind: qsTr("favorite"), label: now ? qsTr("Favorite") : qsTr("Undo Favorite"), path: path, from: prev, to: now });
         return true;
     }
     // Drag a track row onto a user playlist in the sidebar (with drop mark, Escape cancel, and refused targets).
@@ -690,7 +690,7 @@ Window {
     function addToPlaylistWithUndo(plId, path) {
         if (!plId || !path) return false;
         if (!Library.addToPlaylist(plId, path)) return false;
-        pushMusicUndo({ kind: "addToPlaylist", label: "Add to Playlist", playlistId: plId, path: path });
+        pushMusicUndo({ kind: "addToPlaylist", label: qsTr("Add to Playlist"), playlistId: plId, path: path });
         return true;
     }
     function removeFromPlaylistWithUndo(plId, path) {
@@ -699,7 +699,7 @@ Window {
         const idx = raw.indexOf(path);
         if (idx < 0) return false;
         if (!Library.removeFromPlaylist(plId, path)) return false;
-        pushMusicUndo({ kind: "removeFromPlaylist", label: "Remove from Playlist", playlistId: plId, path: path, index: idx });
+        pushMusicUndo({ kind: "removeFromPlaylist", label: qsTr("Remove from Playlist"), playlistId: plId, path: path, index: idx });
         return true;
     }
     function deletePlaylistWithUndo(plId) {
@@ -717,7 +717,7 @@ Window {
         if (!Library.deletePlaylist(plId)) return false;
         if (section === "playlist" && selectedPlaylist === plId)
             go("playlists", "");
-        pushMusicUndo({ kind: "deletePlaylist", label: "Delete Playlist", id: plId, name: plName, paths: plPaths, index: plIdx });
+        pushMusicUndo({ kind: "deletePlaylist", label: qsTr("Delete Playlist"), id: plId, name: plName, paths: plPaths, index: plIdx });
         return true;
     }
     function applyMusicUndoEntry(entry, direction) {
@@ -964,7 +964,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         anchors.centerIn: parent
-                        text: "+"
+                        text: qsTr("+")
                         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
                         color: "#ffffff"
                         renderType: Text.NativeRendering
@@ -1119,12 +1119,12 @@ Window {
                         id: topFilterMenu
                         onAboutToShow: win.menusOpen++
                         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                        Platform.MenuItem { text: "Import Music…"; onTriggered: App.chooseFiles() }
-                        Platform.MenuItem { text: "New Playlist"; onTriggered: win.createNewPlaylist() }
+                        Platform.MenuItem { text: qsTr("Import Music…"); onTriggered: App.chooseFiles() }
+                        Platform.MenuItem { text: qsTr("New Playlist"); onTriggered: win.createNewPlaylist() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Songs"; onTriggered: win.go("songs", "") }
-                        Platform.MenuItem { text: "Albums"; onTriggered: win.go("albums", "") }
-                        Platform.MenuItem { text: "Artists"; onTriggered: win.go("artists", "") }
+                        Platform.MenuItem { text: qsTr("Songs"); onTriggered: win.go("songs", "") }
+                        Platform.MenuItem { text: qsTr("Albums"); onTriggered: win.go("albums", "") }
+                        Platform.MenuItem { text: qsTr("Artists"); onTriggered: win.go("artists", "") }
                     }
                 }
 
@@ -1140,7 +1140,7 @@ Window {
 
                     Glyph {
                         x: 11.5; anchors.verticalCenter: parent.verticalCenter
-                        name: "search"; width: 16; height: 16; strokeWidth: 1.85
+                        name: qsTr("search"); width: 16; height: 16; strokeWidth: 1.85
                         color: Look.dark ? "#b0b0af" : "#838383"
                     }
                     TextInput {
@@ -1152,7 +1152,7 @@ Window {
                         selectByMouse: true; clip: true
                         text: win.searchQuery
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Find in " + pageTitle.text
+                        Accessible.name: qsTr("Find in %1").arg(pageTitle.text)
                         onTextEdited: {
                             win.searchQuery = text;
                             if (text.trim() !== "" && win.section !== "search")
@@ -1161,7 +1161,7 @@ Window {
                         Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; win.searchQuery = ""; focus = false; }
                         Text {
                             visible: topSearchInput.text === ""
-                            text: "Find in " + pageTitle.text
+                            text: qsTr("Find in %1").arg(pageTitle.text)
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Look.dark ? Font.DemiBold : Font.Medium
                             font.variableAxes: ({ "opsz": 13 })
@@ -1197,20 +1197,20 @@ Window {
                     id: pageTitle
                     text: {
                         if (win.selectedAlbum !== "") return win.selectedAlbum.split(" — ")[1] || win.selectedAlbum;
-                        if (win.section === "home") return "Home";
-                        if (win.section === "recent") return "Recently Added";
-                        if (win.section === "artists") return "Artists";
-                        if (win.section === "albums") return "Albums";
-                        if (win.section === "songs") return "Songs";
-                        if (win.section === "playlists") return "All Playlists";
-                        if (win.section === "search") return "Search";
+                        if (win.section === "home") return qsTr("Home");
+                        if (win.section === "recent") return qsTr("Recently Added");
+                        if (win.section === "artists") return qsTr("Artists");
+                        if (win.section === "albums") return qsTr("Albums");
+                        if (win.section === "songs") return qsTr("Songs");
+                        if (win.section === "playlists") return qsTr("All Playlists");
+                        if (win.section === "search") return qsTr("Search");
                         if (win.section === "playlist") {
                             const pl = Library.playlists.find(p => p.id === win.selectedPlaylist);
-                            return pl ? pl.name : "Playlist";
+                            return pl ? pl.name : qsTr("Playlist");
                         }
                         if (win.section === "smart") {
                             const spl = win.smartPlaylists.find(s => s.id === win.selectedPlaylist);
-                            return spl ? spl.name : "Smart Playlist";
+                            return spl ? spl.name : qsTr("Smart Playlist");
                         }
                         return "Music";
                     }
@@ -1247,7 +1247,7 @@ Window {
                     color: Look.cardFill
                     Text {
                         anchors.centerIn: parent
-                        text: "‹ Back"
+                        text: qsTr("‹ Back")
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                         color: Look.accent
                         renderType: Text.NativeRendering
@@ -1277,7 +1277,7 @@ Window {
                     }
                     Text {
                         anchors.centerIn: parent
-                        text: "+ Import…"
+                        text: qsTr("+ Import…")
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                         color: Look.ink
                         renderType: Text.NativeRendering
@@ -1306,7 +1306,7 @@ Window {
                         border.color: Look.dark ? "#9c2a3a" : "#f58a99"
                     }
 
-                    Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; width: 15; height: 15; color: Look.secondary }
+                    Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: qsTr("search"); width: 15; height: 15; color: Look.secondary }
                     TextInput {
                         id: searchInput
                         anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
@@ -1332,16 +1332,16 @@ Window {
                             id: musicSearchMenu
                             onAboutToShow: win.menusOpen++
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                            Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
-                            Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                            Platform.MenuItem { text: qsTr("Clear"); enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
                         }
                         Text {
                             visible: searchInput.text === ""
-                            text: "Artists, Songs, Albums, and Genres"
+                            text: qsTr("Artists, Songs, Albums, and Genres")
                             font.family: Theme.uiFont; font.pixelSize: 14
                             color: Look.tertiary
                         }
@@ -1385,14 +1385,14 @@ Window {
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Your Music Library Is Empty"
+                            text: qsTr("Your Music Library Is Empty")
                             font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.Bold
                             color: Look.ink
                             renderType: Text.NativeRendering
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "Drop audio files here or click Import… to add MP3, FLAC, M4A, or WAV tracks."
+                            text: qsTr("Drop audio files here or click Import… to add MP3, FLAC, M4A, or WAV tracks.")
                             font.family: Theme.uiFont; font.pixelSize: 13
                             color: Look.secondary
                             renderType: Text.NativeRendering
@@ -1403,7 +1403,7 @@ Window {
                             color: Look.accent
                             Text {
                                 anchors.centerIn: parent
-                                text: "Import Music…"
+                                text: qsTr("Import Music…")
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
                                 color: "#ffffff"
                                 renderType: Text.NativeRendering
@@ -1450,7 +1450,7 @@ Window {
                                 anchors { left: parent.left; bottom: parent.bottom; margins: 10 }
                                 width: 32; height: 32; radius: 16
                                 color: Look.accent
-                                Glyph { anchors.centerIn: parent; name: "play"; filled: true; width: 14; height: 14; color: "#ffffff" }
+                                Glyph { anchors.centerIn: parent; name: qsTr("play"); filled: true; width: 14; height: 14; color: "#ffffff" }
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: Library.playFromList(Library.tracksForAlbum(albumCard.modelData.key), 0)
@@ -1713,7 +1713,7 @@ Window {
                     onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
                     Platform.MenuItem {
-                        text: "Play"
+                        text: qsTr("Play")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: {
                             if (trackMenu.listModel && trackMenu.trackIndex >= 0)
@@ -1723,24 +1723,24 @@ Window {
                         }
                     }
                     Platform.MenuItem {
-                        text: "Play Next"
+                        text: qsTr("Play Next")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: Library.playNext(trackMenu.trackPath)
                     }
                     Platform.MenuItem {
-                        text: "Play Later"
+                        text: qsTr("Play Later")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: Library.addToQueue(trackMenu.trackPath)
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: trackMenu.isFav ? "Undo Favorite" : "Favorite"
+                        text: trackMenu.isFav ? qsTr("Undo Favorite") : qsTr("Favorite")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: win.toggleFavoriteWithUndo(trackMenu.trackPath)
                     }
                     Platform.Menu {
                         id: addToPlaylistMenu
-                        title: "Add to Playlist"
+                        title: qsTr("Add to Playlist")
                         enabled: trackMenu.trackPath !== ""
                         Instantiator {
                             model: Library.playlists
@@ -1754,7 +1754,7 @@ Window {
                         }
                         Platform.MenuSeparator { visible: Library.playlists.length > 0 }
                         Platform.MenuItem {
-                            text: "New Playlist…"
+                            text: qsTr("New Playlist…")
                             onTriggered: {
                                 const plId = Library.createPlaylist(trackMenu.track.title || "New Playlist");
                                 if (plId && trackMenu.trackPath !== "")
@@ -1764,33 +1764,33 @@ Window {
                     }
                     Platform.MenuItem {
                         visible: win.section === "playlist" && win.selectedPlaylist !== ""
-                        text: "Remove from Playlist"
+                        text: qsTr("Remove from Playlist")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: win.removeFromPlaylistWithUndo(win.selectedPlaylist, trackMenu.trackPath)
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: "Go to Album"
+                        text: qsTr("Go to Album")
                         visible: !!(trackMenu.track?.albumKey) && win.selectedAlbum !== String(trackMenu.track?.albumKey || "")
                         onTriggered: win.goToTrackAlbum(trackMenu.track)
                     }
                     Platform.MenuItem {
-                        text: "Go to Artist"
+                        text: qsTr("Go to Artist")
                         visible: !!(trackMenu.track?.artist) && !(win.section === "artists" && win.selectedArtist === String(trackMenu.track?.artist || ""))
                         onTriggered: win.goToTrackArtist(trackMenu.track)
                     }
                     Platform.MenuItem {
-                        text: "Get Info"
+                        text: qsTr("Get Info")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: win.openSongInfo(trackMenu.track)
                     }
                     Platform.MenuItem {
-                        text: "Show in Files"
+                        text: qsTr("Show in Files")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: App.revealInFiles(trackMenu.trackPath)
                     }
                     Platform.MenuItem {
-                        text: "Copy Song Info"
+                        text: qsTr("Copy Song Info")
                         enabled: trackMenu.trackPath !== ""
                         onTriggered: {
                             const parts = [trackMenu.track.title || ""];
@@ -2021,7 +2021,7 @@ Window {
                     spacing: 6
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "No Lyrics Available"
+                        text: qsTr("No Lyrics Available")
                         font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.DemiBold
                         color: Look.ink; renderType: Text.NativeRendering
                     }
@@ -2051,7 +2051,7 @@ Window {
 
                 Text {
                     x: 16; y: 14
-                    text: "Playing Next"
+                    text: qsTr("Playing Next")
                     font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                     color: Look.ink
                     renderType: Text.NativeRendering
@@ -2059,7 +2059,7 @@ Window {
                 Text {
                     visible: Library.queue.length > 0
                     anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 16 }
-                    text: "Clear"
+                    text: qsTr("Clear")
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.accent
                     renderType: Text.NativeRendering
@@ -2087,7 +2087,7 @@ Window {
                             }
                             Text { text: App.formatTime(modelData.duration); width: 44; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
                             Text {
-                                text: "×"
+                                text: qsTr("×")
                                 width: 16
                                 horizontalAlignment: Text.AlignHCenter
                                 anchors.verticalCenter: parent.verticalCenter
@@ -2210,7 +2210,7 @@ Window {
                         }
                     }
                     Text {
-                        text: "×"
+                        text: qsTr("×")
                         font.pixelSize: 15
                         color: Look.secondary
                         MouseArea {
@@ -2224,7 +2224,7 @@ Window {
 
                 Text {
                     width: parent.width
-                    text: miniView.hasTrack ? ((miniView.track.artist || "Unknown Artist") + (miniView.track.album ? " — " + miniView.track.album : "")) : "Ambrosia Music"
+                    text: miniView.hasTrack ? ((miniView.track.artist || "Unknown Artist") + (miniView.track.album ? qsTr(" — ") + miniView.track.album : "")) : "Ambrosia Music"
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -2421,7 +2421,7 @@ Window {
                             Text {
                                 id: revealLbl
                                 anchors.centerIn: parent
-                                text: "Show in Files"
+                                text: qsTr("Show in Files")
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                                 color: Look.ink; renderType: Text.NativeRendering
                             }
@@ -2437,7 +2437,7 @@ Window {
                             color: Look.accent
                             Text {
                                 anchors.centerIn: parent
-                                text: "Done"
+                                text: qsTr("Done")
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
                                 color: "#ffffff"; renderType: Text.NativeRendering
                             }
@@ -2665,9 +2665,9 @@ Window {
 
                     Repeater {
                         model: [
-                            { key: "nebula", label: "Nebula" },
-                            { key: "spectrum", label: "Spectrum" },
-                            { key: "waveform", label: "Waveform" }
+                            { key: "nebula", label: qsTr("Nebula") },
+                            { key: "spectrum", label: qsTr("Spectrum") },
+                            { key: "waveform", label: qsTr("Waveform") }
                         ]
                         Rectangle {
                             required property var modelData
@@ -2696,7 +2696,7 @@ Window {
                         Text {
                             id: ppTxt
                             anchors.centerIn: parent
-                            text: Library.playing ? "Pause" : "Play"
+                            text: Library.playing ? qsTr("Pause") : qsTr("Play")
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: "#ffffff"; renderType: Text.NativeRendering
                         }
@@ -2712,7 +2712,7 @@ Window {
                         Text {
                             id: doneTxt
                             anchors.centerIn: parent
-                            text: "Done"
+                            text: qsTr("Done")
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                             color: "#ffffff"; renderType: Text.NativeRendering
                         }
@@ -2838,7 +2838,7 @@ Window {
                         Repeater {
                             model: [
                                 { key: "lyrics", label: "Lyrics" },
-                                { key: "queue", label: "Playing Next" }
+                                { key: "queue", label: qsTr("Playing Next") }
                             ]
                             Rectangle {
                                 required property var modelData
@@ -3029,7 +3029,7 @@ Window {
                             }
                             Text {
                                 anchors.right: parent.right
-                                text: "-" + win.fmtDurationMs(Math.max(0, Library.duration - Library.position))
+                                text: qsTr("-") + win.fmtDurationMs(Math.max(0, Library.duration - Library.position))
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 font.features: ({ "tnum": 1 })
                                 color: Qt.rgba(1, 1, 1, 0.65); renderType: Text.NativeRendering
@@ -3179,7 +3179,7 @@ Window {
                             spacing: 8
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "No Lyrics Available"
+                                text: qsTr("No Lyrics Available")
                                 font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold
                                 color: Qt.rgba(1, 1, 1, 0.72); renderType: Text.NativeRendering
                             }
@@ -3199,7 +3199,7 @@ Window {
 
                         Text {
                             id: fsQueueHdr
-                            text: "Playing Next"
+                            text: qsTr("Playing Next")
                             font.family: Theme.uiFont; font.pixelSize: 20; font.weight: Font.Bold
                             color: "#ffffff"; renderType: Text.NativeRendering
                         }
@@ -3402,7 +3402,7 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "×"
+                    text: qsTr("×")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: Font.Bold
@@ -3436,17 +3436,17 @@ Window {
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
         Platform.MenuItem {
-            text: "Open Album"
+            text: qsTr("Open Album")
             enabled: albumContextMenu.albumKey !== ""
             onTriggered: win.selectedAlbum = albumContextMenu.albumKey
         }
         Platform.MenuItem {
-            text: "Play"
+            text: qsTr("Play")
             enabled: albumContextMenu.albumTracks.length > 0
             onTriggered: Library.playFromList(albumContextMenu.albumTracks, 0)
         }
         Platform.MenuItem {
-            text: "Shuffle"
+            text: qsTr("Shuffle")
             enabled: albumContextMenu.albumTracks.length > 0
             onTriggered: {
                 Library.shuffle = true;
@@ -3455,7 +3455,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Play Next"
+            text: qsTr("Play Next")
             enabled: albumContextMenu.albumTracks.length > 0
             onTriggered: {
                 const list = albumContextMenu.albumTracks;
@@ -3464,7 +3464,7 @@ Window {
             }
         }
         Platform.MenuItem {
-            text: "Play Later"
+            text: qsTr("Play Later")
             enabled: albumContextMenu.albumTracks.length > 0
             onTriggered: {
                 const list = albumContextMenu.albumTracks;
@@ -3474,7 +3474,7 @@ Window {
         }
         Platform.Menu {
             id: albumAddPlMenu
-            title: "Add to Playlist"
+            title: qsTr("Add to Playlist")
             enabled: albumContextMenu.albumTracks.length > 0
             Instantiator {
                 model: Library.playlists
@@ -3491,7 +3491,7 @@ Window {
             }
             Platform.MenuSeparator { visible: Library.playlists.length > 0 }
             Platform.MenuItem {
-                text: "New Playlist"
+                text: qsTr("New Playlist")
                 onTriggered: {
                     const plName = (albumContextMenu.album?.album || "New Playlist");
                     const plId = Library.createPlaylist(plName);
@@ -3504,12 +3504,12 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Show in Files"
+            text: qsTr("Show in Files")
             enabled: albumContextMenu.albumTracks.length > 0 && !!(albumContextMenu.albumTracks[0].path)
             onTriggered: App.revealInFiles(albumContextMenu.albumTracks[0].path)
         }
         Platform.MenuItem {
-            text: "Copy Album Info"
+            text: qsTr("Copy Album Info")
             enabled: albumContextMenu.album !== null
             onTriggered: App.copyText((albumContextMenu.album.album || "") + (albumContextMenu.album.artist ? (" — " + albumContextMenu.album.artist) : ""))
         }
@@ -3523,12 +3523,12 @@ Window {
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
         Platform.MenuItem {
-            text: "Play"
+            text: qsTr("Play")
             enabled: artistContextMenu.artistTracks.length > 0
             onTriggered: Library.playFromList(artistContextMenu.artistTracks, 0)
         }
         Platform.MenuItem {
-            text: "Shuffle"
+            text: qsTr("Shuffle")
             enabled: artistContextMenu.artistTracks.length > 0
             onTriggered: {
                 Library.shuffle = true;
@@ -3537,7 +3537,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Play Next"
+            text: qsTr("Play Next")
             enabled: artistContextMenu.artistTracks.length > 0
             onTriggered: {
                 const list = artistContextMenu.artistTracks;
@@ -3546,7 +3546,7 @@ Window {
             }
         }
         Platform.MenuItem {
-            text: "Play Later"
+            text: qsTr("Play Later")
             enabled: artistContextMenu.artistTracks.length > 0
             onTriggered: {
                 const list = artistContextMenu.artistTracks;
@@ -3556,7 +3556,7 @@ Window {
         }
         Platform.Menu {
             id: artistAddPlMenu
-            title: "Add to Playlist"
+            title: qsTr("Add to Playlist")
             enabled: artistContextMenu.artistTracks.length > 0
             Instantiator {
                 model: Library.playlists
@@ -3573,7 +3573,7 @@ Window {
             }
             Platform.MenuSeparator { visible: Library.playlists.length > 0 }
             Platform.MenuItem {
-                text: "New Playlist"
+                text: qsTr("New Playlist")
                 onTriggered: {
                     const plId = Library.createPlaylist(artistContextMenu.artistName || "New Playlist");
                     if (plId) {
@@ -3585,7 +3585,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Copy Artist Name"
+            text: qsTr("Copy Artist Name")
             enabled: artistContextMenu.artistName !== ""
             onTriggered: App.copyText(artistContextMenu.artistName)
         }
@@ -3599,12 +3599,12 @@ Window {
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
         Platform.MenuItem {
-            text: "Open Playlist"
+            text: qsTr("Open Playlist")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: win.go("playlist", playlistGridMenu.targetId)
         }
         Platform.MenuItem {
-            text: "Play"
+            text: qsTr("Play")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
@@ -3612,7 +3612,7 @@ Window {
             }
         }
         Platform.MenuItem {
-            text: "Shuffle"
+            text: qsTr("Shuffle")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
@@ -3624,7 +3624,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Play Next"
+            text: qsTr("Play Next")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
@@ -3633,7 +3633,7 @@ Window {
             }
         }
         Platform.MenuItem {
-            text: "Play Later"
+            text: qsTr("Play Later")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: {
                 const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
@@ -3643,12 +3643,12 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Rename Playlist…"
+            text: qsTr("Rename Playlist…")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: win.renamePlaylistPrompt(playlistGridMenu.targetId, playlistGridMenu.targetName)
         }
         Platform.MenuItem {
-            text: "Export Playlist…"
+            text: qsTr("Export Playlist…")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: {
                 win.go("playlist", playlistGridMenu.targetId);
@@ -3657,7 +3657,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Delete Playlist"
+            text: qsTr("Delete Playlist")
             enabled: playlistGridMenu.targetId !== ""
             onTriggered: win.deletePlaylistWithUndo(playlistGridMenu.targetId)
         }
@@ -3683,28 +3683,28 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Go to Album"
+            text: qsTr("Go to Album")
             visible: !!(queueContextMenu.track?.albumKey)
             onTriggered: win.goToTrackAlbum(queueContextMenu.track)
         }
         Platform.MenuItem {
-            text: "Go to Artist"
+            text: qsTr("Go to Artist")
             visible: !!(queueContextMenu.track?.artist)
             onTriggered: win.goToTrackArtist(queueContextMenu.track)
         }
         Platform.MenuItem {
-            text: "Get Info"
+            text: qsTr("Get Info")
             enabled: queueContextMenu.trackPath !== ""
             onTriggered: win.openSongInfo(queueContextMenu.track)
         }
         Platform.MenuItem {
-            text: "Show in Files"
+            text: qsTr("Show in Files")
             enabled: queueContextMenu.trackPath !== ""
             onTriggered: App.revealInFiles(queueContextMenu.trackPath)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Clear Playing Next"
+            text: qsTr("Clear Playing Next")
             enabled: Library.queue.length > 0
             onTriggered: Library.clearQueue()
         }
@@ -3743,7 +3743,7 @@ Window {
                 renderType: Text.NativeRendering
             }
             Text {
-                text: "Dismiss"
+                text: qsTr("Dismiss")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 12

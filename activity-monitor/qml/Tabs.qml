@@ -70,7 +70,7 @@ Capsule {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: 1
                     anchors.verticalCenterOffset: 0.5
-                    text: tab.modelData.title
+                    text: qsTr(tab.modelData.title)
                     font.weight: 500
                     font.letterSpacing: -0.15
                     font.variableAxes: Theme.axesFor(13, undefined, 500)

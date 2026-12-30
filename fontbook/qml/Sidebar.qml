@@ -84,7 +84,7 @@ Item {
                         Label {
                             x: 14.5
                             y: 22 - height / 2
-                            text: part.modelData.title
+                            text: qsTr(part.modelData.title)
                             font.pixelSize: 11
                             weight: 600
                             color: sidebar.window.looksActive ? Look.sidebarHeading : Look.sidebarHeadingInactive
@@ -131,7 +131,7 @@ Item {
                             Glyph {
                                 x: 29 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
-                                name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
+                                name: row.modelData.badge !== undefined ? qsTr("badge") : row.modelData.glyph
                                 size: 19
                                 color: row.accentPill ? "#ffffff"
                                     : !sidebar.window.looksActive ? Look.sidebarTextInactive
@@ -159,7 +159,9 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.verticalCenterOffset: 0.5
                                 elide: Text.ElideRight
-                                text: row.modelData.title
+                                text: (row.modelData.collection === undefined && row.modelData.smartId === undefined && !String(row.modelData.key ?? "").startsWith("lang:"))
+                                    ? qsTr(row.modelData.title)
+                                    : row.modelData.title
                                 weight: row.chosen ? 700 : 500
                                 color: row.ink
                             }

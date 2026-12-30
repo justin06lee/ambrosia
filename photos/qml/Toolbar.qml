@@ -222,7 +222,7 @@ Item {
     // The library's views.
     Capsule {
         id: switcher
-        readonly property var views: [{ key: "years", name: "Years" }, { key: "months", name: "Months" }, { key: "all", name: "All Photos" }]
+        readonly property var views: [{ key: qsTr("years"), name: qsTr("Years") }, { key: qsTr("months"), name: qsTr("Months") }, { key: qsTr("all"), name: qsTr("All Photos") }]
         readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
         // (Not while a search is on, nor where the field or actions would lie over it.)
         readonly property bool shown: toolbar.window.source === "library" && !toolbar.window.viewing && !toolbar.window.searching
@@ -288,7 +288,7 @@ Item {
                     }
                     Label {
                         anchors.centerIn: parent
-                        text: part.modelData.name
+                        text: qsTr(part.modelData.name)
                         font.weight: part.chosen ? 600 : 500
                         color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
                     }
@@ -378,7 +378,7 @@ Item {
             Glyph {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                name: "search"
+                name: qsTr("search")
                 size: 16
                 color: toolbar.front ? (finder.wide ? Look.second : Look.glyph) : Look.glyphInactive
             }
@@ -441,7 +441,7 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
-                    text: "Search"
+                    text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
                 MouseArea {
@@ -453,12 +453,12 @@ Item {
                     id: searchCtxMenu
                     onAboutToShow: toolbar.window.menusOpen++
                     onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: { field.cut(); toolbar.window.query = field.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: { field.paste(); toolbar.window.query = field.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: field.selectedText.length > 0; onTriggered: { field.cut(); toolbar.window.query = field.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: field.selectedText.length > 0; onTriggered: field.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: field.canPaste; onTriggered: { field.paste(); toolbar.window.query = field.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: field.text.length > 0; onTriggered: { field.text = ""; toolbar.window.query = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: field.text.length > 0; onTriggered: field.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: field.text.length > 0; onTriggered: { field.text = ""; toolbar.window.query = ""; } }
                 }
             }
             Glyph {
