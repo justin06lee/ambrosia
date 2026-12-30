@@ -41,10 +41,22 @@ describe("ISO installer safety & refusal guards (Round ADP)", () => {
     expect(src).toContain("trap cleanup EXIT");
     expect(src).toContain("trap 'exit 130' INT");
     expect(src).toContain("trap 'exit 143' TERM");
+    expect(src).toContain("kill_tree TERM");
+    expect(src).toContain("kill_tree KILL");
+    expect(src).toContain("kill_mnt_holders");
+    expect(src).toContain('setsid "$@" &');
+    expect(src).toContain('wipefs --all --force "$boot" "$root"');
     expect(src).toContain("umount -R /mnt");
-    expect(src).toContain("run_interruptible pacstrap -K /mnt");
+    expect(src).toContain('run_interruptible pacstrap "${pacstrap_args[@]}" /mnt');
     // lspci guarded under set -euo pipefail.
     expect(src).toContain("(lspci -mm -d ::0300; lspci -mm -d ::0302) 2>/dev/null || true");
+  });
+
+  test("Round AEC: shell/Installer.qml resets cleanly to intro when reopened after a failed install", () => {
+    const qml = readFileSync(join(ROOT, "shell/Installer.qml"), "utf8");
+    expect(qml).toContain('if (page !== "installing" && (page !== "end" || failed))');
+    expect(qml).toContain("failed = false;");
+    expect(qml).toContain('page = "intro";');
   });
 
   test("ambrosia-install disks() excludes running root disk, live disk, mounted disks, and under-minimum disks", () => {
