@@ -111,4 +111,13 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(filesSvc).toContain("BindsTo=plasma-kwin_wayland.service");
     expect(filesSvc).toContain("WAYLAND_DISPLAY");
   });
+
+  test("Round ADM: ambrosia-shell installs kde-portals.conf so xdg-desktop-portal routes FileChooser to ambrosia, and Notifications banner animates x to 0", () => {
+    const shellBody = extractFunction(PKGBUILD, "package_ambrosia-shell");
+    expect(shellBody).toContain("etc/xdg/ambrosia/xdg-desktop-portal/kde-portals.conf");
+    const portals = readFileSync(join(ROOT, "session/xdg/xdg-desktop-portal/portals.conf"), "utf8");
+    expect(portals).toContain("org.freedesktop.impl.portal.FileChooser=ambrosia;kde");
+    const notif = readFileSync(join(ROOT, "shell/Notifications.qml"), "utf8");
+    expect(notif).toMatch(/add:\s*Transition\s*\{[\s\S]*?property:\s*"x";\s*from:[^;]+;\s*to:\s*0;/);
+  });
 });

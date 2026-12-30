@@ -85,7 +85,7 @@ Scope {
 
                 // In on the smooth spring, out on its quicker exit (or pure cross-fade with Reduce Motion).
                 add: Transition {
-                    NumberAnimation { property: "x"; from: Settings.reduceMotion ? 0 : banners.offscreen; duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
+                    NumberAnimation { property: "x"; from: Settings.reduceMotion ? 0 : banners.offscreen; to: 0; duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fade.base }
                 }
                 remove: Transition {
