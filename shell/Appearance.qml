@@ -84,15 +84,20 @@ Singleton {
         const wantScheme = Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight";
         Quickshell.execDetached(["sh", "-c",
             'want="$6"; wantHex="$7"; wantRgb="$8"; '
-            + 'cur=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true); '
-            + 'curRgb=$(kreadconfig6 --file kdeglobals --group Colors:Window --key DecorationFocus 2>/dev/null || true); '
+            + 'cfg="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"; '
+            + 'cur=$(awk -F= \'/^\\[General\\]$/{g=1;next} /^\\[/{g=0} g && /^ColorScheme=/{print $2; exit}\' "$cfg" 2>/dev/null || true); '
+            + 'curRgb=$(awk -F= \'/^\\[Colors:Window\\]$/{g=1;next} /^\\[/{g=0} g && /^DecorationFocus=/{print $2; exit}\' "$cfg" 2>/dev/null || true); '
             + 'if [ "$cur" != "$want" ]; then QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$want" >/dev/null 2>&1; QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; '
             + 'elif [ "$curRgb" != "$wantRgb" ]; then QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; fi; '
-            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
-            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
-            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
-            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders "$4" && '
-            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency "$5" --notify',
+            + 'curAmb=$(awk -F= \'/^\\[Ambrosia\\]$/{g=1;next} /^\\[/{g=0} g{a[$1]=$2} END{printf "%s|%s|%s|%s|%s", a["HighlightColor"], a["DifferentiateWithoutColor"], a["IncreaseContrast"], a["ShowBorders"], a["ReduceTransparency"]}\' "$cfg" 2>/dev/null || true); '
+            + 'wantAmb="$1|$2|$3|$4|$5"; '
+            + 'if [ "$curAmb" != "$wantAmb" ]; then '
+            + '  kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
+            + '  kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
+            + '  kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
+            + '  kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders "$4" && '
+            + '  kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency "$5" --notify; '
+            + 'fi',
             "sh",
             key,
             Settings.differentiateWithoutColor ? "true" : "false",

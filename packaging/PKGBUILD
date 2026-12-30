@@ -239,6 +239,9 @@ package_ambrosia-shell() {
   install -Dm644 session/plasma-polkit-agent.conf "$units/plasma-polkit-agent.service.d/ambrosia.conf"
   install -Dm644 session/ksplash.conf "$units/plasma-ksplash.service.d/ambrosia.conf"
   install -Dm644 session/plasma-fallback-session-restore.conf "$units/app-org.kde.plasma\\x2dfallback\\x2dsession\\x2drestore@autostart.service.d/ambrosia.conf"
+  install -Dm644 session/kde-baloo.conf "$units/kde-baloo.service.d/ambrosia.conf"
+  install -Dm644 session/kde-baloo-idle-monitor.conf "$units/kde-baloo-idle-monitor.service.d/ambrosia.conf"
+  install -Dm644 session/discover-notifier.conf "$units/app-org.kde.discover.notifier@autostart.service.d/ambrosia.conf"
   # Running shells restart after an upgrade; they don't reload themselves.
   install -Dm644 session/ambrosia-shell-restart.hook -t "$pkgdir/usr/share/libalpm/hooks/"
   install -Dm755 session/ambrosia-shell-restart -t "$pkgdir/usr/share/libalpm/scripts/"
