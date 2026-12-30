@@ -19,6 +19,8 @@ KWin.TabBoxSwitcher {
 
     Binding { target: Theme; property: "reduceMotion"; value: Kirigami.Units.longDuration === 0 }
     property string savedAccent: ""
+    property var snapshotWindows: []
+    property var snapshotSaid: ({})
 
     function loadA11yPrefs() {
         try {
@@ -47,7 +49,13 @@ KWin.TabBoxSwitcher {
             xhr.send();
         } catch (e) {}
     }
-    onVisibleChanged: if (visible) loadA11yPrefs()
+    onVisibleChanged: {
+        if (visible) {
+            snapshotWindows = KWin.Workspace.windows;
+            snapshotSaid = tabBox.badges();
+            loadA11yPrefs();
+        }
+    }
     Component.onCompleted: loadA11yPrefs()
 
     // Asks our module about a desktop file: its app's "name" or "icon". A
@@ -157,17 +165,12 @@ KWin.TabBoxSwitcher {
         delegate: Window {
             // Room round the strip for its shadow.
             readonly property int room: 64
-            // KWin's windows as they are when this opens. (Read once it is
-            // made: the list says nothing when it changes, and a binding
-            // that read it would be warned about each time.)
-            property var windows: []
-            // What the apps say of themselves (refreshed live while the strip is up).
-            property var said: ({})
+            // KWin's windows & badges snapshotted synchronously on tabBox.onVisibleChanged
+            // (avoiding a QML binding warning on non-bindable KWin.Workspace.windows)
+            // so SwitcherStrip resolves app names ("Files") and badges on frame 0.
+            property var windows: tabBox.snapshotWindows
+            property var said: tabBox.snapshotSaid
             property int badgeRev: 0
-            Component.onCompleted: {
-                windows = KWin.Workspace.windows;
-                said = tabBox.badges();
-            }
             Timer {
                 interval: 800
                 repeat: true
@@ -235,8 +238,8 @@ KWin.TabBoxSwitcher {
                 model: tabBox.model
                 currentIndex: tabBox.currentIndex
                 maxWidth: tabBox.screenGeometry.width * 0.9
-                nameOf: entry => tabBox.appName(windows, entry.windowId, entry.caption)
-                tiledOf: entry => tabBox.tiled(windows, entry.windowId)
+                nameOf: entry => { badgeRev; return tabBox.appName(windows, entry.windowId, entry.caption); }
+                tiledOf: entry => { badgeRev; return tabBox.tiled(windows, entry.windowId); }
                 badgeOf: entry => saidBy(entry.windowId)?.count ?? 0
                 progressOf: entry => saidBy(entry.windowId)?.progress ?? -1
                 // macOS Cmd-Tab renders running apps at full opacity even when minimised.

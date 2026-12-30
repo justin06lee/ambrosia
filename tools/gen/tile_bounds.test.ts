@@ -379,4 +379,19 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(swQml).toContain("hiddenOf: entry => false");
         expect(swQml).toContain("tabBox.savedAccent");
     });
+
+    test("Round ADY: Cmd-Tab snapshots Workspace.windows + badges before Instantiator, Music handles raiseRequested, and ambrosia_desktop provides Cmd-H/F11 fallback", () => {
+        const swQml = readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/WindowSwitcher.qml"), "utf8");
+        expect(swQml).not.toContain("property var windows: KWin.Workspace.windows");
+        expect(swQml).toContain("snapshotWindows = KWin.Workspace.windows;");
+        expect(swQml).toContain("snapshotSaid = tabBox.badges();");
+        expect(swQml).toContain("property var windows: tabBox.snapshotWindows");
+        const musicQml = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        expect(musicQml).toContain("function onRaiseRequested() { App.activate(win); }");
+        const desktopJs = readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_desktop/contents/code/main.js"), "utf8");
+        expect(desktopJs).toContain('isEffectLoaded", "ambrosia_windows"');
+        expect(desktopJs).toContain('registerShortcut("Ambrosia Hide App", "Hide the App in Front", "Meta+Ctrl+Alt+H"');
+        expect(desktopJs).toContain('registerShortcut("Ambrosia Hide Others", "Hide Every App but the One in Front", "Meta+Ctrl+Alt+Shift+H"');
+        expect(desktopJs).toContain('registerShortcut("Ambrosia Show Desktop", "Show the Desktop, or the Windows Again", "Meta+Ctrl+Alt+D"');
+    });
 });
