@@ -85,6 +85,22 @@ describe("ISO installer safety & refusal guards (Round ADP)", () => {
     }
   });
 
+  test("Round AEL: kill_mnt_holders checks /proc/{cwd,root,exe,fd} only — never /proc/*/cmdline", () => {
+    const src = readFileSync(INSTALL_SYS, "utf8");
+    const fnStart = src.indexOf("kill_mnt_holders() {");
+    const fnEnd = src.indexOf("\n}\n", fnStart);
+    expect(fnStart).toBeGreaterThan(0);
+    expect(fnEnd).toBeGreaterThan(fnStart);
+    const body = src.slice(fnStart, fnEnd + 3);
+    const codeOnly = body.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+    expect(codeOnly).not.toContain("cmdline");
+    expect(codeOnly).toContain("/proc/[0-9]*/cwd");
+    expect(codeOnly).toContain("/proc/[0-9]*/root");
+    expect(codeOnly).toContain("/proc/[0-9]*/exe");
+    expect(codeOnly).toContain("/proc/[0-9]*/fd");
+    expect(codeOnly).toContain("-lname");
+  });
+
   test("ambrosia-install progress() translates real installer output into monotonic 0..1 progress lines", () => {
     const src = readFileSync(INSTALL, "utf8");
     const start = src.indexOf("progress() {");
