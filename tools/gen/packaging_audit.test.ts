@@ -331,4 +331,20 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(kbDoc).toContain("⌃↑, ⌃↓");
     expect(kbDoc).toContain("Super+Ctrl+Alt+↑");
   });
+
+  test("Round ADX: ambrosia-shell uses Type=notify before session restore and Wallpaper paints synchronously before signalling ready", () => {
+    const shellSvc = readFileSync(join(ROOT, "session/ambrosia-shell.service"), "utf8");
+    expect(shellSvc).toContain("Type=notify");
+    expect(shellSvc).toContain("NotifyAccess=all");
+    expect(shellSvc).toMatch(/After=.*plasma-kwin_wayland\.service/);
+    expect(shellSvc).toMatch(/Before=.*plasma-restoresession\.service/);
+    expect(shellSvc).toMatch(/Before=.*ambrosia-files\.service/);
+    const wpQml = readFileSync(join(ROOT, "shell/Wallpaper.qml"), "utf8");
+    expect(wpQml).toContain("asynchronous: window.firstReady");
+    expect(wpQml).toContain("signal firstPainted()");
+    expect(wpQml).not.toContain('color: "black"');
+    const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+    expect(shellQml).toContain("systemd-notify");
+    expect(shellQml).toContain("visible: root.wallpaperReady");
+  });
 });

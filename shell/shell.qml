@@ -10,6 +10,7 @@ import QtQuick
 import Ambrosia
 
 ShellRoot {
+    id: root
     // The installed shell doesn't reload itself when its files change:
     // pacman replaces them one at a time, and a reload partway through finds
     // no shell.qml and stays down. After an upgrade a pacman hook restarts it
@@ -41,6 +42,31 @@ ShellRoot {
     // menu bar keeps showing the app it opened on.
     Binding { target: Apps; property: "frozen"; value: Popups.kind !== "" || Popups.searchOpen }
 
+    // Hold menu bar, Dock, and systemd session restore (Type=notify) until
+    // the primary wallpaper has decoded and painted its first frame, with a
+    // safety fallback so login never stalls on headless/missing wallpaper.
+    property bool wallpaperReady: false
+    property bool notifiedReady: false
+    function markWallpaperReady() {
+        if (!wallpaperReady) wallpaperReady = true;
+        if (!notifiedReady) readyNotifyTimer.start();
+    }
+    Timer {
+        id: readyNotifyTimer
+        interval: 120
+        onTriggered: {
+            if (root.notifiedReady) return;
+            root.notifiedReady = true;
+            Quickshell.execDetached(["systemd-notify", "--ready"]);
+        }
+    }
+    Timer {
+        id: readyFallbackTimer
+        interval: 4500
+        running: !root.notifiedReady
+        onTriggered: root.markWallpaperReady()
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -48,8 +74,11 @@ ShellRoot {
             id: perScreen
             required property ShellScreen modelData
 
-            Wallpaper { screen: perScreen.modelData }
-            MenuBar { id: bar; screen: perScreen.modelData }
+            Wallpaper {
+                screen: perScreen.modelData
+                onFirstPainted: root.markWallpaperReady()
+            }
+            MenuBar { id: bar; screen: perScreen.modelData; visible: root.wallpaperReady }
             Overlay { home: perScreen.modelData; bar: bar }
             Search { screen: perScreen.modelData; home: perScreen.modelData }
         }
@@ -63,6 +92,7 @@ ShellRoot {
         Dock {
             required property ShellScreen modelData
             screen: modelData
+            visible: root.wallpaperReady
         }
     }
     // Stage Manager side strip (Settings.stageManager).
