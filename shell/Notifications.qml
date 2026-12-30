@@ -44,11 +44,11 @@ Scope {
             }
             anchors { top: true; right: true }
             // Room for the shadow on the left and below; 12pt below bar, 16pt from right edge (macOS 26).
-            // When MenuBar drops to WlrLayer.Top (autohide), add its height since Overlay excludes only Overlay.
-            margins.top: (Settings.menuBarAutohide === "never" ? 0 : Settings.menuBarHeight) + 12
+            // Ignore layer exclusiveZone so the menu bar's zone never double-offsets margins.top.
+            margins.top: Settings.menuBarHeight + 12
             implicitWidth: bannerWidth + Theme.space.s8 + 16
-            implicitHeight: Math.max(1, stack.height + Theme.space.s8)
-            exclusionMode: ExclusionMode.Normal
+            implicitHeight: Math.max(96, stack.height + Theme.space.s8)
+            exclusionMode: ExclusionMode.Ignore
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "ambrosia-notifications"

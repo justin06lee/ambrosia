@@ -263,10 +263,112 @@ finally:
     os.close(fd)
 PY
 
+# Fast KWin ScreenShot2 D-Bus capture (~200 ms vs ~8 s spectacle cold start on software GL).
+cat >"$TMP_DIR/vm-kwin-shot.py" <<'PY'
+import os, struct, sys, threading, zlib
+from gi.repository import Gio, GLib
+
+dst = sys.argv[1]
+bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+rfd, wfd = os.pipe()
+chunks = []
+read_err = []
+
+def drain():
+    try:
+        while True:
+            buf = os.read(rfd, 1 << 20)
+            if not buf:
+                break
+            chunks.append(buf)
+    except Exception as e:
+        read_err.append(e)
+
+reader = threading.Thread(target=drain, daemon=True)
+reader.start()
+try:
+    fd_list = Gio.UnixFDList.new()
+    idx = fd_list.append(wfd)
+    os.close(wfd)
+    wfd = -1
+    opts = {
+        "include-cursor": GLib.Variant("b", False),
+        "native-resolution": GLib.Variant("b", True),
+    }
+    res, _ = bus.call_with_unix_fd_list_sync(
+        "org.kde.KWin",
+        "/org/kde/KWin/ScreenShot2",
+        "org.kde.KWin.ScreenShot2",
+        "CaptureWorkspace",
+        GLib.Variant("(a{sv}h)", (opts, idx)),
+        GLib.VariantType("(a{sv})"),
+        Gio.DBusCallFlags.NONE,
+        10000,
+        fd_list,
+        None,
+    )
+    meta = res.unpack()[0]
+    del fd_list
+    w = int(meta["width"])
+    h = int(meta["height"])
+    stride = int(meta["stride"])
+    fmt = int(meta["format"])
+    reader.join(timeout=10)
+    if read_err:
+        raise read_err[0]
+    raw = b"".join(chunks)
+finally:
+    if wfd >= 0:
+        os.close(wfd)
+    if rfd >= 0:
+        os.close(rfd)
+
+if len(raw) < stride * h:
+    raise RuntimeError(f"short screenshot buffer: {len(raw)} < {stride * h}")
+
+# QImage::Format_RGB32 (4) / ARGB32 (5) / ARGB32_Premultiplied (6) are BGRA in memory on little-endian.
+# QImage::Format_RGBX8888 (16) / RGBA8888 (17) / RGBA8888_Premultiplied (18) are RGBA in memory.
+is_bgra = fmt in (4, 5, 6)
+rows = bytearray()
+row_bytes = w * 4
+for y in range(h):
+    row = memoryview(raw)[y * stride : y * stride + row_bytes]
+    rows.append(0)
+    if is_bgra:
+        # Convert BGRA -> RGB (opaque desktop)
+        out = bytearray(w * 3)
+        out[0::3] = row[2::4]
+        out[1::3] = row[1::4]
+        out[2::3] = row[0::4]
+        rows.extend(out)
+    else:
+        out = bytearray(w * 3)
+        out[0::3] = row[0::4]
+        out[1::3] = row[1::4]
+        out[2::3] = row[2::4]
+        rows.extend(out)
+
+def png_chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+png = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", zlib.compress(bytes(rows), 3)) + png_chunk(b"IEND", b"")
+tmp = dst + ".tmp"
+with open(tmp, "wb") as f:
+    f.write(png)
+os.replace(tmp, dst)
+PY
+
 # Helper script sourced inside the session script
-cat >"$TMP_DIR/vm-helpers.sh" <<'EOF'
+cat >"$TMP_DIR/vm-helpers.sh" <<EOF
+VM_KWIN_SHOT="$TMP_DIR/vm-kwin-shot.py"
+EOF
+cat >>"$TMP_DIR/vm-helpers.sh" <<'EOF'
 vm_shot() {
   local dst="$1"
+  if python3 "$VM_KWIN_SHOT" "$dst" 2>/dev/null; then
+    return 0
+  fi
   QT_QPA_PLATFORM=wayland spectacle -b -n -f -o "$dst" >/dev/null 2>&1
 }
 _vm_ptr() {
