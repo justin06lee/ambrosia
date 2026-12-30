@@ -180,7 +180,17 @@ Window {
     // Reads everything kept; what was deleted thirty days ago goes.
     function load() {
         const made = [], stamp = Date.now();
-        const items = typeof Store.readSummaries === "function" ? Array.from(Store.readSummaries()) : Array.from(Store.read());
+        let items = [];
+        if (typeof Store.readSummariesJson === "function") {
+            try {
+                const parsed = JSON.parse(Store.readSummariesJson());
+                items = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                items = typeof Store.readSummaries === "function" ? Array.from(Store.readSummaries()) : Array.from(Store.read());
+            }
+        } else {
+            items = typeof Store.readSummaries === "function" ? Array.from(Store.readSummaries()) : Array.from(Store.read());
+        }
         const used = [];
         for (let i = 0; i < items.length; ++i) {
             const file = items[i];
@@ -191,6 +201,10 @@ Window {
                 row.key = keyOf(file.folder, file.id);
             if (row.stamp === undefined)
                 row.stamp = file.stamp;
+            if (row.created === undefined)
+                row.created = row.stamp;
+            if (row.modified === undefined)
+                row.modified = row.stamp;
             if (row.folder === Logic.deleted && Logic.expired([row], stamp).length > 0) {
                 Store.remove(file.folder, file.id);
             } else {

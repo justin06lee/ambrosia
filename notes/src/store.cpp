@@ -18,6 +18,14 @@
 #include <QTextDocument>
 #include <QUrl>
 
+#include <algorithm>
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <thread>
+#include <unistd.h>
+#include <vector>
+
 namespace
 {
 const QString home = QStringLiteral("Notes");
@@ -461,6 +469,389 @@ QVariantList Store::readSummaries() const
     return out;
 }
 
+namespace
+{
+void appendJsonEscaped(QByteArray &out, QByteArrayView bytes)
+{
+    out.append('"');
+    const char *p = bytes.data();
+    const qsizetype n = bytes.size();
+    qsizetype run = 0;
+    for (qsizetype i = 0; i < n; ++i) {
+        const unsigned char c = static_cast<unsigned char>(p[i]);
+        if (c >= 0x20 && c != '"' && c != '\\')
+            continue;
+        if (i > run)
+            out.append(p + run, i - run);
+        switch (c) {
+        case '"': out.append("\\\""); break;
+        case '\\': out.append("\\\\"); break;
+        case '\n': out.append("\\n"); break;
+        case '\r': out.append("\\r"); break;
+        case '\t': out.append("\\t"); break;
+        case '\b': out.append("\\b"); break;
+        case '\f': out.append("\\f"); break;
+        default: {
+            static const char hex[] = "0123456789abcdef";
+            char esc[6] = {'\\', 'u', '0', '0', hex[(c >> 4) & 0xF], hex[c & 0xF]};
+            out.append(esc, 6);
+            break;
+        }
+        }
+        run = i + 1;
+    }
+    if (n > run)
+        out.append(p + run, n - run);
+    out.append('"');
+}
+
+void appendJsonString(QByteArray &out, const QString &s)
+{
+    appendJsonEscaped(out, s.toUtf8());
+}
+
+void appendJsonInt(QByteArray &out, qint64 v)
+{
+    char buf[32];
+    const int len = std::snprintf(buf, sizeof(buf), "%lld", static_cast<long long>(v));
+    if (len > 0)
+        out.append(buf, len);
+}
+
+inline qint64 statMtimeMs(const struct stat &st)
+{
+#ifdef __APPLE__
+    return qint64(st.st_mtimespec.tv_sec) * 1000LL + qint64(st.st_mtimespec.tv_nsec) / 1000000LL;
+#else
+    return qint64(st.st_mtim.tv_sec) * 1000LL + qint64(st.st_mtim.tv_nsec) / 1000000LL;
+#endif
+}
+} // namespace
+
+QString Store::readSummariesJson() const
+{
+    const QStringList names = folders();
+    struct FolderInfo {
+        QByteArray path;
+        QByteArray utf8;
+    };
+    std::vector<FolderInfo> folderInfos;
+    folderInfos.reserve(static_cast<size_t>(names.size()));
+    struct FileJob {
+        int folderIdx;
+        QByteArray fileName;
+    };
+    std::vector<FileJob> jobs;
+    jobs.reserve(512);
+    for (const QString &folder : names) {
+        const QByteArray folderPath = QFile::encodeName(dir(folder));
+        DIR *dp = ::opendir(folderPath.constData());
+        if (!dp)
+            continue;
+        const int fidx = static_cast<int>(folderInfos.size());
+        folderInfos.push_back({folderPath, folder.toUtf8()});
+        while (struct dirent *ent = ::readdir(dp)) {
+            const char *fname = ent->d_name;
+            if (fname[0] == '.')
+                continue;
+            const size_t flen = std::strlen(fname);
+            if (flen <= 3 || std::memcmp(fname + flen - 3, ".md", 3) != 0)
+                continue;
+            jobs.push_back({fidx, QByteArray(fname, static_cast<qsizetype>(flen))});
+        }
+        ::closedir(dp);
+    }
+
+    if (jobs.empty())
+        return QStringLiteral("[]");
+
+    struct NoteRec {
+        qint64 modified;
+        QByteArray id;
+        QByteArray json;
+    };
+
+    auto processRange = [&](size_t begin, size_t end, std::vector<NoteRec> &recs) {
+        recs.reserve(end - begin);
+        char stackBuf[8192];
+        QByteArray heapBuf;
+        QByteArray keyBytes;
+        QByteArray out;
+        out.reserve(512);
+        int curFidx = -1;
+        int curDfd = -1;
+
+        for (size_t idx = begin; idx < end; ++idx) {
+            const FileJob &job = jobs[idx];
+            if (job.folderIdx != curFidx) {
+                if (curDfd >= 0)
+                    ::close(curDfd);
+                curFidx = job.folderIdx;
+                curDfd = ::open(folderInfos[static_cast<size_t>(curFidx)].path.constData(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+            }
+            if (curDfd < 0)
+                continue;
+            const char *fname = job.fileName.constData();
+            const qsizetype flen = job.fileName.size();
+            const int fd = ::openat(curDfd, fname, O_RDONLY | O_CLOEXEC);
+            if (fd < 0)
+                continue;
+            struct stat st{};
+            if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size > largest) {
+                ::close(fd);
+                continue;
+            }
+            const qsizetype fsize = static_cast<qsizetype>(st.st_size);
+            char *buf = stackBuf;
+            if (fsize > static_cast<qsizetype>(sizeof(stackBuf))) {
+                heapBuf.resize(fsize);
+                buf = heapBuf.data();
+            }
+            qsizetype got = 0;
+            while (got < fsize) {
+                const ssize_t n = ::read(fd, buf + got, static_cast<size_t>(fsize - got));
+                if (n <= 0)
+                    break;
+                got += n;
+            }
+            ::close(fd);
+
+            const QByteArray &folderUtf8 = folderInfos[static_cast<size_t>(curFidx)].utf8;
+            const qint64 stampMs = statMtimeMs(st);
+            const QByteArrayView idUtf8(fname, flen - 3);
+            QString text = QString::fromUtf8(buf, got);
+            if (text.contains(QLatin1Char('\r'))) {
+                text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+                text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
+            }
+            QList<QStringView> lines = QStringView(text).split(QLatin1Char('\n'));
+            if (!lines.isEmpty() && lines.last().isEmpty())
+                lines.removeLast();
+
+            qint64 created = stampMs, modified = stampMs, del = 0;
+            bool pinned = false, isLocked = false;
+            QString from, lockTitle, lockHint;
+            qsizetype at = 0;
+            if (!lines.isEmpty() && lines[0] == u"---") {
+                qsizetype endHdr = 1;
+                while (endHdr < lines.size() && lines[endHdr] != u"---")
+                    ++endHdr;
+                if (endHdr < lines.size()) {
+                    for (qsizetype k = 1; k < endHdr; ++k) {
+                        const QStringView line = lines[k];
+                        const qsizetype colon = line.indexOf(QLatin1Char(':'));
+                        if (colon <= 0)
+                            continue;
+                        const QStringView key = line.left(colon);
+                        const QStringView val = line.mid(colon + 1).trimmed();
+                        if (key == u"created")
+                            created = static_cast<qint64>(parseIsoTimestamp(val, double(created)));
+                        else if (key == u"modified")
+                            modified = static_cast<qint64>(parseIsoTimestamp(val, double(modified)));
+                        else if (key == u"deleted")
+                            del = static_cast<qint64>(parseIsoTimestamp(val, double(del)));
+                        else if (key == u"pinned")
+                            pinned = (val == u"true");
+                        else if (key == u"folder")
+                            from = val.toString();
+                        else if (key == u"locked")
+                            isLocked = (val == u"true");
+                        else if (key == u"lock-title")
+                            lockTitle = val.toString();
+                        else if (key == u"lock-hint")
+                            lockHint = val.toString();
+                    }
+                    at = endHdr + 1;
+                }
+            }
+
+            out.clear();
+            if (isLocked) {
+                QString lockPayload;
+                for (; at < lines.size(); ++at) {
+                    const QStringView cand = lines[at].trimmed();
+                    if (cand.startsWith(u"v1:")) {
+                        lockPayload = cand.toString();
+                        break;
+                    }
+                }
+                const QString t = lockTitle.isEmpty() ? QStringLiteral("Locked Note") : lockTitle;
+                keyBytes = folderUtf8; keyBytes.append('/'); keyBytes.append(idUtf8.data(), idUtf8.size());
+                out.append("{\"folder\":"); appendJsonEscaped(out, folderUtf8);
+                out.append(",\"id\":"); appendJsonEscaped(out, idUtf8);
+                out.append(",\"key\":"); appendJsonEscaped(out, keyBytes);
+                out.append(",\"stamp\":"); appendJsonInt(out, stampMs);
+                if (created != stampMs) { out.append(",\"created\":"); appendJsonInt(out, created); }
+                if (modified != stampMs) { out.append(",\"modified\":"); appendJsonInt(out, modified); }
+                if (pinned) out.append(",\"pinned\":true");
+                if (del != 0) { out.append(",\"deleted\":"); appendJsonInt(out, del); }
+                if (!from.isEmpty()) { out.append(",\"from\":"); appendJsonString(out, from); }
+                out.append(",\"locked\":true,\"lockHint\":"); appendJsonString(out, lockHint);
+                out.append(",\"lockPayload\":"); appendJsonString(out, lockPayload);
+                out.append(",\"title\":"); appendJsonString(out, t);
+                out.append(",\"snippet\":\"Locked\",\"plain\":"); appendJsonString(out, lockTitle.toLower());
+                out.append('}');
+                recs.push_back({modified, QByteArray(idUtf8.data(), idUtf8.size()), out});
+                continue;
+            }
+
+            bool fallback = false;
+            QString title, snippet;
+            bool hasChecklist = false, hasUnchecked = false;
+            QStringList tags;
+            QSet<QString> seenTags;
+            QString plain;
+            plain.reserve(text.size());
+
+            for (qsizetype i = at; i < lines.size(); ++i) {
+                QStringView line = lines[i];
+                if (hasComplexMarkdown(line)) {
+                    fallback = true;
+                    break;
+                }
+                if (line == u">")
+                    line = {};
+                else if (line.startsWith(u"> "))
+                    line = line.mid(2);
+
+                qsizetype indent = 0;
+                while (indent < line.size() && line[indent] == QLatin1Char(' '))
+                    ++indent;
+                const QStringView trimmedLead = indent >= 2 ? line.mid(qMin((indent / 2) * 2, qsizetype(16))) : line;
+
+                if (trimmedLead.size() >= 6 && trimmedLead.startsWith(u"- [")
+                    && (trimmedLead[3] == QLatin1Char(' ') || trimmedLead[3] == QLatin1Char('x') || trimmedLead[3] == QLatin1Char('X'))
+                    && trimmedLead[4] == QLatin1Char(']') && trimmedLead[5] == QLatin1Char(' ')) {
+                    hasChecklist = true;
+                    if (trimmedLead[3] == QLatin1Char(' '))
+                        hasUnchecked = true;
+                    line = trimmedLead.mid(6);
+                } else if (line.startsWith(u"# ")) {
+                    line = line.mid(2);
+                } else if (line.startsWith(u"## ")) {
+                    line = line.mid(3);
+                } else if (line.startsWith(u"### ")) {
+                    line = line.mid(4);
+                } else if (trimmedLead.startsWith(u"- ") || trimmedLead.startsWith(u"\u2022 ")) {
+                    line = trimmedLead.mid(2);
+                } else if (!trimmedLead.isEmpty() && trimmedLead[0].isDigit()) {
+                    qsizetype d = 0;
+                    while (d < trimmedLead.size() && trimmedLead[d].isDigit())
+                        ++d;
+                    if (d + 1 < trimmedLead.size() && trimmedLead[d] == QLatin1Char('.') && trimmedLead[d + 1] == QLatin1Char(' '))
+                        line = trimmedLead.mid(d + 2);
+                }
+
+                if (line.contains(QLatin1Char('#')))
+                    scanTags(line, tags, seenTags);
+
+                if (i > at)
+                    plain.append(QLatin1Char('\n'));
+                plain.append(line);
+
+                if (title.isEmpty() || snippet.isEmpty()) {
+                    const QString cleaned = line.toString().remove(QChar(0xFFFC)).simplified();
+                    if (!cleaned.isEmpty()) {
+                        if (title.isEmpty())
+                            title = cleaned;
+                        else
+                            snippet = cleaned;
+                    }
+                }
+            }
+
+            if (fallback) {
+                out.append("{\"fallback\":true,\"folder\":"); appendJsonEscaped(out, folderUtf8);
+                out.append(",\"id\":"); appendJsonEscaped(out, idUtf8);
+                out.append(",\"text\":"); appendJsonString(out, text);
+                out.append(",\"stamp\":"); appendJsonInt(out, stampMs);
+                out.append('}');
+                recs.push_back({modified, QByteArray(idUtf8.data(), idUtf8.size()), out});
+                continue;
+            }
+
+            plain.remove(QChar(0xFFFC));
+            keyBytes = folderUtf8; keyBytes.append('/'); keyBytes.append(idUtf8.data(), idUtf8.size());
+            out.append("{\"folder\":"); appendJsonEscaped(out, folderUtf8);
+            out.append(",\"id\":"); appendJsonEscaped(out, idUtf8);
+            out.append(",\"key\":"); appendJsonEscaped(out, keyBytes);
+            out.append(",\"stamp\":"); appendJsonInt(out, stampMs);
+            if (created != stampMs) { out.append(",\"created\":"); appendJsonInt(out, created); }
+            if (modified != stampMs) { out.append(",\"modified\":"); appendJsonInt(out, modified); }
+            if (pinned) out.append(",\"pinned\":true");
+            if (del != 0) { out.append(",\"deleted\":"); appendJsonInt(out, del); }
+            if (!from.isEmpty()) { out.append(",\"from\":"); appendJsonString(out, from); }
+            out.append(",\"title\":");
+            appendJsonString(out, title.isEmpty() ? QStringLiteral("New Note") : title);
+            out.append(",\"snippet\":");
+            appendJsonString(out, snippet.isEmpty() ? QStringLiteral("No additional text") : snippet);
+            out.append(",\"plain\":"); appendJsonString(out, plain.toLower());
+            if (!tags.isEmpty()) {
+                out.append(",\"tags\":[");
+                for (qsizetype ti = 0; ti < tags.size(); ++ti) {
+                    if (ti > 0) out.append(',');
+                    appendJsonString(out, tags[ti]);
+                }
+                out.append(']');
+            }
+            if (hasChecklist) out.append(",\"hasChecklist\":true");
+            if (hasUnchecked) out.append(",\"hasUnchecked\":true");
+            out.append('}');
+            recs.push_back({modified, QByteArray(idUtf8.data(), idUtf8.size()), out});
+        }
+        if (curDfd >= 0)
+            ::close(curDfd);
+    };
+
+    const unsigned hw = std::thread::hardware_concurrency();
+    const size_t workers = jobs.size() >= 64 ? std::clamp<size_t>(hw ? hw : 4, 2, 8) : 1;
+    std::vector<NoteRec> all;
+    all.reserve(jobs.size());
+    if (workers <= 1) {
+        processRange(0, jobs.size(), all);
+    } else {
+        std::vector<std::vector<NoteRec>> chunks(workers);
+        std::vector<std::thread> threads;
+        threads.reserve(workers);
+        const size_t per = (jobs.size() + workers - 1) / workers;
+        for (size_t t = 0; t < workers; ++t) {
+            const size_t b = t * per;
+            const size_t e = std::min(jobs.size(), b + per);
+            if (b >= e)
+                continue;
+            threads.emplace_back([&, b, e, t]() { processRange(b, e, chunks[t]); });
+        }
+        for (auto &th : threads)
+            th.join();
+        for (auto &c : chunks) {
+            for (auto &rec : c)
+                all.push_back(std::move(rec));
+        }
+    }
+
+    // Pre-sort by default Notes order (modified desc, id asc) in native C++ so
+    // QML's notes.mjs sorted() hits its O(N) already-sorted fast path on startup.
+    std::sort(all.begin(), all.end(), [](const NoteRec &a, const NoteRec &b) {
+        if (a.modified != b.modified)
+            return a.modified > b.modified;
+        return a.id < b.id;
+    });
+
+    qsizetype total = 2;
+    for (const NoteRec &r : all)
+        total += r.json.size() + 1;
+    QByteArray out;
+    out.reserve(total);
+    out.append('[');
+    for (size_t i = 0; i < all.size(); ++i) {
+        if (i > 0)
+            out.append(',');
+        out.append(all[i].json);
+    }
+    out.append(']');
+    return QString::fromUtf8(out);
+}
+
 QVariantList Store::stamps() const
 {
     QVariantList notes;
@@ -571,9 +962,12 @@ bool Store::renameFolder(const QString &from, const QString &to)
 
 int Store::prune(const QStringList &used)
 {
+    const QDir dir(attachments());
+    if (!dir.exists())
+        return 0;
     int gone = 0;
     const QDateTime old = QDateTime::currentDateTime().addDays(-1);
-    const QFileInfoList files = QDir(attachments()).entryInfoList(QDir::Files | QDir::Hidden);
+    const QFileInfoList files = dir.entryInfoList(QDir::Files | QDir::Hidden);
     for (const QFileInfo &info : files) {
         if (used.contains(info.fileName()) || info.lastModified() > old)
             continue;

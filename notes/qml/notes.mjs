@@ -1282,10 +1282,25 @@ function dateOf(row, by) {
 
 export function sorted(rows, by) {
     const copy = rows.slice();
-    if (by === "title")
+    const n = copy.length;
+    if (n <= 1)
+        return copy;
+    if (by === "title") {
         copy.sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : (Number(b.modified) || 0) - (Number(a.modified) || 0));
-    else
-        copy.sort((a, b) => (Number(dateOf(b, by)) || 0) - (Number(dateOf(a, by)) || 0) || (a.id < b.id ? -1 : 1));
+    } else {
+        const useCreated = by === "created";
+        let inOrder = true;
+        for (let i = 1; i < n; ++i) {
+            const pa = Number(useCreated ? copy[i - 1].created : copy[i - 1].modified) || 0;
+            const pb = Number(useCreated ? copy[i].created : copy[i].modified) || 0;
+            if (pa < pb || (pa === pb && copy[i - 1].id > copy[i].id)) {
+                inOrder = false;
+                break;
+            }
+        }
+        if (!inOrder)
+            copy.sort((a, b) => (Number(useCreated ? b.created : b.modified) || 0) - (Number(useCreated ? a.created : a.modified) || 0) || (a.id < b.id ? -1 : 1));
+    }
     return copy;
 }
 
