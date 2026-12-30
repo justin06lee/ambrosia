@@ -468,4 +468,19 @@ sys.exit(rc)
     expect(shellQml).toContain("rm -f -- \"$fifo\"");
     expect(shellQml).toContain("EXIT INT TERM HUP PIPE");
   });
+
+  test("Round AEW: ISO profile packages ambrosia-desktop + plymouth with Theme=ambrosia and quiet splash in both BIOS and UEFI entries", () => {
+    const pkgs = readFileSync(join(ROOT, "iso/packages.x86_64"), "utf8");
+    const plymouthConf = readFileSync(join(ROOT, "iso/airootfs/etc/plymouth/plymouthd.conf"), "utf8");
+    const mkinit = readFileSync(join(ROOT, "iso/airootfs/etc/mkinitcpio.conf.d/archiso.conf"), "utf8");
+    const syslinux = readFileSync(join(ROOT, "iso/syslinux/archiso_sys-linux.cfg"), "utf8");
+    const uefiEntry = readFileSync(join(ROOT, "iso/efiboot/loader/entries/01-archiso-linux.conf"), "utf8");
+
+    expect(pkgs).toMatch(/^ambrosia-desktop$/m);
+    expect(pkgs).toMatch(/^plymouth$/m);
+    expect(plymouthConf).toMatch(/^Theme=ambrosia$/m);
+    expect(mkinit).toMatch(/HOOKS=\([^)]*\budev\s+plymouth\b/);
+    expect(syslinux).toContain("quiet splash");
+    expect(uefiEntry).toContain("quiet splash");
+  });
 });
