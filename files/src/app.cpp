@@ -59,6 +59,9 @@
 #include <vector>
 
 App *App::s_instance = nullptr;
+namespace {
+QList<QJsonObject> s_pendingRestore; // queued by restoreAsync, not yet opened
+}
 
 void App::tell(QVariantMap what, std::function<void(const QString &role, const QString &typed)> then)
 {
@@ -456,6 +459,8 @@ void App::left(QQuickWindow *window)
     if (leaving && kitReopens()) {
         m_leaving.append(keptOf(window));
         m_forget.start();
+    } else if (leaving) {
+        s_pendingRestore.clear();
     }
     if (leaving)
         keep();
@@ -472,6 +477,10 @@ void App::keep()
     }
     for (const QJsonObject &gone : std::as_const(m_leaving))
         windows.append(gone);
+    // Preserve un-opened Finder windows queued in restoreAsync() so logging out,
+    // rebooting, or losing power mid-restore never drops remaining windows.
+    for (const QJsonObject &pending : std::as_const(s_pendingRestore))
+        windows.append(pending);
     const QString path = keptPath();
     QDir().mkpath(QFileInfo(path).path());
     QSaveFile file(path);
@@ -591,15 +600,15 @@ void App::restoreAsync(bool activateLast, std::function<void(int)> done)
             done(0);
         return;
     }
+    s_pendingRestore = *entries;
     struct State {
-        int index = 0;
         int came = 0;
         QPointer<QQuickWindow> last;
     };
     auto state = std::make_shared<State>();
     auto step = std::make_shared<std::function<void()>>();
-    *step = [this, entries, state, step, activateLast, done = std::move(done)]() mutable {
-        if (state->index >= entries->size()) {
+    *step = [this, state, step, activateLast, done = std::move(done)]() mutable {
+        if (s_pendingRestore.isEmpty()) {
             if (activateLast && state->last && !m_options.bench && m_options.grab.isEmpty()) {
                 QPointer<QQuickWindow> last = state->last;
                 if (last->isVisible() && last->visibility() != QWindow::Minimized) {
@@ -613,7 +622,7 @@ void App::restoreAsync(bool activateLast, std::function<void(int)> done)
             *step = nullptr;
             return;
         }
-        const QJsonObject kept = entries->at(state->index++);
+        const QJsonObject kept = s_pendingRestore.takeFirst();
         const QJsonArray tabs = kept.value(QLatin1String("tabs")).toArray();
         const int at = kept.value(QLatin1String("tabAt")).toInt();
         const QJsonObject front = tabs.at(at).toObject();

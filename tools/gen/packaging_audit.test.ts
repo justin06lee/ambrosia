@@ -449,7 +449,7 @@ sys.exit(rc)
     }
   });
 
-  test("Round AEJ: glass.cpp identifies Spotlight strictly via LayerShellV1 'ambrosia-search' scope, checks shell PID liveness, and caps capture at 600ms", () => {
+  test("Round AEJ/AEU: glass.cpp identifies Spotlight strictly via LayerShellV1 'ambrosia-search' scope, checks shell PID liveness, and runs the 200ms watchdog with 1.2s hang / 6s hard caps", () => {
     const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
     const glassH = readFileSync(join(ROOT, "glass/effect/glass.h"), "utf8");
     const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
@@ -460,7 +460,9 @@ sys.exit(rc)
     expect(glassCpp).toContain("m_searchSurfaces.contains(surf)");
     expect(glassCpp).toContain("isShellAlive()");
     expect(glassCpp).toContain("state != 'T' && state != 't' && state != 'Z'");
-    expect(glassCpp).toContain("m_searchCaptureTimer.start(600)");
+    expect(glassCpp).toContain("m_searchCaptureTimer.setInterval(200)");
+    expect(glassCpp).toContain("elapsedMs >= 6000 || (!acked && idleMs >= 1200)");
+    expect(glassCpp).toContain("flushPendingSearchCmds()");
     expect(glassH).toContain("m_searchSurfaces");
     expect(shellQml).toContain('printf "%s\\\\n" "$line" || break');
     expect(shellQml).toContain("rm -f -- \"$fifo\"");
