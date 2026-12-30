@@ -483,4 +483,42 @@ sys.exit(rc)
     expect(syslinux).toContain("quiet splash");
     expect(uefiEntry).toContain("quiet splash");
   });
+
+  test("Round AFC: at-spi-dbus-bus drop-in cleans orphaned org.a11y.atspi.Registry units on Ambrosia logout and skips non-Ambrosia sessions", () => {
+    const conf = readFileSync(join(ROOT, "session/at-spi-dbus-bus.conf"), "utf8");
+    expect(PKGBUILD).toContain("session/at-spi-dbus-bus.conf");
+    expect(PKGBUILD).toContain("at-spi-dbus-bus.service.d/ambrosia.conf");
+    const m = conf.match(/^ExecStopPost=-\/bin\/sh -c '(.+)'$/m);
+    expect(m).not.toBeNull();
+    expect(m![1]!).toContain("$$XDG_SESSION_DESKTOP");
+    const cmd = m![1]!.replace(/\$\$/g, "$");
+
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-afc-"));
+    try {
+      const fakeBin = join(tmp, "bin");
+      mkdirSync(fakeBin, { recursive: true });
+      const logFile = join(tmp, "systemctl.log");
+      writeFileSync(
+        join(fakeBin, "systemctl"),
+        `#!/bin/sh\necho "$@" >> "${logFile}"\n`,
+        { mode: 0o755 },
+      );
+
+      // Refused / passthrough case: non-Ambrosia session must NOT touch at-spi registry units
+      const rOther = spawnSync("/bin/sh", ["-c", cmd], {
+        env: { PATH: `${fakeBin}:${process.env.PATH}`, XDG_SESSION_DESKTOP: "KDE" },
+      });
+      expect(rOther.status).toBe(0);
+      expect(existsSync(logFile)).toBe(false);
+
+      // Accepted case: Ambrosia logout stops orphaned dbus-*-org.a11y.atspi.Registry@*.service units
+      const rAmb = spawnSync("/bin/sh", ["-c", cmd], {
+        env: { PATH: `${fakeBin}:${process.env.PATH}`, XDG_SESSION_DESKTOP: "ambrosia" },
+      });
+      expect(rAmb.status).toBe(0);
+      expect(readFileSync(logFile, "utf8")).toContain("--user stop dbus-*-org.a11y.atspi.Registry@*.service");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
