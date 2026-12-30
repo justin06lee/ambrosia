@@ -198,7 +198,7 @@ Item {
             items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "--", "mailto:"]); } });
             if (nc.mailSummary.unreadCount > 0)
                 items.push({ text: "Mark All Inbox Read", action: () => nc.markMailRead("") });
-            items.push({ text: "Open Mail", action: () => { Popups.close(); Session.launch("org.ambrosia.mail"); } });
+            items.push({ text: "Open Mail", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.mail"); } });
         }
         else if (widgetId === "photos") {
             const cur = nc.featuredPhotos[nc.photoIndex];
@@ -206,7 +206,7 @@ Item {
                 items.push({ text: "Next Featured Photo", action: () => { if (nc.featuredPhotos.length > 0) nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
             if (cur && cur.path)
                 items.push({ text: "Set Desktop Picture", action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
-            items.push({ text: "Open Photos", action: () => { Popups.close(); Session.launch("org.ambrosia.photos"); } });
+            items.push({ text: "Open Photos", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.photos"); } });
         }
         else if (widgetId === "music") {
             const p = nc.activePlayer;
@@ -218,7 +218,7 @@ Item {
                     items.push({ text: "Previous Track", action: () => p.previous() });
                 items.push({ separator: true });
             }
-            items.push({ text: "Open Music", action: () => { Popups.close(); Session.launch("org.ambrosia.music"); } });
+            items.push({ text: "Open Music", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.music"); } });
         }
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
@@ -2211,7 +2211,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { Popups.close(); Session.launch("org.ambrosia.notes"); }
+            onClicked: { Popups.close(); Apps.activateEntry("org.ambrosia.notes"); }
         }
 
         // Amber macOS Notes widget top strip.
@@ -2339,7 +2339,7 @@ Item {
                             if (nRow.modelData.path)
                                 Session.run(["ambrosia-notes", "--", nRow.modelData.path]);
                             else
-                                Session.launch("org.ambrosia.notes");
+                                Apps.activateEntry("org.ambrosia.notes");
                         }
                     }
                 }
@@ -2376,7 +2376,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { Popups.close(); Session.launch("org.ambrosia.mail"); }
+            onClicked: { Popups.close(); Apps.activateEntry("org.ambrosia.mail"); }
         }
 
         // Blue macOS Mail widget top strip.
@@ -2536,7 +2536,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             Popups.close();
-                            Session.launch("org.ambrosia.mail");
+                            Apps.activateEntry("org.ambrosia.mail");
                         }
                     }
                 }
@@ -2576,7 +2576,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 Popups.close();
-                Session.launch("org.ambrosia.music");
+                Apps.activateEntry("org.ambrosia.music");
             }
         }
 
@@ -2772,7 +2772,7 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 Popups.close();
-                Session.launch("org.ambrosia.photos");
+                Apps.activateEntry("org.ambrosia.photos");
             }
         }
 

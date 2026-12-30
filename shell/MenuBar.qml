@@ -296,7 +296,7 @@ PanelWindow {
         if (Apps.activeName === "") return [
             { text: "About Files", action: () => Session.run(["ambrosia-files"]) },
             { separator: true },
-            { text: "New Window", shortcut: "⌘N", action: () => Session.launch("org.ambrosia.files") },
+            { text: "New Window", shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
             { separator: true },
             { text: "Settings…", shortcut: "⌘,", action: () => Session.settings() },
             { separator: true },
@@ -700,7 +700,7 @@ PanelWindow {
         const home = Quickshell.env("HOME") || "";
         const desk = home ? (home + "/Desktop") : "";
         return [
-            { text: "New Files Window", shortcut: "⌘N", action: () => Session.launch("org.ambrosia.files") },
+            { text: "New Files Window", shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
             { text: "New Folder", shortcut: "⇧⌘N", action: () => {
                 if (!desk) return;
                 Quickshell.execDetached(["sh", "-c",

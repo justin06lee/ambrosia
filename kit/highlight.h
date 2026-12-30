@@ -39,6 +39,9 @@
 
 inline QString kitConfigDir()
 {
+    const QString xdg = qEnvironmentVariable("XDG_CONFIG_HOME").trimmed();
+    if (!xdg.isEmpty())
+        return xdg;
     const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     return cfg.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfg;
 }

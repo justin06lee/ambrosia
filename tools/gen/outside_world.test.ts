@@ -1012,4 +1012,104 @@ int main(int argc, char **argv) {
         },
         30000,
     );
+
+    test(
+        "Round ADR: kitShellActivateApp writes to private 0600 FIFO non-blocking and refuses missing reader, regular file, symlink, and bad appId",
+        () => {
+            const flags = pkgFlags(["Qt6Core", "Qt6Gui"]);
+            if (!flags) return;
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-adr-fifo-"));
+            try {
+                const src = join(tmp, "adr_fifo.cpp");
+                const bin = join(tmp, "adr_fifo");
+                writeFileSync(
+                    src,
+                    `#include <QGuiApplication>
+#include <cstdio>
+#include <cstring>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "kit/kwin_compat.h"
+
+int main(int argc, char **argv) {
+    QGuiApplication app(argc, argv);
+    const QByteArray rt = qgetenv("XDG_RUNTIME_DIR");
+    const QByteArray fifo = rt + "/ambrosia-shell.cmd";
+
+    // 1. Missing FIFO -> returns false non-blocking
+    if (kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"))) {
+        std::fprintf(stderr, "expected false when FIFO missing\\n");
+        return 10;
+    }
+    // 2. Regular file at FIFO path -> refused
+    {
+        const int rfd = ::open(fifo.constData(), O_CREAT | O_WRONLY | O_TRUNC, 0600);
+        if (rfd >= 0) ::close(rfd);
+        if (kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"))) {
+            std::fprintf(stderr, "expected false for regular file\\n");
+            return 11;
+        }
+        ::unlink(fifo.constData());
+    }
+    // 3. Real FIFO with NO reader -> O_NONBLOCK ENXIO, returns false immediately
+    if (::mkfifo(fifo.constData(), 0600) != 0) return 12;
+    if (kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"))) {
+        std::fprintf(stderr, "expected false when FIFO has no reader\\n");
+        return 13;
+    }
+    // 4. Symlink pointing to real FIFO -> O_NOFOLLOW refuses
+    const QByteArray realFifo = rt + "/real.fifo";
+    ::rename(fifo.constData(), realFifo.constData());
+    if (::symlink(realFifo.constData(), fifo.constData()) != 0) return 14;
+    const int rdReal = ::open(realFifo.constData(), O_RDWR | O_NONBLOCK);
+    if (kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"))) {
+        std::fprintf(stderr, "expected false for symlink\\n");
+        return 15;
+    }
+    ::close(rdReal);
+    ::unlink(fifo.constData());
+    ::rename(realFifo.constData(), fifo.constData());
+
+    // 5. Real FIFO with reader open -> refuses bad appId (newline/slash/empty), accepts valid + sanitizes title
+    const int rd = ::open(fifo.constData(), O_RDWR | O_NONBLOCK);
+    if (rd < 0) return 16;
+    if (kitShellActivateApp(QStringLiteral("")) || kitShellActivateApp(QStringLiteral("bad/id"))
+        || kitShellActivateApp(QStringLiteral("bad\\nid"))) {
+        std::fprintf(stderr, "expected false for invalid appId\\n");
+        return 17;
+    }
+    if (!kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"), QStringLiteral("Work\\tPlan\\n2026"))) {
+        std::fprintf(stderr, "expected true for valid FIFO write\\n");
+        return 18;
+    }
+    char buf[256] = {};
+    const ssize_t n = ::read(rd, buf, sizeof(buf) - 1);
+    ::close(rd);
+    if (n <= 0 || std::string(buf, size_t(n)) != "activateApp\\torg.ambrosia.calendar\\tWork Plan 2026\\n") {
+        std::fprintf(stderr, "unexpected FIFO payload: '%s'\\n", buf);
+        return 19;
+    }
+    std::printf("ADR_FIFO_OK\\n");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync("c++", ["-std=c++20", "-O1", `-I${ROOT}`, src, ...flags, "-o", bin], { encoding: "utf8", timeout: 30000 });
+                if (comp.status !== 0) throw new Error(`c++ adr_fifo failed: ${comp.stderr}`);
+                const rt = join(tmp, "rt");
+                mkdirSync(rt, { recursive: true });
+                const run = spawnSync(bin, [], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                    env: { ...process.env, XDG_RUNTIME_DIR: rt, QT_QPA_PLATFORM: "offscreen" },
+                });
+                if (run.status !== 0) throw new Error(`adr_fifo failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain("ADR_FIFO_OK");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/kwin_compat.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/share.h"
 #include "../../kit/wallpaper.h"
@@ -371,7 +372,7 @@ QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVar
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     window->setProperty("first", m_first);
     m_first = false;
-    KWindowSystem::activateWindow(window);
+    kitActivateWindow(window);
     remember();
     Q_EMIT windowsChanged();
     return window;
@@ -621,11 +622,7 @@ void App::openInfo(const QUrl &url)
     m_infos.removeAll(nullptr);
     for (const QPointer<QQuickWindow> &window : std::as_const(m_infos)) {
         if (window->property("url").toUrl() == url) {
-            if (window->visibility() == QWindow::Minimized)
-                window->showNormal();
-            window->raise();
-            window->requestActivate();
-            KWindowSystem::activateWindow(window);
+            kitActivateWindow(window);
             return;
         }
     }
@@ -1146,8 +1143,27 @@ void App::Open(const QStringList &urls)
         }
         return;
     }
-    if (urls.isEmpty())
+    if (urls.size() == 1 && urls.first() == QLatin1String("ambrosia:new-window")) {
         openWindow(Prefs::instance()->newWindowUrl());
+        return;
+    }
+    if (urls.isEmpty()) {
+        m_windows.removeAll(nullptr);
+        QQuickWindow *target = nullptr;
+        for (int i = m_windows.size() - 1; i >= 0; --i) {
+            QQuickWindow *w = m_windows.at(i);
+            if (w && (w->isVisible() || w->visibility() == QWindow::Minimized)) {
+                if (!target || (target->visibility() == QWindow::Minimized && w->visibility() != QWindow::Minimized))
+                    target = w;
+            }
+        }
+        if (target) {
+            kitActivateWindow(target);
+            return;
+        }
+        openWindow(Prefs::instance()->newWindowUrl());
+        return;
+    }
     for (const QString &url : urls)
         openWindow(QUrl(url));
 }

@@ -530,7 +530,7 @@ PanelWindow {
         { title: "New TextEdit Document", detail: "TextEdit Action", icon: "org.ambrosia.textedit", quickKey: "nt", keywords: ["new document", "textedit", "write", "rtf"], run: () => Session.run(["ambrosia-textedit", "--new"]) },
         { title: "New Reminder", detail: "Reminders Action", icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders", "--new"]) },
         { title: "New Calendar Event", detail: "Calendar Action", icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar", "--new"]) },
-        { title: "New Files Window", detail: "Files Action", icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files"]) },
+        { title: "New Files Window", detail: "Files Action", icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files", "--new-window"]) },
         { title: "Mission Control", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "mc", keywords: ["mission control", "spaces", "expose", "overview", "windows"], run: () => Apps.missionControl() },
         { title: "Application Windows", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "ae", keywords: ["app expose", "application windows", "expose", "spread"], run: () => Apps.kwin("Ambrosia App Windows") },
         { title: "Tile Window to Left of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tl", keywords: ["tile left", "snap left", "left half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Left") },
@@ -597,7 +597,7 @@ PanelWindow {
                 const name = entry.name.toLowerCase();
                 const rank = q === "" ? 1 : score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
                 if (q === "" || rank > 0)
-                    found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank, open: () => Session.launch(entry.id) });
+                    found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank, open: () => Apps.activateEntry(entry.id) });
             }
             found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
             return found.slice(0, maxRows);
@@ -779,7 +779,7 @@ PanelWindow {
         const sysHit = (conv !== null || quickInfo !== null || off.includes("calculator")) ? null : Convert.matchSystemStatusQuery(query.trim(), sysStatus);
         if (sysHit !== null) {
             const sysAction = sysHit.kind === "memory"
-                ? () => Session.launch("org.ambrosia.activitymonitor")
+                ? () => Apps.activateEntry("org.ambrosia.activitymonitor")
                 : sysHit.kind === "disk"
                     ? () => Session.settings("storage")
                     : () => Session.copyText(sysHit.copyValue);
@@ -895,7 +895,7 @@ PanelWindow {
             const name = entry.name.toLowerCase();
             const rank = score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
             if (rank > 0)
-                found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank: rank + 0.5, open: () => Session.launch(entry.id) });
+                found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank: rank + 0.5, open: () => Apps.activateEntry(entry.id) });
         }
         for (const [id, title, keywords] of off.includes("settings") ? [] : panes) {
             const name = title.toLowerCase().replace("‑", "-");
@@ -946,13 +946,13 @@ PanelWindow {
                 const item = scoredLocal[li].item;
                 const rank = scoredLocal[li].rank;
                 if (item.kind === "note") {
-                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", "--", item.extra]) : Session.launch("org.ambrosia.notes") });
+                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", "--", item.extra]) : Apps.activateEntry("org.ambrosia.notes") });
                 } else if (item.kind === "event") {
-                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.calendar") });
+                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Apps.activateEntry("org.ambrosia.calendar") });
                 } else if (item.kind === "reminder") {
-                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.reminders", category: "Reminders", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.reminders") });
+                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.reminders", category: "Reminders", rank: rank - 0.1, open: () => Apps.activateEntry("org.ambrosia.reminders") });
                 } else if (item.kind === "mail") {
-                    found.push({ name: item.title, detail: "Mail · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Session.launch("org.ambrosia.mail") });
+                    found.push({ name: item.title, detail: "Mail · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Apps.activateEntry("org.ambrosia.mail") });
                 } else if (item.kind === "contact") {
                     const safeAddr = String(item.extra || "").trim().replace(/[?#&\s]/g, encodeURIComponent);
                     found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "--", "mailto:" + safeAddr]) });

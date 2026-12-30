@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/kwin_compat.h"
 #include "../../kit/speech.h"
 #include "../../kit/titlebar.h"
 
@@ -258,15 +259,7 @@ void App::shown(QQuickWindow *window)
 
 void App::activate(QQuickWindow *window)
 {
-    if (!window)
-        return;
-    if (window->visibility() == QWindow::Minimized)
-        window->showNormal();
-    else if (!window->isVisible())
-        window->show();
-    window->raise();
-    window->requestActivate();
-    KWindowSystem::activateWindow(window);
+    kitActivateWindow(window);
 }
 
 void App::zoom(QQuickWindow *window)

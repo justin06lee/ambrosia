@@ -553,7 +553,7 @@ Item {
             return;
         }
         if (cmd && !shift && !alt && !((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier)) && event.key === Qt.Key_N) {
-            Session.launch("org.ambrosia.files");
+            Session.run(["ambrosia-files", "--new-window"]);
             event.accepted = true;
             return;
         }
