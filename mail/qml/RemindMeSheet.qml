@@ -599,6 +599,8 @@ Item {
             width: 66; height: 24
             radius: 6
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : root.fieldRim
@@ -648,6 +650,8 @@ Item {
             radius: 5.5
             enabled: root.canSchedule
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: root.confirmLabel || "Schedule"
             opacity: root.canSchedule ? 1.0 : 0.45
             color: schedMa.pressed && root.canSchedule ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)

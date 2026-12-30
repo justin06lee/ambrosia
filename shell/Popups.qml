@@ -65,6 +65,8 @@ Singleton {
 
     // Left or right arrow in an open menu: the menu bar opens its neighbor.
     signal step(int direction)
+    // Ctrl+F2 / `ambrosia menu-bar`: open the menu bar for keyboard-only use.
+    signal openMenuBar(var screen)
 
     // What a menu is made of: rows of ours (a list, or a function that
     // builds one as it opens), an app's own menu (its handle), or an

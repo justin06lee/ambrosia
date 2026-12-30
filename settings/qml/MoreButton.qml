@@ -17,6 +17,18 @@ Rectangle {
     Accessible.role: Accessible.ButtonMenu
     Accessible.name: qsTr("More")
     Keys.onSpacePressed: clicked()
+    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } clicked(); e.accepted = true; }
+    Keys.onEnterPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } clicked(); e.accepted = true; }
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2
+        radius: button.radius + 2
+        color: "transparent"
+        border.width: 2
+        border.color: Look.focusRing
+    }
 
     Label {
         x: 14

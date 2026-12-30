@@ -9,6 +9,7 @@ Rectangle {
 
     property var items: [] // [{text, value}]
     property var current
+    property string accessibleLabel: ""
     signal chosen(var value)
 
     implicitWidth: Look.boxWidth - 2 * Look.boxPadding
@@ -21,6 +22,7 @@ Rectangle {
         : "transparent"
     activeFocusOnTab: true
     Accessible.role: Accessible.PageTabList
+    Accessible.name: accessibleLabel || (parent && parent.parent && parent.parent.label ? String(parent.parent.label) : (items && items.length > 0 ? items.map(it => it.text).join(" / ") : qsTr("Options")))
 
     function step(delta) {
         if (!items || items.length < 2) return;

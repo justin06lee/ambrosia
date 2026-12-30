@@ -1,0 +1,12 @@
+# Ctrl+F2 moves keyboard focus to the menu bar (macOS ^F2 parity), opening
+# the Ambrosia menu so Left/Right/Up/Down/Return/Escape navigate every menu
+# without a mouse.
+[Desktop Entry]
+Type=Application
+Name=Move Focus to Menu Bar
+Comment=Open the menu bar for keyboard navigation
+Icon=org.ambrosia.settings
+Exec=/usr/bin/ambrosia menu-bar
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Ctrl+F2

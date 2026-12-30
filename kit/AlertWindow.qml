@@ -300,6 +300,15 @@ Window {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: alert.showSecret = !alert.showSecret
                         }
+                        Rectangle {
+                            visible: parent.activeFocus
+                            anchors.fill: parent
+                            anchors.margins: -2
+                            radius: 4
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.accent.bg
+                        }
                     }
                 }
                 Item { width: 1; height: 15.5 }

@@ -7949,9 +7949,14 @@ QtObject {
             );
             writeFileSync(
                 join(qsIoDir, "qmldir"),
-                "module Quickshell.Io\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\nsingleton FileViewError 1.0 FileViewError.qml\n",
+                "module Quickshell.Io\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\nProcess 1.0 Process.qml\nStdioCollector 1.0 StdioCollector.qml\nsingleton FileViewError 1.0 FileViewError.qml\n",
             );
             writeFileSync(join(qsIoDir, "FileViewError.qml"), "pragma Singleton\nimport QtQuick\nQtObject { enum Code { FileNotFound = 2 } }\n");
+            writeFileSync(join(qsIoDir, "StdioCollector.qml"), "import QtQuick\nQtObject { property string text: '' }\n");
+            writeFileSync(
+                join(qsIoDir, "Process.qml"),
+                "import QtQuick\nQtObject { property bool running: false; property var command: []; property var stdout: null; signal exited(int exitCode, int exitStatus) }\n",
+            );
             writeFileSync(
                 join(qsIoDir, "JsonAdapter.qml"),
                 `import QtQuick

@@ -90,6 +90,8 @@ Rectangle {
         renderType: Text.NativeRendering
         selectByMouse: true
         activeFocusOnTab: true
+        Accessible.role: Accessible.EditableText
+        Accessible.name: field.objectName || "Field"
         onActiveFocusChanged: if (!activeFocus) field.commit()
         MouseArea {
             anchors.fill: parent

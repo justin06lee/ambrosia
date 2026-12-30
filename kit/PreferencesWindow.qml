@@ -229,6 +229,17 @@ Window {
                         Keys.onRightPressed: prefs.stepTab(1)
 
                         Rectangle {
+                            visible: tab.activeFocus
+                            anchors.fill: parent
+                            anchors.margins: -1
+                            radius: 9
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.accent.bg
+                            z: 10
+                        }
+
+                        Rectangle {
                             id: tabLightShadowSrc
                             visible: false
                             anchors.fill: parent
@@ -413,6 +424,15 @@ Window {
                             Keys.onSpacePressed: prefs.dismissHelp()
                             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }
                             Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }
+                            Rectangle {
+                                visible: parent.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -2
+                                radius: parent.radius + 2
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Theme.accent.bg
+                            }
                             Text {
                                 anchors.centerIn: parent
                                 text: "Done"

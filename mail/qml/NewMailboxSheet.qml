@@ -402,6 +402,8 @@ Item {
             objectName: "cancelBtn"
             x: 254; y: 172; width: 66; height: 24; radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : sheet.fieldRim
@@ -432,6 +434,8 @@ Item {
             x: 332; y: 172; width: 66; height: 24; radius: 7
             enabled: sheet.canCreate
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canCreate ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

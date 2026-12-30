@@ -30,8 +30,10 @@ Item {
     property bool open: false
     Accessible.role: Accessible.Pane
     Accessible.name: "Notification Center"
-    // Up while open and while sliding out.
-    readonly property bool shown: open || slide.running || panel.x < width
+    // Up while open and while sliding/fading out (when Reduce Motion is on,
+    // panel.x stays at 0 and cross-fades via opacity, so panel.x < width must
+    // NOT keep Overlay open forever with ghost glass blur panes!).
+    readonly property bool shown: open || (Settings.reduceMotion ? panel.opacity > 0 : (slide.running || panel.x < width))
     // The cards' glass, for the window's blur: only what's in view.
     readonly property Region blurArea: Region {
         regions: {
@@ -1200,6 +1202,16 @@ Item {
                                 nc.moved();
                             }
 
+                            Rectangle {
+                                visible: editWidgetsPill.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -2
+                                radius: height / 2
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Theme.accent.bg
+                            }
+
                             Label {
                                 id: editWidgetsLabel
                                 anchors.centerIn: parent
@@ -1225,6 +1237,16 @@ Item {
                                 }
                             }
                             onClicked: NotificationStore.clearAll()
+
+                            Rectangle {
+                                visible: clearAll.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -2
+                                radius: height / 2
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Theme.accent.bg
+                            }
 
                             Icon {
                                 anchors.centerIn: parent

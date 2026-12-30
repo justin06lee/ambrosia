@@ -26,6 +26,7 @@ Item {
     property real maxSize: 17
     property real maxGap: 6 // from the track to the end glyph
     property real endPad: 2 // after the end glyph
+    property string accessibleLabel: ""
     signal moved(real value)
 
     implicitWidth: lead + trackWidth + (maxGlyph !== "" ? maxGap + maxSize + endPad : 0)
@@ -33,6 +34,7 @@ Item {
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
+    Accessible.name: accessibleLabel || (parent && parent.parent && parent.parent.label ? String(parent.parent.label) : qsTr("Slider"))
     Keys.onLeftPressed: {
         const step = (snaps && ticks > 1) ? (1 / (ticks - 1)) : 0.05;
         moved(Math.max(0, Math.min(1, value - step)));

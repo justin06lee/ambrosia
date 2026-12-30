@@ -176,6 +176,8 @@ Item {
             height: 24
             radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"
@@ -210,6 +212,8 @@ Item {
             height: 24
             radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }

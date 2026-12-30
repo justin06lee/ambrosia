@@ -348,6 +348,12 @@ Item {
                         width: Math.max(side, label.implicitWidth)
                         height: 52 * root.u + Theme.space.s2 * root.u + label.height
                         opacity: chosen ? 1 : 0.7
+                        activeFocusOnTab: users.count > 1
+                        Accessible.role: Accessible.Button
+                        Accessible.name: person.shown
+                        Keys.onSpacePressed: (event) => { root.choose(person.index); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.choose(person.index); event.accepted = true; }
+                        Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.choose(person.index); event.accepted = true; }
 
                         Rectangle {
                             id: face
@@ -358,8 +364,8 @@ Item {
                             height: person.side
                             radius: width / 2
                             color: root.glass
-                            border.width: root.rimWidth
-                            border.color: root.rim
+                            border.width: person.activeFocus ? 2.5 : root.rimWidth
+                            border.color: person.activeFocus ? Theme.accent.bg : root.rim
                             Behavior on width { NumberAnimation { duration: root.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
 
                             // Liquid Glass top/bottom specular meniscus sheen.
@@ -456,8 +462,8 @@ Item {
                 height: 28 * root.u
                 radius: height / 2
                 color: root.glass
-                border.width: root.rimWidth
-                border.color: root.rim
+                border.width: password.activeFocus ? 2 : root.rimWidth
+                border.color: password.activeFocus ? Theme.accent.bg : root.rim
                 opacity: root.busy ? 0.6 : 1
 
                 // Liquid Glass pill specular meniscus sheen.
@@ -510,6 +516,7 @@ Item {
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Password"
+                    Accessible.description: "Enter password"
                     Accessible.passwordEdit: true
                     font.family: Theme.uiFont
                     font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
@@ -522,12 +529,6 @@ Item {
                     Keys.onPressed: event => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             text = "";
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Tab && users.count > 1) {
-                            root.choose((root.userIndex + 1) % users.count);
-                            event.accepted = true;
-                        } else if (event.key === Qt.Key_Backtab && users.count > 1) {
-                            root.choose((root.userIndex - 1 + users.count) % users.count);
                             event.accepted = true;
                         }
                     }
@@ -572,8 +573,14 @@ Item {
                     height: width
                     radius: width / 2
                     color: Qt.alpha(root.ink, hintArea.pressed ? 0.30 : (root.hintRevealed ? 0.24 : 0.16))
+                    border.width: activeFocus ? 2 : 0
+                    border.color: Theme.accent.bg
+                    activeFocusOnTab: visible
                     Accessible.role: Accessible.Button
                     Accessible.name: "Show Password Hint"
+                    Keys.onSpacePressed: (event) => { root.hintRevealed = !root.hintRevealed; event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.hintRevealed = !root.hintRevealed; event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.hintRevealed = !root.hintRevealed; event.accepted = true; }
                     Text {
                         anchors.centerIn: parent
                         text: "?"
@@ -599,8 +606,14 @@ Item {
                     height: width
                     radius: width / 2
                     color: Qt.alpha(root.ink, goArea.pressed ? 0.3 : 0.16)
+                    border.width: activeFocus ? 2 : 0
+                    border.color: Theme.accent.bg
+                    activeFocusOnTab: visible
                     Accessible.role: Accessible.Button
                     Accessible.name: "Submit Password"
+                    Keys.onSpacePressed: (event) => { root.login(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
                     Glyph {
                         anchors.centerIn: parent
                         size: 14 * root.u
@@ -734,14 +747,25 @@ Item {
             }
 
             Rectangle {
+                id: layoutSwitchBtn
                 visible: parent.layoutCount > 1 && parent.layoutShort !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(26 * root.u, layoutText.implicitWidth + 12 * root.u)
                 height: 20 * root.u
                 radius: 5 * root.u
                 color: layoutArea.pressed ? Qt.rgba(1, 1, 1, 0.28) : (layoutArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12))
-                border.width: root.rimWidth
-                border.color: (root.increaseContrast || root.showBorders) ? root.rim : Qt.rgba(1, 1, 1, 0.36)
+                border.width: activeFocus ? 2 : root.rimWidth
+                border.color: activeFocus ? Theme.accent.bg : ((root.increaseContrast || root.showBorders) ? root.rim : Qt.rgba(1, 1, 1, 0.36))
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: "Keyboard Layout: " + parent.layoutShort
+                function cycleLayout() {
+                    if (parent.layoutCount > 1)
+                        keyboard.currentLayout = (keyboard.currentLayout + 1) % parent.layoutCount;
+                }
+                Keys.onSpacePressed: (event) => { cycleLayout(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cycleLayout(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cycleLayout(); event.accepted = true; }
                 Text {
                     id: layoutText
                     anchors.centerIn: parent
@@ -757,27 +781,45 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (parent.parent.layoutCount > 1)
-                            keyboard.currentLayout = (keyboard.currentLayout + 1) % parent.parent.layoutCount;
-                    }
+                    onClicked: layoutSwitchBtn.cycleLayout()
                 }
             }
 
-            // What to log into, when there is more than Ambrosia: click for the next.
-            Text {
+            // What to log into, when there is more than Ambrosia: click or press Space/Return for the next.
+            Rectangle {
+                id: sessionSwitchBtn
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sessions.count > 1
-                textFormat: Text.PlainText
-                text: root.sessionName
-                color: root.faint
-                font.family: Theme.uiFont
-                font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
+                width: sessionLabel.implicitWidth + 12 * root.u
+                height: 22 * root.u
+                radius: 5 * root.u
+                color: sessionArea.pressed ? Qt.rgba(1, 1, 1, 0.22) : (sessionArea.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent")
+                border.width: activeFocus ? 2 : 0
+                border.color: Theme.accent.bg
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: "Session: " + root.sessionName
+                function cycleSession() {
+                    if (sessions.count > 0) root.sessionIndex = (root.sessionIndex + 1) % sessions.count;
+                }
+                Keys.onSpacePressed: (event) => { cycleSession(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cycleSession(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } cycleSession(); event.accepted = true; }
+                Text {
+                    id: sessionLabel
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: root.sessionName
+                    color: root.faint
+                    font.family: Theme.uiFont
+                    font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
+                }
                 MouseArea {
+                    id: sessionArea
                     anchors.fill: parent
-                    anchors.margins: -Theme.space.s2 * root.u
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: if (sessions.count > 0) root.sessionIndex = (root.sessionIndex + 1) % sessions.count
+                    onClicked: sessionSwitchBtn.cycleSession()
                 }
             }
         }

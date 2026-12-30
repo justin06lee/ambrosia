@@ -324,6 +324,7 @@ Rectangle {
             anchors.verticalCenterOffset: 0.5
             clip: true
             Accessible.role: Accessible.EditableText
+            Accessible.name: fbox.placeholder || (input.echoMode === TextInput.Password ? "Password" : "Text field")
             Accessible.passwordEdit: input.echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
