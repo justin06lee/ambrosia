@@ -614,6 +614,7 @@ Item {
 
         // The wallpaper again, blurred, where the bar is.
         backdrop: Item {
+            visible: !Theme.reduceTransparency
             Repeater {
                 model: onScreen
 
@@ -633,7 +634,7 @@ Item {
                             blurEnabled: true
                             blur: 1
                             blurMax: 64
-                            saturation: Theme.material.regular.saturate - 1
+                            saturation: Theme.dark ? 0.33 : Math.min(1, Theme.material.regular.saturate - 1)
                         }
                     }
                 }

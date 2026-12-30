@@ -613,4 +613,27 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         }
         expect(checkedWindows).toBeGreaterThanOrEqual(28);
     });
+
+    test("Round AES: Mission Control FixtureGlass resolves *_dark materials, saturation, optical tint, specular rim and cut-glass edge", () => {
+        const protocolCpp = readFileSync(join(ROOT, "glass/effect/protocol.cpp"), "utf8");
+        expect(protocolCpp).toContain('QStringLiteral("whole"), pane.whole');
+        expect(protocolCpp).toContain('QStringLiteral("saturation"), double(m.saturation)');
+        expect(protocolCpp).toContain('QStringLiteral("gain"), double(law.gain)');
+        expect(protocolCpp).toContain('QStringLiteral("knee"), knee');
+        expect(protocolCpp).toContain('QStringLiteral("lift"), double(law.lift)');
+
+        const fixtureQml = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/FixtureGlass.qml"), "utf8");
+        expect(fixtureQml).toContain('rawMaterial.endsWith("_dark")');
+        expect(fixtureQml).toContain("rawMaterial.slice(0, -5)");
+        expect(fixtureQml).toContain("Math.max(-1, Math.min(1, raw - 1))");
+        expect(fixtureQml).toContain("Theme.color.material[baseName]");
+        expect(fixtureQml).toContain("pane.reducedTransparency");
+        expect(fixtureQml).toContain("pane.highContrast || pane.showBorders");
+        expect(fixtureQml).toContain("pane.outerEdgePath");
+        expect(fixtureQml).toContain("pane.ringPath");
+
+        const missionQml = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8");
+        expect(missionQml).toContain("Theme.dark ? 0.33 : Math.min(1, Theme.material.regular.saturate - 1)");
+        expect(missionQml).not.toContain("saturation: Theme.material.regular.saturate - 1");
+    });
 });

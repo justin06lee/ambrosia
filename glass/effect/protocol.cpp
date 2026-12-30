@@ -176,6 +176,11 @@ QVariantList GlassProtocol::panesOf(QObject *window) const
             continue;
         }
         const int mat = (pane.material >= 0 && pane.material < Tokens::materialCount) ? pane.material : Tokens::fallbackMaterial;
+        const Tokens::Material &m = Tokens::materials[mat];
+        const Tokens::Law &law = pane.whole ? m.whole : m.tinted;
+        const qreal span = std::min(pane.rect.width(), pane.rect.height());
+        const qreal t = std::clamp((span - Tokens::toneSmall) / (Tokens::toneLarge - Tokens::toneSmall), 0.0, 1.0);
+        const qreal knee = law.kneeSmall + (law.kneeLarge - law.kneeSmall) * t;
         list.append(QVariantMap{
             {QStringLiteral("x"), pane.rect.x()},
             {QStringLiteral("y"), pane.rect.y()},
@@ -183,7 +188,12 @@ QVariantList GlassProtocol::panesOf(QObject *window) const
             {QStringLiteral("height"), pane.rect.height()},
             {QStringLiteral("radius"), pane.radius},
             {QStringLiteral("opacity"), pane.opacity},
-            {QStringLiteral("material"), QString::fromLatin1(Tokens::materials[mat].name)},
+            {QStringLiteral("material"), QString::fromLatin1(m.name)},
+            {QStringLiteral("whole"), pane.whole},
+            {QStringLiteral("saturation"), double(m.saturation)},
+            {QStringLiteral("gain"), double(law.gain)},
+            {QStringLiteral("knee"), knee},
+            {QStringLiteral("lift"), double(law.lift)},
         });
     }
     return list;
