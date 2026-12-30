@@ -34,6 +34,7 @@ namespace KWin
 class BackgroundEffectItem;
 class InputEventFilter;
 class KeyboardKeyEvent;
+class LayerSurfaceV1Interface;
 class SurfaceInterface;
 }
 
@@ -134,6 +135,8 @@ private:
     void triggerSearch();
     void endSearchCapture();
     bool handleSearchKey(KWin::KeyboardKeyEvent *event);
+    void trackLayerSurface(KWin::LayerSurfaceV1Interface *layerSurface);
+    bool isShellAlive() const;
     bool isSearchWindow(const KWin::EffectWindow *w) const;
     bool isSearchFocused() const;
     static bool sendShellFifo(const QByteArray &line);
@@ -199,6 +202,10 @@ private:
     qint64 m_searchCaptureStartedMs = 0;
     QTimer m_searchCaptureTimer;
     QSet<quint32> m_consumedScanCodes;
+    QSet<KWin::SurfaceInterface *> m_searchSurfaces;
+    KWin::SurfaceInterface *m_captureStartSurface = nullptr;
+    pid_t m_shellPid = 0;
+    bool m_shellDisconnected = false;
 #if KWIN_BUILD_X11
     long net_wm_blur_region = 0;
 #endif

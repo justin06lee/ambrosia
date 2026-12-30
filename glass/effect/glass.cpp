@@ -31,11 +31,16 @@
 #include "scene/surfaceitem.h"
 #include "scene/windowitem.h"
 #include "wayland/backgroundeffect_v1.h"
+#include "wayland/clientconnection.h"
 #include "wayland/display.h"
+#include "wayland/layershell_v1.h"
 #include "wayland/seat.h"
 #include "wayland/surface.h"
 #include "wayland_server.h"
 #include "window.h"
+#include "workspace.h"
+
+#include <QCoreApplication>
 
 #if KWIN_BUILD_X11
 #include "utils/xcbutils.h"
@@ -220,6 +225,35 @@ GlassEffect::GlassEffect()
     connect(effects, &EffectsHandler::windowAdded, this, &GlassEffect::slotWindowAdded);
     connect(effects, &EffectsHandler::windowDeleted, this, &GlassEffect::slotWindowDeleted);
     connect(effects, &EffectsHandler::viewRemoved, this, &GlassEffect::slotViewRemoved);
+
+    // Track zwlr_layer_surface_v1 scopes so Spotlight ("ambrosia-search") is
+    // identified by its exact Wayland layer-shell namespace (never matching
+    // Launchpad, Welcome, or Installer by geometry) and track the shell's PID
+    // so a hung or killed shell never swallows typing.
+    auto bindLayerShell = [this]() {
+        LayerShellV1Interface *layerShell = nullptr;
+        if (workspace()) {
+            layerShell = workspace()->findChild<LayerShellV1Interface *>();
+        }
+        if (!layerShell && QCoreApplication::instance()) {
+            layerShell = QCoreApplication::instance()->findChild<LayerShellV1Interface *>();
+        }
+        if (!layerShell && waylandServer()) {
+            layerShell = waylandServer()->findChild<LayerShellV1Interface *>();
+            if (!layerShell && waylandServer()->display()) {
+                layerShell = waylandServer()->display()->findChild<LayerShellV1Interface *>();
+            }
+        }
+        if (layerShell) {
+            connect(layerShell, &LayerShellV1Interface::surfaceCreated, this, &GlassEffect::trackLayerSurface, Qt::UniqueConnection);
+            const auto existing = layerShell->findChildren<LayerSurfaceV1Interface *>();
+            for (LayerSurfaceV1Interface *ls : existing) {
+                trackLayerSurface(ls);
+            }
+        }
+    };
+    bindLayerShell();
+    QTimer::singleShot(0, this, bindLayerShell);
 
     // Handle Spotlight (Meta+Space) synchronously inside KWin's input chain
     // (zero D-Bus/systemd launch delay, zero keyboard grab blocking wl_keyboard.enter)
@@ -1117,21 +1151,77 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
     vbo->unbindArrays();
 }
 
+void GlassEffect::trackLayerSurface(KWin::LayerSurfaceV1Interface *layerSurface)
+{
+    if (!layerSurface) {
+        return;
+    }
+    const QString scope = layerSurface->scope();
+    SurfaceInterface *surf = layerSurface->surface();
+    if (!surf) {
+        return;
+    }
+    if (scope == QLatin1String("ambrosia-search")) {
+        m_searchSurfaces.insert(surf);
+        connect(layerSurface, &QObject::destroyed, this, [this, surf]() {
+            m_searchSurfaces.remove(surf);
+        });
+        connect(surf, &QObject::destroyed, this, [this, surf]() {
+            m_searchSurfaces.remove(surf);
+        });
+    }
+    if (scope.startsWith(QLatin1String("ambrosia-")) || scope == QLatin1String("dock")) {
+        if (ClientConnection *client = surf->client()) {
+            const pid_t pid = client->processId();
+            if (pid > 0) {
+                m_shellPid = pid;
+                m_shellDisconnected = false;
+                connect(client, &QObject::destroyed, this, [this, pid]() {
+                    if (m_shellPid == pid) {
+                        m_shellPid = 0;
+                        m_shellDisconnected = true;
+                        endSearchCapture();
+                    }
+                });
+            }
+        }
+    }
+}
+
+bool GlassEffect::isShellAlive() const
+{
+    if (m_shellDisconnected || m_shellPid <= 0) {
+        return false;
+    }
+    QFile statFile(QStringLiteral("/proc/%1/stat").arg(static_cast<qint64>(m_shellPid)));
+    if (!statFile.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QByteArray raw = statFile.read(1024);
+    const qsizetype closeParen = raw.lastIndexOf(')');
+    if (closeParen < 0 || closeParen + 2 >= raw.size()) {
+        return false;
+    }
+    const char state = raw.at(closeParen + 2);
+    // Reject stopped (SIGSTOP/SIGTSTP: 'T', tracing stop: 't'), zombie ('Z'),
+    // and dead ('X'/'x') processes immediately so a hung/killed shell never
+    // swallows keystrokes.
+    return state != 'T' && state != 't' && state != 'Z' && state != 'X' && state != 'x';
+}
+
 bool GlassEffect::isSearchWindow(const KWin::EffectWindow *w) const
 {
     if (!w || w->isDesktop() || w->isDock() || w->isPopupWindow()) {
         return false;
     }
+    if (SurfaceInterface *surf = w->surface()) {
+        if (m_searchSurfaces.contains(surf)) {
+            return true;
+        }
+    }
     if (w->caption() == QLatin1String("ambrosia-search")
         || w->windowRole() == QLatin1String("ambrosia-search")
         || w->windowClass().contains(QLatin1String("ambrosia-search"), Qt::CaseInsensitive)) {
-        return true;
-    }
-    // Quickshell layer-shell windows report windowClass "quickshell quickshell"
-    // with empty role/caption; Search's fullscreen overlay PanelWindow is the
-    // full-height non-desktop/non-dock/non-popup quickshell surface.
-    if (w->windowClass().contains(QLatin1String("quickshell"), Qt::CaseInsensitive)
-        && w->frameGeometry().width() >= 640 && w->frameGeometry().height() >= 480) {
         return true;
     }
     return false;
@@ -1141,9 +1231,13 @@ bool GlassEffect::isSearchFocused() const
 {
     if (waylandServer() && waylandServer()->seat()) {
         if (SurfaceInterface *surf = waylandServer()->seat()->focusedKeyboardSurface()) {
+            if (m_searchSurfaces.contains(surf)) {
+                return true;
+            }
             if (EffectWindow *fw = effects->findWindow(surf)) {
                 return isSearchWindow(fw);
             }
+            return false;
         }
     }
     return isSearchWindow(effects->activeWindow());
@@ -1179,6 +1273,7 @@ void GlassEffect::endSearchCapture()
 {
     m_searchCaptureTimer.stop();
     m_searchCapturing = false;
+    m_captureStartSurface = nullptr;
 }
 
 void GlassEffect::triggerSearch()
@@ -1192,12 +1287,18 @@ void GlassEffect::triggerSearch()
         sendShellFifo(QByteArrayLiteral("search\n"));
         return;
     }
+    if (!isShellAlive()) {
+        return;
+    }
     if (!sendShellFifo(QByteArrayLiteral("search\n"))) {
         return;
     }
     m_searchCapturing = true;
     m_searchCaptureStartedMs = QDateTime::currentMSecsSinceEpoch();
-    m_searchCaptureTimer.start(3000);
+    m_captureStartSurface = (waylandServer() && waylandServer()->seat())
+        ? waylandServer()->seat()->focusedKeyboardSurface()
+        : nullptr;
+    m_searchCaptureTimer.start(600);
 }
 
 bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
@@ -1238,6 +1339,20 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
         endSearchCapture();
         return false;
     }
+    // If the shell stopped, died, or another non-Spotlight window took focus
+    // (e.g. Welcome / Installer / dialog), stop capturing immediately so typing
+    // is never swallowed.
+    if (!isShellAlive()) {
+        endSearchCapture();
+        return false;
+    }
+    if (waylandServer() && waylandServer()->seat()) {
+        SurfaceInterface *curSurf = waylandServer()->seat()->focusedKeyboardSurface();
+        if (curSurf && curSurf != m_captureStartSurface) {
+            endSearchCapture();
+            return false;
+        }
+    }
     if (event->state != KWin::KeyboardKeyState::Pressed && event->state != KWin::KeyboardKeyState::Repeated) {
         return false;
     }
@@ -1262,14 +1377,19 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
         sendShellFifo(QByteArrayLiteral("searchClose\n"));
         return true;
     case Qt::Key_Backspace:
+        if (!sendShellFifo(QByteArrayLiteral("searchBackspace\n"))) {
+            endSearchCapture();
+            return false;
+        }
         m_consumedScanCodes.insert(event->nativeScanCode);
-        sendShellFifo(QByteArrayLiteral("searchBackspace\n"));
         return true;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-        m_consumedScanCodes.insert(event->nativeScanCode);
         endSearchCapture();
-        sendShellFifo(QByteArrayLiteral("searchSubmit\n"));
+        if (!sendShellFifo(QByteArrayLiteral("searchSubmit\n"))) {
+            return false;
+        }
+        m_consumedScanCodes.insert(event->nativeScanCode);
         return true;
     default:
         break;
@@ -1285,8 +1405,11 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
         }
     }
     if (!clean.isEmpty()) {
+        if (!sendShellFifo(QByteArrayLiteral("searchType\t") + clean.toUtf8() + '\n')) {
+            endSearchCapture();
+            return false;
+        }
         m_consumedScanCodes.insert(event->nativeScanCode);
-        sendShellFifo(QByteArrayLiteral("searchType\t") + clean.toUtf8() + '\n');
         return true;
     }
     return false;

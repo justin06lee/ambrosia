@@ -209,8 +209,9 @@ ShellRoot {
         running: String(Quickshell.env("XDG_RUNTIME_DIR") || "") !== ""
         command: ["sh", "-c",
             'umask 077; rt="${XDG_RUNTIME_DIR:-}"; [ -n "$rt" ] && [ -d "$rt" ] || exit 0; '
-            + 'fifo="$rt/ambrosia-shell.cmd"; rm -f -- "$fifo"; mkfifo -m 600 -- "$fifo" || exit 0; '
-            + 'exec 3<>"$fifo"; while IFS= read -r line <&3; do printf "%s\\n" "$line"; done']
+            + "fifo=\"$rt/ambrosia-shell.cmd\"; trap 'rm -f -- \"$fifo\"' EXIT INT TERM HUP PIPE; "
+            + 'rm -f -- "$fifo"; mkfifo -m 600 -- "$fifo" || exit 0; '
+            + 'exec 3<>"$fifo"; while IFS= read -r line <&3; do printf "%s\\n" "$line" || break; done']
         stdout: SplitParser {
             onRead: line => {
                 const raw = String(line ?? "");
