@@ -84,8 +84,8 @@ Singleton {
             'want="$6"; wantHex="$7"; wantRgb="$8"; '
             + 'cur=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true); '
             + 'curRgb=$(kreadconfig6 --file kdeglobals --group Colors:Window --key DecorationFocus 2>/dev/null || true); '
-            + 'if [ "$cur" != "$want" ]; then plasma-apply-colorscheme "$want" >/dev/null 2>&1; plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; '
-            + 'elif [ "$curRgb" != "$wantRgb" ]; then plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; fi; '
+            + 'if [ "$cur" != "$want" ]; then QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$want" >/dev/null 2>&1; QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; '
+            + 'elif [ "$curRgb" != "$wantRgb" ]; then QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$wantHex" >/dev/null 2>&1; fi; '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
@@ -131,13 +131,13 @@ Singleton {
                 return;
             appearance.tellGtk();
             Quickshell.execDetached(["sh", "-c",
-                'plasma-apply-colorscheme "$1"; plasma-apply-colorscheme --accent-color "$2"',
+                'QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$1"; QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$2"',
                 "sh", Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight", appearance.accentHex()]);
         }
         function onAccentChanged() {
             if (!Settings.loaded)
                 return;
-            Quickshell.execDetached(["plasma-apply-colorscheme", "--accent-color", appearance.accentHex()]);
+            Quickshell.execDetached(["env", "QT_QPA_PLATFORM=offscreen", "plasma-apply-colorscheme", "--accent-color", appearance.accentHex()]);
         }
         function onHighlightColorChanged() {
             if (!Settings.loaded)
