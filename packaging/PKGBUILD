@@ -262,6 +262,10 @@ package_ambrosia-shell() {
     session/xdg/plasmaparc session/xdg/ksmserverrc session/xdg/kded6rc session/xdg/kded5rc -t "$pkgdir/etc/xdg/ambrosia/"
   # Open and Save in every app are Files' panels (the desktop portal).
   install -Dm644 session/xdg/xdg-desktop-portal/portals.conf -t "$pkgdir/etc/xdg/ambrosia/xdg-desktop-portal/"
+  # xdg-desktop-portal checks <desktop>-portals.conf across all XDG dirs before
+  # generic portals.conf; because XDG_CURRENT_DESKTOP=KDE, kde-portals.conf here
+  # overrides /usr/share/xdg-desktop-portal/kde-portals.conf in Ambrosia sessions.
+  install -Dm644 session/xdg/xdg-desktop-portal/portals.conf "$pkgdir/etc/xdg/ambrosia/xdg-desktop-portal/kde-portals.conf"
   # Konsole as the session's Terminal: two profiles and their colors after a
   # Mac's Clear Dark and Clear Light (konsolerc picks by the appearance), the
   # key table (Command chords Konsole has no use for don't reach the shell),
