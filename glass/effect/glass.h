@@ -37,6 +37,7 @@ class BackgroundEffectItem;
 class InputEventFilter;
 class KeyboardKeyEvent;
 class LayerSurfaceV1Interface;
+class PointerButtonEvent;
 class SurfaceInterface;
 class Window;
 }
@@ -137,9 +138,14 @@ private:
     void readGlassTint();
     void triggerSearch();
     void endSearchCapture();
+    void flushPendingSearchCmds();
+    void onSearchWatchdogTick();
     bool handleSearchKey(KWin::KeyboardKeyEvent *event);
+    bool handleSearchPointerButton(KWin::PointerButtonEvent *event);
     void trackLayerSurface(KWin::LayerSurfaceV1Interface *layerSurface);
     bool isShellAlive() const;
+    bool readShellProcState(char &state, quint64 &cpuTicks) const;
+    bool hasSearchAck(quint64 seq) const;
     bool isSearchWindow(const KWin::EffectWindow *w) const;
     bool isSearchFocused() const;
     static bool sendShellFifo(const QByteArray &line);
@@ -202,8 +208,13 @@ private:
     QList<QKeySequence> m_searchShortcuts;
     std::unique_ptr<KWin::InputEventFilter> m_searchKeyFilter;
     bool m_searchCapturing = false;
+    bool m_searchSubmitted = false;
+    quint64 m_searchSeq = 0;
     qint64 m_searchCaptureStartedMs = 0;
+    qint64 m_searchLastProgressMs = 0;
+    quint64 m_shellLastCpuTicks = 0;
     QTimer m_searchCaptureTimer;
+    QList<QByteArray> m_pendingSearchCmds;
     QSet<quint32> m_consumedScanCodes;
     QSet<KWin::SurfaceInterface *> m_searchSurfaces;
     KWin::SurfaceInterface *m_captureStartSurface = nullptr;

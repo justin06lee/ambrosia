@@ -200,6 +200,27 @@ ShellRoot {
         }
     }
 
+    // Main-thread Spotlight acknowledgment file (Round AEU): written directly
+    // from quickshell's Qt event loop when a `search\t<seq>` command arrives so
+    // KWin's GlassEffect can distinguish an alive-but-slow shell (1–4 s open)
+    // from a deadlocked shell (0 CPU progress and no main-thread ack).
+    FileView {
+        id: searchAckFile
+        path: String(Quickshell.env("XDG_RUNTIME_DIR") || "") !== ""
+            ? (Quickshell.env("XDG_RUNTIME_DIR") + "/ambrosia-search.ack") : ""
+        printErrors: false
+    }
+    property bool searchDelayPending: false
+    Timer {
+        id: searchDelayTimer
+        repeat: false
+        onTriggered: {
+            if (!root.searchDelayPending) return;
+            root.searchDelayPending = false;
+            shellIpc.search();
+        }
+    }
+
     // Fast private FIFO command channel ($XDG_RUNTIME_DIR/ambrosia-shell.cmd, 0600)
     // so /usr/bin/ambrosia and running native apps can invoke shell actions (Search,
     // activateApp, Control Center, etc.) in <2 ms without cold-starting a 70 MB
@@ -218,8 +239,26 @@ ShellRoot {
                 if (raw === "" || raw.length > 1024) return;
                 const parts = raw.split("\t");
                 const cmd = parts[0] || "";
-                if (cmd === "search") shellIpc.search();
-                else if (cmd === "searchClose") Popups.searchOpen = false;
+                if (cmd === "search") {
+                    const seq = parts[1] || "";
+                    if (seq !== "" && searchAckFile.path !== "")
+                        searchAckFile.setText("ack:" + seq + "\n");
+                    const delayMs = Math.max(0, Math.min(5000, parseInt(Quickshell.env("AMBROSIA_SEARCH_DELAY_MS") || "0", 10) || 0));
+                    if (delayMs > 0 && !Popups.searchOpen) {
+                        root.searchDelayPending = true;
+                        searchDelayTimer.interval = delayMs;
+                        searchDelayTimer.restart();
+                    } else {
+                        root.searchDelayPending = false;
+                        searchDelayTimer.stop();
+                        shellIpc.search();
+                    }
+                }
+                else if (cmd === "searchClose") {
+                    root.searchDelayPending = false;
+                    searchDelayTimer.stop();
+                    Popups.searchOpen = false;
+                }
                 else if (cmd === "searchType") { if (Popups.searchOpen && parts.length > 1) Popups.searchType(parts.slice(1).join("\t")); }
                 else if (cmd === "searchBackspace") { if (Popups.searchOpen) Popups.searchBackspace(); }
                 else if (cmd === "searchSubmit") { if (Popups.searchOpen) Popups.searchSubmit(); }
