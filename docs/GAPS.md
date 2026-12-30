@@ -55,7 +55,27 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Background Window Clicks, Mission Control Glass, Big-Data Test Flake, Spotlight Capture, Partial Session Restore, x86_64 Local Packages/ISO, Korean IME & UI Catalogs, Long-Day Soak (`Rounds AER–AEZ`)
+### Next — 13-App Korean/Arabic UI & Files Tags, KWin FD Drift Audit, Arabic Font Fallback, `at-spi2-registryd` Logout Cleanup, Ranked `GAPS.md` Re-Walk (`Rounds AFA–...`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
+
+- [ ] **1. Korean/Arabic UI for the other 13 native apps + Files default tag names**: translate `Notes`, `TextEdit`, `Preview`, `Calculator`, `Calendar`, `Reminders`, `Mail`, `Messages`, `Music`, `Photos`, `Activity Monitor`, `Disk Utility`, `Font Book` using authentic macOS Korean wording (app names stay untranslated, zero `"Mac"`/`"맥"`/`"ماك"` leaks) and localize Files' 7 default tag display labels (`Red→빨간색`..`Gray→회색`, `All Tags…→모든 태그…`, matching `FinderKit.framework` while preserving on-disk keys); photograph all 13 apps live in Korean on `kwin vm` and spot-check Arabic RTL.
+- [x] **2. `kwin_wayland` FD drift (`713 -> 810` over 141 cycles of Round AEZ) (`Round AFA` — `kwin vm`, `/proc/<pid>/fd` + `ss -xapn` + stock-Breeze `GLASS_LOADED=0` control)**:
+  - **7-stage single-trigger attribution matrix (`kwin_wayland` `/proc/<pid>/fd` before → after)**:
+    - Display resize (`1440×900` ↔ `1280×800`, 10×): `436 → 436` (**`+0` FDs**).
+    - `ambrosia-calculator` open/close churn (10×): `436 → 436` (**`+0` FDs**).
+    - `konsole` open/close churn (10×): `437 → 437` (**`+0` FDs**).
+    - DPMS sleep/wake (10×): `439 → 437` (**`-2` FDs**).
+    - Shell popups (Spotlight + Control Center + Notification Center, 10×): `436 → 439` (`+3` FDs).
+    - **Lock/Unlock (`ScreenSaver.Lock` + `loginctl unlock-sessions`, 10×)**: **`406 → 436` (`+30` FDs: `+18 socket:[inode]`, `+12 (deleted)`)** — accounts for 100% of the Round AEZ drift (`70` lock/unlocks ≈ `+97` net FDs).
+  - **Exact FD identity & idle control (`15×` lock/unlock + `30 s` idle)**: `391 → 453` → `448` after `30 s` idle (`kscreenlocker_pids=0`). Diffing `/proc/<pid>/fd` (`comm -13`) + `ss -xapn` proved the leaked FDs are pairs of anonymous `u_str` `socketpair`s where **both endpoints are held inside `kwin_wayland` itself** (13 leaked pairs = 26 FDs across 15 locks, e.g. `inode 10512409: ("kwin_wayland", fd=440) <-> ("kwin_wayland", fd=438)`), plus `memfd:mesa-shared (deleted)` / `memfd:kwayland-shared (deleted)`.
+  - **Upstream vs Ambrosia control (`ambrosia_glassEnabled=false`, `GLASS_LOADED=0`, stock KDE `org.kde.plasma.desktop` lock screen)**: `10×` lock/unlock STILL leaked **`total=121 → 429` (`socket=33 → 57`, `+24` sockets; `deleted=21 → 303`)** inside `kwin_wayland`.
+  - **Conclusion**: Upstream KWin `KSldApp`/kscreenlocker + `llvmpipe` software GL (not `ambrosia_glass`, `ambrosia-decoration`, `ambrosia-style`, `ambrosia_tiles`, `ambrosia-input`, or `ambrosia-shell`); no Ambrosia code change needed, watch on real GPU `tenet`.
+- [ ] **3. Arabic inter-glyph spacing on shell `MenuBar` & `Files`**: investigate `Ambrosia UI` fontconfig fallback (`50-ambrosia.conf` resolving Arabic to `FreeMono.otf`) and verify live Arabic cursive rendering on `kwin vm` against macOS Arabic.
+- [ ] **4. `at-spi2-registryd` lingering after logout**: investigate orphaned `dbus-*-org.a11y.atspi.Registry@*.service` transient units and decide whether a scoped systemd user drop-in cleans them on Ambrosia logout without breaking live accessibility.
+- [ ] **5. Re-walk ranked list in `docs/GAPS.md` (`"Always in front of you"` & `"Every few minutes: windows and motion"`)**: inspect current `master` live on `kwin vm` against macOS 27.3 references (skipping GPU-only items), open a fresh ranked batch of concrete gaps, and fix worst first one component per round.
+
+### Completed — Background Window Clicks, Mission Control Glass, Big-Data Test Flake, Spotlight Capture, Partial Session Restore, x86_64 Local Packages/ISO, Korean IME & UI Catalogs, Long-Day Soak (`Rounds AER–AEZ`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (add `"kwin vm"` results next to `T1–T10` in `docs/TENET-CHECKLIST.md` where applicable, leaving the `[ ]` `T` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
 
