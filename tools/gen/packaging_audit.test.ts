@@ -371,4 +371,81 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(searchQml).toContain("function flushQuery()");
     expect(searchQml).toContain("model: 16");
   });
+
+  test("Round AEI: plasma-xdg-desktop-portal-kde drop-in allows live Wayland socket and skips teardown without SIGABRT", () => {
+    const confPath = join(ROOT, "session/plasma-xdg-desktop-portal-kde.conf");
+    const conf = readFileSync(confPath, "utf8");
+    expect(PKGBUILD).toContain("session/plasma-xdg-desktop-portal-kde.conf");
+    expect(PKGBUILD).toContain("plasma-xdg-desktop-portal-kde.service.d/ambrosia.conf");
+    expect(conf).toContain("PartOf=graphical-session.target");
+    const m = conf.match(/^ExecCondition=\/bin\/sh -c '(.+)'$/m);
+    expect(m).not.toBeNull();
+    // Unescape systemd $$ -> $ just as systemd does before execing /bin/sh
+    const cond = m![1]!.replace(/\$\$/g, "$");
+    expect(m![1]!).toContain("$$WAYLAND_DISPLAY");
+    expect(m![1]!).toContain("$$XDG_RUNTIME_DIR");
+
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aei-"));
+    try {
+      const fakeBin = join(tmp, "bin");
+      mkdirSync(fakeBin, { recursive: true });
+      const kwinStateFile = join(tmp, "kwin.state");
+      writeFileSync(
+        join(fakeBin, "systemctl"),
+        `#!/bin/sh\ngrep -qx active "${kwinStateFile}" 2>/dev/null\n`,
+        { mode: 0o755 },
+      );
+      const baseEnv = { PATH: `${fakeBin}:${process.env.PATH}`, XDG_RUNTIME_DIR: tmp, XDG_SESSION_DESKTOP: "ambrosia" };
+
+      // 0. Non-Ambrosia session passes through untouched
+      const rOther = spawnSync("/bin/sh", ["-c", cond], {
+        env: { ...baseEnv, XDG_SESSION_DESKTOP: "KDE" },
+      });
+      expect(rOther.status).toBe(0);
+
+      // 1. Refused case: Ambrosia session with KWin inactive (post-logout teardown)
+      writeFileSync(kwinStateFile, "inactive\n");
+      const rInactive = spawnSync("/bin/sh", ["-c", cond], {
+        env: { ...baseEnv, WAYLAND_DISPLAY: "wayland-0" },
+      });
+      expect(rInactive.status).not.toBe(0);
+
+      // 2. Refused case: KWin active but WAYLAND_DISPLAY unset / missing / regular file
+      writeFileSync(kwinStateFile, "active\n");
+      writeFileSync(join(tmp, "wayland-regular"), "not a socket");
+      expect(spawnSync("/bin/sh", ["-c", cond], { env: baseEnv }).status).not.toBe(0);
+      expect(
+        spawnSync("/bin/sh", ["-c", cond], { env: { ...baseEnv, WAYLAND_DISPLAY: "wayland-missing" } }).status,
+      ).not.toBe(0);
+      expect(
+        spawnSync("/bin/sh", ["-c", cond], { env: { ...baseEnv, WAYLAND_DISPLAY: "wayland-regular" } }).status,
+      ).not.toBe(0);
+
+      // 3. Accepted case: KWin active AND live Unix socket at $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
+      const sockPath = join(tmp, "wayland-0");
+      const py = spawnSync(
+        "python3",
+        [
+          "-c",
+          `import socket, subprocess, os, sys
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.bind(sys.argv[1])
+s.listen(1)
+env = {"PATH": sys.argv[4], "XDG_RUNTIME_DIR": sys.argv[2], "XDG_SESSION_DESKTOP": "ambrosia", "WAYLAND_DISPLAY": "wayland-0"}
+rc = subprocess.call(["/bin/sh", "-c", sys.argv[3]], env=env)
+s.close()
+sys.exit(rc)
+`,
+          sockPath,
+          tmp,
+          cond,
+          `${fakeBin}:${process.env.PATH}`,
+        ],
+        { encoding: "utf8" },
+      );
+      expect(py.status, py.stderr).toBe(0);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
