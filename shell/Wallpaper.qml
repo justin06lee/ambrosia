@@ -16,6 +16,16 @@ PanelWindow {
     readonly property string nectar: FileKinds.url(folder + (Theme.dark ? "/nectar-night.png" : "/nectar-day.png"))
     // A picture that wouldn't load: Nectar stands in for it.
     property string failed: ""
+    // Emitted once this screen's initial wallpaper frame is decoded/ready so
+    // the shell can reveal chrome & release session restore after the wallpaper.
+    property bool firstReady: false
+    signal firstPainted()
+    readonly property color fallbackBg: Theme.dark ? "#1b1419" : "#ecd0b5"
+    function markFirstReady() {
+        if (firstReady) return;
+        firstReady = true;
+        Qt.callLater(() => window.firstPainted());
+    }
     // A color as "#rrggbb", or a picture's URL.
     readonly property string wanted: {
         const choice = String(Settings.wallpaper || "");
@@ -37,13 +47,19 @@ PanelWindow {
 
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    color: "black"
+    color: fallbackBg
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "ambrosia-wallpaper"
     WlrLayershell.keyboardFocus: icons.item && (icons.item.chosen.length > 0 || icons.item.renaming !== "")
         ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onWantedChanged: {
+        if (!Settings.loaded) return;
+        if (layers.current.what === "") {
+            layers.startInitial();
+            tellLocker();
+            return;
+        }
         if (fade.running) {
             fade.stop();
             layers.settle();
@@ -173,32 +189,45 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: layer.isColor ? layer.what : "black"
+            color: layer.isColor ? layer.what : window.fallbackBg
         }
         Image {
             id: image
             anchors.fill: parent
-            // A window not yet sized would load the picture twice.
-            source: layer.isColor || window.width <= 0 ? "" : layer.what
+            // Wait for Settings.loaded & window sizing so we never decode the wrong
+            // day/night image or decode twice before first paint.
+            source: !Settings.loaded || layer.isColor || window.width <= 0 || layer.what === "" ? "" : layer.what
             fillMode: window.fill
-            // No more of a picture than the screen shows, unless it's drawn as it comes.
+            // Decode exact viewport dimensions (not square max×max) for faster first frame & lower RAM.
             sourceSize: window.fill === Image.Pad || window.fill === Image.Tile ? undefined
-                : Qt.size(Math.max(1, Math.min(8192, Math.round(Math.max(window.width, window.height) * Math.max(1, window.devicePixelRatio || 1)))),
-                          Math.max(1, Math.min(8192, Math.round(Math.max(window.width, window.height) * Math.max(1, window.devicePixelRatio || 1)))))
+                : Qt.size(Math.max(1, Math.min(8192, Math.round(window.width * Math.max(1, window.devicePixelRatio || 1)))),
+                          Math.max(1, Math.min(8192, Math.round(window.height * Math.max(1, window.devicePixelRatio || 1)))))
             autoTransform: true
-            asynchronous: true
+            // Decode the initial login wallpaper synchronously so frame 1 already shows it;
+            // switch asynchronously on later user wallpaper changes.
+            asynchronous: window.firstReady
             smooth: true
             mipmap: true
             onStatusChanged: {
-                if (status === Image.Error && source.toString() !== window.nectar) {
-                    const raw = source.toString().replace("file://", "");
-                    try {
-                        window.failed = decodeURIComponent(raw);
-                    } catch (e) {
-                        window.failed = raw;
+                if (status === Image.Ready && !window.firstReady && layer === layers.current) {
+                    window.markFirstReady();
+                } else if (status === Image.Error) {
+                    if (source.toString() !== window.nectar) {
+                        const raw = source.toString().replace("file://", "");
+                        try {
+                            window.failed = decodeURIComponent(raw);
+                        } catch (e) {
+                            window.failed = raw;
+                        }
+                    } else if (!window.firstReady && layer === layers.current) {
+                        window.markFirstReady();
                     }
                 }
             }
+        }
+        onWhatChanged: {
+            if (isColor && !window.firstReady && layer === layers.current && Settings.loaded)
+                window.markFirstReady();
         }
     }
 
@@ -227,7 +256,18 @@ PanelWindow {
             old.opacity = 0;
         }
 
-        Component.onCompleted: one.what = window.wanted
+        function startInitial() {
+            if (!Settings.loaded || one.what !== "") return;
+            one.what = window.wanted;
+            if (one.isColor) window.markFirstReady();
+        }
+        Component.onCompleted: startInitial()
+        Connections {
+            target: Settings
+            function onLoadedChanged() {
+                if (Settings.loaded) layers.startInitial();
+            }
+        }
 
         Layer {
             id: one

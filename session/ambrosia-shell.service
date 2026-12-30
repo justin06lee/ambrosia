@@ -1,9 +1,13 @@
 [Unit]
 Description=Ambrosia shell: menu bar, dock and control center
-After=plasma-ksmserver.service plasma-kcminit.service
+After=plasma-kwin_wayland.service ambrosia-menuview.service
+Before=plasma-core.target plasma-restoresession.service ambrosia-files.service
 PartOf=graphical-session.target
 
 [Service]
+Type=notify
+NotifyAccess=all
+TimeoutStartSec=20s
 ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
 ExecStart=/usr/bin/quickshell --path /usr/share/ambrosia/shell
 # A shell that crashes is started again here, cleanly, and says nothing, as
