@@ -25,7 +25,7 @@ QtObject {
     readonly property color pillFillInactive: dark ? "#434343" : "#eeeeee"
     readonly property color pillRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#9c9c9c" : "#66000000") : (dark ? "#545454" : "#18000000")
     readonly property color pillGlyph: dark ? "#ececec" : "#1d1d1d"
-    readonly property color pillGlyphInactive: dark ? "#8c8c8c" : "#a8a8a8"
+    readonly property color pillGlyphInactive: dark ? "#c8c8c8" : "#595959"
     readonly property color glassPillFill: Theme.reduceTransparency ? (dark ? "#2e2e2e" : "#f4f4f4") : (dark ? "#eb2e2e2e" : "#f4fafafa")
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#828282" : "#9c9c9c") : (dark ? "#424242" : "#e8e8e8")
     readonly property color ink: dark ? "#f0f0ef" : "#1d1d1d"

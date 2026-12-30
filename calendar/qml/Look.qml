@@ -153,8 +153,8 @@ QtObject {
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
     readonly property color segmentInk: dark ? "#ffffff" : "#1d1d1d"
-    readonly property color segmentInkInactive: dark ? "#7a7978" : "#b4b4b4"
-    readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
+    readonly property color segmentInkInactive: dark ? "#8e8e8d" : "#767676"
+    readonly property color segmentChosenInactive: dark ? "#e5e5e4" : "#4f4f4f"
 
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
     readonly property color text: dark ? "#e5e5e5" : "#2c2c2c"

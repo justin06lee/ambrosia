@@ -74,7 +74,7 @@ Capsule {
                     font.weight: 500
                     font.letterSpacing: -0.15
                     font.variableAxes: Theme.axesFor(13, undefined, 500)
-                    color: !tabs.window.looksActive ? (tab.chosen ? Qt.lighter(Look.glyphInactive, 1.2) : Look.glyphInactive) : Look.glyph
+                    color: !tabs.window.looksActive ? (tab.chosen ? Look.tabChosenInkInactive : Look.glyphInactive) : Look.glyph
                 }
                 MouseArea {
                     anchors.fill: parent
