@@ -183,10 +183,10 @@ Item {
             PopupMenu {
                 id: pSortMenu
                 items: [
-                    { value: "name", text: "Name" },
-                    { value: "date", text: "Date Modified" },
-                    { value: "size", text: "Size" },
-                    { value: "kind", text: "Kind" },
+                    { value: "name", text: qsTr("Name") },
+                    { value: "date", text: qsTr("Date Modified") },
+                    { value: "size", text: qsTr("Size") },
+                    { value: "kind", text: qsTr("Kind") },
                 ]
                 current: toolbar.finder.sortKey ?? "name"
                 onChosen: (value) => { if (toolbar.finder.sortBy) toolbar.finder.sortBy(value); }
@@ -382,18 +382,18 @@ Item {
                     id: panelSearchMenu
                     onAboutToShow: if (toolbar.finder && toolbar.finder.menusOpen !== undefined) toolbar.finder.menusOpen++
                     onAboutToHide: if (toolbar.finder && toolbar.finder.menusOpen !== undefined) toolbar.finder.menusOpen = Math.max(0, toolbar.finder.menusOpen - 1)
-                    Platform.MenuItem { text: "Cut"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: { panelSearchInput.cut(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: panelSearchInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: panelSearchInput.canPaste; onTriggered: { panelSearchInput.paste(); if (panelSearchInput.text !== "" && !toolbar.finder.searchOpen) toolbar.finder.openSearch(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: panelSearchInput.selectedText.length > 0; onTriggered: { panelSearchInput.cut(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: panelSearchInput.selectedText.length > 0; onTriggered: panelSearchInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: panelSearchInput.canPaste; onTriggered: { panelSearchInput.paste(); if (panelSearchInput.text !== "" && !toolbar.finder.searchOpen) toolbar.finder.openSearch(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: panelSearchInput.text.length > 0; onTriggered: panelSearchInput.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: panelSearchInput.text.length > 0; onTriggered: { panelSearchInput.text = ""; if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: panelSearchInput.text.length > 0; onTriggered: panelSearchInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: panelSearchInput.text.length > 0; onTriggered: { panelSearchInput.text = ""; if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = ""; } }
                 }
                 Label {
                     visible: panelSearchInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
                     font.weight: 500
-                    text: "Search"
+                    text: qsTr("Search")
                     color: Theme.dark ? "#949392" : "#808080"
                 }
             }
@@ -604,11 +604,11 @@ Item {
         PopupMenu {
             id: groupMenu
             items: [
-                { value: "none", text: "None" },
-                { value: "name", text: "Name" },
-                { value: "kind", text: "Kind" },
-                { value: "date", text: "Date Modified" },
-                { value: "size", text: "Size" },
+                { value: "none", text: qsTr("None") },
+                { value: "name", text: qsTr("Name") },
+                { value: "kind", text: qsTr("Kind") },
+                { value: "date", text: qsTr("Date Modified") },
+                { value: "size", text: qsTr("Size") },
             ]
             current: toolbar.finder.model.groupBy
             onChosen: (value) => toolbar.finder.setGroupBy(value)

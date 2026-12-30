@@ -724,7 +724,7 @@ Item {
 
                 Label {
                     width: parent.width
-                    text: pop.player?.trackTitle || "Not Playing"
+                    text: pop.player?.trackTitle || Tr.t("Not Playing")
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
                     color: pop.ink
@@ -1061,7 +1061,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Label {
-                    text: parent.parent.discharging ? "Power Source: Battery" : "Power Source: Power Adapter"
+                    text: parent.parent.discharging ? Tr.t("Power Source: Battery") : Tr.t("Power Source: Power Adapter")
                     font.pixelSize: 12
                     color: pop.subInk
                 }
@@ -1479,7 +1479,7 @@ Item {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 2
-                text: "Input"
+                text: Tr.t("Input")
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 color: pop.subInk
@@ -1565,7 +1565,7 @@ Item {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 2
-                text: "Nearby Devices"
+                text: Tr.t("Nearby Devices")
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 color: pop.subInk
@@ -1659,7 +1659,7 @@ Item {
 
                 Label {
                     x: 8
-                    text: pop.energyApps.length > 0 ? "Using Significant Energy" : "No Apps Using Significant Energy"
+                    text: pop.energyApps.length > 0 ? Tr.t("Using Significant Energy") : Tr.t("No Apps Using Significant Energy")
                     font.pixelSize: 11
                     font.weight: pop.energyApps.length > 0 ? Font.DemiBold : Font.Normal
                     color: pop.subInk

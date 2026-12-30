@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
@@ -44,12 +45,13 @@ int main(int argc, char *argv[])
     qputenv("QT_NO_SYNTHESIZED_BOLD", "1");
     KitPlacing placing(argc, argv, "org.ambrosia.settings");
     QApplication app(argc, argv);
+    kitInstallTranslator(&app, QStringLiteral("ambrosia-settings"));
     takeFirstShortcutId(&app);
     kitScrolling(&app);
     kitPlacing(&app);
     kitAwaitMenuBar();
     QApplication::setApplicationName(QStringLiteral("ambrosia-settings"));
-    QApplication::setApplicationDisplayName(QStringLiteral("System Settings"));
+    QApplication::setApplicationDisplayName(QCoreApplication::translate("Ambrosia", "System Settings"));
     QApplication::setApplicationVersion(QStringLiteral(SETTINGS_VERSION));
     // The Wayland app id: the Dock and the menu bar know Settings by it.
     QApplication::setDesktopFileName(QStringLiteral("org.ambrosia.settings"));

@@ -30,9 +30,9 @@ PanelWindow {
     readonly property bool hasAppMenu: Apps.activeName !== "" && appEntries.length > 0
     // Help is the last title on a Mac, after Window, for every app: an
     // app's own, where it is its last, gives the rows under our field.
-    readonly property var appHelp: hasAppMenu && appEntries[appEntries.length - 1]?.text === "Help" ? appEntries[appEntries.length - 1] : null
+    readonly property var appHelp: hasAppMenu && (appEntries[appEntries.length - 1]?.text === "Help" || appEntries[appEntries.length - 1]?.text === Tr.t("Help")) ? appEntries[appEntries.length - 1] : null
     readonly property var appTitles: !hasAppMenu ? [] : appEntries.filter(entry => entry !== appHelp && entry !== lifted.own)
-    readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window")
+    readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window" || entry.text === Tr.t("Window"))
 
     // Adaptive menu bar ink matching macOS 27.3: adapts to the top-strip luminance
     // behind the transparent menu bar (white over medium/dark wallpapers such as
@@ -180,6 +180,7 @@ PanelWindow {
             item.service = Qt.binding(() => Apps.menuService);
             item.path = Qt.binding(() => Apps.menuPath);
             item.appName = Qt.binding(() => Apps.activeName);
+            item.appNameAlt = Qt.binding(() => Tr.t(Apps.activeName));
         }
     }
     // The app's About, settings and Quit rows ({ about, settings, quit },
@@ -215,22 +216,22 @@ PanelWindow {
         const activeRow = Apps.activeRow;
         return [
             alt
-                ? { text: "System Information…", icon: "computer", action: () => Session.launch("org.kde.kinfocenter") }
-                : { text: "About This Computer", icon: "computer", action: () => Session.settings("about") },
+                ? { text: Tr.t("System Information…"), icon: "computer", action: () => Session.launch("org.kde.kinfocenter") }
+                : { text: Tr.t("About This Computer"), icon: "computer", action: () => Session.settings("about") },
             { separator: true },
-            { text: "System Settings…", icon: "gear", action: () => Session.settings() },
-            { text: "App Store", icon: "appstore", action: () => Session.launch("org.kde.discover") },
+            { text: Tr.t("System Settings…"), icon: "gear", action: () => Session.settings() },
+            { text: Tr.t("App Store"), icon: "appstore", action: () => Session.launch("org.kde.discover") },
             { separator: true },
             {
-                text: "Recent Items",
+                text: Tr.t("Recent Items"),
                 submenu: () => {
                     const subAlt = Popups.optionHeld;
-                    const out = [{ text: "Applications", heading: true, enabled: false }];
+                    const out = [{ text: Tr.t("Applications"), heading: true, enabled: false }];
                     const limit = Math.max(0, Number(Settings.recentItemsLimit) || 0);
                     const list = Apps.recents ?? [];
                     const appCount = Math.min(limit, list.length);
                     if (appCount === 0) {
-                        out.push({ text: "None", enabled: false });
+                        out.push({ text: Tr.t("None"), enabled: false });
                     } else {
                         for (let i = 0; i < appCount; i++) {
                             const id = list[i];
@@ -238,27 +239,27 @@ PanelWindow {
                             const fallback = id.replace(/\.desktop$/, "").split(".").pop();
                             const nice = entry?.name || (fallback.length > 0 ? fallback[0].toUpperCase() + fallback.slice(1) : id);
                             out.push(subAlt
-                                ? { text: `Show “${nice}” in Files`, action: () => Session.revealDesktop(id) }
+                                ? { text: Tr.fmt("Show “%1” in Files", nice), action: () => Session.revealDesktop(id) }
                                 : { text: nice, action: () => Apps.activateEntry(id) });
                         }
                     }
                     out.push({ separator: true });
-                    out.push({ text: "Documents", heading: true, enabled: false });
+                    out.push({ text: Tr.t("Documents"), heading: true, enabled: false });
                     const docs = bar.recentDocs ?? [];
                     const docCount = Math.min(limit, docs.length);
                     if (docCount === 0) {
-                        out.push({ text: "None", enabled: false });
+                        out.push({ text: Tr.t("None"), enabled: false });
                     } else {
                         for (let i = 0; i < docCount; i++) {
                             const doc = docs[i];
                             out.push(subAlt
-                                ? { text: `Show “${doc.name}” in Files`, action: () => Session.reveal(doc.path) }
+                                ? { text: Tr.fmt("Show “%1” in Files", doc.name), action: () => Session.reveal(doc.path) }
                                 : { text: doc.name, action: () => Session.open(doc.path) });
                         }
                     }
                     out.push({ separator: true });
                     out.push({
-                        text: "Clear Menu",
+                        text: Tr.t("Clear Menu"),
                         enabled: list.length > 0 || docs.length > 0,
                         action: () => {
                             Apps.clearRecents();
@@ -271,21 +272,21 @@ PanelWindow {
             },
             { separator: true },
             alt && activeApp !== "" && activeRow >= 0
-                ? { text: `Force Quit ${activeApp}`, shortcut: "⇧⌥⌘⎋", action: () => Apps.forceQuit(activeRow) }
-                : { text: "Force Quit…", shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
+                ? { text: Tr.fmt("Force Quit %1", activeApp), shortcut: "⇧⌥⌘⎋", action: () => Apps.forceQuit(activeRow) }
+                : { text: Tr.t("Force Quit…"), shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
             { separator: true },
-            { text: "Sleep", action: () => Session.sleep() },
+            { text: Tr.t("Sleep"), action: () => Session.sleep() },
             alt
-                ? { text: "Restart", action: () => Session.restart() }
-                : { text: "Restart…", action: () => Session.askRestart(bar.screen) },
+                ? { text: Tr.t("Restart"), action: () => Session.restart() }
+                : { text: Tr.t("Restart…"), action: () => Session.askRestart(bar.screen) },
             alt
-                ? { text: "Shut Down", action: () => Session.shutDown() }
-                : { text: "Shut Down…", action: () => Session.askShutDown(bar.screen) },
+                ? { text: Tr.t("Shut Down"), action: () => Session.shutDown() }
+                : { text: Tr.t("Shut Down…"), action: () => Session.askShutDown(bar.screen) },
             { separator: true },
-            { text: "Lock Screen", shortcut: "⌃⌘Q", action: () => Session.lock() },
+            { text: Tr.t("Lock Screen"), shortcut: "⌃⌘Q", action: () => Session.lock() },
             alt
-                ? { text: `Log Out ${Session.userName}`, shortcut: "⌥⇧⌘Q", action: () => Session.logOut() }
-                : { text: `Log Out ${Session.userName}…`, shortcut: "⇧⌘Q", action: () => Session.askLogOut(bar.screen) },
+                ? { text: Tr.fmt("Log Out %1", Session.userName), shortcut: "⌥⇧⌘Q", action: () => Session.logOut() }
+                : { text: Tr.fmt("Log Out %1…", Session.userName), shortcut: "⇧⌘Q", action: () => Session.askLogOut(bar.screen) },
         ];
     }
 
@@ -294,28 +295,28 @@ PanelWindow {
     function appNameMenu() {
         const alt = Popups.optionHeld;
         if (Apps.activeName === "") return [
-            { text: "About Files", action: () => Session.run(["ambrosia-files"]) },
+            { text: Tr.t("About Files"), action: () => Session.run(["ambrosia-files"]) },
             { separator: true },
-            { text: "New Window", shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
+            { text: Tr.t("New Window"), shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
             { separator: true },
-            { text: "Settings…", shortcut: "⌘,", action: () => Session.settings() },
+            { text: Tr.t("Settings…"), shortcut: "⌘,", action: () => Session.settings() },
             { separator: true },
             (alt || !Session.warnEmptyTrash)
                 ? {
-                    text: "Empty Trash",
+                    text: Tr.t("Empty Trash"),
                     shortcut: alt ? "⌥⇧⌘⌫" : "⇧⌘⌫",
                     action: () => Session.emptyTrash(true)
                 }
                 : {
-                    text: "Empty Trash…",
+                    text: Tr.t("Empty Trash…"),
                     shortcut: "⇧⌘⌫",
                     action: () => Session.askEmptyTrash(bar.screen, true, false)
                 },
             { separator: true },
-            { text: "Services", submenu: () => bar.servicesMenu() },
+            { text: Tr.t("Services"), submenu: () => bar.servicesMenu() },
             { separator: true },
-            { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
-            { text: "Show All", action: () => Apps.showAll() },
+            { text: Tr.t("Hide Others"), shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
+            { text: Tr.t("Show All"), action: () => Apps.showAll() },
         ];
         // The app's own About, settings and Quit are here, as on a Mac, by
         // a Mac's names and with the app's own shortcut; choosing one
@@ -333,21 +334,21 @@ PanelWindow {
         }
         if (list.length > 0) list.push({ separator: true });
         if (own.about) list.push(
-            { text: `About ${Apps.activeName}`, enabled: own.about.enabled, action: () => own.about.triggered() },
+            { text: Tr.fmt("About %1", Apps.activeName), enabled: own.about.enabled, action: () => own.about.triggered() },
             { separator: true });
         if (own.settings) list.push(
-            { text: "Settings…", shortcut: own.settings.shortcut, enabled: own.settings.enabled, action: () => own.settings.triggered() },
+            { text: Tr.t("Settings…"), shortcut: own.settings.shortcut, enabled: own.settings.enabled, action: () => own.settings.triggered() },
             { separator: true });
         return list.concat([
-            { text: "Services", submenu: () => bar.servicesMenu() },
+            { text: Tr.t("Services"), submenu: () => bar.servicesMenu() },
             { separator: true },
-            { text: `Hide ${Apps.activeName}`, shortcut: "⌘H", action: () => Apps.hideFront() },
-            { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
-            { text: "Show All", action: () => Apps.showAll() },
+            { text: Tr.fmt("Hide %1", Apps.activeName), shortcut: "⌘H", action: () => Apps.hideFront() },
+            { text: Tr.t("Hide Others"), shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
+            { text: Tr.t("Show All"), action: () => Apps.showAll() },
             { separator: true },
             Popups.optionHeld
-                ? { text: `Force Quit ${Apps.activeName}`, shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
-                : { text: `Quit ${Apps.activeName}`, shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
+                ? { text: Tr.fmt("Force Quit %1", Apps.activeName), shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
+                : { text: Tr.fmt("Quit %1", Apps.activeName), shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
         ]);
     }
 
@@ -394,20 +395,20 @@ PanelWindow {
         const alt = Popups.optionHeld;
         return [
             alt
-                ? { text: "Minimize All", shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) }
-                : { text: "Minimize", shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
+                ? { text: Tr.t("Minimize All"), shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) }
+                : { text: Tr.t("Minimize"), shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
             alt
-                ? { text: "Zoom All", enabled: any, action: () => Apps.zoomAll(window.row) }
-                : { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
-            { text: "Fill", shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
-            { text: "Center", shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
+                ? { text: Tr.t("Zoom All"), enabled: any, action: () => Apps.zoomAll(window.row) }
+                : { text: Tr.t("Zoom"), enabled: any, action: () => Apps.zoomWindow(window) },
+            { text: Tr.t("Fill"), shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
+            { text: Tr.t("Center"), shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
             { separator: true },
-            { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
-            { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
+            { text: Tr.t("Move & Resize"), enabled: any, submenu: () => Apps.placeEntries(window) },
+            { text: Apps.activeFullScreen ? Tr.t("Exit Full Screen") : Tr.t("Enter Full Screen"), shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
             { separator: true },
             alt
-                ? { text: "Close All", shortcut: "⌥⌘W", enabled: any, action: () => Apps.closeAll(window.row) }
-                : { text: "Close Window", enabled: any, action: () => Apps.closeWindow(window) },
+                ? { text: Tr.t("Close All"), shortcut: "⌥⌘W", enabled: any, action: () => Apps.closeAll(window.row) }
+                : { text: Tr.t("Close Window"), enabled: any, action: () => Apps.closeWindow(window) },
         ].concat(bar.windowsEnd(true));
     }
     // The end of any Window menu: a rule, then Apps.windowEntries.
@@ -429,28 +430,28 @@ PanelWindow {
             if (!item) continue;
             const title = !item.isSeparator ? (item.text ?? "").trim() : "";
             if (title === "Bring All to Front") hasBringAll = true;
-            if (alt && title === "Minimize") {
-                list.push({ text: "Minimize All", shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) });
+            if (alt && (title === "Minimize" || title === Tr.t("Minimize"))) {
+                list.push({ text: Tr.t("Minimize All"), shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) });
                 continue;
             }
-            if (alt && title === "Zoom") {
-                list.push({ text: "Zoom All", enabled: any, action: () => Apps.zoomAll(window.row) });
+            if (alt && (title === "Zoom" || title === Tr.t("Zoom"))) {
+                list.push({ text: Tr.t("Zoom All"), enabled: any, action: () => Apps.zoomAll(window.row) });
             } else {
                 list.push(item);
             }
-            if (!placed && title === "Zoom") {
+            if (!placed && (title === "Zoom" || title === Tr.t("Zoom"))) {
                 placed = true;
                 list.push(
-                    { text: "Fill", shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
-                    { text: "Center", shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
+                    { text: Tr.t("Fill"), shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
+                    { text: Tr.t("Center"), shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
                     { separator: true },
-                    { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
+                    { text: Tr.t("Move & Resize"), enabled: any, submenu: () => Apps.placeEntries(window) },
                     { separator: true });
             }
         }
         const tail = bar.windowsEnd(!hasBringAll);
         if (any && !hasBringAll && tail.length === 0)
-            list.push({ text: "Bring All to Front", enabled: any, action: () => Apps.activate(window.row) });
+            list.push({ text: Tr.t("Bring All to Front"), enabled: any, action: () => Apps.activate(window.row) });
         return list.concat(tail);
     }
 
@@ -458,8 +459,8 @@ PanelWindow {
     function appEditMenu(own) {
         return Array.from(own).filter(item => item).concat([
             { separator: true },
-            { text: "Start Dictation…", action: () => Session.settings("keyboard") },
-            { text: "Emoji & Symbols", shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
+            { text: Tr.t("Start Dictation…"), action: () => Session.settings("keyboard") },
+            { text: Tr.t("Emoji & Symbols"), shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
         ]);
     }
 
@@ -574,15 +575,15 @@ PanelWindow {
         const menuHits = bar.findRows(words);
         const topicHits = bar.findHelpTopics(words);
         if (menuHits.length === 0 && topicHits.length === 0)
-            return [{ text: "No Results", enabled: false }];
+            return [{ text: Tr.t("No Results"), enabled: false }];
         const out = [];
         if (menuHits.length > 0) {
-            out.push({ text: "Menu Items", heading: true, enabled: false });
+            out.push({ text: Tr.t("Menu Items"), heading: true, enabled: false });
             for (const h of menuHits) out.push(h);
         }
         if (topicHits.length > 0) {
             if (out.length > 0) out.push({ separator: true });
-            out.push({ text: "Help Topics", heading: true, enabled: false });
+            out.push({ text: Tr.t("Help Topics"), heading: true, enabled: false });
             for (const h of topicHits) out.push(h);
         }
         return out;
@@ -692,7 +693,7 @@ PanelWindow {
         }));
         if (items.length === 0) items.push({ text: InputSources.active.longName, checked: true, enabled: false });
         items.push({ separator: true });
-        items.push({ text: "Open Keyboard Settings…", action: () => Session.settings("keyboard") });
+        items.push({ text: Tr.t("Open Keyboard Settings…"), action: () => Session.settings("keyboard") });
         return items;
     }
 
@@ -700,37 +701,37 @@ PanelWindow {
         const home = Quickshell.env("HOME") || "";
         const desk = home ? (home + "/Desktop") : "";
         return [
-            { text: "New Files Window", shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
-            { text: "New Folder", shortcut: "⇧⌘N", action: () => {
+            { text: Tr.t("New Files Window"), shortcut: "⌘N", action: () => Session.run(["ambrosia-files", "--new-window"]) },
+            { text: Tr.t("New Folder"), shortcut: "⇧⌘N", action: () => {
                 if (!desk) return;
                 Quickshell.execDetached(["sh", "-c",
                     'dir="$1"; mkdir -p -- "$dir" || exit 1; name="untitled folder"; n=2;'
                     + ' while { [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; } && [ "$n" -lt 10000 ]; do name="untitled folder $n"; n=$((n + 1)); done;'
                     + ' if [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; then exit 1; fi; mkdir -p -- "$dir/$name"', "sh", desk]);
             } },
-            { text: "New Smart Folder", action: () => Session.run(["ambrosia-files", "--search"]) },
+            { text: Tr.t("New Smart Folder"), action: () => Session.run(["ambrosia-files", "--search"]) },
             { separator: true },
-            { text: "Open Desktop in Files", action: () => { if (desk) Session.open(desk); } },
-            { text: "Get Info", shortcut: "⌘I", action: () => { if (desk) Session.run(["ambrosia-files", "--info", desk]); } },
+            { text: Tr.t("Open Desktop in Files"), action: () => { if (desk) Session.open(desk); } },
+            { text: Tr.t("Get Info"), shortcut: "⌘I", action: () => { if (desk) Session.run(["ambrosia-files", "--info", desk]); } },
             { separator: true },
-            { text: "Find", shortcut: "⌘F", action: () => Popups.toggleSearch(bar.screen) },
+            { text: Tr.t("Find"), shortcut: "⌘F", action: () => Popups.toggleSearch(bar.screen) },
         ];
     }
 
     function desktopEditMenu() {
         return [
-            { text: "Undo", shortcut: "⌘Z", enabled: false },
-            { text: "Redo", shortcut: "⇧⌘Z", enabled: false },
+            { text: Tr.t("Undo"), shortcut: "⌘Z", enabled: false },
+            { text: Tr.t("Redo"), shortcut: "⇧⌘Z", enabled: false },
             { separator: true },
-            { text: "Cut", shortcut: "⌘X", enabled: false },
-            { text: "Copy", shortcut: "⌘C", enabled: false },
-            { text: "Paste", shortcut: "⌘V", enabled: false },
-            { text: "Select All", shortcut: "⌘A", enabled: false },
+            { text: Tr.t("Cut"), shortcut: "⌘X", enabled: false },
+            { text: Tr.t("Copy"), shortcut: "⌘C", enabled: false },
+            { text: Tr.t("Paste"), shortcut: "⌘V", enabled: false },
+            { text: Tr.t("Select All"), shortcut: "⌘A", enabled: false },
             { separator: true },
-            { text: "Show Clipboard", action: () => Popups.toggleSearch(bar.screen) },
+            { text: Tr.t("Show Clipboard"), action: () => Popups.toggleSearch(bar.screen) },
             { separator: true },
-            { text: "Start Dictation…", action: () => Session.settings("keyboard") },
-            { text: "Emoji & Symbols", shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
+            { text: Tr.t("Start Dictation…"), action: () => Session.settings("keyboard") },
+            { text: Tr.t("Emoji & Symbols"), shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
         ];
     }
 
@@ -739,53 +740,53 @@ PanelWindow {
         const grp = Settings.desktopStackGroup || "kind";
         const sort = Settings.desktopSort || "name";
         return [
-            { text: "Use Stacks", shortcut: "⌃⌘0", checked: stacks, action: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
+            { text: Tr.t("Use Stacks"), shortcut: "⌃⌘0", checked: stacks, action: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
             {
-                text: "Group Stacks By",
+                text: Tr.t("Group Stacks By"),
                 enabled: stacks,
                 submenu: () => [
-                    { text: "Kind", checked: grp === "kind", action: () => { Settings.desktopStackGroup = "kind"; } },
-                    { text: "Date Last Opened", checked: grp === "opened", action: () => { Settings.desktopStackGroup = "opened"; } },
-                    { text: "Date Added", checked: grp === "added", action: () => { Settings.desktopStackGroup = "added"; } },
-                    { text: "Date Modified", checked: grp === "date" || grp === "modified", action: () => { Settings.desktopStackGroup = "date"; } },
-                    { text: "Date Created", checked: grp === "created", action: () => { Settings.desktopStackGroup = "created"; } },
-                    { text: "Tags", checked: grp === "tags", action: () => { Settings.desktopStackGroup = "tags"; } },
+                    { text: Tr.t("Kind"), checked: grp === "kind", action: () => { Settings.desktopStackGroup = "kind"; } },
+                    { text: Tr.t("Date Last Opened"), checked: grp === "opened", action: () => { Settings.desktopStackGroup = "opened"; } },
+                    { text: Tr.t("Date Added"), checked: grp === "added", action: () => { Settings.desktopStackGroup = "added"; } },
+                    { text: Tr.t("Date Modified"), checked: grp === "date" || grp === "modified", action: () => { Settings.desktopStackGroup = "date"; } },
+                    { text: Tr.t("Date Created"), checked: grp === "created", action: () => { Settings.desktopStackGroup = "created"; } },
+                    { text: Tr.t("Tags"), checked: grp === "tags", action: () => { Settings.desktopStackGroup = "tags"; } },
                 ],
             },
             { separator: true },
             {
-                text: "Sort By",
+                text: Tr.t("Sort By"),
                 submenu: () => [
-                    { text: "None", checked: sort === "none", action: () => { Settings.desktopSort = "none"; } },
+                    { text: Tr.t("None"), checked: sort === "none", action: () => { Settings.desktopSort = "none"; } },
                     { separator: true },
-                    { text: "Name", checked: sort === "name", action: () => { Settings.desktopSort = "name"; } },
-                    { text: "Kind", checked: sort === "kind", action: () => { Settings.desktopSort = "kind"; } },
-                    { text: "Date Modified", checked: sort === "date", action: () => { Settings.desktopSort = "date"; } },
-                    { text: "Size", checked: sort === "size", action: () => { Settings.desktopSort = "size"; } },
+                    { text: Tr.t("Name"), checked: sort === "name", action: () => { Settings.desktopSort = "name"; } },
+                    { text: Tr.t("Kind"), checked: sort === "kind", action: () => { Settings.desktopSort = "kind"; } },
+                    { text: Tr.t("Date Modified"), checked: sort === "date", action: () => { Settings.desktopSort = "date"; } },
+                    { text: Tr.t("Size"), checked: sort === "size", action: () => { Settings.desktopSort = "size"; } },
                 ],
             },
             { separator: true },
-            { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(bar.screen) },
+            { text: Tr.t("Show View Options"), shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(bar.screen) },
         ];
     }
 
     function goMenu() {
         const home = Quickshell.env("HOME");
         const items = [
-            { text: "Home", shortcut: "⇧⌘H", action: () => Session.open(home) },
-            { text: "Desktop", shortcut: "⇧⌘D", action: () => Session.open(home + "/Desktop") },
-            { text: "Documents", shortcut: "⇧⌘O", action: () => Session.open(home + "/Documents") },
-            { text: "Downloads", shortcut: "⌥⌘L", action: () => Session.open(home + "/Downloads") },
-            { text: "Pictures", action: () => Session.open(home + "/Pictures") },
-            { text: "Music", action: () => Session.open(home + "/Music") },
+            { text: Tr.t("Home"), shortcut: "⇧⌘H", action: () => Session.open(home) },
+            { text: Tr.t("Desktop"), shortcut: "⇧⌘D", action: () => Session.open(home + "/Desktop") },
+            { text: Tr.t("Documents"), shortcut: "⇧⌘O", action: () => Session.open(home + "/Documents") },
+            { text: Tr.t("Downloads"), shortcut: "⌥⌘L", action: () => Session.open(home + "/Downloads") },
+            { text: Tr.t("Pictures"), action: () => Session.open(home + "/Pictures") },
+            { text: Tr.t("Music"), action: () => Session.open(home + "/Music") },
         ];
         if (Popups.optionHeld)
-            items.push({ text: "Library", action: () => Session.open(home + "/.local/share") });
+            items.push({ text: Tr.t("Library"), action: () => Session.open(home + "/.local/share") });
         items.push(
             { separator: true },
-            { text: "Applications", shortcut: "⇧⌘A", action: () => Session.open("/usr/share/applications") },
+            { text: Tr.t("Applications"), shortcut: "⇧⌘A", action: () => Session.open("/usr/share/applications") },
             { separator: true },
-            { text: "Trash", action: () => Session.open("trash:/") },
+            { text: Tr.t("Trash"), action: () => Session.open("trash:/") },
         );
         return items;
     }
@@ -1042,7 +1043,7 @@ PanelWindow {
         Accessible.name: "Application menu bar"
 
         MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
+        MenuBarItem { id: appName; owner: "app"; text: Tr.t(Apps.activeName || "Files"); bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles
@@ -1054,20 +1055,20 @@ PanelWindow {
                 text: modelData.text
                 lightInk: bar.lightInk
                 inkColor: bar.inkColor
-                menu: modelData.text === "Window" ? ({ handle: modelData, compose: bar.appWindowMenu })
-                    : modelData.text === "Edit" ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
+                menu: (modelData.text === "Window" || modelData.text === Tr.t("Window")) ? ({ handle: modelData, compose: bar.appWindowMenu })
+                    : (modelData.text === "Edit" || modelData.text === Tr.t("Edit")) ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
         readonly property bool showDesktopMenus: Apps.activeName === "" || (Apps.activeName === "Files" && bar.appTitles.length === 0)
-        MenuBarItem { id: fileTitle; owner: "file"; visible: parent.showDesktopMenus; text: "File"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
-        MenuBarItem { id: editTitle; owner: "edit"; visible: parent.showDesktopMenus; text: "Edit"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
-        MenuBarItem { id: viewTitle; owner: "view"; visible: parent.showDesktopMenus; text: "View"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }
-        MenuBarItem { id: goTitle; owner: "go"; visible: parent.showDesktopMenus; text: "Go"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.goMenu }
-        MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: "Window"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.windowMenu }
+        MenuBarItem { id: fileTitle; owner: "file"; visible: parent.showDesktopMenus; text: Tr.t("File"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
+        MenuBarItem { id: editTitle; owner: "edit"; visible: parent.showDesktopMenus; text: Tr.t("Edit"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
+        MenuBarItem { id: viewTitle; owner: "view"; visible: parent.showDesktopMenus; text: Tr.t("View"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }
+        MenuBarItem { id: goTitle; owner: "go"; visible: parent.showDesktopMenus; text: Tr.t("Go"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.goMenu }
+        MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: Tr.t("Window"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.windowMenu }
         MenuBarItem {
             id: helpTitle
             owner: "menu:help"
-            text: "Help"
+            text: Tr.t("Help")
             lightInk: bar.lightInk
             inkColor: bar.inkColor
             menu: bar.appHelp ? ({ search: true, handle: bar.appHelp, compose: bar.helpMenu })

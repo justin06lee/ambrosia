@@ -403,7 +403,7 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12

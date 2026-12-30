@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
@@ -125,6 +126,7 @@ int main(int argc, char *argv[])
     mallopt(M_ARENA_MAX, 2);
     KitPlacing placing(argc, argv, "org.ambrosia.files");
     QApplication app(argc, argv);
+    kitInstallTranslator(&app, QStringLiteral("ambrosia-files"));
     takeFirstShortcutId(&app);
     kitScrolling(&app);
     kitPlacing(&app);

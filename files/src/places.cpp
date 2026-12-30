@@ -27,9 +27,9 @@ QVariantMap item(const QString &name, const QUrl &url, const QString &glyph)
     return {{QStringLiteral("name"), name}, {QStringLiteral("url"), url}, {QStringLiteral("glyph"), glyph}};
 }
 
-QVariantMap section(const QString &title, const QVariantList &items)
+QVariantMap section(const QString &title, const QVariantList &items, const QString &key = {})
 {
-    return {{QStringLiteral("title"), title}, {QStringLiteral("items"), items}};
+    return {{QStringLiteral("title"), title}, {QStringLiteral("key"), key}, {QStringLiteral("items"), items}};
 }
 
 QUrl standard(QStandardPaths::StandardLocation location)
@@ -164,15 +164,15 @@ QVariantList Places::sections() const
             list << item(name, urlOf(id), glyph);
     };
     QVariantList top;
-    place(top, QStringLiteral("recents"), QStringLiteral("Recents"), QStringLiteral("recents"));
+    place(top, QStringLiteral("recents"), tr("Recents"), QStringLiteral("recents"));
     QVariantList favorites;
-    place(favorites, QStringLiteral("applications"), QStringLiteral("Applications"), QStringLiteral("applications"));
-    place(favorites, QStringLiteral("desktop"), QStringLiteral("Desktop"), QStringLiteral("desktop"));
-    place(favorites, QStringLiteral("documents"), QStringLiteral("Documents"), QStringLiteral("documents"));
-    place(favorites, QStringLiteral("downloads"), QStringLiteral("Downloads"), QStringLiteral("downloads"));
-    place(favorites, QStringLiteral("movies"), QStringLiteral("Movies"), QStringLiteral("movies"));
-    place(favorites, QStringLiteral("music"), QStringLiteral("Music"), QStringLiteral("music"));
-    place(favorites, QStringLiteral("pictures"), QStringLiteral("Pictures"), QStringLiteral("pictures"));
+    place(favorites, QStringLiteral("applications"), tr("Applications"), QStringLiteral("applications"));
+    place(favorites, QStringLiteral("desktop"), tr("Desktop"), QStringLiteral("desktop"));
+    place(favorites, QStringLiteral("documents"), tr("Documents"), QStringLiteral("documents"));
+    place(favorites, QStringLiteral("downloads"), tr("Downloads"), QStringLiteral("downloads"));
+    place(favorites, QStringLiteral("movies"), tr("Movies"), QStringLiteral("movies"));
+    place(favorites, QStringLiteral("music"), tr("Music"), QStringLiteral("music"));
+    place(favorites, QStringLiteral("pictures"), tr("Pictures"), QStringLiteral("pictures"));
     for (const QString &customPath : Prefs::instance()->customFavorites()) {
         const QFileInfo fi(customPath);
         if (!fi.exists() || !fi.isDir())
@@ -212,8 +212,8 @@ QVariantList Places::sections() const
             drive.insert(QStringLiteral("url"), QUrl::fromLocalFile(mount));
         locations << drive;
     }
-    place(locations, QStringLiteral("network"), QStringLiteral("Network"), QStringLiteral("network"));
-    place(locations, QStringLiteral("trash"), QStringLiteral("Trash"), QStringLiteral("trash"));
+    place(locations, QStringLiteral("network"), tr("Network"), QStringLiteral("network"));
+    place(locations, QStringLiteral("trash"), tr("Trash"), QStringLiteral("trash"));
     // A tag lists what has it: a search for it.
     QVariantList tags;
     if (shown.contains(QStringLiteral("tags"))) {
@@ -254,15 +254,15 @@ QVariantList Places::sections() const
 
     // A section with nothing to show is left out, title and all.
     QVariantList sections;
-    const auto add = [&](const QString &title, const QVariantList &items) {
+    const auto add = [&](const QString &title, const QVariantList &items, const QString &key = {}) {
         if (!items.isEmpty())
-            sections << section(title, items);
+            sections << section(title, items, key);
     };
-    add(QString(), top);
-    add(QStringLiteral("Favorites"), favorites);
-    add(QStringLiteral("iCloud"), icloud);
-    add(QStringLiteral("Locations"), locations);
-    add(QStringLiteral("Tags"), tags);
+    add(QString(), top, QStringLiteral("top"));
+    add(tr("Favorites"), favorites, QStringLiteral("favorites"));
+    add(QStringLiteral("iCloud"), icloud, QStringLiteral("icloud"));
+    add(tr("Locations"), locations, QStringLiteral("locations"));
+    add(tr("Tags"), tags, QStringLiteral("tags"));
     return sections;
 }
 

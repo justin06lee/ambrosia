@@ -906,6 +906,7 @@ Item {
             writeFileSync(join(shDir, "Popups.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property int closedCount: 0; property int finishedCount: 0; signal refused(); function close() { closedCount += 1; } function finish() { finishedCount += 1; } }\n");
             writeFileSync(join(shDir, "Settings.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool reduceMotion: true }\n");
             writeFileSync(join(shDir, "Session.qml"), "pragma Singleton\nimport QtQuick\nQtObject { function copyText(t) {} }\n");
+            writeFileSync(join(shDir, "Tr.qml"), "pragma Singleton\nimport QtQuick\nQtObject { property bool isRtl: false; function t(s) { return String(s ?? ''); } function fmt(s, a, b) { let o = t(s); if (a !== undefined) o = o.replace('%1', String(a)); if (b !== undefined) o = o.replace('%2', String(b)); return o; } }\n");
             writeFileSync(join(shDir, "Glass.qml"), "import QtQuick\nRectangle { property string material: ''; property color tint: 'transparent'; property color rimColor: 'transparent'; property color edgeColor: 'transparent'; property var shadow: null; property bool ring: false; color: tint }\n");
             writeFileSync(join(shDir, "Icon.qml"), "import QtQuick\nItem { property string name: ''; property real size: 16; property color color: 'white'; width: size; height: size }\n");
             writeFileSync(join(shDir, "Label.qml"), "import QtQuick\nText { property var style: null; font.family: 'Inter'; font.pixelSize: 13 }\n");
@@ -913,7 +914,7 @@ Item {
             spawnSync("cp", [join(ROOT, "shell/ConfirmDialog.qml"), join(shDir, "ConfirmDialog.qml")]);
             writeFileSync(
                 join(shDir, "qmldir"),
-                "module ShellTest\nsingleton Popups 1.0 Popups.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Session 1.0 Session.qml\nGlass 1.0 Glass.qml\nIcon 1.0 Icon.qml\nLabel 1.0 Label.qml\nPushButton 1.0 PushButton.qml\nConfirmDialog 1.0 ConfirmDialog.qml\n",
+                "module ShellTest\nsingleton Popups 1.0 Popups.qml\nsingleton Settings 1.0 Settings.qml\nsingleton Session 1.0 Session.qml\nsingleton Tr 1.0 Tr.qml\nGlass 1.0 Glass.qml\nIcon 1.0 Icon.qml\nLabel 1.0 Label.qml\nPushButton 1.0 PushButton.qml\nConfirmDialog 1.0 ConfirmDialog.qml\n",
             );
 
             const tst = join(tmp, "tst_confirm_logout.qml");

@@ -55,17 +55,17 @@ Page {
 
     Box {
         FormRow {
-            label: "Name"
+            label: qsTr("Name")
             NameField {
                 width: 360
                 value: About.computerName
                 onCommitted: (text) => About.setComputerName(text)
             }
         }
-        FormRow { label: "Processor"; value: About.chip; visible: About.chip !== "" }
-        FormRow { label: "Memory"; value: About.memory; visible: About.memory !== "" }
+        FormRow { label: qsTr("Processor"); value: About.chip; visible: About.chip !== "" }
+        FormRow { label: qsTr("Memory"); value: About.memory; visible: About.memory !== "" }
         FormRow {
-            label: "Graphics"
+            label: qsTr("Graphics")
             value: About.graphics.join(", ")
             visible: About.graphics.length > 0
         }
@@ -103,8 +103,8 @@ Page {
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } page.showBuild = !page.showBuild; event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } page.showBuild = !page.showBuild; event.accepted = true; }
                 text: page.showBuild
-                    ? ("Version " + About.systemVersion + " (" + About.kernelVersion + ")")
-                    : ("Version " + About.systemVersion)
+                    ? (qsTr("Version %1").arg(About.systemVersion) + " (" + About.kernelVersion + ")")
+                    : qsTr("Version %1").arg(About.systemVersion)
                 color: Theme.color.label.secondary
                 Rectangle {
                     visible: versionLabel.activeFocus
@@ -125,7 +125,7 @@ Page {
         }
     }
 
-    SectionHeading { text: "Displays" }
+    SectionHeading { text: qsTr("Displays") }
     Box {
         Repeater {
             model: About.displays
@@ -140,7 +140,7 @@ Page {
                     width: 32
                     height: 32
                     sourceSize: Qt.size(64, 64)
-                    source: "qrc:/qt/qml/Settings/art/" + (display.modelData.name === "Built-in Display" ? "laptop" : "desktop") + ".svg"
+                    source: "qrc:/qt/qml/Settings/art/" + ((display.modelData.builtIn || display.modelData.name === "Built-in Display") ? "laptop" : "desktop") + ".svg"
                 }
                 Label {
                     x: Look.boxPadding + 42
@@ -162,13 +162,13 @@ Page {
         FormRow {
             visible: Panes.available(Panes.find("displays"))
             PushButton {
-                text: "Display Settings…"
+                text: qsTr("Display Settings…")
                 onClicked: page.settings.choose("displays")
             }
         }
     }
 
-    SectionHeading { text: "Storage" }
+    SectionHeading { text: qsTr("Storage") }
     Box {
         Item {
             width: parent.width

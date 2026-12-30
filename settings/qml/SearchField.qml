@@ -84,19 +84,19 @@ Rectangle {
             id: searchMenu
             onAboutToShow: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
             onAboutToHide: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
-            Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            Platform.MenuItem { text: qsTr("Clear"); enabled: input.text.length > 0; onTriggered: input.text = "" }
         }
     }
     Label {
         x: input.x
         anchors.verticalCenter: parent.verticalCenter
-        visible: input.text === ""
-        text: "Search"
+        visible: input.text === "" && !input.inputMethodComposing
+        text: qsTr("Search")
         color: Theme.color.label.secondary
     }
     // Clears what's typed.

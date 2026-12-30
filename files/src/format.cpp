@@ -2,6 +2,7 @@
 #include "../../kit/clock.h"
 
 #include <strings.h>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QHash>
@@ -16,11 +17,11 @@ QString Format::size(qint64 bytes)
     if (bytes < 0)
         return QStringLiteral("--");
     if (bytes == 0)
-        return QStringLiteral("Zero bytes");
+        return QCoreApplication::translate("Ambrosia", "Zero bytes");
     if (bytes == 1)
-        return QStringLiteral("1 byte");
+        return QCoreApplication::translate("Ambrosia", "1 byte");
     if (bytes < 1000)
-        return QStringLiteral("%1 bytes").arg(bytes);
+        return QCoreApplication::translate("Ambrosia", "%1 bytes").arg(bytes);
     static const char *const units[] = {"KB", "MB", "GB", "TB", "PB"};
     double value = bytes / 1000.0;
     int unit = 0;
@@ -49,14 +50,14 @@ QString Format::date(qint64 secs, int level)
     const QDate today = QDate::currentDate();
     const QLocale locale;
     const QString time = kitFormatTimeShort(when.time(), locale);
-    const QString day = when.date() == today ? QStringLiteral("Today")
-        : when.date() == today.addDays(-1)    ? QStringLiteral("Yesterday")
-        : when.date() == today.addDays(1)     ? QStringLiteral("Tomorrow")
+    const QString day = when.date() == today ? QCoreApplication::translate("Ambrosia", "Today")
+        : when.date() == today.addDays(-1)    ? QCoreApplication::translate("Ambrosia", "Yesterday")
+        : when.date() == today.addDays(1)     ? QCoreApplication::translate("Ambrosia", "Tomorrow")
         : level == 0                          ? locale.toString(when.date(), QStringLiteral("MMM d, yyyy"))
                                               : kitFormatShortDate(when.date(), locale);
     switch (level) {
     case 0:
-        return QStringLiteral("%1 at %2").arg(day, time);
+        return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(day, time);
     case 1:
         return QStringLiteral("%1, %2").arg(day, time);
     default:
@@ -70,7 +71,7 @@ QString Format::longDate(qint64 secs)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
-    return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMMM d, yyyy")),
+    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMMM d, yyyy")),
                                           kitFormatTimeShort(when.time(), locale));
 }
 
@@ -80,7 +81,7 @@ QString Format::secondsDate(qint64 secs)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale;
-    return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMM d, yyyy")),
+    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMM d, yyyy")),
                                           kitFormatTimeSeconds(when.time(), locale));
 }
 
@@ -89,11 +90,11 @@ QString Format::bytes(qint64 bytes)
     if (bytes < 0)
         return QStringLiteral("--");
     if (bytes == 0)
-        return QStringLiteral("Zero bytes");
+        return QCoreApplication::translate("Ambrosia", "Zero bytes");
     if (bytes == 1)
-        return QStringLiteral("1 byte");
+        return QCoreApplication::translate("Ambrosia", "1 byte");
     const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
-    return QStringLiteral("%1 bytes").arg(locale.toString(bytes));
+    return QCoreApplication::translate("Ambrosia", "%1 bytes").arg(locale.toString(bytes));
 }
 
 namespace {
@@ -223,7 +224,7 @@ QString Format::kind(const QString &name, bool dir)
     if (dir) {
         if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
             return QStringLiteral("Calendar Archive");
-        return QStringLiteral("Folder");
+        return QCoreApplication::translate("Ambrosia", "Folder");
     }
     if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
         return QStringLiteral("Calendar Archive");
@@ -240,17 +241,17 @@ QString Format::kind(const QString &name, bool dir)
     static const QMimeDatabase mimes;
     const QMimeType mime = mimes.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
     if (!mime.isValid() || mime.isDefault())
-        return QStringLiteral("Document");
+        return QCoreApplication::translate("Ambrosia", "Document");
     const auto &kinds = finderKinds();
     if (auto it = kinds.find(mime.name()); it != kinds.end())
-        return *it;
+        return QCoreApplication::translate("Ambrosia", it->toUtf8().constData());
     for (const QString &alias : mime.aliases())
         if (auto it = kinds.find(alias); it != kinds.end())
-            return *it;
+            return QCoreApplication::translate("Ambrosia", it->toUtf8().constData());
     QString comment = mime.comment();
     if (!comment.isEmpty())
         comment[0] = comment[0].toUpper();
-    return comment.isEmpty() ? QStringLiteral("Document") : comment;
+    return comment.isEmpty() ? QCoreApplication::translate("Ambrosia", "Document") : comment;
 }
 
 QString Format::shortKind(const QString &kind)

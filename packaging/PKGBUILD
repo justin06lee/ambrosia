@@ -32,7 +32,7 @@ pkgdesc="A Linux desktop that looks and moves as one thing"
 arch=(x86_64 aarch64)
 url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
-makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive libcups freetype2 purpose sonnet
+makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg qt6-tools kio kservice kwindowsystem taglib karchive libarchive libcups freetype2 purpose sonnet
              kdecoration kcoreaddons pulseaudio-qt networkmanager-qt bluez-qt libkscreen wayland wayland-protocols
              kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine libexif qt6-multimedia)
 options=(!debug !lto)
@@ -284,6 +284,16 @@ package_ambrosia-shell() {
     session/konsole/ambrosia.keytab -t "$pkgdir/usr/share/konsole/"
   install -Dm644 session/konsole/konsoleui.rc session/konsole/sessionui.rc -t "$pkgdir/usr/share/kxmlgui5/konsole/"
   install -Dm644 session/mac-names -t "$pkgdir/usr/share/ambrosia/"
+  # Qt Linguist compiled translation catalogs (Round AEY).
+  local lrel
+  lrel=$(command -v lrelease6 || command -v /usr/lib/qt6/bin/lrelease || command -v lrelease || true)
+  if [ -n "$lrel" ]; then
+    install -d "$pkgdir/usr/share/ambrosia/translations"
+    for ts in translations/ambrosia-shell_*.ts; do
+      [ -f "$ts" ] || continue
+      "$lrel" -silent "$ts" -qm "$pkgdir/usr/share/ambrosia/translations/$(basename "$ts" .ts).qm"
+    done
+  fi
   # The session's GSettings defaults (DCONF_PROFILE=ambrosia); dconf's own
   # pacman hook compiles the database.
   install -Dm644 session/dconf/profile "$pkgdir/etc/dconf/profile/ambrosia"
@@ -304,6 +314,15 @@ package_ambrosia-files() {
   # Actions' Rotate Left).
   depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg qt6-multimedia kio kio-extras kservice solid kwindowsystem inter-font ffmpeg taglib karchive libarchive freetype2 libjpeg-turbo purpose)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-files"
+  local lrel
+  lrel=$(command -v lrelease6 || command -v /usr/lib/qt6/bin/lrelease || command -v lrelease || true)
+  if [ -n "$lrel" ]; then
+    install -d "$pkgdir/usr/share/ambrosia/translations"
+    for ts in "$_root"/translations/ambrosia-files_*.ts; do
+      [ -f "$ts" ] || continue
+      "$lrel" -silent "$ts" -qm "$pkgdir/usr/share/ambrosia/translations/$(basename "$ts" .ts).qm"
+    done
+  fi
 }
 
 package_ambrosia-settings() {
@@ -317,6 +336,15 @@ package_ambrosia-settings() {
   depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg kwindowsystem kconfig kservice kcmutils hwdata inter-font
            pulseaudio-qt libpulse plasma-pa networkmanager-qt networkmanager bluez-qt bluez bluedevil libkscreen powerdevil)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-settings"
+  local lrel
+  lrel=$(command -v lrelease6 || command -v /usr/lib/qt6/bin/lrelease || command -v lrelease || true)
+  if [ -n "$lrel" ]; then
+    install -d "$pkgdir/usr/share/ambrosia/translations"
+    for ts in "$_root"/translations/ambrosia-settings_*.ts; do
+      [ -f "$ts" ] || continue
+      "$lrel" -silent "$ts" -qm "$pkgdir/usr/share/ambrosia/translations/$(basename "$ts" .ts).qm"
+    done
+  fi
 }
 
 package_ambrosia-calculator() {

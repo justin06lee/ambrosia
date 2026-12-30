@@ -284,7 +284,7 @@ describe("QML runtime hygiene", () => {
         }
         for (const app of ["calendar", "files", "notes", "photos", "preview-app", "reminders", "textedit"]) {
             expect(readFileSync(join(ROOT, app, "src/app.cpp"), "utf8")).toContain("kit/share.h");
-            expect(readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8")).toContain('title: "Share"');
+            expect(readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8")).toMatch(/title:\s*(?:qsTr\()?"Share"\)?/);
         }
         const emptyClicks: string[] = [];
         const deadFontLinks: string[] = [];
@@ -2058,7 +2058,7 @@ describe("QML runtime hygiene", () => {
         if (!placesCpp.includes('remote:/'))
             missing.push("files/src/places.cpp missing remote:/ network place");
         const filesMenu = readFileSync(join(ROOT, "files/qml/MenuBar.qml"), "utf8");
-        if (!filesMenu.includes('text: "Network"') || !filesMenu.includes('text: "iCloud Drive"'))
+        if (!/text:\s*(?:qsTr\()?"Network"\)?/.test(filesMenu) || !/text:\s*(?:qsTr\()?"iCloud Drive"\)?/.test(filesMenu))
             missing.push("files/qml/MenuBar.qml missing Go > Network or iCloud Drive");
         const finderWin = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
         if (!finderWin.includes('s.startsWith("remote:")') || !finderWin.includes('win.goPlace("icloud")'))
@@ -2156,7 +2156,7 @@ describe("QML runtime hygiene", () => {
                 missing.push(`files/qml/FinderWindow.qml missing ${marker}`);
         }
         const filesMenu = readFileSync(join(ROOT, "files/qml/MenuBar.qml"), "utf8");
-        if (!filesMenu.includes('text: "Deselect All"'))
+        if (!/text:\s*(?:qsTr\()?"Deselect All"\)?/.test(filesMenu))
             missing.push("files/qml/MenuBar.qml missing Edit > Deselect All");
         const renameField = readFileSync(join(ROOT, "files/qml/RenameField.qml"), "utf8");
         if (!renameField.includes("Accessible.EditableText") || !renameField.includes("Platform.Menu"))
@@ -7000,7 +7000,8 @@ describe("QML runtime hygiene", () => {
         if (!spQml.includes("readonly property real value: pop.sink?.audio") || !spQml.includes("safeOut(screens[0]?.name)"))
             missing.push("shell/StatusPopover.qml missing live-bound Sound slider or safeOut guard");
         const ccQml = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
-        if (!ccQml.includes("sink.audio.muted = value <= 0.001") || !ccQml.includes('accessibleTitle: "Stage Manager"'))
+        if (!ccQml.includes("sink.audio.muted = value <= 0.001")
+            || (!ccQml.includes('accessibleTitle: "Stage Manager"') && !ccQml.includes('accessibleTitle: Tr.t("Stage Manager")')))
             missing.push("shell/ControlCenter.qml missing mute-at-zero or Circle accessibleTitle");
 
         // 4. R2775: Decoration settings() null guard, GlassProtocol/Effect null guards, QStyle RTL sliders & finite MenuOpacity
