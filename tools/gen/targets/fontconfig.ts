@@ -15,7 +15,7 @@ ${families.map((f) => `      <family>${f}</family>`).join("\n")}
 const assign = (name: string, value: string) =>
   `    <edit name="${name}" mode="assign">${value}</edit>`;
 
-const uiStack = [...t.font.uiPreferred, ...t.font.ui];
+const uiStack = [...t.font.uiPreferred, ...t.font.ui, ...t.font.uiScripts];
 const monoStack = [...t.font.monoPreferred, ...t.font.mono];
 
 export const fontconfig = () => `<?xml version="1.0"?>
