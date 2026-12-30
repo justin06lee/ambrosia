@@ -4568,7 +4568,8 @@ describe("QML runtime hygiene", () => {
         const icloud = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
         if (!icloud.includes("isinstance(payload, (dict, list))") || !icloud.includes("alarm_depth == 0"))
             missing.push("icloud/ambrosia-icloud missing list JSON payload or VALARM UID isolation");
-        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8").includes("trap 'gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all"))
+        const installSys = readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8");
+        if (!installSys.includes("gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all") || !installSys.includes("trap cleanup EXIT"))
             missing.push("ambrosia-install-system missing EXIT trap gpg-agent cleanup");
 
         // R2497–R2499: Settings NightShift/Keyboard/Access, Kit alert/screencolor/resume & boot-picture
