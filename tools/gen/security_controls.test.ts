@@ -5562,17 +5562,13 @@ Item {
             // Recording starts with liveActivityScreenshot OFF: Stop button STILL visible & clickable, timer hidden!
             recordingActive = true;
             liveActivityScreenshot = false;
-            wait(15);
-            compare(recItem.visible, true);
-            verify(recItem.width >= 24);
+            tryVerify(() => recItem.visible && recItem.width >= 24, 1000);
             compare(timerLbl.visible, false);
             mouseClick(recItem, recItem.width / 2, recItem.height / 2, Qt.LeftButton);
             compare(stopCalls, 1);
             // With liveActivityScreenshot ON: timer readout appears and Stop still works
             liveActivityScreenshot = true;
-            wait(15);
-            compare(timerLbl.visible, true);
-            verify(recItem.width > 36);
+            tryVerify(() => timerLbl.visible && recItem.width > 36, 1000);
             mouseClick(recItem, recItem.width / 2, recItem.height / 2, Qt.LeftButton);
             compare(stopCalls, 2);
         }

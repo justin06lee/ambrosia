@@ -228,6 +228,7 @@ private:
     QString m_sidebarIconSize = QStringLiteral("medium");
     QString m_folderColor = QStringLiteral("auto");
     bool m_showWindowTitleIcons = false;
+    QColor m_accent;
     QList<QPointer<QQuickWindow>> m_windows;
     QList<QJsonObject> m_leaving; // closed by the session, not the user
     QTimer m_keep;

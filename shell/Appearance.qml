@@ -26,8 +26,10 @@ Singleton {
 
     // Made when something first names it, which may be after the settings are in.
     Component.onCompleted: {
-        if (Settings.loaded)
+        if (Settings.loaded) {
             tellGtk();
+            syncAllKdeGlobals();
+        }
     }
     // Once things have settled: at the start the settings arrive in pieces,
     // and two of these at once would each rewrite the same two files.
@@ -41,7 +43,7 @@ Singleton {
     }
 
     function accentHex() {
-        const accents = Theme.color.accents;
+        const accents = (Settings.dark ? Theme.darkColors : Theme.lightColors).accents;
         const entry = accents && Object.prototype.hasOwnProperty.call(accents, Settings.accent) ? accents[Settings.accent] : accents?.blue;
         return entry ? entry.bg : "#007aff";
     }

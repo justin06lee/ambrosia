@@ -181,4 +181,14 @@ describe("Arch packaging audit (Round ACX)", () => {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round ADQ: startambrosia applies --accent-color alongside ColorScheme and Appearance syncs kdeglobals onCompleted", () => {
+    const start = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+    expect(start).toContain("plasma-apply-colorscheme --accent-color");
+    expect(start).toContain("AmbrosiaLight:purple");
+    expect(start).toContain("AmbrosiaDark:purple");
+    const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
+    expect(appQml).toMatch(/Component\.onCompleted:\s*\{[\s\S]*?syncAllKdeGlobals\(\)/);
+    expect(appQml).toContain("(Settings.dark ? Theme.darkColors : Theme.lightColors).accents");
+  });
 });

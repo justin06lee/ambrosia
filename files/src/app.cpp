@@ -132,6 +132,7 @@ void App::refreshAppearance(bool notify)
     m_sidebarIconSize = forced ? QStringLiteral("medium") : kitSidebarIconSize(obj);
     m_folderColor = forced ? QStringLiteral("auto") : kitFolderColor(obj);
     m_showWindowTitleIcons = forced ? false : kitShowWindowTitleIcons(obj);
+    m_accent = forced ? QColor() : kitAccentColor(obj);
     if (notify) {
         emit appearanceChanged();
         QTimer::singleShot(0, this, [] { kitRefreshTopLevelWindows(); });
@@ -149,7 +150,7 @@ QColor App::accent() const
 {
     if (!m_options.appearance.isEmpty())
         return {};
-    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+    return m_accent;
 }
 
 QString App::highlightColor() const

@@ -20,6 +20,7 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QObject>
+#include <QPalette>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
@@ -120,6 +121,42 @@ inline QString kitFolderColor(const QJsonObject &obj)
 inline QString kitFolderColor()
 {
     return kitFolderColor(kitAmbrosiaSettings());
+}
+
+inline QString kitAccentName(const QJsonObject &obj)
+{
+    const QString s = obj.value(QStringLiteral("accent")).toString().trimmed().toLower();
+    static const QStringList valid = {
+        QStringLiteral("blue"), QStringLiteral("purple"), QStringLiteral("pink"),
+        QStringLiteral("red"), QStringLiteral("orange"), QStringLiteral("honey"),
+        QStringLiteral("green"), QStringLiteral("graphite"),
+    };
+    return valid.contains(s) ? s : QString();
+}
+
+// Canonical accent QColor matching Theme.lightColors.accents[name].bg so every
+// native app's nearest-accent Binding resolves all 8 accents (blue, purple,
+// pink, red, orange, honey, green, graphite) with zero distance, avoiding
+// Plasma's lightened [Colors:Selection] BackgroundNormal washout (which maps
+// red->pink, orange->honey, green->graphite). Falls back to QPalette::Highlight
+// when settings.json has no accent (e.g. non-Ambrosia desktop or palette tests).
+inline QColor kitAccentColor(const QJsonObject &obj)
+{
+    const QString name = kitAccentName(obj);
+    if (name == QLatin1String("blue"))     return QColor(0x00, 0x7a, 0xff);
+    if (name == QLatin1String("purple"))   return QColor(0x89, 0x4e, 0xd6);
+    if (name == QLatin1String("pink"))     return QColor(0xdf, 0x3c, 0x8c);
+    if (name == QLatin1String("red"))      return QColor(0xe2, 0x34, 0x39);
+    if (name == QLatin1String("orange"))   return QColor(0xf3, 0x75, 0x13);
+    if (name == QLatin1String("honey"))    return QColor(0xf0, 0xb1, 0x35);
+    if (name == QLatin1String("green"))    return QColor(0x27, 0xa7, 0x4b);
+    if (name == QLatin1String("graphite")) return QColor(0x74, 0x71, 0x6b);
+    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+}
+
+inline QColor kitAccentColor()
+{
+    return kitAccentColor(kitAmbrosiaSettings());
 }
 
 inline bool kitReduceMotion(const QJsonObject &obj)
@@ -436,6 +473,16 @@ inline bool kitDifferentiateWithoutColor()
     return v;
 }
 
+inline void kitRefreshTopLevelWindows()
+{
+    if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance()))
+        return;
+    for (QWindow *w : QGuiApplication::topLevelWindows()) {
+        if (w && w->isVisible() && w->visibility() != QWindow::Minimized)
+            w->requestUpdate();
+    }
+}
+
 inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
 {
     if (!owner || !onChanged)
@@ -469,6 +516,7 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastCustomFocuses = std::make_shared<QStringList>(kitCustomFocusModes(initial));
     auto lastSidebarSize = std::make_shared<QString>(kitSidebarIconSize(initial));
     auto lastFolderColor = std::make_shared<QString>(kitFolderColor(initial));
+    auto lastAccent = std::make_shared<QString>(kitAccentName(initial));
     auto readBytes = [](const QString &p) -> QByteArray {
         QFile f(p);
         if (!QFileInfo(p).isFile() || !f.open(QIODevice::ReadOnly))
@@ -477,7 +525,7 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     };
     auto lastKdeBytes = std::make_shared<QByteArray>(readBytes(file));
     auto lastAmbBytes = std::make_shared<QByteArray>(readBytes(ambFile));
-    auto check = [watcher, file, ambDir, ambFile, readBytes, lastKdeBytes, lastAmbBytes, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, lastSidebarSize, lastFolderColor, cb = std::move(onChanged)]() {
+    auto check = [owner, watcher, file, ambDir, ambFile, readBytes, lastKdeBytes, lastAmbBytes, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, lastFocusMode, lastCustomFocuses, lastSidebarSize, lastFolderColor, lastAccent, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
@@ -506,13 +554,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
         const QStringList nowCustomFocuses = kitCustomFocusModes(cur);
         const QString nowSidebarSize = kitSidebarIconSize(cur);
         const QString nowFolderColor = kitFolderColor(cur);
+        const QString nowAccent = kitAccentName(cur);
         if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
             || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons
             || nowReduceMotion != *lastReduceMotion || nowContrast != *lastContrast
             || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans
             || nowWallpaperTint != *lastWallpaperTint || nowWallpaperSpec != *lastWallpaperSpec
             || nowFocusMode != *lastFocusMode || nowCustomFocuses != *lastCustomFocuses
-            || nowSidebarSize != *lastSidebarSize || nowFolderColor != *lastFolderColor) {
+            || nowSidebarSize != *lastSidebarSize || nowFolderColor != *lastFolderColor
+            || nowAccent != *lastAccent) {
             *last = now;
             *lastDiff = nowDiff;
             *lastSpring = nowSpring;
@@ -528,21 +578,13 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
             *lastCustomFocuses = nowCustomFocuses;
             *lastSidebarSize = nowSidebarSize;
             *lastFolderColor = nowFolderColor;
+            *lastAccent = nowAccent;
             cb();
+            QTimer::singleShot(0, owner, []() { kitRefreshTopLevelWindows(); });
         }
     };
     QObject::connect(watcher, &QFileSystemWatcher::fileChanged, owner, [check](const QString &) { check(); });
     QObject::connect(watcher, &QFileSystemWatcher::directoryChanged, owner, [check](const QString &) { check(); });
-}
-
-inline void kitRefreshTopLevelWindows()
-{
-    if (!qobject_cast<QGuiApplication *>(QCoreApplication::instance()))
-        return;
-    for (QWindow *w : QGuiApplication::topLevelWindows()) {
-        if (w && w->isVisible() && w->visibility() != QWindow::Minimized)
-            w->requestUpdate();
-    }
 }
 
 inline void kitWatchPalette(QObject *owner, std::function<void()> onChanged)
