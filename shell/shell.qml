@@ -239,6 +239,7 @@ ShellRoot {
                 else if (cmd === "windowMenu") shellIpc.windowMenu(parseInt(parts[1] || "0", 10) || 0, parseInt(parts[2] || "0", 10) || 0);
                 else if (cmd === "windowMenuLocal") shellIpc.windowMenuLocal(parseInt(parts[1] || "0", 10) || 0, parseInt(parts[2] || "0", 10) || 0);
                 else if (cmd === "activateApp") shellIpc.activateApp(parts[1] || "", parts[2] || "");
+                else if (cmd === "restoringApp") Apps.markRestoringApp(parts[1] || "");
             }
         }
     }

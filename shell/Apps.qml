@@ -209,6 +209,153 @@ Singleton {
         }
         // Update minimized list & Stage Manager strip after activeRow is current.
         refreshMinimized();
+        guardPinnedUserApp(activeId);
+    }
+
+    // Normalizes an appId / desktop entry id for case-insensitive matching.
+    function normAppId(id) {
+        return String(id || "").replace(/\.desktop$/, "").trim().toLowerCase();
+    }
+    function rowOfAppId(id) {
+        const want = normAppId(id);
+        if (!want) return -1;
+        for (let row = 0; row < tasksModel.rowCount(); row++) {
+            const top = tasksModel.makeModelIndex(row);
+            if (normAppId(get(top, TaskManager.AbstractTasksModel.AppId)) === want && windowsOf(row).length > 0)
+                return row;
+        }
+        return -1;
+    }
+
+    // During login session restore (first 90 s), track apps launched by
+    // restore-session / ambrosia-files (`restoringApps`) separately from apps
+    // the user opened (`pinnedUserApp`), so restored windows never steal focus
+    // from an app the user just opened (whether via Dock, Spotlight, Files, or CLI).
+    readonly property double shellStartedAt: Date.now()
+    property string pinnedUserApp: ""
+    property string pinnedUserTitle: ""
+    property double pinnedUserUntil: 0
+    property int pinnedReclaimCount: 0
+    property var appLastMappedAt: ({})
+    property var restoringApps: ({ "org.ambrosia.files": Date.now() + 30000 })
+
+    function markRestoringApp(id) {
+        const key = normAppId(id);
+        if (!key) return;
+        // Never demote an app the user already explicitly pinned in front.
+        if (pinnedUserApp !== "" && normAppId(pinnedUserApp) === key && Date.now() < pinnedUserUntil)
+            return;
+        restoringApps[key] = Date.now() + 25000;
+    }
+    function isRestoringApp(id, now) {
+        const key = normAppId(id);
+        if (!key) return false;
+        const exp = restoringApps[key] || 0;
+        if (exp > now) return true;
+        if (exp > 0) delete restoringApps[key];
+        return false;
+    }
+    function pinUserApp(id, preferTitle) {
+        const clean = String(id || "").replace(/\.desktop$/, "").trim();
+        if (!clean) return;
+        const key = normAppId(clean);
+        if (key) delete restoringApps[key];
+        pinnedUserApp = clean;
+        pinnedUserTitle = String(preferTitle || "");
+        pinnedUserUntil = Date.now() + 35000;
+        pinnedReclaimCount = 0;
+        reclaimPinned.stop();
+    }
+    function noteMappedRows(parent, first, last) {
+        const now = Date.now();
+        if (parent && parent.valid) {
+            const pid = normAppId(get(parent, TaskManager.AbstractTasksModel.AppId));
+            if (pid) appLastMappedAt[pid] = now;
+            return;
+        }
+        for (let r = first; r <= last; r++) {
+            const idx = tasksModel.makeModelIndex(r);
+            if (windowsOf(r).length === 0) continue;
+            const pid = normAppId(get(idx, TaskManager.AbstractTasksModel.AppId));
+            if (pid) appLastMappedAt[pid] = now;
+        }
+    }
+    function guardPinnedUserApp(curActiveId) {
+        if (frozen)
+            return;
+        const now = Date.now();
+        if ((now - shellStartedAt) >= 90000) {
+            pinnedUserApp = "";
+            pinnedUserTitle = "";
+            reclaimPinned.stop();
+            return;
+        }
+        const cur = normAppId(curActiveId);
+        if (cur === "")
+            return;
+        const curIsRestoring = isRestoringApp(cur, now);
+        // Any non-restoring app that activates during login (e.g. launched directly
+        // from a terminal or launcher) becomes the user's pinned front app.
+        if (!curIsRestoring) {
+            if (pinnedUserApp === "" || normAppId(pinnedUserApp) !== cur) {
+                pinUserApp(curActiveId, "");
+            } else {
+                reclaimPinned.stop();
+            }
+            return;
+        }
+        if (pinnedUserApp === "" || now >= pinnedUserUntil) {
+            pinnedUserApp = "";
+            pinnedUserTitle = "";
+            reclaimPinned.stop();
+            return;
+        }
+        const want = normAppId(pinnedUserApp);
+        if (cur === want) {
+            reclaimPinned.stop();
+            return;
+        }
+        // A restoring app took focus while the user has a pinned app in front:
+        // keep the user's app on top unless the user closed/minimized it or
+        // explicitly clicked an already-settled window.
+        const row = rowOfAppId(pinnedUserApp);
+        if (row < 0) {
+            if (normAppId(pendingUserApp) !== want) {
+                pinnedUserApp = "";
+                pinnedUserTitle = "";
+                reclaimPinned.stop();
+            }
+            return;
+        }
+        const wins = windowsOf(row);
+        const hasShown = wins.some(w => get(w, TaskManager.AbstractTasksModel.IsMinimized) !== true);
+        if (!hasShown && !reveal.running) {
+            pinnedUserApp = "";
+            pinnedUserTitle = "";
+            reclaimPinned.stop();
+            return;
+        }
+        const mappedAt = appLastMappedAt[cur] || 0;
+        if ((mappedAt === 0 || (now - mappedAt) <= 6000) && pinnedReclaimCount < 16) {
+            reclaimPinned.restart();
+        } else {
+            pinnedUserApp = "";
+            pinnedUserTitle = "";
+            reclaimPinned.stop();
+        }
+    }
+    Timer {
+        id: reclaimPinned
+        interval: 10
+        onTriggered: {
+            if (apps.frozen || apps.pinnedUserApp === "") return;
+            const row = apps.rowOfAppId(apps.pinnedUserApp);
+            if (row < 0) return;
+            const wins = apps.windowsOf(row).filter(w => apps.get(w, TaskManager.AbstractTasksModel.IsMinimized) !== true);
+            if (wins.length === 0) return;
+            apps.pinnedReclaimCount += 1;
+            apps.raise(wins, apps.pinnedUserTitle);
+        }
     }
 
     // The windows of an app's row: its children when grouped, else itself.
@@ -226,16 +373,21 @@ Singleton {
     // its windows if every window of the app is minimized, matching macOS),
     // the one used last (or matching `preferTitle`) on top. Starts it if not running.
     function activate(row, preferTitle) {
+        const top = tasksModel.makeModelIndex(row);
+        const rowAppId = String(get(top, TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "").trim();
+        const pref = String(preferTitle || "");
+        if (rowAppId)
+            pinUserApp(rowAppId, pref);
         const windows = windowsOf(row);
         if (windows.length === 0) {
-            tasksModel.requestActivate(tasksModel.makeModelIndex(row));
+            tasksModel.requestActivate(top);
             return;
         }
-        const pref = String(preferTitle || "");
         // An app with every window put away is hidden, or has only minimized
         // windows: its windows come back at once, as on a Mac.
         if (windows.every(window => get(window, TaskManager.AbstractTasksModel.IsMinimized) === true)) {
             kwin("Ambrosia Show Without Motion");
+            reveal.appId = rowAppId;
             reveal.row = row;
             reveal.preferTitle = pref;
             reveal.restart();
@@ -262,15 +414,47 @@ Singleton {
     }
     Timer {
         id: reveal
+        property string appId: ""
         property int row: -1
         property string preferTitle: ""
         interval: 100
-        onTriggered: apps.raise(apps.windowsOf(row), preferTitle)
+        onTriggered: {
+            // Re-resolve by stable appId so concurrent login-restore insertions
+            // into tasksModel cannot shift reveal onto a different app (Round AEE).
+            const targetRow = appId !== "" ? apps.rowOfAppId(appId) : row;
+            if (targetRow >= 0)
+                apps.raise(apps.windowsOf(targetRow), preferTitle);
+        }
+    }
+    // Pending user-requested app whose window hasn't finished mapping yet
+    // during login restore: once its row appears in tasksModel, bring it forward
+    // and pin it ahead of late-arriving restored windows (Round AEE).
+    property string pendingUserApp: ""
+    property string pendingUserTitle: ""
+    property double pendingUserUntil: 0
+    function fulfillPendingUserApp() {
+        if (pendingUserApp === "") return;
+        if (Date.now() > pendingUserUntil) {
+            pendingUserApp = "";
+            pendingUserTitle = "";
+            return;
+        }
+        const row = rowOfAppId(pendingUserApp);
+        if (row >= 0) {
+            const title = pendingUserTitle;
+            pendingUserApp = "";
+            pendingUserTitle = "";
+            activate(row, title);
+        }
     }
     // Activates a specific window QModelIndex returned by windowsOf(row).
     function activateWindow(windowIndex) {
-        if (windowIndex)
+        if (windowIndex) {
+            const wid = String(get(windowIndex, TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "").trim();
+            if (wid)
+                pinUserApp(wid, windowTitle(windowIndex, ""));
             tasksModel.requestActivate(windowIndex);
+        }
     }
     function windowTitle(windowIndex, fallback) {
         const t = String(get(windowIndex, Qt.DisplayRole) ?? "").trim();
@@ -282,14 +466,17 @@ Singleton {
     function activateEntry(entryId, launchIfClosed, preferTitle) {
         const id = String(entryId || "").replace(/\.desktop$/, "").trim();
         if (!id) return false;
-        const lowId = id.toLowerCase();
-        for (let row = 0; row < tasksModel.rowCount(); row++) {
-            const appId = String(get(tasksModel.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "").trim();
-            if ((appId === id || appId.toLowerCase() === lowId) && windowsOf(row).length > 0) {
-                activate(row, preferTitle);
-                return true;
-            }
+        pinUserApp(id, preferTitle);
+        const row = rowOfAppId(id);
+        if (row >= 0) {
+            pendingUserApp = "";
+            pendingUserTitle = "";
+            activate(row, preferTitle);
+            return true;
         }
+        pendingUserApp = id;
+        pendingUserTitle = String(preferTitle || "");
+        pendingUserUntil = Date.now() + 8000;
         if (launchIfClosed !== false)
             Session.launch(id);
         return false;
@@ -764,10 +951,13 @@ Singleton {
         onActiveTaskChanged: apps.update()
         onDataChanged: {
             apps.update();
+            apps.fulfillPendingUserApp();
             noteSoon.start();
         }
-        onRowsInserted: {
+        onRowsInserted: (parent, first, last) => {
+            apps.noteMappedRows(parent, first, last);
             apps.update();
+            apps.fulfillPendingUserApp();
             noteSoon.restart();
         }
         onRowsRemoved: {

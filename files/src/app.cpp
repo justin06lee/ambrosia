@@ -550,6 +550,95 @@ int App::restore()
     return came;
 }
 
+void App::restoreAsync(bool activateLast, std::function<void(int)> done)
+{
+    static constexpr qint64 kMaxKeptWindowsBytes = 4 << 20;
+    m_keeping = true;
+    auto entries = std::make_shared<QList<QJsonObject>>();
+    const QString kp = keptPath();
+    if (QFileInfo(kp).isFile()) {
+        QFile file(kp);
+        if (file.open(QIODevice::ReadOnly)) {
+            const QByteArray raw = file.read(kMaxKeptWindowsBytes + 1);
+            if (raw.size() <= kMaxKeptWindowsBytes) {
+                QJsonParseError err;
+                const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+                if (err.error == QJsonParseError::NoError && doc.isObject()) {
+                    const QJsonArray windows = doc.object().value(QLatin1String("windows")).toArray();
+                    for (const QJsonValue &each : windows) {
+                        QJsonObject kept = each.toObject();
+                        const QJsonArray all = kept.value(QLatin1String("tabs")).toArray();
+                        QJsonArray tabs;
+                        int at = kept.value(QLatin1String("tabAt")).toInt();
+                        for (int i = 0; i < all.size(); ++i) {
+                            if (stillThere(QUrl(all.at(i).toObject().value(QLatin1String("url")).toString())))
+                                tabs.append(all.at(i));
+                            else if (i < kept.value(QLatin1String("tabAt")).toInt())
+                                --at;
+                        }
+                        if (tabs.isEmpty())
+                            continue;
+                        kept.insert(QStringLiteral("tabs"), tabs);
+                        kept.insert(QStringLiteral("tabAt"), qBound(0, at, int(tabs.size()) - 1));
+                        entries->append(kept);
+                    }
+                }
+            }
+        }
+    }
+    if (entries->isEmpty()) {
+        if (done)
+            done(0);
+        return;
+    }
+    struct State {
+        int index = 0;
+        int came = 0;
+        QPointer<QQuickWindow> last;
+    };
+    auto state = std::make_shared<State>();
+    auto step = std::make_shared<std::function<void()>>();
+    *step = [this, entries, state, step, activateLast, done = std::move(done)]() mutable {
+        if (state->index >= entries->size()) {
+            if (activateLast && state->last && !m_options.bench && m_options.grab.isEmpty()) {
+                QPointer<QQuickWindow> last = state->last;
+                if (last->isVisible() && last->visibility() != QWindow::Minimized) {
+                    last->raise();
+                    last->requestActivate();
+                    KWindowSystem::activateWindow(last);
+                }
+            }
+            if (done)
+                done(state->came);
+            *step = nullptr;
+            return;
+        }
+        const QJsonObject kept = entries->at(state->index++);
+        const QJsonArray tabs = kept.value(QLatin1String("tabs")).toArray();
+        const int at = kept.value(QLatin1String("tabAt")).toInt();
+        const QJsonObject front = tabs.at(at).toObject();
+        QVariantMap more;
+        if (const QString view = front.value(QLatin1String("view")).toString(); !view.isEmpty())
+            more.insert(QStringLiteral("view"), view);
+        if (const QString frame = kept.value(QLatin1String("frame")).toString(); !frame.isEmpty())
+            more.insert(QStringLiteral("frameName"), frame);
+        if (QQuickWindow *window = makeWindow(QUrl(front.value(QLatin1String("url")).toString()), {}, more, false)) {
+            QMetaObject::invokeMethod(window, "takeKept",
+                                      Q_ARG(QVariant, QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact))));
+            state->last = window;
+            ++state->came;
+        }
+        QTimer::singleShot(1200, this, [step] {
+            if (*step)
+                (*step)();
+        });
+    };
+    QTimer::singleShot(500, this, [step] {
+        if (*step)
+            (*step)();
+    });
+}
+
 QQuickWindow *App::openPanel(const QUrl &folder, const QVariantMap &panel)
 {
     QQmlComponent component(m_engine, QStringLiteral("Files"), QStringLiteral("FinderWindow"));

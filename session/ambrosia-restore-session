@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# Staggered session-restore wrapper for Plasma's plasma-fallback-session-restore
+# in Ambrosia sessions (Round AEE).
+#
+# Stock plasma-fallback-session-restore launches every saved app simultaneously
+# at login, saturating CPU and letting late-arriving restored windows jump in
+# front of any app the user opens during login. This wrapper:
+#   1. Outside Ambrosia sessions (or when loginMode is emptySession), execs
+#      /usr/lib/plasma-fallback-session-restore directly.
+#   2. In Ambrosia sessions, moves the saved list aside, starts the real
+#      /usr/lib/plasma-fallback-session-restore daemon (so window tracking and
+#      saving on logout continue natively), and launches the saved apps one by
+#      one at nice +10 while notifying the shell (`restoringApp\t<id>`) so
+#      restored windows never steal focus from user-opened apps.
+set -euo pipefail
+
+REAL_BIN="${AMBROSIA_RESTORE_REAL_BIN:-/usr/lib/plasma-fallback-session-restore}"
+STAGGER_SEC="${AMBROSIA_RESTORE_STAGGER_SEC:-2.2}"
+INITIAL_WAIT_SEC="${AMBROSIA_RESTORE_INITIAL_WAIT_SEC:-1.8}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
+STATE_FILE="$STATE_DIR/plasmasessionrestorestaterc"
+PENDING_FILE="$STATE_DIR/plasmasessionrestorestaterc.ambrosia-pending"
+
+if [ "${XDG_SESSION_DESKTOP:-}" != "ambrosia" ]; then
+  exec "$REAL_BIN" "$@"
+fi
+
+if command -v kreadconfig6 >/dev/null 2>&1; then
+  mode="$(kreadconfig6 --file ksmserverrc --group General --key loginMode 2>/dev/null || true)"
+  if [ "$mode" = "emptySession" ] || [ "$mode" = "restoreSavedSession" ]; then
+    exec "$REAL_BIN" "$@"
+  fi
+fi
+
+# Recover an interrupted prior run's pending list if the main file is absent/empty.
+if [ -s "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
+  mv -f -- "$PENDING_FILE" "$STATE_FILE" 2>/dev/null || true
+fi
+
+if [ ! -s "$STATE_FILE" ] || [ -L "$STATE_FILE" ]; then
+  exec "$REAL_BIN" "$@"
+fi
+
+# Parse validated desktop entry IDs from plasmasessionrestorestaterc.
+SAVED_APPS=()
+while IFS= read -r app_line; do
+  [ -n "$app_line" ] && SAVED_APPS+=("$app_line")
+done < <(
+  awk -F= '/^[[:space:]]*appId[[:space:]]*=/ {
+    v = $2
+    gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
+    if (v ~ /^[A-Za-z0-9._-]+(\.desktop)?$/ && v !~ /\.\./) {
+      sub(/\.desktop$/, "", v)
+      if (!seen[v]++) print v
+    }
+  }' "$STATE_FILE" 2>/dev/null || true
+)
+
+if [ ${#SAVED_APPS[@]} -eq 0 ]; then
+  exec "$REAL_BIN" "$@"
+fi
+
+mkdir -p "$STATE_DIR"
+mv -f -- "$STATE_FILE" "$PENDING_FILE"
+
+daemon_pid=""
+cleanup() {
+  local rc=$?
+  trap - EXIT INT TERM
+  # Preserve saved apps if the session ends abruptly before plasma-fallback-session-restore
+  # writes a fresh plasmasessionrestorestaterc.
+  if [ -s "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
+    mv -f -- "$PENDING_FILE" "$STATE_FILE" 2>/dev/null || true
+  else
+    rm -f -- "$PENDING_FILE" 2>/dev/null || true
+  fi
+  if [ -n "$daemon_pid" ]; then
+    kill -TERM "$daemon_pid" 2>/dev/null || true
+    wait "$daemon_pid" 2>/dev/null || true
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT INT TERM
+
+# Start the real Plasma session-restore daemon against an empty state file so
+# it does not stampede-launch all apps at once, while keeping native Plasma
+# window tracking & logout state saving active for the entire session.
+"$REAL_BIN" "$@" &
+daemon_pid=$!
+
+# Brief settle so the real daemon finishes its initial empty-file read and the
+# desktop + any immediate user launch have clean CPU headroom.
+sleep "$INITIAL_WAIT_SEC"
+
+notify_shell_restoring() {
+  local app_id="$1"
+  local rt="${XDG_RUNTIME_DIR:-}"
+  [ -n "$rt" ] || return 0
+  local fifo="$rt/ambrosia-shell.cmd"
+  [ -p "$fifo" ] && [ ! -L "$fifo" ] && [ -O "$fifo" ] || return 0
+  printf 'restoringApp\t%s\n' "$app_id" | dd of="$fifo" oflag=nonblock status=none 2>/dev/null || true
+}
+
+app_already_running() {
+  local app_id="$1"
+  # Check session D-Bus well-known name (all single-instance Ambrosia apps register it).
+  if command -v busctl >/dev/null 2>&1; then
+    if busctl --user --no-pager list 2>/dev/null | awk '{print $1}' | grep -Fxq "$app_id"; then
+      return 0
+    fi
+  fi
+  # Check binary name for org.ambrosia.<short> (e.g. ambrosia-calculator / ambrosia-calcul).
+  case "$app_id" in
+    org.ambrosia.*)
+      local short="${app_id#org.ambrosia.}"
+      local bin="ambrosia-$short"
+      [ "$short" = "activitymonitor" ] && bin="ambrosia-activity-monitor"
+      [ "$short" = "diskutility" ] && bin="ambrosia-disk-utility"
+      local comm="${bin:0:15}"
+      if pgrep -u "$(id -u)" -x "$comm" >/dev/null 2>&1; then
+        return 0
+      fi
+      ;;
+  esac
+  return 1
+}
+
+launch_app() {
+  local app_id="$1"
+  if [ -n "${AMBROSIA_RESTORE_LAUNCHER:-}" ]; then
+    "$AMBROSIA_RESTORE_LAUNCHER" "$app_id" >/dev/null 2>&1 || true
+    return 0
+  fi
+  # Never spawn kstart/gtk-launch after the compositor exits during teardown.
+  if [ -z "${WAYLAND_DISPLAY:-}" ] || [ ! -S "${XDG_RUNTIME_DIR:-}/$WAYLAND_DISPLAY" ]; then
+    return 0
+  fi
+  if command -v kstart >/dev/null 2>&1; then
+    nice -n 15 kstart --application "$app_id" >/dev/null 2>&1 &
+  elif command -v gtk-launch >/dev/null 2>&1; then
+    nice -n 15 gtk-launch "$app_id" >/dev/null 2>&1 &
+  fi
+}
+
+# Yield briefly while a user-launched app is saturating CPU so interactive
+# launches stay snappy even during heavy multi-app session restore.
+wait_for_headroom() {
+  [ -r /proc/stat ] || return 0
+  [ "${STAGGER_SEC}" = "0" ] && return 0
+  local tries=0
+  while [ "$tries" -lt 4 ]; do
+    local u1 n1 s1 i1 io1 ir1 si1 st1 _ u2 n2 s2 i2 io2 ir2 si2 st2
+    read -r _ u1 n1 s1 i1 io1 ir1 si1 st1 _ </proc/stat || return 0
+    sleep 0.25
+    read -r _ u2 n2 s2 i2 io2 ir2 si2 st2 _ </proc/stat || return 0
+    local dt=$(( (u2+n2+s2+i2+io2+ir2+si2+st2) - (u1+n1+s1+i1+io1+ir1+si1+st1) ))
+    local di=$(( (i2+io2) - (i1+io1) ))
+    if [ "$dt" -le 0 ] || [ $(( (dt - di) * 100 / dt )) -lt 78 ]; then
+      return 0
+    fi
+    sleep 0.5
+    tries=$((tries + 1))
+  done
+}
+
+# Wait briefly after shell startup before launching restored apps so the desktop
+# and any immediate user action have full CPU headroom.
+for app_id in "${SAVED_APPS[@]}"; do
+  # Skip Files (ambrosia-files.service handles Finder restore) and any app
+  # the user has already opened since login.
+  [ "$app_id" = "org.ambrosia.files" ] && continue
+  if app_already_running "$app_id"; then
+    continue
+  fi
+  wait_for_headroom
+  if app_already_running "$app_id"; then
+    continue
+  fi
+  notify_shell_restoring "$app_id"
+  launch_app "$app_id"
+  sleep "$STAGGER_SEC"
+done
+
+if [ -s "$STATE_FILE" ]; then
+  rm -f -- "$PENDING_FILE"
+fi
+
+wait "$daemon_pid"

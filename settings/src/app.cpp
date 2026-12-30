@@ -351,5 +351,6 @@ void App::Show(const QString &pane, const QString &token)
 {
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
+    kitShellActivateApp(QStringLiteral("org.ambrosia.settings"));
     Q_EMIT showRequested(pane);
 }
