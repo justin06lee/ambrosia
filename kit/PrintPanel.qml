@@ -354,9 +354,14 @@ Window {
             panel.can = { duplex: can.duplex === true, color: can.color === true };
             panel.colored = can.colorOn !== false;
             panel.sides = can.duplex === true ? kept.sides : "one-sided";
-            panel.papers = Array.isArray(papers) ? Array.from(papers) : [];
+            // Cups.told emits QVariantList, which is not a JS Array in Qt V4
+            // (Array.isArray returns false); normalize any array-like sequence
+            // and never wipe the fallback paper list to [].
+            const nextPapers = (papers && typeof papers.length === "number") ? Array.from(papers) : [];
+            if (nextPapers.length > 0)
+                panel.papers = nextPapers;
             if (!panel.papers.some(each => each.key === panel.paper)) {
-                panel.paper = panel.papers.some(each => each.key === kept.paper) ? kept.paper : usual;
+                panel.paper = panel.papers.some(each => each.key === kept.paper) ? kept.paper : (panel.papers.some(each => each.key === usual) ? usual : (panel.papers[0]?.key ?? ""));
                 panel.make();
             }
         }

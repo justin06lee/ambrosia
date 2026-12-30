@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -1009,6 +1009,104 @@ Item {
             if (run.status !== 0)
                 throw new Error(`QVariantListPopupRegression failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
             expect(run.stdout).toContain("PASS   : qmltestrunner::QVariantListPopupRegression::test_pref_popup_and_popup_button_accept_qvariantlist()");
+            expect(run.stderr).not.toContain("ReferenceError");
+            expect(run.stderr).not.toContain("TypeError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
+    qmlTest("Round ADZ: kit/PrintPanel.qml normalizes QVariantList papers from Cups.told without wiping Paper Size to []", () => {
+        const runner = findQmlTestRunner();
+        expect(runner).not.toBeNull();
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-printpanel-papers-"));
+        try {
+            const modDir = join(tmp, "PrintTest");
+            spawnSync("mkdir", ["-p", modDir]);
+            writeFileSync(
+                join(modDir, "Cups.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var printers: [{ name: "Ambrosia_PDF", title: "Ambrosia_PDF", isDefault: true }]
+    signal changed()
+    signal told(string printer, var papers, string usual, var can)
+    signal sent(bool ok, string why)
+    function papers() { return [{ key: "na_letter_8.5x11in", name: "US Letter", note: "8.5 × 11 in", width: 612, height: 792 }, { key: "iso_a4_210x297mm", name: "A4", note: "210 × 297 mm", width: 595, height: 842 }]; }
+    function usual() { return "na_letter_8.5x11in"; }
+    function look() { changed(); }
+    function ask(p) {}
+    function open(f) { return { id: "", pages: 1 }; }
+    function close(id) {}
+    function discard(f) {}
+    function shade(w, r) {}
+    function send(p, f, t, o) {}
+    function defaultPdfFolder() { return "file:///tmp"; }
+    function defaultPdfTarget(t) { return "file:///tmp/out.pdf"; }
+    function savePdf(s, d, t, o) { return true; }
+    function composePrintPdf(s, o) { return s; }
+    function folder() { return "/tmp"; }
+    function pageImage(id, idx, w) { return ""; }
+}
+`,
+            );
+            spawnSync("cp", [join(ROOT, "kit/PrintPanel.qml"), join(modDir, "PrintPanel.qml")]);
+            spawnSync("cp", [join(ROOT, "kit/PrefPopup.qml"), join(modDir, "PrefPopup.qml")]);
+            spawnSync("cp", [join(ROOT, "kit/PrefRadio.qml"), join(modDir, "PrefRadio.qml")]);
+            spawnSync("cp", [join(ROOT, "kit/PrefCheck.qml"), join(modDir, "PrefCheck.qml")]);
+            spawnSync("cp", [join(ROOT, "kit/HelpMark.qml"), join(modDir, "HelpMark.qml")]);
+            // Patch PrintPanel.qml copy to import PrintTest so Cups singleton resolves to our stub
+            const ppSrc = readFileSync(join(modDir, "PrintPanel.qml"), "utf8");
+            writeFileSync(join(modDir, "PrintPanel.qml"), ppSrc.replace("import Ambrosia", "import Ambrosia\nimport PrintTest"));
+            writeFileSync(
+                join(modDir, "qmldir"),
+                "module PrintTest\nsingleton Cups 1.0 Cups.qml\nPrintPanel 1.0 PrintPanel.qml\nPrefPopup 1.0 PrefPopup.qml\nPrefRadio 1.0 PrefRadio.qml\nPrefCheck 1.0 PrefCheck.qml\nHelpMark 1.0 HelpMark.qml\n",
+            );
+            const tst = join(tmp, "tst_print_papers.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Ambrosia
+import PrintTest
+
+Item {
+    width: 100; height: 100
+    // QML list-typed variant mirrors C++ QVariantList emitted by Cups::told()
+    property var variantPapers: [
+        { key: "na_letter_8.5x11in", name: "US Letter", note: "8.5 × 11 in", width: 612, height: 792 },
+        { key: "iso_a4_210x297mm", name: "A4", note: "210 × 297 mm", width: 595, height: 842 }
+    ]
+    PrintPanel {
+        id: panel
+        visible: false
+    }
+    TestCase {
+        name: "PrintPanelQVariantListPapers"
+        function test_told_preserves_papers_and_refuses_empty_wipe() {
+            panel.printer = "Ambrosia_PDF";
+            panel.paper = "na_letter_8.5x11in";
+            // 1. Accepted case: QVariantList from Cups.told populates papers & keeps US Letter
+            Cups.told("Ambrosia_PDF", variantPapers, "iso_a4_210x297mm", { duplex: false, color: true, colorOn: true });
+            compare(panel.papers.length, 2);
+            compare(panel.sheet.name, "US Letter");
+            // 2. Refused case: empty list from driver must NOT wipe existing fallback paper list
+            Cups.told("Ambrosia_PDF", [], "", { duplex: false, color: true, colorOn: true });
+            compare(panel.papers.length, 2);
+            compare(panel.sheet.name, "US Letter");
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                runner!,
+                ["-input", tst, "-import", join(ROOT, "dist/qml"), "-import", tmp],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`PrintPanelQVariantListPapers failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::PrintPanelQVariantListPapers::test_told_preserves_papers_and_refuses_empty_wipe()");
             expect(run.stderr).not.toContain("ReferenceError");
             expect(run.stderr).not.toContain("TypeError");
         } finally {
