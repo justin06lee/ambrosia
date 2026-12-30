@@ -9,6 +9,7 @@
 #   ambrosia force-quit       open or close Force Quit Applications
 #   ambrosia log-out          ask to quit all apps and log out
 #   ambrosia emoji            open or close the emoji picker
+#   ambrosia input-switch     switch to the next keyboard input source (⌃Space / Hangul)
 #   ambrosia globe            run the action configured for the Globe key
 #   ambrosia accessibility-shortcut  toggle the Accessibility Shortcut feature (⌥⌘F5)
 #   ambrosia welcome          show a new account's welcome again
@@ -31,6 +32,7 @@ case ${1:-} in
   force-quit) function=forceQuit ;;
   log-out) function=logOut ;;
   emoji) function=emoji ;;
+  input-switch) function=inputSwitch ;;
   globe) function=globe ;;
   accessibility-shortcut) function=accessibilityShortcut ;;
   welcome) function=welcome ;;
@@ -42,7 +44,7 @@ case ${1:-} in
   window-menu) function=windowMenu ;;
   window-menu-local) function=windowMenuLocal ;;
   screenshot) function=screenshot; [ $# -gt 1 ] || set -- screenshot screen ;;
-  *) echo "usage: ambrosia search | menu-bar | control-center | notification-center | quick-note | sleep-display | force-quit | log-out | emoji | globe | accessibility-shortcut | welcome | install | quit | screenshot [screen|region|window|bar] | window-menu X Y | window-menu-local X Y" >&2; exit 2 ;;
+  *) echo "usage: ambrosia search | menu-bar | control-center | notification-center | quick-note | sleep-display | force-quit | log-out | emoji | input-switch | globe | accessibility-shortcut | welcome | install | quit | screenshot [screen|region|window|bar] | window-menu X Y | window-menu-local X Y" >&2; exit 2 ;;
 esac
 shift
 # Fast path: write to the running shell's private 0600 FIFO (<2 ms) instead of

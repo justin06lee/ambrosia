@@ -271,6 +271,7 @@ ShellRoot {
                 else if (cmd === "forceQuit") shellIpc.forceQuit();
                 else if (cmd === "logOut") shellIpc.logOut();
                 else if (cmd === "emoji") shellIpc.emoji();
+                else if (cmd === "inputSwitch") shellIpc.inputSwitch();
                 else if (cmd === "globe") shellIpc.globe();
                 else if (cmd === "accessibilityShortcut") shellIpc.accessibilityShortcut();
                 else if (cmd === "welcome") shellIpc.welcome();
@@ -329,6 +330,10 @@ ShellRoot {
         function emoji(): void {
             const s = primaryScreen();
             if (s) Popups.toggleEmoji(s);
+        }
+        // ⌃Space / Hangul key: switch to next configured keyboard input source.
+        function inputSwitch(): void {
+            InputSources.next();
         }
         // Globe / Fn key (System Settings ▸ Keyboard ▸ "Press 🌐 key to").
         function globe(): void {

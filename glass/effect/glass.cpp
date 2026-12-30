@@ -315,6 +315,25 @@ GlassEffect::GlassEffect()
         }
     });
     connect(m_searchAction, &QAction::triggered, this, &GlassEffect::triggerSearch);
+    m_inputSwitchAction = new QAction(this);
+    m_inputSwitchAction->setObjectName(QStringLiteral("Ambrosia Input Switch"));
+    m_inputSwitchAction->setText(QStringLiteral("Switch Input Source"));
+    m_inputSwitchAction->setProperty("componentName", QStringLiteral("kwin"));
+    const QList<QKeySequence> defaultInputSwitch{ Qt::CTRL | Qt::Key_Space, Qt::Key_Hangul };
+    KGlobalAccel::self()->setDefaultShortcut(m_inputSwitchAction, defaultInputSwitch);
+    KGlobalAccel::self()->setShortcut(m_inputSwitchAction, defaultInputSwitch);
+    m_inputSwitchShortcuts = KGlobalAccel::self()->shortcut(m_inputSwitchAction);
+    if (m_inputSwitchShortcuts.isEmpty()) {
+        m_inputSwitchShortcuts = defaultInputSwitch;
+    }
+    connect(KGlobalAccel::self(), &KGlobalAccel::globalShortcutChanged, this, [this](QAction *action, const QKeySequence &seq) {
+        if (action == m_inputSwitchAction) {
+            m_inputSwitchShortcuts = seq.isEmpty() ? QList<QKeySequence>{} : QList<QKeySequence>{ seq };
+        }
+    });
+    connect(m_inputSwitchAction, &QAction::triggered, this, []() {
+        sendShellFifo(QByteArrayLiteral("inputSwitch\n"));
+    });
     if (KWin::input()) {
         m_searchKeyFilter = std::make_unique<SearchKeyFilter>(this);
         KWin::input()->installInputEventFilter(m_searchKeyFilter.get());
@@ -1497,6 +1516,17 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
             m_consumedScanCodes.insert(event->nativeScanCode);
             triggerSearch();
             return true;
+        }
+    }
+    if (event->state == KWin::KeyboardKeyState::Pressed && !m_inputSwitchShortcuts.isEmpty()) {
+        const QKeyCombination pressed(event->modifiersRelevantForGlobalShortcuts, event->key);
+        const QKeySequence pressedSeq(pressed);
+        for (const QKeySequence &seq : std::as_const(m_inputSwitchShortcuts)) {
+            if (!seq.isEmpty() && seq == pressedSeq) {
+                m_consumedScanCodes.insert(event->nativeScanCode);
+                sendShellFifo(QByteArrayLiteral("inputSwitch\n"));
+                return true;
+            }
         }
     }
     if (!m_searchCapturing) {

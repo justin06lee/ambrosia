@@ -1149,12 +1149,12 @@ PanelWindow {
     Timer {
         id: queryCommit
         interval: 35
-        onTriggered: search.query = field.text
+        onTriggered: search.query = field.displayText
     }
     function flushQuery() {
         if (queryCommit.running) {
             queryCommit.stop();
-            search.query = field.text;
+            search.query = field.displayText;
         }
     }
 
@@ -1303,7 +1303,17 @@ PanelWindow {
                 clip: true
                 focus: true
                 onTextChanged: {
-                    if (text === "") {
+                    const q = displayText;
+                    if (q === "") {
+                        queryCommit.stop();
+                        search.query = "";
+                    } else {
+                        queryCommit.restart();
+                    }
+                }
+                onPreeditTextChanged: {
+                    const q = displayText;
+                    if (q === "") {
                         queryCommit.stop();
                         search.query = "";
                     } else {
@@ -1318,6 +1328,25 @@ PanelWindow {
                 }
 
                 Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        if (field.inputMethodComposing)
+                            Qt.inputMethod.reset();
+                        if (field.displayText !== "")
+                            field.text = "";
+                        else if (search.scopeMode !== "")
+                            search.scopeMode = "";
+                        else
+                            Popups.searchOpen = false;
+                        event.accepted = true;
+                        return;
+                    }
+                    if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && field.inputMethodComposing) {
+                        Qt.inputMethod.commit();
+                        search.flushQuery();
+                    } else if (field.inputMethodComposing) {
+                        event.accepted = false;
+                        return;
+                    }
                     const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
                     const alt = (event.modifiers & Qt.AltModifier) !== 0;
                     const hit = search.results[search.current];
@@ -1507,7 +1536,7 @@ PanelWindow {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: field.text === ""
+                    visible: field.text === "" && !field.inputMethodComposing
                     text: "Spotlight Search"
                     font.pixelSize: field.font.pixelSize
                     font.weight: Font.Normal
