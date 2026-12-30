@@ -120,4 +120,67 @@ describe("Arch packaging audit (Round ACX)", () => {
     const notif = readFileSync(join(ROOT, "shell/Notifications.qml"), "utf8");
     expect(notif).toMatch(/add:\s*Transition\s*\{[\s\S]*?property:\s*"x";\s*from:[^;]+;\s*to:\s*0;/);
   });
+
+  test("Round ADO: startambrosia bypasses broken non-virgl virtio-gpu render nodes while leaving hardware/virgl GPUs untouched", () => {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require("node:fs");
+    const { tmpdir } = require("node:os");
+    const { spawnSync } = require("node:child_process");
+
+    const script = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+    // Extract the KWIN_RENDER_NODES detection block and run it in real /bin/sh against synthetic sysfs trees.
+    const startIdx = script.indexOf('if [ -z "${KWIN_RENDER_NODES+x}" ]; then');
+    const endIdx = script.indexOf("\nif [ -r /usr/share/ambrosia/environment.d/", startIdx);
+    expect(startIdx).toBeGreaterThan(0);
+    expect(endIdx).toBeGreaterThan(startIdx);
+    const snippet = script.slice(startIdx, endIdx) + '\nprintf "RES=%s\\n" "${KWIN_RENDER_NODES-UNSET}"\n';
+
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ado-drm-"));
+    try {
+      const runCase = (drmDir: string, extraEnv: Record<string, string> = {}) => {
+        const env: Record<string, string> = { PATH: process.env.PATH || "/usr/bin:/bin", AMBROSIA_DRM_SYSFS: drmDir, ...extraEnv };
+        const res = spawnSync("/bin/sh", ["-c", snippet], { env, encoding: "utf8" });
+        expect(res.status, res.stderr).toBe(0);
+        return res.stdout.trim();
+      };
+
+      // 1. virtio-gpu without virgl (bit 0 = 0): must set KWIN_RENDER_NODES=/nonexistent
+      const no3d = join(tmp, "no3d");
+      mkdirSync(join(no3d, "renderD128/device/virtio0"), { recursive: true });
+      writeFileSync(join(no3d, "renderD128/device/virtio0/modalias"), "virtio:d00000010v00001AF4\n");
+      writeFileSync(join(no3d, "renderD128/device/virtio0/features"), "0100000000000000\n");
+      expect(runCase(no3d)).toBe("RES=/nonexistent");
+
+      // 2. virtio-gpu WITH virgl 3D (bit 0 = 1): must leave UNSET
+      const virgl = join(tmp, "virgl");
+      mkdirSync(join(virgl, "renderD128/device/virtio0"), { recursive: true });
+      writeFileSync(join(virgl, "renderD128/device/virtio0/modalias"), "virtio:d00000010v00001AF4\n");
+      writeFileSync(join(virgl, "renderD128/device/virtio0/features"), "1100000000000000\n");
+      expect(runCase(virgl)).toBe("RES=UNSET");
+
+      // 3. Hardware GPU (Intel/AMD/NVIDIA): must leave UNSET
+      const hw = join(tmp, "hw");
+      mkdirSync(join(hw, "renderD128/device"), { recursive: true });
+      writeFileSync(join(hw, "renderD128/device/modalias"), "pci:v00001002d000073BFsv00001002sd00000E36bc03sc00i00\n");
+      expect(runCase(hw)).toBe("RES=UNSET");
+
+      // 4. Mixed: virtio-gpu -virgl + passthrough hardware GPU: must leave UNSET
+      const mixed = join(tmp, "mixed");
+      mkdirSync(join(mixed, "renderD128/device/virtio0"), { recursive: true });
+      writeFileSync(join(mixed, "renderD128/device/virtio0/modalias"), "virtio:d00000010v00001AF4\n");
+      writeFileSync(join(mixed, "renderD128/device/virtio0/features"), "0100000000000000\n");
+      mkdirSync(join(mixed, "renderD129/device"), { recursive: true });
+      writeFileSync(join(mixed, "renderD129/device/modalias"), "pci:v00008086d00009A49\n");
+      expect(runCase(mixed)).toBe("RES=UNSET");
+
+      // 5. No render nodes (simpledrm): must leave UNSET
+      const none = join(tmp, "none");
+      mkdirSync(join(none, "card0"), { recursive: true });
+      expect(runCase(none)).toBe("RES=UNSET");
+
+      // 6. Explicit user override: must be respected
+      expect(runCase(no3d, { KWIN_RENDER_NODES: "/dev/dri/renderD128" })).toBe("RES=/dev/dri/renderD128");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
