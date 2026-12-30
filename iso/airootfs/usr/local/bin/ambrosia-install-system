@@ -60,16 +60,24 @@ kill_tree() {
   kill "-$sig" -- "$pid" 2>/dev/null || true
 }
 kill_mnt_holders() {
-  local sig=$1 pid p
-  # Kill any process whose cwd/root/fd/cmdline still points under /mnt (catches
-  # double-forked gpg-agent --daemon and unshare --fork --pid pacman children).
-  for p in /proc/[0-9]*; do
-    pid=${p#/proc/}
-    [[ "$pid" == "$$" || "$pid" == "1" ]] && continue
-    if tr '\0' ' ' <"$p/cmdline" 2>/dev/null | grep -qE '(^|[[:space:]=])/mnt(/|[[:space:]]|$)'; then
-      kill "-$sig" -- "$pid" 2>/dev/null || true
-    fi
-  done
+  local sig=$1 pid path
+  local mnt_dir=${AMBROSIA_INSTALL_MNT:-/mnt}
+  mnt_dir=${mnt_dir%/}
+  [[ -n "$mnt_dir" ]] || mnt_dir=/mnt
+  # Kill ONLY processes that genuinely hold $mnt_dir via cwd, root, exe, or an
+  # open file descriptor (catches double-forked gpg-agent --daemon or chroot
+  # children without ever matching process arguments, so an unrelated process
+  # naming /mnt on its command line survives untouched).
+  local -A seen=()
+  while IFS= read -r path; do
+    pid=${path#/proc/}
+    pid=${pid%%/*}
+    [[ "$pid" =~ ^[0-9]+$ ]] || continue
+    [[ "$pid" == "$$" || "$pid" == "1" || -n "${seen[$pid]:-}" ]] && continue
+    seen[$pid]=1
+    kill "-$sig" -- "$pid" 2>/dev/null || true
+  done < <(find /proc/[0-9]*/cwd /proc/[0-9]*/root /proc/[0-9]*/exe /proc/[0-9]*/fd \
+    -maxdepth 1 -type l \( -lname "$mnt_dir" -o -lname "$mnt_dir/*" \) 2>/dev/null || true)
 }
 cleanup() {
   local rc=$?
