@@ -226,6 +226,7 @@ package_ambrosia-shell() {
     session/org.ambrosia.screenshot-region.desktop session/org.ambrosia.screenshot-bar.desktop \
     session/org.ambrosia.force-quit.desktop \
     session/org.ambrosia.quit.desktop session/org.ambrosia.emoji.desktop \
+    session/org.ambrosia.input-switch.desktop \
     session/org.ambrosia.accessibility-shortcut.desktop \
     session/org.ambrosia.logout.desktop -t "$pkgdir/usr/share/applications/"
   install -Dm644 session/ambrosia.desktop -t "$pkgdir/usr/share/wayland-sessions/"

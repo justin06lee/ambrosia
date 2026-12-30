@@ -20,6 +20,21 @@ Singleton {
     readonly property var active: layouts[current] ?? layouts[0] ?? ({
         index: 0, shortName: "us", variant: "", longName: "English (US)", badge: "A"
     })
+    readonly property bool isHangul: isKoreanLayout(active)
+
+    function isKoreanLayout(layout) {
+        if (!layout) return false;
+        const s = String(layout.shortName || "").trim().toLowerCase();
+        const l = String(layout.longName || "").trim().toLowerCase();
+        return s === "kr" || l.includes("korean") || l.includes("hangul") || layout.badge === "한";
+    }
+
+    function syncImeMode() {
+        const mode = isHangul ? "hangul" : "latin";
+        Quickshell.execDetached(["/usr/lib/ambrosia/ambrosia-input", "mode", mode]);
+    }
+
+    onIsHangulChanged: syncImeMode()
 
     function badgeFor(shortName, longName) {
         const s = (shortName || "").trim().toLowerCase();
@@ -48,6 +63,7 @@ Singleton {
         if (!Number.isInteger(idx) || idx < 0 || idx >= layouts.length) return;
         const changed = idx !== current;
         current = idx;
+        syncImeMode();
         Quickshell.execDetached(["busctl", "--user", "call", "org.kde.keyboard", "/Layouts",
             "org.kde.KeyboardLayouts", "setLayout", "u", String(idx)]);
         if (changed && initialized && layouts[idx])
@@ -117,7 +133,10 @@ Singleton {
         }
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        refresh();
+        syncImeMode();
+    }
 
     Process {
         id: fetchList

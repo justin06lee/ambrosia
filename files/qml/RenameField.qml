@@ -32,12 +32,16 @@ Rectangle {
     function commit() {
         if (done)
             return;
+        if (input.inputMethodComposing)
+            Qt.inputMethod.commit();
         done = true;
-        finder.endRename(input.text);
+        finder.endRename(input.displayText !== "" ? input.displayText : input.text);
     }
     function cancel() {
         if (done)
             return;
+        if (input.inputMethodComposing)
+            Qt.inputMethod.reset();
         done = true;
         finder.endRename(undefined);
     }
@@ -63,10 +67,11 @@ Rectangle {
         selectByMouse: true
         renderType: Text.NativeRendering
 
-        Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.commit(); }
-        Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.commit(); }
+        Keys.onReturnPressed: (event) => { if (inputMethodComposing && preeditText !== "") { event.accepted = false; return; } field.commit(); }
+        Keys.onEnterPressed: (event) => { if (inputMethodComposing && preeditText !== "") { event.accepted = false; return; } field.commit(); }
+        onAccepted: if (!inputMethodComposing || preeditText === "") field.commit()
         Keys.onTabPressed: field.commit()
-        Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } field.cancel(); }
+        Keys.onEscapePressed: (event) => { if (inputMethodComposing && preeditText !== "") { event.accepted = false; return; } field.cancel(); }
         Keys.onPressed: (event) => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 field.cancel();

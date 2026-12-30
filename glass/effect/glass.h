@@ -206,6 +206,8 @@ private:
     QFileSystemWatcher m_settingsWatcher;
     QAction *m_searchAction = nullptr;
     QList<QKeySequence> m_searchShortcuts;
+    QAction *m_inputSwitchAction = nullptr;
+    QList<QKeySequence> m_inputSwitchShortcuts;
     std::unique_ptr<KWin::InputEventFilter> m_searchKeyFilter;
     bool m_searchCapturing = false;
     bool m_searchSubmitted = false;

@@ -1,0 +1,12 @@
+# Switch Input Source entry. Ctrl+Space / Hangul is owned directly in-process
+# by KWin's ambrosia_glass ("Ambrosia Input Switch") so switching works in <1 ms
+# without waiting on a systemd transient service.
+[Desktop Entry]
+Type=Application
+Name=Switch Input Source
+Comment=Switch to the next keyboard input source
+Icon=preferences-desktop-keyboard
+Exec=/usr/bin/ambrosia input-switch
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=
