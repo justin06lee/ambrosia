@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
@@ -565,5 +565,52 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
+    });
+
+    test("Round AER: macOS background-window click/scroll bindings and active==front raise invariant", () => {
+        const kwinrc = readFileSync(join(ROOT, "session/xdg/kwinrc"), "utf8");
+        expect(kwinrc).toContain("[MouseBindings]");
+        expect(kwinrc).toContain("CommandWindow1=Activate, raise and pass click");
+        expect(kwinrc).toContain("CommandWindow2=Nothing");
+        expect(kwinrc).toContain("CommandWindow3=Nothing");
+        expect(kwinrc).toContain("CommandWindowWheel=Scroll");
+        expect(kwinrc).toContain("CommandInactiveTitlebar1=Activate and raise");
+        expect(kwinrc).toContain("CommandInactiveTitlebar2=Nothing");
+        expect(kwinrc).toContain("CommandInactiveTitlebar3=Nothing");
+        expect(kwinrc).toContain("CommandActiveTitlebar2=Nothing");
+        expect(kwinrc).toContain("CommandActiveTitlebar3=Nothing");
+        expect(kwinrc).toContain("CommandTitlebarWheel=Nothing");
+        // Never allow KDE's activate-without-raise defaults
+        expect(kwinrc).not.toContain("Activate and pass click");
+
+        const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
+        expect(glassCpp).toContain("&Workspace::windowActivated");
+        expect(glassCpp).toContain("workspace()->raiseWindow(w)");
+
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        expect(styleCpp).toContain("_ambrosia_bg_popup");
+        expect(styleCpp).toContain("wh->setTransientParent(nullptr)");
+        expect(styleCpp).toContain("whGuard->setTransientParent(savedParent)");
+
+        const finderQml = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        expect(finderQml).toContain("onAboutToShow: wasActive = win.active");
+        expect(finderQml).toContain("onClosed: if (wasActive) win.requestActivate()");
+
+        // Background context menus must never light up an inactive window's traffic lights
+        const qmlDirs = ["activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook", "kit", "mail", "messages", "music", "notes", "photos", "preview-app", "reminders", "settings", "textedit"];
+        let checkedWindows = 0;
+        for (const d of qmlDirs) {
+            const qdir = d === "kit" ? join(ROOT, "kit") : join(ROOT, d, "qml");
+            for (const f of readdirSync(qdir)) {
+                if (!f.endsWith(".qml")) continue;
+                const src = readFileSync(join(qdir, f), "utf8");
+                if (src.includes("property bool looksActive:") && src.includes("property int menusOpen:")) {
+                    checkedWindows++;
+                    expect(src, `${d}/${f}`).toContain("menuOpenedWhileActive");
+                    expect(src, `${d}/${f}`).toContain("(menusOpen > 0 && menuOpenedWhileActive)");
+                }
+            }
+        }
+        expect(checkedWindows).toBeGreaterThanOrEqual(28);
     });
 });

@@ -118,3 +118,24 @@ Meta=
 [Windows]
 RollOverDesktops=false
 TitlebarDoubleClickCommand=Maximize
+
+# macOS background-window click & scroll rules (Round AER):
+# - Left click on an inactive window (content, toolbar, or title bar) activates,
+#   raises immediately on press, and passes the click.
+# - Right click, middle click, and scroll on a background window pass straight
+#   through without activating or raising so active and front never disagree.
+# - Titlebar middle/right clicks and wheel do nothing (no KDE Operations menu
+#   and no lowering a window on middle-click).
+[MouseBindings]
+CommandWindow1=Activate, raise and pass click
+CommandWindow2=Nothing
+CommandWindow3=Nothing
+CommandWindowWheel=Scroll
+CommandActiveTitlebar1=Raise
+CommandActiveTitlebar2=Nothing
+CommandActiveTitlebar3=Nothing
+CommandInactiveTitlebar1=Activate and raise
+CommandInactiveTitlebar2=Nothing
+CommandInactiveTitlebar3=Nothing
+CommandTitlebarWheel=Nothing
+CommandAllWheel=Nothing

@@ -851,12 +851,14 @@ Window {
     // inactive. The count clears whenever the window has the keyboard again.
     // (--active draws the first window active, for grabs.)
     property int menusOpen: 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
     // Something of Ambrosia's own is open over the screen (the app menu,
     // the control center): its menu bar says so through the menu named for
     // the app (MenuBar.qml). Yes or no, not a count: a missed word from
     // the bar must not leave the window lit for good.
     property bool shellOpen: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || (quickLook.item?.active ?? false) || (first && App.active)
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || shellOpen || (quickLook.item?.active ?? false) || (first && App.active)
     onActiveChanged: if (active) menusOpen = 0
     readonly property var window: win
 
@@ -1880,8 +1882,10 @@ Window {
     }
     ContextMenu {
         id: shortcuts
+        property bool wasActive: false
+        onAboutToShow: wasActive = win.active
         onColorChosen: (color) => Tags.setColor(colorOf, color)
-        onClosed: win.requestActivate()
+        onClosed: if (wasActive) win.requestActivate()
     }
     TagEditor {
         id: tagEditor

@@ -59,6 +59,7 @@
 #include <QStandardPaths>
 #include <QLoggingCategory>
 #include <QMatrix4x4>
+#include <QPointer>
 #include <QTimer>
 #include <QWindow>
 #include <KGlobalAccel>
@@ -225,6 +226,19 @@ GlassEffect::GlassEffect()
     connect(effects, &EffectsHandler::windowAdded, this, &GlassEffect::slotWindowAdded);
     connect(effects, &EffectsHandler::windowDeleted, this, &GlassEffect::slotWindowDeleted);
     connect(effects, &EffectsHandler::viewRemoved, this, &GlassEffect::slotViewRemoved);
+
+    // macOS invariant (Round AER): the active normal/dialog window is always
+    // raised to the front of its layer so active and front never disagree.
+    if (workspace()) {
+        connect(workspace(), &Workspace::windowActivated, this, [](Window *w) {
+            if (!w || w->isDeleted() || w->isDesktop() || w->isDock() || w->isPopupWindow()) {
+                return;
+            }
+            if (w->isNormalWindow() || w->isDialog()) {
+                workspace()->raiseWindow(w);
+            }
+        });
+    }
 
     // Track zwlr_layer_surface_v1 scopes so Spotlight ("ambrosia-search") is
     // identified by its exact Wayland layer-shell namespace (never matching

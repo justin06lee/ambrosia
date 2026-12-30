@@ -215,13 +215,13 @@ try:
             if op == "move" and len(parts) >= 3:
                 move(float(parts[1]), float(parts[2]))
             elif op == "down" and len(parts) >= 2:
-                b = BTN_RIGHT if parts[1] == "right" else BTN_LEFT
+                b = BTN_RIGHT if parts[1] == "right" else (BTN_MIDDLE if parts[1] == "middle" else BTN_LEFT)
                 btn(b, True)
             elif op == "up" and len(parts) >= 2:
-                b = BTN_RIGHT if parts[1] == "right" else BTN_LEFT
+                b = BTN_RIGHT if parts[1] == "right" else (BTN_MIDDLE if parts[1] == "middle" else BTN_LEFT)
                 btn(b, False)
             elif op == "click" and len(parts) >= 3:
-                b = BTN_RIGHT if (len(parts) >= 4 and parts[3] == "right") else BTN_LEFT
+                b = BTN_RIGHT if (len(parts) >= 4 and parts[3] == "right") else (BTN_MIDDLE if (len(parts) >= 4 and parts[3] == "middle") else BTN_LEFT)
                 move(float(parts[1]), float(parts[2]))
                 time.sleep(0.06)
                 btn(b, True)
@@ -383,6 +383,7 @@ PY
 }
 vm_move()   { _vm_ptr "move $1 $2"; }
 vm_click()  { _vm_ptr "click $1 $2 left"; }
+vm_mclick() { _vm_ptr "click $1 $2 middle"; }
 vm_rclick() { _vm_ptr "click $1 $2 right"; }
 vm_dclick() { _vm_ptr "dclick $1 $2"; }
 vm_drag()   { _vm_ptr "drag $1 $2 $3 $4 ${5:-16}"; }

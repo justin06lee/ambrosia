@@ -58,8 +58,10 @@ Window {
     readonly property bool canWindow: false
 
     property int menusOpen: 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
     property bool shellOpen: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || shellOpen || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
     onActiveChanged: {

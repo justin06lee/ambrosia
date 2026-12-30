@@ -39,7 +39,9 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     property int menusOpen: 0
-    readonly property bool looksActive: active || forceActive || menusOpen > 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
+    readonly property bool looksActive: active || forceActive || (menusOpen > 0 && menuOpenedWhileActive)
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel (Dark & Light).
     readonly property color ground: dark ? "#272423" : "#ffffff"

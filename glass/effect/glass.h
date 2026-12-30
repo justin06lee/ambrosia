@@ -15,8 +15,10 @@
 #include "scene/item.h"
 
 #include <QFileSystemWatcher>
+#include <QHash>
 #include <QKeySequence>
 #include <QList>
+#include <QPointer>
 #include <QSet>
 #include <QTimer>
 #include <QVector3D>
@@ -36,6 +38,7 @@ class InputEventFilter;
 class KeyboardKeyEvent;
 class LayerSurfaceV1Interface;
 class SurfaceInterface;
+class Window;
 }
 
 namespace Ambrosia

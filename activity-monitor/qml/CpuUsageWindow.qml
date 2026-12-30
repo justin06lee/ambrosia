@@ -20,9 +20,11 @@ Window {
     readonly property int contentH: utilBar + 17 + rowCount * 89 + Math.max(0, rowCount - 1) * gap
 
     property int menusOpen: 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
     property bool shellOpen: false
     property bool keepOnTop: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || shellOpen || App.active
     onActiveChanged: if (active) menusOpen = 0
 
     function toggleZoom() {}

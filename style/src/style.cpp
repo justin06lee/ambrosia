@@ -45,7 +45,9 @@
 #include <QTabBar>
 #include <QTextCharFormat>
 #include <QTabWidget>
+#include <QTimer>
 #include <QTreeView>
+#include <QWindow>
 #include <QtMath>
 
 #ifdef AMBROSIA_HAVE_KWINDOWSYSTEM
@@ -179,25 +181,54 @@ public:
     using QObject::QObject;
 
     static constexpr char marked[] = "_ambrosia_glass";
+    static constexpr char bgPopup[] = "_ambrosia_bg_popup";
 
     void watch(QWidget *window)
     {
         if (!window)
             return;
-#ifdef AMBROSIA_HAVE_KWINDOWSYSTEM
         window->removeEventFilter(this);
         window->installEventFilter(this);
-#else
-        Q_UNUSED(window)
-#endif
     }
 
 protected:
     bool eventFilter(QObject *object, QEvent *event) override
     {
-#ifdef AMBROSIA_HAVE_KWINDOWSYSTEM
         auto *window = qobject_cast<QWidget *>(object);
-        if (window && (event->type() == QEvent::Show || event->type() == QEvent::Resize) && window->testAttribute(Qt::WA_WState_Created)) {
+        if (!window)
+            return QObject::eventFilter(object, event);
+        if (qobject_cast<QMenu *>(window)) {
+            if (event->type() == QEvent::Show) {
+                // Round AER: remember if this context menu opened on an inactive
+                // background window (or if its transientParent is inactive).
+                QWindow *tp = window->windowHandle() ? window->windowHandle()->transientParent() : nullptr;
+                const bool bg = (QGuiApplication::applicationState() != Qt::ApplicationActive)
+                    || (tp && !tp->isActive());
+                window->setProperty(bgPopup, bg);
+            } else if (event->type() == QEvent::Hide && window->property(bgPopup).toBool()) {
+                window->setProperty(bgPopup, false);
+                // Detach transientParent right before QWidgetPrivate::hide_sys()
+                // runs QWindow::setVisible(false), so QtGui does not locally
+                // transfer focus_window back to the inactive background parent
+                // window and falsely light up its traffic lights; restore it
+                // right after hide_sys() completes so subsequent background
+                // right-clicks still have a valid Wayland xdg_popup parent.
+                if (QWindow *wh = window->windowHandle()) {
+                    QPointer<QWindow> savedParent = wh->transientParent();
+                    QPointer<QWindow> whGuard = wh;
+                    QPointer<QWidget> wGuard = window;
+                    wh->setTransientParent(nullptr);
+                    if (savedParent) {
+                        QTimer::singleShot(0, window, [wGuard, whGuard, savedParent]() {
+                            if (wGuard && !wGuard->isVisible() && whGuard && savedParent && !whGuard->transientParent())
+                                whGuard->setTransientParent(savedParent);
+                        });
+                    }
+                }
+            }
+        }
+#ifdef AMBROSIA_HAVE_KWINDOWSYSTEM
+        if (!qobject_cast<QMenu *>(window) && (event->type() == QEvent::Show || event->type() == QEvent::Resize) && window->testAttribute(Qt::WA_WState_Created)) {
             window->winId();
             QWindow *wh = window->windowHandle();
             if (!wh)
@@ -213,8 +244,6 @@ protected:
                 window->setProperty(marked, true);
             }
         }
-#else
-        Q_UNUSED(event)
 #endif
         return QObject::eventFilter(object, event);
     }
@@ -887,7 +916,10 @@ void Style::polish(QWidget *widget)
     }
     QProxyStyle::polish(widget);
     // Round corners need a window that isn't filled first.
-    if (qobject_cast<QMenu *>(widget) || widget->inherits("QTipLabel")) {
+    if (qobject_cast<QMenu *>(widget)) {
+        widget->setAttribute(Qt::WA_TranslucentBackground);
+        m_glass->watch(widget);
+    } else if (widget->inherits("QTipLabel")) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
     }
     if (widget->inherits("QScrollBar") || widget->inherits("QAbstractSlider") || qobject_cast<QTabBar *>(widget) || widget->inherits("QDockWidgetTitleButton")

@@ -47,7 +47,9 @@ Window {
     readonly property bool many: paths.length > 1
     readonly property var exposure: [about.iso, about.focal, about.ev, about.aperture, about.shutter].filter(each => each !== undefined)
     property int menusOpen: 0
-    readonly property bool looksActive: active || menusOpen > 0 || App.active
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || App.active
     property bool flushing: false
     function flushEdits() {
         if (flushing)

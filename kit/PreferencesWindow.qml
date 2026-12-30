@@ -37,7 +37,9 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     property int menusOpen: 0
-    readonly property bool looksActive: active || menusOpen > 0 || forceActive
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || forceActive
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Neutral dark defaults so all PreferencesWindow apps share one consistent ground
