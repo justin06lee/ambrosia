@@ -140,6 +140,44 @@ export GDK_DEBUG=portals
 # loads ~/.config/ambrosia/{settings,timer-state}.json preferences & Live Activities.
 export QML_XHR_ALLOW_FILE_READ=1
 
+# Work around KWin 6 + Mesa kms_swrast failing GBM swapchain allocation on
+# virtio-gpu without 3D (virgl) acceleration (e.g. QEMU/UTM/Proxmox VMs):
+# virtio_gpu exposes /dev/dri/renderD* even with VIRTIO_GPU_F_VIRGL=0, so
+# kms_swrast calls DRM_IOCTL_MODE_CREATE_DUMB on the render node (EACCES),
+# making KWin internal Qt Quick views (Cmd-Tab, Mission Control, Overview)
+# invisible. When every DRM render node is a non-3D virtio-gpu, point
+# KWIN_RENDER_NODES away so KWin uses its software RenderDevice instead
+# (keeping ambrosia_glass, Cmd-Tab and Mission Control working). Hardware GPUs
+# and virgl-enabled VMs are untouched.
+if [ -z "${KWIN_RENDER_NODES+x}" ]; then
+  drm_root="${AMBROSIA_DRM_SYSFS:-/sys/class/drm}"
+  found_render=0
+  all_virtio_no3d=1
+  for rnode in "$drm_root"/renderD*; do
+    [ -e "$rnode" ] || continue
+    found_render=1
+    is_no3d=0
+    for vdir in "$rnode/device"/virtio* "$rnode/device"; do
+      [ -r "$vdir/modalias" ] && [ -r "$vdir/features" ] || continue
+      case "$(cat "$vdir/modalias" 2>/dev/null)" in
+      virtio:d00000010*)
+        case "$(cat "$vdir/features" 2>/dev/null)" in
+        0*) is_no3d=1 ;;
+        esac
+        break
+        ;;
+      esac
+    done
+    if [ "$is_no3d" != 1 ]; then
+      all_virtio_no3d=0
+      break
+    fi
+  done
+  if [ "$found_render" = 1 ] && [ "$all_virtio_no3d" = 1 ]; then
+    export KWIN_RENDER_NODES=/nonexistent
+  fi
+fi
+
 if [ -r /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf ]; then
   set -a
   . /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf
