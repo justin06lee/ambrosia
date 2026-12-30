@@ -293,7 +293,7 @@ Item {
                 Label {
                     x: Look.listHeadingX
                     y: Look.listHeadingBase - baselineOffset
-                    text: cell.modelData.heading ? cell.modelData.title : ""
+                    text: cell.modelData.heading ? qsTr(cell.modelData.title) : ""
                     font.pixelSize: 15
                     font.weight: 700
                     color: Look.text
@@ -451,7 +451,7 @@ Item {
             y: Look.listHeadingBase - baselineOffset
             width: Math.max(0, parent.width - Look.listHeadingX - 44)
             elide: Text.ElideRight
-            text: list.held?.title ?? ""
+            text: list.held ? qsTr(list.held.title) : ""
             font.pixelSize: 15
             font.weight: 700
             color: Look.text
@@ -486,7 +486,7 @@ Item {
         visible: list.flat.length === 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.4)
-        text: list.window.query.trim() !== "" ? "No Results" : "No Notes"
+        text: list.window.query.trim() !== "" ? qsTr("No Results") : qsTr("No Notes")
         style: Theme.text.title3
         font.weight: 700
         color: Look.faint

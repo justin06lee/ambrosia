@@ -764,7 +764,8 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
             const deadline1 = Date.now() + 5000;
             while (Date.now() < deadline1) {
                 const lines = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
-                if (lines.length >= 2) break;
+                const remLines = existsSync(remFile) ? readFileSync(remFile, "utf8").trim().split("\n").filter(Boolean) : [];
+                if (lines.length >= 2 && remLines.length > 0 && remLines.length <= 4) break;
                 await Bun.sleep(40);
             }
             p1.kill("SIGTERM");

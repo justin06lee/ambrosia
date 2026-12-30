@@ -780,10 +780,10 @@ Window {
         id: modeMenu
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-        Platform.MenuItem { text: "Basic"; checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
-        Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
-        Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
-        Platform.MenuItem { text: "Math Notes"; checkable: true; checked: win.mode === "mathnotes"; onTriggered: win.setMode("mathnotes") }
+        Platform.MenuItem { text: qsTr("Basic"); checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
+        Platform.MenuItem { text: qsTr("Scientific"); checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
+        Platform.MenuItem { text: qsTr("Programmer"); checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
+        Platform.MenuItem { text: qsTr("Math Notes"); checkable: true; checked: win.mode === "mathnotes"; onTriggered: win.setMode("mathnotes") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.mathNotes; onTriggered: win.setConverting(!win.converting) }
     }
@@ -791,16 +791,16 @@ Window {
         id: displayMenu
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-        Platform.MenuItem { text: "Copy"; onTriggered: win.copy() }
+        Platform.MenuItem { text: qsTr("Copy"); onTriggered: win.copy() }
         Platform.MenuItem {
-            text: "Copy Expression"
+            text: qsTr("Copy Expression")
             visible: !win.programmer && !win.rpn
             enabled: win.hasExpression
             onTriggered: win.copyExpression()
         }
-        Platform.MenuItem { text: "Paste"; onTriggered: win.paste() }
+        Platform.MenuItem { text: qsTr("Paste"); onTriggered: win.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Speak Current Value"; onTriggered: win.speakCurrentValue() }
+        Platform.MenuItem { text: qsTr("Speak Current Value"); onTriggered: win.speakCurrentValue() }
         Platform.MenuItem {
             text: win.clearLabel === "C" ? "Clear" : "All Clear"
             onTriggered: win.press("ac")
@@ -812,7 +812,7 @@ Window {
             onTriggered: win.historyShown = !win.historyShown
         }
         Platform.MenuItem {
-            text: "Convert"
+            text: qsTr("Convert")
             checkable: true
             checked: win.convert
             visible: !win.programmer
@@ -1270,7 +1270,7 @@ Window {
                 Text {
                     x: 22
                     y: 62
-                    text: "This action cannot be undone."
+                    text: qsTr("This action cannot be undone.")
                     color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13

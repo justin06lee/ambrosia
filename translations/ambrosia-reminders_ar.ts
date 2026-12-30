@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ar_SA">
+<context>
+    <name>Ambrosia</name>
+    <message><source>About Reminders</source><translation>حول Reminders</translation></message>
+    <message><source>Add List</source><translation>إضافة قائمة</translation></message>
+    <message><source>Add Tag…</source><translation>إضافة علامة…</translation></message>
+    <message><source>All</source><translation>الكل</translation></message>
+    <message><source>Any</source><translation>أي</translation></message>
+    <message><source>Categorize Groceries Now</source><translation>تصنيف البقالة الآن</translation></message>
+    <message><source>Close</source><translation>إغلاق</translation></message>
+    <message><source>Columns</source><translation>الأعمدة</translation></message>
+    <message><source>Completed</source><translation>المكتملة</translation></message>
+    <message><source>Copy</source><translation>نسخ</translation></message>
+    <message><source>Create Smart List…</source><translation>إنشاء قائمة ذكية…</translation></message>
+    <message><source>Creation Date</source><translation>تاريخ الإنشاء</translation></message>
+    <message><source>Cut</source><translation>قص</translation></message>
+    <message><source>Delete</source><translation>حذف</translation></message>
+    <message><source>Due Date</source><translation>تاريخ الاستحقاق</translation></message>
+    <message><source>Edit</source><translation>تعديل</translation></message>
+    <message><source>Enter Full Screen</source><translation>الدخول إلى وضع ملء الشاشة</translation></message>
+    <message><source>Exit Full Screen</source><translation>إنهاء وضع ملء الشاشة</translation></message>
+    <message><source>Export List</source><translation>تصدير القائمة</translation></message>
+    <message><source>Export List…</source><translation>تصدير القائمة…</translation></message>
+    <message><source>File</source><translation>ملف</translation></message>
+    <message><source>Flag</source><translation>علم</translation></message>
+    <message><source>Flagged</source><translation>مميزة بعلم</translation></message>
+    <message><source>Go to Smart List</source><translation>الانتقال إلى قائمة ذكية</translation></message>
+    <message><source>Groceries (Auto-Categorize)</source><translation>البقالة (تصنيف تلقائي)</translation></message>
+    <message><source>Group by Time</source><translation>التجميع حسب الوقت</translation></message>
+    <message><source>Hide All Subtasks</source><translation>إخفاء كل المهام الفرعية</translation></message>
+    <message><source>Hide Completed</source><translation>إخفاء المكتملة</translation></message>
+    <message><source>Hide Sidebar</source><translation>إخفاء الشريط الجانبي</translation></message>
+    <message><source>High</source><translation>مرتفع</translation></message>
+    <message><source>Import Reminders</source><translation>استيراد التذكيرات</translation></message>
+    <message><source>Import…</source><translation>استيراد…</translation></message>
+    <message><source>List</source><translation>قائمة</translation></message>
+    <message><source>List Type</source><translation>نوع القائمة</translation></message>
+    <message><source>Low</source><translation>منخفض</translation></message>
+    <message><source>Manual</source><translation>يدوي</translation></message>
+    <message><source>Mark All Overdue to Today</source><translation>تحديد كل المتأخرة لليوم</translation></message>
+    <message><source>Mark Due Date As</source><translation>تعيين تاريخ الاستحقاق كـ</translation></message>
+    <message><source>Mark as Completed</source><translation>تمييز كمكتمل</translation></message>
+    <message><source>Mark as Incomplete</source><translation>تمييز كغير مكتمل</translation></message>
+    <message><source>Match:</source><translation>مطابقة:</translation></message>
+    <message><source>Medium</source><translation>متوسط</translation></message>
+    <message><source>Minimize</source><translation>تصغير</translation></message>
+    <message><source>My Lists</source><translation>قوائمي</translation></message>
+    <message><source>New Group</source><translation>مجموعة جديدة</translation></message>
+    <message><source>New List</source><translation>قائمة جديدة</translation></message>
+    <message><source>New Reminder</source><translation>تذكير جديد</translation></message>
+    <message><source>New Section</source><translation>قسم جديد</translation></message>
+    <message><source>New Smart List…</source><translation>قائمة ذكية جديدة…</translation></message>
+    <message><source>Next Week</source><translation>الأسبوع القادم</translation></message>
+    <message><source>No Reminders</source><translation>لا توجد تذكيرات</translation></message>
+    <message><source>No Results</source><translation>لا توجد نتائج</translation></message>
+    <message><source>None</source><translation>لا شيء</translation></message>
+    <message><source>Paste</source><translation>لصق</translation></message>
+    <message><source>Print…</source><translation>طباعة…</translation></message>
+    <message><source>Priority</source><translation>الأولوية</translation></message>
+    <message><source>Save as Template…</source><translation>حفظ كقالب…</translation></message>
+    <message><source>Scheduled</source><translation>المجدولة</translation></message>
+    <message><source>Search</source><translation>بحث</translation></message>
+    <message><source>Select All</source><translation>تحديد الكل</translation></message>
+    <message><source>Settings…</source><translation>الإعدادات…</translation></message>
+    <message><source>Share</source><translation>مشاركة</translation></message>
+    <message><source>Show All Subtasks</source><translation>إظهار كل المهام الفرعية</translation></message>
+    <message><source>Show Completed</source><translation>إظهار المكتملة</translation></message>
+    <message><source>Show Info</source><translation>إظهار المعلومات</translation></message>
+    <message><source>Show Sidebar</source><translation>إظهار الشريط الجانبي</translation></message>
+    <message><source>Show Smart List</source><translation>إظهار القائمة الذكية</translation></message>
+    <message><source>Sort By</source><translation>فرز حسب</translation></message>
+    <message><source>Speech</source><translation>التكلم</translation></message>
+    <message><source>Standard</source><translation>قياسي</translation></message>
+    <message><source>Start Speaking</source><translation>بدء التكلم</translation></message>
+    <message><source>Stop Speaking</source><translation>إيقاف التكلم</translation></message>
+    <message><source>Tags</source><translation>العلامات</translation></message>
+    <message><source>This Weekend</source><translation>نهاية هذا الأسبوع</translation></message>
+    <message><source>Title</source><translation>العنوان</translation></message>
+    <message><source>Today</source><translation>اليوم</translation></message>
+    <message><source>Tomorrow</source><translation>غدًا</translation></message>
+    <message><source>View</source><translation>عرض</translation></message>
+    <message><source>View Templates…</source><translation>عرض القوالب…</translation></message>
+    <message><source>Window</source><translation>نافذة</translation></message>
+    <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
+    <message><source>as Columns</source><translation>كأعمدة</translation></message>
+    <message><source>as List</source><translation>كقائمة</translation></message>
+    <message>
+        <source>Morning</source>
+        <translation>صباحًا</translation>
+    </message>
+    <message>
+        <source>Afternoon</source>
+        <translation>بعد الظهر</translation>
+    </message>
+    <message>
+        <source>Tonight</source>
+        <translation>الليلة</translation>
+    </message>
+</context>
+</TS>

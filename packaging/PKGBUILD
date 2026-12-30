@@ -61,6 +61,19 @@ _cmake_build() {
   cmake --build "$bld" --parallel "$jobs"
 }
 
+_install_translations() {
+  local domain="$1"
+  local lrel
+  lrel=$(command -v lrelease6 || command -v /usr/lib/qt6/bin/lrelease || command -v lrelease || true)
+  if [ -n "$lrel" ]; then
+    install -d "$pkgdir/usr/share/ambrosia/translations"
+    for ts in "$_root"/translations/"${domain}"_*.ts; do
+      [ -f "$ts" ] || continue
+      "$lrel" -silent "$ts" -qm "$pkgdir/usr/share/ambrosia/translations/$(basename "$ts" .ts).qm"
+    done
+  fi
+}
+
 build() {
   cd "$_root"
   bun install --frozen-lockfile
@@ -354,6 +367,7 @@ package_ambrosia-calculator() {
   # (accessories-calculator in the icon theme). The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calculator"
+  _install_translations ambrosia-calculator
 }
 
 package_ambrosia-preview() {
@@ -366,6 +380,7 @@ package_ambrosia-preview() {
   # JPEG, for the inspector. The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-svg qt6-webengine qt6-imageformats kimageformats kwindowsystem libcups libjpeg-turbo libexif inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-preview"
+  _install_translations ambrosia-preview
 }
 
 package_ambrosia-textedit() {
@@ -378,6 +393,7 @@ package_ambrosia-textedit() {
   # karchive: a Word document (.docx) is a zip. The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem icu libcups inter-font sonnet hunspell hunspell-en_us xdg-utils karchive)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-textedit"
+  _install_translations ambrosia-textedit
 }
 
 package_ambrosia-activity-monitor() {
@@ -421,6 +437,7 @@ package_ambrosia-notes() {
   # picture in the program that is its kind's. The QML is in the binary.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font sonnet hunspell hunspell-en_us xdg-utils)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-notes"
+  _install_translations ambrosia-notes
 }
 
 package_ambrosia-reminders() {
@@ -433,6 +450,7 @@ package_ambrosia-reminders() {
   # reminder falls due.
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-reminders"
+  _install_translations ambrosia-reminders
 }
 
 package_ambrosia-calendar() {
@@ -449,6 +467,7 @@ package_ambrosia-calendar() {
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   optdepends=('ambrosia-reminders: two clicks on a reminder among the events open it')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calendar"
+  _install_translations ambrosia-calendar
 }
 
 package_ambrosia-photos() {
@@ -478,6 +497,7 @@ package_ambrosia-mail() {
   pkgdesc="Mail, Ambrosia's: native macOS-style 3-pane IMAP/SMTP email client"
   depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font curl)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-mail"
+  _install_translations ambrosia-mail
 }
 
 package_ambrosia-messages() {

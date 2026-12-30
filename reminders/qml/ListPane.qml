@@ -235,7 +235,7 @@ Item {
         height: Look.titleHeight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        text: pane.window.viewTitle
+        text: qsTr(pane.window.viewTitle)
         font.pixelSize: Look.titleSize
         font.weight: 700
         color: Look.shown(pane.window.viewColor)
@@ -257,7 +257,7 @@ Item {
             anchors.margins: 2
             spacing: 2
             Repeater {
-                model: [{ key: false, label: "List" }, { key: true, label: "Columns" }]
+                model: [{ key: false, label: qsTr("List") }, { key: true, label: qsTr("Columns") }]
                 Rectangle {
                     required property var modelData
                     readonly property bool active: Prefs.columnsView === modelData.key
@@ -292,7 +292,7 @@ Item {
         spacing: 6
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Match:"
+            text: qsTr("Match:")
             font.pixelSize: 12
             color: Look.second
         }
@@ -306,7 +306,7 @@ Item {
                 anchors.margins: 2
                 spacing: 2
                 Repeater {
-                    model: [{ key: "all", label: "All" }, { key: "any", label: "Any" }]
+                    model: [{ key: "all", label: qsTr("All") }, { key: "any", label: qsTr("Any") }]
                     Rectangle {
                         required property var modelData
                         readonly property bool active: pane.window.tagMatchMode === modelData.key
@@ -388,7 +388,7 @@ Item {
     Label {
         anchors.centerIn: flick
         visible: pane.window.flat.length === 0
-        text: pane.window.searching ? "No Results" : "No Reminders"
+        text: pane.window.searching ? qsTr("No Results") : qsTr("No Reminders")
         font.pixelSize: 17
         color: Look.faint
     }
@@ -468,7 +468,7 @@ Item {
                     y: 7
                     width: parent.width - x - Look.sectionX - (heading.userSection ? 48 : 0)
                     elide: Text.ElideRight
-                    text: (heading.modelData.title || "") + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
+                    text: (heading.userSection ? (heading.modelData.title || "") : qsTr(heading.modelData.title || "")) + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
                     font.pixelSize: 13
                     font.weight: 700
                     color: heading.modelData.color !== "" ? Look.shown(heading.modelData.color) : Look.second

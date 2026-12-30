@@ -144,5 +144,14 @@
     <message><source>ZIP archive</source><translation>أرشيف ZIP</translation></message>
     <message><source>Shell Script</source><translation>نص برمجي للطرفية</translation></message>
     <message><source>Application</source><translation>تطبيق</translation></message>
+    <message><source>Red</source><translation>أحمر</translation></message>
+    <message><source>Orange</source><translation>برتقالي</translation></message>
+    <message><source>Yellow</source><translation>أصفر</translation></message>
+    <message><source>Green</source><translation>أخضر</translation></message>
+    <message><source>Blue</source><translation>أزرق</translation></message>
+    <message><source>Purple</source><translation>أرجواني</translation></message>
+    <message><source>Gray</source><translation>رمادي</translation></message>
+    <message><source>All Tags…</source><translation>كافة العلامات…</translation></message>
+    <message><source>Add Tags…</source><translation>إضافة علامات…</translation></message>
 </context>
 </TS>

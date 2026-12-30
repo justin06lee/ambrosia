@@ -1757,7 +1757,7 @@ Window {
                     Text {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: win.mailboxTitle()
+                        text: qsTr(win.mailboxTitle())
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                         color: Look.ink
@@ -1811,10 +1811,10 @@ Window {
 
                 Repeater {
                     model: [
-                        { key: "primary",      label: "Primary",      icon: "person" },
-                        { key: "transactions", label: "Transactions", icon: "cart" },
-                        { key: "updates",      label: "Updates",      icon: "bubble" },
-                        { key: "promotions",   label: "Promotions",   icon: "promo" },
+                        { key: "primary",      label: qsTr("Primary"),      icon: "person" },
+                        { key: "transactions", label: qsTr("Transactions"), icon: "cart" },
+                        { key: "updates",      label: qsTr("Updates"),      icon: "bubble" },
+                        { key: "promotions",   label: qsTr("Promotions"),   icon: "promo" },
                     ]
                     Rectangle {
                         id: cPill
@@ -2350,7 +2350,7 @@ Window {
             Text {
                 visible: !win.currentMsg.id
                 anchors.centerIn: parent
-                text: "No Message Selected"
+                text: qsTr("No Message Selected")
                 font.family: Theme.uiFont
                 font.pixelSize: 22
                 color: Look.tertiary

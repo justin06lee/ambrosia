@@ -666,8 +666,8 @@ Item {
         PopupMenu {
             id: overflowMenu
             items: [
-                { text: "Tags…", value: "tags", enabled: toolbar.finder.hasSelection && toolbar.finder.localItems },
-                { text: "Actions…", value: "more", enabled: true },
+                { text: qsTr("Tags…"), value: "tags", enabled: toolbar.finder.hasSelection && toolbar.finder.localItems },
+                { text: qsTr("Actions…"), value: "more", enabled: true },
             ]
             onChosen: (value) => {
                 const at = overflow.mapToItem(null, 0, overflow.height + 6);

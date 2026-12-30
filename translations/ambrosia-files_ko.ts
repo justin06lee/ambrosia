@@ -145,5 +145,14 @@
     <message><source>ZIP archive</source><translation>ZIP 압축 파일</translation></message>
     <message><source>Shell Script</source><translation>쉘 스크립트</translation></message>
     <message><source>Application</source><translation>응용 프로그램</translation></message>
+    <message><source>Red</source><translation>빨간색</translation></message>
+    <message><source>Orange</source><translation>주황색</translation></message>
+    <message><source>Yellow</source><translation>노란색</translation></message>
+    <message><source>Green</source><translation>초록색</translation></message>
+    <message><source>Blue</source><translation>파란색</translation></message>
+    <message><source>Purple</source><translation>보라색</translation></message>
+    <message><source>Gray</source><translation>회색</translation></message>
+    <message><source>All Tags…</source><translation>모든 태그…</translation></message>
+    <message><source>Add Tags…</source><translation>태그 추가…</translation></message>
 </context>
 </TS>

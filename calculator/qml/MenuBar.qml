@@ -21,37 +21,37 @@ Platform.MenuBar {
         onAboutToShow: bar.calculator.shellOpen = true
         onAboutToHide: bar.calculator.shellOpen = false
         title: "Calculator"
-        Platform.MenuItem { text: "About Calculator"; onTriggered: About.show("Calculator", "accessories-calculator") }
+        Platform.MenuItem { text: qsTr("About Calculator"); onTriggered: About.show("Calculator", "accessories-calculator") }
     }
 
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
-        title: "File"
+        title: qsTr("File")
         Platform.MenuItem {
-            text: bar.calculator.mathNotes ? "Save Math Notes As…" : "Save History As…"
+            text: bar.calculator.mathNotes ? qsTr("Save Math Notes As…") : qsTr("Save History As…")
             shortcut: "Ctrl+Shift+S"
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
             onTriggered: bar.calculator.act("saveHistory", bar.calculator.mathNotes ? bar.calculator.saveMathNotesAs : bar.calculator.saveHistoryAs)
         }
         Platform.MenuItem {
-            text: bar.calculator.mathNotes ? "Print Math Notes…" : "Print Tape…"
+            text: bar.calculator.mathNotes ? qsTr("Print Math Notes…") : qsTr("Print Tape…")
             shortcut: "Ctrl+P"
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
             onTriggered: bar.calculator.act("print", bar.calculator.printDocument)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calculator.act("close", bar.calculator.close) }
+        Platform.MenuItem { text: qsTr("Close"); shortcut: "Ctrl+W"; onTriggered: bar.calculator.act("close", bar.calculator.close) }
     }
     Platform.Menu {
         id: editMenu
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
-        title: "Edit"
+        title: qsTr("Edit")
         readonly property var field: (bar.calculator.activeFocusItem, bar.calculator.activeTextField())
         readonly property bool secret: bar.calculator.isSecretField(field)
         Platform.MenuItem {
-            text: editMenu.field === null && bar.calculator.canUndoHistory ? "Undo Delete History" : "Undo"
+            text: editMenu.field === null && bar.calculator.canUndoHistory ? qsTr("Undo Delete History") : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.calculator.canUndoHistory
             onTriggered: {
@@ -61,7 +61,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: editMenu.field === null && bar.calculator.canRedoHistory ? "Redo Delete History" : "Redo"
+            text: editMenu.field === null && bar.calculator.canRedoHistory ? qsTr("Redo Delete History") : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.calculator.canRedoHistory
             onTriggered: {
@@ -71,9 +71,9 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.calculator.activeTextField(); if (f && !bar.calculator.isSecretField(f) && !f.readOnly) f.cut(); } }
+        Platform.MenuItem { text: qsTr("Cut"); shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.calculator.activeTextField(); if (f && !bar.calculator.isSecretField(f) && !f.readOnly) f.cut(); } }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             shortcut: "Ctrl+C"
             enabled: editMenu.field !== null ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0) : true
             onTriggered: {
@@ -85,14 +85,14 @@ Platform.MenuBar {
                 }
             }
         }
-        Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; enabled: bar.calculator.hasExpression; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
+        Platform.MenuItem { text: qsTr("Copy Expression"); shortcut: "Ctrl+Shift+C"; enabled: bar.calculator.hasExpression; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
         Platform.MenuItem {
-            text: bar.calculator.mathNotes ? "Copy Math Notes Results" : "Copy All History"
+            text: bar.calculator.mathNotes ? qsTr("Copy Math Notes Results") : qsTr("Copy All History")
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
             onTriggered: bar.calculator.mathNotes ? bar.calculator.copyMathNotesResults() : bar.calculator.copyAllHistory()
         }
         Platform.MenuItem {
-            text: "Paste"
+            text: qsTr("Paste")
             shortcut: "Ctrl+V"
             enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : true
             onTriggered: {
@@ -106,7 +106,7 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Clear"
+            text: qsTr("Clear")
             onTriggered: {
                 const f = bar.calculator.activeTextField();
                 if (f !== null && !f.readOnly) {
@@ -120,11 +120,11 @@ Platform.MenuBar {
             }
         }
         // The sum chosen in the history (asked first).
-        Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
-        Platform.MenuItem { text: "Clear History…"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.askClearHistory() }
+        Platform.MenuItem { text: qsTr("Delete"); enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
+        Platform.MenuItem { text: qsTr("Clear History…"); enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.askClearHistory() }
         // Every sum of the history, or the focused field's text.
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             shortcut: "Ctrl+A"
             enabled: editMenu.field !== null || (bar.calculator.sidebar && bar.calculator.history.length > 0)
             onTriggered: {
@@ -134,27 +134,27 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Find in History…"; shortcut: "Ctrl+F"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("find", bar.calculator.openHistorySearch) }
+        Platform.MenuItem { text: qsTr("Find in History…"); shortcut: "Ctrl+F"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("find", bar.calculator.openHistorySearch) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
-        title: "View"
-        Platform.MenuItem { text: "Basic"; shortcut: "Ctrl+1"; checkable: true; checked: bar.calculator.mode === "basic"; onTriggered: bar.calculator.act("basic", () => bar.calculator.setMode("basic")) }
-        Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
-        Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
-        Platform.MenuItem { text: "Math Notes"; shortcut: "Ctrl+4"; checkable: true; checked: bar.calculator.mode === "mathnotes"; onTriggered: bar.calculator.act("mathnotes", () => bar.calculator.setMode("mathnotes")) }
+        title: qsTr("View")
+        Platform.MenuItem { text: qsTr("Basic"); shortcut: "Ctrl+1"; checkable: true; checked: bar.calculator.mode === "basic"; onTriggered: bar.calculator.act("basic", () => bar.calculator.setMode("basic")) }
+        Platform.MenuItem { text: qsTr("Scientific"); shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
+        Platform.MenuItem { text: qsTr("Programmer"); shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
+        Platform.MenuItem { text: qsTr("Math Notes"); shortcut: "Ctrl+4"; checkable: true; checked: bar.calculator.mode === "mathnotes"; onTriggered: bar.calculator.act("mathnotes", () => bar.calculator.setMode("mathnotes")) }
         Platform.MenuSeparator {}
         // A second line that says the sum in another unit (Basic & Scientific, with or without RPN).
-        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer && !bar.calculator.mathNotes; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
+        Platform.MenuItem { text: qsTr("Convert"); shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer && !bar.calculator.mathNotes; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
         // Basic, Scientific, and Programmer views work on an RPN stack.
-        Platform.MenuItem { text: "RPN Mode"; shortcut: "Ctrl+R"; checkable: true; checked: bar.calculator.rpn; enabled: !bar.calculator.mathNotes; onTriggered: bar.calculator.act("rpn", () => bar.calculator.setReverse(!bar.calculator.reverse)) }
+        Platform.MenuItem { text: qsTr("RPN Mode"); shortcut: "Ctrl+R"; checkable: true; checked: bar.calculator.rpn; enabled: !bar.calculator.mathNotes; onTriggered: bar.calculator.act("rpn", () => bar.calculator.setReverse(!bar.calculator.reverse)) }
         Platform.MenuSeparator {}
         // How numbers are written, in the Basic and Scientific views.
-        Platform.MenuItem { text: bar.calculator.grouped ? "Hide Thousands Separator" : "Show Thousands Separator"; onTriggered: bar.calculator.grouped = !bar.calculator.grouped }
+        Platform.MenuItem { text: bar.calculator.grouped ? qsTr("Hide Thousands Separator") : qsTr("Show Thousands Separator"); onTriggered: bar.calculator.grouped = !bar.calculator.grouped }
         Platform.Menu {
             id: placesMenu
-            title: "Decimal Places"
+            title: qsTr("Decimal Places")
             Instantiator {
                 model: 16
                 delegate: Platform.MenuItem {
@@ -169,22 +169,22 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && !bar.calculator.mathNotes; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
+        Platform.MenuItem { text: bar.calculator.sidebar ? qsTr("Hide History") : qsTr("Show History"); shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && !bar.calculator.mathNotes; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
-        title: "Speech"
-        Platform.MenuItem { text: "Speak Button Pressed"; checkable: true; checked: bar.calculator.speakButtonPressed; onTriggered: bar.calculator.speakButtonPressed = !bar.calculator.speakButtonPressed }
-        Platform.MenuItem { text: "Speak Result"; checkable: true; checked: bar.calculator.speakResult; onTriggered: bar.calculator.speakResult = !bar.calculator.speakResult }
+        title: qsTr("Speech")
+        Platform.MenuItem { text: qsTr("Speak Button Pressed"); checkable: true; checked: bar.calculator.speakButtonPressed; onTriggered: bar.calculator.speakButtonPressed = !bar.calculator.speakButtonPressed }
+        Platform.MenuItem { text: qsTr("Speak Result"); checkable: true; checked: bar.calculator.speakResult; onTriggered: bar.calculator.speakResult = !bar.calculator.speakResult }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Speak Current Value"; onTriggered: bar.calculator.speakCurrentValue() }
-        Platform.MenuItem { text: "Stop Speaking"; onTriggered: App.stopSpeaking() }
+        Platform.MenuItem { text: qsTr("Speak Current Value"); onTriggered: bar.calculator.speakCurrentValue() }
+        Platform.MenuItem { text: qsTr("Stop Speaking"); onTriggered: App.stopSpeaking() }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
-        title: "Window"
-        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.calculator.act("minimize", bar.calculator.showMinimized) }
+        title: qsTr("Window")
+        Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; onTriggered: bar.calculator.act("minimize", bar.calculator.showMinimized) }
     }
 }

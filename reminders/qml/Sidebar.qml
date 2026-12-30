@@ -171,7 +171,7 @@ Item {
                         y: parent.height - 9 - baselineOffset
                         width: parent.width - 2 * Look.tilePad
                         elide: Text.ElideRight
-                        text: tile.modelData.name
+                        text: qsTr(tile.modelData.name)
                         font.pixelSize: 13
                         font.weight: 600
                         color: tile.chosen ? "#ffffff" : Look.tileName
@@ -204,7 +204,7 @@ Item {
                 Label {
                     x: Look.headingX
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "My Lists"
+                    text: qsTr("My Lists")
                     style: Theme.text.footnote
                     font.weight: 600
                     color: Look.sidebarHeadingInk
@@ -681,7 +681,7 @@ Item {
         }
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Delete"; enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
         Platform.MenuSeparator { visible: listMenu.about !== "" }
-        Platform.MenuItem { text: "Add List"; onTriggered: sidebar.window.newList() }
+        Platform.MenuItem { text: qsTr("Add List"); onTriggered: sidebar.window.newList() }
         Platform.MenuItem { text: "New Smart List…"; onTriggered: sidebar.window.newSmartList() }
         Platform.MenuItem { text: "New Group"; onTriggered: sidebar.window.newGroup() }
     }

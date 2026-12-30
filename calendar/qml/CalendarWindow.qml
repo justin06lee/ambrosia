@@ -1855,8 +1855,8 @@ Window {
                 id: todayButton
                 x: onward.x - Look.navGap - width
                 width: Look.navToday
-                words: "Today"
-                name: "Today"
+                words: qsTr("Today")
+                name: qsTr("Today")
                 onClicked: win.goToday()
             }
             Nav {

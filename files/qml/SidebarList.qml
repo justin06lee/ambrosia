@@ -135,7 +135,7 @@ Flickable {
                             width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10))
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
-                            text: row.modelData.name
+                            text: row.modelData.label ?? row.modelData.name
                             font.pixelSize: list.labelFontSize
                             font.weight: row.current ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight

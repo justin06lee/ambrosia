@@ -45,7 +45,7 @@ Window {
     // headers, notes, styles' names…): the first change asks whether to
     // go on in a copy, as a Mac's TextEdit does (askLossy).
     property bool lossy: false
-    property string untitledName: "Untitled"
+    property string untitledName: qsTr("Untitled")
     property bool showWordCount: false
     // The document's properties (File ▸ Show Properties): title, author,
     // company, copyright, subject, comment as words and keywords as a

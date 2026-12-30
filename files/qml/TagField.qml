@@ -54,7 +54,7 @@ Rectangle {
                     id: tokenText
                     anchors.centerIn: parent
                     font.pixelSize: 11
-                    text: token.modelData
+                    text: Tags.displayName(token.modelData)
                     color: Finder.tagTokenText(token.color_)
                 }
                 MouseArea {
@@ -133,7 +133,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: field.placeholderSize
                 font.weight: 400
-                text: "Add Tags…"
+                text: qsTr("Add Tags…")
                 color: field.placeholderColor
             }
         }

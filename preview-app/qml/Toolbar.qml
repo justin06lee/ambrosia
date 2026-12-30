@@ -95,13 +95,13 @@ Item {
     }
     PopupMenu {
         id: sidebarMenu
-        items: [{ text: "Hide Sidebar", value: "none" }, { text: "Thumbnails", value: "thumbnails" }]
+        items: [{ text: qsTr("Hide Sidebar"), value: "none" }, { text: qsTr("Thumbnails"), value: "thumbnails" }]
             .concat(toolbar.window.pdf ? [
-                { text: "Table of Contents", value: "outline", enabled: toolbar.window.doc.outline.length > 0 },
-                { text: "Highlights and Notes", value: "highlights" },
-                { text: "Bookmarks", value: "bookmarks" },
+                { text: qsTr("Table of Contents"), value: "outline", enabled: toolbar.window.doc.outline.length > 0 },
+                { text: qsTr("Highlights and Notes"), value: "highlights" },
+                { text: qsTr("Bookmarks"), value: "bookmarks" },
             ] : [])
-            .concat([{ text: "Contact Sheet", value: "contact" }])
+            .concat([{ text: qsTr("Contact Sheet"), value: "contact" }])
         current: toolbar.window.sidebarMode
         onChosen: (value) => {
             if (value === "contact")
@@ -478,9 +478,9 @@ Item {
         id: overflowMenu
         items: [
             { text: toolbar.window.markupUp ? "Hide Markup Toolbar" : "Show Markup Toolbar", value: "markup", enabled: toolbar.window.canMarkup },
-            { text: "Show Inspector", value: "inspect", enabled: toolbar.ready },
-            { text: "Export…", value: "export", enabled: toolbar.ready },
-            { text: "Print…", value: "print", enabled: toolbar.ready },
+            { text: qsTr("Show Inspector"), value: "inspect", enabled: toolbar.ready },
+            { text: qsTr("Export…"), value: "export", enabled: toolbar.ready },
+            { text: qsTr("Print…"), value: "print", enabled: toolbar.ready },
         ]
         onChosen: (value) => {
             if (value === "markup") toolbar.window.toggleMarkup();

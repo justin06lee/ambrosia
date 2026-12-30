@@ -131,7 +131,7 @@ Item {
                 Keys.onDownPressed: toolbar.window.takeKeys()
                 Label {
                     visible: field.text === ""
-                    text: "Search"
+                    text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
                 MouseArea {
