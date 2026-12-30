@@ -1456,7 +1456,7 @@ Window {
                         Text {
                             y: 170; width: 164
                             elide: Text.ElideRight
-                            text: albumCard.modelData.album
+                            text: albumCard.modelData.album || "Unknown Album"
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                             color: Look.ink
@@ -1465,7 +1465,7 @@ Window {
                         Text {
                             y: 187; width: 164
                             elide: Text.ElideRight
-                            text: albumCard.modelData.artist
+                            text: albumCard.modelData.artist || "Unknown Artist"
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: Look.secondary
@@ -1582,7 +1582,7 @@ Window {
                                 width: tRowCols.titleW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                                text: tRow.modelData.title
+                                text: tRow.modelData.title || "Untitled"
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.titleFontSize; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
                                 color: tRow.isPlayingRow ? Look.accent : Look.ink
@@ -1592,7 +1592,7 @@ Window {
                                 width: tRowCols.artistW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                                text: tRow.modelData.artist
+                                text: tRow.modelData.artist || ""
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
@@ -1602,7 +1602,7 @@ Window {
                                 width: tRowCols.albumW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                                text: tRow.modelData.album
+                                text: tRow.modelData.album || ""
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
@@ -1823,7 +1823,7 @@ Window {
                                     Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; sourceSize: Qt.size(56, 56); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                 }
                                 Text {
-                                    text: modelData.artist; textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
+                                    text: modelData.artist || "Unknown Artist"; textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sel ? Font.DemiBold : Font.Normal
                                     color: sel ? Look.accent : Look.ink
                                     anchors.verticalCenter: parent.verticalCenter
@@ -1865,8 +1865,8 @@ Window {
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                                 spacing: 10
                                 readonly property real albumW: Math.min(110, Math.max(60, Math.floor(width * 0.24)))
-                                Text { text: modelData.title; textFormat: Text.PlainText; width: Math.max(40, aRowCols.width - aRowCols.albumW - 48 - 20); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.album; textFormat: Text.PlainText; width: aRowCols.albumW; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
+                                Text { text: modelData.title || "Untitled"; textFormat: Text.PlainText; width: Math.max(40, aRowCols.width - aRowCols.albumW - 48 - 20); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.album || ""; textFormat: Text.PlainText; width: aRowCols.albumW; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
                                 Text { text: App.formatTime(modelData.duration); width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
                             MouseArea {
@@ -1905,7 +1905,7 @@ Window {
                             width: 164; height: 164; radius: 10; color: Look.cardFill
                             Glyph { anchors.centerIn: parent; name: "playlists"; width: 38; height: 38; color: Look.accent }
                         }
-                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name || "Untitled Playlist"; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -2078,8 +2078,8 @@ Window {
                             Column {
                                 width: parent.width - 68
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.artist; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
+                                Text { text: modelData.title || "Untitled"; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.artist || ""; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
                             }
                             Text { text: App.formatTime(modelData.duration); width: 44; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
                             Text {

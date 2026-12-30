@@ -468,7 +468,7 @@ Item {
                     y: 7
                     width: parent.width - x - Look.sectionX - (heading.userSection ? 48 : 0)
                     elide: Text.ElideRight
-                    text: heading.modelData.title + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
+                    text: (heading.modelData.title || "") + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
                     font.pixelSize: 13
                     font.weight: 700
                     color: heading.modelData.color !== "" ? Look.shown(heading.modelData.color) : Look.second

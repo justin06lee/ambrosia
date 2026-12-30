@@ -296,7 +296,7 @@ Item {
                                     y: gallery.cardPreviewH + 23
                                     width: parent.width - 4
                                     text: Logic.rowDate(gallery.window.dateOf(cardItem.modelData), gallery.window.now, App.hour24)
-                                        + (gallery.window.folder === Logic.everything ? (" · " + cardItem.modelData.folder) : "")
+                                        + (gallery.window.folder === Logic.everything && cardItem.modelData.folder ? (" · " + cardItem.modelData.folder) : "")
                                     font.pixelSize: 11
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight

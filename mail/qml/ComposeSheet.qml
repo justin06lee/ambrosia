@@ -503,14 +503,14 @@ Rectangle {
                                 anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                                 spacing: 8
                                 Text {
-                                    text: modelData.name
+                                    text: modelData.name || modelData.email || ""
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                                     color: cma.containsMouse ? "#ffffff" : Look.ink
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
-                                    text: "<" + modelData.email + ">"
+                                    text: modelData.email ? ("<" + modelData.email + ">") : ""
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 12
                                     color: cma.containsMouse ? "#e6ffffff" : Look.secondary

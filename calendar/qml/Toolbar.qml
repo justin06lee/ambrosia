@@ -226,7 +226,7 @@ Item {
                                 Label {
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: modelData.title
+                                    text: modelData.title || "New Event"
                                     font.pixelSize: 12
                                     font.weight: 600
                                     color: Look.text
@@ -234,7 +234,7 @@ Item {
                                 Label {
                                     width: parent.width
                                     elide: Text.ElideRight
-                                    text: "From " + modelData.organizer + " · " + modelData.start.date + (modelData.allDay ? "" : " " + Logic.timeText(modelData.start.time, App.hour24))
+                                    text: (modelData.organizer ? ("From " + modelData.organizer + " · ") : "") + (modelData.start && modelData.start.date ? modelData.start.date : "") + (modelData.allDay || !modelData.start || !modelData.start.time ? "" : " " + Logic.timeText(modelData.start.time, App.hour24))
                                     font.pixelSize: 11
                                     color: Look.second
                                 }

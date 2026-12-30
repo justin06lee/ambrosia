@@ -96,7 +96,7 @@ Item {
                 width: pane.stylesX - 17 - x - 40
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
-                text: line.family ? (line.modelData.disabled ? line.modelData.family + "  (Off)" : line.modelData.family) : line.modelData.style
+                text: line.family ? (line.modelData.disabled ? (line.modelData.family || "") + "  (Off)" : (line.modelData.family || "")) : (line.modelData.style || "")
                 font.pixelSize: pane.size
                 color: line.ink
                 opacity: line.modelData.disabled ? 0.5 : 1.0

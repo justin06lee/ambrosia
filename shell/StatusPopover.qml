@@ -1682,14 +1682,14 @@ Item {
                             width: parent.width - 54
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
-                            text: eRow.modelData.name
+                            text: eRow.modelData.name || "Unknown Process"
                             font.pixelSize: 12
                             font.weight: Font.Medium
                             color: pop.ink
                         }
                         Label {
                             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: eRow.modelData.cpu + "% CPU"
+                            text: (eRow.modelData.cpu ?? 0) + "% CPU"
                             font.pixelSize: 11
                             font.features: ({ "tnum": 1 })
                             color: pop.subInk

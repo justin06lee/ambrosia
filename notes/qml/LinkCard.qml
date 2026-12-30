@@ -201,7 +201,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 14
                                 elide: Text.ElideRight
-                                text: modelData.title + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
+                                text: (modelData.title || "Untitled Note") + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
                                 font.pixelSize: 12
                                 color: suggMa.containsMouse ? "#ffffff" : Theme.color.label.primary
                             }
