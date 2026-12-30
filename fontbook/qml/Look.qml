@@ -118,7 +118,8 @@ QtObject {
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
-    readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
+    readonly property color glyphInactive: dark ? "#8e8e8d" : "#767676"
+    readonly property color segmentChosenInactive: dark ? "#e5e5e4" : "#4f4f4f"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
     readonly property color title: dark ? "#ececec" : "#484848"
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"

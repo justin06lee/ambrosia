@@ -109,4 +109,57 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         expect(overlayQml).toContain("onClosed:");
         expect(overlayQml).toContain("else if (visible && active && Popups.kind !== \"emoji\" && !keys.fielded)");
     });
+
+    test("Round AEG: inactive selected segments across Activity Monitor, Font Book, Calendar, Photos, and Messages meet WCAG AA (>= 4.5:1) in Light & Dark", () => {
+        const wcagLuminance = (hex: string) => {
+            expect(hex).toMatch(/^#[0-9a-fA-F]{6}$/);
+            const ch = [1, 3, 5].map((i) => {
+                const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+        };
+        const contrastRatio = (a: string, b: string) => {
+            const la = wcagLuminance(a);
+            const lb = wcagLuminance(b);
+            return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+        };
+        const parseColorPair = (file: string, prop: string): [string, string] => {
+            const src = readFileSync(join(ROOT, file), "utf8");
+            const re = new RegExp(`property\\s+color\\s+${prop}\\s*:\\s*dark\\s*\\?\\s*"(#[0-9a-fA-F]{6})"\\s*:\\s*"(#[0-9a-fA-F]{6})"`);
+            const m = src.match(re);
+            expect(m, `${file}: missing color pair ${prop}`).not.toBeNull();
+            return [m![1]!, m![2]!];
+        };
+
+        const amTabs = readFileSync(join(ROOT, "activity-monitor/qml/Tabs.qml"), "utf8");
+        expect(amTabs).not.toContain("Qt.lighter(Look.glyphInactive");
+        expect(amTabs).toContain("Look.tabChosenInkInactive");
+        const [amBgD, amBgL] = parseColorPair("activity-monitor/qml/Look.qml", "tabChosen");
+        const [amFgD, amFgL] = parseColorPair("activity-monitor/qml/Look.qml", "tabChosenInkInactive");
+        expect(contrastRatio(amFgD, amBgD)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(amFgL, amBgL)).toBeGreaterThanOrEqual(4.5);
+
+        const fbSeg = readFileSync(join(ROOT, "fontbook/qml/Segments.qml"), "utf8");
+        expect(fbSeg).toContain("Look.segmentChosenInactive");
+        const [fbBgD, fbBgL] = parseColorPair("fontbook/qml/Look.qml", "segmentChosen");
+        const [fbFgD, fbFgL] = parseColorPair("fontbook/qml/Look.qml", "segmentChosenInactive");
+        expect(contrastRatio(fbFgD, fbBgD)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(fbFgL, fbBgL)).toBeGreaterThanOrEqual(4.5);
+
+        const [calBgD, calBgL] = parseColorPair("calendar/qml/Look.qml", "pill");
+        const [calFgD, calFgL] = parseColorPair("calendar/qml/Look.qml", "segmentChosenInactive");
+        expect(contrastRatio(calFgD, calBgD)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(calFgL, calBgL)).toBeGreaterThanOrEqual(4.5);
+
+        const [phBgD, phBgL] = parseColorPair("photos/qml/Look.qml", "pill");
+        const [phFgD, phFgL] = parseColorPair("photos/qml/Look.qml", "segmentChosenInactive");
+        expect(contrastRatio(phFgD, phBgD)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(phFgL, phBgL)).toBeGreaterThanOrEqual(4.5);
+
+        const [msgBgD, msgBgL] = parseColorPair("messages/qml/Look.qml", "pillFillInactive");
+        const [msgFgD, msgFgL] = parseColorPair("messages/qml/Look.qml", "pillGlyphInactive");
+        expect(contrastRatio(msgFgD, msgBgD)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(msgFgL, msgBgL)).toBeGreaterThanOrEqual(4.5);
+    });
 });
