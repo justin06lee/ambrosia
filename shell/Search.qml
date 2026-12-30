@@ -1045,7 +1045,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ambrosia-search"
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: asking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Region {
         regions: [
             panelBlur,
@@ -1057,6 +1057,89 @@ PanelWindow {
     }
     Region { id: panelBlur; item: panel; radius: panel.corner }
 
+    Timer {
+        id: openRefreshTimer
+        interval: 180
+        onTriggered: {
+            if (!search.open) return;
+            if (!localScanner.running) localScanner.running = true;
+            if (!sysStatusReader.running) sysStatusReader.running = true;
+            if (!entropyReader.running) entropyReader.running = true;
+        }
+    }
+
+    // Reclaim Exclusive keyboard focus if a background/restored window maps
+    // while Spotlight is open (toggles keyboardFocus without unmapping the window).
+    property bool asking: true
+    property int bufferedLen: 0
+    readonly property bool hasKeyboard: panel.Window.active
+    onHasKeyboardChanged: {
+        if (open && asking && !hasKeyboard) {
+            asking = false;
+            askAgain.start();
+        } else if (open && hasKeyboard) {
+            field.forceActiveFocus();
+        }
+    }
+    Timer {
+        id: ensureFocus
+        interval: 250
+        onTriggered: {
+            if (search.open && search.asking && !search.hasKeyboard) {
+                search.asking = false;
+                askAgain.restart();
+            }
+        }
+    }
+    Timer {
+        id: askAgain
+        interval: 35
+        onTriggered: {
+            search.asking = true;
+            if (search.open) field.forceActiveFocus();
+        }
+    }
+
+    Connections {
+        target: Popups
+        function onSearchFocus() {
+            if (!search.open) return;
+            if (!search.hasKeyboard) {
+                search.asking = false;
+                askAgain.restart();
+            } else {
+                field.forceActiveFocus();
+            }
+        }
+        function onSearchType(text) {
+            if (!search.open || !text) return;
+            const pos = Math.max(0, Math.min(search.bufferedLen, field.text.length));
+            const prevCursor = field.cursorPosition;
+            field.text = field.text.slice(0, pos) + text + field.text.slice(pos);
+            search.bufferedLen = pos + text.length;
+            field.cursorPosition = Math.min(field.text.length, Math.max(search.bufferedLen, prevCursor + text.length));
+            field.forceActiveFocus();
+        }
+        function onSearchBackspace() {
+            if (!search.open) return;
+            if (search.bufferedLen > 0 && search.bufferedLen <= field.text.length) {
+                const pos = search.bufferedLen - 1;
+                const prevCursor = field.cursorPosition;
+                field.text = field.text.slice(0, pos) + field.text.slice(pos + 1);
+                search.bufferedLen = pos;
+                field.cursorPosition = Math.max(0, Math.min(field.text.length, prevCursor - 1));
+            } else if (field.text.length > 0) {
+                field.text = field.text.slice(0, -1);
+                field.cursorPosition = field.text.length;
+            }
+        }
+        function onSearchSubmit() {
+            if (!search.open) return;
+            if (search.results.length > 0)
+                search.launch(search.results[search.current], false);
+        }
+    }
+
     onOpenChanged: {
         query = "";
         field.text = "";
@@ -1065,16 +1148,29 @@ PanelWindow {
         current = 0;
         historyCursor = -1;
         pointer = undefined;
+        bufferedLen = 0;
+        asking = true;
+        askAgain.stop();
+        ensureFocus.stop();
         if (open) {
             field.forceActiveFocus();
             Qt.callLater(() => { if (search.open) field.forceActiveFocus(); });
-            if (!localScanner.running) localScanner.running = true;
-            if (!sysStatusReader.running) sysStatusReader.running = true;
-            if (!entropyReader.running) entropyReader.running = true;
+            openRefreshTimer.restart();
+            ensureFocus.restart();
+        } else {
+            openRefreshTimer.stop();
         }
     }
     onVisibleChanged: if (visible && open) field.forceActiveFocus()
     onResultsChanged: current = 0
+
+    // Forces a frame commit whenever `asking` toggles so KWin receives the
+    // updated zwlr_layer_surface_v1 keyboard_interactivity state.
+    Rectangle {
+        width: 1
+        height: 1
+        color: search.asking ? "#01000000" : "#02000000"
+    }
 
     MouseArea {
         anchors.fill: parent

@@ -1,5 +1,6 @@
-# Super+Space opens Search. KDE's shortcut daemon picks up desktop files with
-# an X-KDE-Shortcuts key, so it can be changed in System Settings, Shortcuts.
+# Spotlight Search entry. Super+Space is owned directly in-process by KWin's
+# ambrosia_glass ("Ambrosia Spotlight") so Spotlight opens without waiting on a
+# systemd transient service and grabs early keystrokes during handoff.
 [Desktop Entry]
 Type=Application
 Name=Search
@@ -8,4 +9,4 @@ Icon=search
 Exec=/usr/bin/ambrosia search
 NoDisplay=true
 StartupNotify=false
-X-KDE-Shortcuts=Meta+Space
+X-KDE-Shortcuts=

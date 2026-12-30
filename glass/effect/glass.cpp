@@ -18,9 +18,12 @@
 #include "protocol.h"
 #include "tokens.h"
 
+#include "core/inputdevice.h"
 #include "core/rendertarget.h"
 #include "core/renderviewport.h"
 #include "effect/effecthandler.h"
+#include "input.h"
+#include "input_event.h"
 #include "opengl/glplatform.h"
 #include "scene/backgroundeffectitem.h"
 #include "scene/decorationitem.h"
@@ -29,6 +32,7 @@
 #include "scene/windowitem.h"
 #include "wayland/backgroundeffect_v1.h"
 #include "wayland/display.h"
+#include "wayland/seat.h"
 #include "wayland/surface.h"
 #include "wayland_server.h"
 #include "window.h"
@@ -45,13 +49,19 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
+#include <QAction>
 #include <QStandardPaths>
 #include <QLoggingCategory>
 #include <QMatrix4x4>
 #include <QTimer>
 #include <QWindow>
+#include <KGlobalAccel>
 #include <cmath>
+#include <fcntl.h>
 #include <string_view>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include <KDecoration3/Decoration>
 
@@ -61,6 +71,24 @@ using namespace KWin;
 
 namespace Ambrosia
 {
+
+class SearchKeyFilter : public KWin::InputEventFilter
+{
+public:
+    explicit SearchKeyFilter(GlassEffect *effect)
+        : KWin::InputEventFilter(KWin::InputFilterOrder::TabBox)
+        , m_effect(effect)
+    {
+    }
+
+    bool keyboardKey(KWin::KeyboardKeyEvent *event) override
+    {
+        return m_effect && m_effect->handleSearchKey(event);
+    }
+
+private:
+    GlassEffect *m_effect;
+};
 
 static const QByteArray s_blurAtomName = QByteArrayLiteral("_KDE_NET_WM_BLUR_BEHIND_REGION");
 static const QString s_blur = QStringLiteral("blur");
@@ -192,6 +220,33 @@ GlassEffect::GlassEffect()
     connect(effects, &EffectsHandler::windowAdded, this, &GlassEffect::slotWindowAdded);
     connect(effects, &EffectsHandler::windowDeleted, this, &GlassEffect::slotWindowDeleted);
     connect(effects, &EffectsHandler::viewRemoved, this, &GlassEffect::slotViewRemoved);
+
+    // Handle Spotlight (Meta+Space) synchronously inside KWin's input chain
+    // (zero D-Bus/systemd launch delay, zero keyboard grab blocking wl_keyboard.enter)
+    // and capture early keystrokes until Search.qml actually holds Wayland keyboard
+    // focus so keys typed while Spotlight opens are neither dropped nor leaked.
+    m_searchCaptureTimer.setSingleShot(true);
+    connect(&m_searchCaptureTimer, &QTimer::timeout, this, &GlassEffect::endSearchCapture);
+    m_searchAction = new QAction(this);
+    m_searchAction->setObjectName(QStringLiteral("Ambrosia Spotlight"));
+    m_searchAction->setText(QStringLiteral("Spotlight Search"));
+    m_searchAction->setProperty("componentName", QStringLiteral("kwin"));
+    KGlobalAccel::self()->setDefaultShortcut(m_searchAction, QList<QKeySequence>{ Qt::META | Qt::Key_Space });
+    KGlobalAccel::self()->setShortcut(m_searchAction, QList<QKeySequence>{ Qt::META | Qt::Key_Space });
+    m_searchShortcuts = KGlobalAccel::self()->shortcut(m_searchAction);
+    if (m_searchShortcuts.isEmpty()) {
+        m_searchShortcuts = QList<QKeySequence>{ Qt::META | Qt::Key_Space };
+    }
+    connect(KGlobalAccel::self(), &KGlobalAccel::globalShortcutChanged, this, [this](QAction *action, const QKeySequence &seq) {
+        if (action == m_searchAction) {
+            m_searchShortcuts = seq.isEmpty() ? QList<QKeySequence>{} : QList<QKeySequence>{ seq };
+        }
+    });
+    connect(m_searchAction, &QAction::triggered, this, &GlassEffect::triggerSearch);
+    if (KWin::input()) {
+        m_searchKeyFilter = std::make_unique<SearchKeyFilter>(this);
+        KWin::input()->installInputEventFilter(m_searchKeyFilter.get());
+    }
 #if KWIN_BUILD_X11
     connect(effects, &EffectsHandler::propertyNotify, this, &GlassEffect::slotPropertyNotify);
     connect(effects, &EffectsHandler::xcbConnectionChanged, this, [this]() {
@@ -224,6 +279,8 @@ GlassEffect::GlassEffect()
 
 GlassEffect::~GlassEffect()
 {
+    endSearchCapture();
+    m_searchKeyFilter.reset();
     if (m_valid) {
         GlassProtocol::self()->announce(false);
         if (waylandServer() && waylandServer()->backgroundEffectManager()) {
@@ -1058,6 +1115,181 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
     }
 
     vbo->unbindArrays();
+}
+
+bool GlassEffect::isSearchWindow(const KWin::EffectWindow *w) const
+{
+    if (!w || w->isDesktop() || w->isDock() || w->isPopupWindow()) {
+        return false;
+    }
+    if (w->caption() == QLatin1String("ambrosia-search")
+        || w->windowRole() == QLatin1String("ambrosia-search")
+        || w->windowClass().contains(QLatin1String("ambrosia-search"), Qt::CaseInsensitive)) {
+        return true;
+    }
+    // Quickshell layer-shell windows report windowClass "quickshell quickshell"
+    // with empty role/caption; Search's fullscreen overlay PanelWindow is the
+    // full-height non-desktop/non-dock/non-popup quickshell surface.
+    if (w->windowClass().contains(QLatin1String("quickshell"), Qt::CaseInsensitive)
+        && w->frameGeometry().width() >= 640 && w->frameGeometry().height() >= 480) {
+        return true;
+    }
+    return false;
+}
+
+bool GlassEffect::isSearchFocused() const
+{
+    if (waylandServer() && waylandServer()->seat()) {
+        if (SurfaceInterface *surf = waylandServer()->seat()->focusedKeyboardSurface()) {
+            if (EffectWindow *fw = effects->findWindow(surf)) {
+                return isSearchWindow(fw);
+            }
+        }
+    }
+    return isSearchWindow(effects->activeWindow());
+}
+
+bool GlassEffect::sendShellFifo(const QByteArray &line)
+{
+    if (line.isEmpty() || line.size() > 1024 || !line.endsWith('\n')) {
+        return false;
+    }
+    const QByteArray rt = qgetenv("XDG_RUNTIME_DIR");
+    if (rt.isEmpty()) {
+        return false;
+    }
+    const QByteArray path = rt + "/ambrosia-shell.cmd";
+    struct stat st;
+    if (::lstat(path.constData(), &st) != 0) {
+        return false;
+    }
+    if (!S_ISFIFO(st.st_mode) || st.st_uid != ::getuid()) {
+        return false;
+    }
+    const int fd = ::open(path.constData(), O_WRONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) {
+        return false;
+    }
+    const ssize_t n = ::write(fd, line.constData(), static_cast<size_t>(line.size()));
+    ::close(fd);
+    return n == line.size();
+}
+
+void GlassEffect::endSearchCapture()
+{
+    m_searchCaptureTimer.stop();
+    m_searchCapturing = false;
+}
+
+void GlassEffect::triggerSearch()
+{
+    if (m_searchCapturing) {
+        endSearchCapture();
+        sendShellFifo(QByteArrayLiteral("searchClose\n"));
+        return;
+    }
+    if (isSearchFocused()) {
+        sendShellFifo(QByteArrayLiteral("search\n"));
+        return;
+    }
+    if (!sendShellFifo(QByteArrayLiteral("search\n"))) {
+        return;
+    }
+    m_searchCapturing = true;
+    m_searchCaptureStartedMs = QDateTime::currentMSecsSinceEpoch();
+    m_searchCaptureTimer.start(3000);
+}
+
+bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
+{
+    if (!event || !m_valid || effects->isScreenLocked()) {
+        return false;
+    }
+    if (event->state == KWin::KeyboardKeyState::Released) {
+        if (m_consumedScanCodes.remove(event->nativeScanCode)) {
+            return true;
+        }
+        return false;
+    }
+    // Check Spotlight shortcut (default Meta+Space, or user-customized shortcut)
+    // synchronously inside KWin's input chain before GlobalShortcut / Forward.
+    if (event->state == KWin::KeyboardKeyState::Pressed && !m_searchShortcuts.isEmpty()) {
+        const QKeyCombination pressed(event->modifiersRelevantForGlobalShortcuts, event->key);
+        const QKeySequence pressedSeq(pressed);
+        bool matched = false;
+        for (const QKeySequence &seq : std::as_const(m_searchShortcuts)) {
+            if (!seq.isEmpty() && seq == pressedSeq) {
+                matched = true;
+                break;
+            }
+        }
+        if (matched) {
+            m_consumedScanCodes.insert(event->nativeScanCode);
+            triggerSearch();
+            return true;
+        }
+    }
+    if (!m_searchCapturing) {
+        return false;
+    }
+    // The instant Search.qml owns real Wayland keyboard focus, stop capturing
+    // and let every subsequent keystroke flow natively through Wayland!
+    if (isSearchFocused()) {
+        endSearchCapture();
+        return false;
+    }
+    if (event->state != KWin::KeyboardKeyState::Pressed && event->state != KWin::KeyboardKeyState::Repeated) {
+        return false;
+    }
+    switch (event->key) {
+    case Qt::Key_Shift:
+    case Qt::Key_Control:
+    case Qt::Key_Alt:
+    case Qt::Key_Meta:
+    case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+    case Qt::Key_Hyper_L:
+    case Qt::Key_Hyper_R:
+    case Qt::Key_AltGr:
+    case Qt::Key_CapsLock:
+    case Qt::Key_NumLock:
+    case Qt::Key_ScrollLock:
+        // Never swallow modifier keys so KWin's modifier state stays exact.
+        return false;
+    case Qt::Key_Escape:
+        m_consumedScanCodes.insert(event->nativeScanCode);
+        endSearchCapture();
+        sendShellFifo(QByteArrayLiteral("searchClose\n"));
+        return true;
+    case Qt::Key_Backspace:
+        m_consumedScanCodes.insert(event->nativeScanCode);
+        sendShellFifo(QByteArrayLiteral("searchBackspace\n"));
+        return true;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+        m_consumedScanCodes.insert(event->nativeScanCode);
+        endSearchCapture();
+        sendShellFifo(QByteArrayLiteral("searchSubmit\n"));
+        return true;
+    default:
+        break;
+    }
+    if ((event->modifiers & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) != 0) {
+        return false;
+    }
+    QString clean;
+    clean.reserve(event->text.size());
+    for (const QChar ch : event->text) {
+        if (ch.unicode() >= 0x20 && ch.unicode() != 0x7f) {
+            clean.append(ch);
+        }
+    }
+    if (!clean.isEmpty()) {
+        m_consumedScanCodes.insert(event->nativeScanCode);
+        sendShellFifo(QByteArrayLiteral("searchType\t") + clean.toUtf8() + '\n');
+        return true;
+    }
+    return false;
 }
 
 bool GlassEffect::isActive() const

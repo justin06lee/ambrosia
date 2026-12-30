@@ -43,6 +43,10 @@ Singleton {
     property var statusPopover: null
 
     property bool searchOpen: false
+    signal searchType(string text)
+    signal searchBackspace()
+    signal searchSubmit()
+    signal searchFocus()
     property bool ncEditWidgets: false
     property bool forceQuitOpen: false
     property ShellScreen forceQuitScreen: null

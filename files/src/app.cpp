@@ -332,7 +332,7 @@ void App::openClipboard()
     window->show();
 }
 
-QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVariantMap &more)
+QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVariantMap &more, bool activate)
 {
     // The session lives on: what it closed a while ago is gone for good.
     if (!m_leaving.isEmpty()) {
@@ -372,7 +372,8 @@ QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVar
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     window->setProperty("first", m_first);
     m_first = false;
-    kitActivateWindow(window);
+    if (activate)
+        kitActivateWindow(window);
     remember();
     Q_EMIT windowsChanged();
     return window;
@@ -524,7 +525,7 @@ int App::restore()
             more.insert(QStringLiteral("view"), view);
         if (const QString frame = kept.value(QLatin1String("frame")).toString(); !frame.isEmpty())
             more.insert(QStringLiteral("frameName"), frame);
-        QQuickWindow *window = makeWindow(QUrl(front.value(QLatin1String("url")).toString()), {}, more);
+        QQuickWindow *window = makeWindow(QUrl(front.value(QLatin1String("url")).toString()), {}, more, false);
         if (!window)
             continue;
         kept.insert(QStringLiteral("tabs"), tabs);

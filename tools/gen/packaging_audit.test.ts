@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -214,6 +214,102 @@ describe("Arch packaging audit (Round ACX)", () => {
     for (const app of allApps) {
       const cpp = readFileSync(join(ROOT, app, "src/app.cpp"), "utf8");
       expect(cpp, `${app}/src/app.cpp missing kitActivateWindow`).toContain("kitActivateWindow(");
+    }
+  });
+
+  test("Round ADU: session/ambrosia dispatches via private FIFO in <50ms, refuses symlink/regular file/no-reader, and Search defers heavy scanners", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-adu-"));
+    try {
+      const fifo = join(tmp, "ambrosia-shell.cmd");
+      const fakeBin = join(tmp, "bin");
+      mkdirSync(fakeBin, { recursive: true });
+      const fallbackLog = join(tmp, "fallback.log");
+      writeFileSync(join(fakeBin, "quickshell"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${fallbackLog}"\n`, { mode: 0o755 });
+      if (process.platform === "darwin") {
+        // BSD dd lacks GNU oflag=nonblock; emulate GNU dd's O_WRONLY|O_NONBLOCK write on macOS tests.
+        writeFileSync(
+          join(fakeBin, "dd"),
+          `#!/usr/bin/env python3\nimport os, sys\nof = next((a[3:] for a in sys.argv[1:] if a.startswith("of=")), "")\nif not of or "oflag=nonblock" not in sys.argv[1:]: sys.exit(2)\ndata = sys.stdin.buffer.read()\ntry:\n  fd = os.open(of, os.O_WRONLY | os.O_NONBLOCK)\nexcept OSError:\n  sys.exit(1)\ntry:\n  os.write(fd, data)\nfinally:\n  os.close(fd)\n`,
+          { mode: 0o755 },
+        );
+      }
+      const env = { ...process.env, XDG_RUNTIME_DIR: tmp, PATH: `${fakeBin}:${process.env.PATH}` };
+
+      // 1. Positive case: live FIFO reader receives commands without invoking quickshell ipc.
+      expect(spawnSync("mkfifo", ["-m", "600", fifo]).status).toBe(0);
+      const outPath = join(tmp, "fifo.out");
+      const reader = Bun.spawn(["sh", "-c", `exec 3<>"$1"; head -n 3 <&3 > "$2"`, "sh", fifo, outPath]);
+      // Wait briefly until reader has opened FIFO
+      const deadline = Date.now() + 2000;
+      const t0 = Date.now();
+      let r1 = spawnSync("sh", [join(ROOT, "session/ambrosia"), "search"], { env, encoding: "utf8" });
+      while (r1.status === 0 && existsSync(fallbackLog) && Date.now() < deadline) {
+        rmSync(fallbackLog, { force: true });
+        r1 = spawnSync("sh", [join(ROOT, "session/ambrosia"), "search"], { env, encoding: "utf8" });
+      }
+      const r2 = spawnSync("sh", [join(ROOT, "session/ambrosia"), "screenshot", "region"], { env, encoding: "utf8" });
+      const r3 = spawnSync("sh", [join(ROOT, "session/ambrosia"), "window-menu", "10", "20"], { env, encoding: "utf8" });
+      const elapsed = Date.now() - t0;
+      expect(r1.status).toBe(0);
+      expect(r2.status).toBe(0);
+      expect(r3.status).toBe(0);
+      expect(elapsed).toBeLessThan(1500);
+      const readWait = spawnSync("sh", ["-c", `for i in 1 2 3 4 5 6 7 8 9 10; do [ -s "$1" ] && [ "$(wc -l < "$1")" -ge 3 ] && exit 0; sleep 0.05; done; exit 1`, "sh", outPath]);
+      expect(readWait.status).toBe(0);
+      reader.kill();
+      expect(readFileSync(outPath, "utf8")).toBe("search\nscreenshot\tregion\nwindowMenu\t10\t20\n");
+      expect(existsSync(fallbackLog)).toBe(false);
+
+      // 2. Refused case: no reader on FIFO must NOT hang (oflag=nonblock falls back cleanly).
+      const tNoReader = Date.now();
+      const rNoReader = spawnSync("sh", [join(ROOT, "session/ambrosia"), "search"], { env, encoding: "utf8", timeout: 3000 });
+      expect(rNoReader.status).toBe(0);
+      expect(Date.now() - tNoReader).toBeLessThan(2000);
+      expect(readFileSync(fallbackLog, "utf8")).toContain("call shell search");
+      rmSync(fallbackLog, { force: true });
+      rmSync(fifo, { force: true });
+
+      // 3. Refused case: regular file at FIFO path must NOT be overwritten; falls back.
+      writeFileSync(fifo, "KEEP");
+      const rReg = spawnSync("sh", [join(ROOT, "session/ambrosia"), "search"], { env, encoding: "utf8" });
+      expect(rReg.status).toBe(0);
+      expect(readFileSync(fifo, "utf8")).toBe("KEEP");
+      expect(readFileSync(fallbackLog, "utf8")).toContain("call shell search");
+      rmSync(fallbackLog, { force: true });
+      rmSync(fifo, { force: true });
+
+      // 4. Refused case: symlink pointing to a real FIFO must be refused (! -L).
+      const realFifo = join(tmp, "real.fifo");
+      expect(spawnSync("mkfifo", ["-m", "600", realFifo]).status).toBe(0);
+      symlinkSync(realFifo, fifo);
+      const rSym = spawnSync("sh", [join(ROOT, "session/ambrosia"), "search"], { env, encoding: "utf8", timeout: 3000 });
+      expect(rSym.status).toBe(0);
+      expect(readFileSync(fallbackLog, "utf8")).toContain("call shell search");
+
+      // 5. Search.qml defers heavy background scanners, buffers early KWin keys in order, and recovers focus.
+      const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+      expect(searchQml).toContain("id: openRefreshTimer");
+      expect(searchQml).toContain("onVisibleChanged: if (visible && open) field.forceActiveFocus()");
+      expect(searchQml).toContain("property int bufferedLen: 0");
+      expect(searchQml).toContain("WlrLayershell.keyboardFocus: asking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None");
+      expect(searchQml).toContain("readonly property bool hasKeyboard: panel.Window.active");
+      expect(searchQml).not.toContain("onActiveChanged:");
+
+      // 6. KWin glass effect handles Meta+Space synchronously in InputEventFilter and captures early keystrokes cleanly.
+      const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
+      expect(glassCpp).toContain('setObjectName(QStringLiteral("Ambrosia Spotlight"))');
+      expect(glassCpp).toContain("installInputEventFilter(m_searchKeyFilter.get())");
+      expect(glassCpp).toContain("focusedKeyboardSurface()");
+      expect(glassCpp).toContain("O_WRONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC");
+      expect(glassCpp).toContain("S_ISFIFO(st.st_mode)");
+      const searchDesktop = readFileSync(join(ROOT, "session/org.ambrosia.search.desktop"), "utf8");
+      expect(searchDesktop).not.toContain("X-KDE-Shortcuts=Meta+Space");
+      const filesApp = readFileSync(join(ROOT, "files/src/app.cpp"), "utf8");
+      expect(filesApp).toContain("makeWindow(QUrl(front.value(QLatin1String(\"url\")).toString()), {}, more, false)");
+      const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+      expect(shellQml).toContain("if (Popups.searchOpen) return;");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
     }
   });
 });

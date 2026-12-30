@@ -183,7 +183,7 @@ package_ambrosia-glass() {
   # KWin says so in the journal and leaves it out, and the session's own
   # blur stands in): this is rebuilt with every KWin release. No version is
   # named here, so that a KWin update is never held back by it.
-  depends=(kwin kdecoration kcoreaddons qt6-base qt6-declarative wayland)
+  depends=(kwin kdecoration kcoreaddons kglobalaccel qt6-base qt6-declarative wayland)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-glass"
   install -Dm644 "$_root/glass/effect/COPYING" "$pkgdir/usr/share/licenses/ambrosia-glass/GPL-2.0.txt"
   install -Dm644 "$_root/LICENSE" "$pkgdir/usr/share/licenses/ambrosia-glass/MIT.txt"
