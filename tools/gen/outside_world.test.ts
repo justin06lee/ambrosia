@@ -1112,4 +1112,105 @@ int main(int argc, char **argv) {
         },
         30000,
     );
+
+    test(
+        "Round AEQ: Korean & Arabic localized dates, Saturday/Monday/Sunday first day of week, RTL LayoutMirroring & long translation elide",
+        () => {
+            const runner = [
+                process.env.QMLTESTRUNNER,
+                "/opt/homebrew/bin/qmltestrunner",
+                "/usr/local/bin/qmltestrunner",
+                "/usr/lib/qt6/bin/qmltestrunner",
+                "/usr/bin/qmltestrunner",
+            ].find((p): p is string => Boolean(p && existsSync(p)));
+            if (!runner) return;
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aeq-i18n-"));
+            try {
+                const tst = join(tmp, "tst_aeq_i18n.qml");
+                const calUrl = "file://" + join(ROOT, "calendar/qml/calendar.mjs");
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import "${calUrl}" as Logic
+
+Item {
+    width: 400; height: 200
+    Item {
+        id: rtlBox
+        width: 300; height: 40
+        LayoutMirroring.enabled: Qt.locale("ar_SA").textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
+        Rectangle {
+            id: leadChild
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            width: 50; height: 20
+        }
+    }
+    Text {
+        id: longLabel
+        width: 120
+        elide: Text.ElideRight
+        text: "إعدادات النظام — اللغة والمنطقة والتاريخ والوقت والخصوصية والأمان"
+    }
+    TestCase {
+        name: "AeqKoreanArabic"
+        when: windowShown
+        function test_locale_dates_and_rtl() {
+            const ko = Qt.locale("ko_KR");
+            const ar = Qt.locale("ar_SA");
+            const en = Qt.locale("en_US");
+            compare(Logic.localeMonth(11, false, ko), "12월");
+            compare(Logic.localeWeekday(0, "long", ko), "일요일");
+            compare(Logic.localeWeekday(0, "short", ko), "일");
+            compare(Logic.title("month", "2026-12-30", ko).bold, "12월");
+            compare(Logic.localeMonth(11, false, ar), "ديسمبر");
+            compare(Logic.localeWeekday(0, "long", ar), "الأحد");
+            compare(Logic.localeWeekday(6, "long", ar), "السبت");
+            compare(Logic.title("month", "2026-12-30", ar).bold, "ديسمبر");
+            compare(Logic.localeMonth(11, false, en), "December");
+            // First day of week: Saturday (6), Monday (1), Sunday (0)
+            const wSat = Logic.monthWeeks("2026-12-30", 6);
+            compare(Logic.weekdayOf(wSat[0][0]), 6);
+            const wMon = Logic.monthWeeks("2026-12-30", 1);
+            compare(Logic.weekdayOf(wMon[0][0]), 1);
+            const wSun = Logic.monthWeeks("2026-12-30", 0);
+            compare(Logic.weekdayOf(wSun[0][0]), 0);
+            // RTL LayoutMirroring flips left-anchored child to right edge (300 - 10 - 50 = 240)
+            verify(rtlBox.LayoutMirroring.enabled === true);
+            compare(leadChild.x, 240);
+            // Long Arabic string elides within 120px box instead of overflowing
+            verify(longLabel.truncated === true);
+            verify(longLabel.width <= 120);
+        }
+    }
+}
+`,
+                );
+                const run = spawnSync(
+                    runner,
+                    ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                    { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+                );
+                if (run.status !== 0)
+                    throw new Error(`AeqKoreanArabic failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                expect(run.stdout).toContain("PASS   : qmltestrunner::AeqKoreanArabic::test_locale_dates_and_rtl()");
+                expect(run.stderr).not.toContain("ReferenceError");
+                // Verify shell & native windows wire RTL LayoutMirroring
+                for (const rel of [
+                    "shell/MenuBar.qml", "shell/Search.qml", "shell/ControlCenter.qml", "shell/NotificationCenter.qml",
+                    "files/qml/FinderWindow.qml", "settings/qml/SettingsWindow.qml", "calendar/qml/CalendarWindow.qml",
+                    "mail/qml/MailWindow.qml", "notes/qml/NotesWindow.qml", "reminders/qml/RemindersWindow.qml",
+                    "textedit/qml/EditorWindow.qml", "preview-app/qml/PreviewWindow.qml", "photos/qml/PhotosWindow.qml",
+                    "music/qml/MusicWindow.qml", "messages/qml/MessagesWindow.qml",
+                ]) {
+                    expect(readFileSync(join(ROOT, rel), "utf8")).toContain("LayoutMirroring.enabled:");
+                }
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

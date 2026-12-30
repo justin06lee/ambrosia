@@ -42,6 +42,41 @@ export const months = ["January", "February", "March", "April", "May", "June", "
 export const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
+function activeLocale(loc) {
+    if (loc && typeof loc.monthName === "function")
+        return loc;
+    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
+        return Qt.locale();
+    return null;
+}
+
+// Localized month name (index 0..11; QML Qt.locale().monthName is 0-indexed).
+export function localeMonth(index, shortForm, loc) {
+    const i = ((Math.trunc(Number(index)) % 12) + 12) % 12;
+    const l = activeLocale(loc);
+    if (l) {
+        const s = l.monthName(i, shortForm ? 1 : 0);
+        if (s && s.length > 0)
+            return s;
+    }
+    const en = months[i] || "";
+    return shortForm ? en.slice(0, 3) : en;
+}
+
+// Localized weekday name (index 0=Sunday..6=Saturday; form: "long"|"short"|"narrow").
+export function localeWeekday(index, form, loc) {
+    const i = ((Math.trunc(Number(index)) % 7) + 7) % 7;
+    const l = activeLocale(loc);
+    if (l && typeof l.dayName === "function") {
+        const fmt = form === "narrow" ? 2 : form === "short" ? 1 : 0;
+        const s = l.dayName(i, fmt);
+        if (s && s.length > 0)
+            return s;
+    }
+    const en = weekdays[i] || "";
+    return form === "narrow" ? en.slice(0, 1) : form === "short" ? en.slice(0, 3) : en;
+}
+
 const two = Days.two;
 const parts = Days.parts;
 export const dayOf = Days.dayOf;
@@ -159,13 +194,14 @@ export function stepped(view, day, by, scrollBy = "week", today = "") {
 }
 
 // A view's title: what is bold in it and what is light.
-export function title(view, day) {
+export function title(view, day, loc) {
     const [year, month, date] = parts(day);
     if (view === "year")
         return { bold: "", light: String(year) };
+    const mon = localeMonth(month - 1, false, loc);
     if (view === "day")
-        return { bold: months[month - 1] + " " + date + ",", light: String(year) };
-    return { bold: months[month - 1], light: String(year) };
+        return { bold: mon + " " + date + ",", light: String(year) };
+    return { bold: mon, light: String(year) };
 }
 
 // An hour beside its line: "11" with "AM", "Noon", or "11:00".
@@ -192,14 +228,14 @@ export function shortTime(time, hour24) {
     return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
-// "Dec 10, 2026".
-export function dayLabel(day) {
+// "Dec 10, 2026" (localized month in QML).
+export function dayLabel(day, loc) {
     if (typeof day !== "string")
         return "";
     const [year, month, date] = parts(day);
     if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
         return "";
-    return months[month - 1].slice(0, 3) + " " + date + ", " + year;
+    return localeMonth(month - 1, true, loc) + " " + date + ", " + year;
 }
 
 // The whole hour after now ("14:00"; the day's last is 23:00).

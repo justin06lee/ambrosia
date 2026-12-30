@@ -76,7 +76,7 @@ Item {
             readonly property int weekday: (month.window.firstWeekday + index) % 7
             x: month.columnX(index + 1) - Look.monthNameEnd - width
             y: Look.monthNameBase - baselineOffset
-            text: Logic.weekdays[weekday].slice(0, 3)
+            text: Logic.localeWeekday(weekday, "short")
             font.pixelSize: 13
             color: weekday === 0 || weekday === 6 ? Look.weekend : Look.text
         }
@@ -129,7 +129,7 @@ Item {
                 y: Look.dayNumberTop
                 text: {
                     const m = Number(cell.day.slice(5, 7));
-                    const mon = cell.day.endsWith("-01") && m >= 1 && m <= 12 ? (Logic.months[m - 1].slice(0, 3) + " ") : "";
+                    const mon = cell.day.endsWith("-01") && m >= 1 && m <= 12 ? (Logic.localeMonth(m - 1, true) + " ") : "";
                     return mon + (Number(cell.day.slice(8)) || "");
                 }
                 font.pixelSize: Look.dayNumberSize

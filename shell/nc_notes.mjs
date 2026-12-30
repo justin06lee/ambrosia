@@ -25,7 +25,9 @@ export function formatShortWhen(mtimeSec, nowMs, clock24 = false) {
         && d.getDate() === yest.getDate())
         return "Yesterday";
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    return `${months[d.getMonth()]} ${d.getDate()}`;
+    const mon = (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function" && Qt.locale().monthName(d.getMonth(), 1))
+        || months[d.getMonth()];
+    return `${mon} ${d.getDate()}`;
 }
 
 export function parseRecentNotes(raw, limit = 3, nowMs = Date.now(), clock24 = false) {

@@ -25,14 +25,19 @@ Page {
         FR: { tz: "GMT+1", currency: "€", zeroDec: false },
         AU: { tz: "GMT+10", currency: "$", zeroDec: false },
         CN: { tz: "GMT+8", currency: "¥", zeroDec: false },
+        SA: { tz: "GMT+3", currency: "SAR\u00A0", zeroDec: false },
+        AE: { tz: "GMT+4", currency: "AED\u00A0", zeroDec: false },
+        EG: { tz: "GMT+2", currency: "EGP\u00A0", zeroDec: false },
     })
     readonly property var activeRegionMeta: regionFormats[Region.region] ?? { tz: "GMT+0", currency: "$", zeroDec: false }
     readonly property string liveSampleLong: {
         const d = new Date(2026, 11, 20, 1, 46, 56);
+        const loc = Qt.locale();
         const h24 = Preferences.all.clock24 ?? false;
-        const timeStr = h24 ? Qt.formatTime(d, "HH:mm:ss") : Qt.formatTime(d, "h:mm:ss") + "\u202F" + Qt.formatTime(d, "AP");
+        const dateStr = loc.toString(d, loc.dateFormat(Locale.LongFormat));
+        const timeStr = h24 ? loc.toString(d, "HH:mm:ss") : loc.toString(d, "h:mm:ss\u202FAP");
         const tz = activeRegionMeta.tz;
-        return "Sunday, December 20, 2026 at " + timeStr + " " + tz;
+        return dateStr + " " + timeStr + " " + tz;
     }
     readonly property string liveSampleDate: {
         const h24 = Preferences.all.clock24 ?? false;

@@ -1894,6 +1894,8 @@ Window {
 
     Item {
         id: frame
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         Rectangle {
             z: 999

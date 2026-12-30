@@ -91,7 +91,7 @@ Item {
             y: 14
             width: parent.width - 32
             elide: Text.ElideRight
-            text: card.day === "" ? "" : Logic.weekdays[Logic.weekdayOf(card.day)] + ", " + Logic.months[Number(card.day.slice(5, 7)) - 1] + " " + Number(card.day.slice(8)) + ", " + card.day.slice(0, 4)
+            text: card.day === "" ? "" : Logic.localeWeekday(Logic.weekdayOf(card.day), "long") + ", " + Logic.localeMonth(Number(card.day.slice(5, 7)) - 1, false) + " " + Number(card.day.slice(8)) + ", " + card.day.slice(0, 4)
             font.weight: 600
             color: Look.text
         }

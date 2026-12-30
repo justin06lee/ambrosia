@@ -81,7 +81,7 @@ Item {
             height: mini.lettersHeight
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: Logic.weekdays[weekday][0]
+            text: Logic.localeWeekday(weekday, "narrow")
             font.pixelSize: mini.lettersSize
             weight: 600
             color: Look.weekend

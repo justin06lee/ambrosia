@@ -391,7 +391,7 @@ Rectangle {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 25 - height / 2 + 9
-            text: Logic.months[Number(sidebar.month.slice(5, 7)) - 1] + " " + sidebar.month.slice(0, 4)
+            text: Logic.localeMonth(Number(sidebar.month.slice(5, 7)) - 1, false) + " " + sidebar.month.slice(0, 4)
             font.weight: 600
             color: sidebar.front ? Look.second : Look.textInactive
         }
