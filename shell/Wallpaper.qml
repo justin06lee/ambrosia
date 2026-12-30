@@ -112,34 +112,34 @@ PanelWindow {
     // it is shown in Files.
     function desktopMenu() {
         const desktopPath = Quickshell.env("HOME") + "/Desktop";
-        const sort = (text, by) => ({ text: text, checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
-        const cleanBy = (text, by) => ({ text: text, action: () => icons.item?.cleanUpBy(by) });
+        const sort = (text, by) => ({ text: Tr.t(text), checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
+        const cleanBy = (text, by) => ({ text: Tr.t(text), action: () => icons.item?.cleanUpBy(by) });
         const alt = Popups.optionHeld;
         return [
-            { text: "New Folder", shortcut: "⇧⌘N", action: () => newFolder.running = true },
+            { text: Tr.t("New Folder"), shortcut: "⇧⌘N", action: () => newFolder.running = true },
             { separator: true },
-            { text: "Get Info", shortcut: "⌘I", action: () => Session.info([desktopPath]) },
+            { text: Tr.t("Get Info"), shortcut: "⌘I", action: () => Session.info([desktopPath]) },
             alt
-                ? { text: "Move Item Here", shortcut: "⌥⌘V", action: () => Session.pasteFiles(desktopPath, true) }
-                : { text: "Paste Item", shortcut: "⌘V", action: () => Session.pasteFiles(desktopPath, false) },
+                ? { text: Tr.t("Move Item Here"), shortcut: "⌥⌘V", action: () => Session.pasteFiles(desktopPath, true) }
+                : { text: Tr.t("Paste Item"), shortcut: "⌘V", action: () => Session.pasteFiles(desktopPath, false) },
             { separator: true },
-            { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
-            { text: "Edit Widgets…", action: () => Popups.openEditWidgets(window.screen) },
+            { text: Tr.t("Change Wallpaper…"), action: () => Session.settings("wallpaper") },
+            { text: Tr.t("Edit Widgets…"), action: () => Popups.openEditWidgets(window.screen) },
             { separator: true },
-            { text: "Use Stacks", checked: Settings.desktopStacks, action: () => Settings.desktopStacks = !Settings.desktopStacks },
-            { text: "Group Stacks By", enabled: Settings.desktopStacks, submenu: () => [
-                { text: "Kind", checked: (Settings.desktopStackGroup || "kind") === "kind", action: () => Settings.desktopStackGroup = "kind" },
-                { text: "Date Modified", checked: Settings.desktopStackGroup === "date", action: () => Settings.desktopStackGroup = "date" },
-                { text: "Tags", checked: Settings.desktopStackGroup === "tags", action: () => Settings.desktopStackGroup = "tags" },
+            { text: Tr.t("Use Stacks"), checked: Settings.desktopStacks, action: () => Settings.desktopStacks = !Settings.desktopStacks },
+            { text: Tr.t("Group Stacks By"), enabled: Settings.desktopStacks, submenu: () => [
+                { text: Tr.t("Kind"), checked: (Settings.desktopStackGroup || "kind") === "kind", action: () => Settings.desktopStackGroup = "kind" },
+                { text: Tr.t("Date Modified"), checked: Settings.desktopStackGroup === "date", action: () => Settings.desktopStackGroup = "date" },
+                { text: Tr.t("Tags"), checked: Settings.desktopStackGroup === "tags", action: () => Settings.desktopStackGroup = "tags" },
             ] },
-            { text: "Clean Up", enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
-            { text: "Clean Up By", enabled: !Settings.desktopStacks, submenu: () => [
+            { text: Tr.t("Clean Up"), enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
+            { text: Tr.t("Clean Up By"), enabled: !Settings.desktopStacks, submenu: () => [
                 cleanBy("Name", "name"),
                 cleanBy("Kind", "kind"),
                 cleanBy("Date Modified", "date"),
                 cleanBy("Tags", "tags"),
             ] },
-            { text: "Sort By", submenu: () => [
+            { text: Tr.t("Sort By"), submenu: () => [
                 sort("None", "none"),
                 { separator: true },
                 sort("Name", "name"),
@@ -147,18 +147,18 @@ PanelWindow {
                 sort("Date Modified", "date"),
                 sort("Tags", "tags"),
             ] },
-            { text: "Icon Size", submenu: () => [
-                { text: "Small", checked: Settings.desktopIconSize === 48, action: () => Settings.desktopIconSize = 48 },
-                { text: "Default", checked: Settings.desktopIconSize === 0 || Settings.desktopIconSize === 64, action: () => Settings.desktopIconSize = 0 },
-                { text: "Large", checked: Settings.desktopIconSize === 80, action: () => Settings.desktopIconSize = 80 },
+            { text: Tr.t("Icon Size"), submenu: () => [
+                { text: Tr.t("Small"), checked: Settings.desktopIconSize === 48, action: () => Settings.desktopIconSize = 48 },
+                { text: Tr.t("Default"), checked: Settings.desktopIconSize === 0 || Settings.desktopIconSize === 64, action: () => Settings.desktopIconSize = 0 },
+                { text: Tr.t("Large"), checked: Settings.desktopIconSize === 80, action: () => Settings.desktopIconSize = 80 },
                 { separator: true },
-                { text: "Compact Spacing", checked: Settings.desktopGridSpacing < 0, action: () => Settings.desktopGridSpacing = -8 },
-                { text: "Default Spacing", checked: Settings.desktopGridSpacing === 0, action: () => Settings.desktopGridSpacing = 0 },
-                { text: "Wide Spacing", checked: Settings.desktopGridSpacing > 0, action: () => Settings.desktopGridSpacing = 14 },
+                { text: Tr.t("Compact Spacing"), checked: Settings.desktopGridSpacing < 0, action: () => Settings.desktopGridSpacing = -8 },
+                { text: Tr.t("Default Spacing"), checked: Settings.desktopGridSpacing === 0, action: () => Settings.desktopGridSpacing = 0 },
+                { text: Tr.t("Wide Spacing"), checked: Settings.desktopGridSpacing > 0, action: () => Settings.desktopGridSpacing = 14 },
             ] },
             { separator: true },
-            { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(window.screen) },
-            { text: "New Terminal at Folder", action: () => Session.openTerminal(icons.item ? icons.item.folder : ((Quickshell.env("HOME") || "") + "/Desktop")) },
+            { text: Tr.t("Show View Options"), shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(window.screen) },
+            { text: Tr.t("New Terminal at Folder"), action: () => Session.openTerminal(icons.item ? icons.item.folder : ((Quickshell.env("HOME") || "") + "/Desktop")) },
         ];
     }
     Process {

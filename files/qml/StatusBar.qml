@@ -21,10 +21,12 @@ Rectangle {
     }
     readonly property string words: {
         const count = finder.model.count;
-        const items = count === 1 ? "1 item" : count.toLocaleString(Qt.locale(), "f", 0) + " items";
+        const items = count === 1 ? qsTr("1 item") : qsTr("%1 items").arg(count.toLocaleString(Qt.locale(), "f", 0));
         const chosen = finder.selectedCount;
-        const what = chosen > 0 ? chosen.toLocaleString(Qt.locale(), "f", 0) + " of " + count.toLocaleString(Qt.locale(), "f", 0) + " selected" : items;
-        return room !== "" && !finder.searching ? what + ", " + room + " available" : what;
+        const what = chosen > 0
+            ? qsTr("%1 of %2 selected").arg(chosen.toLocaleString(Qt.locale(), "f", 0)).arg(count.toLocaleString(Qt.locale(), "f", 0))
+            : items;
+        return room !== "" && !finder.searching ? qsTr("%1, %2 available").arg(what).arg(room) : what;
     }
 
     // Subtle macOS 26 top edge bevel + 0.5 pt divider rule at y = 0.

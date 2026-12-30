@@ -387,7 +387,7 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
         expect(dockQml).toContain("dimmed: false");
         expect(dockQml).toContain("allMinimized: hasWindows && model.IsMinimized === true");
-        expect(dockQml).toContain('allMinimized ? "Show" : "Hide"');
+        expect(dockQml).toContain('allMinimized ? Tr.t("Show") : Tr.t("Hide")');
         expect(dockQml).not.toContain("dimmed: hasWindows && model.IsMinimized === true");
 
         // WindowSwitcher shows all apps across Spaces at full opacity and reads saved accent.

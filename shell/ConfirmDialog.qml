@@ -431,7 +431,7 @@ Item {
                 visible: password.text === ""
                 anchors { fill: parent; leftMargin: 8; rightMargin: 28 }
                 verticalAlignment: Text.AlignVCenter
-                text: dialog.confirmation?.placeholder ?? "Password"
+                text: dialog.confirmation?.placeholder ?? Tr.t("Password")
                 font.pixelSize: Theme.text.body.size
                 color: Theme.dark ? "#6d6c6b" : "#9b9a99"
             }
@@ -538,14 +538,14 @@ Item {
             PushButton {
                 visible: !dialog.confirmation?.alone
                 width: 110
-                text: "Cancel"
+                text: Tr.t("Cancel")
                 onClicked: Popups.close()
             }
             PushButton {
                 id: acceptBtn
                 objectName: "confirmAcceptBtn"
                 width: dialog.confirmation?.alone ? 228 : 110
-                text: dialog.confirmation?.accept ?? "OK"
+                text: dialog.confirmation?.accept ?? Tr.t("OK")
                 primary: true
                 enabled: !dialog.waiting && (!dialog.needsSecret || password.text.length > 0)
                 opacity: enabled ? 1 : 0.5

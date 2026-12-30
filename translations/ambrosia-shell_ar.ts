@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ar_SA">
+<context>
+    <name>Ambrosia</name>
+    <!-- Menu Bar & Ambrosia Menu -->
+    <message><source>About This Computer</source><translation>حول هذا الكمبيوتر</translation></message>
+    <message><source>System Information…</source><translation>معلومات النظام…</translation></message>
+    <message><source>System Settings…</source><translation>إعدادات النظام…</translation></message>
+    <message><source>App Store</source><translation>App Store</translation></message>
+    <message><source>Recent Items</source><translation>العناصر الحديثة</translation></message>
+    <message><source>Applications</source><translation>التطبيقات</translation></message>
+    <message><source>Documents</source><translation>المستندات</translation></message>
+    <message><source>None</source><translation>لا شيء</translation></message>
+    <message><source>Clear Menu</source><translation>مسح القائمة</translation></message>
+    <message><source>Force Quit…</source><translation>إيقاف إجباري…</translation></message>
+    <message><source>Force Quit %1</source><translation>إيقاف %1 إجبارياً</translation></message>
+    <message><source>Sleep</source><translation>إسبات</translation></message>
+    <message><source>Restart</source><translation>إعادة التشغيل</translation></message>
+    <message><source>Restart…</source><translation>إعادة التشغيل…</translation></message>
+    <message><source>Shut Down</source><translation>إيقاف التشغيل</translation></message>
+    <message><source>Shut Down…</source><translation>إيقاف التشغيل…</translation></message>
+    <message><source>Lock Screen</source><translation>قفل الشاشة</translation></message>
+    <message><source>Log Out %1</source><translation>تسجيل خروج %1</translation></message>
+    <message><source>Log Out %1…</source><translation>تسجيل خروج %1…</translation></message>
+    <message><source>Show “%1” in Files</source><translation>إظهار “%1” في الملفات</translation></message>
+    <!-- App & Desktop Menu Bar Titles -->
+    <message><source>Files</source><translation>الملفات</translation></message>
+    <message><source>File</source><translation>ملف</translation></message>
+    <message><source>Edit</source><translation>تحرير</translation></message>
+    <message><source>View</source><translation>عرض</translation></message>
+    <message><source>Go</source><translation>انتقال</translation></message>
+    <message><source>Window</source><translation>نافذة</translation></message>
+    <message><source>Help</source><translation>مساعدة</translation></message>
+    <message><source>About Files</source><translation>حول الملفات</translation></message>
+    <message><source>About %1</source><translation>حول %1</translation></message>
+    <message><source>New Window</source><translation>نافذة جديدة</translation></message>
+    <message><source>Settings…</source><translation>الإعدادات…</translation></message>
+    <message><source>Empty Trash</source><translation>إفراغ سلة المهملات</translation></message>
+    <message><source>Empty Trash…</source><translation>إفراغ سلة المهملات…</translation></message>
+    <message><source>Services</source><translation>الخدمات</translation></message>
+    <message><source>Hide %1</source><translation>إخفاء %1</translation></message>
+    <message><source>Hide Others</source><translation>إخفاء البقية</translation></message>
+    <message><source>Show All</source><translation>إظهار الكل</translation></message>
+    <message><source>Quit %1</source><translation>إنهاء %1</translation></message>
+    <!-- Desktop File / Edit / View / Go / Window / Help menus -->
+    <message><source>New Files Window</source><translation>نافذة ملفات جديدة</translation></message>
+    <message><source>New Folder</source><translation>مجلد جديد</translation></message>
+    <message><source>New Smart Folder</source><translation>مجلد ذكي جديد</translation></message>
+    <message><source>Open Desktop in Files</source><translation>فتح سطح المكتب في الملفات</translation></message>
+    <message><source>Get Info</source><translation>إحضار المعلومات</translation></message>
+    <message><source>Find</source><translation>بحث</translation></message>
+    <message><source>Undo</source><translation>تراجع</translation></message>
+    <message><source>Redo</source><translation>إعادة</translation></message>
+    <message><source>Cut</source><translation>قص</translation></message>
+    <message><source>Copy</source><translation>نسخ</translation></message>
+    <message><source>Paste</source><translation>لصق</translation></message>
+    <message><source>Select All</source><translation>تحديد الكل</translation></message>
+    <message><source>Show Clipboard</source><translation>إظهار الحافظة</translation></message>
+    <message><source>Start Dictation…</source><translation>بدء الإملاء…</translation></message>
+    <message><source>Emoji &amp; Symbols</source><translation>إيموجي ورموز</translation></message>
+    <message><source>Use Stacks</source><translation>استخدام المجموعات المكدسة</translation></message>
+    <message><source>Group Stacks By</source><translation>تجميع المجموعات المكدسة حسب</translation></message>
+    <message><source>Kind</source><translation>النوع</translation></message>
+    <message><source>Date Last Opened</source><translation>تاريخ آخر فتح</translation></message>
+    <message><source>Date Added</source><translation>تاريخ الإضافة</translation></message>
+    <message><source>Date Modified</source><translation>تاريخ التعديل</translation></message>
+    <message><source>Date Created</source><translation>تاريخ الإنشاء</translation></message>
+    <message><source>Tags</source><translation>الوسوم</translation></message>
+    <message><source>Sort By</source><translation>ترتيب حسب</translation></message>
+    <message><source>Name</source><translation>الاسم</translation></message>
+    <message><source>Size</source><translation>الحجم</translation></message>
+    <message><source>Show View Options</source><translation>إظهار خيارات العرض</translation></message>
+    <message><source>Home</source><translation>الرئيسي</translation></message>
+    <message><source>Desktop</source><translation>سطح المكتب</translation></message>
+    <message><source>Downloads</source><translation>التنزيلات</translation></message>
+    <message><source>Pictures</source><translation>الصور</translation></message>
+    <message><source>Music</source><translation>الموسيقى</translation></message>
+    <message><source>Library</source><translation>المكتبة</translation></message>
+    <message><source>Trash</source><translation>سلة المهملات</translation></message>
+    <message><source>Menu Items</source><translation>عناصر القائمة</translation></message>
+    <message><source>Help Topics</source><translation>مواضيع المساعدة</translation></message>
+    <message><source>Minimize</source><translation>تصغير</translation></message>
+    <message><source>Minimize All</source><translation>تصغير الكل</translation></message>
+    <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
+    <message><source>Zoom All</source><translation>تكبير/تصغير الكل</translation></message>
+    <message><source>Fill</source><translation>ملء</translation></message>
+    <message><source>Center</source><translation>توسيط</translation></message>
+    <message><source>Move &amp; Resize</source><translation>نقل وتغيير الحجم</translation></message>
+    <message><source>Left</source><translation>يسار</translation></message>
+    <message><source>Right</source><translation>يمين</translation></message>
+    <message><source>Top</source><translation>أعلى</translation></message>
+    <message><source>Bottom</source><translation>أسفل</translation></message>
+    <message><source>Full Screen Tile</source><translation>تجانب بملء الشاشة</translation></message>
+    <message><source>Enter Full Screen</source><translation>بدء ملء الشاشة</translation></message>
+    <message><source>Exit Full Screen</source><translation>إنهاء ملء الشاشة</translation></message>
+    <message><source>Close Window</source><translation>إغلاق النافذة</translation></message>
+    <message><source>Close All</source><translation>إغلاق الكل</translation></message>
+    <message><source>Bring All to Front</source><translation>إحضار الكل للأمام</translation></message>
+    <message><source>Open Keyboard Settings…</source><translation>فتح إعدادات لوحة المفاتيح…</translation></message>
+    <message><source>Network Settings…</source><translation>إعدادات الشبكة…</translation></message>
+    <message><source>Wi‑Fi Settings…</source><translation>إعدادات Wi‑Fi…</translation></message>
+    <message><source>Bluetooth Settings…</source><translation>إعدادات Bluetooth…</translation></message>
+    <message><source>Battery Settings…</source><translation>إعدادات البطارية…</translation></message>
+    <message><source>Focus Settings…</source><translation>إعدادات التركيز…</translation></message>
+    <message><source>Sound Settings…</source><translation>إعدادات الصوت…</translation></message>
+    <message><source>Display Settings…</source><translation>إعدادات الشاشة…</translation></message>
+    <message><source>Appearance Settings…</source><translation>إعدادات المظهر…</translation></message>
+    <message><source>Desktop &amp; Dock Settings…</source><translation>إعدادات سطح المكتب وشريط Dock…</translation></message>
+    <message><source>Menu Bar Settings…</source><translation>إعدادات شريط القوائم…</translation></message>
+    <message><source>AirDrop &amp; Handoff Settings…</source><translation>إعدادات AirDrop والإرسال السريع…</translation></message>
+    <message><source>Night Shift Settings…</source><translation>إعدادات Night Shift…</translation></message>
+    <!-- Control Center -->
+    <message><source>Control Center</source><translation>مركز التحكم</translation></message>
+    <message><source>Wi-Fi</source><translation>Wi-Fi</translation></message>
+    <message><source>Bluetooth</source><translation>Bluetooth</translation></message>
+    <message><source>AirDrop</source><translation>AirDrop</translation></message>
+    <message><source>Off</source><translation>متوقف</translation></message>
+    <message><source>On</source><translation>مشغل</translation></message>
+    <message><source>Not Connected</source><translation>غير متصل</translation></message>
+    <message><source>Connected</source><translation>متصل</translation></message>
+    <message><source>Unavailable</source><translation>غير متوفر</translation></message>
+    <message><source>Everyone</source><translation>الجميع</translation></message>
+    <message><source>Contacts Only</source><translation>جهات الاتصال فقط</translation></message>
+    <message><source>Contacts
+Only</source><translation>جهات الاتصال فقط</translation></message>
+    <message><source>Not Playing</source><translation>متوقف</translation></message>
+    <message><source>Stage Manager</source><translation>منظم الواجهة</translation></message>
+    <message><source>Screen Mirroring</source><translation>انعكاس الشاشة</translation></message>
+    <message><source>Dark Mode</source><translation>النمط الداكن</translation></message>
+    <message><source>Night Shift</source><translation>Night Shift</translation></message>
+    <message><source>Focus</source><translation>التركيز</translation></message>
+    <message><source>Do Not Disturb</source><translation>عدم الإزعاج</translation></message>
+    <message><source>Display</source><translation>الشاشة</translation></message>
+    <message><source>Sound</source><translation>الصوت</translation></message>
+    <message><source>Edit Controls</source><translation>تحرير عناصر التحكم</translation></message>
+    <message><source>Show in Menu Bar</source><translation>إظهار في شريط القوائم</translation></message>
+    <message><source>Hide from Menu Bar</source><translation>إخفاء من شريط القوائم</translation></message>
+    <message><source>Always Show in Menu Bar</source><translation>إظهار دائماً في شريط القوائم</translation></message>
+    <message><source>Screen Recording Active</source><translation>تسجيل الشاشة نشط</translation></message>
+    <!-- Notification Center -->
+    <message><source>Notification Center</source><translation>مركز الإشعارات</translation></message>
+    <message><source>Clear All</source><translation>مسح الكل</translation></message>
+    <message><source>Edit Widgets</source><translation>تحرير الأدوات</translation></message>
+    <message><source>Done</source><translation>تم</translation></message>
+    <message><source>Calendar</source><translation>التقويم</translation></message>
+    <message><source>Weather</source><translation>الطقس</translation></message>
+    <message><source>Reminders</source><translation>التذكيرات</translation></message>
+    <message><source>Batteries</source><translation>البطاريات</translation></message>
+    <message><source>World Clock</source><translation>الساعة العالمية</translation></message>
+    <message><source>Notes</source><translation>الملاحظات</translation></message>
+    <message><source>Mail</source><translation>البريد</translation></message>
+    <message><source>Photos</source><translation>الصور</translation></message>
+    <message><source>Today &amp; Month</source><translation>اليوم والشهر</translation></message>
+    <message><source>Current &amp; Hourly</source><translation>الحالي وكل ساعة</translation></message>
+    <message><source>Due &amp; Overdue</source><translation>مستحقة ومتأخرة</translation></message>
+    <message><source>Computer &amp; Accessories</source><translation>الكمبيوتر والملحقات</translation></message>
+    <message><source>4 Cities</source><translation>4 مدن</translation></message>
+    <message><source>Recent Notes</source><translation>أحدث الملاحظات</translation></message>
+    <message><source>Inbox</source><translation>الوارد</translation></message>
+    <message><source>Featured Photos</source><translation>الصور المميزة</translation></message>
+    <message><source>Now Playing</source><translation>قيد التشغيل الآن</translation></message>
+    <!-- Dock -->
+    <message><source>Open</source><translation>فتح</translation></message>
+    <message><source>Go to Folder</source><translation>الانتقال إلى المجلد</translation></message>
+    <message><source>Options</source><translation>خيارات</translation></message>
+    <message><source>Keep in Dock</source><translation>الاحتفاظ في Dock</translation></message>
+    <message><source>Remove from Dock</source><translation>إزالة من Dock</translation></message>
+    <message><source>Open at Login</source><translation>فتح عند تسجيل الدخول</translation></message>
+    <message><source>Show in Files</source><translation>إظهار في الملفات</translation></message>
+    <message><source>Show All Windows</source><translation>إظهار كل النوافذ</translation></message>
+    <message><source>Relaunch</source><translation>إعادة الفتح</translation></message>
+    <message><source>Force Quit</source><translation>إيقاف إجباري</translation></message>
+    <message><source>Quit</source><translation>إنهاء</translation></message>
+    <message><source>Show</source><translation>إظهار</translation></message>
+    <message><source>Hide</source><translation>إخفاء</translation></message>
+    <message><source>New Note</source><translation>ملاحظة جديدة</translation></message>
+    <message><source>Quick Note</source><translation>ملاحظة سريعة</translation></message>
+    <message><source>New Message</source><translation>رسالة جديدة</translation></message>
+    <message><source>New Event</source><translation>حدث جديد</translation></message>
+    <message><source>New Reminder</source><translation>تذكير جديد</translation></message>
+    <message><source>New Document</source><translation>مستند جديد</translation></message>
+    <message><source>Take Screenshot</source><translation>التقاط لقطة شاشة</translation></message>
+    <message><source>From Selection…</source><translation>من التحديد…</translation></message>
+    <message><source>From Window…</source><translation>من نافذة…</translation></message>
+    <message><source>From Entire Screen</source><translation>من كامل الشاشة</translation></message>
+    <message><source>Open Pane</source><translation>فتح الجزء</translation></message>
+    <message><source>Appearance</source><translation>المظهر</translation></message>
+    <message><source>Desktop &amp; Dock</source><translation>سطح المكتب وشريط Dock</translation></message>
+    <message><source>Displays</source><translation>شاشات العرض</translation></message>
+    <message><source>Wallpaper</source><translation>خلفية الشاشة</translation></message>
+    <message><source>Dock Icon</source><translation>أيقونة Dock</translation></message>
+    <message><source>Show CPU Usage</source><translation>إظهار استخدام المعالج</translation></message>
+    <message><source>Show CPU History</source><translation>إظهار سجل المعالج</translation></message>
+    <message><source>Show Network Usage</source><translation>إظهار استخدام الشبكة</translation></message>
+    <message><source>Show Disk Activity</source><translation>إظهار نشاط القرص</translation></message>
+    <message><source>Show Application Icon</source><translation>إظهار أيقونة التطبيق</translation></message>
+    <message><source>Turn Hiding On</source><translation>تشغيل الإخفاء</translation></message>
+    <message><source>Turn Hiding Off</source><translation>إيقاف الإخفاء</translation></message>
+    <message><source>Turn Magnification On</source><translation>تشغيل التكبير</translation></message>
+    <message><source>Turn Magnification Off</source><translation>إيقاف التكبير</translation></message>
+    <message><source>Position on Screen</source><translation>الموضع على الشاشة</translation></message>
+    <message><source>Minimize Windows Using</source><translation>تصغير النوافذ باستخدام</translation></message>
+    <message><source>Genie Effect</source><translation>تأثير الجني</translation></message>
+    <message><source>Scale Effect</source><translation>تأثير التحجيم</translation></message>
+    <message><source>Minimize Windows into Application Icon</source><translation>تصغير النوافذ داخل أيقونة التطبيق</translation></message>
+    <message><source>Pinned Folders</source><translation>المجلدات المثبتة</translation></message>
+    <message><source>Turn Stage Manager On</source><translation>تشغيل منظم الواجهة</translation></message>
+    <message><source>Turn Stage Manager Off</source><translation>إيقاف منظم الواجهة</translation></message>
+    <message><source>Dock Settings…</source><translation>إعدادات Dock…</translation></message>
+    <!-- Spotlight / Force Quit / Confirm / Welcome -->
+    <message><source>Spotlight Search</source><translation>بحث Spotlight</translation></message>
+    <message><source>Force Quit Applications</source><translation>إيقاف التطبيقات إجبارياً</translation></message>
+    <message><source>No apps are open</source><translation>لا توجد تطبيقات مفتوحة</translation></message>
+    <message><source>You will lose any unsaved changes.</source><translation>ستفقد أي تغييرات غير محفوظة.</translation></message>
+    <message><source>You can open this window by pressing
+Command-Option-Escape.</source><translation>يمكنك فتح هذه النافذة بالضغط على
+Command-Option-Escape.</translation></message>
+    <message><source>If an app doesn’t respond for a while, select its name and click Relaunch.</source><translation>إذا لم يستجب تطبيق لفترة، فحدد اسمه وانقر على إعادة الفتح.</translation></message>
+    <message><source>If an app doesn’t respond for a while, select its name and click Force Quit.</source><translation>إذا لم يستجب تطبيق لفترة، فحدد اسمه وانقر على إيقاف إجباري.</translation></message>
+    <message><source>Cancel</source><translation>إلغاء</translation></message>
+    <message><source>OK</source><translation>موافق</translation></message>
+    <message><source>Password</source><translation>كلمة السر</translation></message>
+    <message><source>Search</source><translation>بحث</translation></message>
+    <message><source>Continue</source><translation>متابعة</translation></message>
+    <message><source>Back</source><translation>رجوع</translation></message>
+    <message><source>Get Started</source><translation>البدء</translation></message>
+    <message><source>Welcome to Ambrosia</source><translation>مرحباً بك في Ambrosia</translation></message>
+    <message><source>Make Ambrosia feel like yours. Anything here can be changed later in System Settings.</source><translation>خصص Ambrosia كما تفضل. يمكن تغيير أي شيء هنا لاحقاً في إعدادات النظام.</translation></message>
+    <message><source>Choose Your Look</source><translation>اختر مظهرك</translation></message>
+    <message><source>Select an appearance and see how the Dock, menus, buttons and windows adjust.</source><translation>اختر مظهراً وشاهد كيف يتغير Dock والقوائم والأزرار والنوافذ.</translation></message>
+    <message><source>Light</source><translation>فاتح</translation></message>
+    <message><source>Dark</source><translation>داكن</translation></message>
+    <message><source>Auto</source><translation>تلقائي</translation></message>
+    <message><source>Pause</source><translation>إيقاف مؤقت</translation></message>
+    <message><source>Play</source><translation>تشغيل</translation></message>
+    <message><source>Resume</source><translation>استئناف</translation></message>
+    <message><source>Next</source><translation>التالي</translation></message>
+    <message><source>Previous</source><translation>السابق</translation></message>
+    <message><source>Next Track</source><translation>المسار التالي</translation></message>
+    <message><source>Previous Track</source><translation>المسار السابق</translation></message>
+    <message><source>Power Source: Battery</source><translation>مصدر الطاقة: البطارية</translation></message>
+    <message><source>Power Source: Power Adapter</source><translation>مصدر الطاقة: محول الطاقة</translation></message>
+    <message><source>Input</source><translation>الإدخال</translation></message>
+    <message><source>Nearby Devices</source><translation>الأجهزة القريبة</translation></message>
+    <message><source>Using Significant Energy</source><translation>تستخدم طاقة كبيرة</translation></message>
+    <message><source>No Apps Using Significant Energy</source><translation>لا توجد تطبيقات تستخدم طاقة كبيرة</translation></message>
+    <!-- Session Confirmations & Desktop Menu -->
+    <message><source>Are you sure you want to permanently erase the items in the Trash?</source><translation>هل تريد بالتأكيد مسح العناصر الموجودة في سلة المهملات نهائياً؟</translation></message>
+    <message><source>You can't undo this action.</source><translation>لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+    <message><source>Are you sure you want to quit all applications and log out now?</source><translation>هل تريد بالتأكيد إنهاء جميع التطبيقات وتسجيل الخروج الآن؟</translation></message>
+    <message><source>Are you sure you want to restart your computer now?</source><translation>هل تريد بالتأكيد إعادة تشغيل الكمبيوتر الآن؟</translation></message>
+    <message><source>Are you sure you want to shut down your computer now?</source><translation>هل تريد بالتأكيد إيقاف تشغيل الكمبيوتر الآن؟</translation></message>
+    <message><source>If you do nothing, you will be logged out automatically in %1.</source><translation>إذا لم تفعل شيئاً، فسيتم تسجيل خروجك تلقائياً خلال %1.</translation></message>
+    <message><source>If you do nothing, the computer will restart automatically in %1.</source><translation>إذا لم تفعل شيئاً، فسيتم إعادة تشغيل الكمبيوتر تلقائياً خلال %1.</translation></message>
+    <message><source>If you do nothing, the computer will shut down automatically in %1.</source><translation>إذا لم تفعل شيئاً، فسيتم إيقاف تشغيل الكمبيوتر تلقائياً خلال %1.</translation></message>
+    <message><source>Log Out</source><translation>تسجيل الخروج</translation></message>
+    <message><source>1 second</source><translation>ثانية واحدة</translation></message>
+    <message><source>%1 seconds</source><translation>%1 ثانية</translation></message>
+    <message><source>Reopen windows when logging back in</source><translation>إعادة فتح النوافذ عند تسجيل الدخول مرة أخرى</translation></message>
+    <message><source>Move Item Here</source><translation>نقل العنصر إلى هنا</translation></message>
+    <message><source>Paste Item</source><translation>لصق العنصر</translation></message>
+    <message><source>Change Wallpaper…</source><translation>تغيير خلفية الشاشة…</translation></message>
+    <message><source>Edit Widgets…</source><translation>تحرير الأدوات…</translation></message>
+    <message><source>Clean Up</source><translation>تنظيف</translation></message>
+    <message><source>Clean Up By</source><translation>تنظيف حسب</translation></message>
+    <message><source>Icon Size</source><translation>حجم الأيقونة</translation></message>
+    <message><source>Small</source><translation>صغير</translation></message>
+    <message><source>Default</source><translation>افتراضي</translation></message>
+    <message><source>Large</source><translation>كبير</translation></message>
+    <message><source>Compact Spacing</source><translation>تباعد ضيق</translation></message>
+    <message><source>Default Spacing</source><translation>تباعد افتراضي</translation></message>
+    <message><source>Wide Spacing</source><translation>تباعد واسع</translation></message>
+    <message><source>New Terminal at Folder</source><translation>نافذة Terminal جديدة في المجلد</translation></message>
+    <message><source>Sort by</source><translation>ترتيب حسب</translation></message>
+    <message><source>Display as</source><translation>عرض كـ</translation></message>
+    <message><source>View content as</source><translation>عرض المحتوى كـ</translation></message>
+    <message><source>Open in Files</source><translation>فتح في الملفات</translation></message>
+    <message><source>Remove</source><translation>إزالة</translation></message>
+    <message><source>WIDGETS</source><translation>الأدوات</translation></message>
+    <message><source>REMINDERS</source><translation>التذكيرات</translation></message>
+    <message><source>No messages in Inbox</source><translation>لا توجد رسائل في الوارد</translation></message>
+    <message><source>No Featured Photos</source><translation>لا توجد صور مميزة</translation></message>
+    <message><source>FEATURED PHOTO</source><translation>صورة مميزة</translation></message>
+    <message><source>Turn Off</source><translation>إيقاف</translation></message>
+    <message><source>Show Less</source><translation>إظهار أقل</translation></message>
+    <message><source>Weather — click to refresh</source><translation>الطقس — انقر للتحديث</translation></message>
+  <message><source>No Results</source><translation>لا توجد نتائج</translation></message>
+  <message><source>System Settings</source><translation>إعدادات النظام</translation></message>
+  <message><source>No events today</source><translation>لا توجد أحداث اليوم</translation></message>
+  <message><source>No events</source><translation>لا توجد أحداث</translation></message>
+</context>
+</TS>

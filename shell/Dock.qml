@@ -477,20 +477,20 @@ PanelWindow {
                                         items.push(w);
                                     items.push({ separator: true });
                                 }
-                                items.push({ text: "New Window", action: () => Apps.newWindow(row) });
+                                items.push({ text: Tr.t("New Window"), action: () => Apps.newWindow(row) });
                             } else {
-                                items.push({ text: "Open", action: () => Apps.activate(row) });
+                                items.push({ text: Tr.t("Open"), action: () => Apps.activate(row) });
                             }
                             if (id === "org.ambrosia.files") {
                                 const home = Quickshell.env("HOME") || "";
                                 items.push({
-                                    text: "Go to Folder",
+                                    text: Tr.t("Go to Folder"),
                                     submenu: () => [
-                                        { text: "Desktop", action: () => Session.run(["ambrosia-files", "--", home + "/Desktop"]) },
-                                        { text: "Documents", action: () => Session.run(["ambrosia-files", "--", home + "/Documents"]) },
-                                        { text: "Downloads", action: () => Session.run(["ambrosia-files", "--", home + "/Downloads"]) },
-                                        { text: "Pictures", action: () => Session.run(["ambrosia-files", "--", home + "/Pictures"]) },
-                                        { text: "Home", action: () => Session.run(["ambrosia-files", "--", home]) },
+                                        { text: Tr.t("Desktop"), action: () => Session.run(["ambrosia-files", "--", home + "/Desktop"]) },
+                                        { text: Tr.t("Documents"), action: () => Session.run(["ambrosia-files", "--", home + "/Documents"]) },
+                                        { text: Tr.t("Downloads"), action: () => Session.run(["ambrosia-files", "--", home + "/Downloads"]) },
+                                        { text: Tr.t("Pictures"), action: () => Session.run(["ambrosia-files", "--", home + "/Pictures"]) },
+                                        { text: Tr.t("Home"), action: () => Session.run(["ambrosia-files", "--", home]) },
                                     ]
                                 });
                             } else if (id === "org.ambrosia.music") {
@@ -501,98 +501,98 @@ PanelWindow {
                                     ?? null;
                                 if (player) {
                                     items.push({ separator: true });
-                                    items.push({ text: player.isPlaying ? "Pause" : "Play", action: () => player.togglePlaying() });
+                                    items.push({ text: player.isPlaying ? Tr.t("Pause") : Tr.t("Play"), action: () => player.togglePlaying() });
                                     if (player.canGoNext)
-                                        items.push({ text: "Next Track", action: () => player.next() });
+                                        items.push({ text: Tr.t("Next Track"), action: () => player.next() });
                                     if (player.canGoPrevious)
-                                        items.push({ text: "Previous Track", action: () => player.previous() });
+                                        items.push({ text: Tr.t("Previous Track"), action: () => player.previous() });
                                 }
                             } else if (id === "org.ambrosia.notes") {
-                                items.push({ text: "Quick Note", action: () => Session.run(["ambrosia-notes", "--quicknote"]) });
-                                items.push({ text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) });
+                                items.push({ text: Tr.t("Quick Note"), action: () => Session.run(["ambrosia-notes", "--quicknote"]) });
+                                items.push({ text: Tr.t("New Note"), action: () => Session.run(["ambrosia-notes", "--new"]) });
                             } else if (id === "org.ambrosia.mail") {
-                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "--", "mailto:"]) });
+                                items.push({ text: Tr.t("New Message"), action: () => Session.run(["ambrosia-mail", "--", "mailto:"]) });
                             } else if (id === "org.ambrosia.messages") {
-                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-messages", "--new"]) });
+                                items.push({ text: Tr.t("New Message"), action: () => Session.run(["ambrosia-messages", "--new"]) });
                             } else if (id === "org.ambrosia.calendar") {
-                                items.push({ text: "New Event", action: () => Session.run(["ambrosia-calendar", "--new"]) });
+                                items.push({ text: Tr.t("New Event"), action: () => Session.run(["ambrosia-calendar", "--new"]) });
                             } else if (id === "org.ambrosia.reminders") {
-                                items.push({ text: "New Reminder", action: () => Session.run(["ambrosia-reminders", "--new"]) });
+                                items.push({ text: Tr.t("New Reminder"), action: () => Session.run(["ambrosia-reminders", "--new"]) });
                             } else if (id === "org.ambrosia.textedit") {
-                                items.push({ text: "New Document", action: () => Session.run(["ambrosia-textedit", "--new"]) });
+                                items.push({ text: Tr.t("New Document"), action: () => Session.run(["ambrosia-textedit", "--new"]) });
                             } else if (id === "org.ambrosia.preview") {
                                 items.push({
-                                    text: "Take Screenshot",
+                                    text: Tr.t("Take Screenshot"),
                                     submenu: () => [
-                                        { text: "From Selection…", action: () => Session.run(["ambrosia", "screenshot", "region"]) },
-                                        { text: "From Window…", action: () => Session.run(["ambrosia", "screenshot", "window"]) },
-                                        { text: "From Entire Screen", action: () => Session.run(["ambrosia", "screenshot", "screen"]) },
+                                        { text: Tr.t("From Selection…"), action: () => Session.run(["ambrosia", "screenshot", "region"]) },
+                                        { text: Tr.t("From Window…"), action: () => Session.run(["ambrosia", "screenshot", "window"]) },
+                                        { text: Tr.t("From Entire Screen"), action: () => Session.run(["ambrosia", "screenshot", "screen"]) },
                                     ]
                                 });
                             } else if (id === "org.ambrosia.activitymonitor" && running) {
                                 const curMode = Badges.activityDock?.mode ?? "icon";
                                 const setMode = (mode) => Session.run(["busctl", "--user", "call", "org.ambrosia.activitymonitor", "/org/ambrosia/activitymonitor", "org.ambrosia.ActivityMonitor", "SetDockIcon", "s", mode]);
                                 items.push({
-                                    text: "Dock Icon",
+                                    text: Tr.t("Dock Icon"),
                                     submenu: () => [
-                                        { text: "Show CPU Usage", checked: curMode === "cpu-usage", action: () => setMode("cpu-usage") },
-                                        { text: "Show CPU History", checked: curMode === "cpu-history", action: () => setMode("cpu-history") },
-                                        { text: "Show Network Usage", checked: curMode === "network", action: () => setMode("network") },
-                                        { text: "Show Disk Activity", checked: curMode === "disk", action: () => setMode("disk") },
+                                        { text: Tr.t("Show CPU Usage"), checked: curMode === "cpu-usage", action: () => setMode("cpu-usage") },
+                                        { text: Tr.t("Show CPU History"), checked: curMode === "cpu-history", action: () => setMode("cpu-history") },
+                                        { text: Tr.t("Show Network Usage"), checked: curMode === "network", action: () => setMode("network") },
+                                        { text: Tr.t("Show Disk Activity"), checked: curMode === "disk", action: () => setMode("disk") },
                                         { separator: true },
-                                        { text: "Show Application Icon", checked: curMode === "icon", action: () => setMode("icon") },
+                                        { text: Tr.t("Show Application Icon"), checked: curMode === "icon", action: () => setMode("icon") },
                                     ]
                                 });
                             } else if (id === "org.ambrosia.settings") {
                                 items.push({
-                                    text: "Open Pane",
+                                    text: Tr.t("Open Pane"),
                                     submenu: () => [
-                                        { text: "Appearance", action: () => Session.settings("appearance") },
-                                        { text: "Desktop & Dock", action: () => Session.settings("dock") },
-                                        { text: "Displays", action: () => Session.settings("displays") },
-                                        { text: "Sound", action: () => Session.settings("sound") },
-                                        { text: "Wi‑Fi", action: () => Session.settings("wifi") },
-                                        { text: "Bluetooth", action: () => Session.settings("bluetooth") },
-                                        { text: "Wallpaper", action: () => Session.settings("wallpaper") },
+                                        { text: Tr.t("Appearance"), action: () => Session.settings("appearance") },
+                                        { text: Tr.t("Desktop & Dock"), action: () => Session.settings("dock") },
+                                        { text: Tr.t("Displays"), action: () => Session.settings("displays") },
+                                        { text: Tr.t("Sound"), action: () => Session.settings("sound") },
+                                        { text: Tr.t("Wi-Fi"), action: () => Session.settings("wifi") },
+                                        { text: Tr.t("Bluetooth"), action: () => Session.settings("bluetooth") },
+                                        { text: Tr.t("Wallpaper"), action: () => Session.settings("wallpaper") },
                                     ]
                                 });
                             }
                             const optRows = [];
                             if (!anchored) {
                                 optRows.push({
-                                    text: "Keep in Dock", checked: Apps.isPinned(id),
+                                    text: Tr.t("Keep in Dock"), checked: Apps.isPinned(id),
                                     action: () => Apps.isPinned(id) ? Apps.unpin(id) : Apps.pin(id),
                                 });
                                 if (!running && !Apps.isPinned(id) && Apps.isRecent(id))
-                                    optRows.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
+                                    optRows.push({ text: Tr.t("Remove from Dock"), action: () => Apps.forget(id) });
                             }
                             if (id !== "") {
                                 optRows.push({
-                                    text: "Open at Login", checked: Apps.isLoginItem(id),
+                                    text: Tr.t("Open at Login"), checked: Apps.isLoginItem(id),
                                     action: () => Apps.toggleLoginItem(id),
                                 });
                                 optRows.push({
-                                    text: "Show in Files",
+                                    text: Tr.t("Show in Files"),
                                     action: () => Session.revealDesktop(id),
                                 });
                             }
                             if (optRows.length > 0) {
                                 items.push({ separator: true });
-                                items.push({ text: "Options", submenu: () => optRows });
+                                items.push({ text: Tr.t("Options"), submenu: () => optRows });
                             }
                             if (running) {
                                 items.push({ separator: true });
-                                items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
+                                items.push({ text: Tr.t("Show All Windows"), action: () => Apps.showWindows(row) });
                                 if (showAlt) {
-                                    items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
+                                    items.push({ text: Tr.t("Hide Others"), action: () => Apps.hideOthersFor(row) });
                                     if (id === "org.ambrosia.files") {
-                                        items.push({ text: "Relaunch", action: () => { Apps.forceQuit(row); Quickshell.execDetached(["sh", "-c", "sleep 0.35 && exec ambrosia-files"]); } });
+                                        items.push({ text: Tr.t("Relaunch"), action: () => { Apps.forceQuit(row); Quickshell.execDetached(["sh", "-c", "sleep 0.35 && exec ambrosia-files"]); } });
                                     } else {
-                                        items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                                        items.push({ text: Tr.t("Force Quit"), action: () => Apps.forceQuit(row) });
                                     }
                                 } else {
-                                    items.push({ text: allMinimized ? "Show" : "Hide", action: () => Apps.hideRow(row) });
-                                    items.push({ text: "Quit", action: () => Apps.quit(row) });
+                                    items.push({ text: allMinimized ? Tr.t("Show") : Tr.t("Hide"), action: () => Apps.hideRow(row) });
+                                    items.push({ text: Tr.t("Quit"), action: () => Apps.quit(row) });
                                 }
                             }
                             return items;
@@ -672,24 +672,24 @@ PanelWindow {
                     property real startSize: 52
                     onPressed: mouse => {
                         if (mouse.button === Qt.RightButton) {
-                            const pos = (label, key) => ({ text: label, checked: Settings.dockPosition === key, action: () => Settings.dockPosition = key });
+                            const pos = (label, key) => ({ text: Tr.t(label), checked: Settings.dockPosition === key, action: () => Settings.dockPosition = key });
                             dock.openMenu(dividerItem, () => [
-                                { text: Settings.dockAutohide ? "Turn Hiding Off" : "Turn Hiding On", action: () => Settings.dockAutohide = !Settings.dockAutohide },
-                                { text: Settings.dockMagnification > 0 ? "Turn Magnification Off" : "Turn Magnification On", action: () => Settings.dockMagnification = Settings.dockMagnification > 0 ? 0 : 0.65 },
-                                { text: "Position on Screen", submenu: () => [
+                                { text: Settings.dockAutohide ? Tr.t("Turn Hiding Off") : Tr.t("Turn Hiding On"), action: () => Settings.dockAutohide = !Settings.dockAutohide },
+                                { text: Settings.dockMagnification > 0 ? Tr.t("Turn Magnification Off") : Tr.t("Turn Magnification On"), action: () => Settings.dockMagnification = Settings.dockMagnification > 0 ? 0 : 0.65 },
+                                { text: Tr.t("Position on Screen"), submenu: () => [
                                     pos("Left", "left"),
                                     pos("Bottom", "bottom"),
                                     pos("Right", "right"),
                                 ] },
-                                { text: "Minimize Windows Using", submenu: () => [
-                                    { text: "Genie Effect", checked: Session.minimizeEffect === "genie", action: () => Session.setMinimizeEffect("genie") },
-                                    { text: "Scale Effect", checked: Session.minimizeEffect === "scale", action: () => Session.setMinimizeEffect("scale") },
+                                { text: Tr.t("Minimize Windows Using"), submenu: () => [
+                                    { text: Tr.t("Genie Effect"), checked: Session.minimizeEffect === "genie", action: () => Session.setMinimizeEffect("genie") },
+                                    { text: Tr.t("Scale Effect"), checked: Session.minimizeEffect === "scale", action: () => Session.setMinimizeEffect("scale") },
                                 ] },
-                                { text: "Minimize Windows into Application Icon", checked: Settings.dockMinimizeToApp, action: () => Settings.dockMinimizeToApp = !Settings.dockMinimizeToApp },
-                                { text: "Pinned Folders", submenu: () => {
+                                { text: Tr.t("Minimize Windows into Application Icon"), checked: Settings.dockMinimizeToApp, action: () => Settings.dockMinimizeToApp = !Settings.dockMinimizeToApp },
+                                { text: Tr.t("Pinned Folders"), submenu: () => {
                                     const home = Quickshell.env("HOME") || "";
                                     const cur = Array.from(Settings.dockFolders ?? []);
-                                    const row = (label, path) => ({ text: label, checked: cur.includes(path), action: () => dock.togglePinnedFolder(path) });
+                                    const row = (label, path) => ({ text: Tr.t(label), checked: cur.includes(path), action: () => dock.togglePinnedFolder(path) });
                                     return [
                                         row("Documents", home + "/Documents"),
                                         row("Desktop", home + "/Desktop"),
@@ -699,8 +699,8 @@ PanelWindow {
                                     ];
                                 } },
                                 { separator: true },
-                                { text: Settings.stageManager ? "Turn Stage Manager Off" : "Turn Stage Manager On", action: () => Settings.stageManager = !Settings.stageManager },
-                                { text: "Dock Settings…", action: () => Session.settings("dock") },
+                                { text: Settings.stageManager ? Tr.t("Turn Stage Manager Off") : Tr.t("Turn Stage Manager On"), action: () => Settings.stageManager = !Settings.stageManager },
+                                { text: Tr.t("Dock Settings…"), action: () => Session.settings("dock") },
                             ]);
                             return;
                         }
@@ -755,12 +755,12 @@ PanelWindow {
                     onClicked: Apps.restoreWindow(modelData.row, modelData.child)
                     onMiddleClicked: Apps.closeChildWindow(modelData.row, modelData.child)
                     onMenuRequested: (x, y, alt) => dock.openMenu(minItem, () => [
-                        { text: "Show", action: () => Apps.restoreWindow(modelData.row, modelData.child) },
-                        { text: "Close Window", action: () => Apps.closeChildWindow(modelData.row, modelData.child) },
+                        { text: Tr.t("Show"), action: () => Apps.restoreWindow(modelData.row, modelData.child) },
+                        { text: Tr.t("Close Window"), action: () => Apps.closeChildWindow(modelData.row, modelData.child) },
                         { separator: true },
                         (alt || Popups.optionHeld)
-                            ? { text: "Force Quit " + (modelData.appName || "App"), action: () => Apps.forceQuit(modelData.row) }
-                            : { text: "Quit " + (modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
+                            ? { text: Tr.fmt("Force Quit %1", modelData.appName || "App"), action: () => Apps.forceQuit(modelData.row) }
+                            : { text: Tr.fmt("Quit %1", modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
                     ])
                 }
             }
@@ -830,26 +830,26 @@ PanelWindow {
                         const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
                         const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
                         dock.openMenu(folderTile, () => [
-                            { text: "Sort by", heading: true },
+                            { text: Tr.t("Sort by"), heading: true },
                             sort("Name", "name"),
                             sort("Date Added", "date"),
                             sort("Date Modified", "modified"),
                             sort("Date Created", "created"),
                             sort("Kind", "kind"),
                             { separator: true },
-                            { text: "Display as", heading: true },
+                            { text: Tr.t("Display as"), heading: true },
                             display("Folder", "folder"),
                             display("Stack", "stack"),
                             { separator: true },
-                            { text: "View content as", heading: true },
+                            { text: Tr.t("View content as"), heading: true },
                             viewAs("Fan", "fan"),
                             viewAs("Grid", "grid"),
                             viewAs("List", "list"),
                             viewAs("Automatic", "automatic"),
                             { separator: true },
-                            { text: "Open in Files", action: () => Session.open(folderTile.folder) },
-                            { text: "New Terminal at Folder", action: () => Session.openTerminal(folderTile.folder) },
-                            { text: "Remove from Dock", action: () => dock.togglePinnedFolder(folderTile.folder) },
+                            { text: Tr.t("Open in Files"), action: () => Session.open(folderTile.folder) },
+                            { text: Tr.t("New Terminal at Folder"), action: () => Session.openTerminal(folderTile.folder) },
+                            { text: Tr.t("Remove from Dock"), action: () => dock.togglePinnedFolder(folderTile.folder) },
                         ]);
                     }
                 }
@@ -862,7 +862,7 @@ PanelWindow {
                 readonly property string folder: dock.downloadsDir
                 readonly property bool showStack: Settings.stackDisplay !== "folder" && downloadsFiles.count > 0
                 slot: dock.appCount + dock.minCount + dock.folderCount
-                name: "Downloads"
+                name: Tr.t("Downloads")
                 stackCount: showStack ? downloadsFiles.count : 0
                 iconSource: showStack
                     ? dock.stackIconFor(downloadsFiles.get(0, "fileName"), downloadsFiles.get(0, "filePath"), downloadsFiles.get(0, "fileIsDir"))
@@ -910,25 +910,25 @@ PanelWindow {
                     const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
                     const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
                     dock.openMenu(downloads, () => [
-                        { text: "Sort by", heading: true },
+                        { text: Tr.t("Sort by"), heading: true },
                         sort("Name", "name"),
                         sort("Date Added", "date"),
                         sort("Date Modified", "modified"),
                         sort("Date Created", "created"),
                         sort("Kind", "kind"),
                         { separator: true },
-                        { text: "Display as", heading: true },
+                        { text: Tr.t("Display as"), heading: true },
                         display("Folder", "folder"),
                         display("Stack", "stack"),
                         { separator: true },
-                        { text: "View content as", heading: true },
+                        { text: Tr.t("View content as"), heading: true },
                         viewAs("Fan", "fan"),
                         viewAs("Grid", "grid"),
                         viewAs("List", "list"),
                         viewAs("Automatic", "automatic"),
                         { separator: true },
-                        { text: "Open in Files", action: () => Session.open(downloads.folder) },
-                        { text: "New Terminal at Folder", action: () => Session.openTerminal(downloads.folder) },
+                        { text: Tr.t("Open in Files"), action: () => Session.open(downloads.folder) },
+                        { text: Tr.t("New Terminal at Folder"), action: () => Session.openTerminal(downloads.folder) },
                     ]);
                 }
             }
@@ -936,18 +936,18 @@ PanelWindow {
             DockItem {
                 id: trash
                 slot: dock.appCount + dock.minCount + dock.folderCount + 1
-                name: "Trash"
+                name: Tr.t("Trash")
                 iconSource: `file://${Quickshell.shellDir}/trash-${dock.trashFull ? "full" : "empty"}.svg`
                 art: dock.tileArt
                 highlighted: dropArea.containsDrag
                 onClicked: Session.open("trash:/")
                 onMiddleClicked: Session.open("trash:/")
                 onMenuRequested: (x, y, alt) => dock.openMenu(trash, () => [
-                    { text: "Open", action: () => Session.open("trash:/") },
+                    { text: Tr.t("Open"), action: () => Session.open("trash:/") },
                     { separator: true },
                     (alt || Popups.optionHeld || !Session.warnEmptyTrash)
-                        ? { text: "Empty Trash", enabled: dock.trashFull, action: () => Session.emptyTrash(dock.trashFull) }
-                        : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Session.askEmptyTrash(dock.screen, dock.trashFull, false) },
+                        ? { text: Tr.t("Empty Trash"), enabled: dock.trashFull, action: () => Session.emptyTrash(dock.trashFull) }
+                        : { text: Tr.t("Empty Trash…"), enabled: dock.trashFull, action: () => Session.askEmptyTrash(dock.screen, dock.trashFull, false) },
                 ])
 
                 // Files dragged onto it go to the trash; it darkens and shows
@@ -1616,7 +1616,7 @@ PanelWindow {
             Label {
                 id: removeLabel
                 anchors.centerIn: parent
-                text: "Remove"
+                text: Tr.t("Remove")
                 style: Theme.text.callout
             }
         }

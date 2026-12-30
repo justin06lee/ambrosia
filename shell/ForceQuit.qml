@@ -215,8 +215,8 @@ Item {
         }
         Popups.confirm(scr, {
             title: title,
-            text: "You will lose any unsaved changes.",
-            accept: "Force Quit",
+            text: Tr.t("You will lose any unsaved changes."),
+            accept: Tr.t("Force Quit"),
             action: () => panel.performForceQuit(targets),
         });
     }
@@ -452,7 +452,7 @@ Item {
                 x: 84
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Force Quit Applications"
+                text: Tr.t("Force Quit Applications")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
@@ -470,7 +470,9 @@ Item {
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
-            text: "If an app doesn’t respond for a while, select its name and click " + (panel.isFiles ? "Relaunch." : "Force Quit.")
+            text: panel.isFiles
+                ? Tr.t("If an app doesn’t respond for a while, select its name and click Relaunch.")
+                : Tr.t("If an app doesn’t respond for a while, select its name and click Force Quit.")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -495,7 +497,7 @@ Item {
             Text {
                 visible: panel.running.length === 0
                 anchors.centerIn: parent
-                text: "No apps are open"
+                text: Tr.t("No apps are open")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: panel.titleInk
@@ -610,7 +612,7 @@ Item {
             y: panel.height - 43.5
             lineHeightMode: Text.FixedHeight
             lineHeight: 13
-            text: "You can open this window by pressing\nCommand-Option-Escape."
+            text: Tr.t("You can open this window by pressing\nCommand-Option-Escape.")
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
@@ -632,7 +634,7 @@ Item {
             opacity: panel.running.length > 0 ? 1.0 : 0.45
             color: quitHit.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)
             Accessible.role: Accessible.Button
-            Accessible.name: panel.isFiles ? "Relaunch" : "Force Quit"
+            Accessible.name: panel.isFiles ? Tr.t("Relaunch") : Tr.t("Force Quit")
             Keys.onSpacePressed: (event) => { if (panel.running.length > 0) { panel.accept(false); event.accepted = true; } }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
             Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
@@ -649,7 +651,7 @@ Item {
             Text {
                 id: quitLabel
                 anchors.centerIn: parent
-                text: panel.isFiles ? "Relaunch" : "Force Quit"
+                text: panel.isFiles ? Tr.t("Relaunch") : Tr.t("Force Quit")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold

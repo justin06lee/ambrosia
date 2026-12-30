@@ -1537,7 +1537,7 @@ PanelWindow {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === "" && !field.inputMethodComposing
-                    text: "Spotlight Search"
+                    text: Tr.t("Spotlight Search")
                     font.pixelSize: field.font.pixelSize
                     font.weight: Font.Normal
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.46)

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ar_SA">
+<context>
+    <name>Ambrosia</name>
+    <!-- Sidebar Sections & Places -->
+    <message><source>Files</source><translation>الملفات</translation></message>
+    <message><source>Recents</source><translation>الأخيرة</translation></message>
+    <message><source>Favorites</source><translation>المفضلة</translation></message>
+    <message><source>iCloud</source><translation>iCloud</translation></message>
+    <message><source>Locations</source><translation>المواقع</translation></message>
+    <message><source>Tags</source><translation>الوسوم</translation></message>
+    <message><source>Applications</source><translation>التطبيقات</translation></message>
+    <message><source>Desktop</source><translation>سطح المكتب</translation></message>
+    <message><source>Documents</source><translation>المستندات</translation></message>
+    <message><source>Downloads</source><translation>التنزيلات</translation></message>
+    <message><source>Movies</source><translation>الأفلام</translation></message>
+    <message><source>Music</source><translation>الموسيقى</translation></message>
+    <message><source>Pictures</source><translation>الصور</translation></message>
+    <message><source>Home</source><translation>الرئيسي</translation></message>
+    <message><source>Network</source><translation>الشبكة</translation></message>
+    <message><source>Trash</source><translation>سلة المهملات</translation></message>
+    <message><source>Eject</source><translation>إخراج</translation></message>
+    <!-- Menu Bar & Actions -->
+    <message><source>File</source><translation>ملف</translation></message>
+    <message><source>Edit</source><translation>تحرير</translation></message>
+    <message><source>View</source><translation>عرض</translation></message>
+    <message><source>Go</source><translation>انتقال</translation></message>
+    <message><source>Window</source><translation>نافذة</translation></message>
+    <message><source>Help</source><translation>مساعدة</translation></message>
+    <message><source>About Files</source><translation>حول الملفات</translation></message>
+    <message><source>Settings…</source><translation>الإعدادات…</translation></message>
+    <message><source>Empty Trash…</source><translation>إفراغ سلة المهملات…</translation></message>
+    <message><source>New Files Window</source><translation>نافذة ملفات جديدة</translation></message>
+    <message><source>New Folder</source><translation>مجلد جديد</translation></message>
+    <message><source>New Folder with Selection</source><translation>مجلد جديد بالتحديد</translation></message>
+    <message><source>New Smart Folder</source><translation>مجلد ذكي جديد</translation></message>
+    <message><source>Open</source><translation>فتح</translation></message>
+    <message><source>Open in New Tab</source><translation>فتح في علامة تبويب جديدة</translation></message>
+    <message><source>Close Tab</source><translation>إغلاق علامة التبويب</translation></message>
+    <message><source>Close Window</source><translation>إغلاق النافذة</translation></message>
+    <message><source>Get Info</source><translation>إحضار المعلومات</translation></message>
+    <message><source>Rename</source><translation>إعادة التسمية</translation></message>
+    <message><source>Duplicate</source><translation>تكرار</translation></message>
+    <message><source>Make Alias</source><translation>إنشاء اسم مستعار</translation></message>
+    <message><source>Add to Sidebar</source><translation>إضافة إلى الشريط الجانبي</translation></message>
+    <message><source>Add to Dock</source><translation>إضافة إلى Dock</translation></message>
+    <message><source>Show Original</source><translation>إظهار الأصل</translation></message>
+    <message><source>Compress</source><translation>ضغط</translation></message>
+    <message><source>Compress with Options…</source><translation>ضغط مع خيارات…</translation></message>
+    <message><source>Quick Look</source><translation>معاينة سريعة</translation></message>
+    <message><source>Set Desktop Picture</source><translation>تعيين كصورة لسطح المكتب</translation></message>
+    <message><source>Share</source><translation>مشاركة</translation></message>
+    <message><source>Put Back</source><translation>إرجاع</translation></message>
+    <message><source>Move to Trash</source><translation>نقل إلى سلة المهملات</translation></message>
+    <message><source>Delete Immediately…</source><translation>حذف فوراً…</translation></message>
+    <!-- List Columns, Toolbar, Status Bar & Sorting -->
+    <message><source>Name</source><translation>الاسم</translation></message>
+    <message><source>Date Modified</source><translation>تاريخ التعديل</translation></message>
+    <message><source>Date Added</source><translation>تاريخ الإضافة</translation></message>
+    <message><source>Date Last Opened</source><translation>تاريخ آخر فتح</translation></message>
+    <message><source>Size</source><translation>الحجم</translation></message>
+    <message><source>Kind</source><translation>النوع</translation></message>
+    <message><source>None</source><translation>لا شيء</translation></message>
+    <message><source>Search</source><translation>بحث</translation></message>
+    <message><source>as Icons</source><translation>كأيقونات</translation></message>
+    <message><source>as List</source><translation>كقائمة</translation></message>
+    <message><source>as Columns</source><translation>كأعمدة</translation></message>
+    <message><source>as Gallery</source><translation>كمعرض</translation></message>
+    <message><source>Group By</source><translation>تجميع حسب</translation></message>
+    <message><source>Sort By</source><translation>ترتيب حسب</translation></message>
+    <message><source>Actions…</source><translation>إجراءات…</translation></message>
+    <message><source>Tags…</source><translation>وسوم…</translation></message>
+    <message><source>Cut</source><translation>قص</translation></message>
+    <message><source>Copy</source><translation>نسخ</translation></message>
+    <message><source>Paste</source><translation>لصق</translation></message>
+    <message><source>Select All</source><translation>تحديد الكل</translation></message>
+    <message><source>Clear</source><translation>مسح</translation></message>
+    <message><source>Cancel</source><translation>إلغاء</translation></message>
+    <message><source>Back</source><translation>رجوع</translation></message>
+    <message><source>Forward</source><translation>للأمام</translation></message>
+    <message><source>Enclosing Folder</source><translation>المجلد الحاوي</translation></message>
+    <message><source>Computer</source><translation>الكمبيوتر</translation></message>
+    <message><source>Connect to Server…</source><translation>الاتصال بالخادم…</translation></message>
+    <message><source>1 item</source><translation>عنصر واحد</translation></message>
+    <message><source>%1 items</source><translation>%1 من العناصر</translation></message>
+    <message><source>%1 of %2 selected</source><translation>تم تحديد %1 من %2</translation></message>
+    <message><source>%1, %2 available</source><translation>%1، المتوفر %2</translation></message>
+    <message><source>Find</source><translation>بحث</translation></message>
+    <message><source>Undo</source><translation>تراجع</translation></message>
+    <message><source>Redo</source><translation>إعادة</translation></message>
+    <message><source>Copy as Pathname</source><translation>نسخ كاسم مسار</translation></message>
+    <message><source>Paste Item</source><translation>لصق العنصر</translation></message>
+    <message><source>Move Item Here</source><translation>نقل العنصر هنا</translation></message>
+    <message><source>Deselect All</source><translation>إلغاء تحديد الكل</translation></message>
+    <message><source>Show Clipboard</source><translation>إظهار الحافظة</translation></message>
+    <message><source>Use Groups</source><translation>استخدام المجموعات</translation></message>
+    <message><source>Show Preview</source><translation>إظهار المعاينة</translation></message>
+    <message><source>Hide Preview</source><translation>إخفاء المعاينة</translation></message>
+    <message><source>Show Sidebar</source><translation>إظهار الشريط الجانبي</translation></message>
+    <message><source>Hide Sidebar</source><translation>إخفاء الشريط الجانبي</translation></message>
+    <message><source>Show Path Bar</source><translation>إظهار شريط المسار</translation></message>
+    <message><source>Hide Path Bar</source><translation>إخفاء شريط المسار</translation></message>
+    <message><source>Show Status Bar</source><translation>إظهار شريط الحالة</translation></message>
+    <message><source>Hide Status Bar</source><translation>إخفاء شريط الحالة</translation></message>
+    <message><source>Show Tab Bar</source><translation>إظهار شريط علامات التبويب</translation></message>
+    <message><source>Hide Tab Bar</source><translation>إخفاء شريط علامات التبويب</translation></message>
+    <message><source>Show All Tabs</source><translation>إظهار كل علامات التبويب</translation></message>
+    <message><source>Exit Tab Overview</source><translation>إنهاء عرض علامات التبويب</translation></message>
+    <message><source>Show Hidden Files</source><translation>إظهار الملفات المخفية</translation></message>
+    <message><source>Hide Hidden Files</source><translation>إخفاء الملفات المخفية</translation></message>
+    <message><source>Show View Options</source><translation>إظهار خيارات العرض</translation></message>
+    <message><source>Hide View Options</source><translation>إخفاء خيارات العرض</translation></message>
+    <message><source>Enter Full Screen</source><translation>بدء ملء الشاشة</translation></message>
+    <message><source>Exit Full Screen</source><translation>إنهاء ملء الشاشة</translation></message>
+    <message><source>Recent Folders</source><translation>المجلدات الحديثة</translation></message>
+    <message><source>Clear Menu</source><translation>مسح القائمة</translation></message>
+    <message><source>Go to Folder…</source><translation>الانتقال إلى المجلد…</translation></message>
+    <message><source>Minimize</source><translation>تصغير</translation></message>
+    <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
+    <message><source>Show Previous Tab</source><translation>إظهار علامة التبويب السابقة</translation></message>
+    <message><source>Show Next Tab</source><translation>إظهار علامة التبويب التالية</translation></message>
+    <message><source>Move Tab to New Window</source><translation>نقل علامة التبويب إلى نافذة جديدة</translation></message>
+    <message><source>Merge All Windows</source><translation>دمج كل النوافذ</translation></message>
+    <message><source>Archive Utility Settings…</source><translation>إعدادات أداة الأرشيف…</translation></message>
+    <message><source>New Finder Window</source><translation>نافذة جديدة</translation></message>
+    <message><source>New Tab</source><translation>علامة تبويب جديدة</translation></message>
+    <message><source>iCloud Drive</source><translation>iCloud Drive</translation></message>
+    <message><source>Zero bytes</source><translation>صفر بايت</translation></message>
+    <message><source>1 byte</source><translation>1 بايت</translation></message>
+    <message><source>%1 bytes</source><translation>%1 بايت</translation></message>
+    <message><source>Today</source><translation>اليوم</translation></message>
+    <message><source>Yesterday</source><translation>أمس</translation></message>
+    <message><source>Tomorrow</source><translation>غدًا</translation></message>
+    <message><source>%1 at %2</source><translation>%1 الساعة %2</translation></message>
+    <message><source>Folder</source><translation>مجلد</translation></message>
+    <message><source>Document</source><translation>مستند</translation></message>
+    <message><source>Plain Text</source><translation>نص عادي</translation></message>
+    <message><source>PDF Document</source><translation>مستند PDF</translation></message>
+    <message><source>Rich Text Document</source><translation>مستند نص منسق</translation></message>
+    <message><source>Markdown Document</source><translation>مستند Markdown</translation></message>
+    <message><source>PNG image</source><translation>صورة PNG</translation></message>
+    <message><source>JPEG image</source><translation>صورة JPEG</translation></message>
+    <message><source>ZIP archive</source><translation>أرشيف ZIP</translation></message>
+    <message><source>Shell Script</source><translation>نص برمجي للطرفية</translation></message>
+    <message><source>Application</source><translation>تطبيق</translation></message>
+</context>
+</TS>

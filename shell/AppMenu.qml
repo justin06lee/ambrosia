@@ -15,6 +15,7 @@ Item {
     property string path
     // What the menu bar calls the app (its Quit may be "Quit Kate").
     property string appName
+    property string appNameAlt: ""
     readonly property var entries: opener.children.values
 
     // The rows a Mac keeps in the menu named for the app, found in the app's
@@ -34,7 +35,7 @@ Item {
         const other = /^Configure (Keyboard |Custom |Global )?(Shortcuts|Toolbars|Notifications|Language|Extensions|Spell)/i;
         let named = false;
         for (const top of appMenu.entries) {
-            if (!found.own && appMenu.appName !== "" && top?.text === appMenu.appName) {
+            if (!found.own && appMenu.appName !== "" && (top?.text === appMenu.appName || (appMenu.appNameAlt !== "" && top?.text === appMenu.appNameAlt))) {
                 found.own = top;
                 continue;
             }

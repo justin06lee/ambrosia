@@ -19,6 +19,8 @@ import Ambrosia
 // Overlay's, which moves along the rows).
 Item {
     id: menu
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property int depth: 0
     property var entries: []
@@ -313,7 +315,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 visible: field.text === ""
-                text: "Search"
+                text: Tr.t("Search")
                 font.weight: 400
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.44)
             }

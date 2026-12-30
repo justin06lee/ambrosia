@@ -96,7 +96,7 @@ Item {
     height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + editControlsGap + editControlsHeight + 2 * pad
     visible: shown
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Control Center"
+    Accessible.name: Tr.t("Control Center")
 
     function cell(column, row) {
         return Qt.point(pad + column * (unit + gap), privacyOffset + pad + row * (unit + gap));
@@ -139,7 +139,7 @@ Item {
                 const always = Array.from(Settings.menuBarAlways ?? []);
                 const isAlways = always.includes(menuBarKey);
                 items.push({
-                    text: "Always Show in Menu Bar",
+                    text: Tr.t("Always Show in Menu Bar"),
                     checked: isAlways,
                     action: () => {
                         const cur = Array.from(Settings.menuBarAlways ?? []);
@@ -158,7 +158,7 @@ Item {
         }
         if (settingsPane !== "")
             items.push({ text: settingsTitle, action: () => { Popups.close(); Session.settings(settingsPane); } });
-        items.push({ text: "Menu Bar Settings…", action: () => { Popups.close(); Session.settings("menubar"); } });
+        items.push({ text: Tr.t("Menu Bar Settings…"), action: () => { Popups.close(); Session.settings("menubar"); } });
         const screen = QsWindow.window?.screen ?? Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
         if (!screen) return;
         const x = Math.max(8, Math.min((screen?.width ?? 1440) - 220, gx));
@@ -361,15 +361,15 @@ Item {
             focused: cc.focusIndex === 0
             position: cc.cell(0, 0)
             icon: "wifi"
-            title: "Wi-Fi"
+            title: Tr.t("Wi-Fi")
             on: Networking.wifiEnabled
             readonly property var device: (Networking.devices?.values ?? []).find(d => d && d.type === DeviceType.Wifi) ?? null
             readonly property var network: (device?.networks?.values ?? []).find(n => n && n.connected) ?? null
-            detail: !Networking.wifiEnabled ? "Off" : network ? network.name : "Not Connected"
+            detail: !Networking.wifiEnabled ? Tr.t("Off") : network ? network.name : Tr.t("Not Connected")
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("wifi"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("wifi", "wifi", "Wi‑Fi Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("wifi", "wifi", Tr.t("Wi‑Fi Settings…"), gx, gy)
         }
 
         // Bluetooth
@@ -378,16 +378,16 @@ Item {
             focused: cc.focusIndex === 1
             position: cc.cell(0, 1)
             icon: "bluetooth"
-            title: "Bluetooth"
+            title: Tr.t("Bluetooth")
             readonly property var adapter: Bluetooth.defaultAdapter
             readonly property var device: (Bluetooth.devices?.values ?? []).find(d => d && d.connected) ?? null
             on: adapter?.enabled ?? false
             enabled: adapter !== null
-            detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? (device.name || device.address || "Connected") : "On"
+            detail: !adapter ? Tr.t("Unavailable") : !adapter.enabled ? Tr.t("Off") : device ? (device.name || device.address || Tr.t("Connected")) : Tr.t("On")
             onToggled: { if (adapter) adapter.enabled = !adapter.enabled; }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("bluetooth"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("bluetooth", "bluetooth", "Bluetooth Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("bluetooth", "bluetooth", Tr.t("Bluetooth Settings…"), gx, gy)
         }
 
         // Now Playing
@@ -499,7 +499,7 @@ Item {
 
                 Label {
                     width: parent.width
-                    text: nowPlaying.player?.trackTitle || "Not Playing"
+                    text: nowPlaying.player?.trackTitle || Tr.t("Not Playing")
                     style: Theme.text.headline
                     color: cc.ccInk
                     elide: Text.ElideRight
@@ -538,13 +538,13 @@ Item {
             position: cc.cell(0, 2)
             icon: "airdrop"
             glyph: 26
-            title: "AirDrop"
+            title: Tr.t("AirDrop")
             on: Settings.airdrop !== "off"
-            detail: Settings.airdrop === "off" ? "Off" : Settings.airdrop === "everyone" ? "Everyone" : "Contacts\nOnly"
+            detail: Settings.airdrop === "off" ? Tr.t("Off") : Settings.airdrop === "everyone" ? Tr.t("Everyone") : Tr.t("Contacts\nOnly")
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("sharing"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("airdrop", "sharing", "AirDrop & Handoff Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("airdrop", "sharing", Tr.t("AirDrop & Handoff Settings…"), gx, gy)
         }
 
         // Stage Manager
@@ -553,13 +553,13 @@ Item {
             focused: cc.focusIndex === 4
             position: cc.cell(2, 2)
             icon: "stageManager"
-            accessibleTitle: "Stage Manager"
+            accessibleTitle: Tr.t("Stage Manager")
             iconSize: 38
             on: Settings.stageManager
             monochromeOn: true
             onToggled: Settings.stageManager = !Settings.stageManager
             onAltOpened: { Popups.close(); Session.settings("dock"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "dock", "Desktop & Dock Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "dock", Tr.t("Desktop & Dock Settings…"), gx, gy)
         }
 
         // Screen Mirroring
@@ -568,12 +568,12 @@ Item {
             focused: cc.focusIndex === 5
             position: cc.cell(3, 2)
             icon: "screenMirroring"
-            accessibleTitle: "Screen Mirroring"
+            accessibleTitle: Tr.t("Screen Mirroring")
             iconSize: 36
             on: Quickshell.screens.length > 1
             onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("displays"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("mirror", "displays", "Display Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("mirror", "displays", Tr.t("Display Settings…"), gx, gy)
         }
 
         // Appearance (Dark / Light)
@@ -582,13 +582,13 @@ Item {
             focused: cc.focusIndex === 6
             position: cc.cell(0, 3)
             icon: "contrast"
-            accessibleTitle: "Dark Mode"
+            accessibleTitle: Tr.t("Dark Mode")
             iconSize: 28
             on: Settings.dark
             monochromeOn: true
             onToggled: Appearance.setDark(!Settings.dark)
             onAltOpened: { Popups.close(); Session.settings("appearance"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "appearance", "Appearance Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "appearance", Tr.t("Appearance Settings…"), gx, gy)
         }
 
         // Night Shift
@@ -597,11 +597,11 @@ Item {
             focused: cc.focusIndex === 7
             position: cc.cell(1, 3)
             icon: "nightlight"
-            accessibleTitle: "Night Shift"
+            accessibleTitle: Tr.t("Night Shift")
             on: Appearance.nightLight
             onToggled: Appearance.setNightLight(!Appearance.nightLight)
             onAltOpened: { Popups.close(); Session.settings("displays"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Night Shift Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", Tr.t("Night Shift Settings…"), gx, gy)
         }
 
         // Focus: Do Not Disturb holds notification banners back.
@@ -611,10 +611,10 @@ Item {
             position: cc.cell(2, 3)
             icon: "moonSolid"
             glyph: 21
-            title: "Focus"
+            title: Tr.t("Focus")
             detail: !on ? "" : (Settings.dndUntil > Date.now()
                 ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP")
-                : FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList))
+                : Tr.t(FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList)))
             on: Settings.doNotDisturb
             onToggled: {
                 Settings.doNotDisturb = !Settings.doNotDisturb;
@@ -627,7 +627,7 @@ Item {
             }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("focus"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("focus", "focus", "Focus Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("focus", "focus", Tr.t("Focus Settings…"), gx, gy)
         }
 
         // Display brightness: macOS 27.3 Golden Gate removed the right-end monitor
@@ -636,7 +636,7 @@ Item {
             id: displayMod
             focused: cc.focusIndex === 9
             position: cc.cell(0, 4)
-            title: "Display"
+            title: Tr.t("Display")
             sliderEnabled: Brightness.available
             value: Brightness.available ? Brightness.value : 0
             lowIcon: "sunMin"
@@ -646,7 +646,7 @@ Item {
             onLowIconClicked: { if (Brightness.available) Brightness.set(Math.max(0.05, Brightness.value - 0.1)); }
             onHighIconClicked: { if (Brightness.available) Brightness.set(Math.min(1, Brightness.value + 0.1)); }
             onAltOpened: { Popups.close(); Session.settings("displays"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("display", "displays", "Display Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("display", "displays", Tr.t("Display Settings…"), gx, gy)
         }
 
         // Sound, and its output at the end.
@@ -655,7 +655,7 @@ Item {
             focused: cc.focusIndex === 10
             readonly property var sink: Pipewire.defaultAudioSink
             position: cc.cell(0, 5)
-            title: "Sound"
+            title: Tr.t("Sound")
             sliderEnabled: !!sink?.audio
             value: sink?.audio?.muted ? 0 : (sink?.audio?.volume ?? 0)
             lowIcon: sink?.audio?.muted ? "speakerOff" : "speakerLow"
@@ -694,12 +694,12 @@ Item {
             y: cc.cell(0, 5).y + cc.unit + cc.editControlsGap
             radius: height / 2
             Accessible.role: Accessible.Button
-            Accessible.name: "Edit Controls"
+            Accessible.name: Tr.t("Edit Controls")
 
             Label {
                 id: editControlsLabel
                 anchors.centerIn: parent
-                text: "Edit Controls"
+                text: Tr.t("Edit Controls")
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: cc.ccInk

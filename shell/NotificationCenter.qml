@@ -26,12 +26,12 @@ import "focus_schedule.mjs" as FocusSched
 // the edge, as the banners do, and scrolls when it's taller than the screen.
 Item {
     id: nc
-    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: Tr.isRtl
     LayoutMirroring.childrenInherit: true
 
     property bool open: false
     Accessible.role: Accessible.Pane
-    Accessible.name: "Notification Center"
+    Accessible.name: Tr.t("Notification Center")
     // Up while open and while sliding/fading out (when Reduce Motion is on,
     // panel.x stays at 0 and cross-fades via opacity, so panel.x < width must
     // NOT keep Overlay open forever with ghost glass blur panes!).
@@ -100,15 +100,15 @@ Item {
     }
 
     readonly property var widgetCatalog: [
-        { id: "calendar",   name: "Calendar",    detail: "Today & Month",     accent: "#ff3b30" },
-        { id: "weather",    name: "Weather",     detail: "Current & Hourly",  accent: "#38a5ff" },
-        { id: "reminders",  name: "Reminders",   detail: "Due & Overdue",     accent: "#007aff" },
-        { id: "batteries",  name: "Batteries",   detail: "Computer & Accessories", accent: "#34c759" },
-        { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
-        { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
-        { id: "mail",       name: "Mail",        detail: "Inbox",             accent: "#007aff" },
-        { id: "photos",     name: "Photos",      detail: "Featured Photos",   accent: "#ff2d55" },
-        { id: "music",      name: "Music",       detail: "Now Playing",       accent: "#fa243c" },
+        { id: "calendar",   name: Tr.t("Calendar"),    detail: Tr.t("Today & Month"),          accent: "#ff3b30" },
+        { id: "weather",    name: Tr.t("Weather"),     detail: Tr.t("Current & Hourly"),       accent: "#38a5ff" },
+        { id: "reminders",  name: Tr.t("Reminders"),   detail: Tr.t("Due & Overdue"),          accent: "#007aff" },
+        { id: "batteries",  name: Tr.t("Batteries"),   detail: Tr.t("Computer & Accessories"), accent: "#34c759" },
+        { id: "worldclock", name: Tr.t("World Clock"), detail: Tr.t("4 Cities"),               accent: "#ff9500" },
+        { id: "notes",      name: Tr.t("Notes"),       detail: Tr.t("Recent Notes"),           accent: "#f5b800" },
+        { id: "mail",       name: Tr.t("Mail"),        detail: Tr.t("Inbox"),                  accent: "#007aff" },
+        { id: "photos",     name: Tr.t("Photos"),      detail: Tr.t("Featured Photos"),        accent: "#ff2d55" },
+        { id: "music",      name: Tr.t("Music"),       detail: Tr.t("Now Playing"),            accent: "#fa243c" },
     ]
     readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "mail", "photos", "music"]
     readonly property var orderedWidgets: {
@@ -896,7 +896,7 @@ Item {
                         Label {
                             id: focusOffLbl
                             anchors.centerIn: parent
-                            text: "Turn Off"
+                            text: Tr.t("Turn Off")
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: Theme.dark ? "#ffffff" : "#1c1c1e"
@@ -1055,7 +1055,7 @@ Item {
                         spacing: 6
 
                         Label {
-                            text: "WIDGETS"
+                            text: Tr.t("WIDGETS")
                             font.pixelSize: 10
                             font.weight: Font.Bold
                             color: Theme.color.label.secondary
@@ -1365,8 +1365,7 @@ Item {
         }
 
         Column {
-            x: Theme.space.s4
-            y: Theme.space.s4
+            anchors { left: parent.left; leftMargin: Theme.space.s4; top: parent.top; topMargin: Theme.space.s4 }
             width: 132
             Label {
                 text: Qt.locale().toString(widget.shownDate, "dddd").toUpperCase()
@@ -1383,7 +1382,7 @@ Item {
             Label {
                 visible: widget.shownEvents.length === 0
                 topPadding: Theme.space.s1
-                text: widget.isShowingToday ? "No events today" : "No events"
+                text: widget.isShowingToday ? Tr.t("No events today") : Tr.t("No events")
                 style: Theme.text.callout
                 color: Theme.color.label.secondary
             }
@@ -1399,11 +1398,12 @@ Item {
                         width: parent.width
                         height: 24
                         Rectangle {
-                            x: 0; y: 2; width: 3; height: 20; radius: 1.5
+                            anchors { left: parent.left; top: parent.top; topMargin: 2 }
+                            width: 3; height: 20; radius: 1.5
                             color: modelData.color || Theme.accent.bg
                         }
                         Column {
-                            x: 7; width: parent.width - 7
+                            anchors { left: parent.left; leftMargin: 7; right: parent.right }
                             Label {
                                 width: parent.width
                                 elide: Text.ElideRight
@@ -1832,7 +1832,7 @@ Item {
         Label {
             anchors.centerIn: parent
             visible: wWidget.info === null
-            text: "Weather — click to refresh"
+            text: Tr.t("Weather — click to refresh")
             style: Theme.text.callout
             color: Qt.rgba(1, 1, 1, 0.88)
         }
@@ -1874,7 +1874,7 @@ Item {
                 width: parent.width; height: 20
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "REMINDERS"
+                    text: Tr.t("REMINDERS")
                     style: Theme.text.footnote
                     font.weight: Font.DemiBold
                     color: Theme.accent.bg
@@ -2249,7 +2249,7 @@ Item {
             Label {
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Notes"
+                text: Tr.t("Notes")
                 font.pixelSize: 13
                 font.weight: Font.Bold
                 color: "#ffffff"
@@ -2414,7 +2414,7 @@ Item {
             Label {
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Inbox"
+                text: Tr.t("Inbox")
                 font.pixelSize: 13
                 font.weight: Font.Bold
                 color: "#ffffff"
@@ -2462,7 +2462,7 @@ Item {
             visible: nc.mailSummary.items.length === 0
             x: 16
             y: 46
-            text: "No messages in Inbox"
+            text: Tr.t("No messages in Inbox")
             font.pixelSize: 12
             color: Theme.color.label.secondary
         }
@@ -2804,7 +2804,7 @@ Item {
         Label {
             visible: pw.photo === null
             anchors.centerIn: parent
-            text: "No Featured Photos"
+            text: Tr.t("No Featured Photos")
             font.pixelSize: 13
             font.weight: Font.Medium
             color: Theme.color.label.secondary
@@ -2816,7 +2816,7 @@ Item {
             spacing: 1
 
             Label {
-                text: "FEATURED PHOTO"
+                text: Tr.t("FEATURED PHOTO")
                 font.pixelSize: 10
                 font.weight: Font.Bold
                 color: Qt.rgba(1, 1, 1, 0.80)
@@ -2944,7 +2944,7 @@ Item {
             Label {
                 id: lessLabel
                 anchors { right: clearApp.left; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
-                text: "Show Less"
+                text: Tr.t("Show Less")
                 style: Theme.text.callout
                 color: Theme.color.label.secondary
             }

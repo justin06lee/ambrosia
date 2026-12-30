@@ -40,9 +40,9 @@ PanelWindow {
     ]
     property int greetingIndex: 0
     readonly property var looks: [
-        { key: "light", name: "Light" },
-        { key: "dark", name: "Dark" },
-        { key: "auto", name: "Auto" },
+        { key: "light", name: Tr.t("Light") },
+        { key: "dark", name: Tr.t("Dark") },
+        { key: "auto", name: Tr.t("Auto") },
     ]
     readonly property QtObject size: Theme.size.welcome
     // Installed beside the shell; AMBROSIA_WALLPAPERS points a dev checkout elsewhere.
@@ -264,14 +264,14 @@ PanelWindow {
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Welcome to Ambrosia"
+                    text: Tr.t("Welcome to Ambrosia")
                     style: Theme.text.largeTitle
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Make Ambrosia feel like yours. Anything here can be changed later in System Settings."
+                    text: Tr.t("Make Ambrosia feel like yours. Anything here can be changed later in System Settings.")
                     color: Theme.color.label.secondary
                 }
             }
@@ -287,14 +287,14 @@ PanelWindow {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Choose Your Look"
+                    text: Tr.t("Choose Your Look")
                     style: Theme.text.largeTitle
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Select an appearance and see how the Dock, menus, buttons and windows adjust."
+                    text: Tr.t("Select an appearance and see how the Dock, menus, buttons and windows adjust.")
                     color: Theme.color.label.secondary
                 }
                 Item { width: 1; height: Theme.space.s6 }

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ko_KR">
+<context>
+    <name>Ambrosia</name>
+    <!-- Sidebar Sections & Places -->
+    <message><source>Favorites</source><translation>즐겨찾기</translation></message>
+    <message><source>Locations</source><translation>위치</translation></message>
+    <message><source>Tags</source><translation>태그</translation></message>
+    <message><source>Recents</source><translation>최근 항목</translation></message>
+    <message><source>Applications</source><translation>응용 프로그램</translation></message>
+    <message><source>Desktop</source><translation>데스크탑</translation></message>
+    <message><source>Documents</source><translation>문서</translation></message>
+    <message><source>Downloads</source><translation>다운로드</translation></message>
+    <message><source>Home</source><translation>홈</translation></message>
+    <message><source>Movies</source><translation>동영상</translation></message>
+    <message><source>Music</source><translation>음악</translation></message>
+    <message><source>Pictures</source><translation>사진</translation></message>
+    <message><source>Trash</source><translation>휴지통</translation></message>
+    <message><source>Network</source><translation>네트워크</translation></message>
+    <message><source>Shared</source><translation>공유됨</translation></message>
+    <!-- Menu Bar & Actions -->
+    <message><source>Files</source><translation>Files</translation></message>
+    <message><source>About Files</source><translation>Files에 관하여</translation></message>
+    <message><source>Settings…</source><translation>설정…</translation></message>
+    <message><source>Archive Utility Settings…</source><translation>아카이브 유틸리티 설정…</translation></message>
+    <message><source>Empty Trash…</source><translation>휴지통 비우기…</translation></message>
+    <message><source>File</source><translation>파일</translation></message>
+    <message><source>Edit</source><translation>편집</translation></message>
+    <message><source>View</source><translation>보기</translation></message>
+    <message><source>Go</source><translation>이동</translation></message>
+    <message><source>Window</source><translation>윈도우</translation></message>
+    <message><source>Help</source><translation>도움말</translation></message>
+    <message><source>New Finder Window</source><translation>새 Files 윈도우</translation></message>
+    <message><source>New Tab</source><translation>새로운 탭</translation></message>
+    <message><source>New Folder</source><translation>새로운 폴더</translation></message>
+    <message><source>New Folder with Selection</source><translation>선택 항목으로 새로운 폴더 생성</translation></message>
+    <message><source>New Smart Folder</source><translation>새로운 스마트 폴더</translation></message>
+    <message><source>Open</source><translation>열기</translation></message>
+    <message><source>Open in New Tab</source><translation>새로운 탭에서 열기</translation></message>
+    <message><source>Close Tab</source><translation>탭 닫기</translation></message>
+    <message><source>Close Window</source><translation>윈도우 닫기</translation></message>
+    <message><source>Get Info</source><translation>정보 가져오기</translation></message>
+    <message><source>Rename</source><translation>이름 변경</translation></message>
+    <message><source>Duplicate</source><translation>복제</translation></message>
+    <message><source>Make Alias</source><translation>가상본 만들기</translation></message>
+    <message><source>Add to Sidebar</source><translation>사이드바에 추가</translation></message>
+    <message><source>Add to Dock</source><translation>Dock에 추가</translation></message>
+    <message><source>Show Original</source><translation>원본 보기</translation></message>
+    <message><source>Compress</source><translation>압축</translation></message>
+    <message><source>Compress with Options…</source><translation>옵션으로 압축…</translation></message>
+    <message><source>Quick Look</source><translation>훑어보기</translation></message>
+    <message><source>Set Desktop Picture</source><translation>데스크탑 그림 설정</translation></message>
+    <message><source>Share</source><translation>공유</translation></message>
+    <message><source>Put Back</source><translation>되돌려 놓기</translation></message>
+    <message><source>Move to Trash</source><translation>휴지통으로 이동</translation></message>
+    <message><source>Delete Immediately…</source><translation>즉시 삭제…</translation></message>
+    <!-- List Columns, Toolbar & Sorting -->
+    <message><source>Name</source><translation>이름</translation></message>
+    <message><source>Date Modified</source><translation>수정일</translation></message>
+    <message><source>Date Added</source><translation>추가된 날짜</translation></message>
+    <message><source>Date Last Opened</source><translation>최근에 연 날짜</translation></message>
+    <message><source>Size</source><translation>크기</translation></message>
+    <message><source>Kind</source><translation>종류</translation></message>
+    <message><source>None</source><translation>없음</translation></message>
+    <message><source>Search</source><translation>검색</translation></message>
+    <message><source>as Icons</source><translation>아이콘</translation></message>
+    <message><source>as List</source><translation>목록</translation></message>
+    <message><source>as Columns</source><translation>계층</translation></message>
+    <message><source>as Gallery</source><translation>갤러리</translation></message>
+    <message><source>Group By</source><translation>그룹화 기준</translation></message>
+    <message><source>Sort By</source><translation>정렬 기준</translation></message>
+    <message><source>Actions…</source><translation>동작…</translation></message>
+    <message><source>Tags…</source><translation>태그…</translation></message>
+    <message><source>Cut</source><translation>오려두기</translation></message>
+    <message><source>Copy</source><translation>복사하기</translation></message>
+    <message><source>Paste</source><translation>붙여넣기</translation></message>
+    <message><source>Select All</source><translation>모두 선택</translation></message>
+    <message><source>Clear</source><translation>지우기</translation></message>
+    <message><source>Cancel</source><translation>취소</translation></message>
+    <message><source>Back</source><translation>뒤로</translation></message>
+    <message><source>Forward</source><translation>앞으로</translation></message>
+    <message><source>Enclosing Folder</source><translation>상위 폴더</translation></message>
+    <message><source>Computer</source><translation>컴퓨터</translation></message>
+    <message><source>Connect to Server…</source><translation>서버에 연결…</translation></message>
+    <message><source>A folder named “%1” couldn’t be created.</source><translation>‘%1’ 이름의 폴더를 생성할 수 없습니다.</translation></message>
+    <message><source>Enter a name for the new folder.</source><translation>새로운 폴더의 이름을 입력하십시오.</translation></message>
+    <message><source>Folder names can’t contain “/”.</source><translation>폴더 이름에는 “/”를 포함할 수 없습니다.</translation></message>
+    <message><source>1 item</source><translation>1개 항목</translation></message>
+    <message><source>%1 items</source><translation>%1개 항목</translation></message>
+    <message><source>%1 of %2 selected</source><translation>%2개 중 %1개 선택됨</translation></message>
+    <message><source>%1, %2 available</source><translation>%1, %2 사용 가능</translation></message>
+    <message><source>Find</source><translation>찾기</translation></message>
+    <message><source>Undo</source><translation>실행 취소</translation></message>
+    <message><source>Redo</source><translation>실행 복귀</translation></message>
+    <message><source>Copy as Pathname</source><translation>경로 이름으로 복사</translation></message>
+    <message><source>Paste Item</source><translation>항목 붙여넣기</translation></message>
+    <message><source>Move Item Here</source><translation>여기로 항목 이동</translation></message>
+    <message><source>Deselect All</source><translation>모두 선택 해제</translation></message>
+    <message><source>Show Clipboard</source><translation>클립보드 보기</translation></message>
+    <message><source>Use Groups</source><translation>그룹 사용</translation></message>
+    <message><source>Show Preview</source><translation>미리보기 보기</translation></message>
+    <message><source>Hide Preview</source><translation>미리보기 가리기</translation></message>
+    <message><source>Show Sidebar</source><translation>사이드바 보기</translation></message>
+    <message><source>Hide Sidebar</source><translation>사이드바 가리기</translation></message>
+    <message><source>Show Path Bar</source><translation>경로 막대 보기</translation></message>
+    <message><source>Hide Path Bar</source><translation>경로 막대 가리기</translation></message>
+    <message><source>Show Status Bar</source><translation>상태 막대 보기</translation></message>
+    <message><source>Hide Status Bar</source><translation>상태 막대 가리기</translation></message>
+    <message><source>Show Tab Bar</source><translation>탭 막대 보기</translation></message>
+    <message><source>Hide Tab Bar</source><translation>탭 막대 가리기</translation></message>
+    <message><source>Show All Tabs</source><translation>모든 탭 보기</translation></message>
+    <message><source>Exit Tab Overview</source><translation>탭 개요 종료</translation></message>
+    <message><source>Show Hidden Files</source><translation>가려진 파일 보기</translation></message>
+    <message><source>Hide Hidden Files</source><translation>가려진 파일 가리기</translation></message>
+    <message><source>Show View Options</source><translation>보기 옵션 보기</translation></message>
+    <message><source>Hide View Options</source><translation>보기 옵션 가리기</translation></message>
+    <message><source>Enter Full Screen</source><translation>전체 화면 시작</translation></message>
+    <message><source>Exit Full Screen</source><translation>전체 화면 종료</translation></message>
+    <message><source>Recent Folders</source><translation>최근 폴더</translation></message>
+    <message><source>Clear Menu</source><translation>메뉴 지우기</translation></message>
+    <message><source>Go to Folder…</source><translation>폴더로 이동…</translation></message>
+    <message><source>Minimize</source><translation>최소화</translation></message>
+    <message><source>Zoom</source><translation>확대/축소</translation></message>
+    <message><source>Show Previous Tab</source><translation>이전 탭 보기</translation></message>
+    <message><source>Show Next Tab</source><translation>다음 탭 보기</translation></message>
+    <message><source>Move Tab to New Window</source><translation>새로운 윈도우로 탭 이동</translation></message>
+    <message><source>Merge All Windows</source><translation>모든 윈도우 통합</translation></message>
+    <message><source>iCloud Drive</source><translation>iCloud Drive</translation></message>
+    <message><source>Zero bytes</source><translation>0바이트</translation></message>
+    <message><source>1 byte</source><translation>1바이트</translation></message>
+    <message><source>%1 bytes</source><translation>%1바이트</translation></message>
+    <message><source>Today</source><translation>오늘</translation></message>
+    <message><source>Yesterday</source><translation>어제</translation></message>
+    <message><source>Tomorrow</source><translation>내일</translation></message>
+    <message><source>%1 at %2</source><translation>%1 %2</translation></message>
+    <message><source>Folder</source><translation>폴더</translation></message>
+    <message><source>Document</source><translation>문서</translation></message>
+    <message><source>Plain Text</source><translation>일반 텍스트</translation></message>
+    <message><source>PDF Document</source><translation>PDF 문서</translation></message>
+    <message><source>Rich Text Document</source><translation>리치 텍스트 문서</translation></message>
+    <message><source>Markdown Document</source><translation>Markdown 문서</translation></message>
+    <message><source>PNG image</source><translation>PNG 이미지</translation></message>
+    <message><source>JPEG image</source><translation>JPEG 이미지</translation></message>
+    <message><source>ZIP archive</source><translation>ZIP 압축 파일</translation></message>
+    <message><source>Shell Script</source><translation>쉘 스크립트</translation></message>
+    <message><source>Application</source><translation>응용 프로그램</translation></message>
+</context>
+</TS>

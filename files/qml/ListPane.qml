@@ -49,21 +49,21 @@ FocusScope {
     readonly property real kindSearchX: openedX - kindW
     readonly property real nameEnd: searchColumns ? kindSearchX : (isPanel ? sizeX : dateX)
     readonly property var columns: searchColumns ? [
-        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: kindSearchX },
-        { column: "kind", title: "Kind", left: kindSearchX, textX: kindSearchX + 7, end: openedX },
-        { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: tableRight },
+        { column: "name", title: qsTr("Name"), left: 0, textX: Finder.nameHeaderText, end: kindSearchX },
+        { column: "kind", title: qsTr("Kind"), left: kindSearchX, textX: kindSearchX + 7, end: openedX },
+        { column: "opened", title: qsTr("Date Last Opened"), left: openedX, textX: openedX + 7, end: tableRight },
     ] : isPanel ? [
-        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: sizeX },
+        { column: "name", title: qsTr("Name"), left: 0, textX: Finder.nameHeaderText, end: sizeX },
     ].concat(
-        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
-        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: dateX }] : [],
-        finder.listShowDate ? [{ column: "date", title: "Date Added", left: dateX, textX: dateX + 7, end: tableRight }] : []
+        finder.listShowSize ? [{ column: "size", title: qsTr("Size"), left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
+        finder.listShowKind ? [{ column: "kind", title: qsTr("Kind"), left: kindX, textX: kindX + 7, end: dateX }] : [],
+        finder.listShowDate ? [{ column: "date", title: qsTr("Date Added"), left: dateX, textX: dateX + 7, end: tableRight }] : []
     ) : [
-        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
+        { column: "name", title: qsTr("Name"), left: 0, textX: Finder.nameHeaderText, end: dateX },
     ].concat(
-        finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 5.5, end: sizeX }] : [],
-        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.0, end: kindX }] : [],
-        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 5.5, end: tableRight }] : []
+        finder.listShowDate ? [{ column: "date", title: qsTr("Date Modified"), left: dateX, textX: dateX + 5.5, end: sizeX }] : [],
+        finder.listShowSize ? [{ column: "size", title: qsTr("Size"), left: sizeX, textX: sizeX + 6.0, end: kindX }] : [],
+        finder.listShowKind ? [{ column: "kind", title: qsTr("Kind"), left: kindX, textX: kindX + 5.5, end: tableRight }] : []
     )
 
     // A divider trades width between the columns either side of it; the
@@ -575,9 +575,10 @@ FocusScope {
                 Label {
                     visible: pane.searchColumns || pane.finder.listShowDate
                     x: (pane.searchColumns ? pane.openedX : pane.dateX) + (pane.isPanel ? 7.5 : 8.5)
-                    width: pane.dateW - 12
+                    width: Math.max(0, pane.dateW - 14)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     font.pixelSize: pane.rowTextSize
                     font.weight: 400
                     text: pane.searchColumns ? rowItem.openedText : rowItem.dateText
@@ -586,11 +587,12 @@ FocusScope {
                 }
                 Label {
                     visible: !pane.searchColumns && pane.finder.listShowSize
-                    x: pane.sizeX
-                    width: pane.sizeW - 6
+                    x: pane.sizeX + 6
+                    width: Math.max(0, pane.sizeW - 12)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideRight
                     font.pixelSize: pane.rowTextSize
                     font.weight: 400
                     text: rowItem.sizeText

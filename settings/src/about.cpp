@@ -330,17 +330,18 @@ QVariantList About::displays() const
     QVariantList out;
     for (QScreen *screen : QGuiApplication::screens()) {
         static const QRegularExpression builtIn(QStringLiteral("^(eDP|LVDS|DSI)"));
-        QString name = builtIn.match(screen->name()).hasMatch() ? QStringLiteral("Built-in Display") : screen->model().trimmed();
+        const bool isBuiltIn = builtIn.match(screen->name()).hasMatch();
+        QString name = isBuiltIn ? QCoreApplication::translate("Ambrosia", "Built-in Display") : screen->model().trimmed();
         if (name.isEmpty())
-            name = QStringLiteral("Display");
+            name = QCoreApplication::translate("Ambrosia", "Display");
         const QSize pixels = (QSizeF(screen->size()) * screen->devicePixelRatio()).toSize();
         QString detail = QStringLiteral("%1 × %2").arg(pixels.width()).arg(pixels.height());
         const QSizeF mm = screen->physicalSize();
         if (mm.width() > 0 && mm.height() > 0) {
             const double inches = std::hypot(mm.width(), mm.height()) / 25.4;
-            detail = QStringLiteral("%1-inch (%2)").arg(QString::number(std::round(inches * 10) / 10, 'g', 4), detail);
+            detail = QCoreApplication::translate("Ambrosia", "%1-inch (%2)").arg(QString::number(std::round(inches * 10) / 10, 'g', 4), detail);
         }
-        out << QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("detail"), detail}};
+        out << QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("detail"), detail}, {QStringLiteral("builtIn"), isBuiltIn}};
     }
     return out;
 }
@@ -349,7 +350,7 @@ QString About::volumeSpace() const
 {
     Q_UNUSED(m_spaceTick);
     const QStorageInfo root = QStorageInfo::root();
-    return QStringLiteral("%1 available of %2").arg(bytesText(root.bytesAvailable()), bytesText(root.bytesTotal()));
+    return QCoreApplication::translate("Ambrosia", "%1 available of %2").arg(bytesText(root.bytesAvailable()), bytesText(root.bytesTotal()));
 }
 
 void About::readVersion()

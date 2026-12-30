@@ -113,7 +113,7 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
                             size: list.glyphSize
-                            readonly property bool accentIcon: section.modelData.title === "" || section.modelData.title === "Favorites"
+                            readonly property bool accentIcon: section.modelData.title === "" || section.modelData.key === "favorites" || section.modelData.title === "Favorites"
                             color: drop.containsDrag ? Theme.accent.fg
                                 : accentIcon ? Finder.sidebarAccent
                                 : (Theme.dark ? "#bfbdc1" : "#86868c")
