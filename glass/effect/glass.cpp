@@ -92,6 +92,11 @@ public:
         return m_effect && m_effect->handleSearchKey(event);
     }
 
+    bool pointerButton(KWin::PointerButtonEvent *event) override
+    {
+        return m_effect && m_effect->handleSearchPointerButton(event);
+    }
+
 private:
     GlassEffect *m_effect;
 };
@@ -273,8 +278,27 @@ GlassEffect::GlassEffect()
     // (zero D-Bus/systemd launch delay, zero keyboard grab blocking wl_keyboard.enter)
     // and capture early keystrokes until Search.qml actually holds Wayland keyboard
     // focus so keys typed while Spotlight opens are neither dropped nor leaked.
-    m_searchCaptureTimer.setSingleShot(true);
-    connect(&m_searchCaptureTimer, &QTimer::timeout, this, &GlassEffect::endSearchCapture);
+    // Watchdog runs every 200 ms: extends up to 6 s while the shell shows real
+    // progress (CPU ticks advancing, runnable, or search.ack written by its Qt
+    // main thread), and releases within ~1.2 s (dropping buffered Spotlight keys
+    // instead of leaking them into the background app) if the shell is deadlocked,
+    // or in 0 ms if stopped/killed.
+    m_searchCaptureTimer.setSingleShot(false);
+    m_searchCaptureTimer.setInterval(200);
+    connect(&m_searchCaptureTimer, &QTimer::timeout, this, &GlassEffect::onSearchWatchdogTick);
+    if (waylandServer() && waylandServer()->seat()) {
+        connect(waylandServer()->seat(), &SeatInterface::focusedKeyboardSurfaceAboutToChange, this, [this](SurfaceInterface *nextSurface) {
+            if (!m_searchCapturing) {
+                return;
+            }
+            if (nextSurface && (m_searchSurfaces.contains(nextSurface) || isSearchWindow(effects->findWindow(nextSurface)))) {
+                flushPendingSearchCmds();
+                endSearchCapture();
+            } else if (nextSurface && nextSurface != m_captureStartSurface) {
+                endSearchCapture();
+            }
+        });
+    }
     m_searchAction = new QAction(this);
     m_searchAction->setObjectName(QStringLiteral("Ambrosia Spotlight"));
     m_searchAction->setText(QStringLiteral("Spotlight Search"));
@@ -1202,25 +1226,80 @@ void GlassEffect::trackLayerSurface(KWin::LayerSurfaceV1Interface *layerSurface)
     }
 }
 
-bool GlassEffect::isShellAlive() const
+bool GlassEffect::readShellProcState(char &state, quint64 &cpuTicks) const
 {
+    state = '?';
+    cpuTicks = 0;
     if (m_shellDisconnected || m_shellPid <= 0) {
         return false;
     }
-    QFile statFile(QStringLiteral("/proc/%1/stat").arg(static_cast<qint64>(m_shellPid)));
+    // Read the Qt main thread's stat (/proc/<pid>/task/<pid>/stat) so background
+    // PipeWire/render threads cannot mask a deadlocked/sleeping main thread.
+    const qint64 pid = static_cast<qint64>(m_shellPid);
+    QFile statFile(QStringLiteral("/proc/%1/task/%1/stat").arg(pid));
     if (!statFile.open(QIODevice::ReadOnly)) {
-        return false;
+        statFile.setFileName(QStringLiteral("/proc/%1/stat").arg(pid));
+        if (!statFile.open(QIODevice::ReadOnly)) {
+            return false;
+        }
     }
     const QByteArray raw = statFile.read(1024);
     const qsizetype closeParen = raw.lastIndexOf(')');
     if (closeParen < 0 || closeParen + 2 >= raw.size()) {
         return false;
     }
-    const char state = raw.at(closeParen + 2);
+    state = raw.at(closeParen + 2);
+    // Fields after ") ": 0=state, 1=ppid, ..., 11=utime, 12=stime
+    const QList<QByteArray> fields = raw.mid(closeParen + 2).split(' ');
+    if (fields.size() > 12) {
+        bool okU = false, okS = false;
+        const quint64 utime = fields[11].toULongLong(&okU);
+        const quint64 stime = fields[12].toULongLong(&okS);
+        if (okU && okS) {
+            cpuTicks = utime + stime;
+        }
+    }
+    return true;
+}
+
+bool GlassEffect::isShellAlive() const
+{
+    char state = '?';
+    quint64 ticks = 0;
+    if (!readShellProcState(state, ticks)) {
+        return false;
+    }
     // Reject stopped (SIGSTOP/SIGTSTP: 'T', tracing stop: 't'), zombie ('Z'),
     // and dead ('X'/'x') processes immediately so a hung/killed shell never
     // swallows keystrokes.
     return state != 'T' && state != 't' && state != 'Z' && state != 'X' && state != 'x';
+}
+
+bool GlassEffect::hasSearchAck(quint64 seq) const
+{
+    const QByteArray rt = qgetenv("XDG_RUNTIME_DIR");
+    if (rt.isEmpty() || seq == 0) {
+        return false;
+    }
+    const QByteArray path = rt + "/ambrosia-search.ack";
+    struct stat st;
+    if (::lstat(path.constData(), &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != ::getuid() || st.st_size > 256) {
+        return false;
+    }
+    const int fd = ::open(path.constData(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) {
+        return false;
+    }
+    char buf[128];
+    const ssize_t n = ::read(fd, buf, sizeof(buf) - 1);
+    ::close(fd);
+    if (n <= 0) {
+        return false;
+    }
+    buf[n] = '\0';
+    const QByteArray got = QByteArray(buf, static_cast<qsizetype>(n)).trimmed();
+    const QByteArray expectAck = QByteArrayLiteral("ack:") + QByteArray::number(seq);
+    return got == expectAck;
 }
 
 bool GlassEffect::isSearchWindow(const KWin::EffectWindow *w) const
@@ -1283,11 +1362,66 @@ bool GlassEffect::sendShellFifo(const QByteArray &line)
     return n == line.size();
 }
 
+void GlassEffect::flushPendingSearchCmds()
+{
+    if (m_pendingSearchCmds.isEmpty()) {
+        return;
+    }
+    const QList<QByteArray> queued = m_pendingSearchCmds;
+    m_pendingSearchCmds.clear();
+    for (const QByteArray &cmd : queued) {
+        if (!sendShellFifo(cmd)) {
+            break;
+        }
+    }
+}
+
 void GlassEffect::endSearchCapture()
 {
     m_searchCaptureTimer.stop();
     m_searchCapturing = false;
+    m_searchSubmitted = false;
+    m_pendingSearchCmds.clear();
     m_captureStartSurface = nullptr;
+}
+
+void GlassEffect::onSearchWatchdogTick()
+{
+    if (!m_searchCapturing) {
+        m_searchCaptureTimer.stop();
+        return;
+    }
+    if (isSearchFocused()) {
+        flushPendingSearchCmds();
+        endSearchCapture();
+        return;
+    }
+    char state = '?';
+    quint64 cpuTicks = 0;
+    if (!readShellProcState(state, cpuTicks)
+        || state == 'T' || state == 't' || state == 'Z' || state == 'X' || state == 'x') {
+        endSearchCapture();
+        return;
+    }
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    const bool acked = hasSearchAck(m_searchSeq);
+    const quint64 deltaTicks = cpuTicks > m_shellLastCpuTicks ? (cpuTicks - m_shellLastCpuTicks) : 0;
+    m_shellLastCpuTicks = cpuTicks;
+    // Count CPU progress only when the Qt main thread is actively busy (state 'R'
+    // or >= 2 ticks / ~20 ms CPU in the 200 ms interval), so a sleeping/deadlocked
+    // main thread with occasional background/clock wakeups still releases at 1.2 s.
+    const bool makingCpuProgress = (state == 'R') || (deltaTicks >= 2);
+    if (acked || makingCpuProgress) {
+        m_searchLastProgressMs = nowMs;
+    }
+    // Hard safety cap: never hold keyboard capture longer than 6 s total even
+    // for an extremely slow shell, and drop capture after 1.2 s of zero CPU
+    // progress + no Qt main-thread ack (deadlocked/hung shell).
+    const qint64 elapsedMs = nowMs - m_searchCaptureStartedMs;
+    const qint64 idleMs = nowMs - m_searchLastProgressMs;
+    if (elapsedMs >= 6000 || (!acked && idleMs >= 1200)) {
+        endSearchCapture();
+    }
 }
 
 void GlassEffect::triggerSearch()
@@ -1301,18 +1435,39 @@ void GlassEffect::triggerSearch()
         sendShellFifo(QByteArrayLiteral("search\n"));
         return;
     }
-    if (!isShellAlive()) {
+    char state = '?';
+    quint64 cpuTicks = 0;
+    if (!readShellProcState(state, cpuTicks)
+        || state == 'T' || state == 't' || state == 'Z' || state == 'X' || state == 'x') {
         return;
     }
-    if (!sendShellFifo(QByteArrayLiteral("search\n"))) {
+    const quint64 seq = ++m_searchSeq;
+    const QByteArray msg = QByteArrayLiteral("search\t") + QByteArray::number(seq) + '\n';
+    if (!sendShellFifo(msg)) {
         return;
     }
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     m_searchCapturing = true;
-    m_searchCaptureStartedMs = QDateTime::currentMSecsSinceEpoch();
+    m_searchSubmitted = false;
+    m_pendingSearchCmds.clear();
+    m_searchCaptureStartedMs = nowMs;
+    m_searchLastProgressMs = nowMs;
+    m_shellLastCpuTicks = cpuTicks;
     m_captureStartSurface = (waylandServer() && waylandServer()->seat())
         ? waylandServer()->seat()->focusedKeyboardSurface()
         : nullptr;
-    m_searchCaptureTimer.start(600);
+    m_searchCaptureTimer.start();
+}
+
+bool GlassEffect::handleSearchPointerButton(KWin::PointerButtonEvent *event)
+{
+    if (m_searchCapturing && event && event->state == KWin::PointerButtonState::Pressed) {
+        // Clicking anywhere while Spotlight is still opening cancels early
+        // capture immediately so the user is never trapped.
+        endSearchCapture();
+        sendShellFifo(QByteArrayLiteral("searchClose\n"));
+    }
+    return false;
 }
 
 bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
@@ -1347,9 +1502,10 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
     if (!m_searchCapturing) {
         return false;
     }
-    // The instant Search.qml owns real Wayland keyboard focus, stop capturing
-    // and let every subsequent keystroke flow natively through Wayland!
+    // The instant Search.qml owns real Wayland keyboard focus, flush buffered
+    // keystrokes in order and let subsequent keystrokes flow natively through Wayland.
     if (isSearchFocused()) {
+        flushPendingSearchCmds();
         endSearchCapture();
         return false;
     }
@@ -1391,19 +1547,18 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
         sendShellFifo(QByteArrayLiteral("searchClose\n"));
         return true;
     case Qt::Key_Backspace:
-        if (!sendShellFifo(QByteArrayLiteral("searchBackspace\n"))) {
-            endSearchCapture();
-            return false;
-        }
         m_consumedScanCodes.insert(event->nativeScanCode);
+        if (!m_searchSubmitted && m_pendingSearchCmds.size() < 256) {
+            m_pendingSearchCmds.append(QByteArrayLiteral("searchBackspace\n"));
+        }
         return true;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-        endSearchCapture();
-        if (!sendShellFifo(QByteArrayLiteral("searchSubmit\n"))) {
-            return false;
-        }
         m_consumedScanCodes.insert(event->nativeScanCode);
+        if (!m_searchSubmitted && m_pendingSearchCmds.size() < 256) {
+            m_searchSubmitted = true;
+            m_pendingSearchCmds.append(QByteArrayLiteral("searchSubmit\n"));
+        }
         return true;
     default:
         break;
@@ -1419,11 +1574,10 @@ bool GlassEffect::handleSearchKey(KWin::KeyboardKeyEvent *event)
         }
     }
     if (!clean.isEmpty()) {
-        if (!sendShellFifo(QByteArrayLiteral("searchType\t") + clean.toUtf8() + '\n')) {
-            endSearchCapture();
-            return false;
-        }
         m_consumedScanCodes.insert(event->nativeScanCode);
+        if (!m_searchSubmitted && m_pendingSearchCmds.size() < 256) {
+            m_pendingSearchCmds.append(QByteArrayLiteral("searchType\t") + clean.toUtf8() + '\n');
+        }
         return true;
     }
     return false;

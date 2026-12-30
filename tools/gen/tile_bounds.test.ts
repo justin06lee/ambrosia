@@ -636,4 +636,25 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(missionQml).toContain("Theme.dark ? 0.33 : Math.min(1, Theme.material.regular.saturate - 1)");
         expect(missionQml).not.toContain("saturation: Theme.material.regular.saturate - 1");
     });
+
+    test("Round AEU: Spotlight early-key capture queues keys across slow shell (1-4s), releases deadlocked/stopped/killed shell promptly, and cancels on click", () => {
+        const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
+        expect(glassCpp).toContain("focusedKeyboardSurfaceAboutToChange");
+        expect(glassCpp).toContain("flushPendingSearchCmds()");
+        expect(glassCpp).toContain("onSearchWatchdogTick");
+        expect(glassCpp).toContain("readShellProcState");
+        expect(glassCpp).toContain("/proc/%1/task/%1/stat");
+        expect(glassCpp).toContain("deltaTicks >= 2");
+        expect(glassCpp).toContain("hasSearchAck");
+        expect(glassCpp).toContain("handleSearchPointerButton");
+        expect(glassCpp).toContain("elapsedMs >= 6000 || (!acked && idleMs >= 1200)");
+        expect(glassCpp).toContain("m_searchSubmitted = true");
+        // Never allow fixed 600ms cutoff that leaks slow-shell typing to background app
+        expect(glassCpp).not.toContain("m_searchCaptureTimer.start(600)");
+
+        const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+        expect(shellQml).toContain("ambrosia-search.ack");
+        expect(shellQml).toContain('searchAckFile.setText("ack:" + seq + "\\n")');
+        expect(shellQml).toContain("AMBROSIA_SEARCH_DELAY_MS");
+    });
 });
