@@ -1,10 +1,11 @@
 [Unit]
 Description=Files, Ambrosia's Finder, running from login as Finder does
 PartOf=graphical-session.target
+BindsTo=plasma-kwin_wayland.service
 After=plasma-core.target ambrosia-menuview.service ambrosia-shell.service
 
 [Service]
-ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
+ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia && test -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY:-wayland-0}"'
 ExecStart=/usr/bin/ambrosia-files --background
 Restart=on-failure
 Slice=app.slice

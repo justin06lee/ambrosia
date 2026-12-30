@@ -99,4 +99,16 @@ describe("Arch packaging audit (Round ACX)", () => {
     }
     expect(checked).toBeGreaterThanOrEqual(10);
   });
+
+  test("Round ADL: Appearance invokes plasma-apply-colorscheme offscreen and ambrosia-files.service binds to KWin", () => {
+    const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
+    const calls = [...appQml.matchAll(/plasma-apply-colorscheme/g)];
+    expect(calls.length).toBeGreaterThanOrEqual(5);
+    const offscreenCalls = [...appQml.matchAll(/QT_QPA_PLATFORM=offscreen(?:\s+|",\s*")plasma-apply-colorscheme/g)];
+    expect(offscreenCalls.length).toBe(calls.length);
+
+    const filesSvc = readFileSync(join(ROOT, "files/ambrosia-files.service"), "utf8");
+    expect(filesSvc).toContain("BindsTo=plasma-kwin_wayland.service");
+    expect(filesSvc).toContain("WAYLAND_DISPLAY");
+  });
 });
