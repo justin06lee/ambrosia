@@ -353,4 +353,22 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(startSrc).toContain("unset WAYLAND_DISPLAY DISPLAY");
     expect(startSrc).toContain("systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY");
   });
+
+  test("Round AEF: login skips Baloo & Discover Notifier, caches look-and-feel defaults, skips unchanged kdeglobals writes, and keeps Spotlight frame-0 focus", () => {
+    for (const f of ["session/kde-baloo.conf", "session/kde-baloo-idle-monitor.conf", "session/discover-notifier.conf"]) {
+      const unit = readFileSync(join(ROOT, f), "utf8");
+      expect(unit).toContain('test "$XDG_SESSION_DESKTOP" != ambrosia');
+      expect(PKGBUILD).toContain(f);
+    }
+    const startSrc = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+    expect(startSrc).toContain("lnf-defaults.stamp");
+    const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
+    expect(appQml).toContain('if [ "$curAmb" != "$wantAmb" ]');
+    const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+    expect(searchQml).toContain("interval: 450");
+    expect(searchQml).toContain("focus: true");
+    expect(searchQml).toContain("id: queryCommit");
+    expect(searchQml).toContain("function flushQuery()");
+    expect(searchQml).toContain("model: 16");
+  });
 });

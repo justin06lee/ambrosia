@@ -83,11 +83,20 @@ keep_current() { # file group key
 }
 if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1; then
   if [ -r "$lnf" ]; then
-    keep_current kwinrc org.kde.kdecoration2 library
-    keep_current kwinrc org.kde.kdecoration2 theme
-    keep_current kdeglobals Icons Theme
-    keep_current kdeglobals KDE widgetStyle
-    keep_current kcminputrc Mouse cursorTheme
+    lnf_stamp_file="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/lnf-defaults.stamp"
+    lnf_sig="$(stat -c '%Y:%s' "$lnf" 2>/dev/null || true)"
+    lnf_prev="$(cat "$lnf_stamp_file" 2>/dev/null || true)"
+    if [ -z "$lnf_sig" ] || [ "$lnf_sig" != "$lnf_prev" ] || [ ! -r "$config/kdedefaults/kwinrc" ] || [ ! -r "$config/kdedefaults/kdeglobals" ]; then
+      keep_current kwinrc org.kde.kdecoration2 library
+      keep_current kwinrc org.kde.kdecoration2 theme
+      keep_current kdeglobals Icons Theme
+      keep_current kdeglobals KDE widgetStyle
+      keep_current kcminputrc Mouse cursorTheme
+      if [ -n "$lnf_sig" ]; then
+        mkdir -p "$(dirname "$lnf_stamp_file")"
+        printf '%s\n' "$lnf_sig" >"$lnf_stamp_file" 2>/dev/null || true
+      fi
+    fi
   fi
   # Ambrosia's frame used to be an Aurorae theme the shell wrote into the user's
   # own kwinrc; that copy would outrank the plugin, so it goes. A decoration the

@@ -1059,7 +1059,9 @@ PanelWindow {
 
     Timer {
         id: openRefreshTimer
-        interval: 180
+        // Defer background scanners until after the first typed characters &
+        // instant app/pane matches have painted (Round AEF).
+        interval: 450
         onTriggered: {
             if (!search.open) return;
             if (!localScanner.running) localScanner.running = true;
@@ -1068,22 +1070,23 @@ PanelWindow {
         }
     }
 
-    // Reclaim Exclusive keyboard focus if a background/restored window maps
-    // while Spotlight is open (toggles keyboardFocus without unmapping the window).
+    // Reclaim Exclusive keyboard focus if a background/restored window steals
+    // it while Spotlight is open, without toggling keyboardFocus off during the
+    // initial map frame while the user is already typing (Round AEF).
     property bool asking: true
     property int bufferedLen: 0
     readonly property bool hasKeyboard: panel.Window.active
     onHasKeyboardChanged: {
-        if (open && asking && !hasKeyboard) {
-            asking = false;
-            askAgain.start();
-        } else if (open && hasKeyboard) {
+        if (open && hasKeyboard) {
+            ensureFocus.stop();
             field.forceActiveFocus();
+        } else if (open && asking && !hasKeyboard) {
+            ensureFocus.restart();
         }
     }
     Timer {
         id: ensureFocus
-        interval: 250
+        interval: 280
         onTriggered: {
             if (search.open && search.asking && !search.hasKeyboard) {
                 search.asking = false;
@@ -1135,12 +1138,28 @@ PanelWindow {
         }
         function onSearchSubmit() {
             if (!search.open) return;
+            search.flushQuery();
             if (search.results.length > 0)
                 search.launch(search.results[search.current], false);
         }
     }
 
+    // Coalesce rapid keystrokes (35 ms) so field.text paints immediately while
+    // results evaluate once per burst; flushed synchronously on Return/Tab/arrows.
+    Timer {
+        id: queryCommit
+        interval: 35
+        onTriggered: search.query = field.text
+    }
+    function flushQuery() {
+        if (queryCommit.running) {
+            queryCommit.stop();
+            search.query = field.text;
+        }
+    }
+
     onOpenChanged: {
+        queryCommit.stop();
         query = "";
         field.text = "";
         scopeMode = "";
@@ -1280,8 +1299,15 @@ PanelWindow {
                 selectedTextColor: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.88)
                 selectByMouse: true
                 clip: true
-                focus: search.open
-                onTextChanged: search.query = text
+                focus: true
+                onTextChanged: {
+                    if (text === "") {
+                        queryCommit.stop();
+                        search.query = "";
+                    } else {
+                        queryCommit.restart();
+                    }
+                }
                 cursorDelegate: Rectangle {
                     width: 2
                     radius: 1
@@ -1395,6 +1421,7 @@ PanelWindow {
                             search.current = Math.max(0, search.current - 6);
                         break;
                     case Qt.Key_Tab:
+                        search.flushQuery();
                         if (search.ghostCompletion !== "" && (search.results[search.current] ?? search.results[0])) {
                             field.text = (search.results[search.current] ?? search.results[0]).name;
                             field.cursorPosition = field.text.length;
@@ -1410,6 +1437,7 @@ PanelWindow {
                         }
                         break;
                     case Qt.Key_Down:
+                        search.flushQuery();
                         if (cmd && search.results.length > 0) {
                             const curCat = search.results[search.current]?.category ?? "";
                             let next = search.current + 1;
@@ -1425,6 +1453,7 @@ PanelWindow {
                         }
                         break;
                     case Qt.Key_Up:
+                        search.flushQuery();
                         if (cmd && search.results.length > 0) {
                             const curCat = search.results[search.current]?.category ?? "";
                             let prev = search.current - 1;
@@ -1452,6 +1481,7 @@ PanelWindow {
                         break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
+                        search.flushQuery();
                         search.launch(search.results[search.current], cmd);
                         break;
                     default:
@@ -1530,23 +1560,28 @@ PanelWindow {
             Accessible.name: "Search Results"
 
             Repeater {
-                model: search.displayRows
+                // Fixed reusable 16-slot pool so typing never destroys/recreates
+                // AppTile/Shape/MultiEffect delegates on every keystroke (Round AEF).
+                model: 16
 
                 Item {
                     id: rowWrap
-                    required property var modelData
-                    readonly property bool isHeading: modelData.heading === true
-                    readonly property var item: isHeading ? null : modelData.item
-                    readonly property bool isCalcHero: !isHeading && item.calc === true
-                    readonly property bool highlighted: !isHeading && search.current === modelData.resultIndex
+                    required property int index
+                    readonly property var modelData: index < search.displayRows.length ? search.displayRows[index] : null
+                    readonly property bool activeRow: modelData !== null
+                    readonly property bool isHeading: activeRow && modelData.heading === true
+                    readonly property var item: (!activeRow || isHeading) ? null : modelData.item
+                    readonly property bool isCalcHero: activeRow && !isHeading && item !== null && item.calc === true
+                    readonly property bool highlighted: activeRow && !isHeading && search.current === modelData.resultIndex
+                    visible: activeRow
                     width: list.width
-                    height: isHeading ? (modelData.divider ? 28 : 22) : (isCalcHero ? 56 : search.rowHeight)
+                    height: !activeRow ? 0 : (isHeading ? (modelData.divider ? 28 : 22) : (isCalcHero ? 56 : search.rowHeight))
                     Accessible.role: isHeading ? Accessible.Grouping : Accessible.ListItem
-                    Accessible.name: isHeading ? String(modelData.title ?? "") : String(item?.name ?? "")
+                    Accessible.name: !activeRow ? "" : (isHeading ? String(modelData.title ?? "") : String(item?.name ?? ""))
 
                     // Subtle inset divider before subsequent category headings
                     Rectangle {
-                        visible: rowWrap.isHeading && rowWrap.modelData.divider === true
+                        visible: rowWrap.isHeading && rowWrap.modelData && rowWrap.modelData.divider === true
                         x: 10
                         y: 3
                         width: parent.width - 20
@@ -1559,7 +1594,7 @@ PanelWindow {
                         visible: rowWrap.isHeading
                         x: 10
                         anchors { bottom: parent.bottom; bottomMargin: 3 }
-                        text: rowWrap.isHeading ? rowWrap.modelData.title : ""
+                        text: (rowWrap.isHeading && rowWrap.modelData) ? rowWrap.modelData.title : ""
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.46)
@@ -1570,7 +1605,7 @@ PanelWindow {
                         anchors.fill: parent
                         radius: 10
                         color: Theme.accent.bg
-                        visible: !rowWrap.isHeading && rowWrap.highlighted
+                        visible: rowWrap.activeRow && !rowWrap.isHeading && rowWrap.highlighted
                     }
 
                     // Prominent Calculator hero row (large answer + expression)
@@ -1588,17 +1623,19 @@ PanelWindow {
                             height: 34
                             tiled: true
                             IconImage {
-                                visible: !(rowWrap.isCalcHero && rowWrap.item.swatch)
+                                visible: rowWrap.isCalcHero && !(rowWrap.item && rowWrap.item.swatch)
                                 anchors.fill: parent
-                                source: Quickshell.iconPath(Apps.iconName(rowWrap.isCalcHero && rowWrap.item.icon ? rowWrap.item.icon : "accessories-calculator"), "accessories-calculator-symbolic")
+                                source: (rowWrap.isCalcHero && rowWrap.item && !rowWrap.item.swatch)
+                                    ? Quickshell.iconPath(Apps.iconName(rowWrap.item.icon ? rowWrap.item.icon : "accessories-calculator"), "accessories-calculator-symbolic")
+                                    : ""
                             }
                             Rectangle {
-                                visible: Boolean(rowWrap.isCalcHero && rowWrap.item.swatch)
+                                visible: Boolean(rowWrap.isCalcHero && rowWrap.item && rowWrap.item.swatch)
                                 anchors.centerIn: parent
                                 width: 28
                                 height: 28
                                 radius: 8
-                                color: (rowWrap.isCalcHero && rowWrap.item.swatch) ? rowWrap.item.swatch : "transparent"
+                                color: (rowWrap.isCalcHero && rowWrap.item && rowWrap.item.swatch) ? rowWrap.item.swatch : "transparent"
                                 border.width: 1
                                 border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.20)
                             }
@@ -1606,15 +1643,15 @@ PanelWindow {
                         Label {
                             anchors { left: calcIcon.right; leftMargin: 12; right: calcExpr.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                             elide: Text.ElideRight
-                            text: rowWrap.isCalcHero ? ((rowWrap.item.category === "Calculator" || rowWrap.item.category === "Conversion" ? "= " : "") + rowWrap.item.name) : ""
-                            font.pixelSize: rowWrap.isCalcHero && rowWrap.item.name.length > 22 ? 19 : 26
+                            text: (rowWrap.isCalcHero && rowWrap.item) ? ((rowWrap.item.category === "Calculator" || rowWrap.item.category === "Conversion" ? "= " : "") + rowWrap.item.name) : ""
+                            font.pixelSize: (rowWrap.isCalcHero && rowWrap.item && rowWrap.item.name.length > 22) ? 19 : 26
                             font.weight: Font.Normal
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.primary
                         }
                         Label {
                             id: calcExpr
                             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                            text: rowWrap.isCalcHero ? (rowWrap.item.expr + " · ↩ Copy") : ""
+                            text: (rowWrap.isCalcHero && rowWrap.item) ? (rowWrap.item.expr + " · ↩ Copy") : ""
                             style: Theme.text.caption
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
                             opacity: rowWrap.highlighted ? 0.85 : 1
@@ -1626,7 +1663,7 @@ PanelWindow {
                         iconStyle: Settings.iconStyle
                         accentColor: Theme.accent.bg
                         id: appIcon
-                        visible: !rowWrap.isHeading && !rowWrap.isCalcHero
+                        visible: rowWrap.activeRow && !rowWrap.isHeading && !rowWrap.isCalcHero
                         x: Theme.space.s2
                         anchors.verticalCenter: parent.verticalCenter
                         width: 30
@@ -1634,7 +1671,8 @@ PanelWindow {
                         tiled: !rowWrap.item || !rowWrap.item.app || Theme.tileIcons.includes(rowWrap.item.icon)
                         IconImage {
                             anchors.fill: parent
-                            source: !rowWrap.item ? "" : rowWrap.item.picture ? FileKinds.url(rowWrap.item.picture)
+                            source: (!rowWrap.activeRow || rowWrap.isHeading || rowWrap.isCalcHero || !rowWrap.item) ? ""
+                                : rowWrap.item.picture ? FileKinds.url(rowWrap.item.picture)
                                 : Quickshell.iconPath(Apps.iconName(rowWrap.item.icon), rowWrap.item.fallback
                                     ?? (rowWrap.item.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                         }
@@ -1693,11 +1731,12 @@ PanelWindow {
                     }
 
                     MouseArea {
-                        visible: !rowWrap.isHeading
+                        visible: rowWrap.activeRow && !rowWrap.isHeading
                         anchors.fill: parent
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         function point() {
+                            if (!rowWrap.modelData) return;
                             const at = mapToItem(null, mouseX, mouseY);
                             const moved = search.pointer !== undefined && (at.x !== search.pointer.x || at.y !== search.pointer.y);
                             search.pointer = at;
