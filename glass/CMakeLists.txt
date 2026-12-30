@@ -31,6 +31,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui GuiPrivate Qml Quick Widgets)
 find_package(KWin REQUIRED)
 find_package(KDecoration3 REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
+find_package(KF6GlobalAccel REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
 pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
@@ -60,7 +61,7 @@ add_library(ambrosia_glass MODULE
 )
 set_target_properties(ambrosia_glass PROPERTIES PREFIX "")
 target_include_directories(ambrosia_glass PRIVATE "${AMBROSIA_TOKENS}" "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(ambrosia_glass PRIVATE KWin::kwin KDecoration3::KDecoration KF6::CoreAddons Qt6::Core Qt6::Gui Qt6::Qml PkgConfig::WAYLAND_SERVER)
+target_link_libraries(ambrosia_glass PRIVATE KWin::kwin KDecoration3::KDecoration KF6::CoreAddons KF6::GlobalAccel Qt6::Core Qt6::Gui Qt6::Qml Qt6::Widgets PkgConfig::WAYLAND_SERVER)
 # Clients' glass objects call into this until KWin itself ends, whether or
 # not the effect is still loaded: it is never unloaded.
 target_link_options(ambrosia_glass PRIVATE -Wl,-z,nodelete)

@@ -188,6 +188,11 @@ ShellRoot {
                 const parts = raw.split("\t");
                 const cmd = parts[0] || "";
                 if (cmd === "search") shellIpc.search();
+                else if (cmd === "searchClose") Popups.searchOpen = false;
+                else if (cmd === "searchType") { if (Popups.searchOpen && parts.length > 1) Popups.searchType(parts.slice(1).join("\t")); }
+                else if (cmd === "searchBackspace") { if (Popups.searchOpen) Popups.searchBackspace(); }
+                else if (cmd === "searchSubmit") { if (Popups.searchOpen) Popups.searchSubmit(); }
+                else if (cmd === "searchFocus") { if (Popups.searchOpen) Popups.searchFocus(); }
                 else if (cmd === "controlCenter") shellIpc.controlCenter();
                 else if (cmd === "notificationCenter") shellIpc.notificationCenter();
                 else if (cmd === "quickNote") shellIpc.quickNote();
@@ -315,6 +320,7 @@ ShellRoot {
         // Brings an already-running app forward (un-minimising it if all its
         // windows are minimised), without re-launching if it has no windows.
         function activateApp(entryId: string, title: string): void {
+            if (Popups.searchOpen) return;
             Apps.activateEntry(entryId, false, title);
         }
     }

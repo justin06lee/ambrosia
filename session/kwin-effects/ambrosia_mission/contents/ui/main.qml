@@ -131,7 +131,7 @@ KWin.SceneEffect {
         dbusInterface: "org.kde.kglobalaccel.Component"
         method: "invokeShortcut"
     }
-    Press { id: search; path: "/component/org_ambrosia_search_desktop"; arguments: ["_launch"] }
+    Press { id: search; path: "/component/kwin"; arguments: ["Ambrosia Spotlight"] }
     Press { id: notifications; path: "/component/org_ambrosia_notifications_desktop"; arguments: ["_launch"] }
     Press { id: quicknote; path: "/component/org_ambrosia_quicknote_desktop"; arguments: ["_launch"] }
     Press { id: controlcenter; path: "/component/org_ambrosia_controlcenter_desktop"; arguments: ["_launch"] }

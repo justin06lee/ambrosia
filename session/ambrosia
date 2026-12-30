@@ -43,4 +43,26 @@ case ${1:-} in
   *) echo "usage: ambrosia search | control-center | notification-center | quick-note | sleep-display | force-quit | log-out | emoji | globe | accessibility-shortcut | welcome | install | quit | screenshot [screen|region|window|bar] | window-menu X Y | window-menu-local X Y" >&2; exit 2 ;;
 esac
 shift
+# Fast path: write to the running shell's private 0600 FIFO (<2 ms) instead of
+# cold-starting a second quickshell ipc client (~900 ms), so shortcuts like
+# Cmd+Space open Spotlight before the user's first keystroke arrives.
+if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+  fifo="$XDG_RUNTIME_DIR/ambrosia-shell.cmd"
+  if [ -p "$fifo" ] && [ ! -L "$fifo" ] && [ -O "$fifo" ]; then
+    case "$function" in
+      screenshot)
+        a1=$(printf '%s' "${1:-screen}" | tr '\t\r\n' '   ')
+        msg=$(printf '%s\t%s' "$function" "$a1") ;;
+      windowMenu|windowMenuLocal)
+        a1=$(printf '%s' "${1:-0}" | tr -cd '0-9-')
+        a2=$(printf '%s' "${2:-0}" | tr -cd '0-9-')
+        msg=$(printf '%s\t%s\t%s' "$function" "${a1:-0}" "${a2:-0}") ;;
+      *)
+        msg="$function" ;;
+    esac
+    if printf '%s\n' "$msg" | dd of="$fifo" oflag=nonblock status=none 2>/dev/null; then
+      exit 0
+    fi
+  fi
+fi
 exec quickshell ipc --path "$shell" call shell "$function" "$@"

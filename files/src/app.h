@@ -209,7 +209,7 @@ private:
     QObject *m_share = nullptr; // Purpose's menu, made at the first Share
     QList<QUrl> m_shareUrls;
     bool m_first = true;
-    QQuickWindow *makeWindow(const QUrl &url, const QString &select, const QVariantMap &more);
+    QQuickWindow *makeWindow(const QUrl &url, const QString &select, const QVariantMap &more, bool activate = true);
     void refreshAppearance(bool notify = true);
     QJsonObject keptOf(QQuickWindow *window) const;
     void left(QQuickWindow *window);

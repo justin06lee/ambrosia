@@ -15,9 +15,14 @@
 #include "scene/item.h"
 
 #include <QFileSystemWatcher>
+#include <QKeySequence>
 #include <QList>
+#include <QSet>
+#include <QTimer>
 #include <QVector3D>
 #include <QVector4D>
+
+class QAction;
 
 #include <memory>
 #include <optional>
@@ -27,6 +32,8 @@
 namespace KWin
 {
 class BackgroundEffectItem;
+class InputEventFilter;
+class KeyboardKeyEvent;
 class SurfaceInterface;
 }
 
@@ -124,6 +131,13 @@ public Q_SLOTS:
 private:
     void retireBlur();
     void readGlassTint();
+    void triggerSearch();
+    void endSearchCapture();
+    bool handleSearchKey(KWin::KeyboardKeyEvent *event);
+    bool isSearchWindow(const KWin::EffectWindow *w) const;
+    bool isSearchFocused() const;
+    static bool sendShellFifo(const QByteArray &line);
+    friend class SearchKeyFilter;
     KWin::RegionF blurRegion(KWin::EffectWindow *w, const WindowGlass &glass) const;
     KWin::RegionF decorationBlurRegion(const KWin::EffectWindow *w) const;
     bool decorationSupportsBlurBehind(const KWin::EffectWindow *w) const;
@@ -178,6 +192,13 @@ private:
     qint64 m_lastSettingsSize = -2;
     QString m_settingsPath;
     QFileSystemWatcher m_settingsWatcher;
+    QAction *m_searchAction = nullptr;
+    QList<QKeySequence> m_searchShortcuts;
+    std::unique_ptr<KWin::InputEventFilter> m_searchKeyFilter;
+    bool m_searchCapturing = false;
+    qint64 m_searchCaptureStartedMs = 0;
+    QTimer m_searchCaptureTimer;
+    QSet<quint32> m_consumedScanCodes;
 #if KWIN_BUILD_X11
     long net_wm_blur_region = 0;
 #endif

@@ -341,6 +341,10 @@ describe("QML runtime hygiene", () => {
             for (const m of src.matchAll(/\bname:\s*"(Ambrosia [^"]+)"/g))
                 registered.add(m[1] ?? "");
         });
+        walkDir(join(ROOT, "glass/effect"), /\.cpp$/, (_p, src) => {
+            for (const m of src.matchAll(/setObjectName\(QStringLiteral\("(Ambrosia [^"]+)"\)\)/g))
+                registered.add(m[1] ?? "");
+        });
         expect(registered.size).toBeGreaterThan(15);
         const missing: string[] = [];
         for (const root of ["shell", "decoration", "session/kwin-effects"]) {
