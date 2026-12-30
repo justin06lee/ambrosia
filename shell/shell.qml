@@ -224,6 +224,7 @@ ShellRoot {
                 else if (cmd === "searchBackspace") { if (Popups.searchOpen) Popups.searchBackspace(); }
                 else if (cmd === "searchSubmit") { if (Popups.searchOpen) Popups.searchSubmit(); }
                 else if (cmd === "searchFocus") { if (Popups.searchOpen) Popups.searchFocus(); }
+                else if (cmd === "menuBar") shellIpc.menuBar();
                 else if (cmd === "controlCenter") shellIpc.controlCenter();
                 else if (cmd === "notificationCenter") shellIpc.notificationCenter();
                 else if (cmd === "quickNote") shellIpc.quickNote();
@@ -257,6 +258,10 @@ ShellRoot {
         function search(): void {
             const s = primaryScreen();
             if (s) Popups.toggleSearch(s);
+        }
+        function menuBar(): void {
+            const s = primaryScreen();
+            if (s) Popups.openMenuBar(s);
         }
         function controlCenter(): void {
             const s = primaryScreen();

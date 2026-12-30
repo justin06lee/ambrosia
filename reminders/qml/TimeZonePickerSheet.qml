@@ -309,6 +309,8 @@ Item {
             objectName: "cancelBtn"
             x: 515; y: 378; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"
@@ -324,6 +326,8 @@ Item {
             objectName: "okBtn"
             x: 599; y: 378; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"

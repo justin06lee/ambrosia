@@ -172,6 +172,8 @@ Rectangle {
                         objectName: "cancelBtn"
                         width: 76; height: 24; radius: 12; color: Look.formPush
                         activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Cancel"
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
@@ -186,6 +188,8 @@ Rectangle {
                         opacity: emailIn.text.trim() !== "" ? 1 : 0.45
                         enabled: emailIn.text.trim() !== ""
                         activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Sign In"
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitSignIn(); }

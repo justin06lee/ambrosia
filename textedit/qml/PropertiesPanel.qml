@@ -141,6 +141,8 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: line.key ? (line.key.charAt(0).toUpperCase() + line.key.slice(1)) : "Property"
             focus: line.first
             text: panel.doc.info[line.key] ?? ""
             font.family: Theme.uiFont
@@ -252,6 +254,8 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(30, contentWidth + 8)
                     activeFocusOnTab: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Keywords"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     color: panel.ink
@@ -306,6 +310,8 @@ Window {
                 bottomPadding: 3
                 wrapMode: TextEdit.Wrap
                 activeFocusOnTab: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Comment"
                 text: panel.doc.info.comment ?? ""
                 font.family: Theme.uiFont
                 font.pixelSize: 11

@@ -10,6 +10,7 @@ FocusScope {
     id: table
 
     property var rows: [] // [{name, title, kind, current}]
+    property string accessibleLabel: ""
     signal chosen(string name)
 
     readonly property int current: rows.findIndex(row => row.current)
@@ -18,6 +19,7 @@ FocusScope {
     height: Look.tableHeader + rows.length * Look.tableRow
     activeFocusOnTab: true
     Accessible.role: Accessible.Table
+    Accessible.name: accessibleLabel || qsTr("Devices")
 
     Keys.onUpPressed: if (current > 0) chosen(rows[current - 1].name)
     Keys.onDownPressed: if (current < rows.length - 1) chosen(rows[current + 1].name)

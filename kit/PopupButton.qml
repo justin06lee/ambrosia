@@ -100,6 +100,17 @@ Rectangle {
     Keys.onDownPressed: (event) => { open(); event.accepted = true; }
     Keys.onUpPressed: (event) => { open(); event.accepted = true; }
 
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2
+        radius: button.radius + 2
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent.bg
+        z: 10
+    }
+
     function isSelectable(i) {
         return i >= 0 && i < normalizedItems.length && !normalizedItems[i].separator && normalizedItems[i].enabled;
     }

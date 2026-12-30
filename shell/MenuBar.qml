@@ -963,6 +963,10 @@ PanelWindow {
 
     Connections {
         target: Popups
+        function onOpenMenuBar(screen) {
+            if (screen !== bar.screen) return;
+            bar.openFor(logo, true);
+        }
         function onStep(direction) {
             if (Popups.screen !== bar.screen) return;
             const items = bar.menuItems();

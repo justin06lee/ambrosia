@@ -613,6 +613,8 @@ Item {
             objectName: "cancelBtn"
             x: 322; y: 695; width: 94; height: 24; radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : sheet.outerFieldRim
@@ -634,6 +636,8 @@ Item {
             objectName: "exportBtn"
             x: 428; y: 695; width: 94; height: 24; radius: 7
             activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Export"
             color: expMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

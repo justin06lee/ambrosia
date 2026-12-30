@@ -1,6 +1,7 @@
 #!/bin/sh
 # Talks to the running Ambrosia shell. Keyboard shortcuts run these.
 #   ambrosia search           open or close Search
+#   ambrosia menu-bar         open or close the menu bar for keyboard navigation (⌃F2)
 #   ambrosia control-center   open or close the control center
 #   ambrosia notification-center   open or close Notification Center
 #   ambrosia quick-note       open a Quick Note
@@ -22,6 +23,7 @@ set -eu
 shell=${AMBROSIA_SHELL:-/usr/share/ambrosia/shell}
 case ${1:-} in
   search) function=search ;;
+  menu-bar) function=menuBar ;;
   control-center) function=controlCenter ;;
   notification-center) function=notificationCenter ;;
   quick-note) function=quickNote ;;
@@ -40,7 +42,7 @@ case ${1:-} in
   window-menu) function=windowMenu ;;
   window-menu-local) function=windowMenuLocal ;;
   screenshot) function=screenshot; [ $# -gt 1 ] || set -- screenshot screen ;;
-  *) echo "usage: ambrosia search | control-center | notification-center | quick-note | sleep-display | force-quit | log-out | emoji | globe | accessibility-shortcut | welcome | install | quit | screenshot [screen|region|window|bar] | window-menu X Y | window-menu-local X Y" >&2; exit 2 ;;
+  *) echo "usage: ambrosia search | menu-bar | control-center | notification-center | quick-note | sleep-display | force-quit | log-out | emoji | globe | accessibility-shortcut | welcome | install | quit | screenshot [screen|region|window|bar] | window-menu X Y | window-menu-local X Y" >&2; exit 2 ;;
 esac
 shift
 # Fast path: write to the running shell's private 0600 FIFO (<2 ms) instead of

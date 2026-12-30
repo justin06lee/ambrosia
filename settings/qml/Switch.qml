@@ -14,6 +14,7 @@ Item {
     property bool large: false
     // Slides when it changes; off while what it shows is still being read.
     property bool animated: true
+    property string accessibleLabel: ""
     signal toggled()
 
     implicitWidth: large ? Look.switchLargeWidth : Look.switchWidth
@@ -21,6 +22,7 @@ Item {
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
     Accessible.role: Accessible.CheckBox
+    Accessible.name: accessibleLabel || (parent && parent.parent && parent.parent.label ? String(parent.parent.label) : qsTr("Switch"))
     Accessible.checkable: true
     Accessible.checked: checked
     Keys.onSpacePressed: toggled()

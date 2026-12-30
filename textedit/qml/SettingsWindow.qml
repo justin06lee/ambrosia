@@ -183,6 +183,8 @@ Window {
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 9999 }
             activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Number value"
             onActiveFocusChanged: if (activeFocus) selectAll()
             onEditingFinished: {
                 const typed = parseInt(text, 10);
@@ -254,6 +256,8 @@ Window {
             renderType: Text.NativeRendering
             selectByMouse: true
             activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Document property"
             onEditingFinished: {
                 const next = text.trim();
                 text = Qt.binding(() => words.value);

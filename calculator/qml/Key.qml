@@ -60,6 +60,17 @@ Item {
         ColorAnimation { duration: Theme.reduceMotion ? 0 : 80 }
     }
 
+    Rectangle {
+        visible: key.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2
+        radius: key.cornerRadius + 2
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent.bg
+        z: 10
+    }
+
     // Exact rounded-rect / circle SVG path for the 45-degree diagonal Liquid Glass rim.
     readonly property string pillPath: {
         const w = width, h = height, r = cornerRadius;
