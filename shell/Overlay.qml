@@ -41,6 +41,7 @@ PopupWindow {
             Popups.close();
         } else if (visible && active && Popups.kind !== "emoji" && !keys.fielded) {
             keys.forceActiveFocus();
+            focusRetry.restart();
             Qt.callLater(() => {
                 if (overlay.visible && overlay.active && Popups.kind !== "emoji" && !keys.fielded)
                     keys.forceActiveFocus();
@@ -50,7 +51,26 @@ PopupWindow {
     onActiveChanged: {
         if (active) {
             dismissed = false;
-            if (Popups.kind !== "emoji" && !keys.fielded) keys.forceActiveFocus();
+            if (Popups.kind !== "emoji" && !keys.fielded) {
+                keys.forceActiveFocus();
+                focusRetry.restart();
+            }
+        } else {
+            focusRetry.stop();
+        }
+    }
+    Timer {
+        id: focusRetry
+        interval: 45
+        onTriggered: {
+            if (!overlay.active) return;
+            if (!overlay.visible) {
+                overlay.dismissed = true;
+                Popups.close();
+                return;
+            }
+            if (Popups.kind !== "emoji" && !keys.fielded && !keys.activeFocus)
+                keys.forceActiveFocus();
         }
     }
     Component.onDestruction: if (Popups.kind !== "" && Popups.screen === home) Popups.close()

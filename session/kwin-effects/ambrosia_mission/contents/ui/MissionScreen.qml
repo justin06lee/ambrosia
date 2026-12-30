@@ -71,6 +71,7 @@ Item {
         leftWin.frameGeometry = Qt.rect(Math.round(x0), Math.round(y0), halfW, Math.round(H));
         rightWin.frameGeometry = Qt.rect(Math.round(x0 + halfW + m), Math.round(y0), Math.round(W - halfW - m), Math.round(H));
         KWin.Workspace.activeWindow = rightWin;
+        mission.markPicked();
         leave();
     }
 
@@ -81,8 +82,10 @@ Item {
     }
 
     function pick(window) {
-        if (window && !window.deleted)
+        if (window && !window.deleted) {
             KWin.Workspace.activeWindow = window;
+            mission.markPicked();
+        }
         leave();
     }
 

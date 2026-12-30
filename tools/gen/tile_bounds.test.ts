@@ -98,26 +98,42 @@ function loadTilesScript(area: Rect, initialWindows: MockWindow[] = []) {
     const shortcuts: Record<string, () => void> = {};
     const pendingTimers: Array<() => void> = [];
     const windowAdded = makeSignal();
+    const windowActivated = makeSignal();
+    const windowRemoved = makeSignal();
+    const screensLockedChanged = makeSignal();
     const windows = [...initialWindows];
     const workspace = {
         activeWindow: windows[0] ?? null as MockWindow | null,
         currentDesktop: 1,
         screens: [0],
+        screensLocked: false,
         windowList: () => windows,
         stackingOrder: windows,
         windowAdded,
+        windowActivated,
+        windowRemoved,
+        screensLockedChanged,
         clientArea: () => ({ ...area }),
     };
     class FakeQTimer {
         singleShot = false;
+        interval = 0;
         private cb: (() => void) | null = null;
         timeout = {
             connect: (fn: () => void) => {
                 this.cb = fn;
             },
         };
-        start(_ms: number) {
-            if (this.cb) pendingTimers.push(this.cb);
+        start(_ms?: number) {
+            if (this.cb && pendingTimers.indexOf(this.cb) < 0) pendingTimers.push(this.cb);
+        }
+        restart() {
+            this.start(this.interval);
+        }
+        stop() {
+            if (!this.cb) return;
+            const i = pendingTimers.indexOf(this.cb);
+            if (i >= 0) pendingTimers.splice(i, 1);
         }
         destroy() {}
     }
@@ -393,5 +409,61 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(desktopJs).toContain('registerShortcut("Ambrosia Hide App", "Hide the App in Front", "Meta+Ctrl+Alt+H"');
         expect(desktopJs).toContain('registerShortcut("Ambrosia Hide Others", "Hide Every App but the One in Front", "Meta+Ctrl+Alt+Shift+H"');
         expect(desktopJs).toContain('registerShortcut("Ambrosia Show Desktop", "Show the Desktop, or the Windows Again", "Meta+Ctrl+Alt+D"');
+    });
+
+    test("Round AED: focus restores to prior active window after null activation, lock screen unlock, Spotlight, Mission Control, Overlay, and refuses while locked", () => {
+        const area: Rect = { x: 0, y: 28, width: 1440, height: 792 };
+        const mail = makeWindow({ id: "mail", minW: 880, minH: 520 });
+        const files = makeWindow({ id: "files", minW: 520, minH: 300 });
+        const env = loadTilesScript(area, [files, mail]);
+
+        // Activate Mail -> becomes lastActiveWindow.
+        env.workspace.activeWindow = mail;
+        env.workspace.windowActivated.emit(mail);
+
+        const getActive = () => env.workspace.activeWindow as MockWindow | null;
+
+        // Transient overlay/Spotlight/dialog closes and leaves activeWindow === null -> Mail gets focus back!
+        env.workspace.activeWindow = null;
+        env.workspace.windowActivated.emit(null);
+        env.flushTimers();
+        expect(getActive()).toBe(mail);
+
+        // Refused case: while screen is locked, focus must NOT be restored behind lock screen!
+        env.workspace.screensLocked = true;
+        env.workspace.activeWindow = null;
+        env.workspace.windowActivated.emit(null);
+        env.flushTimers();
+        expect(getActive()).toBeNull();
+
+        // Screen unlocks -> prior active window (Mail) gets focus back!
+        env.workspace.screensLocked = false;
+        env.workspace.screensLockedChanged.emit();
+        env.flushTimers();
+        expect(getActive()).toBe(mail);
+
+        // If Mail closes, topmost remaining eligible window (Files) gets focus instead of null!
+        mail.deleted = true;
+        env.windows.splice(env.windows.indexOf(mail), 1);
+        env.workspace.activeWindow = null;
+        env.workspace.windowRemoved.emit(mail);
+        env.flushTimers();
+        expect(getActive()).toBe(files);
+
+        // Mission Control saves & restores prevActiveWindow on Escape; Search drops Exclusive focus on close;
+        // Overlay retries focus & closes stale highlight; TextEdit & Notes hide caret when inactive.
+        const missionMain = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/main.qml"), "utf8");
+        expect(missionMain).toContain("property var prevActiveWindow: null");
+        expect(missionMain).toContain("function finishHide()");
+        const missionScreen = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8");
+        expect(missionScreen).toContain("mission.markPicked()");
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        expect(searchQml).toContain("asking = open;");
+        const overlayQml = readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8");
+        expect(overlayQml).toContain("id: focusRetry");
+        const teQml = readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8");
+        expect(teQml).toContain("visible: win.looksActive && win.edit && win.edit.activeFocus");
+        const notesQml = readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8");
+        expect(notesQml).toContain("visible: pane.window.looksActive && edit.activeFocus");
     });
 });

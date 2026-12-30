@@ -2422,7 +2422,7 @@ Window {
                     width: 2
                     radius: 1
                     color: Theme.accent.bg
-                    visible: win.edit && win.edit.activeFocus && !win.readOnly && win.edit.selectionStart === win.edit.selectionEnd
+                    visible: win.looksActive && win.edit && win.edit.activeFocus && !win.readOnly && win.edit.selectionStart === win.edit.selectionEnd
                     // (The TextEdit puts it where the cursor is when the
                     // cursor moves; text that moves under a cursor that
                     // doesn't, a table's above it or a cell's own upright,

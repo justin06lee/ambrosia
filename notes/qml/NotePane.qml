@@ -866,7 +866,7 @@ Item {
             width: 2
             radius: 1
             color: Look.tint
-            visible: edit.activeFocus && !edit.readOnly && edit.selectionStart === edit.selectionEnd
+            visible: pane.window.looksActive && edit.activeFocus && !edit.readOnly && edit.selectionStart === edit.selectionEnd
             SequentialAnimation on opacity {
                 running: point.visible && pane.window.active && pane.window.visibility !== Window.Minimized
                 loops: Animation.Infinite

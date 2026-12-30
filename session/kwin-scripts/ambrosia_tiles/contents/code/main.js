@@ -17,6 +17,85 @@ const arrangedWindows = Object.create(null);
 const placingWindows = Object.create(null);
 const placingGen = Object.create(null);
 const seededFocusChain = Object.create(null);
+let lastActiveWindow = null;
+
+function isFocusableWindow(w) {
+    if (!w || w.deleted || w.minimized || w.skipTaskbar || w.dock || w.desktopWindow || w.splash)
+        return false;
+    return !!(w.normalWindow || w.dialog);
+}
+function isOnCurrentDesktop(w) {
+    if (!w || w.deleted) return false;
+    if (w.onAllDesktops) return true;
+    const desk = workspace.currentDesktop;
+    return !desk || !w.desktops || w.desktops.length === 0 || w.desktops.indexOf(desk) >= 0;
+}
+function hasBlockingOverlay() {
+    const wins = workspace.windowList();
+    for (let i = 0; i < wins.length; ++i) {
+        const w = wins[i];
+        if (!w || w.deleted || w.minimized) continue;
+        const cls = String(w.resourceClass || "").toLowerCase();
+        if (cls.indexOf("kscreenlocker") >= 0) return true;
+    }
+    return false;
+}
+function restoreActiveFocus() {
+    if (workspace.activeWindow && !workspace.activeWindow.deleted)
+        return;
+    if (typeof workspace.screensLocked === "boolean" && workspace.screensLocked)
+        return;
+    if (hasBlockingOverlay())
+        return;
+    if (isFocusableWindow(lastActiveWindow) && isOnCurrentDesktop(lastActiveWindow)) {
+        workspace.activeWindow = lastActiveWindow;
+        return;
+    }
+    const order = workspace.stackingOrder ? workspace.stackingOrder.slice().reverse() : workspace.windowList();
+    for (let i = 0; i < order.length; ++i) {
+        const w = order[i];
+        if (isFocusableWindow(w) && isOnCurrentDesktop(w)) {
+            workspace.activeWindow = w;
+            return;
+        }
+    }
+}
+const restoreFocusTimer = new QTimer();
+restoreFocusTimer.singleShot = true;
+restoreFocusTimer.interval = 80;
+restoreFocusTimer.timeout.connect(restoreActiveFocus);
+function scheduleRestoreFocus() {
+    if (restoreFocusTimer.restart) restoreFocusTimer.restart();
+    else restoreFocusTimer.start(80);
+}
+function cancelRestoreFocus() {
+    if (restoreFocusTimer.stop) restoreFocusTimer.stop();
+}
+
+if (workspace.windowActivated) {
+    workspace.windowActivated.connect(w => {
+        if (isFocusableWindow(w)) {
+            lastActiveWindow = w;
+            cancelRestoreFocus();
+        } else if (!w) {
+            scheduleRestoreFocus();
+        }
+    });
+}
+if (workspace.screensLockedChanged) {
+    workspace.screensLockedChanged.connect(() => {
+        if (!workspace.screensLocked)
+            scheduleRestoreFocus();
+    });
+}
+if (workspace.windowRemoved) {
+    workspace.windowRemoved.connect(w => {
+        if (w && w === lastActiveWindow)
+            lastActiveWindow = null;
+        if (!workspace.activeWindow)
+            scheduleRestoreFocus();
+    });
+}
 
 function seedMinimizedFocusChain(window) {
     if (!window || window.deleted || !window.minimized || window.skipSwitcher || !isAppWindow(window))
@@ -255,8 +334,9 @@ function watch(window) {
                     enforceBounds(window);
                     if (window.minimized) {
                         seedMinimizedFocusChain(window);
-                    } else if (!workspace.activeWindow && (Date.now() - sessionStartMs) < 20000) {
-                        workspace.activeWindow = window;
+                    } else if (!workspace.activeWindow) {
+                        workspace.activeWindow = (isFocusableWindow(lastActiveWindow) && isOnCurrentDesktop(lastActiveWindow))
+                            ? lastActiveWindow : window;
                     }
                 }
             } finally {
