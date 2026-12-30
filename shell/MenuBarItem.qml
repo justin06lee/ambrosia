@@ -88,7 +88,8 @@ Item {
         style: item.bold ? Theme.text.headline : Theme.text.body
         font.pixelSize: (item.bold ? Theme.text.headline.size : Theme.text.body.size) + (item.largeBar ? 2 : 0)
         font.weight: item.bold ? Font.Bold : Font.Medium
-        font.letterSpacing: item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32
+        // Cursive Arabic script must use 0 letterSpacing so glyphs join cleanly (Round AFB).
+        font.letterSpacing: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(item.text) ? 0 : (item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32)
         font.features: ({ "tnum": 1 })
     }
 

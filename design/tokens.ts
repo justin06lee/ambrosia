@@ -27,6 +27,9 @@ export const font = {
   // The variable face first: Qt maps the static Inter.ttc (13 MB, every cut
   // in one file) once per weight, which costs each app about 50–75 MB.
   ui: ["Inter Variable", "Inter"],
+  // Non-Latin UI fallbacks in 50-ambrosia.conf so Arabic/CJK never fall back
+  // to FreeMono (monospace) when Inter lacks coverage (Round AFB).
+  uiScripts: ["Noto Sans Arabic UI", "Noto Sans Arabic", "Noto Sans CJK KR", "Noto Sans"],
   monoPreferred: ["SF Mono"],
   mono: ["JetBrains Mono"],
   fallback: { ui: "sans-serif", mono: "monospace" },

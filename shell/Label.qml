@@ -14,7 +14,8 @@ Text {
     font.family: Theme.uiFont
     font.pixelSize: style.size
     font.weight: style.weight
-    font.letterSpacing: Theme.trackingFor(_opsz)
+    // Cursive Arabic script breaks ligatures/joining under non-zero tracking (Round AFB).
+    font.letterSpacing: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text) ? 0 : Theme.trackingFor(_opsz)
     font.variableAxes: Theme.axesFor(_opsz)
     color: Theme.color.label.primary
     verticalAlignment: Text.AlignVCenter

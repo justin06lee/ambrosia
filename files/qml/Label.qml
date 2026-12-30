@@ -11,7 +11,7 @@ Text {
     font.family: Theme.uiFont
     font.pixelSize: _opsz
     font.weight: weight
-    font.letterSpacing: (typeof Theme.trackingFor === "function") ? Theme.trackingFor(_opsz) : 0
+    font.letterSpacing: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text) ? 0 : ((typeof Theme.trackingFor === "function") ? Theme.trackingFor(_opsz) : 0)
     font.variableAxes: (typeof Theme.axesFor === "function") ? Theme.axesFor(_opsz, Theme.dark, weight) : ({ "opsz": _opsz })
     color: Theme.color.label.primary
     textFormat: Text.PlainText
