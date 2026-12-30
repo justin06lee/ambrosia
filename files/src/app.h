@@ -124,6 +124,10 @@ public:
     // on they are kept: a run that only grabs or measures never calls
     // this). How many came back.
     int restore();
+    // Staggered non-blocking restore used by `ambrosia-files --background` at
+    // login so org.freedesktop.impl.portal.desktop.ambrosia answers D-Bus in
+    // milliseconds instead of blocking app.exec() while building QML windows.
+    void restoreAsync(bool activateLast, std::function<void(int)> done = {});
     // Each item's folder in a window, the item selected (one window a
     // folder): what "Show in Folder" asks through FileManager1 below.
     void showItems(const QStringList &uris);

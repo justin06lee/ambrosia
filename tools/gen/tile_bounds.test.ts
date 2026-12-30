@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "../..");
@@ -465,5 +467,103 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(teQml).toContain("visible: win.looksActive && win.edit && win.edit.activeFocus");
         const notesQml = readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8");
         expect(notesQml).toContain("visible: pane.window.looksActive && edit.activeFocus");
+    });
+
+    test("Round AEE: staggered session restore + exact appId login pin + row-shift-safe reveal keep user-opened apps in front", () => {
+        const filesMain = readFileSync(join(ROOT, "files/src/main.cpp"), "utf8");
+        expect(filesMain).toContain("files.restoreAsync(false,");
+
+        const appsQml = readFileSync(join(ROOT, "shell/Apps.qml"), "utf8");
+        expect(appsQml).toContain("property string appId: \"\"");
+        expect(appsQml).toContain("const targetRow = appId !== \"\" ? apps.rowOfAppId(appId) : row;");
+        expect(appsQml).toContain("function markRestoringApp(id)");
+        expect(appsQml).toContain("function pinUserApp(id, preferTitle)");
+        expect(appsQml).toContain("function noteMappedRows(parent, first, last)");
+        expect(appsQml).toContain("function guardPinnedUserApp(curActiveId)");
+        expect(appsQml).toContain("id: reclaimPinned");
+        expect(appsQml).toContain("apps.noteMappedRows(parent, first, last);");
+        expect(appsQml).toContain("apps.fulfillPendingUserApp();");
+        expect(appsQml).not.toContain("Ambrosia Pin User Front");
+        const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+        expect(shellQml).toContain('else if (cmd === "restoringApp") Apps.markRestoringApp(parts[1] || "");');
+        const tilesJs = readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8");
+        expect(tilesJs).not.toContain("Ambrosia Pin User Front");
+        expect(tilesJs).toContain("function lowerWindowBehind(w)");
+        expect(tilesJs).toContain("function raiseWindowTop(w)");
+        const settingsApp = readFileSync(join(ROOT, "settings/src/app.cpp"), "utf8");
+        expect(settingsApp).toContain('kitShellActivateApp(QStringLiteral("org.ambrosia.settings"))');
+        const calendarApp = readFileSync(join(ROOT, "calendar/src/app.cpp"), "utf8");
+        expect(calendarApp).toContain('kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"))');
+
+        // Test session/ambrosia-restore-session with fake daemon & launcher:
+        const script = join(ROOT, "session/ambrosia-restore-session");
+        expect(spawnSync("bash", ["-n", script], { encoding: "utf8" }).status).toBe(0);
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aee-restore-"));
+        try {
+            const stateDir = join(tmp, "state");
+            const binDir = join(tmp, "bin");
+            mkdirSync(stateDir, { recursive: true });
+            mkdirSync(binDir, { recursive: true });
+            const daemonLog = join(tmp, "daemon.log");
+            const launchLog = join(tmp, "launch.log");
+            const fakeDaemon = join(binDir, "fake-daemon");
+            const fakeLauncher = join(binDir, "fake-launcher");
+            writeFileSync(fakeDaemon, `#!/bin/sh\necho "daemon:$XDG_SESSION_DESKTOP:$(test -f "$XDG_STATE_HOME/plasmasessionrestorestaterc" && echo has_file || echo empty)" >> "${daemonLog}"\nexit 0\n`, { mode: 0o755 });
+            writeFileSync(fakeLauncher, `#!/bin/sh\necho "$1" >> "${launchLog}"\n`, { mode: 0o755 });
+
+            // 1. Refused / non-Ambrosia session: execs real daemon directly without touching state file
+            writeFileSync(join(stateDir, "plasmasessionrestorestaterc"), "[0]\nappId=org.ambrosia.calculator.desktop\n");
+            const rPlasma = spawnSync("bash", [script], {
+                env: {
+                    ...process.env,
+                    XDG_SESSION_DESKTOP: "KDE",
+                    XDG_STATE_HOME: stateDir,
+                    AMBROSIA_RESTORE_REAL_BIN: fakeDaemon,
+                    AMBROSIA_RESTORE_LAUNCHER: fakeLauncher,
+                    AMBROSIA_RESTORE_STAGGER_SEC: "0.05",
+                },
+                encoding: "utf8",
+            });
+            expect(rPlasma.status, rPlasma.stderr).toBe(0);
+            expect(readFileSync(daemonLog, "utf8").trim()).toBe("daemon:KDE:has_file");
+            expect(existsSync(launchLog)).toBe(false);
+
+            // 2. Ambrosia session: daemon sees empty state file, valid apps launch staggered (Files & invalid traversal skipped)
+            writeFileSync(join(stateDir, "plasmasessionrestorestaterc"), [
+                "[0]",
+                "appId=org.ambrosia.calculator.desktop",
+                "[1]",
+                "appId=org.ambrosia.files.desktop",
+                "[2]",
+                "appId=../evil.desktop",
+                "[3]",
+                "appId=org.ambrosia.notes.desktop",
+                "",
+            ].join("\n"));
+            const rAmb = spawnSync("bash", [script], {
+                env: {
+                    ...process.env,
+                    XDG_SESSION_DESKTOP: "ambrosia",
+                    XDG_STATE_HOME: stateDir,
+                    XDG_RUNTIME_DIR: tmp,
+                    AMBROSIA_RESTORE_REAL_BIN: fakeDaemon,
+                    AMBROSIA_RESTORE_LAUNCHER: fakeLauncher,
+                    AMBROSIA_RESTORE_STAGGER_SEC: "0.05",
+                    AMBROSIA_RESTORE_INITIAL_WAIT_SEC: "0.1",
+                },
+                encoding: "utf8",
+            });
+            expect(rAmb.status, rAmb.stderr).toBe(0);
+            const dLines = readFileSync(daemonLog, "utf8").trim().split("\n");
+            expect(dLines[dLines.length - 1]).toBe("daemon:ambrosia:empty");
+            const launched = readFileSync(launchLog, "utf8").trim().split("\n");
+            expect(launched).toEqual(["org.ambrosia.calculator", "org.ambrosia.notes"]);
+            // When daemon exited without writing a fresh state file, saved apps are preserved!
+            expect(existsSync(join(stateDir, "plasmasessionrestorestaterc"))).toBe(true);
+            expect(existsSync(join(stateDir, "plasmasessionrestorestaterc.ambrosia-pending"))).toBe(false);
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
     });
 });

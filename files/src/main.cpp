@@ -23,6 +23,7 @@
 #include <QSvgRenderer>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <malloc.h>
 
@@ -289,22 +290,34 @@ int main(int argc, char *argv[])
         bus.registerService(QStringLiteral("org.freedesktop.impl.portal.desktop.ambrosia"));
     }
     // The windows open when Files last ended come back, with their tabs
-    // (at login, as Finder's do); a launch that names no folder then opens
-    // a new window only if none did.
-    const int came = oneShot ? 0 : files.restore();
-    if (!options.settings.isEmpty())
-        files.openSettings(options.settings);
-    else if (options.archiveSettings)
-        files.openArchiveSettings();
-    else if (!options.info.isEmpty())
-        files.openInfo(QUrl::fromUserInput(options.info, QDir::currentPath(), QUrl::AssumeLocalFile));
-    else if (expanding)
-        files.Expand(urls);
-    else if (!quiet && (came == 0 || !urls.isEmpty() || parser.isSet(newWindow)))
-        files.Open(urls);
-    // The index behind search, warm from the start (a one-shot run starts
-    // it only if it searches).
-    if (!oneShot)
-        Index::instance()->start();
+    // (at login, as Finder's do). When started via `ambrosia-files --background`
+    // at login, defer and stagger window restore onto the event loop so the
+    // registered org.freedesktop.impl.portal.desktop.ambrosia service answers
+    // xdg-desktop-portal immediately instead of stalling login for 25 seconds,
+    // and never steal focus from an app the user opened during login.
+    const bool deferredBackground = !oneShot && quiet && options.settings.isEmpty()
+        && !options.archiveSettings && options.info.isEmpty() && !expanding
+        && urls.isEmpty() && !parser.isSet(newWindow);
+    if (deferredBackground) {
+        files.restoreAsync(false, [&files](int) {
+            QTimer::singleShot(500, &files, [] { Index::instance()->start(); });
+        });
+    } else {
+        const int came = oneShot ? 0 : files.restore();
+        if (!options.settings.isEmpty())
+            files.openSettings(options.settings);
+        else if (options.archiveSettings)
+            files.openArchiveSettings();
+        else if (!options.info.isEmpty())
+            files.openInfo(QUrl::fromUserInput(options.info, QDir::currentPath(), QUrl::AssumeLocalFile));
+        else if (expanding)
+            files.Expand(urls);
+        else if (!quiet && (came == 0 || !urls.isEmpty() || parser.isSet(newWindow)))
+            files.Open(urls);
+        // The index behind search, warm from the start (a one-shot run starts
+        // it only if it searches).
+        if (!oneShot)
+            Index::instance()->start();
+    }
     return app.exec();
 }

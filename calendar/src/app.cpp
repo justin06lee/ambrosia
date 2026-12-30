@@ -987,6 +987,7 @@ void App::Show(const QStringList &files, const QString &token)
 {
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
+    kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"));
     Q_EMIT showRequested();
     const QVariantList given = read(files);
     if (!given.isEmpty())
@@ -997,6 +998,7 @@ void App::OpenNew(const QString &token)
 {
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
+    kitShellActivateApp(QStringLiteral("org.ambrosia.calendar"));
     Q_EMIT showRequested();
     Q_EMIT newEventRequested();
 }

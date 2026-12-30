@@ -72,9 +72,23 @@ function cancelRestoreFocus() {
     if (restoreFocusTimer.stop) restoreFocusTimer.stop();
 }
 
+function raiseWindowTop(w) {
+    if (!w || w.deleted || w.keepAbove || w.keepBelow)
+        return;
+    w.keepAbove = true;
+    w.keepAbove = false;
+}
+function lowerWindowBehind(w) {
+    if (!w || w.deleted || w.keepAbove || w.keepBelow)
+        return;
+    w.keepBelow = true;
+    w.keepBelow = false;
+}
+
 if (workspace.windowActivated) {
     workspace.windowActivated.connect(w => {
         if (isFocusableWindow(w)) {
+            raiseWindowTop(w);
             lastActiveWindow = w;
             cancelRestoreFocus();
         } else if (!w) {
@@ -321,6 +335,10 @@ function watch(window) {
     });
     pad(window);
     if (isAppWindow(window)) {
+        if (!window.minimized && workspace.activeWindow && workspace.activeWindow !== window && !window.transientFor) {
+            lowerWindowBehind(window);
+            raiseWindowTop(workspace.activeWindow);
+        }
         // Self-heal windows restored from a previous session (xdg_session_manager_v1)
         // whose saved tile/size is narrower or shorter than their minSize, ensure
         // login-restored minimized windows are registered in KWin's FocusChain so
@@ -337,6 +355,9 @@ function watch(window) {
                     } else if (!workspace.activeWindow) {
                         workspace.activeWindow = (isFocusableWindow(lastActiveWindow) && isOnCurrentDesktop(lastActiveWindow))
                             ? lastActiveWindow : window;
+                    } else if (workspace.activeWindow !== window && !window.transientFor) {
+                        lowerWindowBehind(window);
+                        raiseWindowTop(workspace.activeWindow);
                     }
                 }
             } finally {
