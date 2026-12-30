@@ -791,7 +791,8 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
             const deadline2 = Date.now() + 5000;
             while (Date.now() < deadline2) {
                 const lines = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
-                if (lines.length >= 1 && existsSync(remFile)) break;
+                const remLines = existsSync(remFile) ? readFileSync(remFile, "utf8").trim().split("\n").filter(Boolean) : [];
+                if (lines.length >= 1 && remLines.length > 0 && remLines.length <= 5) break;
                 await Bun.sleep(40);
             }
             // Simulate Plasma having saved the 1st already-started Konsole before power loss
