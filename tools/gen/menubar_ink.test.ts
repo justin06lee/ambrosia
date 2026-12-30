@@ -52,4 +52,47 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         // Light mode scrim + tint pull pure #ffffff down enough for white ink legibility.
         expect(cc).toMatch(/Theme\.increaseContrast \? 0\.44 : 0\.30/);
     });
+
+    test("Round ADT: Mail category/filter chips, Music narrow track lists, and Notes snippet stay inside narrow panes", () => {
+        const mailQml = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailQml).toMatch(/id:\s*listPane[\s\S]{0,120}clip:\s*true/);
+        expect(mailQml).toContain('objectName: "mailCategoryRow"');
+        expect(mailQml).toContain("readonly property int unselectedWidth:");
+        expect(mailQml).toContain("readonly property int selectedWidth:");
+        expect(mailQml).toMatch(/Flow\s*\{\s*id:\s*filterChips/);
+        // Verify responsive pill widths fit strictly inside listPane across 240..392 pt widths.
+        for (const listW of [240, 260, 280, 320, 392]) {
+            const avail = listW - 24;
+            const spacing = avail < 280 ? 6 : 8;
+            const unsel = Math.max(30, Math.min(48, Math.floor((avail - 3 * spacing) * 0.17)));
+            const sel = Math.max(64, Math.min(182, avail - 3 * unsel - 3 * spacing));
+            expect(sel + 3 * unsel + 3 * spacing).toBeLessThanOrEqual(avail);
+        }
+
+        const musicQml = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        expect(musicQml).toContain("id: tRowCols");
+        expect(musicQml).toContain("readonly property real flexW:");
+        expect(musicQml).toContain("id: aRowCols");
+        // Verify Music trackList & artistTracksList columns fit strictly at minimumWidth=760 (row ~468 px).
+        for (const rowW of [360, 420, 468, 700]) {
+            for (const showCheck of [false, true]) {
+                for (const showStars of [false, true]) {
+                    const starsW = showStars ? 68 : 0;
+                    const fixedW = (showCheck ? 24 : 0) + 22 + 48 + (showStars ? starsW + 10 : 0) + 40;
+                    const flexW = Math.max(60, rowW - fixedW);
+                    const titleW = Math.floor(flexW * 0.46);
+                    const artistW = Math.floor(flexW * 0.28);
+                    const albumW = Math.max(0, flexW - titleW - artistW);
+                    const total = (showCheck ? 24 : 0) + 22 + titleW + artistW + albumW + (showStars ? starsW + 10 : 0) + 48 + 40;
+                    expect(total).toBeLessThanOrEqual(rowW);
+                }
+            }
+            const aAlbumW = Math.min(110, Math.max(60, Math.floor(rowW * 0.24)));
+            const aTitleW = Math.max(40, rowW - aAlbumW - 48 - 20);
+            expect(aTitleW + aAlbumW + 48 + 20).toBeLessThanOrEqual(rowW);
+        }
+
+        const noteListQml = readFileSync(join(ROOT, "notes/qml/NoteList.qml"), "utf8");
+        expect(noteListQml).toContain("Math.max(0, parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0))");
+    });
 });

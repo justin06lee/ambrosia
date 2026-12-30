@@ -1715,6 +1715,7 @@ Window {
         // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
         Item {
             id: listPane
+            clip: true
             anchors { left: sidebar.visible ? sidebar.right : parent.left; top: parent.top; bottom: parent.bottom }
             width: win.width >= 1060 ? Look.listWidth : Math.min(Look.listWidth, Math.max(240, Math.round((win.width - (win.sidebarShown ? Look.sidebarWidth : 0)) * 0.36)))
 
@@ -1794,11 +1795,15 @@ Window {
             // macOS 26 Category Pills Row (Primary / Transactions / Updates / Promotions)
             Row {
                 id: catRow
+                objectName: "mailCategoryRow"
                 visible: win.mailbox === "inbox"
-                x: 12
+                anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
                 y: 58
-                spacing: 8
+                spacing: width < 280 ? 6 : 8
                 height: 30
+                readonly property int pillCount: 4
+                readonly property int unselectedWidth: Math.max(30, Math.min(48, Math.floor((width - (pillCount - 1) * spacing) * 0.17)))
+                readonly property int selectedWidth: Math.max(64, Math.min(182, width - (pillCount - 1) * unselectedWidth - (pillCount - 1) * spacing))
 
                 Repeater {
                     model: [
@@ -1811,9 +1816,10 @@ Window {
                         id: cPill
                         required property var modelData
                         readonly property bool sel: win.category === modelData.key
-                        width: sel ? 182 : 48
+                        width: sel ? catRow.selectedWidth : catRow.unselectedWidth
                         height: 30
                         radius: 15
+                        clip: true
                         color: sel ? Look.accent : Look.pillFill
 
                         Row {
@@ -1826,7 +1832,9 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Text {
-                                visible: cPill.sel
+                                visible: cPill.sel && cPill.width >= 56
+                                width: visible ? Math.min(implicitWidth, Math.max(0, cPill.width - 33)) : 0
+                                elide: Text.ElideRight
                                 text: cPill.modelData.label
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
                                 color: "#ffffff"
@@ -1840,13 +1848,14 @@ Window {
             }
 
             // macOS Mail interactive Filter strip (⌘L / Filter button): Unread, Flagged, Attachments + Clear.
-            Row {
+            Flow {
                 id: filterChips
+                objectName: "mailFilterChips"
                 visible: win.filterEnabled
-                x: 12
+                anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
                 y: win.mailbox === "inbox" ? 94 : 60
                 spacing: 6
-                height: visible ? 24 : 0
+                height: visible ? Math.max(24, implicitHeight) : 0
 
                 Repeater {
                     model: [
@@ -1856,7 +1865,7 @@ Window {
                     ]
                     Rectangle {
                         required property var modelData
-                        width: chipLbl.implicitWidth + 16
+                        width: Math.min(filterChips.width, chipLbl.implicitWidth + 16)
                         height: 22
                         radius: 11
                         color: modelData.on ? Look.accent : Look.pillFill
@@ -1879,11 +1888,16 @@ Window {
                         }
                     }
                 }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Clear"
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-                    color: Look.accent
+                Item {
+                    width: clearChipLbl.implicitWidth + 4
+                    height: 22
+                    Text {
+                        id: clearChipLbl
+                        anchors.centerIn: parent
+                        text: "Clear"
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
+                        color: Look.accent
+                    }
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -4

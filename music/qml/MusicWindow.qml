@@ -1531,11 +1531,19 @@ Window {
                              : (index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent")
 
                         Row {
+                            id: tRowCols
                             anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                             spacing: 10
+                            readonly property bool showCheck: Prefs.songsListCheckboxes && win.section === "songs"
+                            readonly property real starsW: Prefs.showStarRatings ? 68 : 0
+                            readonly property real fixedW: (showCheck ? 24 : 0) + 22 + 48 + (Prefs.showStarRatings ? (starsW + 10) : 0) + 40
+                            readonly property real flexW: Math.max(60, width - fixedW)
+                            readonly property real titleW: Math.floor(flexW * 0.46)
+                            readonly property real artistW: Math.floor(flexW * 0.28)
+                            readonly property real albumW: Math.max(0, flexW - titleW - artistW)
 
                             Rectangle {
-                                visible: Prefs.songsListCheckboxes && win.section === "songs"
+                                visible: tRowCols.showCheck
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 14; height: 14; radius: 3.5
                                 color: tRow.checkedTrack ? Look.accent : "transparent"
@@ -1571,7 +1579,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * (Prefs.showStarRatings ? 0.34 : 0.42)
+                                width: tRowCols.titleW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.title
@@ -1581,7 +1589,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * (Prefs.showStarRatings ? 0.20 : 0.24)
+                                width: tRowCols.artistW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.artist
@@ -1591,7 +1599,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * (Prefs.showStarRatings ? 0.16 : 0.20)
+                                width: tRowCols.albumW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.album
@@ -1602,6 +1610,7 @@ Window {
                             }
                             Row {
                                 visible: Prefs.showStarRatings
+                                width: visible ? tRowCols.starsW : 0
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Repeater {
@@ -1852,10 +1861,12 @@ Window {
                             width: parent ? parent.width : 400; height: 42; radius: 8
                             color: index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent"
                             Row {
+                                id: aRowCols
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                                 spacing: 10
-                                Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width - 140; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.album; textFormat: Text.PlainText; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
+                                readonly property real albumW: Math.min(110, Math.max(60, Math.floor(width * 0.24)))
+                                Text { text: modelData.title; textFormat: Text.PlainText; width: Math.max(40, aRowCols.width - aRowCols.albumW - 48 - 20); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.album; textFormat: Text.PlainText; width: aRowCols.albumW; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
                                 Text { text: App.formatTime(modelData.duration); width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
                             MouseArea {
