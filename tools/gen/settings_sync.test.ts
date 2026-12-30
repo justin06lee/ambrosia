@@ -210,4 +210,138 @@ Item {
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round AEB: isCorruptDiskText distinguishes corrupt JSON from valid or empty text", () => {
+        expect(SettingsSync.isCorruptDiskText('{"dark": true, BROKEN')).toBe(true);
+        expect(SettingsSync.isCorruptDiskText("[1, 2, 3]")).toBe(true);
+        expect(SettingsSync.isCorruptDiskText('"just a string"')).toBe(true);
+        expect(SettingsSync.isCorruptDiskText('{"dark": true, "accent": "purple"}')).toBe(false);
+        expect(SettingsSync.isCorruptDiskText("")).toBe(false);
+        expect(SettingsSync.isCorruptDiskText("   \n")).toBe(false);
+    });
+
+    qmlTest("Round AEB: shell/Settings.qml never overwrites a corrupt settings.json and resumes cleanly once repaired", () => {
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-settings-corrupt-"));
+        try {
+            const qsDir = join(tmp, "Quickshell");
+            const qsIoDir = join(qsDir, "Io");
+            const shDir = join(tmp, "ShellApp");
+            spawnSync("mkdir", ["-p", qsDir, qsIoDir, shDir]);
+            writeFileSync(
+                join(qsDir, "Quickshell.qml"),
+                `pragma Singleton
+import QtQuick
+QtObject {
+    property var execs: []
+    property string diskText: '{"dark": true, "accent": "purple", BROKEN'
+    property bool diskUnreadable: false
+    property var writes: []
+    function env(name) { return name === "XDG_CONFIG_HOME" ? "${tmp}/cfg" : "${tmp}"; }
+    function statePath(name) { return "${tmp}/state/" + name; }
+    function execDetached(cmd) { execs = execs.concat([cmd]); }
+}
+`,
+            );
+            writeFileSync(join(qsDir, "Singleton.qml"), "import QtQuick\nQtObject { default property list<QtObject> data }\n");
+            writeFileSync(join(qsDir, "qmldir"), "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\nSingleton 1.0 Singleton.qml\n");
+            writeFileSync(
+                join(qsIoDir, "FileViewError.qml"),
+                "import QtQuick\nQtObject { enum Kind { FileNotFound = 2, PermissionDenied = 5 } }\n",
+            );
+            writeFileSync(
+                join(qsIoDir, "FileView.qml"),
+                `import QtQuick
+import Quickshell
+QtObject {
+    id: fv
+    default property list<QtObject> data
+    property string path: ""
+    property bool watchChanges: false
+    property bool preload: true
+    property bool blockAllReads: false
+    property bool printErrors: true
+    signal fileChanged()
+    signal loaded()
+    signal saved()
+    signal saveFailed(int error)
+    signal adapterUpdated()
+    signal loadFailed(int error)
+    function text() { return Quickshell.diskUnreadable ? "" : Quickshell.diskText; }
+    function reload() {
+        if (Quickshell.diskUnreadable) loadFailed(5);
+        else loaded();
+    }
+    function setText(t) {
+        Quickshell.writes = Quickshell.writes.concat([t]);
+        Quickshell.diskText = t;
+        saved();
+    }
+    Component.onCompleted: {
+        if (preload && path.endsWith("/ambrosia/settings.json")) {
+            Qt.callLater(() => reload());
+        }
+    }
+}
+`,
+            );
+            writeFileSync(join(qsIoDir, "JsonAdapter.qml"), "import QtQuick\nQtObject {}\n");
+            writeFileSync(join(qsIoDir, "qmldir"), "module Quickshell.Io\nFileViewError 1.0 FileViewError.qml\nFileView 1.0 FileView.qml\nJsonAdapter 1.0 JsonAdapter.qml\n");
+            spawnSync("cp", [join(ROOT, "shell/Settings.qml"), join(shDir, "Settings.qml")]);
+            spawnSync("cp", [join(ROOT, "shell/settings_sync.mjs"), join(shDir, "settings_sync.mjs")]);
+            spawnSync("cp", [join(ROOT, "shell/focus_schedule.mjs"), join(shDir, "focus_schedule.mjs")]);
+            writeFileSync(join(shDir, "qmldir"), "module ShellApp\nsingleton Settings 1.0 Settings.qml\n");
+            const tst = join(tmp, "tst_settings_corrupt.qml");
+            writeFileSync(
+                tst,
+                `import QtQuick
+import QtTest
+import Quickshell
+import ShellApp
+
+Item {
+    width: 100; height: 100
+    TestCase {
+        name: "SettingsCorruptGuard"
+        when: windowShown
+        function test_corrupt_never_overwritten_and_recovers() {
+            tryVerify(() => Settings.loaded, 2000);
+            compare(Settings.corrupt, true);
+            compare(Quickshell.writes.length, 0);
+            // Attempting to change a setting while settings.json is corrupt MUST NOT overwrite disk.
+            Settings.accent = "red";
+            Settings.savePreservingExtras();
+            compare(Quickshell.writes.length, 0);
+            verify(Quickshell.diskText.indexOf("BROKEN") >= 0);
+            // Unreadable file (chmod 000) also MUST NOT be overwritten.
+            Quickshell.diskUnreadable = true;
+            Settings.savePreservingExtras();
+            compare(Quickshell.writes.length, 0);
+            // Once user repairs settings.json to valid JSON, saving resumes cleanly.
+            Quickshell.diskUnreadable = false;
+            Quickshell.diskText = '{"welcome": false, "dark": true, "appearance": "dark", "accent": "green"}';
+            Settings.handleDiskChange(false);
+            compare(Settings.corrupt, false);
+            compare(Settings.accent, "green");
+            Settings.accent = "orange";
+            Settings.savePreservingExtras();
+            verify(Quickshell.writes.length > 0);
+            verify(Quickshell.diskText.indexOf('"accent": "orange"') >= 0);
+        }
+    }
+}
+`,
+            );
+            const run = spawnSync(
+                RUNNER!,
+                ["-input", tst, "-import", tmp],
+                { encoding: "utf8", timeout: 20000, env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" } },
+            );
+            if (run.status !== 0)
+                throw new Error(`SettingsCorruptGuard failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+            expect(run.stdout).toContain("PASS   : qmltestrunner::SettingsCorruptGuard::test_corrupt_never_overwritten_and_recovers()");
+            expect(run.stderr).not.toContain("ReferenceError");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

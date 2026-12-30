@@ -397,6 +397,7 @@ cleanup() {
   set +e
   if [ "$STARTED_SESSION" = "1" ]; then
     systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
+    systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY 2>/dev/null || true
     sudo systemctl stop ambrosia-vm-session.service 2>/dev/null || true
     sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
     systemctl --user reset-failed 2>/dev/null || true
@@ -509,7 +510,13 @@ if [ "$ATTACH" = "0" ]; then
   sudo systemctl stop ambrosia-vm-session.service getty@tty1.service 2>/dev/null || true
   sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
   systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
+  systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY 2>/dev/null || true
   systemctl --user reset-failed 2>/dev/null || true
+  # Wait for logind to release the previous tty1 session so KWin gets DRM master.
+  for _ in $(seq 1 25); do
+    loginctl list-sessions --no-legend 2>/dev/null | grep -q 'tty1' || break
+    sleep 0.2
+  done
   sudo chvt 1 2>/dev/null || true
   sleep 0.4
 

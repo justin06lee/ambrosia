@@ -347,4 +347,10 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(shellQml).toContain("systemd-notify");
     expect(shellQml).toContain("visible: root.wallpaperReady");
   });
+
+  test("Round AEB: startambrosia clears stale WAYLAND_DISPLAY so re-login recovers cleanly after KWin SIGKILL", () => {
+    const startSrc = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+    expect(startSrc).toContain("unset WAYLAND_DISPLAY DISPLAY");
+    expect(startSrc).toContain("systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY");
+  });
 });
