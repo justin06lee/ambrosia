@@ -95,4 +95,18 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         const noteListQml = readFileSync(join(ROOT, "notes/qml/NoteList.qml"), "utf8");
         expect(noteListQml).toContain("Math.max(0, parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0))");
     });
+
+    test("Round ADW: MenuBarItem highlights only when active (never stuck on idle hover) and notification banners avoid double top offset", () => {
+        const itemQml = readFileSync(join(ROOT, "shell/MenuBarItem.qml"), "utf8");
+        expect(itemQml).toContain("opacity: item.active ? 1 : 0");
+        expect(itemQml).not.toContain("hover.hovered || item.active");
+        const notifQml = readFileSync(join(ROOT, "shell/Notifications.qml"), "utf8");
+        expect(notifQml).toContain("margins.top: Settings.menuBarHeight + 12");
+        expect(notifQml).toContain("exclusionMode: ExclusionMode.Ignore");
+        expect(notifQml).toContain("implicitHeight: Math.max(96, stack.height + Theme.space.s8)");
+        const overlayQml = readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8");
+        expect(overlayQml).toContain("property bool dismissed: false");
+        expect(overlayQml).toContain("onClosed:");
+        expect(overlayQml).toContain("else if (visible && active && Popups.kind !== \"emoji\" && !keys.fielded)");
+    });
 });

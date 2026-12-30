@@ -52,8 +52,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: item.lightInk ? Qt.rgba(1, 1, 1, item.active ? 0.22 : 0.18) : Qt.rgba(0, 0, 0, 0.11)
-        opacity: hover.hovered || item.active ? 1 : 0
+        color: item.lightInk ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.11)
+        opacity: item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {
             enabled: !Popups.menuOpen && !Settings.reduceMotion
@@ -210,11 +210,8 @@ Item {
         opacity: item.iconOpacity
     }
 
-    // The pointer over it, by a handler: a MouseArea also counts itself
-    // hovered from a press, and after one that came without a move (the
-    // pointer at rest on a title whose menu a key closed) it never hears
-    // the pointer leave, and the title stayed lit.
-    HoverHandler { id: hover }
+    // Only active (open menu/popover) highlights a menu bar item, matching
+    // macOS (hovering an idle menu bar item does not light its pill).
 
     MouseArea {
         id: area
