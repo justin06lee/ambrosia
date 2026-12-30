@@ -162,8 +162,12 @@ PanelWindow {
             }
             return;
         }
-        // Opened again mid-install or after it, it is where it was.
-        if (page !== "installing" && page !== "end") page = "intro";
+        // Opened again mid-install or after a successful install, stay there;
+        // after a failed install, reset cleanly so the user can retry.
+        if (page !== "installing" && (page !== "end" || failed)) {
+            failed = false;
+            page = "intro";
+        }
         if (!lister.running) lister.running = true;
         if (!checker.running) checker.running = true;
         if (!zoner.running) zoner.running = true;

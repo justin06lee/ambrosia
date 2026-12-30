@@ -52,19 +52,48 @@ fi
 
 mounted_target=0
 active_child=""
+kill_tree() {
+  local sig=$1 pid=$2 child
+  for child in $(pgrep -P "$pid" 2>/dev/null || true); do
+    kill_tree "$sig" "$child"
+  done
+  kill "-$sig" -- "$pid" 2>/dev/null || true
+}
+kill_mnt_holders() {
+  local sig=$1 pid p
+  # Kill any process whose cwd/root/fd/cmdline still points under /mnt (catches
+  # double-forked gpg-agent --daemon and unshare --fork --pid pacman children).
+  for p in /proc/[0-9]*; do
+    pid=${p#/proc/}
+    [[ "$pid" == "$$" || "$pid" == "1" ]] && continue
+    if tr '\0' ' ' <"$p/cmdline" 2>/dev/null | grep -qE '(^|[[:space:]=])/mnt(/|[[:space:]]|$)'; then
+      kill "-$sig" -- "$pid" 2>/dev/null || true
+    fi
+  done
+}
 cleanup() {
   local rc=$?
   trap - EXIT INT TERM
   if [[ -n "${active_child:-}" ]]; then
-    pkill -TERM -P "$active_child" 2>/dev/null || true
-    kill -TERM -- "$active_child" 2>/dev/null || true
+    kill_tree TERM "$active_child"
+    kill -TERM -- "-$active_child" 2>/dev/null || true
+    kill_mnt_holders TERM
+    sleep 0.5
+    kill_tree KILL "$active_child"
+    kill -KILL -- "-$active_child" 2>/dev/null || true
+    kill_mnt_holders KILL
     wait "$active_child" 2>/dev/null || true
     active_child=""
   fi
   gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all 2>/dev/null || true
+  gpgconf --homedir /mnt//etc/pacman.d/gnupg --kill all 2>/dev/null || true
   if [[ "$mounted_target" == 1 ]] && mountpoint -q /mnt 2>/dev/null; then
     sync 2>/dev/null || true
-    umount -R /mnt 2>/dev/null || umount -R --lazy /mnt 2>/dev/null || true
+    if ! umount -R /mnt 2>/dev/null; then
+      kill_mnt_holders KILL
+      sleep 0.3
+      umount -R /mnt 2>/dev/null || umount -R --lazy /mnt 2>/dev/null || true
+    fi
   fi
   exit "$rc"
 }
@@ -72,10 +101,11 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Run long-running child commands so SIGINT/SIGTERM interrupts wait immediately
-# and triggers cleanup (killing the child and unmounting /mnt cleanly).
+# Run long-running child commands in their own session/process-group so
+# SIGINT/SIGTERM interrupts wait immediately and cleanup kills every grandchild
+# (including unshare --fork --pid pacman) before unmounting /mnt.
 run_interruptible() {
-  "$@" &
+  setsid "$@" &
   active_child=$!
   local rc=0
   wait "$active_child" || rc=$?
@@ -118,6 +148,7 @@ fi
 partprobe "$disk"
 udevadm settle
 boot=$(part 1) root=$(part 2)
+wipefs --all --force "$boot" "$root" 2>/dev/null || true
 mkfs.fat -F 32 -n "$([[ $firmware == uefi ]] && echo EFI || echo BOOT)" "$boot"
 mkfs.ext4 -F -L Ambrosia "$root"
 mount "$root" /mnt
@@ -127,16 +158,21 @@ mount --mkdir -o fmask=0077,dmask=0077 "$boot" /mnt/boot
 step "Installing Ambrosia"
 # pipewire-jack is named here so pacman doesn't pick jack2 for "jack" first.
 # plymouth is the picture while starting up (boot-picture, at the end).
-packages=(base linux linux-firmware sudo nano man-db pipewire-jack plymouth ambrosia-desktop)
+arch=$(uname -m)
+kernel_pkg=linux
+[[ "$arch" == aarch64 ]] && kernel_pkg=linux-aarch64
+packages=(base "$kernel_pkg" linux-firmware sudo nano man-db pipewire-jack plymouth ambrosia-desktop)
 grep -q GenuineIntel /proc/cpuinfo && packages+=(intel-ucode)
 grep -q AuthenticAMD /proc/cpuinfo && packages+=(amd-ucode)
-[[ $firmware == bios ]] && packages+=(syslinux)
+[[ $firmware == bios && "$arch" != aarch64 ]] && packages+=(syslinux)
 # Graphics drivers for what's in the machine (VGA and 3D controllers).
 gpus=$((lspci -mm -d ::0300; lspci -mm -d ::0302) 2>/dev/null || true)
 grep -q '"NVIDIA' <<<"$gpus" && packages+=(nvidia-open nvidia-utils)
 grep -q '"Intel' <<<"$gpus" && packages+=(vulkan-intel intel-media-driver)
 grep -qE '"(Advanced Micro Devices|AMD|ATI)' <<<"$gpus" && packages+=(vulkan-radeon)
-run_interruptible pacstrap -K /mnt "${packages[@]}"
+pacstrap_args=(-K)
+[[ -n "${AMBROSIA_PACSTRAP_CONF:-}" && -f "$AMBROSIA_PACSTRAP_CONF" ]] && pacstrap_args+=(-C "$AMBROSIA_PACSTRAP_CONF")
+run_interruptible pacstrap "${pacstrap_args[@]}" /mnt "${packages[@]}"
 genfstab -U /mnt >>/mnt/etc/fstab
 
 # Updates come from the hosted [ambrosia] repo (its address and key come with
@@ -157,7 +193,7 @@ grep -qx '\[ambrosia\]' /mnt/etc/pacman.conf || { echo "no [core] in the new pac
 # [ambrosia]'s Required would make Software Update drop Arch's unsigned
 # databases. pacman's own default, said outright for each (as in
 # packaging/ambrosia-keyring.install).
-sed -i '/^\[\(core\|extra\|multilib\)\]$/{n;/^SigLevel/!i\
+sed -i '/^\[\(core\|extra\|multilib\|alarm\|aur\)\]$/{n;/^SigLevel/!i\
 SigLevel = Required DatabaseOptional
 }' /mnt/etc/pacman.conf
 # The image's unsigned database would fail SigLevel = Required until the first
@@ -219,6 +255,8 @@ linux   /vmlinuz-linux
 initrd  /initramfs-linux.img
 options $options
 ENTRY
+elif [[ "$arch" == aarch64 ]]; then
+  echo "Skipping x86 BIOS syslinux on aarch64 non-UEFI target; x86_64 BIOS/UEFI boot requires x86_64 hardware/VM."
 else
   # syslinux, the new system's own: its loader into /boot/syslinux and the
   # partition's boot sector, its boot code into the disk's first sector
@@ -248,7 +286,10 @@ arch-chroot /mnt /usr/lib/ambrosia/boot-picture ||
 
 # pacstrap -K leaves the new keyring's gpg-agent running inside /mnt.
 gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all 2>/dev/null || true
+gpgconf --homedir /mnt//etc/pacman.d/gnupg --kill all 2>/dev/null || true
+kill_mnt_holders TERM
+sleep 0.2
 sync
-umount -R /mnt || umount -R --lazy /mnt
+umount -R /mnt || { kill_mnt_holders KILL; sleep 0.3; umount -R /mnt || umount -R --lazy /mnt; }
 mounted_target=0
 step "Done"
