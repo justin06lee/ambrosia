@@ -35,7 +35,9 @@ Window {
     property bool forceActive: false
     property bool forceFocus: false
     property int menusOpen: 0
-    readonly property bool looksActive: active || forceActive || menusOpen > 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
+    readonly property bool looksActive: active || forceActive || (menusOpen > 0 && menuOpenedWhileActive)
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled directly in true sRGB from live active macOS 27.3 Golden Gate compact NSSavePanel (Dark & Light).

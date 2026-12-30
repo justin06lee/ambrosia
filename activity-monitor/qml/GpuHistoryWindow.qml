@@ -16,10 +16,12 @@ Window {
     readonly property int utilBar: 24
 
     property int menusOpen: 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
     property bool shellOpen: false
     property bool keepOnTop: false
     property bool forceActive: false
-    readonly property bool looksActive: active || forceActive || menusOpen > 0 || shellOpen || App.active
+    readonly property bool looksActive: active || forceActive || (menusOpen > 0 && menuOpenedWhileActive) || shellOpen || App.active
     onActiveChanged: if (active) menusOpen = 0
 
     function toggleZoom() {

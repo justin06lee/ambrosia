@@ -18,8 +18,10 @@ Window {
     property var rows: []
 
     property int menusOpen: 0
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
     property bool shellOpen: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || shellOpen || App.active
     readonly property int corner: Look.infoRadius
     onActiveChanged: if (active) menusOpen = 0
 

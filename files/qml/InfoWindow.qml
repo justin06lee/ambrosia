@@ -16,7 +16,9 @@ Window {
     required property url startUrl
     readonly property url url: info.url
     property int menusOpen: 0
-    readonly property bool looksActive: active || menusOpen > 0 || App.active
+    property bool menuOpenedWhileActive: false
+    onMenusOpenChanged: { if (menusOpen <= 0) menuOpenedWhileActive = false; else if (active) menuOpenedWhileActive = true; }
+    readonly property bool looksActive: active || (menusOpen > 0 && menuOpenedWhileActive) || App.active
     onActiveChanged: if (active) menusOpen = 0
     readonly property Appearance appearance: Appearance {}
     readonly property int titleBar: 32
