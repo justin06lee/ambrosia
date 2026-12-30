@@ -448,4 +448,22 @@ sys.exit(rc)
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round AEJ: glass.cpp identifies Spotlight strictly via LayerShellV1 'ambrosia-search' scope, checks shell PID liveness, and caps capture at 600ms", () => {
+    const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
+    const glassH = readFileSync(join(ROOT, "glass/effect/glass.h"), "utf8");
+    const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+    // Must NEVER match generic >=640x480 Quickshell windows (Welcome/Installer/ForceQuit).
+    expect(glassCpp).not.toContain('frameGeometry().width() >= 640');
+    expect(glassCpp).toContain("LayerShellV1Interface::surfaceCreated");
+    expect(glassCpp).toContain('scope == QLatin1String("ambrosia-search")');
+    expect(glassCpp).toContain("m_searchSurfaces.contains(surf)");
+    expect(glassCpp).toContain("isShellAlive()");
+    expect(glassCpp).toContain("state != 'T' && state != 't' && state != 'Z'");
+    expect(glassCpp).toContain("m_searchCaptureTimer.start(600)");
+    expect(glassH).toContain("m_searchSurfaces");
+    expect(shellQml).toContain('printf "%s\\\\n" "$line" || break');
+    expect(shellQml).toContain("rm -f -- \"$fifo\"");
+    expect(shellQml).toContain("EXIT INT TERM HUP PIPE");
+  });
 });
