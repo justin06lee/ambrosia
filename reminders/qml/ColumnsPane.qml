@@ -444,7 +444,7 @@ Item {
                                             visible: !cardItem.editingThis
                                             width: parent.width
                                             wrapMode: Text.Wrap
-                                            text: cardItem.bangs + cardItem.modelData.title
+                                            text: (cardItem.bangs || "") + (cardItem.modelData.title || "")
                                             font.pixelSize: 13
                                             font.strikeout: cardItem.modelData.completed
                                             color: cardItem.modelData.completed ? Look.second : Look.text

@@ -130,6 +130,21 @@ int main(int argc, char **argv) {
         {"flagged", false},
         {"account", "Work"},
     });
+    // Round AEH: legacy message missing sender/preview/category/dateLabel (repro of aea-legacy-001)
+    msgs.append(QJsonObject{
+        {"id", "broken-from-only"},
+        {"mailbox", "inbox"},
+        {"from", "Upgrade Test <test@example.com>"},
+        {"subject", "AEA Legacy On My Mac Msg"},
+        {"body", "Body text   with   spaces"},
+        {"account", "On My Mac"},
+    });
+    // Round AEH: completely minimal / null-typed broken record
+    msgs.append(QJsonObject{
+        {"id", "broken-empty"},
+        {"sender", QJsonValue::Null},
+        {"subject", 42},
+    });
     QFile f(legacyDir + "/messages.json");
     if (!f.open(QIODevice::WriteOnly)) return 20;
     f.write(QJsonDocument(msgs).toJson());
@@ -138,12 +153,37 @@ int main(int argc, char **argv) {
     {
         MailStore legacy(legacyDir);
         const auto localHits = legacy.filtered("account:On My Computer", "all", "", false);
-        if (localHits.size() != 1 || localHits.first().toMap().value("id").toString() != "legacy-1") {
+        if (localHits.size() != 3) {
             std::fprintf(stderr, "legacy filtered size=%d\\n", int(localHits.size()));
             return 21;
         }
-        if (legacy.countFor("account:On My Computer", false) != 1) return 22;
-        if (legacy.countFor("account:On My Computer", true) != 1) return 23;
+        bool sawFromOnly = false, sawEmpty = false;
+        for (const QVariant &v : localHits) {
+            const QVariantMap m = v.toMap();
+            const QString id = m.value("id").toString();
+            const QString sender = m.value("sender").toString();
+            const QString subject = m.value("subject").toString();
+            if (sender.isEmpty() || sender == "undefined" || subject.isEmpty() || subject == "undefined") {
+                std::fprintf(stderr, "bad normalized fields for %s: sender=%s subject=%s\\n",
+                             id.toUtf8().constData(), sender.toUtf8().constData(), subject.toUtf8().constData());
+                return 27;
+            }
+            if (id == "broken-from-only") {
+                if (sender != "Upgrade Test") { std::fprintf(stderr, "expected Upgrade Test, got %s\\n", sender.toUtf8().constData()); return 28; }
+                if (m.value("preview").toString() != "Body text with spaces") return 29;
+                if (m.value("category").toString() != "primary") return 30;
+                sawFromOnly = true;
+            } else if (id == "broken-empty") {
+                if (sender != "Unknown Sender") { std::fprintf(stderr, "expected Unknown Sender, got %s\\n", sender.toUtf8().constData()); return 31; }
+                if (subject != "(No Subject)") return 32;
+                if (m.value("account").toString() != "On My Computer") return 33;
+                if (m.value("mailbox").toString() != "inbox") return 34;
+                sawEmpty = true;
+            }
+        }
+        if (!sawFromOnly || !sawEmpty) return 35;
+        if (legacy.countFor("account:On My Computer", false) != 3) return 22;
+        if (legacy.countFor("account:On My Computer", true) != 3) return 23;
         // Refused case: Work account stays isolated
         if (legacy.countFor("account:Work", false) != 1) return 24;
         // markAllRead("account:On My Computer") marks legacy "On My Mac" read without touching "Work"

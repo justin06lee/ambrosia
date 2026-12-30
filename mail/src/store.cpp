@@ -371,9 +371,68 @@ void MailStore::load()
     const QJsonArray arr = doc.array();
     m_messages.clear();
     m_messages.reserve(arr.size());
+    auto safeString = [](const QVariant &v) -> QString {
+        if (v.isNull() || !v.isValid())
+            return {};
+        const int t = v.typeId();
+        if (t == QMetaType::QString || t == QMetaType::QByteArray)
+            return v.toString();
+        return {};
+    };
+    auto senderFromAddress = [](const QString &from) -> QString {
+        const QString trimmed = from.trimmed();
+        if (trimmed.isEmpty())
+            return {};
+        const qsizetype lt = trimmed.indexOf(QLatin1Char('<'));
+        if (lt > 0) {
+            QString name = trimmed.left(lt).trimmed();
+            if (name.size() >= 2 && name.startsWith(QLatin1Char('"')) && name.endsWith(QLatin1Char('"')))
+                name = name.mid(1, name.size() - 2).trimmed();
+            if (!name.isEmpty())
+                return name;
+        }
+        return trimmed;
+    };
     for (const QJsonValue &v : arr) {
-        if (v.isObject())
-            m_messages.append(v.toObject().toVariantMap());
+        if (!v.isObject())
+            continue;
+        QVariantMap m = v.toObject().toVariantMap();
+        const QString from = safeString(m.value(QStringLiteral("from"))).trimmed();
+        QString sender = safeString(m.value(QStringLiteral("sender"))).trimmed();
+        if (sender.isEmpty())
+            sender = senderFromAddress(from);
+        if (sender.isEmpty())
+            sender = QStringLiteral("Unknown Sender");
+        m.insert(QStringLiteral("sender"), sender);
+        m.insert(QStringLiteral("from"), from);
+
+        QString subject = safeString(m.value(QStringLiteral("subject"))).trimmed();
+        if (subject.isEmpty())
+            subject = QStringLiteral("(No Subject)");
+        m.insert(QStringLiteral("subject"), subject);
+
+        const QString body = safeString(m.value(QStringLiteral("body")));
+        m.insert(QStringLiteral("body"), body);
+        QString preview = safeString(m.value(QStringLiteral("preview"))).trimmed();
+        if (preview.isEmpty() && !body.isEmpty())
+            preview = body.simplified().left(140);
+        m.insert(QStringLiteral("preview"), preview);
+
+        m.insert(QStringLiteral("to"), safeString(m.value(QStringLiteral("to"))));
+        m.insert(QStringLiteral("cc"), safeString(m.value(QStringLiteral("cc"))));
+        m.insert(QStringLiteral("bcc"), safeString(m.value(QStringLiteral("bcc"))));
+        m.insert(QStringLiteral("dateLabel"), safeString(m.value(QStringLiteral("dateLabel"))));
+        const QString mailbox = safeString(m.value(QStringLiteral("mailbox"))).trimmed();
+        m.insert(QStringLiteral("mailbox"), mailbox.isEmpty() ? QStringLiteral("inbox") : mailbox);
+        const QString category = safeString(m.value(QStringLiteral("category"))).trimmed();
+        m.insert(QStringLiteral("category"), category.isEmpty() ? QStringLiteral("primary") : category);
+        const QString account = safeString(m.value(QStringLiteral("account"))).trimmed();
+        m.insert(QStringLiteral("account"), account.isEmpty() ? QStringLiteral("On My Computer") : account);
+        if (!m.contains(QStringLiteral("read")))
+            m.insert(QStringLiteral("read"), false);
+        if (!m.contains(QStringLiteral("flagged")))
+            m.insert(QStringLiteral("flagged"), false);
+        m_messages.append(m);
     }
     invalidateIndex();
 }

@@ -2306,7 +2306,7 @@ Item {
                         y: 5
                         width: parent.width - 12 - nWhen.implicitWidth - 8
                         elide: Text.ElideRight
-                        text: nRow.modelData.title
+                        text: nRow.modelData.title || "Untitled Note"
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                         color: Theme.color.label.primary
@@ -2314,7 +2314,7 @@ Item {
                     Label {
                         id: nWhen
                         anchors { right: parent.right; rightMargin: 6; baseline: nTitle.baseline }
-                        text: nRow.modelData.when
+                        text: nRow.modelData.when || ""
                         font.pixelSize: 10
                         font.features: ({ "tnum": 1 })
                         color: Theme.color.label.secondary
@@ -2324,7 +2324,7 @@ Item {
                         y: 20
                         width: parent.width - 12
                         elide: Text.ElideRight
-                        text: nRow.modelData.snippet !== "" ? (nRow.modelData.folder + " · " + nRow.modelData.snippet) : nRow.modelData.folder
+                        text: (nRow.modelData.snippet || "") !== "" ? ((nRow.modelData.folder || "") + " · " + nRow.modelData.snippet) : (nRow.modelData.folder || "")
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
                     }
@@ -2504,7 +2504,7 @@ Item {
                         y: 5
                         width: parent.width - x - mWhen.implicitWidth - 14
                         elide: Text.ElideRight
-                        text: mRow.modelData.sender
+                        text: mRow.modelData.sender || "Unknown Sender"
                         font.pixelSize: 12
                         font.weight: mRow.modelData.unread ? Font.Bold : Font.DemiBold
                         color: Theme.color.label.primary
@@ -2512,7 +2512,7 @@ Item {
                     Label {
                         id: mWhen
                         anchors { right: parent.right; rightMargin: 6; baseline: mSender.baseline }
-                        text: mRow.modelData.when
+                        text: mRow.modelData.when || ""
                         font.pixelSize: 10
                         font.features: ({ "tnum": 1 })
                         color: Theme.color.label.secondary
@@ -2522,9 +2522,9 @@ Item {
                         y: 21
                         width: parent.width - x - 6
                         elide: Text.ElideRight
-                        text: mRow.modelData.preview !== ""
-                            ? (mRow.modelData.subject + " — " + mRow.modelData.preview)
-                            : mRow.modelData.subject
+                        text: (mRow.modelData.preview || "") !== ""
+                            ? ((mRow.modelData.subject || "(No Subject)") + " — " + mRow.modelData.preview)
+                            : (mRow.modelData.subject || "(No Subject)")
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
                     }

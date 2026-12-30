@@ -858,7 +858,7 @@ Item {
                             width: dupCol.width
                             spacing: 3
                             Label {
-                                text: modelData.family + " — " + modelData.style
+                                text: (modelData.family || "Unknown Font") + (modelData.style ? (" — " + modelData.style) : "")
                                 textFormat: Text.PlainText
                                 font.pixelSize: 12
                                 font.weight: 600

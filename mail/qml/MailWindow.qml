@@ -1991,7 +1991,7 @@ Window {
                         x: 28; y: 9
                         width: parent.width - 104
                         elide: Text.ElideRight
-                        text: (vip ? "★ " : "") + mRow.modelData.sender
+                        text: (vip ? "★ " : "") + (mRow.modelData.sender || mRow.modelData.from || "Unknown Sender")
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: win.parsedListFont.size; font.weight: (mRow.unread && Prefs.boldUnread) ? Font.ExtraBold : Font.Bold
                         color: Look.ink
@@ -2012,7 +2012,7 @@ Window {
                         x: 28; y: 27
                         width: parent.width - 54
                         elide: Text.ElideRight
-                        text: mRow.modelData.subject
+                        text: mRow.modelData.subject || "(No Subject)"
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1); font.weight: (mRow.unread && Prefs.boldUnread) ? Font.Bold : Font.Medium
                         color: Look.ink
@@ -2394,7 +2394,7 @@ Window {
                             color: Look.accent
                             Text {
                                 anchors.centerIn: parent
-                                text: (win.currentMsg.sender || "M").slice(0, 2).toUpperCase()
+                                text: (win.currentMsg.sender || win.currentMsg.from || "M").slice(0, 2).toUpperCase()
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                                 color: "#ffffff"
@@ -2407,7 +2407,7 @@ Window {
                             spacing: 2
                             Text {
                                 text: {
-                                    const s = win.currentMsg.sender || "";
+                                    const s = win.currentMsg.sender || win.currentMsg.from || "Unknown Sender";
                                     const f = win.currentMsg.from || "";
                                     return (!Prefs.smartAddresses && f !== "" && f !== s) ? (s + " <" + f + ">") : s;
                                 }
@@ -2417,7 +2417,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                text: win.currentMsg.subject || ""
+                                text: win.currentMsg.subject || "(No Subject)"
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                                 color: Look.ink

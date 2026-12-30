@@ -988,7 +988,7 @@ Window {
                             Item {
                                 width: parent.width; height: 18
                                 Text {
-                                    text: modelData.name
+                                    text: modelData.name || "Unknown"
                                     textFormat: Text.PlainText
                                     width: parent.width - timeLbl.implicitWidth - 8
                                     elide: Text.ElideRight
@@ -1772,7 +1772,7 @@ Window {
                                     spacing: 6
                                     Text {
                                         width: parent.width
-                                        text: modelData.text
+                                        text: modelData.text || ""
                                         textFormat: Text.PlainText
                                         wrapMode: Text.Wrap
                                         font.family: Theme.uiFont; font.pixelSize: 13
