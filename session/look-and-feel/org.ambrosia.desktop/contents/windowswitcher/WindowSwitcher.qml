@@ -18,6 +18,7 @@ KWin.TabBoxSwitcher {
     id: tabBox
 
     Binding { target: Theme; property: "reduceMotion"; value: Kirigami.Units.longDuration === 0 }
+    property string savedAccent: ""
 
     function loadA11yPrefs() {
         try {
@@ -36,6 +37,11 @@ KWin.TabBoxSwitcher {
                     if (typeof data.showBorders === "boolean") Theme.showBorders = data.showBorders;
                     if (typeof data.glassTint === "number" && Number.isFinite(data.glassTint))
                         Theme.glassTint = Math.max(0, Math.min(1, data.glassTint));
+                    if (typeof data.accent === "string") {
+                        const a = data.accent.toLowerCase();
+                        if (["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"].includes(a))
+                            tabBox.savedAccent = a;
+                    }
                 } catch (e) {}
             };
             xhr.send();
@@ -194,6 +200,8 @@ KWin.TabBoxSwitcher {
                 target: Theme
                 property: "accentName"
                 value: {
+                    if (tabBox.savedAccent !== "")
+                        return tabBox.savedAccent;
                     const want = system.highlight;
                     let best = "blue", distance = 1e9;
                     for (const name of ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]) {
@@ -231,7 +239,8 @@ KWin.TabBoxSwitcher {
                 tiledOf: entry => tabBox.tiled(windows, entry.windowId)
                 badgeOf: entry => saidBy(entry.windowId)?.count ?? 0
                 progressOf: entry => saidBy(entry.windowId)?.progress ?? -1
-                hiddenOf: entry => tabBox.isHidden(windows, entry.windowId)
+                // macOS Cmd-Tab renders running apps at full opacity even when minimised.
+                hiddenOf: entry => false
                 icon: Kirigami.Icon {
                     anchors.fill: parent
                     // (A row on its way out has no entry any more.)

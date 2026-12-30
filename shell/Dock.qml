@@ -402,9 +402,11 @@ PanelWindow {
                     progress: Badges.progress(appId)
                     liveGraph: (appId === "org.ambrosia.activitymonitor" && hasWindows && Badges.activityDock && Badges.activityDock.mode && Badges.activityDock.mode !== "icon") ? Badges.activityDock : null
                     readonly property bool hasWindows: model.IsWindow === true || (model.ChildCount ?? 0) > 0
+                    readonly property bool allMinimized: hasWindows && model.IsMinimized === true
                     // Finder (Files) always carries its running indicator dot on macOS.
                     running: anchored || hasWindows
-                    dimmed: hasWindows && model.IsMinimized === true
+                    // macOS never fades Dock icons for minimised apps (nor hidden apps by default).
+                    dimmed: false
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
                     highlighted: appDrop.containsDrag
@@ -463,7 +465,7 @@ PanelWindow {
                         const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
                         const running = appItem.hasWindows;
                         const anchored = appItem.anchored;
-                        const dimmed = appItem.dimmed;
+                        const allMinimized = appItem.allMinimized;
                         const appName = appItem.name;
                         dock.openMenu(appItem, () => {
                             const showAlt = alt || Popups.optionHeld;
@@ -589,7 +591,7 @@ PanelWindow {
                                         items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
                                     }
                                 } else {
-                                    items.push({ text: dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
+                                    items.push({ text: allMinimized ? "Show" : "Hide", action: () => Apps.hideRow(row) });
                                     items.push({ text: "Quit", action: () => Apps.quit(row) });
                                 }
                             }

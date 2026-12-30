@@ -19,6 +19,9 @@ interface MockWindow {
     minimized: boolean;
     fullScreen: boolean;
     skipTaskbar: boolean;
+    skipSwitcher: boolean;
+    onAllDesktops: boolean;
+    onAllDesktopsToggles: boolean[];
     resizeable: boolean;
     minSize: { width: number; height: number };
     maxSize: { width: number; height: number };
@@ -63,6 +66,15 @@ function makeWindow(opts: {
         minimized: false,
         fullScreen: false,
         skipTaskbar: false,
+        skipSwitcher: false,
+        onAllDesktopsToggles: [],
+        get onAllDesktops() {
+            return (this as any)._onAllDesktops ?? false;
+        },
+        set onAllDesktops(v: boolean) {
+            (this as any)._onAllDesktops = v;
+            this.onAllDesktopsToggles.push(v);
+        },
         resizeable: opts.resizeable ?? !(maxW === opts.minW && maxH === opts.minH),
         minSize: { width: opts.minW, height: opts.minH },
         maxSize: { width: maxW, height: maxH },
@@ -319,5 +331,52 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(filesSvc).toContain("ambrosia-menuview.service");
         const menuBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
         expect(menuBar).toContain('Apps.activeName === "Files" && bar.appTitles.length === 0');
+    });
+
+    test("Round ADS: login-restored minimized windows seed FocusChain without un-minimizing, Dock never dims minimized icons, and Cmd-Tab spans all Spaces", () => {
+        const area: Rect = { x: 0, y: 28, width: 1440, height: 792 };
+        const env = loadTilesScript(area, []);
+
+        // Login-restored minimized app window gets seeded into FocusChain via onAllDesktops toggle
+        // while preserving its desktops list, staying minimized, and never stealing activeWindow.
+        const notesMin = makeWindow({ id: "notes-min", minW: 640, minH: 420 });
+        notesMin.minimized = true;
+        notesMin.desktops = [2];
+        env.windows.push(notesMin);
+        env.workspace.activeWindow = null;
+        env.workspace.windowAdded.emit(notesMin);
+        env.flushTimers();
+        expect(notesMin.onAllDesktopsToggles).toEqual([true, false]);
+        expect(notesMin.onAllDesktops).toBe(false);
+        expect(notesMin.desktops).toEqual([2]);
+        expect(notesMin.minimized).toBe(true);
+        expect(env.workspace.activeWindow).toBeNull();
+
+        // Refused cases: non-minimized window and skipSwitcher minimized window are not toggled.
+        const openWin = makeWindow({ id: "mail-open", minW: 880, minH: 520 });
+        env.windows.push(openWin);
+        env.workspace.windowAdded.emit(openWin);
+        const skipWin = makeWindow({ id: "skip-min", minW: 400, minH: 300 });
+        skipWin.minimized = true;
+        skipWin.skipSwitcher = true;
+        env.windows.push(skipWin);
+        env.workspace.windowAdded.emit(skipWin);
+        env.flushTimers();
+        expect(openWin.onAllDesktopsToggles).toEqual([]);
+        expect(skipWin.onAllDesktopsToggles).toEqual([]);
+
+        // Dock never dims minimized icons; context menu still uses allMinimized for Show/Hide.
+        const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
+        expect(dockQml).toContain("dimmed: false");
+        expect(dockQml).toContain("allMinimized: hasWindows && model.IsMinimized === true");
+        expect(dockQml).toContain('allMinimized ? "Show" : "Hide"');
+        expect(dockQml).not.toContain("dimmed: hasWindows && model.IsMinimized === true");
+
+        // WindowSwitcher shows all apps across Spaces at full opacity and reads saved accent.
+        const kwinrc = readFileSync(join(ROOT, "session/xdg/kwinrc"), "utf8");
+        expect(kwinrc).toContain("DesktopMode=0");
+        const swQml = readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/WindowSwitcher.qml"), "utf8");
+        expect(swQml).toContain("hiddenOf: entry => false");
+        expect(swQml).toContain("tabBox.savedAccent");
     });
 });
