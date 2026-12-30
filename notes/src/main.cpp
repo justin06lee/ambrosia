@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
@@ -23,6 +24,7 @@ int main(int argc, char *argv[])
     // platform's.
     KitPlacing placing(argc, argv, "org.ambrosia.notes");
     QApplication app(argc, argv);
+    kitInstallTranslator(&app, QStringLiteral("ambrosia-notes"));
     takeFirstShortcutId(&app);
     kitScrolling(&app);
     kitPlacing(&app);

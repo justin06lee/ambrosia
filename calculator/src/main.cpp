@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "app.h"
@@ -16,6 +17,7 @@ int main(int argc, char *argv[])
     qputenv("QT_NO_SYNTHESIZED_BOLD", "1");
     KitPlacing placing(argc, argv, "org.ambrosia.calculator");
     QApplication app(argc, argv);
+    kitInstallTranslator(&app, QStringLiteral("ambrosia-calculator"));
     takeFirstShortcutId(&app);
     kitPlacing(&app);
     kitAwaitMenuBar();

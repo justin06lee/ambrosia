@@ -165,8 +165,8 @@ Item {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: toolbar.window.invitations.length > 0
-                        ? ("Invitations (" + toolbar.window.invitations.length + ")")
-                        : "Invitations"
+                        ? (qsTr("Invitations") + " (" + toolbar.window.invitations.length + ")")
+                        : qsTr("Invitations")
                     font.pixelSize: 12
                     font.weight: 600
                     color: Look.text
@@ -174,7 +174,7 @@ Item {
                 Label {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Import .ics…"
+                    text: qsTr("Import .ics…")
                     font.pixelSize: 11
                     color: Theme.accent.bg
                     MouseArea {
@@ -193,7 +193,7 @@ Item {
                 height: 46
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                text: "No Invitations"
+                text: qsTr("No Invitations")
                 font.pixelSize: 13
                 color: Look.second
             }
@@ -253,9 +253,9 @@ Item {
                                 spacing: 6
                                 Repeater {
                                     model: [
-                                        { label: "Decline", status: "DECLINED" },
-                                        { label: "Maybe", status: "TENTATIVE" },
-                                        { label: "Accept", status: "ACCEPTED" }
+                                        { label: qsTr("Decline"), status: "DECLINED" },
+                                        { label: qsTr("Maybe"), status: "TENTATIVE" },
+                                        { label: qsTr("Accept"), status: "ACCEPTED" }
                                     ]
                                     Rectangle {
                                         id: respBtn
@@ -308,7 +308,7 @@ Item {
     // The views.
     Capsule {
         id: switcher
-        readonly property var views: [{ key: "day", name: "Day" }, { key: "week", name: "Week" }, { key: "month", name: "Month" }, { key: "year", name: "Year" }]
+        readonly property var views: [{ key: "day", name: qsTr("Day") }, { key: "week", name: qsTr("Week") }, { key: "month", name: qsTr("Month") }, { key: "year", name: qsTr("Year") }]
         readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
         x: Math.max(add.x + Look.control + 12, Math.round((toolbar.width - width) / 2 * 2) / 2)
         y: Look.circleY
@@ -443,7 +443,7 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
-                    text: "Search"
+                    text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
                 MouseArea {

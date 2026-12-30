@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="ko_KR">
+<context>
+    <name>Ambrosia</name>
+    <message><source>About Reminders</source><translation>Reminders에 관하여</translation></message>
+    <message><source>Add List</source><translation>목록 추가</translation></message>
+    <message><source>Add Tag…</source><translation>태그 추가…</translation></message>
+    <message><source>All</source><translation>모두</translation></message>
+    <message><source>Any</source><translation>일부</translation></message>
+    <message><source>Categorize Groceries Now</source><translation>장보기 항목 지금 분류</translation></message>
+    <message><source>Close</source><translation>닫기</translation></message>
+    <message><source>Columns</source><translation>열</translation></message>
+    <message><source>Completed</source><translation>완료됨</translation></message>
+    <message><source>Copy</source><translation>복사하기</translation></message>
+    <message><source>Create Smart List…</source><translation>스마트 목록 생성…</translation></message>
+    <message><source>Creation Date</source><translation>생성일</translation></message>
+    <message><source>Cut</source><translation>오려두기</translation></message>
+    <message><source>Delete</source><translation>삭제</translation></message>
+    <message><source>Due Date</source><translation>마감일</translation></message>
+    <message><source>Edit</source><translation>편집</translation></message>
+    <message><source>Enter Full Screen</source><translation>전체 화면 시작</translation></message>
+    <message><source>Exit Full Screen</source><translation>전체 화면 종료</translation></message>
+    <message><source>Export List</source><translation>목록 내보내기</translation></message>
+    <message><source>Export List…</source><translation>목록 내보내기…</translation></message>
+    <message><source>File</source><translation>파일</translation></message>
+    <message><source>Flag</source><translation>깃발</translation></message>
+    <message><source>Flagged</source><translation>깃발 표시됨</translation></message>
+    <message><source>Go to Smart List</source><translation>스마트 목록으로 이동</translation></message>
+    <message><source>Groceries (Auto-Categorize)</source><translation>장보기 목록(자동 분류)</translation></message>
+    <message><source>Group by Time</source><translation>시간별 그룹화</translation></message>
+    <message><source>Hide All Subtasks</source><translation>모든 하위 작업 가리기</translation></message>
+    <message><source>Hide Completed</source><translation>완료된 항목 가리기</translation></message>
+    <message><source>Hide Sidebar</source><translation>사이드바 가리기</translation></message>
+    <message><source>High</source><translation>높음</translation></message>
+    <message><source>Import Reminders</source><translation>미리 알림 가져오기</translation></message>
+    <message><source>Import…</source><translation>가져오기…</translation></message>
+    <message><source>List</source><translation>목록</translation></message>
+    <message><source>List Type</source><translation>목록 유형</translation></message>
+    <message><source>Low</source><translation>낮음</translation></message>
+    <message><source>Manual</source><translation>수동</translation></message>
+    <message><source>Mark All Overdue to Today</source><translation>기한이 지난 항목 모두 오늘로 표시</translation></message>
+    <message><source>Mark Due Date As</source><translation>마감일 표시</translation></message>
+    <message><source>Mark as Completed</source><translation>완료됨으로 표시</translation></message>
+    <message><source>Mark as Incomplete</source><translation>완료되지 않음으로 표시</translation></message>
+    <message><source>Match:</source><translation>일치:</translation></message>
+    <message><source>Medium</source><translation>중간</translation></message>
+    <message><source>Minimize</source><translation>최소화</translation></message>
+    <message><source>My Lists</source><translation>나의 목록</translation></message>
+    <message><source>New Group</source><translation>새로운 그룹</translation></message>
+    <message><source>New List</source><translation>새로운 목록</translation></message>
+    <message><source>New Reminder</source><translation>새로운 미리 알림</translation></message>
+    <message><source>New Section</source><translation>새로운 섹션</translation></message>
+    <message><source>New Smart List…</source><translation>새로운 스마트 목록…</translation></message>
+    <message><source>Next Week</source><translation>다음 주</translation></message>
+    <message><source>No Reminders</source><translation>미리 알림 없음</translation></message>
+    <message><source>No Results</source><translation>결과 없음</translation></message>
+    <message><source>None</source><translation>없음</translation></message>
+    <message><source>Paste</source><translation>붙여넣기</translation></message>
+    <message><source>Print…</source><translation>프린트…</translation></message>
+    <message><source>Priority</source><translation>우선 순위</translation></message>
+    <message><source>Save as Template…</source><translation>템플릿으로 저장…</translation></message>
+    <message><source>Scheduled</source><translation>예정됨</translation></message>
+    <message><source>Search</source><translation>검색</translation></message>
+    <message><source>Select All</source><translation>전체 선택</translation></message>
+    <message><source>Settings…</source><translation>설정…</translation></message>
+    <message><source>Share</source><translation>공유</translation></message>
+    <message><source>Show All Subtasks</source><translation>모든 하위 작업 보기</translation></message>
+    <message><source>Show Completed</source><translation>완료된 항목 보기</translation></message>
+    <message><source>Show Info</source><translation>정보 보기</translation></message>
+    <message><source>Show Sidebar</source><translation>사이드바 보기</translation></message>
+    <message><source>Show Smart List</source><translation>스마트 목록 보기</translation></message>
+    <message><source>Sort By</source><translation>다음으로 정렬</translation></message>
+    <message><source>Speech</source><translation>말하기</translation></message>
+    <message><source>Standard</source><translation>표준</translation></message>
+    <message><source>Start Speaking</source><translation>말하기 시작</translation></message>
+    <message><source>Stop Speaking</source><translation>말하기 중단</translation></message>
+    <message><source>Tags</source><translation>태그</translation></message>
+    <message><source>This Weekend</source><translation>이번 주말</translation></message>
+    <message><source>Title</source><translation>제목</translation></message>
+    <message><source>Today</source><translation>오늘</translation></message>
+    <message><source>Tomorrow</source><translation>내일</translation></message>
+    <message><source>View</source><translation>보기</translation></message>
+    <message><source>View Templates…</source><translation>템플릿 보기…</translation></message>
+    <message><source>Window</source><translation>윈도우</translation></message>
+    <message><source>Zoom</source><translation>확대/축소</translation></message>
+    <message><source>as Columns</source><translation>계층</translation></message>
+    <message><source>as List</source><translation>목록</translation></message>
+    <message>
+        <source>Morning</source>
+        <translation>오전</translation>
+    </message>
+    <message>
+        <source>Afternoon</source>
+        <translation>오후</translation>
+    </message>
+    <message>
+        <source>Tonight</source>
+        <translation>오늘 밤</translation>
+    </message>
+</context>
+</TS>

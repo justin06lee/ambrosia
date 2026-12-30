@@ -221,7 +221,7 @@ Item {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "No Highlights"
+                text: qsTr("No Highlights")
                 style: Theme.text.headline
                 color: Theme.color.label.secondary
             }
@@ -353,7 +353,7 @@ Item {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "No Bookmarks"
+                text: qsTr("No Bookmarks")
                 style: Theme.text.headline
                 color: Theme.color.label.secondary
             }

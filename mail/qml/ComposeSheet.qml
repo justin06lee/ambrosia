@@ -357,7 +357,7 @@ Rectangle {
             Item {
                 width: parent.width; height: 28
                 Text {
-                    text: "New Message"
+                    text: qsTr("New Message")
                     font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                     color: Look.ink
                     anchors.verticalCenter: parent.verticalCenter
@@ -403,7 +403,7 @@ Rectangle {
                         border.color: Look.fieldRim
                         Text {
                             anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                            text: "Send"
+                            text: qsTr("Send")
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering
                         }
                         MouseArea {
@@ -471,7 +471,7 @@ Rectangle {
             }
 
             FieldRow {
-                id: toRow; label: "To:"; warning: sheet.hasExternalAddress(text); property alias text: toRow.input.text
+                id: toRow; label: qsTr("To:"); warning: sheet.hasExternalAddress(text); property alias text: toRow.input.text
                 onAccepted: {
                     if (contactDrop.matches.length > 0 && toRow.text.trim() !== contactDrop.matches[0].email)
                         toRow.input.text = contactDrop.matches[0].email;
@@ -533,7 +533,7 @@ Rectangle {
             }
             FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
             FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
-            FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text; onAccepted: bodyEdit.forceActiveFocus() }
+            FieldRow { id: subjRow; label: qsTr("Subject:"); property alias text: subjRow.input.text; onAccepted: bodyEdit.forceActiveFocus() }
             Item {
                 id: fromRow
                 objectName: "composeFromRow"
@@ -545,7 +545,7 @@ Rectangle {
                     id: fromLbl
                     width: 62
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "From:"
+                    text: qsTr("From:")
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary
                     renderType: Text.NativeRendering
                 }

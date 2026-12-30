@@ -16,14 +16,14 @@ Item {
     // The middle of the button it hangs from.
     property real center: 0
     readonly property var kinds: [
-        { kind: "title", text: "Title", size: 21, weight: 800 },
-        { kind: "heading", text: "Heading", size: 16.5, weight: 700 },
-        { kind: "subheading", text: "Subheading", size: 14, weight: 700 },
-        { kind: "body", text: "Body", size: 14, weight: 400 },
-        { kind: "mono", text: "Monostyled", size: 13, weight: 400, mono: true },
-        { kind: "bullet", text: "• Bulleted List", size: 14, weight: 400 },
-        { kind: "dash", text: "– Dashed List", size: 14, weight: 400 },
-        { kind: "number", text: "1. Numbered List", size: 14, weight: 400 },
+        { kind: "title", text: qsTr("Title"), size: 21, weight: 800 },
+        { kind: "heading", text: qsTr("Heading"), size: 16.5, weight: 700 },
+        { kind: "subheading", text: qsTr("Subheading"), size: 14, weight: 700 },
+        { kind: "body", text: qsTr("Body"), size: 14, weight: 400 },
+        { kind: "mono", text: qsTr("Monostyled"), size: 13, weight: 400, mono: true },
+        { kind: "bullet", text: "• " + qsTr("Bulleted List"), size: 14, weight: 400 },
+        { kind: "dash", text: "– " + qsTr("Dashed List"), size: 14, weight: 400 },
+        { kind: "number", text: "1. " + qsTr("Numbered List"), size: 14, weight: 400 },
     ]
     readonly property var highlightSwatches: [
         { key: "purple", label: "Purple", dot: Look.dark ? "#c77dff" : "#af52de" },
@@ -255,7 +255,7 @@ Item {
             Label {
                 x: Look.formatTextX + 4
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Block Quote"
+                text: qsTr("Block Quote")
                 font.pixelSize: 14
                 font.weight: 500
                 color: Look.title

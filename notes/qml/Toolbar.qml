@@ -86,7 +86,7 @@ Item {
             y: Look.listTitleBase - baselineOffset
             width: parent.width
             elide: Text.ElideRight
-            text: toolbar.window.searching && toolbar.window.query.trim() !== "" ? "Search" : toolbar.window.folderTitle
+            text: toolbar.window.searching && toolbar.window.query.trim() !== "" ? qsTr("Search") : qsTr(toolbar.window.folderTitle)
             font.pixelSize: 13
             font.weight: 700
             color: toolbar.front ? Look.title : Look.titleInactive
@@ -343,7 +343,7 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
-                    text: "Search"
+                    text: qsTr("Search")
                     color: Look.subtitle
                 }
                 MouseArea {
@@ -397,11 +397,11 @@ Item {
         id: optionsMenu
         onAboutToShow: toolbar.window.menusOpen += 1
         onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
-        Tick { text: "Sort by Date Edited"; checked: Prefs.sortBy === "edited"; onTriggered: Prefs.sortBy = "edited" }
-        Tick { text: "Sort by Date Created"; checked: Prefs.sortBy === "created"; onTriggered: Prefs.sortBy = "created" }
-        Tick { text: "Sort by Title"; checked: Prefs.sortBy === "title"; onTriggered: Prefs.sortBy = "title" }
+        Tick { text: qsTr("Sort by Date Edited"); checked: Prefs.sortBy === "edited"; onTriggered: Prefs.sortBy = "edited" }
+        Tick { text: qsTr("Sort by Date Created"); checked: Prefs.sortBy === "created"; onTriggered: Prefs.sortBy = "created" }
+        Tick { text: qsTr("Sort by Title"); checked: Prefs.sortBy === "title"; onTriggered: Prefs.sortBy = "title" }
         Platform.MenuSeparator {}
-        Tick { text: "Group Notes by Date"; checked: Prefs.grouped; enabled: Prefs.sortBy !== "title"; onTriggered: Prefs.grouped = !Prefs.grouped }
+        Tick { text: qsTr("Group Notes by Date"); checked: Prefs.grouped; enabled: Prefs.sortBy !== "title"; onTriggered: Prefs.grouped = !Prefs.grouped }
     }
     Platform.Menu {
         id: shareMenu

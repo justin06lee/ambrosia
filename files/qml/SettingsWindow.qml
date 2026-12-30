@@ -343,7 +343,7 @@ PreferencesWindow {
                                 width: 262
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: page.editing !== row.name
-                                text: row.name
+                                text: row.modelData.label ?? Tags.displayName(row.name)
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: row.lit ? Theme.accent.fg : settings.colors.label.primary

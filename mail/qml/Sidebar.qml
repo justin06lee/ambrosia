@@ -242,15 +242,15 @@ Item {
                 width: parent.width
                 spacing: 1
 
-                SectionHead { text: "Favorites"; topPadding: 2 }
-                BoxRow { key: "inbox";   iconName: "inbox";   label: "Inbox";      badgeCount: (sidebar.rev, MailStore.countFor("inbox", true)) }
-                BoxRow { key: "vip";     iconName: "flag";    label: "VIPs";       badgeCount: (sidebar.rev, MailStore.countFor("vip", true)) }
-                BoxRow { key: "drafts";  iconName: "drafts";  label: "All Drafts"; badgeCount: (sidebar.rev, MailStore.countFor("drafts", false)) }
-                BoxRow { key: "sent";    iconName: "sent";    label: "Sent";       badgeCount: 0 }
-                BoxRow { key: "flagged"; iconName: "flag";    label: "Flagged";    badgeCount: (sidebar.rev, MailStore.countFor("flagged", false)) }
-                BoxRow { key: "archive"; iconName: "archive"; label: "Archive";    badgeCount: 0 }
-                BoxRow { key: "junk";    iconName: "junk";    label: "Junk";       badgeCount: 0 }
-                BoxRow { key: "trash";   iconName: "trash";   label: "Trash";      badgeCount: 0 }
+                SectionHead { text: qsTr("Favorites"); topPadding: 2 }
+                BoxRow { key: "inbox";   iconName: "inbox";   label: qsTr("Inbox");      badgeCount: (sidebar.rev, MailStore.countFor("inbox", true)) }
+                BoxRow { key: "vip";     iconName: "flag";    label: qsTr("VIPs");       badgeCount: (sidebar.rev, MailStore.countFor("vip", true)) }
+                BoxRow { key: "drafts";  iconName: "drafts";  label: qsTr("All Drafts"); badgeCount: (sidebar.rev, MailStore.countFor("drafts", false)) }
+                BoxRow { key: "sent";    iconName: "sent";    label: qsTr("Sent");       badgeCount: 0 }
+                BoxRow { key: "flagged"; iconName: "flag";    label: qsTr("Flagged");    badgeCount: (sidebar.rev, MailStore.countFor("flagged", false)) }
+                BoxRow { key: "archive"; iconName: "archive"; label: qsTr("Archive");    badgeCount: 0 }
+                BoxRow { key: "junk";    iconName: "junk";    label: qsTr("Junk");       badgeCount: 0 }
+                BoxRow { key: "trash";   iconName: "trash";   label: qsTr("Trash");      badgeCount: 0 }
                 Repeater {
                     model: sidebar.extraFavorites
                     BoxRow {
@@ -262,7 +262,7 @@ Item {
                     }
                 }
 
-                SectionHead { text: "Smart Mailboxes" }
+                SectionHead { text: qsTr("Smart Mailboxes") }
                 BoxRow { key: "unread";  iconName: "inbox";   label: "Unread";     badgeCount: (sidebar.rev, MailStore.countFor("unread", true)) }
                 Repeater {
                     model: sidebar.smartMailboxes
@@ -275,8 +275,8 @@ Item {
                     }
                 }
 
-                SectionHead { text: "On My Computer" }
-                BoxRow { key: "account:On My Computer"; iconName: "folder"; label: "On My Computer"; badgeCount: (sidebar.rev, MailStore.countFor("account:On My Computer", false)) }
+                SectionHead { text: qsTr("On My Computer") }
+                BoxRow { key: "account:On My Computer"; iconName: "folder"; label: qsTr("On My Computer"); badgeCount: (sidebar.rev, MailStore.countFor("account:On My Computer", false)) }
 
                 Repeater {
                     model: sidebar.customMailboxes
@@ -312,7 +312,7 @@ Item {
                 color: addM.containsMouse ? Look.hoverRow : "transparent"
                 Text {
                     anchors.centerIn: parent
-                    text: "+ Add Account…"
+                    text: qsTr("+ Add Account…")
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.accent
                     renderType: Text.NativeRendering

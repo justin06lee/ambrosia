@@ -25,10 +25,24 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
     const catalogs = [
         { name: "shell-ko", lang: "ko_KR", file: "translations/ambrosia-shell_ko.ts", minCount: 220 },
         { name: "settings-ko", lang: "ko_KR", file: "translations/ambrosia-settings_ko.ts", minCount: 200 },
-        { name: "files-ko", lang: "ko_KR", file: "translations/ambrosia-files_ko.ts", minCount: 80 },
+        { name: "files-ko", lang: "ko_KR", file: "translations/ambrosia-files_ko.ts", minCount: 90 },
+        { name: "notes-ko", lang: "ko_KR", file: "translations/ambrosia-notes_ko.ts", minCount: 120 },
+        { name: "textedit-ko", lang: "ko_KR", file: "translations/ambrosia-textedit_ko.ts", minCount: 120 },
+        { name: "preview-ko", lang: "ko_KR", file: "translations/ambrosia-preview_ko.ts", minCount: 100 },
+        { name: "calculator-ko", lang: "ko_KR", file: "translations/ambrosia-calculator_ko.ts", minCount: 40 },
+        { name: "calendar-ko", lang: "ko_KR", file: "translations/ambrosia-calendar_ko.ts", minCount: 80 },
+        { name: "reminders-ko", lang: "ko_KR", file: "translations/ambrosia-reminders_ko.ts", minCount: 75 },
+        { name: "mail-ko", lang: "ko_KR", file: "translations/ambrosia-mail_ko.ts", minCount: 100 },
         { name: "shell-ar", lang: "ar_SA", file: "translations/ambrosia-shell_ar.ts", minCount: 220 },
         { name: "settings-ar", lang: "ar_SA", file: "translations/ambrosia-settings_ar.ts", minCount: 130 },
-        { name: "files-ar", lang: "ar_SA", file: "translations/ambrosia-files_ar.ts", minCount: 75 },
+        { name: "files-ar", lang: "ar_SA", file: "translations/ambrosia-files_ar.ts", minCount: 85 },
+        { name: "notes-ar", lang: "ar_SA", file: "translations/ambrosia-notes_ar.ts", minCount: 120 },
+        { name: "textedit-ar", lang: "ar_SA", file: "translations/ambrosia-textedit_ar.ts", minCount: 120 },
+        { name: "preview-ar", lang: "ar_SA", file: "translations/ambrosia-preview_ar.ts", minCount: 100 },
+        { name: "calculator-ar", lang: "ar_SA", file: "translations/ambrosia-calculator_ar.ts", minCount: 40 },
+        { name: "calendar-ar", lang: "ar_SA", file: "translations/ambrosia-calendar_ar.ts", minCount: 80 },
+        { name: "reminders-ar", lang: "ar_SA", file: "translations/ambrosia-reminders_ar.ts", minCount: 75 },
+        { name: "mail-ar", lang: "ar_SA", file: "translations/ambrosia-mail_ar.ts", minCount: 100 },
     ];
 
     test("all six ko/ar .ts catalogs parse cleanly, have non-empty translations, matching placeholders, and zero Mac/맥/ماك leaks", () => {
@@ -113,5 +127,31 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(pkgbuild).toContain("translations/ambrosia-shell_*.ts");
         expect(pkgbuild).toContain("translations/ambrosia-settings_*.ts");
         expect(pkgbuild).toContain("translations/ambrosia-files_*.ts");
+
+        // Round AFD: Files localized default tag display names (on-disk keys stay English)
+        const filesTags = readFileSync(join(ROOT, "files/src/tags.cpp"), "utf8");
+        expect(filesTags).toContain("Tags::displayName");
+        expect(filesTags).toContain('return tr("Red")');
+        const filesKo = parseTsCatalog(join(ROOT, "translations/ambrosia-files_ko.ts"));
+        const filesKoMap = new Map(filesKo.map((e) => [e.source, e.translation]));
+        expect(filesKoMap.get("Red")).toBe("빨간색");
+        expect(filesKoMap.get("Orange")).toBe("주황색");
+        expect(filesKoMap.get("Gray")).toBe("회색");
+
+        // Round AFD: first 7 native apps wire kitInstallTranslator & PKGBUILD _install_translations
+        for (const [dir, domain] of [
+            ["notes", "ambrosia-notes"],
+            ["textedit", "ambrosia-textedit"],
+            ["preview-app", "ambrosia-preview"],
+            ["calculator", "ambrosia-calculator"],
+            ["calendar", "ambrosia-calendar"],
+            ["reminders", "ambrosia-reminders"],
+            ["mail", "ambrosia-mail"],
+        ]) {
+            const mainCpp = readFileSync(join(ROOT, `${dir}/src/main.cpp`), "utf8");
+            expect(mainCpp).toContain('kit/i18n.h"');
+            expect(mainCpp).toContain(`kitInstallTranslator(&app, QStringLiteral("${domain}"))`);
+            expect(pkgbuild).toContain(`_install_translations ${domain}`);
+        }
     });
 });

@@ -75,7 +75,7 @@ Rectangle {
             Label {
                 x: Look.listHeadX
                 anchors.verticalCenter: parent.verticalCenter
-                text: "On My Computer"
+                text: qsTr("On My Computer")
                 style: Theme.text.footnote
                 font.weight: 600
                 color: Look.second
@@ -224,7 +224,7 @@ Rectangle {
             Label {
                 x: Look.listHeadX
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Other"
+                text: qsTr("Other")
                 style: Theme.text.footnote
                 font.weight: 600
                 color: Look.second
@@ -270,7 +270,7 @@ Rectangle {
                 width: parent.width - x - Look.sidebarInset - 6
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
-                text: "Birthdays"
+                text: qsTr("Birthdays")
                 color: sidebar.front ? Look.text : Look.textInactive
             }
             MouseArea {
@@ -365,7 +365,7 @@ Rectangle {
                 width: parent.width - x - Look.sidebarInset - 6
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
-                text: "Scheduled Reminders"
+                text: qsTr("Scheduled Reminders")
                 color: sidebar.front ? Look.text : Look.textInactive
             }
             MouseArea {

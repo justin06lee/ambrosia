@@ -34,6 +34,9 @@ public:
 
     QVariantList all() const;
     QVariantList favorites() const;
+    // Localized display label for Finder's seven built-in tags while keeping
+    // canonical tag keys ("Red"..."Gray") unchanged on disk and in xattrs.
+    Q_INVOKABLE QString displayName(const QString &name) const;
 
     // An item's tags, read from the file (local paths).
     static QStringList read(const QString &path);

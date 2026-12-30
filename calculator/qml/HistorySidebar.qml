@@ -75,7 +75,7 @@ Rectangle {
             visible: searchInput.text.length === 0
             x: 24
             anchors.verticalCenter: parent.verticalCenter
-            text: "Search History"
+            text: qsTr("Search History")
             color: "#7f7975"
             font.family: Theme.uiFont
             font.pixelSize: 12
@@ -325,7 +325,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 43
-            text: sidebar.window.history.length === 0 ? "No History" : "No Results"
+            text: sidebar.window.history.length === 0 ? qsTr("No History") : qsTr("No Results")
             color: "#aaa7a5"
             font.family: Theme.uiFont
             font.pixelSize: 17

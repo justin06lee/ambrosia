@@ -115,7 +115,7 @@ Controls.Popup {
                         Label {
                             id: tokenText
                             anchors.centerIn: parent
-                            text: token.modelData
+                            text: Tags.displayName(token.modelData)
                             color: Finder.tagTokenText(token.color_)
                         }
                     }
@@ -146,7 +146,7 @@ Controls.Popup {
                     Label {
                         visible: false
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Add Tags…"
+                        text: qsTr("Add Tags…")
                         color: Theme.color.label.tertiary
                     }
                 }
@@ -185,7 +185,7 @@ Controls.Popup {
                     Label {
                         x: 34
                         anchors.verticalCenter: parent.verticalCenter
-                        text: choice.modelData.name
+                        text: choice.modelData.label ?? Tags.displayName(choice.modelData.name)
                         color: pick.hovered ? Theme.accent.fg : Theme.color.label.primary
                     }
                     HoverHandler { id: pick }

@@ -98,7 +98,7 @@ Item {
                 Label {
                     x: Look.sidebarGlyphX + 1
                     y: 12 - baselineOffset
-                    text: "On My Computer"
+                    text: qsTr("On My Computer")
                     style: Theme.text.footnote
                     font.weight: 700
                     color: sidebar.front ? Look.sidebarHeadingInk : Look.sidebarHeadingInactive
@@ -171,7 +171,7 @@ Item {
                         width: count.x - x - 6
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
-                        text: row.modelData.name
+                        text: qsTr(row.modelData.name)
                         font.weight: row.chosen ? 600 : 500
                         color: sidebar.front ? Look.sidebarText : Look.sidebarTextInactive
                     }
@@ -268,7 +268,7 @@ Item {
                 Label {
                     x: Look.sidebarGlyphX + 1
                     y: 22 - baselineOffset
-                    text: "Tags"
+                    text: qsTr("Tags")
                     style: Theme.text.footnote
                     font.weight: 700
                     color: sidebar.front ? Look.sidebarHeadingInk : Look.sidebarHeadingInactive
@@ -287,7 +287,7 @@ Item {
                     Repeater {
                         model: (sidebar.window.allTags ?? []).length === 0
                             ? []
-                            : [{ tag: "", label: "All Tags" }].concat(sidebar.window.allTags.map(t => ({ tag: t, label: "#" + t })))
+                            : [{ tag: "", label: qsTr("All Tags") }].concat(sidebar.window.allTags.map(t => ({ tag: t, label: "#" + t })))
                         Rectangle {
                             id: tagPill
                             required property var modelData
@@ -343,34 +343,34 @@ Item {
         property int aboutDeletedCount: 0
         property bool aboutSmart: false
         property string aboutSmartId: ""
-        Platform.MenuItem { text: "New Folder"; onTriggered: sidebar.window.newFolder() }
+        Platform.MenuItem { text: qsTr("New Folder"); onTriggered: sidebar.window.newFolder() }
         Platform.MenuItem {
             visible: folderMenu.about !== "" && !folderMenu.aboutSmart
-            text: "New Subfolder…"
+            text: qsTr("New Subfolder…")
             onTriggered: sidebar.window.newSubfolder(folderMenu.about)
         }
-        Platform.MenuItem { text: "New Smart Folder…"; onTriggered: sidebar.window.newSmartFolder() }
+        Platform.MenuItem { text: qsTr("New Smart Folder…"); onTriggered: sidebar.window.newSmartFolder() }
         Platform.MenuSeparator { visible: folderMenu.aboutDeleted }
         Platform.MenuItem {
             visible: folderMenu.aboutDeleted
-            text: "Delete All…"
+            text: qsTr("Delete All…")
             enabled: folderMenu.aboutDeletedCount > 0
             onTriggered: sidebar.window.deleteAllInTrash()
         }
         Platform.MenuSeparator { visible: folderMenu.about !== "" }
         Platform.MenuItem {
             visible: folderMenu.aboutSmart
-            text: "Edit Smart Folder…"
+            text: qsTr("Edit Smart Folder…")
             onTriggered: sidebar.window.editSmartFolder(folderMenu.aboutSmartId)
         }
         Platform.MenuItem {
             visible: folderMenu.about !== "" && !folderMenu.aboutSmart
-            text: "Rename Folder"
+            text: qsTr("Rename Folder")
             onTriggered: sidebar.window.renaming = folderMenu.about
         }
         Platform.MenuItem {
             visible: folderMenu.about !== ""
-            text: folderMenu.aboutSmart ? "Delete Smart Folder" : "Delete Folder"
+            text: folderMenu.aboutSmart ? qsTr("Delete Smart Folder") : qsTr("Delete Folder")
             onTriggered: folderMenu.aboutSmart ? sidebar.window.deleteSmartFolder(folderMenu.aboutSmartId) : sidebar.window.deleteFolder(folderMenu.about)
         }
     }

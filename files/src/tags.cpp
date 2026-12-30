@@ -143,11 +143,33 @@ void Tags::save() const
     }
 }
 
+QString Tags::displayName(const QString &name) const
+{
+    if (name == QLatin1String("Red"))
+        return tr("Red");
+    if (name == QLatin1String("Orange"))
+        return tr("Orange");
+    if (name == QLatin1String("Yellow"))
+        return tr("Yellow");
+    if (name == QLatin1String("Green"))
+        return tr("Green");
+    if (name == QLatin1String("Blue"))
+        return tr("Blue");
+    if (name == QLatin1String("Purple"))
+        return tr("Purple");
+    if (name == QLatin1String("Gray"))
+        return tr("Gray");
+    return name;
+}
+
 QVariantList Tags::all() const
 {
     QVariantList list;
     for (const Tag &tag : m_tags)
-        list << QVariantMap{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}, {QStringLiteral("hidden"), tag.hidden}};
+        list << QVariantMap{{QStringLiteral("name"), tag.name},
+                            {QStringLiteral("label"), displayName(tag.name)},
+                            {QStringLiteral("color"), tag.color},
+                            {QStringLiteral("hidden"), tag.hidden}};
     return list;
 }
 
@@ -157,7 +179,9 @@ QVariantList Tags::favorites() const
     for (const QString &name : m_favorites)
         for (const Tag &tag : m_tags)
             if (tag.name == name) {
-                list << QVariantMap{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}};
+                list << QVariantMap{{QStringLiteral("name"), tag.name},
+                                    {QStringLiteral("label"), displayName(tag.name)},
+                                    {QStringLiteral("color"), tag.color}};
                 break;
             }
     return list;

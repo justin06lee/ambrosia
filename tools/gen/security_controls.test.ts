@@ -415,7 +415,7 @@ int main(int argc, char **argv) {
         expect(calWin).toContain("Publishing calendars isn’t available.");
 
         const calMenu = readFileSync(join(ROOT, "calendar/qml/MenuBar.qml"), "utf8");
-        expect(calMenu).toContain('text: "Publish Calendar…"; enabled: false');
+        expect(calMenu).toMatch(/text:\s*(?:qsTr\()?"Publish Calendar…"\)?;\s*enabled:\s*false/);
 
         const musicSet = readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8");
         expect(musicSet).not.toContain("Remotes Cleared");
@@ -470,7 +470,7 @@ int main(int argc, char **argv) {
         expect(mailWin).toContain("Scheduled.processDueScheduled(");
         expect(mailWin).toContain("Scheduled.sendScheduledNow(");
         const mailMenu = readFileSync(join(ROOT, "mail/qml/MenuBar.qml"), "utf8");
-        expect(mailMenu).toContain('text: "Out of Office…"; enabled: false');
+        expect(mailMenu).toMatch(/text:\s*(?:qsTr\()?"Out of Office…"\)?;\s*enabled:\s*false/);
 
         const msgSet = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
         expect(msgSet).not.toContain("Smart message summaries and contact suggestions enabled.");

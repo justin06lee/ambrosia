@@ -6130,8 +6130,9 @@ describe("QML runtime hygiene", () => {
             "calculator/qml/MenuBar.qml",
         ]) {
             const txt = readFileSync(join(ROOT, rel), "utf8");
-            const hasUndo = txt.includes('text: "Undo"') || (txt.includes('"Undo ') && txt.includes(': "Undo"'));
-            if (!txt.includes("id: editMenu") || !hasUndo || !txt.includes('text: "Cut"'))
+            const hasUndo = /text:\s*(?:qsTr\()?"Undo"/.test(txt) || (txt.includes('"Undo ') && /:\s*(?:qsTr\()?"Undo"/.test(txt));
+            const hasCut = /text:\s*(?:qsTr\()?"Cut"/.test(txt);
+            if (!txt.includes("id: editMenu") || !hasUndo || !hasCut)
                 missing.push(`${rel} missing field-aware Edit menu`);
         }
 
@@ -6952,7 +6953,7 @@ describe("QML runtime hygiene", () => {
         const notesEdit = readFileSync(join(ROOT, "notes/qml/Editing.qml"), "utf8");
         if (!notesEdit.includes("window.open === null || window.isChosenLocked || !pane.edit"))
             missing.push("notes/qml/Editing.qml missing isChosenLocked guard on startSpeaking/exportPdf/printOut");
-        if (!readFileSync(join(ROOT, "notes/qml/MenuBar.qml"), "utf8").includes('text: "Export as PDF…"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked'))
+        if (!/text:\s*(?:qsTr\()?"Export as PDF…"\)?;\s*enabled:\s*bar\.notes\.open !== null && !bar\.notes\.isChosenLocked/.test(readFileSync(join(ROOT, "notes/qml/MenuBar.qml"), "utf8")))
             missing.push("notes/qml/MenuBar.qml missing isChosenLocked gating on Export as PDF");
 
         // 5. R2766–R2769: NC/Spotlight privacy & hidden calendars, Reminders live watch, iCloud Drive dedup & locked Notes preservation

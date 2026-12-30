@@ -1043,7 +1043,7 @@ PanelWindow {
         Accessible.name: "Application menu bar"
 
         MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: Tr.t(Apps.activeName || "Files"); bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
+        MenuBarItem { id: appName; owner: "app"; text: (!Apps.activeName || Apps.activeName === "Files" || Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles
