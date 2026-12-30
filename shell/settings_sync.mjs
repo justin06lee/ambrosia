@@ -67,6 +67,42 @@ export function isCorruptDiskText(rawText) {
     return !parseJsonObject(rawText).ok;
 }
 
+export function corruptBackupName(now) {
+    const d = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return "settings.json.corrupt-"
+        + String(d.getFullYear())
+        + pad(d.getMonth() + 1)
+        + pad(d.getDate())
+        + "-"
+        + pad(d.getHours())
+        + pad(d.getMinutes())
+        + pad(d.getSeconds());
+}
+
+export function corruptRecoveryNotification(backupName, restoredLastGood) {
+    const name = String(backupName || "settings.json.corrupt");
+    if (restoredLastGood) {
+        return {
+            title: "Settings Restored",
+            body: "Your settings file was damaged and moved aside as " + name
+                + ". Your previous settings were restored and changes will continue to save.",
+        };
+    }
+    return {
+        title: "Settings Reset to Defaults",
+        body: "Your settings file was damaged and moved aside as " + name
+            + ". Default settings are now in use and changes will continue to save.",
+    };
+}
+
+export function unreadableCorruptNotification() {
+    return {
+        title: "Settings Couldn’t Be Opened",
+        body: "Your settings file couldn’t be read or moved, so changes aren’t being saved right now.",
+    };
+}
+
 export function extractExtras(parsed, managedKeys) {
     const kept = Object.create(null);
     if (!parsed || typeof parsed !== "object")

@@ -230,27 +230,121 @@ Singleton {
     property bool corrupt: false
     property bool corruptNotified: false
     property bool probeReadable: true
+    property bool quarantineInFlight: false
+    property string pendingNoticeTitle: ""
+    property string pendingNoticeBody: ""
+    property string lastGoodWritten: ""
     property var recentWrites: []
     property var syncedSnapshot: null
     property var pendingSnapshot: null
     property bool writeInFlight: false
+    function scheduleNotice(title, body) {
+        pendingNoticeTitle = String(title || "");
+        pendingNoticeBody = String(body || "");
+        corruptNoticeTimer.restart();
+    }
     function notifyCorruptOnce() {
         if (corruptNotified)
             return;
         corruptNotified = true;
-        corruptNoticeTimer.restart();
+        const msg = SettingsSync.unreadableCorruptNotification();
+        scheduleNotice(msg.title, msg.body);
+    }
+    function attemptQuarantine() {
+        if (quarantineInFlight || !probeReadable) {
+            if (!probeReadable)
+                notifyCorruptOnce();
+            return;
+        }
+        quarantineInFlight = true;
+        quarantineProc.command = [
+            "sh", "-c",
+            'src="$1"; dir=$(dirname -- "$src"); '
+            + 'if [ ! -e "$src" ]; then exit 0; fi; '
+            + '[ -f "$src" ] && [ ! -L "$src" ] && [ -r "$src" ] && [ -w "$dir" ] || exit 1; '
+            + 'stamp=$(date +%Y%m%d-%H%M%S); base="settings.json.corrupt-$stamp"; cand="$dir/$base"; n=1; '
+            + 'while [ -e "$cand" ]; do base="settings.json.corrupt-$stamp-$n"; cand="$dir/$base"; n=$((n+1)); done; '
+            + 'mv -n -- "$src" "$cand" && [ ! -e "$src" ] && printf "%s\\n" "$base"',
+            "sh", file.path
+        ];
+        quarantineProc.running = true;
+    }
+    function finishQuarantineRecovery(bakName) {
+        const cleanBak = String(bakName || "").trim();
+        if (cleanBak === "") {
+            // Another process (e.g. System Settings) already moved and restored settings.json.
+            corrupt = false;
+            corruptNotified = false;
+            handleDiskChange(false);
+            return;
+        }
+        lastGood.reload();
+        const lgRaw = lastGood.text();
+        const lgRes = SettingsSync.parseJsonObject(lgRaw);
+        reloading = true;
+        if (lgRes.ok) {
+            const disk = lgRes.obj;
+            extraKeys = SettingsSync.extractExtras(disk, managedKeys);
+            hasExplicitSaveHistory = Object.prototype.hasOwnProperty.call(disk, "searchSaveHistory");
+            for (let i = 0; i < managedKeys.length; i++) {
+                const key = managedKeys[i];
+                if (Object.prototype.hasOwnProperty.call(disk, key))
+                    adapter[key] = disk[key];
+            }
+        } else {
+            extraKeys = {};
+            hasExplicitSaveHistory = false;
+            adapter.welcome = false;
+        }
+        corrupt = false;
+        corruptNotified = false;
+        syncedSnapshot = SettingsSync.snapshotManaged(adapter, managedKeys);
+        lastWritten = "";
+        reloading = false;
+        dirtyWhileReloading = false;
+        const json = buildJson();
+        lastWritten = json;
+        recentWrites = [json];
+        pendingSnapshot = SettingsSync.snapshotManaged(adapter, managedKeys);
+        writeInFlight = true;
+        file.setText(json);
+        const msg = SettingsSync.corruptRecoveryNotification(cleanBak, lgRes.ok);
+        scheduleNotice(msg.title, msg.body);
+    }
+    function syncLastGood(json) {
+        if (!json || json === lastGoodWritten || SettingsSync.isCorruptDiskText(json))
+            return;
+        lastGoodWritten = json;
+        lastGood.setText(json);
+    }
+    Process {
+        id: quarantineProc
+        running: false
+        stdout: StdioCollector {
+            id: quarantineOut
+        }
+        onExited: (exitCode, exitStatus) => {
+            settings.quarantineInFlight = false;
+            if (exitCode === 0) {
+                settings.finishQuarantineRecovery(quarantineOut.text);
+            } else {
+                settings.corrupt = true;
+                settings.notifyCorruptOnce();
+            }
+        }
     }
     Timer {
         id: corruptNoticeTimer
-        interval: 1500
+        interval: 2500
         onTriggered: {
-            if (!settings.corrupt)
+            if (settings.pendingNoticeTitle === "")
                 return;
             Quickshell.execDetached([
                 "notify-send",
                 "-a", "System Settings",
-                "Settings File Couldn’t Be Read",
-                "Your settings.json file is damaged and was left unchanged. Fix or remove it to save changes."
+                "-t", "10000",
+                settings.pendingNoticeTitle,
+                settings.pendingNoticeBody
             ]);
         }
     }
@@ -269,11 +363,18 @@ Singleton {
         // any concurrent external edit (System Settings, `ambrosia` CLI, or hand
         // edit) before writing.
         if (loaded || corrupt) {
+            if (quarantineInFlight)
+                return;
             probe.reload();
             const onDisk = probe.text();
-            if (!probeReadable || SettingsSync.isCorruptDiskText(onDisk)) {
+            if (!probeReadable) {
                 corrupt = true;
                 notifyCorruptOnce();
+                return;
+            }
+            if (SettingsSync.isCorruptDiskText(onDisk)) {
+                corrupt = true;
+                attemptQuarantine();
                 return;
             }
             if (corrupt) {
@@ -285,7 +386,7 @@ Singleton {
             const pre = SettingsSync.reconcileExternalDisk(onDisk, curManaged, syncedSnapshot, recentWrites, managedKeys, writeInFlight);
             if (pre.action === "ignore" && pre.reason === "invalid-json") {
                 corrupt = true;
-                notifyCorruptOnce();
+                attemptQuarantine();
                 return;
             }
             if (pre.action === "merge") {
@@ -332,9 +433,12 @@ Singleton {
         if (res.action === "ignore") {
             if (allowRetry) {
                 partialRetry.restart();
-            } else if (res.reason === "invalid-json") {
+            } else if (!probeReadable) {
                 corrupt = true;
                 notifyCorruptOnce();
+            } else if (res.reason === "invalid-json") {
+                corrupt = true;
+                attemptQuarantine();
             }
             return;
         }
@@ -383,6 +487,16 @@ Singleton {
         onLoadFailed: error => settings.probeReadable = (error === FileViewError.FileNotFound)
     }
 
+    // Last known clean copy of settings.json, restored automatically if
+    // settings.json is ever damaged and quarantined aside.
+    FileView {
+        id: lastGood
+        path: file.path + ".last-good"
+        preload: false
+        blockAllReads: true
+        printErrors: false
+    }
+
     FileView {
         id: file
         path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/settings.json"
@@ -391,8 +505,10 @@ Singleton {
         onFileChanged: settings.handleDiskChange(true)
         onSaved: {
             settings.writeInFlight = false;
-            if (settings.lastWritten !== "")
+            if (settings.lastWritten !== "") {
                 settings.recentWrites = [settings.lastWritten];
+                settings.syncLastGood(settings.lastWritten);
+            }
             if (settings.pendingSnapshot !== null)
                 settings.syncedSnapshot = settings.pendingSnapshot;
         }
@@ -404,7 +520,8 @@ Singleton {
                 settings.reloading = false;
                 settings.dirtyWhileReloading = false;
                 settings.lastWritten = "";
-                settings.notifyCorruptOnce();
+                settings.probeReadable = true;
+                settings.attemptQuarantine();
                 Qt.callLater(() => settings.loaded = true);
                 return;
             }
@@ -415,6 +532,7 @@ Singleton {
             settings.lastWritten = settings.buildJson();
             settings.recentWrites = SettingsSync.rememberWrite(settings.recentWrites, raw);
             settings.recentWrites = SettingsSync.rememberWrite(settings.recentWrites, settings.lastWritten);
+            settings.syncLastGood(settings.lastWritten);
             settings.migrate();
             settings.reloading = false;
             if (settings.dirtyWhileReloading) {
