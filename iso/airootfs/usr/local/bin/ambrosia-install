@@ -35,17 +35,30 @@ log=/tmp/ambrosia-install.log
 ask() { kdialog --title "$title" "$@"; }
 online() { curl -fsI --max-time 5 https://geo.mirror.pkgbuild.com >/dev/null; }
 
-# Disks to offer: whole disks, never the one the live system started from.
+# Disks to offer: whole unmounted disks of at least AMBROSIA_INSTALL_MIN_BYTES
+# (default 8 GiB), never the live installer disk or the running root disk.
 # NAME, SIZE and MODEL, a tab between.
+parent_disk_of_mount() {
+  local src pk
+  src=$(findmnt -no SOURCE "$1" 2>/dev/null || true)
+  src=${src%%\[*}
+  [[ -b "$src" ]] || return 0
+  pk=$(lsblk -no PKNAME "$src" 2>/dev/null | head -n1)
+  if [[ -n "$pk" ]]; then readlink -f -- "/dev/$pk"; else readlink -f -- "$src"; fi
+}
+
 disks() {
-  local live_dev live_disk="" name size type model
-  live_dev=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null || true)
-  if [[ -n "$live_dev" ]]; then
-    live_disk=$(lsblk -no PKNAME "$live_dev" 2>/dev/null | head -n1)
-    live_disk=/dev/${live_disk:-$(basename "$live_dev")}
-  fi
+  local live_disk root_disk min_bytes name size type model canon bytes
+  live_disk=$(parent_disk_of_mount /run/archiso/bootmnt)
+  root_disk=$(parent_disk_of_mount /)
+  min_bytes=${AMBROSIA_INSTALL_MIN_BYTES:-8589934592}
   while read -r name size type model; do
-    [[ "$type" == disk && "$name" != "$live_disk" && "$name" != /dev/zram* && "$name" != /dev/loop* ]] || continue
+    [[ "$type" == disk && "$name" != /dev/zram* && "$name" != /dev/loop* ]] || continue
+    canon=$(readlink -f -- "$name" 2>/dev/null || printf '%s' "$name")
+    [[ "$canon" != "$live_disk" && "$canon" != "$root_disk" ]] || continue
+    if lsblk -nlo MOUNTPOINT "$canon" 2>/dev/null | grep -q '[^[:space:]]'; then continue; fi
+    bytes=$(lsblk -bdno SIZE "$canon" 2>/dev/null | head -n1 || echo 0)
+    [[ "$bytes" =~ ^[0-9]+$ ]] && (( bytes >= min_bytes )) || continue
     printf '%s\t%s\t%s\n' "$name" "$size" "${model:-Disk}"
   done < <(lsblk -dnpo NAME,SIZE,TYPE,MODEL)
 }
@@ -116,7 +129,7 @@ install_system() {
   } >"$answers"
   unset pw_hash
   status=0
-  sudo /usr/local/bin/ambrosia-install-system "$answers" 2>&1 | tee "$log" | "${1:-cat}" || status=$?
+  sudo "${AMBROSIA_INSTALL_SYSTEM:-/usr/local/bin/ambrosia-install-system}" "$answers" 2>&1 | tee "$log" | "${1:-cat}" || status=$?
   rm -f -- "$answers"
   trap - RETURN INT TERM
   return $status
