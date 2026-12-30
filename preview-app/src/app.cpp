@@ -91,7 +91,7 @@ QColor App::accent() const
 {
     if (!m_options.appearance.isEmpty())
         return {};
-    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+    return kitAccentColor();
 }
 
 QString App::highlightColor() const

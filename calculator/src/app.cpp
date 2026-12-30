@@ -86,7 +86,7 @@ bool App::dark() const
 
 QColor App::accent() const
 {
-    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+    return kitAccentColor();
 }
 
 QString App::highlightColor() const

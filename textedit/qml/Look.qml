@@ -66,7 +66,7 @@ QtObject {
     readonly property color bar: dark ? "#2d2c2c" : "#ffffff"
     readonly property color barLine: dark ? "#383735" : "#e8e8e8"
     readonly property color controlFill: dark ? "#4b4a4a" : "#ececec"
-    readonly property color controlChosen: dark ? "#1882ff" : "#0072f9"
+    readonly property color controlChosen: Theme.accentName === "blue" ? (dark ? "#1882ff" : "#0072f9") : Theme.accent.bg
     readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#908e8d" : "#b5b5b5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"

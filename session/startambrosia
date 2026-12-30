@@ -107,10 +107,9 @@ if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/nul
     kwriteconfig6 --file "$konsole_state" --group MainWindow --key State --delete
     kwriteconfig6 --file "$konsole_state" --group Ambrosia --key toolbars 1
   fi
-  # Sync KDE color scheme with ~/.config/ambrosia/settings.json before starting
-  # Plasma so login-restored services (e.g. ambrosia-files.service) launch in the
-  # matching Dark/Light theme on their very first frame instead of waiting for
-  # ambrosia-shell to finish starting up.
+  # Sync KDE color scheme AND accent color with ~/.config/ambrosia/settings.json
+  # before starting Plasma so login-restored services and third-party KDE/Qt apps
+  # launch in both the matching Dark/Light theme and chosen accent on frame 1.
   amb_settings="$config/ambrosia/settings.json"
   if [ -r "$amb_settings" ] && command -v plasma-apply-colorscheme >/dev/null 2>&1; then
     want_scheme=$(awk '
@@ -120,10 +119,45 @@ if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/nul
       /"dark"[[:space:]]*:[[:space:]]*false/ { dark="AmbrosiaLight" }
       END { print (app != "" ? app : dark) }
     ' "$amb_settings" 2>/dev/null)
+    want_accent=$(awk '
+      /"accent"[[:space:]]*:[[:space:]]*"[a-z]+"/ {
+        s = $0
+        sub(/.*"accent"[[:space:]]*:[[:space:]]*"/, "", s)
+        sub(/".*/, "", s)
+        acc = s
+      }
+      END { print acc }
+    ' "$amb_settings" 2>/dev/null)
+    want_hex=""
+    want_rgb=""
+    case "${want_scheme:-AmbrosiaDark}:${want_accent:-blue}" in
+      AmbrosiaLight:purple)   want_hex="#894ed6"; want_rgb="137,78,214" ;;
+      AmbrosiaLight:pink)     want_hex="#df3c8c"; want_rgb="223,60,140" ;;
+      AmbrosiaLight:red)      want_hex="#e23439"; want_rgb="226,52,57" ;;
+      AmbrosiaLight:orange)   want_hex="#f37513"; want_rgb="243,117,19" ;;
+      AmbrosiaLight:honey)    want_hex="#f0b135"; want_rgb="240,177,53" ;;
+      AmbrosiaLight:green)    want_hex="#27a74b"; want_rgb="39,167,75" ;;
+      AmbrosiaLight:graphite) want_hex="#74716b"; want_rgb="116,113,107" ;;
+      AmbrosiaLight:blue)     want_hex="#007aff"; want_rgb="0,122,255" ;;
+      AmbrosiaDark:purple)    want_hex="#a06aec"; want_rgb="160,106,236" ;;
+      AmbrosiaDark:pink)      want_hex="#f1579e"; want_rgb="241,87,158" ;;
+      AmbrosiaDark:red)       want_hex="#f4514f"; want_rgb="244,81,79" ;;
+      AmbrosiaDark:orange)    want_hex="#fc8731"; want_rgb="252,135,49" ;;
+      AmbrosiaDark:honey)     want_hex="#f3b94c"; want_rgb="243,185,76" ;;
+      AmbrosiaDark:green)     want_hex="#41ba5d"; want_rgb="65,186,93" ;;
+      AmbrosiaDark:graphite)  want_hex="#9b9891"; want_rgb="155,152,145" ;;
+      AmbrosiaDark:blue)      want_hex="#007aff"; want_rgb="0,122,255" ;;
+    esac
     if [ -n "$want_scheme" ]; then
       cur_scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true)
+      cur_rgb=$(kreadconfig6 --file kdeglobals --group Colors:Window --key DecorationFocus 2>/dev/null || true)
       if [ "$cur_scheme" != "$want_scheme" ]; then
         QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme "$want_scheme" >/dev/null 2>&1 || true
+        if [ -n "$want_hex" ]; then
+          QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$want_hex" >/dev/null 2>&1 || true
+        fi
+      elif [ -n "$want_hex" ] && [ "$cur_rgb" != "$want_rgb" ]; then
+        QT_QPA_PLATFORM=offscreen plasma-apply-colorscheme --accent-color "$want_hex" >/dev/null 2>&1 || true
       fi
     fi
   fi

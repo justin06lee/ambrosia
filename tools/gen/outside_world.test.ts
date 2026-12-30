@@ -898,4 +898,118 @@ int main(int argc, char **argv) {
         },
         30000,
     );
+
+    test(
+        "Round ADQ: kitAccentColor resolves all 8 accents accurately from settings.json and kitWatchHighlight fires live on accent change",
+        () => {
+            const flags = pkgFlags(["Qt6Core", "Qt6Gui"]);
+            if (!flags) throw new Error("Qt6 pkg-config required");
+            const tmp = mkdtempSync(join(tmpdir(), "ambrosia-adq-accent-"));
+            try {
+                const src = join(tmp, "adq_accent.cpp");
+                const bin = join(tmp, "adq_accent");
+                writeFileSync(
+                    src,
+                    `#include <QGuiApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QPalette>
+#include <QTimer>
+#include <cstdio>
+#include "kit/highlight.h"
+
+int main(int argc, char **argv) {
+    QGuiApplication app(argc, argv);
+    const QString ambDir = kitConfigDir() + QStringLiteral("/ambrosia");
+    QDir().mkpath(ambDir);
+    const QString settingsPath = ambDir + QStringLiteral("/settings.json");
+
+    auto writeJson = [&](const char *json) {
+        QFile f(settingsPath + QStringLiteral(".tmp"));
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+        f.write(json);
+        f.close();
+        QFile::remove(settingsPath);
+        return QFile::rename(settingsPath + QStringLiteral(".tmp"), settingsPath);
+    };
+
+    // 1. Without settings.json accent, falls back to QPalette::Highlight
+    QPalette pal = app.palette();
+    pal.setColor(QPalette::Active, QPalette::Highlight, QColor(0x12, 0x34, 0x56));
+    app.setPalette(pal);
+    if (kitAccentColor() != QColor(0x12, 0x34, 0x56)) {
+        std::fprintf(stderr, "expected QPalette fallback, got %s\\n", kitAccentColor().name().toUtf8().constData());
+        return 10;
+    }
+
+    // 2. All 8 accents map to exact Theme.lightColors.accents[name].bg
+    struct Expect { const char *name; const char *hex; };
+    const Expect cases[] = {
+        {"blue", "#007aff"}, {"purple", "#894ed6"}, {"pink", "#df3c8c"},
+        {"red", "#e23439"}, {"orange", "#f37513"}, {"honey", "#f0b135"},
+        {"green", "#27a74b"}, {"graphite", "#74716b"},
+    };
+    for (const auto &c : cases) {
+        QByteArray j = QByteArray("{\\"accent\\":\\"") + c.name + "\\"}";
+        if (!writeJson(j.constData())) return 11;
+        const QString got = kitAccentColor().name();
+        if (got != QString::fromLatin1(c.hex)) {
+            std::fprintf(stderr, "accent %s: want %s got %s\\n", c.name, c.hex, got.toUtf8().constData());
+            return 12;
+        }
+    }
+
+    // 3. Live kitWatchHighlight fires when settings.json changes accent (graphite -> orange)
+    int fires = 0;
+    QString seenHex;
+    QEventLoop loop;
+    QObject owner;
+    kitWatchHighlight(&owner, [&]() {
+        ++fires;
+        seenHex = kitAccentColor().name();
+        if (seenHex == QStringLiteral("#f37513"))
+            loop.quit();
+    });
+    QTimer::singleShot(50, &app, [&]() { writeJson("{\\"accent\\":\\"orange\\"}"); });
+    QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+    loop.exec();
+    if (fires < 1 || seenHex != QStringLiteral("#f37513")) {
+        std::fprintf(stderr, "expected live accent fire #f37513, got fires=%d hex=%s\\n", fires, seenHex.toUtf8().constData());
+        return 13;
+    }
+
+    std::printf("ADQ_ACCENT_SYNC_OK\\n");
+    return 0;
+}
+`,
+                );
+                const comp = spawnSync(
+                    "c++",
+                    ["-std=c++20", "-O1", `-I${ROOT}`, src, ...flags, "-o", bin],
+                    { encoding: "utf8", timeout: 30000 },
+                );
+                if (comp.status !== 0)
+                    throw new Error(`c++ adq_accent failed: ${comp.stderr}`);
+                const fakeHome = join(tmp, "home");
+                mkdirSync(fakeHome, { recursive: true });
+                const run = spawnSync(bin, [], {
+                    encoding: "utf8",
+                    timeout: 15000,
+                    env: {
+                        ...process.env,
+                        HOME: fakeHome,
+                        XDG_CONFIG_HOME: join(fakeHome, ".config"),
+                        QT_QPA_PLATFORM: "offscreen",
+                    },
+                });
+                if (run.status !== 0)
+                    throw new Error(`adq_accent failed (${run.status}): ${run.stdout} ${run.stderr}`);
+                expect(run.stdout).toContain("ADQ_ACCENT_SYNC_OK");
+            } finally {
+                rmSync(tmp, { recursive: true, force: true });
+            }
+        },
+        30000,
+    );
 });

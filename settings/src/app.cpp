@@ -185,6 +185,7 @@ App::App(const Options &options)
     findPointers(&m_mouse, &m_trackpad);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     kitWatchPalette(this, [this] { emit appearanceChanged(); });
+    kitWatchHighlight(this, [this] { emit appearanceChanged(); });
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)
@@ -203,7 +204,7 @@ QColor App::accent() const
 {
     if (!m_options.appearance.isEmpty())
         return {};
-    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+    return kitAccentColor();
 }
 
 bool App::hasModule(const QString &name) const
