@@ -16,6 +16,32 @@ const previousGeometry = Object.create(null);
 const arrangedWindows = Object.create(null);
 const placingWindows = Object.create(null);
 const placingGen = Object.create(null);
+const seededFocusChain = Object.create(null);
+
+function seedMinimizedFocusChain(window) {
+    if (!window || window.deleted || !window.minimized || window.skipSwitcher || !isAppWindow(window))
+        return false;
+    const k = keyOf(window);
+    if (seededFocusChain[k])
+        return false;
+    seededFocusChain[k] = true;
+    // KWin's xdg_session_manager_v1 session restore maps minimized windows
+    // without inserting them into FocusChain, causing TabBox (Cmd-Tab) to
+    // omit apps whose windows were all restored minimized. Toggling
+    // onAllDesktops synchronously runs Window::setDesktops -> FocusChain::update
+    // with zero un-minimize flash and zero focus steal.
+    if (window.onAllDesktops) {
+        window.onAllDesktops = false;
+        window.onAllDesktops = true;
+    } else {
+        const prev = window.desktops;
+        window.onAllDesktops = true;
+        window.onAllDesktops = false;
+        if (prev && prev.length > 0)
+            window.desktops = prev;
+    }
+    return true;
+}
 
 function reloadMargin() {
     margin = readMargin();
@@ -212,20 +238,24 @@ function watch(window) {
         delete arrangedWindows[k];
         delete placingWindows[k];
         delete placingGen[k];
+        delete seededFocusChain[k];
     });
     pad(window);
     if (isAppWindow(window)) {
         // Self-heal windows restored from a previous session (xdg_session_manager_v1)
-        // whose saved tile/size is narrower or shorter than their minSize, and on
-        // login activate the frontmost restored window if nothing has focus yet
-        // (matching macOS; never steals focus from Welcome or an already-active window).
+        // whose saved tile/size is narrower or shorter than their minSize, ensure
+        // login-restored minimized windows are registered in KWin's FocusChain so
+        // Cmd-Tab lists them, and on login activate the frontmost restored window
+        // if nothing has focus yet (never steals from Welcome or an active window).
         const initTimer = new QTimer();
         initTimer.singleShot = true;
         initTimer.timeout.connect(() => {
             try {
                 if (!window.deleted) {
                     enforceBounds(window);
-                    if (!window.minimized && !workspace.activeWindow && (Date.now() - sessionStartMs) < 20000) {
+                    if (window.minimized) {
+                        seedMinimizedFocusChain(window);
+                    } else if (!workspace.activeWindow && (Date.now() - sessionStartMs) < 20000) {
                         workspace.activeWindow = window;
                     }
                 }

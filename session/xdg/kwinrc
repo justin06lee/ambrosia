@@ -95,6 +95,7 @@ Saturation=100
 # they are while it is up.
 [TabBox]
 ApplicationsMode=1
+DesktopMode=0
 LayoutName=org.ambrosia.desktop
 HighlightWindows=false
 
