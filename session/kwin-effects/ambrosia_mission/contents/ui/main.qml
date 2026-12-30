@@ -22,21 +22,46 @@ KWin.SceneEffect {
     // Whether the windows are spread out. Off first, so they fly back, and
     // the effect ends when they have.
     property bool shown: false
+    // The active window when Mission Control opened, restored on Escape/cancel
+    // if KWin leaves activeWindow null after releasing the SceneEffect grab.
+    property var prevActiveWindow: null
+    property bool pickedWindow: false
     readonly property bool reduceMotion: Kirigami.Units.longDuration === 0
     readonly property int duration: reduceMotion ? 0
         : ((configuration.Duration ?? 0) > 0 ? configuration.Duration : Theme.exit.smooth.duration)
+
+    function markPicked() {
+        pickedWindow = true;
+    }
+
+    function finishHide() {
+        effect.visible = false;
+        if (!pickedWindow) {
+            const prev = prevActiveWindow;
+            if (prev && !prev.deleted && !prev.minimized
+                && (!KWin.Workspace.activeWindow || KWin.Workspace.activeWindow === prev)) {
+                KWin.Workspace.activeWindow = prev;
+            }
+        }
+        prevActiveWindow = null;
+        pickedWindow = false;
+    }
 
     function show(what) {
         if (visible && shown && mode === what) {
             hide();
             return;
         }
+        const front = KWin.Workspace.activeWindow;
         if (what === "app") {
-            const front = KWin.Workspace.activeWindow;
             if (!front || front.deleted || front.skipSwitcher || !(front.normalWindow || front.dialog)) return;
             const cls = String(front.resourceClass || "");
             if (!cls) return;
             appClass = cls;
+        }
+        if (!visible) {
+            prevActiveWindow = (front && !front.deleted && (front.normalWindow || front.dialog)) ? front : null;
+            pickedWindow = false;
         }
         leave.stop();
         mode = what;
@@ -48,7 +73,7 @@ KWin.SceneEffect {
         if (!visible) return;
         shown = false;
         if (duration <= 0)
-            effect.visible = false;
+            finishHide();
         else
             leave.restart();
     }
@@ -74,7 +99,7 @@ KWin.SceneEffect {
     Timer {
         id: leave
         interval: effect.duration
-        onTriggered: effect.visible = false
+        onTriggered: effect.finishHide()
     }
 
     delegate: MissionScreen { mission: effect }

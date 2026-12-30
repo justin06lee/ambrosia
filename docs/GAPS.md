@@ -55,7 +55,26 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
-### Next — Messy-Session Fixes, Real-Use Walk, First Run, Upgrade, Faults & Installer (`Rounds ADQ–AEC`)
+### Next — Focus, Login Restore & First-Minute Timing, Inactive Segments, Empty Fields, Portal Coredump, Glass/Settings/Installer Polish, x86_64 QEMU, Keyboard & Languages (`Rounds AED–AEO`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full 75-file repo test run** + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (add `"kwin vm"` results next to `T1–T10` in `docs/TENET-CHECKLIST.md` where applicable, leaving the `[ ]` `T` checkboxes unmarked for `tenet`).
+
+- [x] **a. No focused window after login, Escape from Spotlight/Mission Control, or newly opened TextEdit (`Round AED`)**: Fixed across `ambrosia_tiles` (global `lastActiveWindow` + 80 ms focus-restore safety net on `windowActivated(null)`, `windowRemoved`, and `screensLockedChanged` unlock, refusing while locked), `ambrosia_mission` (saves `prevActiveWindow` on `show()` and restores it on `finishHide()` when cancelled via Escape instead of picking a window), `shell/Search.qml` (`asking = open` drops `WlrKeyboardFocus.Exclusive` immediately on close), `shell/Overlay.qml` (`focusRetry` timer + stale-highlight close guard), and `textedit/qml/EditorWindow.qml` + `notes/qml/NotePane.qml` (never draw an active insertion caret while `!looksActive`). Verified by unit tests (`tools/gen/tile_bounds.test.ts`: 7/7 pass, 1,601 assertions) and live `kwin vm` Light & Dark screenshots across login settle, Spotlight Esc, Mission Control Esc, Control Center Esc, Apple Menu Esc, TextEdit open, and Lock/Unlock (note: Mission Control's software-GL exit animation holds the grab ~1.5 s on `llvmpipe`, after which Mail repaints active; the underlying 25 s `ambrosia-files` login portal stall is fixed next in `Round AEF`).
+- [ ] **b. Restored windows stealing front from an app opened during login (`Round AEE`)**: opening Mail/Calendar/Settings while login is still restoring windows must not let restored windows jump in front of what the user just opened.
+- [ ] **c. First-minute sluggishness (Spotlight field blank 1 s after typing, `Ctrl+Up` right after `⌘Tab` dropped, `Round AEF`)**: diagnose what's busy after login and make Spotlight draw & `Ctrl+Up` respond promptly.
+- [ ] **d. Activity Monitor Light inactive selected tab ("CPU" unreadable) + inactive selected segment audit across all 15 apps Light & Dark (`Round AEG`)**.
+- [ ] **e. Mail showing `"undefined"` for missing sender + empty/broken field audit across all 15 apps (`Round AEH`)**.
+- [ ] **f. `xdg-desktop-portal-kde` aborting 3× in `coredumpctl` (`Round AEI`)**: trace exact cause (session teardown vs live use) and fix if a user could hit it.
+- [ ] **g. `glass.cpp` `isSearchWindow()` exact Spotlight identification & hung/killed shell keystroke timeout (`Round AEJ`)**: identify Spotlight exactly (not any 640×480 Quickshell window like Launchpad/Installer), and test with shell hung and with shell killed so typing isn't swallowed for 3 s.
+- [ ] **h. Corrupt `settings.json` UX (`Round AEK`)**: move damaged `settings.json` aside under a clear backup name, start from last good copy or defaults, keep saving, and tell the user in plain words (keep read-only/unmovable protection when it can't be read or moved).
+- [ ] **i. `kill_mnt_holders` precision (`Round AEL`)**: only kill processes the installer started or that genuinely hold `/mnt` (cwd/root/open FDs), and test that an unrelated process naming `/mnt` on its command line survives.
+- [ ] **j. Refuse `aarch64` non-UEFI installer runs before touching disk (`Round AEM`)**: never skip bootloader and print `"Done"` outside an explicit test opt-in; refuse before erasing the disk.
+- [ ] **1. First minute after login, timed (`Round AEF` / `AEN`)**: measure what starts, what blocks, when a person can really type/click/open things (few windows and many), and cut what isn't needed.
+- [ ] **2. `x86_64` without `tenet` (`Round AEO`)**: evaluate `qemu-system-x86_64` plain emulation (on charizard using only what's installed & off internal drive, or inside the VM) to boot the ISO (live image, UEFI & BIOS boot, splash, signed repo), or document clearly why if impractical.
+- [ ] **3. Keyboard-only + accessibility (`Round AEP`)**: all 15 apps, Settings, dialogs, menus, and login screen without a mouse (focus always visible), plus larger text, Reduce Motion, Increase Contrast, and screen reader names.
+- [ ] **4. Other languages — Korean & Arabic (`Round AEQ`)**: typing Korean in every text field, right-to-left text and layout, long translations, dates, and first day of the week.
+
+### Completed — Messy-Session Fixes, Real-Use Walk, First Run, Upgrade, Faults & Installer (`Rounds ADQ–AEC`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full repo test run** + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (add `"kwin vm"` results next to `T1–T10` in `docs/TENET-CHECKLIST.md` where applicable, leaving the `[ ]` `T` checkboxes unmarked for `tenet`).
 

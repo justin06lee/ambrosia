@@ -1149,7 +1149,7 @@ PanelWindow {
         historyCursor = -1;
         pointer = undefined;
         bufferedLen = 0;
-        asking = true;
+        asking = open;
         askAgain.stop();
         ensureFocus.stop();
         if (open) {
