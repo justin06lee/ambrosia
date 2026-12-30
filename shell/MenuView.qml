@@ -551,8 +551,7 @@ Item {
             visible: row.checked
             name: "check"
             size: 14
-            x: 11.5
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { left: parent.left; leftMargin: 11.5; verticalCenter: parent.verticalCenter }
             color: label.color
         }
 
@@ -560,16 +559,14 @@ Item {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
             size: menu.search ? 15 : 16
-            x: menu.search ? 11.5 : 10.5
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { left: parent.left; leftMargin: menu.search ? 11.5 : 10.5; verticalCenter: parent.verticalCenter }
             color: label.color
         }
 
         // macOS 26 miniature menu-card glyph on Help search Menu Items results
         Rectangle {
             visible: row.hasMenuGlyph
-            x: 11.5
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { left: parent.left; leftMargin: 11.5; verticalCenter: parent.verticalCenter }
             width: 15
             height: 11
             radius: 2
@@ -595,8 +592,7 @@ Item {
         // the Dock has a diamond).
         Label {
             visible: row.hasMark
-            x: 11.5 + (14 - width) / 2
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { left: parent.left; leftMargin: 11.5 + (14 - width) / 2; verticalCenter: parent.verticalCenter }
             text: row.modelData.mark ?? ""
             font.pixelSize: 9
             color: label.color
@@ -605,9 +601,7 @@ Item {
         Label {
             id: label
             visible: !row.separator
-            x: row.textLeft
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
+            anchors { left: parent.left; leftMargin: row.textLeft; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
             text: row.modelData.text ?? ""
             style: row.heading ? Theme.text.caption : Theme.text.body
             font.weight: row.heading ? Font.DemiBold : row.highlighted ? Font.Medium : Font.Normal
@@ -646,9 +640,10 @@ Item {
         Icon {
             visible: row.hasSubmenu
             name: "right"
-            size: 15.5
-            weight: 2.3
-            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+            size: 16.5
+            weight: 2.8
+            anchors { right: parent.right; rightMargin: 8.5; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+            transform: Scale { origin.x: 8.25; xScale: Tr.isRtl ? -1 : 1 }
             color: !row.enabled ? Theme.color.label.tertiary
                 : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.82))
             opacity: 1

@@ -377,7 +377,7 @@ PopupWindow {
                 id: slot
                 required property int index
                 property var level: null
-                readonly property Region blurArea: Region { item: slot; radius: 12 }
+                readonly property Region blurArea: Region { item: slot; radius: 14 }
 
                 visible: level !== null && overlay.active && Popups.kind === "menu"
                 depth: index
@@ -413,7 +413,7 @@ PopupWindow {
             id: helpPreviewMenu
             readonly property var preview: Popups.helpPreview
             readonly property var level: preview?.level ?? null
-            readonly property Region blurArea: Region { item: helpPreviewMenu; radius: 12 }
+            readonly property Region blurArea: Region { item: helpPreviewMenu; radius: 14 }
 
             visible: level !== null && overlay.active && Popups.kind === "menu"
             enabled: false

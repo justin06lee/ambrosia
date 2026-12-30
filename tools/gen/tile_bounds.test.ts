@@ -850,4 +850,26 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
             rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test("Round AFF: MenuView submenu chevron aligns with shortcut column, flips in RTL, anchors rows for RTL, and Overlay blurArea matches radius 14", () => {
+        const menuQml = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
+        const overlayQml = readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8");
+
+        // Submenu chevron matches macOS 27.3 weight/size/right-edge alignment & flips horizontally in RTL.
+        expect(menuQml).toContain("size: 16.5");
+        expect(menuQml).toContain("weight: 2.8");
+        expect(menuQml).toContain("rightMargin: 8.5");
+        expect(menuQml).toContain("xScale: Tr.isRtl ? -1 : 1");
+
+        // Leading row items use anchors.left (not raw x:) so Arabic RTL LayoutMirroring never collides with shortcuts.
+        expect(menuQml).toContain("anchors { left: parent.left; leftMargin: row.textLeft;");
+        expect(menuQml).not.toMatch(/id:\s*label[\s\S]{0,120}\bx:\s*row\.textLeft/);
+
+        // Overlay menu blurArea radii match MenuView Glass radius: 14 (no stale radius: 12).
+        expect(menuQml).toContain("radius: 14");
+        expect(overlayQml).toContain("Region { item: slot; radius: 14 }");
+        expect(overlayQml).toContain("Region { item: helpPreviewMenu; radius: 14 }");
+        expect(overlayQml).not.toContain("Region { item: slot; radius: 12 }");
+        expect(overlayQml).not.toContain("Region { item: helpPreviewMenu; radius: 12 }");
+    });
 });
