@@ -312,4 +312,23 @@ describe("Arch packaging audit (Round ACX)", () => {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round ADV: physical Ctrl+Up -> keyd C-M-A-up -> Mission Control chain stays aligned end-to-end", () => {
+    const keydConf = readFileSync(join(ROOT, "packaging/keyd/ambrosia.conf"), "utf8");
+    expect(keydConf).toMatch(/\[control\][\s\S]*?up\s*=\s*C-M-A-up/);
+    expect(keydConf).toMatch(/\[control\][\s\S]*?down\s*=\s*C-M-A-down/);
+    const keydCmd = readFileSync(join(ROOT, "packaging/keyd/command"), "utf8");
+    expect(keydCmd).toMatch(/^space\s*=\s*M-space$/m);
+    expect(keydCmd).toMatch(/^tab\s*=\s*swapm\(app_switcher,\s*A-tab\)$/m);
+    const missionQml = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/main.qml"), "utf8");
+    expect(missionQml).toContain('name: "Ambrosia Mission Control"');
+    expect(missionQml).toContain('sequence: "Meta+Ctrl+Alt+Up"');
+    expect(missionQml).toContain('name: "Ambrosia App Windows"');
+    expect(missionQml).toContain('sequence: "Meta+Ctrl+Alt+Down"');
+    const installer = readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8");
+    expect(installer).toMatch(/systemctl enable[^\n]*\bkeyd\b/);
+    const kbDoc = readFileSync(join(ROOT, "docs/keyboard.md"), "utf8");
+    expect(kbDoc).toContain("⌃↑, ⌃↓");
+    expect(kbDoc).toContain("Super+Ctrl+Alt+↑");
+  });
 });
