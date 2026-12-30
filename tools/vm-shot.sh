@@ -396,9 +396,10 @@ EOF
 cleanup() {
   set +e
   if [ "$STARTED_SESSION" = "1" ]; then
-    systemctl --user stop plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service 2>/dev/null || true
+    systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
     sudo systemctl stop ambrosia-vm-session.service 2>/dev/null || true
     sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
+    systemctl --user reset-failed 2>/dev/null || true
   fi
   if [ "$STARTED_PTR" = "1" ]; then
     sudo systemctl stop ambrosia-vm-ptr.service 2>/dev/null || true
@@ -507,7 +508,8 @@ if [ "$ATTACH" = "0" ]; then
 
   sudo systemctl stop ambrosia-vm-session.service getty@tty1.service 2>/dev/null || true
   sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
-  systemctl --user stop plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service 2>/dev/null || true
+  systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
+  systemctl --user reset-failed 2>/dev/null || true
   sudo chvt 1 2>/dev/null || true
   sleep 0.4
 
