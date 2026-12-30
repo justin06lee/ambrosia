@@ -657,4 +657,195 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(shellQml).toContain('searchAckFile.setText("ack:" + seq + "\\n")');
         expect(shellQml).toContain("AMBROSIA_SEARCH_DELAY_MS");
     });
+
+    test("Round AEV: mid-restore logout, power cut, multi-window apps, and refused emptySession preserve every unstarted app and window", async () => {
+        const script = join(ROOT, "session/ambrosia-restore-session");
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-aev-"));
+        try {
+            const stateDir = join(tmp, "state");
+            const binDir = join(tmp, "bin");
+            const logFile = join(tmp, "launched.log");
+            mkdirSync(stateDir, { recursive: true });
+            mkdirSync(binDir, { recursive: true });
+
+            // Fake Plasma daemon: records launched apps into STATE_FILE on SIGTERM
+            // (simulating Plasma saving only the apps that had already started)
+            const fakeDaemon = join(binDir, "fake-daemon");
+            writeFileSync(
+                fakeDaemon,
+                `#!/usr/bin/env bash
+STATE_FILE="$XDG_STATE_HOME/plasmasessionrestorestaterc"
+FLUSH_MODE="\${FAKE_DAEMON_FLUSH:-partial}"
+trap '
+  if [ "$FLUSH_MODE" = "partial" ] && [ -s "$FAKE_LAUNCH_LOG" ]; then
+    idx=0
+    : > "$STATE_FILE"
+    while IFS= read -r a; do
+      [ -n "$a" ] || continue
+      [ "$idx" -gt 0 ] && printf "\\n" >> "$STATE_FILE"
+      printf "[%d]\\nappId=%s.desktop\\n" "$idx" "$a" >> "$STATE_FILE"
+      idx=$((idx + 1))
+    done < "$FAKE_LAUNCH_LOG"
+  fi
+  exit 0
+' TERM INT
+while true; do sleep 0.2; done
+`,
+                { mode: 0o755 },
+            );
+
+            const fakeLauncher = join(binDir, "fake-launcher");
+            writeFileSync(
+                fakeLauncher,
+                `#!/usr/bin/env bash
+printf '%s\\n' "$1" >> "$FAKE_LAUNCH_LOG"
+`,
+                { mode: 0o755 },
+            );
+
+            // Fake kreadconfig6 that defaults to restorePreviousLogout
+            const fakeKread = join(binDir, "kreadconfig6");
+            writeFileSync(
+                fakeKread,
+                `#!/usr/bin/env bash
+echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
+`,
+                { mode: 0o755 },
+            );
+
+            const stateFile = join(stateDir, "plasmasessionrestorestaterc");
+            const remFile = join(stateDir, "plasmasessionrestorestaterc.ambrosia-remaining");
+            const pendFile = join(stateDir, "plasmasessionrestorestaterc.ambrosia-pending");
+
+            const baseEnv = {
+                ...process.env,
+                PATH: `${binDir}:${process.env.PATH ?? "/usr/bin:/bin"}`,
+                XDG_SESSION_DESKTOP: "ambrosia",
+                XDG_STATE_HOME: stateDir,
+                AMBROSIA_RESTORE_REAL_BIN: fakeDaemon,
+                AMBROSIA_RESTORE_LAUNCHER: fakeLauncher,
+                AMBROSIA_RESTORE_INITIAL_WAIT_SEC: "0.05",
+                AMBROSIA_RESTORE_STAGGER_SEC: "0.45",
+                FAKE_LAUNCH_LOG: logFile,
+            };
+
+            // Case 1: Mid-restore clean logout (SIGTERM) with multi-window Konsole (3x)
+            // + single-instance Ambrosia apps (mail, notes, calculator).
+            // Plasma writes only the 1st Konsole on exit; remaining 2 Konsoles + 3 Ambrosia
+            // apps must all be merged back into plasmasessionrestorestaterc!
+            writeFileSync(
+                stateFile,
+                [
+                    "[0]",
+                    "appId=org.kde.konsole.desktop",
+                    "count=2",
+                    "",
+                    "[1]",
+                    "appId=org.kde.konsole.desktop",
+                    "",
+                    "[2]",
+                    "appId=org.ambrosia.textedit.desktop",
+                    "",
+                    "[3]",
+                    "appId=org.ambrosia.textedit.desktop",
+                    "",
+                    "[4]",
+                    "appId=org.ambrosia.mail.desktop",
+                    "",
+                    "[5]",
+                    "appId=org.ambrosia.calculator.desktop",
+                    "",
+                ].join("\n"),
+            );
+            writeFileSync(logFile, "");
+
+            const p1 = Bun.spawn(["bash", script], { env: baseEnv, stdout: "pipe", stderr: "pipe" });
+            // Wait until exactly 2 launches happen (konsole #1, konsole #2) then SIGTERM mid-restore
+            const deadline1 = Date.now() + 5000;
+            while (Date.now() < deadline1) {
+                const lines = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
+                if (lines.length >= 2) break;
+                await Bun.sleep(40);
+            }
+            p1.kill("SIGTERM");
+            await p1.exited;
+
+            const launched1 = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
+            expect(launched1.length).toBeGreaterThanOrEqual(2);
+            expect(launched1.length).toBeLessThan(6);
+            const mergedState = readFileSync(stateFile, "utf8");
+            const mergedIds = [...mergedState.matchAll(/^appId=(.+)\.desktop$/gm)].map((m) => m[1]);
+            // All 3 Konsole windows preserved (running + unstarted), textedit deduped to 1, mail + calc preserved
+            expect(mergedIds.filter((id) => id === "org.kde.konsole").length).toBe(3);
+            expect(mergedIds.filter((id) => id === "org.ambrosia.textedit").length).toBe(1);
+            expect(mergedIds).toContain("org.ambrosia.mail");
+            expect(mergedIds).toContain("org.ambrosia.calculator");
+            expect(existsSync(remFile)).toBe(false);
+            expect(existsSync(pendFile)).toBe(false);
+
+            // Case 2: Mid-restore hard power cut (SIGKILL) while Plasma already wrote
+            // a partial STATE_FILE (only 1st app) AND REMAINING_FILE holds the rest.
+            // Next login must recover ALL apps without dropping unstarted ones!
+            writeFileSync(logFile, "");
+            const p2 = Bun.spawn(["bash", script], { env: baseEnv, stdout: "pipe", stderr: "pipe" });
+            const deadline2 = Date.now() + 5000;
+            while (Date.now() < deadline2) {
+                const lines = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
+                if (lines.length >= 1 && existsSync(remFile)) break;
+                await Bun.sleep(40);
+            }
+            // Simulate Plasma having saved the 1st already-started Konsole before power loss
+            writeFileSync(stateFile, "[0]\nappId=org.kde.konsole.desktop\n");
+            p2.kill("SIGKILL");
+            await p2.exited;
+            expect(existsSync(remFile)).toBe(true);
+
+            // Next login after power cut (fast stagger so all restore completely)
+            writeFileSync(logFile, "");
+            const p3 = Bun.spawn(["bash", script], {
+                env: { ...baseEnv, AMBROSIA_RESTORE_INITIAL_WAIT_SEC: "0", AMBROSIA_RESTORE_STAGGER_SEC: "0" },
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            const deadline3 = Date.now() + 5000;
+            while (Date.now() < deadline3) {
+                const lines = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
+                if (lines.length >= 6 && !existsSync(remFile)) break;
+                await Bun.sleep(40);
+            }
+            p3.kill("SIGTERM");
+            await p3.exited;
+            const launched3 = readFileSync(logFile, "utf8").trim().split("\n").filter(Boolean);
+            expect(launched3.filter((id) => id === "org.kde.konsole").length).toBe(3);
+            expect(launched3.filter((id) => id === "org.ambrosia.textedit").length).toBe(1);
+            expect(launched3).toContain("org.ambrosia.mail");
+            expect(launched3).toContain("org.ambrosia.calculator");
+
+            // Case 3 (refused case): emptySession loginMode clears pending/remaining and
+            // does NOT launch any saved apps.
+            writeFileSync(logFile, "");
+            writeFileSync(remFile, "org.ambrosia.mail\n");
+            writeFileSync(pendFile, "[0]\nappId=org.ambrosia.calculator.desktop\n");
+            const p4 = Bun.spawn(["bash", script], {
+                env: { ...baseEnv, FAKE_LOGIN_MODE: "emptySession" },
+                stdout: "pipe",
+                stderr: "pipe",
+            });
+            await Bun.sleep(200);
+            p4.kill("SIGTERM");
+            await p4.exited;
+            expect(readFileSync(logFile, "utf8").trim()).toBe("");
+            expect(existsSync(remFile)).toBe(false);
+            expect(existsSync(pendFile)).toBe(false);
+
+            // Static checks on Files multi-window restore protection
+            const filesAppCpp = readFileSync(join(ROOT, "files/src/app.cpp"), "utf8");
+            expect(filesAppCpp).toContain("s_pendingRestore");
+            expect(filesAppCpp).toContain("for (const QJsonObject &pending : std::as_const(s_pendingRestore))");
+            expect(filesAppCpp).toContain("s_pendingRestore = *entries;");
+            expect(filesAppCpp).toContain("s_pendingRestore.takeFirst()");
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });

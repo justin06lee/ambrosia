@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
 # Staggered session-restore wrapper for Plasma's plasma-fallback-session-restore
-# in Ambrosia sessions (Round AEE).
+# in Ambrosia sessions (Rounds AEE & AEV).
 #
 # Stock plasma-fallback-session-restore launches every saved app simultaneously
 # at login, saturating CPU and letting late-arriving restored windows jump in
 # front of any app the user opens during login. This wrapper:
 #   1. Outside Ambrosia sessions (or when loginMode is emptySession), execs
 #      /usr/lib/plasma-fallback-session-restore directly.
-#   2. In Ambrosia sessions, moves the saved list aside, starts the real
-#      /usr/lib/plasma-fallback-session-restore daemon (so window tracking and
-#      saving on logout continue natively), and launches the saved apps one by
-#      one at nice +10 while notifying the shell (`restoringApp\t<id>`) so
-#      restored windows never steal focus from user-opened apps.
+#   2. In Ambrosia sessions, recovers any unstarted entries left by a previous
+#      power cut (`*.ambrosia-remaining` / `*.ambrosia-pending`), tracks
+#      remaining unstarted entries atomically on disk, starts the real
+#      `/usr/lib/plasma-fallback-session-restore` daemon against an empty state
+#      file, and launches saved apps staggered at nice +15 while notifying the
+#      shell (`restoringApp\t<id>`).
+#   3. Preserves multi-window third-party apps (repeated `appId=` entries or
+#      `count=N`) while launching self-restoring single-instance `org.ambrosia.*`
+#      apps once (their own `kitKeepWindow`/`kitTakeKept` restores all windows).
+#   4. On mid-restore logout/reboot (`SIGTERM`/`SIGINT`), waits for Plasma's
+#      daemon to flush running apps to `plasmasessionrestorestaterc` and merges
+#      all still-unstarted entries back in so no app or window is ever lost.
 set -euo pipefail
 
 REAL_BIN="${AMBROSIA_RESTORE_REAL_BIN:-/usr/lib/plasma-fallback-session-restore}"
@@ -20,67 +27,266 @@ INITIAL_WAIT_SEC="${AMBROSIA_RESTORE_INITIAL_WAIT_SEC:-1.8}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 STATE_FILE="$STATE_DIR/plasmasessionrestorestaterc"
 PENDING_FILE="$STATE_DIR/plasmasessionrestorestaterc.ambrosia-pending"
+REMAINING_FILE="$STATE_DIR/plasmasessionrestorestaterc.ambrosia-remaining"
 
 if [ "${XDG_SESSION_DESKTOP:-}" != "ambrosia" ]; then
   exec "$REAL_BIN" "$@"
 fi
 
-if command -v kreadconfig6 >/dev/null 2>&1; then
-  mode="$(kreadconfig6 --file ksmserverrc --group General --key loginMode 2>/dev/null || true)"
-  if [ "$mode" = "emptySession" ] || [ "$mode" = "restoreSavedSession" ]; then
-    exec "$REAL_BIN" "$@"
+is_empty_session_mode() {
+  if command -v kreadconfig6 >/dev/null 2>&1; then
+    local mode
+    mode="$(kreadconfig6 --file ksmserverrc --group General --key loginMode 2>/dev/null || true)"
+    [ "$mode" = "emptySession" ] || [ "$mode" = "restoreSavedSession" ]
+    return $?
   fi
-fi
+  return 1
+}
 
-# Recover an interrupted prior run's pending list if the main file is absent/empty.
-if [ -s "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
-  mv -f -- "$PENDING_FILE" "$STATE_FILE" 2>/dev/null || true
-fi
-
-if [ ! -s "$STATE_FILE" ] || [ -L "$STATE_FILE" ]; then
+if is_empty_session_mode; then
+  rm -f -- "$REMAINING_FILE" "$PENDING_FILE" 2>/dev/null || true
   exec "$REAL_BIN" "$@"
 fi
 
-# Parse validated desktop entry IDs from plasmasessionrestorestaterc.
+# Parse validated desktop entry IDs from a Plasma KConfig state file,
+# preserving repeated appId entries (multi-window apps) and honoring count=N.
+parse_state_entries() {
+  local file="$1"
+  [ -s "$file" ] && [ ! -L "$file" ] || return 0
+  awk '
+    function flush_group() {
+      if (cur_app != "") {
+        n = (cur_count >= 1 && cur_count <= 16) ? cur_count : 1
+        for (i = 0; i < n; i++) print cur_app
+      }
+      cur_app = ""
+      cur_count = 1
+    }
+    /^[[:space:]]*\[/ {
+      flush_group()
+      next
+    }
+    /^[[:space:]]*appId[[:space:]]*=/ {
+      v = substr($0, index($0, "=") + 1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
+      if (v ~ /^[A-Za-z0-9._-]+(\.desktop)?$/ && v !~ /\.\./) {
+        sub(/\.desktop$/, "", v)
+        cur_app = v
+      }
+      next
+    }
+    /^[[:space:]]*count[[:space:]]*=/ {
+      c = substr($0, index($0, "=") + 1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", c)
+      if (c ~ /^[0-9]+$/) cur_count = int(c)
+      next
+    }
+    END { flush_group() }
+  ' "$file" 2>/dev/null || true
+}
+
+# Parse plain one-appId-per-line remaining queue file.
+parse_remaining_entries() {
+  local file="$1"
+  [ -s "$file" ] && [ ! -L "$file" ] || return 0
+  awk '
+    {
+      v = $0
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
+      if (v ~ /^[A-Za-z0-9._-]+(\.desktop)?$/ && v !~ /\.\./) {
+        sub(/\.desktop$/, "", v)
+        print v
+      }
+    }
+  ' "$file" 2>/dev/null || true
+}
+
+# Atomic write of KConfig state file from a list of app IDs.
+write_kconfig_file() {
+  local dest="$1"
+  shift
+  mkdir -p "$STATE_DIR"
+  local tmp="$STATE_DIR/.ambrosia-kconfig.$$.tmp"
+  : > "$tmp"
+  local idx=0
+  local item
+  for item in "$@"; do
+    [ -n "$item" ] || continue
+    [ "$idx" -gt 0 ] && printf '\n' >> "$tmp"
+    printf '[%d]\nappId=%s.desktop\n' "$idx" "$item" >> "$tmp"
+    idx=$((idx + 1))
+  done
+  mv -f -- "$tmp" "$dest"
+}
+
+# Atomic write helper for remaining unstarted queue.
+write_remaining_file() {
+  local start_idx="$1"
+  shift
+  local total=$#
+  if [ "$start_idx" -ge "$total" ]; then
+    rm -f -- "$REMAINING_FILE" 2>/dev/null || true
+    return 0
+  fi
+  mkdir -p "$STATE_DIR"
+  local tmp="$STATE_DIR/.ambrosia-remaining.$$.tmp"
+  : > "$tmp"
+  local idx=0
+  local item
+  for item in "$@"; do
+    if [ "$idx" -ge "$start_idx" ]; then
+      printf '%s\n' "$item" >> "$tmp"
+    fi
+    idx=$((idx + 1))
+  done
+  mv -f -- "$tmp" "$REMAINING_FILE"
+}
+
+# Merge still-unstarted entries from REMAINING_FILE into STATE_FILE on logout.
+# Every entry in REMAINING_FILE was never launched yet:
+#   - Third-party multi-window apps (e.g. org.kde.konsole) are all appended so
+#     K running windows + R unstarted windows = K+R restored next time.
+#   - Single-instance org.ambrosia.* apps are skipped only if already present
+#     in STATE_FILE (e.g. user manually opened Mail while it was queued).
+merge_remaining_into_state() {
+  [ -s "$REMAINING_FILE" ] && [ ! -L "$REMAINING_FILE" ] || return 0
+  mkdir -p "$STATE_DIR"
+  if [ ! -s "$STATE_FILE" ] || [ -L "$STATE_FILE" ]; then
+    # Plasma had not flushed any running apps yet; prefer PENDING_FILE snapshot
+    # (which includes any just-spawned app before Plasma saw its window).
+    if [ -s "$PENDING_FILE" ] && [ ! -L "$PENDING_FILE" ]; then
+      mv -f -- "$PENDING_FILE" "$STATE_FILE"
+      rm -f -- "$REMAINING_FILE" 2>/dev/null || true
+      return 0
+    fi
+  fi
+  local tmp="$STATE_DIR/.ambrosia-state-merge.$$.tmp"
+  if [ -s "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
+    cp -- "$STATE_FILE" "$tmp"
+  else
+    : > "$tmp"
+  fi
+  local existing_entries
+  existing_entries="$(parse_state_entries "$tmp")"
+  local next_idx
+  next_idx="$(awk '/^[[:space:]]*\[[0-9]+\][[:space:]]*$/ {
+    s = $0; gsub(/[^0-9]/, "", s); if (int(s) + 1 > m) m = int(s) + 1
+  } END { print m + 0 }' "$tmp" 2>/dev/null || echo 0)"
+  local to_append
+  to_append="$(awk '
+    FNR == 1 { f++ }
+    f == 1 {
+      if ($0 != "") existing[$0]++
+      next
+    }
+    {
+      if ($0 == "") next
+      if ($0 ~ /^org\.ambrosia\./ && existing[$0] > 0) next
+      if ($0 ~ /^org\.ambrosia\./) existing[$0]++
+      print $0
+    }
+  ' <(printf '%s\n' "$existing_entries") <(parse_remaining_entries "$REMAINING_FILE"))"
+  if [ -n "$to_append" ]; then
+    [ -s "$tmp" ] && printf '\n' >> "$tmp"
+    while IFS= read -r app_id; do
+      [ -n "$app_id" ] || continue
+      printf '[%d]\nappId=%s.desktop\n' "$next_idx" "$app_id" >> "$tmp"
+      next_idx=$((next_idx + 1))
+    done <<< "$to_append"
+  fi
+  mv -f -- "$tmp" "$STATE_FILE"
+  rm -f -- "$REMAINING_FILE" "$PENDING_FILE" 2>/dev/null || true
+}
+
+# Build the restore list on startup, handling both normal login and power-cut
+# recovery cleanly at every crash point without losing or double-counting apps.
+RAW_ENTRIES=""
+if [ -s "$REMAINING_FILE" ] && [ ! -L "$REMAINING_FILE" ]; then
+  if [ -s "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
+    # Previous session cut power after Plasma wrote running apps to STATE_FILE:
+    # combine running apps (STATE_FILE) + still-unstarted queue (REMAINING_FILE).
+    RAW_ENTRIES="$(printf '%s\n%s\n' "$(parse_state_entries "$STATE_FILE")" "$(parse_remaining_entries "$REMAINING_FILE")")"
+  elif [ -s "$PENDING_FILE" ] && [ ! -L "$PENDING_FILE" ]; then
+    # Previous session cut power before Plasma wrote STATE_FILE at all:
+    # recover the complete pre-restore snapshot in PENDING_FILE.
+    RAW_ENTRIES="$(parse_state_entries "$PENDING_FILE")"
+  else
+    RAW_ENTRIES="$(parse_remaining_entries "$REMAINING_FILE")"
+  fi
+elif [ -s "$PENDING_FILE" ] && [ ! -L "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
+  # Previous session cut power between clearing STATE_FILE and writing REMAINING_FILE.
+  RAW_ENTRIES="$(parse_state_entries "$PENDING_FILE")"
+else
+  RAW_ENTRIES="$(parse_state_entries "$STATE_FILE")"
+fi
+
 SAVED_APPS=()
 while IFS= read -r app_line; do
   [ -n "$app_line" ] && SAVED_APPS+=("$app_line")
 done < <(
-  awk -F= '/^[[:space:]]*appId[[:space:]]*=/ {
-    v = $2
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)
-    if (v ~ /^[A-Za-z0-9._-]+(\.desktop)?$/ && v !~ /\.\./) {
-      sub(/\.desktop$/, "", v)
-      if (!seen[v]++) print v
+  printf '%s\n' "$RAW_ENTRIES" | awk '
+    {
+      id = $0
+      if (id == "" || id == "org.ambrosia.files" || total >= 64) next
+      # Self-restoring single-instance Ambrosia apps restore all their own
+      # windows via kitKeepWindow/kitTakeKept, so launch each once.
+      if (id ~ /^org\.ambrosia\./ && emitted[id] >= 1) next
+      emitted[id]++
+      total++
+      print id
     }
-  }' "$STATE_FILE" 2>/dev/null || true
+  '
 )
 
 if [ ${#SAVED_APPS[@]} -eq 0 ]; then
+  rm -f -- "$REMAINING_FILE" "$PENDING_FILE" 2>/dev/null || true
   exec "$REAL_BIN" "$@"
 fi
 
-mkdir -p "$STATE_DIR"
-mv -f -- "$STATE_FILE" "$PENDING_FILE"
+# Crash-safe 3-step handoff:
+#   1. Atomically snapshot full restore list to PENDING_FILE.
+#   2. Remove STATE_FILE so Plasma's daemon starts against an empty file.
+#   3. Atomically write full unstarted queue to REMAINING_FILE.
+# A power cut at any step recovers 100% of SAVED_APPS with zero double-counting.
+write_kconfig_file "$PENDING_FILE" "${SAVED_APPS[@]}"
+rm -f -- "$STATE_FILE"
+write_remaining_file 0 "${SAVED_APPS[@]}"
 
 daemon_pid=""
+sleep_pid=""
 cleanup() {
   local rc=$?
   trap - EXIT INT TERM
-  # Preserve saved apps if the session ends abruptly before plasma-fallback-session-restore
-  # writes a fresh plasmasessionrestorestaterc.
-  if [ -s "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
-    mv -f -- "$PENDING_FILE" "$STATE_FILE" 2>/dev/null || true
-  else
-    rm -f -- "$PENDING_FILE" 2>/dev/null || true
+  if [ -n "$sleep_pid" ]; then
+    kill "$sleep_pid" 2>/dev/null || true
   fi
+  # Let Plasma's real daemon exit cleanly first so it flushes any currently
+  # running apps to STATE_FILE before we merge still-unstarted apps back in.
   if [ -n "$daemon_pid" ]; then
     kill -TERM "$daemon_pid" 2>/dev/null || true
     wait "$daemon_pid" 2>/dev/null || true
   fi
+  if is_empty_session_mode; then
+    rm -f -- "$REMAINING_FILE" "$PENDING_FILE" 2>/dev/null || true
+  elif [ -s "$REMAINING_FILE" ]; then
+    merge_remaining_into_state
+  elif [ -s "$PENDING_FILE" ] && [ ! -s "$STATE_FILE" ]; then
+    mv -f -- "$PENDING_FILE" "$STATE_FILE" 2>/dev/null || true
+  else
+    rm -f -- "$PENDING_FILE" 2>/dev/null || true
+  fi
   exit "$rc"
 }
 trap cleanup EXIT INT TERM
+
+interruptible_sleep() {
+  local dur="$1"
+  [ "$dur" = "0" ] && return 0
+  sleep "$dur" &
+  sleep_pid=$!
+  wait "$sleep_pid" 2>/dev/null || true
+  sleep_pid=""
+}
 
 # Start the real Plasma session-restore daemon against an empty state file so
 # it does not stampede-launch all apps at once, while keeping native Plasma
@@ -90,7 +296,7 @@ daemon_pid=$!
 
 # Brief settle so the real daemon finishes its initial empty-file read and the
 # desktop + any immediate user launch have clean CPU headroom.
-sleep "$INITIAL_WAIT_SEC"
+interruptible_sleep "$INITIAL_WAIT_SEC"
 
 notify_shell_restoring() {
   local app_id="$1"
@@ -151,36 +357,49 @@ wait_for_headroom() {
   while [ "$tries" -lt 4 ]; do
     local u1 n1 s1 i1 io1 ir1 si1 st1 _ u2 n2 s2 i2 io2 ir2 si2 st2
     read -r _ u1 n1 s1 i1 io1 ir1 si1 st1 _ </proc/stat || return 0
-    sleep 0.25
+    interruptible_sleep 0.25
     read -r _ u2 n2 s2 i2 io2 ir2 si2 st2 _ </proc/stat || return 0
     local dt=$(( (u2+n2+s2+i2+io2+ir2+si2+st2) - (u1+n1+s1+i1+io1+ir1+si1+st1) ))
     local di=$(( (i2+io2) - (i1+io1) ))
     if [ "$dt" -le 0 ] || [ $(( (dt - di) * 100 / dt )) -lt 78 ]; then
       return 0
     fi
-    sleep 0.5
+    interruptible_sleep 0.5
     tries=$((tries + 1))
   done
 }
 
-# Wait briefly after shell startup before launching restored apps so the desktop
-# and any immediate user action have full CPU headroom.
-for app_id in "${SAVED_APPS[@]}"; do
-  # Skip Files (ambrosia-files.service handles Finder restore) and any app
-  # the user has already opened since login.
-  [ "$app_id" = "org.ambrosia.files" ] && continue
-  if app_already_running "$app_id"; then
+# Launch saved apps staggered, removing each entry from REMAINING_FILE only
+# after it is launched (or confirmed already running).
+launched_seen=""
+total_apps=${#SAVED_APPS[@]}
+for ((i = 0; i < total_apps; i++)); do
+  app_id="${SAVED_APPS[$i]}"
+  is_first=1
+  case "$launched_seen" in
+    *"|${app_id}|"*) is_first=0 ;;
+  esac
+  if [ "$is_first" -eq 1 ] && app_already_running "$app_id"; then
+    launched_seen="${launched_seen}|${app_id}|"
+    write_remaining_file $((i + 1)) "${SAVED_APPS[@]}"
     continue
   fi
   wait_for_headroom
-  if app_already_running "$app_id"; then
+  if [ "$is_first" -eq 1 ] && app_already_running "$app_id"; then
+    launched_seen="${launched_seen}|${app_id}|"
+    write_remaining_file $((i + 1)) "${SAVED_APPS[@]}"
     continue
   fi
   notify_shell_restoring "$app_id"
   launch_app "$app_id"
-  sleep "$STAGGER_SEC"
+  launched_seen="${launched_seen}|${app_id}|"
+  write_remaining_file $((i + 1)) "${SAVED_APPS[@]}"
+  if [ $((i + 1)) -lt "$total_apps" ]; then
+    interruptible_sleep "$STAGGER_SEC"
+  fi
 done
 
+rm -f -- "$REMAINING_FILE"
 if [ -s "$STATE_FILE" ]; then
   rm -f -- "$PENDING_FILE"
 fi
