@@ -12,6 +12,43 @@ import "reminders.mjs" as Logic
 Item {
     id: columnsPane
 
+    function localizeRepeatText(text) {
+        const s = String(text ?? "");
+        switch (s) {
+        case "Never": return qsTr("Never");
+        case "Hourly": return qsTr("Hourly");
+        case "Daily": return qsTr("Daily");
+        case "Weekdays": return qsTr("Weekdays");
+        case "Weekends": return qsTr("Weekends");
+        case "Weekly": return qsTr("Weekly");
+        case "Biweekly": return qsTr("Biweekly");
+        case "Monthly": return qsTr("Monthly");
+        case "Every 3 Months": return qsTr("Every 3 Months");
+        case "Every 6 Months": return qsTr("Every 6 Months");
+        case "Yearly": return qsTr("Yearly");
+        case "Monthly (Last Day)": return qsTr("Monthly (Last Day)");
+        case "Custom": return qsTr("Custom");
+        default: break;
+        }
+        const m = /^Every (\d+) (Hours|Days|Weeks|Months|Years)$/.exec(s);
+        if (m) {
+            if (m[2] === "Hours") return qsTr("Every %1 Hours").arg(m[1]);
+            if (m[2] === "Days") return qsTr("Every %1 Days").arg(m[1]);
+            if (m[2] === "Weeks") return qsTr("Every %1 Weeks").arg(m[1]);
+            if (m[2] === "Months") return qsTr("Every %1 Months").arg(m[1]);
+            return qsTr("Every %1 Years").arg(m[1]);
+        }
+        if (s.startsWith("Every "))
+            return qsTr("Every %1").arg(s.slice(6));
+        return s;
+    }
+    function localizeInfo(info) {
+        const s = String(info ?? "");
+        const idx = s.indexOf(", ↻ ");
+        if (idx < 0) return s;
+        return s.slice(0, idx + 4) + localizeRepeatText(s.slice(idx + 4));
+    }
+
     required property var window
     Accessible.role: Accessible.Pane
     Accessible.name: (window.viewTitle || "Reminders") + " columns"
@@ -537,7 +574,7 @@ Item {
 
                                             Label {
                                                 visible: cardItem.modelData.info !== ""
-                                                text: cardItem.modelData.info
+                                                text: columnsPane.localizeInfo(cardItem.modelData.info)
                                                 font.pixelSize: 11
                                                 color: cardItem.modelData.late ? Look.red : Look.second
                                             }
@@ -678,7 +715,7 @@ Item {
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "New Section"
+                        text: qsTr("New Section")
                         font.pixelSize: 13
                         font.weight: 600
                         color: Look.second

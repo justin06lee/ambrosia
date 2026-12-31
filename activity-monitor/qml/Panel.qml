@@ -12,6 +12,23 @@ import "monitor.mjs" as Monitor
 Item {
     id: panel
 
+    function localizeBatteryTime(raw) {
+        const s = String(raw ?? "");
+        if (s === "Fully Charged") return qsTr("Fully Charged");
+        if (s === "Charging") return qsTr("Charging");
+        if (s === "Calculating…") return qsTr("Calculating…");
+        const m = /^(.+) until full$/.exec(s);
+        if (m) return qsTr("%1 until full").arg(m[1]);
+        return s;
+    }
+    function localizeBytes(n) {
+        const raw = Monitor.bytes(n);
+        if (raw === "1 byte") return qsTr("1 byte");
+        const m = /^(\d+) bytes$/.exec(raw);
+        if (m) return qsTr("%1 bytes").arg(m[1]);
+        return raw;
+    }
+
     required property var window
     readonly property var stats: window.stats
     readonly property string tabKey: window.tabKey
@@ -198,10 +215,10 @@ Item {
                 anchors.fill: parent
                 ruled: 3
                 rows: [
-                    { label: qsTr("Physical Memory:"), value: Monitor.bytes(panel.stats.memory.physical), bold: true },
-                    { label: qsTr("Memory Used:"), value: Monitor.bytes(panel.stats.memory.used) },
-                    { label: qsTr("Cached Files:"), value: Monitor.bytes(panel.stats.memory.cached) },
-                    { label: qsTr("Swap Used:"), value: Monitor.bytes(panel.stats.memory.swapUsed) },
+                    { label: qsTr("Physical Memory:"), value: panel.localizeBytes(panel.stats.memory.physical), bold: true },
+                    { label: qsTr("Memory Used:"), value: panel.localizeBytes(panel.stats.memory.used) },
+                    { label: qsTr("Cached Files:"), value: panel.localizeBytes(panel.stats.memory.cached) },
+                    { label: qsTr("Swap Used:"), value: panel.localizeBytes(panel.stats.memory.swapUsed) },
                 ]
             }
         }
@@ -215,9 +232,9 @@ Item {
                 leftPad: 12.5
                 rightPad: 13
                 rows: [
-                    { label: qsTr("App Memory:"), value: Monitor.bytes(panel.stats.memory.app) },
-                    { label: qsTr("Wired Memory:"), value: Monitor.bytes(panel.stats.memory.wired) },
-                    { label: qsTr("Compressed:"), value: Monitor.bytes(panel.stats.memory.compressed) },
+                    { label: qsTr("App Memory:"), value: panel.localizeBytes(panel.stats.memory.app) },
+                    { label: qsTr("Wired Memory:"), value: panel.localizeBytes(panel.stats.memory.wired) },
+                    { label: qsTr("Compressed:"), value: panel.localizeBytes(panel.stats.memory.compressed) },
                 ]
             }
         }
@@ -287,7 +304,7 @@ Item {
                 rightPad: 13
                 rows: [
                     { label: qsTr("Remaining Charge:"), value: panel.stats.battery.present ? (Math.round(panel.stats.battery.percent) + "%") : qsTr("No Battery") },
-                    { label: qsTr("Time Remaining:"), value: Monitor.formatBatteryTime(panel.stats.battery.minutesRemaining, panel.stats.battery.status, panel.stats.battery.present, panel.stats.battery.acOnline) },
+                    { label: qsTr("Time Remaining:"), value: panel.localizeBatteryTime(Monitor.formatBatteryTime(panel.stats.battery.minutesRemaining, panel.stats.battery.status, panel.stats.battery.present, panel.stats.battery.acOnline)) },
                     { label: qsTr("Power Draw:"), value: Monitor.formatWatts(panel.stats.battery.watts) },
                     { label: qsTr("Power Source:"), value: panel.stats.battery.acOnline ? qsTr("AC Power") : qsTr("Battery") },
                 ]
@@ -331,10 +348,10 @@ Item {
                 rightPad: 13
                 readonly property bool drawn: panel.window.diskGraph === "data"
                 rows: [
-                    { label: qsTr("Data read:"), value: Monitor.bytes(panel.stats.now.readBytes) },
-                    { label: qsTr("Data written:"), value: Monitor.bytes(panel.stats.now.writtenBytes) },
-                    { label: qsTr("Data read/sec:"), value: Monitor.bytes(panel.stats.rates.readBytes), color: drawn ? Look.blue : Look.statText },
-                    { label: qsTr("Data written/sec:"), value: Monitor.bytes(panel.stats.rates.writtenBytes), color: drawn ? Look.red : Look.statText },
+                    { label: qsTr("Data read:"), value: panel.localizeBytes(panel.stats.now.readBytes) },
+                    { label: qsTr("Data written:"), value: panel.localizeBytes(panel.stats.now.writtenBytes) },
+                    { label: qsTr("Data read/sec:"), value: panel.localizeBytes(panel.stats.rates.readBytes), color: drawn ? Look.blue : Look.statText },
+                    { label: qsTr("Data written/sec:"), value: panel.localizeBytes(panel.stats.rates.writtenBytes), color: drawn ? Look.red : Look.statText },
                 ]
             }
         }
@@ -376,8 +393,8 @@ Item {
                 rightPad: 13
                 readonly property bool drawn: panel.window.networkGraph === "data"
                 rows: [
-                    { label: qsTr("Data received:"), value: Monitor.bytes(panel.stats.now.bytesIn) },
-                    { label: qsTr("Data sent:"), value: Monitor.bytes(panel.stats.now.bytesOut) },
+                    { label: qsTr("Data received:"), value: panel.localizeBytes(panel.stats.now.bytesIn) },
+                    { label: qsTr("Data sent:"), value: panel.localizeBytes(panel.stats.now.bytesOut) },
                     { label: qsTr("Download:"), value: Monitor.bitRate(panel.stats.rates.bytesIn), color: drawn ? Look.blue : Look.statText },
                     { label: qsTr("Upload:"), value: Monitor.bitRate(panel.stats.rates.bytesOut), color: drawn ? Look.red : Look.statText },
                 ]

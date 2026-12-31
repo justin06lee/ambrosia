@@ -58,6 +58,10 @@ Window {
     function localizeValue(text) {
         if (!text) return "";
         const s = String(text);
+        if (s === "Zero KB") return qsTr("Zero KB");
+        if (s === "1 byte") return qsTr("1 byte");
+        const bm = /^(\d+) bytes$/.exec(s);
+        if (bm) return qsTr("%1 bytes").arg(bm[1]);
         if (s === "Logical Volume" || s === "Disk Image" || s === "Disk Image Volume")
             return qsTr(s);
         const m = s.match(/^(.+?)\s+(Internal|External)\s+Physical\s+(Disk|Volume)$/);

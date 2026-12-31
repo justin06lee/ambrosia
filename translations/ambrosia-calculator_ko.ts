@@ -105,5 +105,9 @@
         <source>Start Speaking</source>
         <translation>말하기 시작</translation>
     </message>
+    <message>
+        <source>Not a number</source>
+        <translation>숫자가 아님</translation>
+    </message>
 </context>
 </TS>

@@ -210,5 +210,201 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Clear</source>
         <translation>مسح</translation>
     </message>
+    <message>
+        <source>Never</source>
+        <translation>أبدًا</translation>
+    </message>
+    <message>
+        <source>Hourly</source>
+        <translation>كل ساعة</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>يوميًا</translation>
+    </message>
+    <message>
+        <source>Weekdays</source>
+        <translation>أيام الأسبوع</translation>
+    </message>
+    <message>
+        <source>Weekends</source>
+        <translation>عطلات نهاية الأسبوع</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>أسبوعيًا</translation>
+    </message>
+    <message>
+        <source>Biweekly</source>
+        <translation>كل أسبوعين</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>شهريًا</translation>
+    </message>
+    <message>
+        <source>Every 3 Months</source>
+        <translation>كل 3 أشهر</translation>
+    </message>
+    <message>
+        <source>Every 6 Months</source>
+        <translation>كل 6 أشهر</translation>
+    </message>
+    <message>
+        <source>Yearly</source>
+        <translation>سنويًا</translation>
+    </message>
+    <message>
+        <source>5 minutes before</source>
+        <translation>قبل 5 دقائق</translation>
+    </message>
+    <message>
+        <source>15 minutes before</source>
+        <translation>قبل 15 دقيقة</translation>
+    </message>
+    <message>
+        <source>30 minutes before</source>
+        <translation>قبل 30 دقيقة</translation>
+    </message>
+    <message>
+        <source>1 hour before</source>
+        <translation>قبل ساعة واحدة</translation>
+    </message>
+    <message>
+        <source>2 hours before</source>
+        <translation>قبل ساعتين</translation>
+    </message>
+    <message>
+        <source>1 day before</source>
+        <translation>قبل يوم واحد</translation>
+    </message>
+    <message>
+        <source>2 days before</source>
+        <translation>قبل يومين</translation>
+    </message>
+    <message>
+        <source>1 week before</source>
+        <translation>قبل أسبوع واحد</translation>
+    </message>
+    <message>
+        <source>1 month before</source>
+        <translation>قبل شهر واحد</translation>
+    </message>
+    <message>
+        <source>Monthly (Last Day)</source>
+        <translation>شهريًا (اليوم الأخير)</translation>
+    </message>
+    <message>
+        <source>Every %1 Hours</source>
+        <translation>كل %1 ساعة</translation>
+    </message>
+    <message>
+        <source>Every %1 Days</source>
+        <translation>كل %1 يوم</translation>
+    </message>
+    <message>
+        <source>Every %1 Weeks</source>
+        <translation>كل %1 أسبوع</translation>
+    </message>
+    <message>
+        <source>Every %1 Months</source>
+        <translation>كل %1 شهر</translation>
+    </message>
+    <message>
+        <source>Every %1 Years</source>
+        <translation>كل %1 سنة</translation>
+    </message>
+    <message>
+        <source>Every %1</source>
+        <translation>كل %1</translation>
+    </message>
+    <message>
+        <source>Rest of %1</source>
+        <translation>بقية %1</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>يناير</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>فبراير</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>مارس</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>أبريل</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>مايو</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>يونيو</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>يوليو</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>أغسطس</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>سبتمبر</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>أكتوبر</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>نوفمبر</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>ديسمبر</translation>
+    </message>
+    <message>
+        <source>Produce</source>
+        <translation>خضراوات وفواكه</translation>
+    </message>
+    <message>
+        <source>Dairy, Eggs &amp; Cheese</source>
+        <translation>ألبان وبيض وأجبان</translation>
+    </message>
+    <message>
+        <source>Bakery &amp; Bread</source>
+        <translation>مخبوزات وخبز</translation>
+    </message>
+    <message>
+        <source>Meat &amp; Seafood</source>
+        <translation>لحوم ومأكولات بحرية</translation>
+    </message>
+    <message>
+        <source>Frozen</source>
+        <translation>مجمدات</translation>
+    </message>
+    <message>
+        <source>Beverages</source>
+        <translation>مشروبات</translation>
+    </message>
+    <message>
+        <source>Household</source>
+        <translation>مستلزمات منزلية</translation>
+    </message>
+    <message>
+        <source>Personal Care</source>
+        <translation>العناية الشخصية</translation>
+    </message>
+    <message>
+        <source>Pantry</source>
+        <translation>مؤن ومعلبات</translation>
+    </message>
 </context>
 </TS>

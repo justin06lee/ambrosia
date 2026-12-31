@@ -573,5 +573,73 @@
         <source>Copy All Open Files</source>
         <translation>نسخ جميع الملفات المفتوحة</translation>
     </message>
+    <message>
+        <source>Yes</source>
+        <translation>نعم</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>لا</translation>
+    </message>
+    <message>
+        <source>Fully Charged</source>
+        <translation>مكتمل الشحن</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>جارٍ الشحن</translation>
+    </message>
+    <message>
+        <source>Calculating…</source>
+        <translation>جارٍ الحساب…</translation>
+    </message>
+    <message>
+        <source>%1 until full</source>
+        <translation>%1 حتى اكتمال الشحن</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>بايت واحد</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 بايت</translation>
+    </message>
+    <message>
+        <source>Hangup (SIGHUP)</source>
+        <translation>قطع الاتصال (SIGHUP)</translation>
+    </message>
+    <message>
+        <source>Interrupt (SIGINT)</source>
+        <translation>مقاطعة (SIGINT)</translation>
+    </message>
+    <message>
+        <source>Quit (SIGQUIT)</source>
+        <translation>إنهاء (SIGQUIT)</translation>
+    </message>
+    <message>
+        <source>Kill (SIGKILL)</source>
+        <translation>إنهاء إجباري (SIGKILL)</translation>
+    </message>
+    <message>
+        <source>Terminate (SIGTERM)</source>
+        <translation>إيقاف (SIGTERM)</translation>
+    </message>
+    <message>
+        <source>Stop (SIGSTOP)</source>
+        <translation>إيقاف مؤقت (SIGSTOP)</translation>
+    </message>
+    <message>
+        <source>Continue (SIGCONT)</source>
+        <translation>متابعة (SIGCONT)</translation>
+    </message>
+    <message>
+        <source>User Defined 1 (SIGUSR1)</source>
+        <translation>معرّف من المستخدم 1 (SIGUSR1)</translation>
+    </message>
+    <message>
+        <source>User Defined 2 (SIGUSR2)</source>
+        <translation>معرّف من المستخدم 2 (SIGUSR2)</translation>
+    </message>
 </context>
 </TS>

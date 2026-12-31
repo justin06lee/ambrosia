@@ -389,7 +389,7 @@ PreferencesWindow {
                     x: 203.5; y: 20; width: 188.5
                     dark: settings.dark
                     color: settings.cardPopup
-                    items: Logic.alertChoices(false, Prefs.alertFor(false))
+                    items: Logic.alertChoices(false, Prefs.alertFor(false)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
                     current: Prefs.alertFor(false) ?? "none"
                     onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
                 }
@@ -398,7 +398,7 @@ PreferencesWindow {
                     x: 203.5; y: 54; width: 188.5
                     dark: settings.dark
                     color: settings.cardPopup
-                    items: Logic.alertChoices(true, Prefs.alertFor(true))
+                    items: Logic.alertChoices(true, Prefs.alertFor(true)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
                     current: Prefs.alertFor(true) ?? "none"
                     onChosen: (value) => Prefs.dayAlert = value === "none" ? "" : String(value)
                 }
@@ -419,7 +419,7 @@ PreferencesWindow {
                 x: 223.5; y: 217.5; width: 188.5
                 dark: settings.dark
                 color: settings.groundPopup
-                items: Logic.alertChoices(true, Prefs.birthdayAlert === "" ? null : Number(Prefs.birthdayAlert))
+                items: Logic.alertChoices(true, Prefs.birthdayAlert === "" ? null : Number(Prefs.birthdayAlert)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
                 current: Prefs.birthdayAlert === "" ? "none" : Number(Prefs.birthdayAlert)
                 onChosen: (value) => Prefs.birthdayAlert = value === "none" ? "" : String(value)
             }

@@ -464,7 +464,27 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: qsTr("Custom"), value: "custom" }]) : Logic.repeats
+                    items: {
+                        const base = Logic.repeats.map(it => {
+                            if (!it || it.text === undefined) return it;
+                            let lbl = it.text;
+                            switch (it.text) {
+                            case "Never": lbl = qsTr("Never"); break;
+                            case "Hourly": lbl = qsTr("Hourly"); break;
+                            case "Daily": lbl = qsTr("Daily"); break;
+                            case "Weekdays": lbl = qsTr("Weekdays"); break;
+                            case "Weekends": lbl = qsTr("Weekends"); break;
+                            case "Weekly": lbl = qsTr("Weekly"); break;
+                            case "Biweekly": lbl = qsTr("Biweekly"); break;
+                            case "Monthly": lbl = qsTr("Monthly"); break;
+                            case "Every 3 Months": lbl = qsTr("Every 3 Months"); break;
+                            case "Every 6 Months": lbl = qsTr("Every 6 Months"); break;
+                            case "Yearly": lbl = qsTr("Yearly"); break;
+                            }
+                            return { text: lbl, value: it.value };
+                        });
+                        return card.repeat === "custom" ? base.concat([{}, { text: qsTr("Custom"), value: "custom" }]) : base;
+                    }
                     current: card.repeat
                     onChosen: (value) => {
                         if (value !== "custom" && value !== card.repeat)
@@ -500,7 +520,23 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: Logic.earlyOptions
+                    items: Logic.earlyOptions.map(it => {
+                        if (!it || it.text === undefined) return it;
+                        let lbl = it.text;
+                        switch (it.text) {
+                        case "None": lbl = qsTr("None"); break;
+                        case "5 minutes before": lbl = qsTr("5 minutes before"); break;
+                        case "15 minutes before": lbl = qsTr("15 minutes before"); break;
+                        case "30 minutes before": lbl = qsTr("30 minutes before"); break;
+                        case "1 hour before": lbl = qsTr("1 hour before"); break;
+                        case "2 hours before": lbl = qsTr("2 hours before"); break;
+                        case "1 day before": lbl = qsTr("1 day before"); break;
+                        case "2 days before": lbl = qsTr("2 days before"); break;
+                        case "1 week before": lbl = qsTr("1 week before"); break;
+                        case "1 month before": lbl = qsTr("1 month before"); break;
+                        }
+                        return { text: lbl, value: it.value };
+                    })
                     current: card.early
                     onChosen: (value) => {
                         if (value !== card.early)

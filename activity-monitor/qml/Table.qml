@@ -15,6 +15,32 @@ import "monitor.mjs" as Monitor
 Item {
     id: table
 
+    function localizeSignal(name) {
+        switch (String(name ?? "")) {
+        case "Hangup (SIGHUP)": return qsTr("Hangup (SIGHUP)");
+        case "Interrupt (SIGINT)": return qsTr("Interrupt (SIGINT)");
+        case "Quit (SIGQUIT)": return qsTr("Quit (SIGQUIT)");
+        case "Kill (SIGKILL)": return qsTr("Kill (SIGKILL)");
+        case "Terminate (SIGTERM)": return qsTr("Terminate (SIGTERM)");
+        case "Stop (SIGSTOP)": return qsTr("Stop (SIGSTOP)");
+        case "Continue (SIGCONT)": return qsTr("Continue (SIGCONT)");
+        case "User Defined 1 (SIGUSR1)": return qsTr("User Defined 1 (SIGUSR1)");
+        case "User Defined 2 (SIGUSR2)": return qsTr("User Defined 2 (SIGUSR2)");
+        default: return String(name ?? "");
+        }
+    }
+    function localizeCell(process, column) {
+        const raw = Monitor.cell(process, column);
+        if (column.kind === "yesNo")
+            return raw === "Yes" ? qsTr("Yes") : raw === "No" ? qsTr("No") : raw;
+        if (column.kind === "bytes") {
+            if (raw === "1 byte") return qsTr("1 byte");
+            const m = /^(\d+) bytes$/.exec(raw);
+            if (m) return qsTr("%1 bytes").arg(m[1]);
+        }
+        return raw;
+    }
+
     required property var window
     readonly property var tab: window.tab
     readonly property var rows: window.rows
@@ -318,7 +344,7 @@ Item {
                     model: Monitor.signals
                     delegate: Platform.MenuItem {
                         required property var modelData
-                        text: String(modelData.name ?? "").replace(/&/g, "&&")
+                        text: table.localizeSignal(modelData.name).replace(/&/g, "&&")
                         enabled: table.window.canQuit
                         onTriggered: table.window.sendSignalToSelected(modelData.num, modelData.name)
                     }
@@ -426,7 +452,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: side === "left" ? Text.AlignLeft : side === "center" ? Text.AlignHCenter : Text.AlignRight
                         elide: Text.ElideRight
-                        text: slot.process !== null ? Monitor.cell(slot.process, modelData) : ""
+                        text: slot.process !== null ? table.localizeCell(slot.process, modelData) : ""
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: Look.textSize

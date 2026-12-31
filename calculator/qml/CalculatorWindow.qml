@@ -1065,8 +1065,9 @@ Window {
                 textFormat: Text.StyledText
                 text: {
                     const raw = String(win.shown.main ?? "");
-                    const esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                    const open = Units.unclosedParens(raw);
+                    const shownText = raw === "Not a number" ? qsTr("Not a number") : raw;
+                    const esc = shownText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    const open = raw === "Not a number" ? 0 : Units.unclosedParens(raw);
                     return open > 0 ? esc + '<font color="#6d6b69">' + ")".repeat(open) + "</font>" : esc;
                 }
                 color: "#e8e7e6"
@@ -1129,7 +1130,7 @@ Window {
                         height: parent.height - 2
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignVCenter
-                        text: stackRow.modelData
+                        text: stackRow.modelData === "Not a number" ? qsTr("Not a number") : stackRow.modelData
                         color: "#ffffff"
                         font.family: Theme.uiFont
                         font.pixelSize: 26
@@ -1307,7 +1308,7 @@ Window {
                     spacing: 8
                     Repeater {
                         model: [{ text: qsTr("Cancel"), destructive: false, act: () => win.deleting = false },
-                                { text: qsTr(History.deleteWords(win.chosen.length, win.history.length).button), destructive: true, act: () => win.deleteEntry() }]
+                                { text: History.deleteWords(win.chosen.length, win.history.length).button === "Clear History" ? qsTr("Clear History") : qsTr("Delete"), destructive: true, act: () => win.deleteEntry() }]
                         Rectangle {
                             id: answer
                             required property var modelData

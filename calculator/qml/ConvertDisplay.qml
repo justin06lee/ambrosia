@@ -25,13 +25,18 @@ Item {
     readonly property string otherUnit: window.inputBelow ? window.unitTop : window.unitBottom
     readonly property real currentNum: window.rpn ? Rpn.topValue(window.sum) : Calc.valueNow(window.sum)
     readonly property real other: Units.converted(currentNum, typedUnit, otherUnit, App.rates)
-    readonly property string typedText: window.rpn
-        ? (window.stackRows.length > 0 ? window.stackRows[window.stackRows.length - 1] : "0")
-        : window.shown.main
+    readonly property string typedText: {
+        const raw = window.rpn
+            ? (window.stackRows.length > 0 ? window.stackRows[window.stackRows.length - 1] : "0")
+            : window.shown.main;
+        return raw === "Not a number" ? qsTr("Not a number") : raw;
+    }
     readonly property string otherText: {
         if (!Number.isFinite(other))
             return "—";
         const said = Units.unitOf(otherUnit)?.currency ? Calc.money(other) : Calc.format(other, window.places);
+        if (said === "Not a number")
+            return qsTr("Not a number");
         return window.grouped ? said : Calc.ungrouped(said);
     }
 

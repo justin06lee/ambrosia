@@ -196,7 +196,10 @@ Item {
                     }
                     Label {
                         visible: modelData.note !== ""
-                        text: modelData.note
+                        text: {
+                            const m = /^(\d+) styles?$/.exec(String(modelData.note ?? ""));
+                            return m && pane.window?.formatStyles ? pane.window.formatStyles(Number(m[1])) : modelData.note;
+                        }
                         style: Theme.text.footnote
                         color: Look.note
                         bottomPadding: 4
@@ -238,7 +241,7 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
-                    ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
+                    ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? qsTr("Regular"))
                     : (pane.window?.formatStyles ? pane.window.formatStyles(pane.family?.styles.length ?? 0) : Book.stylesText(pane.family?.styles.length ?? 0))
                 font.pixelSize: 15
                 weight: 400

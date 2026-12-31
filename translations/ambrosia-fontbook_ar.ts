@@ -349,5 +349,57 @@ already installed</source><translation>يوجد إصدار من هذا الخط
         <source>Redo %1</source>
         <translation>إعادة %1</translation>
     </message>
+    <message>
+        <source>Family name</source>
+        <translation>اسم العائلة</translation>
+    </message>
+    <message>
+        <source>Style name</source>
+        <translation>اسم النمط</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>اللغة</translation>
+    </message>
+    <message>
+        <source>Script</source>
+        <translation>نظام الكتابة</translation>
+    </message>
+    <message>
+        <source>Design style</source>
+        <translation>نمط التصميم</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>يحتوي على</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>لا يحتوي على</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>هو</translation>
+    </message>
+    <message>
+        <source>is not</source>
+        <translation>ليس</translation>
+    </message>
+    <message>
+        <source>begins with</source>
+        <translation>يبدأ بـ</translation>
+    </message>
+    <message>
+        <source>ends with</source>
+        <translation>ينتهي بـ</translation>
+    </message>
+    <message>
+        <source>Regular</source>
+        <translation>عادي</translation>
+    </message>
+    <message>
+        <source>Unnamed Collection</source>
+        <translation>مجموعة بدون اسم</translation>
+    </message>
 </context>
 </TS>

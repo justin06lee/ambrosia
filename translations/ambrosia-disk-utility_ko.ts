@@ -445,5 +445,121 @@
         <source>Eject “%1”</source>
         <translation>‘%1’ 추출</translation>
     </message>
+    <message>
+        <source>Disk Utility</source>
+        <translation>디스크 유틸리티</translation>
+    </message>
+    <message>
+        <source>Zero KB</source>
+        <translation>0 KB</translation>
+    </message>
+    <message>
+        <source>Not Supported</source>
+        <translation>지원되지 않음</translation>
+    </message>
+    <message>
+        <source>Failing</source>
+        <translation>오류 발생</translation>
+    </message>
+    <message>
+        <source>Verified</source>
+        <translation>확인됨</translation>
+    </message>
+    <message>
+        <source>Disk Image</source>
+        <translation>디스크 이미지</translation>
+    </message>
+    <message>
+        <source>Optical</source>
+        <translation>광학</translation>
+    </message>
+    <message>
+        <source>Disk</source>
+        <translation>디스크</translation>
+    </message>
+    <message>
+        <source>Generic</source>
+        <translation>일반</translation>
+    </message>
+    <message>
+        <source>Encrypted</source>
+        <translation>암호화됨</translation>
+    </message>
+    <message>
+        <source>GUID Partition Map</source>
+        <translation>GUID 파티션 맵</translation>
+    </message>
+    <message>
+        <source>Master Boot Record</source>
+        <translation>마스터 부트 레코드</translation>
+    </message>
+    <message>
+        <source>No partition map</source>
+        <translation>파티션 맵 없음</translation>
+    </message>
+    <message>
+        <source>Thunderbolt</source>
+        <translation>Thunderbolt</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>FireWire</source>
+        <translation>FireWire</translation>
+    </message>
+    <message>
+        <source>Secure Digital</source>
+        <translation>Secure Digital</translation>
+    </message>
+    <message>
+        <source>PCI-Express</source>
+        <translation>PCI-Express</translation>
+    </message>
+    <message>
+        <source>SATA</source>
+        <translation>SATA</translation>
+    </message>
+    <message>
+        <source>SCSI</source>
+        <translation>SCSI</translation>
+    </message>
+    <message>
+        <source>VirtIO</source>
+        <translation>VirtIO</translation>
+    </message>
+    <message>
+        <source>RAID</source>
+        <translation>RAID</translation>
+    </message>
+    <message>
+        <source>Enter a size, such as 100 MB.</source>
+        <translation>100 MB와 같은 크기를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>%1 needs at least %2.</source>
+        <translation>%1에는 최소 %2이(가) 필요합니다.</translation>
+    </message>
+    <message>
+        <source>There isn’t enough room there: %1 available.</source>
+        <translation>공간이 부족합니다: %1 사용 가능.</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1바이트</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1바이트</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>무제</translation>
+    </message>
+    <message>
+        <source>Disk Image Media</source>
+        <translation>디스크 이미지 미디어</translation>
+    </message>
 </context>
 </TS>

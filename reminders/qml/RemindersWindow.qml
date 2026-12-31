@@ -1035,7 +1035,7 @@ Window {
         commitEdit();
         let made = null;
         change([currentList.id], () => {
-            made = Logic.addSection(currentList, "New Section", Date.now());
+            made = Logic.addSection(currentList, qsTr("New Section"), Date.now());
         });
         if (made !== null)
             editingSection = made.id;

@@ -408,7 +408,18 @@ Item {
                                 dark: sheet.dark
                                 color: sheet.controlFill
                                 textInset: 9.5
-                                items: Book.smartFields
+                                items: Book.smartFields.map(it => {
+                                    let lbl = it.text;
+                                    switch (it.text) {
+                                    case "Family name": lbl = qsTr("Family name"); break;
+                                    case "Style name": lbl = qsTr("Style name"); break;
+                                    case "Format": lbl = qsTr("Format"); break;
+                                    case "Language": lbl = qsTr("Language"); break;
+                                    case "Script": lbl = qsTr("Script"); break;
+                                    case "Design style": lbl = qsTr("Design style"); break;
+                                    }
+                                    return { text: lbl, value: it.value };
+                                })
                                 current: ruleRow.field
                                 onChosen: (v) => sheet.updateRule(ruleRow.index, { field: v })
                             }
@@ -422,7 +433,18 @@ Item {
                                 dark: sheet.dark
                                 color: sheet.controlFill
                                 textInset: 9.5
-                                items: Book.smartOps
+                                items: Book.smartOps.map(it => {
+                                    let lbl = it.text;
+                                    switch (it.text) {
+                                    case "contains": lbl = qsTr("contains"); break;
+                                    case "does not contain": lbl = qsTr("does not contain"); break;
+                                    case "is": lbl = qsTr("is"); break;
+                                    case "is not": lbl = qsTr("is not"); break;
+                                    case "begins with": lbl = qsTr("begins with"); break;
+                                    case "ends with": lbl = qsTr("ends with"); break;
+                                    }
+                                    return { text: lbl, value: it.value };
+                                })
                                 current: ruleRow.op
                                 onChosen: (v) => sheet.updateRule(ruleRow.index, { op: v })
                             }

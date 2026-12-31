@@ -349,5 +349,57 @@ already installed</source><translation>이 서체의 버전이
         <source>Redo %1</source>
         <translation>%1 실행 복귀</translation>
     </message>
+    <message>
+        <source>Family name</source>
+        <translation>서체 모음 이름</translation>
+    </message>
+    <message>
+        <source>Style name</source>
+        <translation>스타일 이름</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>언어</translation>
+    </message>
+    <message>
+        <source>Script</source>
+        <translation>문자 체계</translation>
+    </message>
+    <message>
+        <source>Design style</source>
+        <translation>디자인 스타일</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>포함</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>포함하지 않음</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>일치</translation>
+    </message>
+    <message>
+        <source>is not</source>
+        <translation>일치하지 않음</translation>
+    </message>
+    <message>
+        <source>begins with</source>
+        <translation>다음으로 시작</translation>
+    </message>
+    <message>
+        <source>ends with</source>
+        <translation>다음으로 끝남</translation>
+    </message>
+    <message>
+        <source>Regular</source>
+        <translation>보통</translation>
+    </message>
+    <message>
+        <source>Unnamed Collection</source>
+        <translation>이름 없는 모음</translation>
+    </message>
 </context>
 </TS>

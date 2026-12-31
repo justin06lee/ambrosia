@@ -573,5 +573,73 @@
         <source>Copy All Open Files</source>
         <translation>열린 파일 모두 복사</translation>
     </message>
+    <message>
+        <source>Yes</source>
+        <translation>예</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>아니요</translation>
+    </message>
+    <message>
+        <source>Fully Charged</source>
+        <translation>완전히 충전됨</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>충전 중</translation>
+    </message>
+    <message>
+        <source>Calculating…</source>
+        <translation>계산 중…</translation>
+    </message>
+    <message>
+        <source>%1 until full</source>
+        <translation>완전 충전까지 %1</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1바이트</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1바이트</translation>
+    </message>
+    <message>
+        <source>Hangup (SIGHUP)</source>
+        <translation>연결 끊기 (SIGHUP)</translation>
+    </message>
+    <message>
+        <source>Interrupt (SIGINT)</source>
+        <translation>중단 (SIGINT)</translation>
+    </message>
+    <message>
+        <source>Quit (SIGQUIT)</source>
+        <translation>종료 (SIGQUIT)</translation>
+    </message>
+    <message>
+        <source>Kill (SIGKILL)</source>
+        <translation>강제 종료 (SIGKILL)</translation>
+    </message>
+    <message>
+        <source>Terminate (SIGTERM)</source>
+        <translation>끝내기 (SIGTERM)</translation>
+    </message>
+    <message>
+        <source>Stop (SIGSTOP)</source>
+        <translation>정지 (SIGSTOP)</translation>
+    </message>
+    <message>
+        <source>Continue (SIGCONT)</source>
+        <translation>계속 (SIGCONT)</translation>
+    </message>
+    <message>
+        <source>User Defined 1 (SIGUSR1)</source>
+        <translation>사용자 정의 1 (SIGUSR1)</translation>
+    </message>
+    <message>
+        <source>User Defined 2 (SIGUSR2)</source>
+        <translation>사용자 정의 2 (SIGUSR2)</translation>
+    </message>
 </context>
 </TS>

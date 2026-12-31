@@ -13,6 +13,15 @@ import "notes.mjs" as Logic
 Item {
     id: sidebar
 
+    function localizeFolderName(entry) {
+        if (!entry) return "";
+        if (entry.key === Logic.everything) return qsTr("All On My Computer");
+        if (entry.key === Logic.home) return qsTr("Notes");
+        if (entry.key === Logic.deleted) return qsTr("Recently Deleted");
+        if (entry.smart && entry.name === "Smart Folder") return qsTr("Smart Folder");
+        return String(entry.name ?? "");
+    }
+
     required property var window
     readonly property var folders: window.side
     readonly property bool front: window.looksActive
@@ -179,7 +188,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        text: qsTr(row.modelData.name)
+                        text: sidebar.localizeFolderName(row.modelData)
                         font.weight: row.chosen ? 600 : 500
                         color: sidebar.front ? Look.sidebarText : Look.sidebarTextInactive
                     }

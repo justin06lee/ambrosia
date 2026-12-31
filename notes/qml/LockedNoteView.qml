@@ -10,7 +10,7 @@ Item {
     id: view
 
     property bool dark: Look.dark
-    property string noteTitle: "Locked Note"
+    property string noteTitle: qsTr("Locked Note")
     property string hint: ""
     property string errorText: ""
     signal unlockRequested(string password)
@@ -28,7 +28,7 @@ Item {
     readonly property color errInk: dark ? "#ff6961" : "#d70015"
 
     function reset(titleText, hintText) {
-        noteTitle = titleText || "Locked Note";
+        noteTitle = (!titleText || titleText === "Locked Note") ? qsTr("Locked Note") : titleText;
         hint = hintText || "";
         errorText = "";
         pw.text = "";
@@ -36,7 +36,7 @@ Item {
     }
 
     function fail(msg) {
-        errorText = msg || "Incorrect password. Try again.";
+        errorText = msg || qsTr("Incorrect password. Try again.");
         pw.selectAll();
         pw.forceActiveFocus();
     }

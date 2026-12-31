@@ -29,7 +29,29 @@ Rectangle {
         searchInput.selectAll();
     }
     function written(text) {
+        if (text === "Not a number") return qsTr("Not a number");
         return window.grouped ? text : Calc.ungrouped(text);
+    }
+    function localizeHeading(h) {
+        switch (String(h ?? "")) {
+        case "Today": return qsTr("Today");
+        case "Yesterday": return qsTr("Yesterday");
+        case "Previous 7 Days": return qsTr("Previous 7 Days");
+        case "Previous 30 Days": return qsTr("Previous 30 Days");
+        case "January": return qsTr("January");
+        case "February": return qsTr("February");
+        case "March": return qsTr("March");
+        case "April": return qsTr("April");
+        case "May": return qsTr("May");
+        case "June": return qsTr("June");
+        case "July": return qsTr("July");
+        case "August": return qsTr("August");
+        case "September": return qsTr("September");
+        case "October": return qsTr("October");
+        case "November": return qsTr("November");
+        case "December": return qsTr("December");
+        default: return String(h ?? "");
+        }
     }
 
     width: 220
@@ -212,7 +234,7 @@ Rectangle {
                 y: 1
                 height: 15
                 verticalAlignment: Text.AlignVCenter
-                text: qsTr(row.modelData.heading ?? "")
+                text: sidebar.localizeHeading(row.modelData.heading ?? "")
                 color: "#847e7a"
                 font.family: Theme.uiFont
                 font.pixelSize: 12

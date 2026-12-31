@@ -262,5 +262,89 @@
         <source>Notes</source>
         <translation>الملاحظات</translation>
     </message>
+    <message>
+        <source>Locked Note</source>
+        <translation>ملاحظة مقفلة</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>مقفلة</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>سابقًا</translation>
+    </message>
+    <message>
+        <source>All On My Computer</source>
+        <translation>الكل على الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Smart Folder</source>
+        <translation>مجلد ذكي</translation>
+    </message>
+    <message>
+        <source>New Subfolder</source>
+        <translation>مجلد فرعي جديد</translation>
+    </message>
+    <message>
+        <source>That name can’t be used.</source>
+        <translation>لا يمكن استخدام هذا الاسم.</translation>
+    </message>
+    <message>
+        <source>That name is taken.</source>
+        <translation>هذا الاسم مستخدم بالفعل.</translation>
+    </message>
+    <message>
+        <source>Incorrect password. Try again.</source>
+        <translation>كلمة السر غير صحيحة. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>يناير</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>فبراير</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>مارس</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>أبريل</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>مايو</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>يونيو</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>يوليو</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>أغسطس</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>سبتمبر</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>أكتوبر</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>نوفمبر</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>ديسمبر</translation>
+    </message>
 </context>
 </TS>

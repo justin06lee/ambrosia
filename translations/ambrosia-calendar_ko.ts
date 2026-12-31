@@ -225,5 +225,201 @@
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
+    <message>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>Every Day</source>
+        <translation>매일</translation>
+    </message>
+    <message>
+        <source>Every Week</source>
+        <translation>매주</translation>
+    </message>
+    <message>
+        <source>Every 2 Weeks</source>
+        <translation>2주마다</translation>
+    </message>
+    <message>
+        <source>Every Month</source>
+        <translation>매월</translation>
+    </message>
+    <message>
+        <source>Every Year</source>
+        <translation>매년</translation>
+    </message>
+    <message>
+        <source>At time of event</source>
+        <translation>이벤트 당시</translation>
+    </message>
+    <message>
+        <source>5 minutes before</source>
+        <translation>5분 전</translation>
+    </message>
+    <message>
+        <source>10 minutes before</source>
+        <translation>10분 전</translation>
+    </message>
+    <message>
+        <source>15 minutes before</source>
+        <translation>15분 전</translation>
+    </message>
+    <message>
+        <source>30 minutes before</source>
+        <translation>30분 전</translation>
+    </message>
+    <message>
+        <source>1 hour before</source>
+        <translation>1시간 전</translation>
+    </message>
+    <message>
+        <source>2 hours before</source>
+        <translation>2시간 전</translation>
+    </message>
+    <message>
+        <source>1 day before</source>
+        <translation>1일 전</translation>
+    </message>
+    <message>
+        <source>2 days before</source>
+        <translation>2일 전</translation>
+    </message>
+    <message>
+        <source>On day of event (9 AM)</source>
+        <translation>이벤트 당일(오전 9시)</translation>
+    </message>
+    <message>
+        <source>1 day before (9 AM)</source>
+        <translation>1일 전(오전 9시)</translation>
+    </message>
+    <message>
+        <source>2 days before (9 AM)</source>
+        <translation>2일 전(오전 9시)</translation>
+    </message>
+    <message>
+        <source>1 week before</source>
+        <translation>1주 전</translation>
+    </message>
+    <message>
+        <source>1 minute before</source>
+        <translation>1분 전</translation>
+    </message>
+    <message>
+        <source>%1 minutes before</source>
+        <translation>%1분 전</translation>
+    </message>
+    <message>
+        <source>1 minute after</source>
+        <translation>1분 후</translation>
+    </message>
+    <message>
+        <source>%1 minutes after</source>
+        <translation>%1분 후</translation>
+    </message>
+    <message>
+        <source>1 hour after</source>
+        <translation>1시간 후</translation>
+    </message>
+    <message>
+        <source>%1 hours before</source>
+        <translation>%1시간 전</translation>
+    </message>
+    <message>
+        <source>%1 hours after</source>
+        <translation>%1시간 후</translation>
+    </message>
+    <message>
+        <source>1 day after</source>
+        <translation>1일 후</translation>
+    </message>
+    <message>
+        <source>%1 days before</source>
+        <translation>%1일 전</translation>
+    </message>
+    <message>
+        <source>%1 days after</source>
+        <translation>%1일 후</translation>
+    </message>
+    <message>
+        <source>1 week after</source>
+        <translation>1주 후</translation>
+    </message>
+    <message>
+        <source>%1 weeks before</source>
+        <translation>%1주 전</translation>
+    </message>
+    <message>
+        <source>%1 weeks after</source>
+        <translation>%1주 후</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5분</translation>
+    </message>
+    <message>
+        <source>15 minutes</source>
+        <translation>15분</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30분</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1시간</translation>
+    </message>
+    <message>
+        <source>1 hour 30 minutes</source>
+        <translation>1시간 30분</translation>
+    </message>
+    <message>
+        <source>2 hours</source>
+        <translation>2시간</translation>
+    </message>
+    <message>
+        <source>Busy</source>
+        <translation>바쁨</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>한가함</translation>
+    </message>
+    <message>
+        <source>Floating (Local)</source>
+        <translation>유동적(로컬)</translation>
+    </message>
+    <message>
+        <source>starts</source>
+        <translation>시작</translation>
+    </message>
+    <message>
+        <source>ends</source>
+        <translation>종료</translation>
+    </message>
+    <message>
+        <source>repeat</source>
+        <translation>반복</translation>
+    </message>
+    <message>
+        <source>alert</source>
+        <translation>알림</translation>
+    </message>
+    <message>
+        <source>alert %1</source>
+        <translation>알림 %1</translation>
+    </message>
+    <message>
+        <source>calendar</source>
+        <translation>캘린더</translation>
+    </message>
+    <message>
+        <source>before</source>
+        <translation>전</translation>
+    </message>
+    <message>
+        <source>after</source>
+        <translation>후</translation>
+    </message>
 </context>
 </TS>

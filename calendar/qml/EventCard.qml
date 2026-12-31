@@ -17,6 +17,67 @@ Item {
     id: card
     objectName: "calendarEventCard"
 
+    function localizeRepeatText(t) {
+        switch (String(t ?? "")) {
+        case "None": return qsTr("None");
+        case "Every Day": return qsTr("Every Day");
+        case "Every Week": return qsTr("Every Week");
+        case "Every 2 Weeks": return qsTr("Every 2 Weeks");
+        case "Every Month": return qsTr("Every Month");
+        case "Every Year": return qsTr("Every Year");
+        default: return String(t ?? "");
+        }
+    }
+    function localizeAlertText(t) {
+        const s = String(t ?? "");
+        switch (s) {
+        case "None": return qsTr("None");
+        case "At time of event": return qsTr("At time of event");
+        case "5 minutes before": return qsTr("5 minutes before");
+        case "10 minutes before": return qsTr("10 minutes before");
+        case "15 minutes before": return qsTr("15 minutes before");
+        case "30 minutes before": return qsTr("30 minutes before");
+        case "1 hour before": return qsTr("1 hour before");
+        case "2 hours before": return qsTr("2 hours before");
+        case "1 day before": return qsTr("1 day before");
+        case "2 days before": return qsTr("2 days before");
+        case "On day of event (9 AM)": return qsTr("On day of event (9 AM)");
+        case "1 day before (9 AM)": return qsTr("1 day before (9 AM)");
+        case "2 days before (9 AM)": return qsTr("2 days before (9 AM)");
+        case "1 week before": return qsTr("1 week before");
+        default: break;
+        }
+        const m = /^(\d+)\s+(minute|hour|day|week)s?\s+(before|after)$/.exec(s);
+        if (m) {
+            const n = Number(m[1]), u = m[2], rel = m[3];
+            if (u === "minute") return rel === "before" ? (n === 1 ? qsTr("1 minute before") : qsTr("%1 minutes before").arg(n)) : (n === 1 ? qsTr("1 minute after") : qsTr("%1 minutes after").arg(n));
+            if (u === "hour") return rel === "before" ? (n === 1 ? qsTr("1 hour before") : qsTr("%1 hours before").arg(n)) : (n === 1 ? qsTr("1 hour after") : qsTr("%1 hours after").arg(n));
+            if (u === "day") return rel === "before" ? (n === 1 ? qsTr("1 day before") : qsTr("%1 days before").arg(n)) : (n === 1 ? qsTr("1 day after") : qsTr("%1 days after").arg(n));
+            if (u === "week") return rel === "before" ? (n === 1 ? qsTr("1 week before") : qsTr("%1 weeks before").arg(n)) : (n === 1 ? qsTr("1 week after") : qsTr("%1 weeks after").arg(n));
+        }
+        return s;
+    }
+    function localizeTravelText(t) {
+        switch (String(t ?? "")) {
+        case "None": return qsTr("None");
+        case "5 minutes": return qsTr("5 minutes");
+        case "15 minutes": return qsTr("15 minutes");
+        case "30 minutes": return qsTr("30 minutes");
+        case "1 hour": return qsTr("1 hour");
+        case "1 hour 30 minutes": return qsTr("1 hour 30 minutes");
+        case "2 hours": return qsTr("2 hours");
+        default: return String(t ?? "");
+        }
+    }
+    function localizeAvailabilityText(t) {
+        if (t === "Busy") return qsTr("Busy");
+        if (t === "Free") return qsTr("Free");
+        return String(t ?? "");
+    }
+    function mapChoices(list, fn) {
+        return (list || []).map(item => item && item.text !== undefined ? ({ text: fn(item.text), value: item.value }) : item);
+    }
+
     required property var window
     readonly property string key: window.card
     readonly property var at: {
@@ -463,7 +524,7 @@ Item {
             Item {
                 width: parent.width
                 height: 22
-                Name { text: "all-day"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("all-day"); anchors.verticalCenter: parent.verticalCenter }
                 PrefCheck {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -483,7 +544,7 @@ Item {
             Item {
                 width: parent.width
                 height: 22
-                Name { text: "starts"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("starts"); anchors.verticalCenter: parent.verticalCenter }
                 StepField {
                     id: startDay
                     x: 78
@@ -512,7 +573,7 @@ Item {
             Item {
                 width: parent.width
                 height: 22
-                Name { text: "ends"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("ends"); anchors.verticalCenter: parent.verticalCenter }
                 StepField {
                     id: endDay
                     x: 78
@@ -546,7 +607,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: Logic.zoneChoices(card.eventZone).concat([{}, { text: qsTr("Other…"), value: "__other__" }])
+                    items: card.mapChoices(Logic.zoneChoices(card.eventZone), t => t === "Floating (Local)" ? qsTr("Floating (Local)") : t).concat([{}, { text: qsTr("Other…"), value: "__other__" }])
                     current: card.eventZone
                     onChosen: (value) => {
                         if (value === "__other__") {
@@ -560,13 +621,13 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "repeat"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: qsTr("Custom"), value: "custom" }]) : Logic.repeats
+                    items: card.mapChoices(Logic.repeats, card.localizeRepeatText).concat(card.repeat === "custom" ? [{}, { text: qsTr("Custom"), value: "custom" }] : [])
                     current: card.repeat
                     onChosen: (value) => {
                         if (value !== "custom" && value !== card.repeat)
@@ -608,13 +669,13 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "alert"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("alert"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - (card.alert !== null ? 22 : 0)
                     small: true
-                    items: Logic.alertChoices(card.allDay, card.alert).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
+                    items: card.mapChoices(Logic.alertChoices(card.allDay, card.alert), card.localizeAlertText).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                     current: card.alert ?? "none"
                     onChosen: (value) => {
                         if (value === "custom") {
@@ -658,13 +719,13 @@ Item {
                     readonly property int alertIndex: index + 1
                     width: column.width
                     height: 24
-                    Name { text: "alert " + (parent.alertIndex + 1); anchors.verticalCenter: parent.verticalCenter }
+                    Name { text: qsTr("alert %1").arg(parent.alertIndex + 1); anchors.verticalCenter: parent.verticalCenter }
                     PrefPopup {
                         x: 78
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - x - 22
                         small: true
-                        items: Logic.alertChoices(card.allDay, parent.modelData).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
+                        items: card.mapChoices(Logic.alertChoices(card.allDay, parent.modelData), card.localizeAlertText).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                         current: parent.modelData
                         onChosen: (value) => {
                             if (value === "custom") {
@@ -749,7 +810,7 @@ Item {
                     PrefPopup {
                         width: 72
                         small: true
-                        items: [{ text: "before", value: "before" }, { text: "after", value: "after" }]
+                        items: [{ text: qsTr("before"), value: "before" }, { text: qsTr("after"), value: "after" }]
                         current: card.customRel
                         onChosen: (v) => card.customRel = v
                     }
@@ -773,7 +834,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: Logic.travelTimes
+                    items: card.mapChoices(Logic.travelTimes, card.localizeTravelText)
                     current: card.travelMinutes
                     onChosen: (value) => card.change((each) => each.travelMinutes = Number(value) || 0)
                 }
@@ -781,7 +842,7 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "calendar"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("calendar"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -804,7 +865,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: Logic.availabilities
+                    items: card.mapChoices(Logic.availabilities, card.localizeAvailabilityText)
                     current: card.availability
                     onChosen: (value) => card.change((each) => Logic.setAvailability(each, value))
                 }
