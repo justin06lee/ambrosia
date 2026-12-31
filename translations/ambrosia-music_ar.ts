@@ -571,5 +571,22 @@
   <message><source>Place a matching .lrc or .txt lyrics file beside this song.</source><translation>ضع ملف كلمات مطابقًا بامتداد ‎.lrc أو ‎.txt بجانب هذه الأغنية.</translation></message>
   <message><source>Untitled</source><translation>بلا عنوان</translation></message>
   <message><source>Unknown Artist</source><translation>فنان غير معروف</translation></message>
+  <message><source>Unknown Album</source><translation>ألبوم غير معروف</translation></message>
+  <message><source>Duration</source><translation>المدة</translation></message>
+  <message><source>Track</source><translation>المسار</translation></message>
+  <message><source>Year</source><translation>السنة</translation></message>
+  <message><source>Genre</source><translation>النوع الموسيقي</translation></message>
+  <message><source>Kind</source><translation>النوع</translation></message>
+  <message><source>%1 Audio File</source><translation>ملف صوتي %1</translation></message>
+  <message><source>Bit Rate</source><translation>معدل البت</translation></message>
+  <message><source>Sample Rate</source><translation>معدل العينة</translation></message>
+  <message><source>Channels</source><translation>القنوات</translation></message>
+  <message><source>Stereo</source><translation>ستيريو</translation></message>
+  <message><source>Mono</source><translation>أحادي</translation></message>
+  <message><source>Size</source><translation>الحجم</translation></message>
+  <message><source>Location</source><translation>الموقع</translation></message>
+  <message><source>Rename...</source><translation>إعادة تسمية…</translation></message>
+  <message><source>Delete</source><translation>حذف</translation></message>
+  <message><source>Not Playing</source><translation>لا يوجد تشغيل</translation></message>
 </context>
 </TS>

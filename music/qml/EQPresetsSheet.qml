@@ -166,7 +166,9 @@ Item {
 
         // Bordered preset list box (x=20, y=14, w=215, h=250, 1 pt border)
         Rectangle {
-            x: 20; y: 14; width: 215; height: 250
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 14; width: 215; height: 250
             color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
@@ -191,9 +193,8 @@ Item {
 
                     Text {
                         visible: sheet.editingIndex !== row.index
-                        x: 8
-                        width: parent.width - 16
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: row.modelData
                         textFormat: Text.PlainText
@@ -208,9 +209,8 @@ Item {
                     TextInput {
                         id: eqRenameInput
                         visible: sheet.editingIndex === row.index
-                        x: 8
-                        width: parent.width - 16
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        horizontalAlignment: TextInput.AlignLeft
                         text: row.modelData
                         font.family: Theme.uiFont
                         font.pixelSize: 13
@@ -240,14 +240,14 @@ Item {
                             id: eqRenameMenu
                             onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                             onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                            Platform.MenuItem { text: "Undo"; enabled: eqRenameInput.canUndo; onTriggered: eqRenameInput.undo() }
-                            Platform.MenuItem { text: "Redo"; enabled: eqRenameInput.canRedo; onTriggered: eqRenameInput.redo() }
+                            Platform.MenuItem { text: qsTr("Undo"); enabled: eqRenameInput.canUndo; onTriggered: eqRenameInput.undo() }
+                            Platform.MenuItem { text: qsTr("Redo"); enabled: eqRenameInput.canRedo; onTriggered: eqRenameInput.redo() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: eqRenameInput.canPaste; onTriggered: eqRenameInput.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: eqRenameInput.canPaste; onTriggered: eqRenameInput.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: eqRenameInput.text.length > 0; onTriggered: eqRenameInput.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: eqRenameInput.text.length > 0; onTriggered: eqRenameInput.selectAll() }
                         }
                     }
 
@@ -270,14 +270,16 @@ Item {
 
         // Rename… button (x=254, y=14, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 14; width: 83.5; height: 24; radius: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 16.5
+            y: 14; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : renMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Rename..."
+                text: qsTr("Rename...")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -296,14 +298,16 @@ Item {
 
         // Delete button (x=254, y=50, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 50; width: 83.5; height: 24; radius: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 16.5
+            y: 50; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : delMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Delete"
+                text: qsTr("Delete")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -322,13 +326,15 @@ Item {
 
         // Done button (x=254, y=240, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 240; width: 83.5; height: 24; radius: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 16.5
+            y: 240; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : doneMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Done"
+                text: qsTr("Done")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (!sheet.matchNib && sheet.activeControls) ? Font.Medium : Font.Normal
