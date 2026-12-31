@@ -490,7 +490,7 @@ Item {
         if (!App.draw(files[at], was, mine, Theme.uiFont))
             return false;
         const next = Object.assign({}, steps);
-        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine, label: "Flatten Markup" }]).slice(-20);
+        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine, label: qsTr("Flatten Markup") }]).slice(-20);
         steps = next;
         clearRedo(at);
         setMarksAt(at, []);
@@ -1240,7 +1240,7 @@ Item {
             Label {
                 id: pvSubjLbl
                 anchors.centerIn: parent
-                text: "Copy Subject"
+                text: qsTr("Copy Subject")
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: "#ffffff"
@@ -1263,7 +1263,7 @@ Item {
             Label {
                 id: pvOcrLbl
                 anchors.centerIn: parent
-                text: "Live Text"
+                text: qsTr("Live Text")
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: "#ffffff"

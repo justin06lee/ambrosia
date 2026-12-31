@@ -452,5 +452,161 @@
         <source>Undo Send</source>
         <translation>تراجع عن الإرسال</translation>
     </message>
+    <message>
+        <source>Account %1</source>
+        <translation>الحساب %1</translation>
+    </message>
+    <message>
+        <source>Account Information</source>
+        <translation>معلومات الحساب</translation>
+    </message>
+    <message>
+        <source>Account Name</source>
+        <translation>اسم الحساب</translation>
+    </message>
+    <message>
+        <source>Account Type</source>
+        <translation>نوع الحساب</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
+    </message>
+    <message>
+        <source>Authentication:</source>
+        <translation>المصادقة:</translation>
+    </message>
+    <message>
+        <source>Automatically manage connection settings</source>
+        <translation>إدارة إعدادات الاتصال تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Check Again</source>
+        <translation>تحقق مرة أخرى</translation>
+    </message>
+    <message>
+        <source>Checking IMAP server %1…</source>
+        <translation>جارٍ التحقق من خادم IMAP %1…</translation>
+    </message>
+    <message>
+        <source>Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account.</source>
+        <translation>يختبر فاحص الاتصال اتصال IMAP وSMTP لكل حساب بريد تم إعداده.</translation>
+    </message>
+    <message>
+        <source>Connection to %1 succeeded.</source>
+        <translation>نجح الاتصال بـ %1.</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>الوصف</translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation>الوصف:</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>التفاصيل</translation>
+    </message>
+    <message>
+        <source>Hide Detail</source>
+        <translation>إخفاء التفاصيل</translation>
+    </message>
+    <message>
+        <source>Host Name:</source>
+        <translation>اسم المضيف:</translation>
+    </message>
+    <message>
+        <source>In Use By Account</source>
+        <translation>قيد الاستخدام بواسطة الحساب</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>محلي</translation>
+    </message>
+    <message>
+        <source>Local mailbox store is accessible and ready.</source>
+        <translation>مخزن صناديق البريد المحلي متاح وجاهز.</translation>
+    </message>
+    <message>
+        <source>Log Connection Activity</source>
+        <translation>تسجيل نشاط الاتصال</translation>
+    </message>
+    <message>
+        <source>No IMAP server configured for this account.</source>
+        <translation>لم يتم إعداد خادم IMAP لهذا الحساب.</translation>
+    </message>
+    <message>
+        <source>No SMTP outgoing server configured.</source>
+        <translation>لم يتم إعداد خادم SMTP للصادر.</translation>
+    </message>
+    <message>
+        <source>No Selection</source>
+        <translation>لا يوجد تحديد</translation>
+    </message>
+    <message>
+        <source>Outgoing server %1 configured (TLS).</source>
+        <translation>تم إعداد خادم البريد الصادر %1 (TLS).</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>كلمة السر:</translation>
+    </message>
+    <message>
+        <source>Port:</source>
+        <translation>المنفذ:</translation>
+    </message>
+    <message>
+        <source>Server Name</source>
+        <translation>اسم الخادم</translation>
+    </message>
+    <message>
+        <source>Show Detail</source>
+        <translation>إظهار التفاصيل</translation>
+    </message>
+    <message>
+        <source>Show Logs</source>
+        <translation>إظهار السجلات</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>الحالة</translation>
+    </message>
+    <message>
+        <source>TLS required (Implicit TLS on 465; STARTTLS on 587).</source>
+        <translation>يلزم TLS (بروتوكول TLS الضمني على المنفذ 465؛ وSTARTTLS على 587).</translation>
+    </message>
+    <message>
+        <source>Use TLS/SSL</source>
+        <translation>استخدام TLS/SSL</translation>
+    </message>
+    <message>
+        <source>User Name:</source>
+        <translation>اسم المستخدم:</translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation>VIP</translation>
+    </message>
+    <message>
+        <source>myself</source>
+        <translation>نفسي</translation>
+    </message>
+    <message>
+        <source>Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies.</source>
+        <translation>اختر عدد مرات تحقق البريد من الرسائل الجديدة، والصوت الذي يُشغَّل عند وصول بريد جديد، وكيفية حساب عدد الرسائل غير المقروءة في شريط الأيقونات، ومكان حفظ المرفقات المنزّلة، وما إذا كان فلتر التركيز يُطبَّق.</translation>
+    </message>
+    <message>
+        <source>View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…</source>
+        <translation>اعرض حسابات IMAP والبريد المحلي المُعدّة. انقر على مزامنة كل البريد لجلب الرسائل الجديدة فورًا، أو أضف الحسابات وعدّلها من البريد ▸ إضافة حساب…</translation>
+    </message>
+    <message>
+        <source>Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level.</source>
+        <translation>خصّص الخطوط المستخدمة لقائمة صناديق البريد وقائمة الرسائل ونص الرسالة، واختر خطوطًا ثابتة العرض للبريد النصي العادي، ولوّن الردود المقتبسة حسب مستوى التداخل.</translation>
+    </message>
+    <message>
+        <source>Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read.</source>
+        <translation>تحكّم في طول معاينة قائمة الرسائل وتجميع المحادثات وصور جهات الاتصال وخلفيات الرسائل الداكنة ووقت تمييز الرسائل المرئية كمقروءة.</translation>
+    </message>
 </context>
 </TS>

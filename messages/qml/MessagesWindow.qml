@@ -398,7 +398,7 @@ Window {
     function printConversation() {
         if (MessagesClient.activeChatGuid === "") return;
         const chat = MessagesClient.activeChat();
-        const title = (chat && chat.name) ? chat.name : "Messages Conversation";
+        const title = (chat && chat.name) ? chat.name : qsTr("Messages Conversation");
         const msgs = (MessagesClient.activeMessages || []).slice();
         Printing.show({
             title: title,
@@ -420,7 +420,7 @@ Window {
     function exportTranscript() {
         if (MessagesClient.activeChatGuid === "") return;
         const chat = MessagesClient.activeChat();
-        const title = (chat && chat.name) ? chat.name : "Messages Conversation";
+        const title = (chat && chat.name) ? chat.name : qsTr("Messages Conversation");
         pendingTranscript = formatTranscript(title, (MessagesClient.activeMessages || []).slice());
         const safe = String(title).replace(/[\/\\:]/g, "-").slice(0, 80);
         transcriptDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + safe + ".txt";
@@ -461,7 +461,7 @@ Window {
         MessagesClient.selectChat(list[next].guid);
     }
 
-    title: "Messages"
+    title: qsTr("Messages")
     width: Look.windowWidth
     height: Look.windowHeight
     minimumWidth: 720
@@ -573,7 +573,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.exportTranscript(); onActivatedAmbiguously: win.exportTranscript() }
     Platform.FileDialog {
         id: transcriptDialog
-        title: "Export Transcript"
+        title: qsTr("Export Transcript")
         fileMode: Platform.FileDialog.SaveFile
         nameFilters: ["Plain Text (*.txt)", "All Files (*)"]
         onAccepted: App.saveTextFile(file, win.pendingTranscript)
@@ -1221,10 +1221,10 @@ Window {
             readonly property var bgPresets: [
                 { key: "none", label: qsTr("None"), topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
                 { key: "sky", label: qsTr("Sky"), topDark: "#14263f", botDark: "#1b1d2a", topLight: "#d8ecff", botLight: "#eef6ff", swatch: "#5ac8fa" },
-                { key: "aurora", label: "Aurora", topDark: "#1b1a3a", botDark: "#13292d", topLight: "#e4dcff", botLight: "#d8f5ec", swatch: "#bf5af2" },
-                { key: "sunset", label: "Sunset", topDark: "#381c22", botDark: "#271b2e", topLight: "#ffe3d6", botLight: "#f5dcff", swatch: "#ff9f0a" },
-                { key: "water", label: "Water", topDark: "#112b33", botDark: "#17202b", topLight: "#d4f3f7", botLight: "#e6f2ff", swatch: "#32ade6" },
-                { key: "meadow", label: "Meadow", topDark: "#162d20", botDark: "#1a231c", topLight: "#dcf5e1", botLight: "#eef9e8", swatch: "#30d158" },
+                { key: "aurora", label: qsTr("Aurora"), topDark: "#1b1a3a", botDark: "#13292d", topLight: "#e4dcff", botLight: "#d8f5ec", swatch: "#bf5af2" },
+                { key: "sunset", label: qsTr("Sunset"), topDark: "#381c22", botDark: "#271b2e", topLight: "#ffe3d6", botLight: "#f5dcff", swatch: "#ff9f0a" },
+                { key: "water", label: qsTr("Water"), topDark: "#112b33", botDark: "#17202b", topLight: "#d4f3f7", botLight: "#e6f2ff", swatch: "#32ade6" },
+                { key: "meadow", label: qsTr("Meadow"), topDark: "#162d20", botDark: "#1a231c", topLight: "#dcf5e1", botLight: "#eef9e8", swatch: "#30d158" },
             ]
             readonly property var activeBg: {
                 for (let i = 0; i < bgPresets.length; i++)
@@ -2226,8 +2226,8 @@ Window {
                             { key: "5m", label: "+5m" },
                             { key: "15m", label: "+15m" },
                             { key: "1h", label: "+1h" },
-                            { key: "tonight", label: "8 PM" },
-                            { key: "tomorrow", label: "Tomorrow 9 AM" }
+                            { key: "tonight", label: qsTr("8 PM") },
+                            { key: "tomorrow", label: qsTr("Tomorrow 9 AM") }
                         ]
                         Rectangle {
                             required property var modelData
@@ -2306,7 +2306,7 @@ Window {
                     spacing: 6
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Send Later · " + win.formatScheduleTime(win.sendLaterAt)
+                        text: qsTr("Send Later · %1").arg(win.formatScheduleTime(win.sendLaterAt))
                         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                         color: Look.imessageBlue; renderType: Text.NativeRendering
                     }
@@ -2399,7 +2399,7 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "⇥ Insert"
+                        text: qsTr("⇥ Insert")
                         font.family: Theme.uiFont; font.pixelSize: 10
                         color: Look.secondary
                         renderType: Text.NativeRendering

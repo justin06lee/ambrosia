@@ -41,7 +41,7 @@ Item {
 
         Text {
             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            text: "Math Notes"
+            text: qsTr("Math Notes")
             color: "#e6e5e4"
             font.family: Theme.uiFont
             font.pixelSize: 15
@@ -76,7 +76,7 @@ Item {
                 Text {
                     id: saveBtnTxt
                     anchors.centerIn: parent
-                    text: "Save…"
+                    text: qsTr("Save…")
                     color: "#e6e5e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -117,7 +117,7 @@ Item {
                 Text {
                     id: copyBtnTxt
                     anchors.centerIn: parent
-                    text: panel.copiedFlash ? "Copied" : "Copy Results"
+                    text: panel.copiedFlash ? qsTr("Copied") : qsTr("Copy Results")
                     color: panel.copiedFlash ? "#ffffff" : "#e6e5e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -162,7 +162,7 @@ Item {
                 Text {
                     id: clrBtnTxt
                     anchors.centerIn: parent
-                    text: "Clear"
+                    text: qsTr("Clear")
                     color: "#e6e5e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 11

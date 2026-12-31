@@ -326,7 +326,7 @@ Window {
             return;
         const removed = History.captureRemoved(history, chosen);
         if (removed.length > 0)
-            historyUndoState = Undo.push(historyUndoState, { label: "Delete History", removed: removed });
+            historyUndoState = Undo.push(historyUndoState, { label: qsTr("Delete History"), removed: removed });
         history = History.without(history, chosen);
         chooseOnly(-1);
         kept.history = History.written(history);
@@ -700,7 +700,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Calculator"
+    title: qsTr("Calculator")
     // It opens where it was last (../kit/placing.h).
     property string frameName: "main"
 

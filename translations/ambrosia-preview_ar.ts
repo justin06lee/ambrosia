@@ -300,5 +300,117 @@
         <source>Highlight (Purple)</source>
         <translation>تمييز (أرجواني)</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>ألفا</translation>
+    </message>
+    <message>
+        <source>Best</source>
+        <translation>الأفضل</translation>
+    </message>
+    <message>
+        <source>Black &amp; White</source>
+        <translation>أبيض وأسود</translation>
+    </message>
+    <message>
+        <source>Compression:</source>
+        <translation>الضغط:</translation>
+    </message>
+    <message>
+        <source>Encrypt</source>
+        <translation>تشفير</translation>
+    </message>
+    <message>
+        <source>Enter the password to open it.</source>
+        <translation>أدخل كلمة السر لفتحه.</translation>
+    </message>
+    <message>
+        <source>Export As:</source>
+        <translation>تصدير باسم:</translation>
+    </message>
+    <message>
+        <source>File Size:</source>
+        <translation>حجم الملف:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>التنسيق:</translation>
+    </message>
+    <message>
+        <source>Gray Tone</source>
+        <translation>درجة الرمادي</translation>
+    </message>
+    <message>
+        <source>It may be damaged or use a file format that Preview doesn’t recognize.</source>
+        <translation>قد يكون تالفًا أو يستخدم تنسيق ملف لا يتعرف عليه تطبيق المعاينة.</translation>
+    </message>
+    <message>
+        <source>Least</source>
+        <translation>الأقل</translation>
+    </message>
+    <message>
+        <source>Lightness Decrease</source>
+        <translation>تقليل السطوع</translation>
+    </message>
+    <message>
+        <source>Lightness Increase</source>
+        <translation>زيادة السطوع</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>كلمة السر:</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>الجودة:</translation>
+    </message>
+    <message>
+        <source>Quartz Filter:</source>
+        <translation>فلتر Quartz:</translation>
+    </message>
+    <message>
+        <source>Reduce File Size</source>
+        <translation>تقليل حجم الملف</translation>
+    </message>
+    <message>
+        <source>Sepia Tone</source>
+        <translation>درجة السيبيا</translation>
+    </message>
+    <message>
+        <source>That password didn’t open it. Try again.</source>
+        <translation>لم تفتح كلمة السر هذه الملف. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>The file “%1” could not be opened.</source>
+        <translation>تعذر فتح الملف «%1».</translation>
+    </message>
+    <message>
+        <source>This PDF is password protected.</source>
+        <translation>ملف PDF هذا محمي بكلمة سر.</translation>
+    </message>
+    <message>
+        <source>Units:</source>
+        <translation>الوحدات:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>التحقق:</translation>
+    </message>
+    <message>
+        <source>PDF Password</source>
+        <translation>كلمة سر PDF</translation>
+    </message>
+    <message>
+        <source>Live Text</source>
+        <translation>النص الحي</translation>
+    </message>
+    <message>
+        <source>Flatten Markup</source>
+        <translation>دمج التوصيف</translation>
+    </message>
 </context>
 </TS>

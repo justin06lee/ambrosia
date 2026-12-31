@@ -416,5 +416,73 @@
   <message><source>Question ❓</source><translation>물음표 ❓</translation></message>
   <message><source>Look Up “%1”</source><translation>“%1” 찾아보기</translation></message>
   <message><source>Search with DuckDuckGo</source><translation>DuckDuckGo로 검색</translation></message>
+    <message>
+        <source>8 PM</source>
+        <translation>오후 8시</translation>
+    </message>
+    <message>
+        <source>Aurora</source>
+        <translation>오로라</translation>
+    </message>
+    <message>
+        <source>Export Transcript</source>
+        <translation>대화 기록 내보내기</translation>
+    </message>
+    <message>
+        <source>Meadow</source>
+        <translation>초원</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>메시지</translation>
+    </message>
+    <message>
+        <source>Messages Conversation</source>
+        <translation>메시지 대화</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>음악</translation>
+    </message>
+    <message>
+        <source>News</source>
+        <translation>뉴스</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>사진</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>팟캐스트</translation>
+    </message>
+    <message>
+        <source>Safari</source>
+        <translation>Safari</translation>
+    </message>
+    <message>
+        <source>Send Later · %1</source>
+        <translation>나중에 보내기 · %1</translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation>일몰</translation>
+    </message>
+    <message>
+        <source>TV</source>
+        <translation>TV</translation>
+    </message>
+    <message>
+        <source>Tomorrow 9 AM</source>
+        <translation>내일 오전 9시</translation>
+    </message>
+    <message>
+        <source>Water</source>
+        <translation>물</translation>
+    </message>
+    <message>
+        <source>⇥ Insert</source>
+        <translation>⇥ 삽입</translation>
+    </message>
 </context>
 </TS>

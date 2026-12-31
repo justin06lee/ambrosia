@@ -50,23 +50,23 @@ Item {
         const storeStatus = (typeof MailStore !== "undefined" && MailStore.statusText) ? String(MailStore.statusText) : "";
         const hasSyncErr = /fail|error|timeout|denied|refused/i.test(storeStatus);
         if (accs.length === 0) {
-            list.push({ ok: true, name: "On My Computer", kind: "Local", detail: "Local mailbox store is accessible and ready." });
+            list.push({ ok: true, name: qsTr("On My Computer"), kind: qsTr("Local"), detail: qsTr("Local mailbox store is accessible and ready.") });
             lines.push("[" + stamp + "] Local store OK (no remote IMAP/SMTP accounts configured).");
         } else {
             for (let i = 0; i < accs.length; i++) {
                 const a = accs[i];
-                const label = String(a.name || a.email || ("Account " + (i + 1)));
+                const label = String(a.name || a.email || qsTr("Account %1").arg(i + 1));
                 const imapHost = String(a.imapHost || "").trim();
                 const smtpHost = String(a.smtpHost || "").trim();
                 const imapOk = imapHost !== "" && !hasSyncErr;
                 const smtpOk = smtpHost !== "";
                 const imapDetail = imapHost === ""
-                    ? "No IMAP server configured for this account."
+                    ? qsTr("No IMAP server configured for this account.")
                     : hasSyncErr ? ("IMAP (" + imapHost + "): " + storeStatus)
-                    : (MailStore.syncing ? ("Checking IMAP server " + imapHost + "…") : ("Connection to " + imapHost + " succeeded."));
+                    : (MailStore.syncing ? qsTr("Checking IMAP server %1…").arg(imapHost) : qsTr("Connection to %1 succeeded.").arg(imapHost));
                 const smtpDetail = smtpHost === ""
-                    ? "No SMTP outgoing server configured."
-                    : ("Outgoing server " + smtpHost + " configured (TLS).");
+                    ? qsTr("No SMTP outgoing server configured.")
+                    : qsTr("Outgoing server %1 configured (TLS).").arg(smtpHost);
                 list.push({ ok: imapOk, name: label, kind: "IMAP", detail: imapDetail });
                 list.push({ ok: smtpOk, name: label, kind: "SMTP", detail: smtpDetail });
                 lines.push("[" + stamp + "] IMAP " + label + " (" + (imapHost || "unconfigured") + ") -> " + (imapOk ? "OK" : "ERROR"));
@@ -177,7 +177,7 @@ Item {
                     x: 13; width: 31; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Status"
+                    text: qsTr("Status")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -189,7 +189,7 @@ Item {
                     x: 57; width: 126; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Account Name"
+                    text: qsTr("Account Name")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -201,7 +201,7 @@ Item {
                     x: 195; width: 104; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Account Type"
+                    text: qsTr("Account Type")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -213,7 +213,7 @@ Item {
                     x: 309.5; width: 350; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Details"
+                    text: qsTr("Details")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -321,7 +321,7 @@ Item {
                 x: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Log Connection Activity"
+                text: qsTr("Log Connection Activity")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkInk
@@ -340,7 +340,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Show Logs"
+                text: qsTr("Show Logs")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -383,7 +383,7 @@ Item {
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
-                text: "Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account."
+                text: qsTr("Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -397,7 +397,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.detailOpen ? "Hide Detail" : "Show Detail"
+                text: sheet.detailOpen ? qsTr("Hide Detail") : qsTr("Show Detail")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -417,7 +417,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Check Again"
+                text: qsTr("Check Again")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk

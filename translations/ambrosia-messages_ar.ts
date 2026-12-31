@@ -416,5 +416,73 @@
   <message><source>Question ❓</source><translation>سؤال ❓</translation></message>
   <message><source>Look Up “%1”</source><translation>بحث عام عن “%1”</translation></message>
   <message><source>Search with DuckDuckGo</source><translation>البحث باستخدام DuckDuckGo</translation></message>
+    <message>
+        <source>8 PM</source>
+        <translation>8 مساءً</translation>
+    </message>
+    <message>
+        <source>Aurora</source>
+        <translation>شفق</translation>
+    </message>
+    <message>
+        <source>Export Transcript</source>
+        <translation>تصدير المحادثة</translation>
+    </message>
+    <message>
+        <source>Meadow</source>
+        <translation>مرج</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>الرسائل</translation>
+    </message>
+    <message>
+        <source>Messages Conversation</source>
+        <translation>محادثة الرسائل</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>الموسيقى</translation>
+    </message>
+    <message>
+        <source>News</source>
+        <translation>الأخبار</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>الصور</translation>
+    </message>
+    <message>
+        <source>Podcasts</source>
+        <translation>البودكاست</translation>
+    </message>
+    <message>
+        <source>Safari</source>
+        <translation>Safari</translation>
+    </message>
+    <message>
+        <source>Send Later · %1</source>
+        <translation>إرسال لاحقًا · %1</translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation>غروب</translation>
+    </message>
+    <message>
+        <source>TV</source>
+        <translation>TV</translation>
+    </message>
+    <message>
+        <source>Tomorrow 9 AM</source>
+        <translation>غدًا 9 صباحًا</translation>
+    </message>
+    <message>
+        <source>Water</source>
+        <translation>ماء</translation>
+    </message>
+    <message>
+        <source>⇥ Insert</source>
+        <translation>⇥ إدراج</translation>
+    </message>
 </context>
 </TS>

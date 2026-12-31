@@ -109,5 +109,21 @@
         <source>Not a number</source>
         <translation>ليس رقمًا</translation>
     </message>
+    <message>
+        <source>Calculator</source>
+        <translation>الحاسبة</translation>
+    </message>
+    <message>
+        <source>Copy Results</source>
+        <translation>نسخ النتائج</translation>
+    </message>
+    <message>
+        <source>Delete History</source>
+        <translation>حذف السجل</translation>
+    </message>
+    <message>
+        <source>Save…</source>
+        <translation>حفظ…</translation>
+    </message>
 </context>
 </TS>

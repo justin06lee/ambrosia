@@ -1536,4 +1536,51 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ar[key], `shell AR missing ${key}`).toBeTruthy();
         }
     });
+
+    test("Round AHS: Preview export/Quartz/PDF labels, Calculator Math Notes, Mail SMTP/Connection Doctor/Settings, and Messages backgrounds/send-later/settings are localized", () => {
+        const preview = readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8");
+        expect(preview).toContain('qsTr("Quartz Filter:")');
+        expect(preview).toContain('qsTr("Black & White")');
+        expect(preview).toContain('qsTr("This PDF is password protected.")');
+        expect(preview).toContain('qsTr("PDF Password")');
+        expect(preview).not.toContain('label: "Quartz Filter:"');
+        expect(preview).not.toContain('label: "Black & White"');
+
+        const previewImg = readFileSync(join(ROOT, "preview-app/qml/ImageView.qml"), "utf8");
+        expect(previewImg).toContain('qsTr("Live Text")');
+        expect(previewImg).toContain('qsTr("Copy Subject")');
+        expect(previewImg).not.toContain('text: "Live Text"');
+        expect(previewImg).not.toContain('text: "Copy Subject"');
+
+        const calcWin = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        const mathNotes = readFileSync(join(ROOT, "calculator/qml/MathNotesPanel.qml"), "utf8");
+        expect(calcWin).toContain('qsTr("Delete History")');
+        expect(mathNotes).toContain('qsTr("Math Notes")');
+        expect(mathNotes).toContain('qsTr("Copy Results")');
+        expect(mathNotes).not.toContain('text: "Math Notes"');
+
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        const mailSet = readFileSync(join(ROOT, "mail/qml/SettingsWindow.qml"), "utf8");
+        const smtpSheet = readFileSync(join(ROOT, "mail/qml/SmtpServerListSheet.qml"), "utf8");
+        const connDoc = readFileSync(join(ROOT, "mail/qml/ConnectionDoctorSheet.qml"), "utf8");
+        expect(mailSet).toContain('qsTr("myself")');
+        expect(mailSet).not.toContain('text: "myself"');
+        expect(smtpSheet).toContain('qsTr("Account Information")');
+        expect(smtpSheet).toContain('qsTr("In Use By Account")');
+        expect(smtpSheet).not.toContain('text: "Account Information"');
+        expect(connDoc).toContain('qsTr("Account Type")');
+        expect(connDoc).toContain('qsTr("Log Connection Activity")');
+        expect(connDoc).toContain('qsTr("Check Again")');
+        expect(connDoc).not.toContain('text: "Account Type"');
+        expect(mailWin).toContain('qsTr("Flag")');
+
+        const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        const msgSet = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
+        expect(msgWin).toContain('qsTr("Aurora")');
+        expect(msgWin).toContain('qsTr("Export Transcript")');
+        expect(msgWin).not.toContain('label: "Aurora"');
+        expect(msgSet).toContain('qsTr("Photos")');
+        expect(msgSet).toContain('qsTr("Podcasts")');
+        expect(msgSet).not.toContain('label: "Podcasts"');
+    });
 });

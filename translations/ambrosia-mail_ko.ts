@@ -452,5 +452,161 @@
         <source>Undo Send</source>
         <translation>전송 취소</translation>
     </message>
+    <message>
+        <source>Account %1</source>
+        <translation>계정 %1</translation>
+    </message>
+    <message>
+        <source>Account Information</source>
+        <translation>계정 정보</translation>
+    </message>
+    <message>
+        <source>Account Name</source>
+        <translation>계정 이름</translation>
+    </message>
+    <message>
+        <source>Account Type</source>
+        <translation>계정 유형</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>고급</translation>
+    </message>
+    <message>
+        <source>Authentication:</source>
+        <translation>인증:</translation>
+    </message>
+    <message>
+        <source>Automatically manage connection settings</source>
+        <translation>연결 설정 자동 관리</translation>
+    </message>
+    <message>
+        <source>Check Again</source>
+        <translation>다시 확인</translation>
+    </message>
+    <message>
+        <source>Checking IMAP server %1…</source>
+        <translation>IMAP 서버 %1 확인 중…</translation>
+    </message>
+    <message>
+        <source>Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account.</source>
+        <translation>연결 진단은 구성된 모든 Mail 계정의 IMAP 및 SMTP 연결 상태를 확인합니다.</translation>
+    </message>
+    <message>
+        <source>Connection to %1 succeeded.</source>
+        <translation>%1에 연결되었습니다.</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>설명</translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation>설명:</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>세부사항</translation>
+    </message>
+    <message>
+        <source>Hide Detail</source>
+        <translation>세부사항 가리기</translation>
+    </message>
+    <message>
+        <source>Host Name:</source>
+        <translation>호스트 이름:</translation>
+    </message>
+    <message>
+        <source>In Use By Account</source>
+        <translation>사용 중인 계정</translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation>로컬</translation>
+    </message>
+    <message>
+        <source>Local mailbox store is accessible and ready.</source>
+        <translation>로컬 메일 상자 저장소에 접근할 수 있으며 준비되었습니다.</translation>
+    </message>
+    <message>
+        <source>Log Connection Activity</source>
+        <translation>연결 작업 기록</translation>
+    </message>
+    <message>
+        <source>No IMAP server configured for this account.</source>
+        <translation>이 계정에 구성된 IMAP 서버가 없습니다.</translation>
+    </message>
+    <message>
+        <source>No SMTP outgoing server configured.</source>
+        <translation>구성된 SMTP 보내는 메일 서버가 없습니다.</translation>
+    </message>
+    <message>
+        <source>No Selection</source>
+        <translation>선택된 항목 없음</translation>
+    </message>
+    <message>
+        <source>Outgoing server %1 configured (TLS).</source>
+        <translation>보내는 메일 서버 %1이(가) 구성되었습니다(TLS).</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>암호:</translation>
+    </message>
+    <message>
+        <source>Port:</source>
+        <translation>포트:</translation>
+    </message>
+    <message>
+        <source>Server Name</source>
+        <translation>서버 이름</translation>
+    </message>
+    <message>
+        <source>Show Detail</source>
+        <translation>세부사항 보기</translation>
+    </message>
+    <message>
+        <source>Show Logs</source>
+        <translation>로그 보기</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>상태</translation>
+    </message>
+    <message>
+        <source>TLS required (Implicit TLS on 465; STARTTLS on 587).</source>
+        <translation>TLS 필요(465에서 암시적 TLS, 587에서 STARTTLS).</translation>
+    </message>
+    <message>
+        <source>Use TLS/SSL</source>
+        <translation>TLS/SSL 사용</translation>
+    </message>
+    <message>
+        <source>User Name:</source>
+        <translation>사용자 이름:</translation>
+    </message>
+    <message>
+        <source>VIP</source>
+        <translation>VIP</translation>
+    </message>
+    <message>
+        <source>myself</source>
+        <translation>나에게</translation>
+    </message>
+    <message>
+        <source>Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies.</source>
+        <translation>Mail이 새로운 메시지를 확인하는 주기, 새 메일 도착 시 재생할 사운드, Dock의 읽지 않은 개수 계산 방식, 다운로드한 첨부 파일 저장 위치 및 집중 모드 필터 적용 여부를 선택합니다.</translation>
+    </message>
+    <message>
+        <source>View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…</source>
+        <translation>구성된 IMAP 및 로컬 메일 계정을 봅니다. 모든 메일 동기화를 클릭하여 새 메시지를 즉시 가져오거나 Mail ▸ 계정 추가…에서 계정을 추가 및 편집합니다.</translation>
+    </message>
+    <message>
+        <source>Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level.</source>
+        <translation>메일상자 목록, 메시지 목록 및 메시지 본문에 사용되는 서체를 사용자화하고, 일반 텍스트 메일용 고정폭 서체를 선택하며, 중첩 수준에 따라 인용된 답장에 색상을 지정합니다.</translation>
+    </message>
+    <message>
+        <source>Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read.</source>
+        <translation>메시지 목록 미리보기 길이, 대화 스레드, 연락처 사진, 어두운 메시지 배경 및 보이는 메시지가 읽음으로 표시되는 시점을 제어합니다.</translation>
+    </message>
 </context>
 </TS>

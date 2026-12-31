@@ -1084,35 +1084,35 @@ Window {
             App.forgetExport();
         };
         const quartzFilters = [
-            { text: "None", value: "none" },
-            { text: "Black & White", value: "bw" },
-            { text: "Gray Tone", value: "gray" },
-            { text: "Sepia Tone", value: "sepia" },
-            { text: "Lightness Increase", value: "lighter" },
-            { text: "Lightness Decrease", value: "darker" },
-            { text: "Reduce File Size", value: "reduce" },
+            { text: qsTr("None"), value: "none" },
+            { text: qsTr("Black & White"), value: "bw" },
+            { text: qsTr("Gray Tone"), value: "gray" },
+            { text: qsTr("Sepia Tone"), value: "sepia" },
+            { text: qsTr("Lightness Increase"), value: "lighter" },
+            { text: qsTr("Lightness Decrease"), value: "darker" },
+            { text: qsTr("Reduce File Size"), value: "reduce" },
         ];
         Saving.show({
             name: name.replace(/\.[^.]+$/, ""),
-            prompt: "Export As:",
+            prompt: qsTr("Export As:"),
             extension: (values) => onlyPdf ? ".pdf" : (endings[values.format] ?? ""),
             rows: onlyPdf ? [
-                { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
-                { key: "encrypt", kind: "check", text: "Encrypt", current: false },
-                { key: "password", kind: "password", label: "Password:", current: "", shown: (values) => !!values.encrypt },
-                { key: "verify", kind: "password", label: "Verify:", current: "", shown: (values) => !!values.encrypt },
+                { key: "quartzFilter", label: qsTr("Quartz Filter:"), items: quartzFilters, current: "none" },
+                { key: "encrypt", kind: "check", text: qsTr("Encrypt"), current: false },
+                { key: "password", kind: "password", label: qsTr("Password:"), current: "", shown: (values) => !!values.encrypt },
+                { key: "verify", kind: "password", label: qsTr("Verify:"), current: "", shown: (values) => !!values.encrypt },
             ] : [
-                { key: "format", label: "Format:", items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" },
-                { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
-                { key: "encrypt", kind: "check", text: "Encrypt", current: false, shown: (values) => values.format === "pdf" },
-                { key: "password", kind: "password", label: "Password:", current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
-                { key: "verify", kind: "password", label: "Verify:", current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
-                { key: "quality", kind: "slider", label: "Quality:", least: "Least", most: "Best", current: 0.85, shown: (values) => values.format === "jpeg" },
-                { key: "alpha", kind: "check", text: "Alpha", current: true, shown: (values) => seeThrough && (values.format === "png" || values.format === "tiff") },
-                { key: "compression", label: "Compression:", items: [{ text: "None", value: "none" }, { text: "LZW", value: "lzw" }], current: "none", shown: (values) => values.format === "tiff" },
-                { key: "resolution", kind: "field", label: "Resolution:", unit: "", least: 7, most: 1200, current: 150, shown: (values) => fromPdf && picture(values) },
-                { key: "resUnit", label: "Units:", items: [{ text: "pixels/inch", value: "inch" }, { text: "pixels/cm", value: "cm" }], current: "inch", shown: (values) => fromPdf && picture(values) },
-                { key: "size", kind: "words", label: "File Size:", current: "", shown: picture },
+                { key: "format", label: qsTr("Format:"), items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" },
+                { key: "quartzFilter", label: qsTr("Quartz Filter:"), items: quartzFilters, current: "none" },
+                { key: "encrypt", kind: "check", text: qsTr("Encrypt"), current: false, shown: (values) => values.format === "pdf" },
+                { key: "password", kind: "password", label: qsTr("Password:"), current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
+                { key: "verify", kind: "password", label: qsTr("Verify:"), current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
+                { key: "quality", kind: "slider", label: qsTr("Quality:"), least: qsTr("Least"), most: qsTr("Best"), current: 0.85, shown: (values) => values.format === "jpeg" },
+                { key: "alpha", kind: "check", text: qsTr("Alpha"), current: true, shown: (values) => seeThrough && (values.format === "png" || values.format === "tiff") },
+                { key: "compression", label: qsTr("Compression:"), items: [{ text: qsTr("None"), value: "none" }, { text: "LZW", value: "lzw" }], current: "none", shown: (values) => values.format === "tiff" },
+                { key: "resolution", kind: "field", label: qsTr("Resolution:"), unit: "", least: 7, most: 1200, current: 150, shown: (values) => fromPdf && picture(values) },
+                { key: "resUnit", label: qsTr("Units:"), items: [{ text: qsTr("pixels/inch"), value: "inch" }, { text: qsTr("pixels/cm"), value: "cm" }], current: "inch", shown: (values) => fromPdf && picture(values) },
+                { key: "size", kind: "words", label: qsTr("File Size:"), current: "", shown: picture },
             ],
             changed: (values, set) => {
                 if (onlyPdf || !picture(values))
@@ -1423,14 +1423,14 @@ Window {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: "The file “" + win.name + "” could not be opened."
+                    text: qsTr("The file “%1” could not be opened.").arg(win.name)
                     style: Theme.text.headline
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: "It may be damaged or use a file format that Preview doesn’t recognize."
+                    text: qsTr("It may be damaged or use a file format that Preview doesn’t recognize.")
                     style: Theme.text.footnote
                     color: Theme.color.label.secondary
                 }
@@ -1460,13 +1460,13 @@ Window {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: "This PDF is password protected."
+                    text: qsTr("This PDF is password protected.")
                     style: Theme.text.headline
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: lockPrompt.wrong ? "That password didn’t open it. Try again." : "Enter the password to open it."
+                    text: lockPrompt.wrong ? qsTr("That password didn’t open it. Try again.") : qsTr("Enter the password to open it.")
                     style: Theme.text.footnote
                     color: Theme.color.label.secondary
                 }
@@ -1495,7 +1495,7 @@ Window {
                         verticalAlignment: TextInput.AlignVCenter
                         echoMode: TextInput.Password
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "PDF Password"
+                        Accessible.name: qsTr("PDF Password")
                         Accessible.passwordEdit: true
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.text.body.size
