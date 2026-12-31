@@ -41,22 +41,27 @@ Capsule {
         visible: input.activeFocus
     }
     Glyph {
-        x: field.collapsed ? (field.width - width) / 2 : 9.5
+        anchors.left: field.collapsed ? undefined : parent.left
+        anchors.leftMargin: 9.5
+        anchors.horizontalCenter: field.collapsed ? parent.horizontalCenter : undefined
         anchors.verticalCenter: parent.verticalCenter
-        name: qsTr("search")
+        name: "search"
         size: 16.5
         color: !field.enabled ? Look.glyphOff : field.window.looksActive ? Look.subtitle : Look.glyphInactive
     }
     TextInput {
         id: input
         visible: !field.collapsed
-        x: 32.5
-        width: parent.width - x - 12 - (count.visible ? count.width + 8 : 0) - (clear.visible ? 22 : 0)
+        anchors.left: parent.left
+        anchors.leftMargin: 32.5
+        anchors.right: count.visible ? count.left : (clear.visible ? clear.left : parent.right)
+        anchors.rightMargin: count.visible ? 8 : (clear.visible ? 6 : 12)
+        horizontalAlignment: TextInput.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         color: Theme.color.label.primary
         selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
@@ -94,7 +99,9 @@ Capsule {
         }
     }
     Label {
-        x: input.x
+        anchors.left: input.left
+        anchors.right: input.right
+        horizontalAlignment: Text.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         visible: input.text === "" && !field.collapsed
@@ -106,7 +113,8 @@ Capsule {
     Label {
         id: count
         visible: field.note !== "" && input.text !== ""
-        x: parent.width - width - (clear.visible ? 30 : 12)
+        anchors.right: parent.right
+        anchors.rightMargin: clear.visible ? 30 : 12
         anchors.verticalCenter: parent.verticalCenter
         text: field.note
         style: Theme.text.footnote
@@ -121,7 +129,8 @@ Capsule {
     Rectangle {
         id: clear
         visible: input.text !== ""
-        x: parent.width - 11 - width
+        anchors.right: parent.right
+        anchors.rightMargin: 11
         anchors.verticalCenter: parent.verticalCenter
         width: 14
         height: 14

@@ -35,8 +35,11 @@ Item {
     // Flush full-height sidebar matching macOS 26 Disk Utility.
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: sidebar.window.corner
-        bottomLeftRadius: sidebar.window.corner
+        readonly property bool rtl: sidebar.LayoutMirroring.enabled
+        topLeftRadius: rtl ? 0 : sidebar.window.corner
+        bottomLeftRadius: rtl ? 0 : sidebar.window.corner
+        topRightRadius: rtl ? sidebar.window.corner : 0
+        bottomRightRadius: rtl ? sidebar.window.corner : 0
         color: Look.sidebarFill
     }
     Rectangle {
@@ -45,9 +48,10 @@ Item {
         height: parent.height
         color: Look.hairline
     }
-    // Drag right edge to resize sidebar (macOS 27.3 NSSplitView divider).
+    // Drag inner edge to resize sidebar (macOS 27.3 NSSplitView divider).
     Item {
-        x: parent.width - 3
+        anchors.right: parent.right
+        anchors.rightMargin: -3
         width: 6
         height: parent.height
         z: 5
@@ -64,8 +68,9 @@ Item {
                 if (!pressed || !sidebar.window || sidebar.window.sidebarWidth === undefined)
                     return;
                 const curX = mapToItem(sidebar.parent, mouse.x, 0).x;
+                const delta = sidebar.LayoutMirroring.enabled ? (startX - curX) : (curX - startX);
                 const maxW = Math.min(Look.sidebarMaxWidth, Math.max(Look.sidebarMinWidth, (sidebar.parent ? sidebar.parent.width : Look.width) - 520));
-                sidebar.window.sidebarWidth = Math.round(Math.max(Look.sidebarMinWidth, Math.min(maxW, startW + (curX - startX))));
+                sidebar.window.sidebarWidth = Math.round(Math.max(Look.sidebarMinWidth, Math.min(maxW, startW + delta)));
             }
         }
     }
@@ -97,9 +102,11 @@ Item {
             readonly property var at: sidebar.window.renaming === "" ? null : sidebar.place(sidebar.window.renaming)
             active: at !== null
             z: 1
-            x: Look.sidebarTextX + (at?.level ?? 0) * Look.sidebarIndent - 5
+            anchors.left: parent.left
+            anchors.leftMargin: Look.sidebarTextX + (at?.level ?? 0) * Look.sidebarIndent - 5
+            anchors.right: parent.right
+            anchors.rightMargin: Look.sidebarInset + 4
             y: (at?.y ?? 0) + (Look.sidebarRow - 22) / 2
-            width: parent.width - x - Look.sidebarInset - 4
             height: 22
             // No longer listed (ejected while its name was typed).
             onAtChanged: if (at === null && sidebar.window.renaming !== "") sidebar.window.rename(sidebar.window.renaming, "")
@@ -167,7 +174,11 @@ Item {
                         width: parent.width
                         height: Look.sidebarRow
                         Label {
-                            x: 16
+                            anchors.left: parent.left
+                            anchors.leftMargin: 16
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            horizontalAlignment: Text.AlignLeft
                             y: 22.5 - height / 2
                             text: qsTr(part.modelData.title)
                             font.pixelSize: 11
@@ -225,7 +236,8 @@ Item {
                             // Shut or open, for a disk with volumes under it.
                             Item {
                                 visible: row.modelData.children
-                                x: Look.sidebarChevronX + row.indent - 9
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.sidebarChevronX + row.indent - 9
                                 width: 18
                                 height: parent.height
                                 Glyph {
@@ -233,6 +245,7 @@ Item {
                                     name: row.modelData.shut ? "chevronRight" : "chevronDown"
                                     size: 11
                                     color: row.activeChosen ? "#ffffff" : sidebar.window.looksActive ? Look.sidebarChevron : Look.sidebarGlyphInactive
+                                    transform: Scale { origin.x: 5.5; xScale: row.modelData.shut && sidebar.LayoutMirroring.enabled ? -1 : 1 }
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -240,7 +253,8 @@ Item {
                                 }
                             }
                             Glyph {
-                                x: Look.sidebarGlyphX + row.indent - size / 2
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.sidebarGlyphX + row.indent - size / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.glyph
                                 size: row.modelData.glyph === "volumeGroup" ? 19.5 : row.modelData.level > 0 ? 16.5 : 21.5
@@ -249,8 +263,11 @@ Item {
                             Label {
                                 id: name
                                 visible: !row.renaming
-                                x: Look.sidebarTextX + row.indent
-                                width: parent.width - x - (row.modelData.eject ? 41.5 : 22)
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.sidebarTextX + row.indent
+                                anchors.right: parent.right
+                                anchors.rightMargin: row.modelData.eject ? 41.5 : 22
+                                horizontalAlignment: Text.AlignLeft
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.modelData.name
@@ -259,12 +276,13 @@ Item {
                             }
                             Item {
                                 visible: row.modelData.eject && !row.renaming
-                                x: parent.width - Look.sidebarEjectX - 11
+                                anchors.right: parent.right
+                                anchors.rightMargin: Look.sidebarEjectX - 11
                                 width: 22
                                 height: parent.height
                                 Glyph {
                                     anchors.centerIn: parent
-                                    name: qsTr("eject")
+                                    name: "eject"
                                     size: 14.5
                                     color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarEject : Look.sidebarHeadingInactive
                                 }

@@ -17,16 +17,20 @@ Item {
     height: Look.toolbar
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
 
     Label {
         id: title
-        x: Look.titleX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.titleX
+        anchors.right: tools.left
+        anchors.rightMargin: 12
+        horizontalAlignment: Text.AlignLeft
         y: 9.5
-        width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
         text: "Activity Monitor"
@@ -36,9 +40,10 @@ Item {
     }
     Label {
         visible: title.visible
-        x: title.x
+        anchors.left: title.left
+        anchors.right: title.right
+        horizontalAlignment: Text.AlignLeft
         y: 25.5
-        width: title.width
         elide: Text.ElideRight
         text: qsTr(Monitor.categoryTitle(toolbar.window.category))
         font.pixelSize: 11
@@ -109,14 +114,16 @@ Item {
                     visible: viewsBtn.activeFocus
                 }
                 Glyph {
-                    x: 7.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7.5
                     anchors.verticalCenter: parent.verticalCenter
-                    name: qsTr("more")
+                    name: "more"
                     size: 20.5
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 29
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
                     size: 10

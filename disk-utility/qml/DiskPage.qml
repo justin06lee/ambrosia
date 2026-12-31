@@ -28,28 +28,33 @@ Item {
     Accessible.name: page.told?.title ?? "Disk details"
 
     DiskIcon {
-        x: Look.pad
+        anchors.left: parent.left
+        anchors.leftMargin: Look.pad
         y: Look.iconY
         kind: page.told?.icon ?? "internal"
         system: page.told?.system ?? false
     }
     Label {
         id: title
-        x: Look.titleX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.titleX
+        anchors.right: box.left
+        anchors.rightMargin: 16
+        horizontalAlignment: Text.AlignLeft
         y: Look.titleBase - baselineOffset
-        width: Math.max(0, box.x - x - 16)
         elide: Text.ElideRight
         text: page.told?.title ?? ""
         textFormat: Text.PlainText
         font.pixelSize: 24
         font.weight: 700
-        font.letterSpacing: -0.2
+        font.letterSpacing: Theme.hasArabicScript(text) ? 0 : -0.2
         color: Look.text
     }
     Label {
-        x: Look.titleX
+        anchors.left: title.left
+        anchors.right: title.right
+        horizontalAlignment: Text.AlignLeft
         y: Look.subtitleBase - baselineOffset
-        width: title.width
         elide: Text.ElideRight
         text: page.told?.subtitle ?? ""
         font.pixelSize: 13
@@ -57,9 +62,10 @@ Item {
         color: Look.note
     }
     Label {
-        x: Look.titleX
+        anchors.left: title.left
+        anchors.right: title.right
+        horizontalAlignment: Text.AlignLeft
         y: Look.thirdBase - baselineOffset
-        width: title.width
         elide: Text.ElideRight
         text: page.told?.third ?? ""
         font.pixelSize: 11
@@ -70,7 +76,8 @@ Item {
     // The capacity, in its box.
     Rectangle {
         id: box
-        x: page.width - Look.padRight - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.padRight
         y: Look.boxY
         width: Look.boxWidth
         height: Look.boxHeight
@@ -89,9 +96,9 @@ Item {
     }
     Label {
         visible: text !== ""
-        x: box.x
+        anchors.left: box.left
+        anchors.right: box.right
         y: box.y + box.height + 2.0
-        width: box.width
         horizontalAlignment: Text.AlignHCenter
         text: page.told?.caption ?? ""
         font.pixelSize: 9
