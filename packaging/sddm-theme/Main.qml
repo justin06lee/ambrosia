@@ -16,10 +16,12 @@ import Ambrosia
 // which draws the user's own behind this.
 Item {
     id: root
-    readonly property string localeName: String(Qt.locale().name || "en_US")
+    property string localeOverride: ""
+    readonly property var uiLocale: localeOverride !== "" ? Qt.locale(localeOverride) : Qt.locale()
+    readonly property string localeName: String(uiLocale.name || "en_US")
     readonly property bool isKorean: /^ko(?:$|[_-])/i.test(localeName)
     readonly property bool isArabic: /^ar(?:$|[_-])/i.test(localeName)
-    readonly property bool isRtl: isArabic || Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    readonly property bool isRtl: isArabic || Qt.application.layoutDirection === Qt.RightToLeft || uiLocale.textDirection === Qt.RightToLeft
     LayoutMirroring.enabled: root.isRtl
     LayoutMirroring.childrenInherit: true
 
@@ -310,8 +312,9 @@ Item {
             }
 
             Text {
+                objectName: "lockDateLabel"
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.locale().toString(root.now, "dddd, MMMM d")
+                text: root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : "dddd, MMMM d")
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(21 * root.u))
@@ -650,9 +653,11 @@ Item {
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
                     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
                     Glyph {
+                        objectName: "submitArrowGlyph"
                         anchors.centerIn: parent
                         size: 14 * root.u
                         path: "M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5"
+                        transform: Scale { origin.x: width / 2; xScale: root.isRtl ? -1 : 1 }
                     }
                     MouseArea {
                         id: goArea
