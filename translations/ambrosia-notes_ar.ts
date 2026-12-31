@@ -174,5 +174,17 @@
   <message><source>This note is locked.</source><translation>هذه الملاحظة مقفلة.</translation></message>
   <message><source>Enter Password</source><translation>إدخال كلمة السر</translation></message>
   <message><source>Unlock</source><translation>فتح القفل</translation></message>
+  <message><source>1 note</source><translation>ملاحظة واحدة</translation></message>
+  <message><source>%1 notes</source><translation>%1 من الملاحظات</translation></message>
+  <message><source>1 Found</source><translation>تم العثور على نتيجة واحدة</translation></message>
+  <message><source>%1 Found</source><translation>تم العثور على %1</translation></message>
+  <message><source>No additional text</source><translation>لا يوجد نص إضافي</translation></message>
+  <message><source>Pin Note</source><translation>تثبيت الملاحظة</translation></message>
+  <message><source>Unpin Note</source><translation>إلغاء تثبيت الملاحظة</translation></message>
+  <message><source>Open Note</source><translation>فتح الملاحظة</translation></message>
+  <message><source>Move to</source><translation>نقل إلى</translation></message>
+  <message><source>Recover</source><translation>استرداد</translation></message>
+  <message><source>Delete</source><translation>حذف</translation></message>
+  <message><source>Delete Permanently…</source><translation>حذف نهائيًا…</translation></message>
 </context>
 </TS>

@@ -291,7 +291,8 @@ Item {
                 width: parent.width
                 height: Look.listHeading
                 Label {
-                    x: Look.listHeadingX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listHeadingX
                     y: Look.listHeadingBase - baselineOffset
                     text: cell.modelData.heading ? qsTr(cell.modelData.title) : ""
                     font.pixelSize: 15
@@ -321,7 +322,8 @@ Item {
                     id: thumb
                     readonly property string name: cell.modelData.heading ? "" : Logic.firstImageOf(cell.modelData.row.pictures)
                     visible: name !== ""
-                    x: parent.width - Look.listInset - 10 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.listInset + 10
                     y: (parent.height - height) / 2
                     width: 40
                     height: 40
@@ -353,36 +355,44 @@ Item {
                     id: lockGlyph
                     readonly property bool locked: !cell.modelData.heading && !!cell.modelData.row.locked
                     visible: locked
-                    x: Look.listTextX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX
                     y: Look.listNameBase - 11
                     name: locked && !!list.window.unlockedPasswords[cell.modelData.key] ? "unlock" : "lock"
                     size: 12
                     color: cell.chosen && list.front ? Look.text : Look.tint
                 }
                 Label {
-                    x: Look.listTextX + (lockGlyph.visible ? 16 : 0)
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX + (lockGlyph.visible ? 16 : 0)
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.listInset + 12 + (thumb.visible ? 46 : 0)
+                    horizontalAlignment: Text.AlignLeft
                     y: Look.listNameBase - baselineOffset
-                    width: parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0)
                     elide: Text.ElideRight
-                    text: cell.modelData.heading ? "" : cell.modelData.row.title
+                    text: cell.modelData.heading ? "" : (cell.modelData.row.title === "New Note" ? qsTr("New Note") : cell.modelData.row.title)
                     font.pixelSize: 13
                     font.weight: 700
                     color: Look.text
                 }
                 Label {
                     id: date
-                    x: Look.listTextX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX
                     y: Look.listLineBase - baselineOffset
                     text: cell.modelData.heading ? "" : Logic.rowDate(list.window.dateOf(cell.modelData.row), list.window.now, App.hour24)
                     style: Theme.text.callout
                     color: Look.text
                 }
                 Label {
-                    x: date.x + date.width + 8
+                    anchors.left: date.right
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.listInset + 12 + (thumb.visible ? 46 : 0)
+                    horizontalAlignment: Text.AlignLeft
                     y: Look.listLineBase - baselineOffset
-                    width: Math.max(0, parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0))
                     elide: Text.ElideRight
-                    text: cell.modelData.heading ? "" : cell.modelData.row.snippet
+                    text: cell.modelData.heading ? "" : (cell.modelData.row.snippet === "No additional text" ? qsTr("No additional text") : cell.modelData.row.snippet)
                     style: Theme.text.callout
                     color: cell.chosen && list.front ? (Look.dark ? Qt.rgba(1, 1, 1, 0.80) : Qt.rgba(0, 0, 0, 0.56)) : Look.note
                 }
@@ -390,9 +400,11 @@ Item {
                 // one over it, nor a section's last.
                 Rectangle {
                     visible: !cell.modelData.heading && !cell.modelData.last && !cell.chosen && cell.modelData.key !== list.window.before
-                    x: Look.listTextX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.listRuleEnd
                     y: parent.height - 0.5
-                    width: parent.width - x - Look.listRuleEnd
                     height: 0.5
                     color: Look.rule
                 }
@@ -502,19 +514,19 @@ Item {
         readonly property var row: list.window.rowOf(about)
         readonly property bool gone: row?.folder === Logic.deleted
         readonly property bool locked: !!row?.locked
-        Platform.MenuItem { text: "Open Note in New Window"; onTriggered: list.window.openWindow(noteMenu.about) }
+        Platform.MenuItem { text: qsTr("Open Note in New Window"); onTriggered: list.window.openWindow(noteMenu.about) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { visible: !noteMenu.gone; text: noteMenu.row?.pinned ? "Unpin Note" : "Pin Note"; onTriggered: list.window.togglePin(noteMenu.about) }
-        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: "Duplicate Note"; onTriggered: list.window.duplicateNote(noteMenu.about) }
+        Platform.MenuItem { visible: !noteMenu.gone; text: noteMenu.row?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note"); onTriggered: list.window.togglePin(noteMenu.about) }
+        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: qsTr("Duplicate Note"); onTriggered: list.window.duplicateNote(noteMenu.about) }
         Platform.MenuItem {
             visible: !noteMenu.gone
-            text: noteMenu.locked ? "Remove Lock…" : "Lock Note…"
+            text: noteMenu.locked ? qsTr("Remove Lock…") : qsTr("Lock Note…")
             onTriggered: noteMenu.locked ? list.window.removeLock(noteMenu.about) : list.window.lockNote(noteMenu.about)
         }
-        Platform.MenuItem { visible: noteMenu.gone; text: "Recover"; onTriggered: list.window.recover(noteMenu.about) }
+        Platform.MenuItem { visible: noteMenu.gone; text: qsTr("Recover"); onTriggered: list.window.recover(noteMenu.about) }
         Platform.Menu {
             id: moveMenu
-            title: "Move to"
+            title: qsTr("Move to")
             visible: !noteMenu.gone
             Instantiator {
                 model: list.window.side.filter(folder => folder.key !== Logic.everything && folder.key !== Logic.deleted)
@@ -529,15 +541,15 @@ Item {
             }
         }
         Platform.MenuSeparator { visible: !noteMenu.gone }
-        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: "Export as Markdown…"; onTriggered: list.window.exportMarkdown() }
-        Platform.MenuItem { visible: !noteMenu.gone; text: "Export as PDF…"; onTriggered: list.window.exportPdf() }
+        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: qsTr("Export as Markdown…"); onTriggered: list.window.exportMarkdown() }
+        Platform.MenuItem { visible: !noteMenu.gone; text: qsTr("Export as PDF…"); onTriggered: list.window.exportPdf() }
         Platform.Menu {
-            title: "Share"
+            title: qsTr("Share")
             visible: !noteMenu.gone && !noteMenu.locked
             Platform.MenuItem { text: "Mail"; onTriggered: list.window.shareNote("mail") }
             Platform.MenuItem { text: "Messages"; onTriggered: list.window.shareNote("messages") }
         }
-        Platform.MenuItem { visible: !noteMenu.gone; text: "Print…"; onTriggered: list.window.printOut() }
+        Platform.MenuItem { visible: !noteMenu.gone; text: qsTr("Print…"); onTriggered: list.window.printOut() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: noteMenu.gone ? "Delete Permanently…" : "Delete"; onTriggered: list.window.deleteNote(noteMenu.about) }
     }

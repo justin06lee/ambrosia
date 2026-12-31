@@ -99,7 +99,9 @@ Window {
         return at > 0 ? order[at - 1] : "";
     }
     readonly property string folderTitle: side.find(entry => entry.key === folder)?.name ?? Logic.home
-    readonly property string countTitle: found ? (listed.length === 0 ? "No Results" : listed.length === 1 ? "1 Found" : listed.length + " Found") : Logic.countText(listed.length)
+    readonly property string countTitle: found
+        ? (listed.length === 0 ? qsTr("No Results") : listed.length === 1 ? qsTr("1 Found") : qsTr("%1 Found").arg(listed.length))
+        : (listed.length === 0 ? qsTr("No Notes") : listed.length === 1 ? qsTr("1 note") : qsTr("%1 notes").arg(listed.length))
     readonly property bool inDeleted: chosen.startsWith(Logic.deleted + "/")
     // The note can be changed: one is open, not deleted, and not behind a lock cover.
     readonly property bool editable: open !== null && !inDeleted && !isLockedCover

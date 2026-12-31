@@ -174,5 +174,17 @@
   <message><source>This note is locked.</source><translation>이 메모는 잠겨 있습니다.</translation></message>
   <message><source>Enter Password</source><translation>암호 입력</translation></message>
   <message><source>Unlock</source><translation>잠금 해제</translation></message>
+  <message><source>1 note</source><translation>1개의 메모</translation></message>
+  <message><source>%1 notes</source><translation>%1개의 메모</translation></message>
+  <message><source>1 Found</source><translation>1개 찾음</translation></message>
+  <message><source>%1 Found</source><translation>%1개 찾음</translation></message>
+  <message><source>No additional text</source><translation>추가 텍스트 없음</translation></message>
+  <message><source>Pin Note</source><translation>메모 고정</translation></message>
+  <message><source>Unpin Note</source><translation>메모 고정 해제</translation></message>
+  <message><source>Open Note</source><translation>메모 열기</translation></message>
+  <message><source>Move to</source><translation>이동</translation></message>
+  <message><source>Recover</source><translation>복구</translation></message>
+  <message><source>Delete</source><translation>삭제</translation></message>
+  <message><source>Delete Permanently…</source><translation>영구 삭제…</translation></message>
 </context>
 </TS>
