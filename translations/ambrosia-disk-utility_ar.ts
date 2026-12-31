@@ -400,5 +400,33 @@
   <message><source>Partition name</source><translation>اسم القسم</translation></message>
   <message><source>Partition type</source><translation>نوع القسم</translation></message>
   <message><source>Parent disks</source><translation>الأقراص الأصل</translation></message>
+  <message><source>%1 Internal Physical Disk</source><translation>قرص فعلي داخلي %1</translation></message>
+  <message><source>%1 Internal Physical Volume</source><translation>وحدة تخزين فعلية داخلية %1</translation></message>
+  <message><source>%1 External Physical Disk</source><translation>قرص فعلي خارجي %1</translation></message>
+  <message><source>%1 External Physical Volume</source><translation>وحدة تخزين فعلية خارجية %1</translation></message>
+  <message><source>%1 (Encrypted)</source><translation>%1 (مشفر)</translation></message>
+  <message><source>Logical Volume</source><translation>وحدة تخزين منطقية</translation></message>
+  <message><source>Disk Image Volume</source><translation>وحدة تخزين صورة قرص</translation></message>
+  <message><source>Copy “%1”</source><translation>نسخ “%1”</translation></message>
+  <message><source>Storage usage</source><translation>استخدام مساحة التخزين</translation></message>
+  <message><source>Size Options…</source><translation>خيارات الحجم…</translation></message>
+  <message><source>Size Options</source><translation>خيارات الحجم</translation></message>
+  <message><source>APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.</source><translation>تتشارك وحدات تخزين APFS مساحة التخزين داخل حاويتها. يضمن حجم الحجز الاختياري بقاء هذا القدر من التخزين متاحًا لوحدة التخزين هذه، بينما يحدد حجم الحصة الاختياري الحد الأقصى للمساحة التي يمكن تخصيصها لها.</translation></message>
+  <message><source>Reserve Size:</source><translation>حجم الحجز:</translation></message>
+  <message><source>Quota Size:</source><translation>حجم الحصة:</translation></message>
+  <message><source>Image…</source><translation>صورة…</translation></message>
+  <message><source>Save As:</source><translation>حفظ باسم:</translation></message>
+  <message><source>Tags:</source><translation>الوسوم:</translation></message>
+  <message><source>Where:</source><translation>المكان:</translation></message>
+  <message><source>Other…</source><translation>أخرى…</translation></message>
+  <message><source>Password:</source><translation>كلمة السر:</translation></message>
+  <message><source>That password didn’t unlock it.</source><translation>لم تتمكن كلمة السر هذه من فتح القفل.</translation></message>
+  <message><source>128-bit AES encryption</source><translation>تشفير AES ‏128 بت</translation></message>
+  <message><source>256-bit AES encryption</source><translation>تشفير AES ‏256 بت</translation></message>
+  <message><source>RAW Image</source><translation>صورة RAW</translation></message>
+  <message><source>read/write disk image</source><translation>صورة قرص للقراءة والكتابة</translation></message>
+  <message><source>sparse disk image</source><translation>صورة قرص متفرقة</translation></message>
+  <message><source>Yes</source><translation>نعم</translation></message>
+  <message><source>No</source><translation>لا</translation></message>
 </context>
 </TS>

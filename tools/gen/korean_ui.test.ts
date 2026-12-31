@@ -740,4 +740,21 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(leaks).toEqual([]);
     });
+
+    test("Round AGL: Disk Utility DiskPage legend/table & InfoWindow use RTL-safe anchors and localize physical kind phrases", () => {
+        const diskPage = readFileSync(join(ROOT, "disk-utility/qml/DiskPage.qml"), "utf8");
+        expect(diskPage).toContain("function localizeKind(");
+        expect(diskPage).toContain("function localizeSubtitle(");
+        expect(diskPage).toContain("anchors.left: name.right");
+        expect(diskPage).not.toContain("x: name.x + name.implicitWidth");
+        expect(diskPage).not.toContain("x: Look.pad + Look.barInsetLeft + (index % page.perRow)");
+        const infoWin = readFileSync(join(ROOT, "disk-utility/qml/InfoWindow.qml"), "utf8");
+        expect(infoWin).toContain("LayoutMirroring.enabled:");
+        expect(infoWin).toContain("anchors.leftMargin: 258");
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-disk-utility_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>%1 Internal Physical Volume</source>");
+            expect(ts).toContain("<source>Size Options</source>");
+        }
+    });
 });

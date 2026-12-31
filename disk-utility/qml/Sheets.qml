@@ -474,14 +474,14 @@ Rectangle {
             Label {
                 x: 101.5 - implicitWidth
                 y: 108.5
-                text: "Name:"
+                text: qsTr("Name:")
                 font.pixelSize: 13
             }
             Field { id: addVolNameBox; x: 110; y: 103.5; width: 256; height: 25; forceFocus: sheets.mode === "addVolume" && !sheets.tabbed }
             Label {
                 x: 101.5 - implicitWidth
                 y: 140.5
-                text: "Format:"
+                text: qsTr("Format:")
                 font.pixelSize: 13
             }
             PrefPopup {
@@ -499,7 +499,7 @@ Rectangle {
                 y: 180
                 width: 111
                 height: 24
-                text: "Size Options…"
+                text: qsTr("Size Options…")
                 onClicked: {
                     reserveBox.input.text = sheets.addVolReserve;
                     quotaBox.input.text = sheets.addVolQuota;
@@ -513,25 +513,25 @@ Rectangle {
         Item {
             visible: sheets.mode === "sizeOptions"
             anchors.fill: parent
-            Label { x: 18; y: 20; width: 306; text: "Size Options"; font.weight: 700 }
+            Label { x: 18; y: 20; width: 306; text: qsTr("Size Options"); font.weight: 700 }
             Label {
                 x: 18; y: 44; width: 300; wrapMode: Text.Wrap
-                text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
+                text: qsTr("APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.")
                 style: Theme.text.footnote
                 font.weight: Look.dark ? 500 : 400
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
             }
-            Label { x: 137.5 - implicitWidth; y: 124; text: "Reserve Size:"; font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
-            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24; placeholder: "None" }
+            Label { x: 137.5 - implicitWidth; y: 124; text: qsTr("Reserve Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
+            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24; placeholder: qsTr("None") }
             PrefPopup {
                 x: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
                 current: sheets.addVolReserveUnit
                 onChosen: (v) => sheets.addVolReserveUnit = v
             }
-            Label { x: 137.5 - implicitWidth; y: 156; text: "Quota Size:"; font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
-            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24; placeholder: "None" }
+            Label { x: 137.5 - implicitWidth; y: 156; text: qsTr("Quota Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
+            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24; placeholder: qsTr("None") }
             PrefPopup {
                 x: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
@@ -547,7 +547,7 @@ Rectangle {
             Label {
                 x: 20
                 y: 99
-                text: "Restore from:"
+                text: qsTr("Restore from:")
                 font.pixelSize: 13
                 font.weight: Look.dark ? 500 : 400
             }
@@ -566,7 +566,7 @@ Rectangle {
                 y: 95
                 width: 71.5
                 height: 24
-                text: "Image…"
+                text: qsTr("Image…")
                 onClicked: if (sheets.window && sheets.window.openImage) sheets.window.openImage()
             }
         }
@@ -575,9 +575,9 @@ Rectangle {
         Item {
             visible: sheets.mode === "erase"
             anchors.fill: parent
-            FieldName { y: 109.5; text: "Name:" }
+            FieldName { y: 109.5; text: qsTr("Name:") }
             Field { id: nameBox; x: 145; y: 105; width: 256; height: 25; forceFocus: sheets.mode === "erase" && !sheets.tabbed }
-            FieldName { y: 141.5; text: "Format:" }
+            FieldName { y: 141.5; text: qsTr("Format:") }
             PrefPopup {
                 x: 145
                 y: 138
@@ -587,7 +587,7 @@ Rectangle {
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
             }
-            FieldName { visible: sheets.whole; y: 173.5; text: "Scheme:" }
+            FieldName { visible: sheets.whole; y: 173.5; text: qsTr("Scheme:") }
             PrefPopup {
                 visible: sheets.whole
                 x: 145
@@ -605,11 +605,11 @@ Rectangle {
             id: saveForm
             visible: card.saving
             anchors.fill: parent
-            SaveName { y: 24; text: "Save As:" }
+            SaveName { y: 24; text: qsTr("Save As:") }
             Field { id: saveBox; x: 129.5; y: 19; width: 232; height: 26 }
-            SaveName { y: 60.5; text: "Tags:" }
+            SaveName { y: 60.5; text: qsTr("Tags:") }
             Field { id: tagsBox; x: 129.5; y: 55; width: 232; height: 27 }
-            SaveName { y: 97; text: "Where:" }
+            SaveName { y: 97; text: qsTr("Where:") }
             PrefPopup {
                 id: wherePopup
                 x: 130.5
@@ -624,7 +624,7 @@ Rectangle {
                 items: (sheets.places.some(place => place.path === sheets.folder) || sheets.folder === "" ? []
                             : [{ text: App.folderName(sheets.folder), value: sheets.folder }, { text: "" }])
                     .concat(sheets.places.map(place => ({ text: place.name, value: place.path })))
-                    .concat([{ text: "" }, { text: "Other…", value: "other:" }])
+                    .concat([{ text: "" }, { text: qsTr("Other…"), value: "other:" }])
                 current: sheets.folder
                 onChosen: (value) => {
                     if (value === "other:") {
@@ -679,9 +679,9 @@ Rectangle {
                 }
             }
             Rectangle { y: 136.5; width: parent.width; height: 1; color: Look.saveRule }
-            FormName { y: 162; text: "Name:" }
+            FormName { y: 162; text: qsTr("Name:") }
             Field { id: volumeBox; x: 101; y: 157; width: 311; height: 24; small: true }
-            FormName { y: 189; text: "Size:" }
+            FormName { y: 189; text: qsTr("Size:") }
             Field {
                 id: sizeBox
                 x: 101
@@ -698,7 +698,7 @@ Rectangle {
                         sizeBox.input.text = Logic.sizeText(sheets.imageBytes);
                 }
             }
-            FormName { y: 215.5; text: "Format:" }
+            FormName { y: 215.5; text: qsTr("Format:") }
             PrefPopup {
                 x: 102
                 y: 212
@@ -711,7 +711,7 @@ Rectangle {
                 onChosen: (value) => sheets.format = value
             }
             Rectangle { x: 12; y: 238.5; width: 399; height: 1; color: Look.saveRule }
-            FormName { y: 250.5; text: "Encryption:" }
+            FormName { y: 250.5; text: qsTr("Encryption:") }
             PrefPopup {
                 x: 102
                 y: 247
@@ -720,14 +720,14 @@ Rectangle {
                 color: Look.formPush
                 activeFocusOnTab: false
                 items: [
-                    { text: "None", value: "none" },
-                    { text: "128-bit AES encryption", value: "aes128" },
-                    { text: "256-bit AES encryption", value: "aes256" },
+                    { text: qsTr("None"), value: "none" },
+                    { text: qsTr("128-bit AES encryption"), value: "aes128" },
+                    { text: qsTr("256-bit AES encryption"), value: "aes256" },
                 ]
                 current: sheets.imageEncryption
                 onChosen: (value) => sheets.imageEncryption = value
             }
-            FormName { y: 277.5; text: "Partitions:" }
+            FormName { y: 277.5; text: qsTr("Partitions:") }
             PrefPopup {
                 x: 102
                 y: 274
@@ -739,7 +739,7 @@ Rectangle {
                 current: sheets.imageScheme
                 onChosen: (value) => sheets.imageScheme = value
             }
-            FormName { y: 304.5; text: "Image Format:" }
+            FormName { y: 304.5; text: qsTr("Image Format:") }
             PrefPopup {
                 x: 102
                 y: 301
@@ -748,9 +748,9 @@ Rectangle {
                 color: Look.formPush
                 activeFocusOnTab: false
                 items: [
-                    { text: "RAW Image", value: "raw" },
-                    { text: "read/write disk image", value: "udrw" },
-                    { text: "sparse disk image", value: "udsp" },
+                    { text: qsTr("RAW Image"), value: "raw" },
+                    { text: qsTr("read/write disk image"), value: "udrw" },
+                    { text: qsTr("sparse disk image"), value: "udsp" },
                 ]
                 current: sheets.imageFormat
                 onChosen: (value) => sheets.imageFormat = value
@@ -773,13 +773,13 @@ Rectangle {
         Item {
             visible: sheets.mode === "unlock"
             anchors.fill: parent
-            FieldName { x: 160 - implicitWidth; y: 62; text: "Password:" }
+            FieldName { x: 160 - implicitWidth; y: 62; text: qsTr("Password:") }
             Field { id: passwordBox; x: 167; y: 58; input.echoMode: TextInput.Password; input.Accessible.passwordEdit: true; input.enabled: !sheets.unlocking }
             Label {
                 visible: sheets.wrong
                 x: 167
                 y: 86
-                text: "That password didn’t unlock it."
+                text: qsTr("That password didn’t unlock it.")
                 style: Theme.text.footnote
                 color: Look.dark ? "#ff6961" : "#d70015"
             }
