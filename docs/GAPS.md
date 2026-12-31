@@ -55,6 +55,16 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
+### Next — P0 Boot/Relogin `systemd` Crash-Storm Fix, 100% Shell Menu Bar/Popover i18n & Remaining Native App Sheets/Unproven `AHP` Popovers (`Rounds AHQ–AHU`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
+
+- [x] **1. P0 Boot/Relogin Stability — Fix `ambrosia-files.service` `BindsTo=plasma-kwin_wayland.service` systemd crash storm (`Round AHQ` — `kwin vm`, reproduced premature `plasma-kwin_wayland.service` activation on post-logout `org.freedesktop.impl.portal.desktop.ambrosia` D-Bus probe before fix; verified 3× pre-login probes → live `startambrosia` relogin with `shell=active kwin=active files=active` + `PORTAL_PING_OK` → post-logout probe with `0` premature KWin starts and `0` new coredumps `1055 → 1055` strictly from installed `/` `0.1.0-186` packages)**: replaced `BindsTo=plasma-kwin_wayland.service` in `files/ambrosia-files.service` with `Requisite=plasma-kwin_wayland.service` + `PartOf=graphical-session.target plasma-kwin_wayland.service` and strict `$$WAYLAND_DISPLAY` socket `ExecCondition`; hardened `session/ambrosia-shell.service` with `PartOf=plasma-kwin_wayland.service`, live Wayland socket `ExecCondition`, and `RestartSec=0.5s`; hardened `session/startambrosia` to stop any lingering socketless `plasma-kwin_wayland.service` and `reset-failed` session units before `startplasma-wayland`; updated `Round ADL` and added permanent `Round AHQ` regression guard in `tools/gen/packaging_audit.test.ts` (`23/23`) + `tsc` clean.
+- [ ] **2. 100% Shell Menu Bar & Popover Localization (`shell/MenuBar.qml`, `StatusPopover.qml`, `Session.qml`, `nc_worldclock`/`search_convert`) + permanent guard (`Round AHR`)**
+- [ ] **3a. Remaining Native App Everyday UI & Sheets — Preview, Calculator, Mail & Messages (`Round AHS`)**
+- [ ] **3b. Remaining Native App Everyday UI & Sheets — Calendar, Reminders, Notes, Font Book & Photos + close `AHP` unproven live popovers (`Round AHT`)**
+- [ ] **3c. Remaining Native App Everyday UI & Sheets — Disk Utility, Music, TextEdit sheets & `kit/` a11y labels (`Round AHU`)**
+
 ### Completed — Quickshell Right-Click `SIGSEGV` Fix, `ambrosia-style` Arabic RTL `QMenu`/`QComboBox`, Unmirrored Popups/Windows RTL & High-Visibility Shell/Files/Mail/`.mjs` i18n (`Rounds AHK–AHP`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
