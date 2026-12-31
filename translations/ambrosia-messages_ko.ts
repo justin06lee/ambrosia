@@ -12,7 +12,7 @@
         <translation>설정…</translation>
     </message>
     <message>
-        <source>Connect Mac Relay…</source>
+        <source>Connect BlueBubbles Server…</source>
         <translation>BlueBubbles 서버 연결…</translation>
     </message>
     <message>
@@ -225,11 +225,11 @@
     </message>
     <message>
         <source>Mark as Read</source>
-        <translation>읽은 메일로 표시</translation>
+        <translation>읽음으로 표시</translation>
     </message>
     <message>
         <source>Mark as Unread</source>
-        <translation>읽지 않은 메일로 표시</translation>
+        <translation>읽지 않음으로 표시</translation>
     </message>
     <message>
         <source>Copy Contact</source>
@@ -386,5 +386,13 @@
   <message><source>Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your BlueBubbles relay server over Tailscale.</source><translation>Ambrosia Messages는 Tailscale을 통해 BlueBubbles 릴레이 서버로 iMessage, SMS 및 탭백을 안전하게 동기화합니다.</translation></message>
   <message><source>Connect iMessage Relay</source><translation>iMessage 릴레이 연결</translation></message>
   <message><source>Run BlueBubbles Server on a relay host and enter its network address &amp; server password to send and receive blue-bubble iMessages.</source><translation>릴레이 호스트에서 BlueBubbles 서버를 실행하고 네트워크 주소와 서버 암호를 입력하여 iMessage를 주고받으십시오.</translation></message>
+  <message><source>Now</source><translation>지금</translation></message>
+  <message><source>Delivered</source><translation>전송됨</translation></message>
+  <message><source>Read</source><translation>읽음</translation></message>
+  <message><source>Sending…</source><translation>보내는 중…</translation></message>
+  <message><source>Connect a BlueBubbles server to send &amp; receive blue-bubble iMessages.</source><translation>BlueBubbles 서버에 연결하여 iMessage를 주고받으십시오.</translation></message>
+  <message><source>Welcome to Ambrosia Messages! 👋</source><translation>Ambrosia Messages에 오신 것을 환영합니다! 👋</translation></message>
+  <message><source>Run BlueBubbles Server on a relay host, then click the connection status in the sidebar to enter its address &amp; password.</source><translation>릴레이 호스트에서 BlueBubbles 서버를 실행한 다음 사이드바의 연결 상태를 클릭하여 주소와 암호를 입력하십시오.</translation></message>
+  <message><source>Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.</source><translation>깔끔합니다! 파란 말풍선, 탭백, iCloud 연락처 자동 완성이 준비되었습니다.</translation></message>
 </context>
 </TS>

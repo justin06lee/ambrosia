@@ -626,4 +626,21 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src, `files/qml/${name} has 1-arg Theme.trackingFor`).not.toMatch(/Theme\.trackingFor\([^,)]+\)/);
         }
     });
+
+    test("Round AGB: Messages eliminates Mac Relay/on your Mac leaks and localizes Now/Delivered/welcome strings", () => {
+        for (const rel of [
+            "messages/qml/MessagesWindow.qml",
+            "messages/qml/MenuBar.qml",
+            "messages/src/client.cpp",
+            "messages/org.ambrosia.messages.desktop",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} leaks Connect Mac Relay`).not.toContain("Connect Mac Relay");
+            expect(src, `${rel} leaks on your Mac`).not.toContain("on your Mac");
+            expect(src, `${rel} leaks via your Mac`).not.toContain("via your Mac");
+            expect(src, `${rel} leaks my-mac.local`).not.toContain("my-mac.local");
+        }
+        const clientCpp = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        expect(clientCpp).toContain('QCoreApplication::translate("Ambrosia", "Now")');
+    });
 });

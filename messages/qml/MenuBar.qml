@@ -26,7 +26,7 @@ Platform.MenuBar {
             onTriggered: Preferences.show("Messages", "SettingsWindow")
         }
         Platform.MenuItem {
-            text: qsTr("Connect Mac Relay…")
+            text: qsTr("Connect BlueBubbles Server…")
             onTriggered: bar.win.openConnect()
         }
         Platform.MenuSeparator {}
