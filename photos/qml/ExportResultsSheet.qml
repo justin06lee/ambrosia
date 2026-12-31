@@ -257,9 +257,10 @@ Item {
             }
         }
 
-        // Reveal in Finder button (443, 491, 120×24 pt, radius 7).
+        // Show in Files button (443, 491, 120×24 pt, radius 7).
         Rectangle {
-            x: 443
+            anchors.left: parent.left
+            anchors.leftMargin: 443
             y: 491
             width: 120
             height: 24
@@ -268,7 +269,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Reveal in Finder"
+                text: qsTr("Show in Files")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

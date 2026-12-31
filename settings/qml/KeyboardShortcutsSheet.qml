@@ -46,7 +46,7 @@ Sheet {
         ],
         spotlight: [
             { id: "spot.search", name: qsTr("Show Spotlight search"), keys: "⌘Space" },
-            { id: "spot.finder", name: qsTr("Show Finder search window"), keys: "⌥⌘Space" },
+            { id: "spot.finder", name: qsTr("Show Files search window"), keys: "⌥⌘Space" },
         ],
         accessibility: [
             { id: "a11y.zoom", name: qsTr("Turn zoom on or off"), keys: "⌥⌘8" },

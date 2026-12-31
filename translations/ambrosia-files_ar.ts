@@ -123,7 +123,6 @@
     <message><source>Move Tab to New Window</source><translation>نقل علامة التبويب إلى نافذة جديدة</translation></message>
     <message><source>Merge All Windows</source><translation>دمج كل النوافذ</translation></message>
     <message><source>Archive Utility Settings…</source><translation>إعدادات أداة الأرشيف…</translation></message>
-    <message><source>New Finder Window</source><translation>نافذة جديدة</translation></message>
     <message><source>New Tab</source><translation>علامة تبويب جديدة</translation></message>
     <message><source>iCloud Drive</source><translation>iCloud Drive</translation></message>
     <message><source>Zero bytes</source><translation>صفر بايت</translation></message>
@@ -347,6 +346,114 @@
     <message>
         <source>Copy Row</source>
         <translation>نسخ الصف</translation>
+    </message>
+    <message>
+        <source>New Folder with Selection (1 Item)</source>
+        <translation>مجلد جديد بالتحديد (عنصر واحد)</translation>
+    </message>
+    <message>
+        <source>New Folder with Selection (%1 Items)</source>
+        <translation>مجلد جديد بالتحديد (%1 من العناصر)</translation>
+    </message>
+    <message>
+        <source>Rename Items:</source>
+        <translation>إعادة تسمية العناصر:</translation>
+    </message>
+    <message>
+        <source>Replace Text</source>
+        <translation>استبدال النص</translation>
+    </message>
+    <message>
+        <source>Add Text</source>
+        <translation>إضافة نص</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>التنسيق</translation>
+    </message>
+    <message>
+        <source>Find:</source>
+        <translation>بحث:</translation>
+    </message>
+    <message>
+        <source>Replace with:</source>
+        <translation>استبدال بـ:</translation>
+    </message>
+    <message>
+        <source>after name</source>
+        <translation>بعد الاسم</translation>
+    </message>
+    <message>
+        <source>before name</source>
+        <translation>قبل الاسم</translation>
+    </message>
+    <message>
+        <source>Name Format:</source>
+        <translation>تنسيق الاسم:</translation>
+    </message>
+    <message>
+        <source>Name and Index</source>
+        <translation>الاسم والفهرس</translation>
+    </message>
+    <message>
+        <source>Name and Counter</source>
+        <translation>الاسم والعداد</translation>
+    </message>
+    <message>
+        <source>Name and Date</source>
+        <translation>الاسم والتاريخ</translation>
+    </message>
+    <message>
+        <source>Custom Format:</source>
+        <translation>تنسيق مخصص:</translation>
+    </message>
+    <message>
+        <source>Start numbers at:</source>
+        <translation>بدء الأرقام من:</translation>
+    </message>
+    <message>
+        <source>You must create a password. Files will use this password to encrypt “%1”.</source>
+        <translation>يجب إنشاء كلمة سر. سيستخدم تطبيق الملفات كلمة السر هذه لتشفير "%1".</translation>
+    </message>
+    <message>
+        <source>Archive Utility Settings</source>
+        <translation>إعدادات أداة الأرشيف</translation>
+    </message>
+    <message>
+        <source>Save expanded archives:</source>
+        <translation>حفظ الأرشيفات الموسّعة:</translation>
+    </message>
+    <message>
+        <source>Into Same Directory as Archive</source>
+        <translation>في نفس مجلد الأرشيف</translation>
+    </message>
+    <message>
+        <source>Into Downloads</source>
+        <translation>في التنزيلات</translation>
+    </message>
+    <message>
+        <source>Into Desktop</source>
+        <translation>في سطح المكتب</translation>
+    </message>
+    <message>
+        <source>After expanding an archive:</source>
+        <translation>بعد توسيع أرشيف:</translation>
+    </message>
+    <message>
+        <source>Leave Archive Alone</source>
+        <translation>ترك الأرشيف كما هو</translation>
+    </message>
+    <message>
+        <source>Move Archive to Trash</source>
+        <translation>نقل الأرشيف إلى سلة المهملات</translation>
+    </message>
+    <message>
+        <source>Delete Archive</source>
+        <translation>حذف الأرشيف</translation>
+    </message>
+    <message>
+        <source>Reveal expanded items in Files</source>
+        <translation>إظهار العناصر الموسّعة في الملفات</translation>
     </message>
 </context>
 </TS>

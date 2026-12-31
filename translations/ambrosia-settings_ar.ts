@@ -883,7 +883,7 @@ supported by Ambrosia.</source><translation>رغم أن بعض التطبيقا�
     <message><source>Copy picture of selected area to clipboard</source><translation>نسخ صورة المنطقة المحددة إلى الحافظة</translation></message>
     <message><source>Screenshot and recording options</source><translation>خيارات لقطة الشاشة والتسجيل</translation></message>
     <message><source>Show Spotlight search</source><translation>إظهار بحث Spotlight</translation></message>
-    <message><source>Show Finder search window</source><translation>إظهار نافذة بحث الملفات</translation></message>
+    <message><source>Show Files search window</source><translation>إظهار نافذة بحث الملفات</translation></message>
     <message><source>Turn zoom on or off</source><translation>تشغيل التكبير أو إيقافه</translation></message>
     <message><source>Turn VoiceOver on or off</source><translation>تشغيل VoiceOver أو إيقافه</translation></message>
     <message><source>Tile Window to Left of Screen</source><translation>ترتيب النافذة يسار الشاشة</translation></message>

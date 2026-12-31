@@ -145,10 +145,11 @@ Item {
 
         // Heading (103, 20.5, 429×32 pt, 13pt Bold).
         Text {
-            x: 103
+            anchors.left: parent.left
+            anchors.leftMargin: 103
             y: 20.5
             width: 429
-            text: "You must create a password. Finder will use this password to encrypt “" + sheet.diskName + "”."
+            text: qsTr("You must create a password. Files will use this password to encrypt “%1”.").arg(sheet.diskName)
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont

@@ -335,11 +335,12 @@ Item {
             onPressed: sheet.openPopup = ""
         }
 
-        // Top 25 pt header ("Rename Finder Items:")
+        // Top 25 pt header ("Rename Items:")
         Label {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 4.5
-            text: "Rename Finder Items:"
+            text: qsTr("Rename Items:")
             font.pixelSize: 13
             weight: sheet.labelWeight
             color: sheet.headInk
@@ -349,17 +350,18 @@ Item {
         // Mode pop-up (x=20, y=35, w=148.5, h=20)
         MiniPop {
             key: "mode"
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 35
             width: sheet.modeLabelOverride !== "" ? 148.5 : 106.5
             z: sheet.openPopup === "mode" ? 25 : 5
             label: sheet.modeLabelOverride !== ""
                 ? sheet.modeLabelOverride
-                : (sheet.mode === "replace" ? "Replace Text" : (sheet.mode === "add" ? "Add Text" : "Format"))
+                : (sheet.mode === "replace" ? qsTr("Replace Text") : (sheet.mode === "add" ? qsTr("Add Text") : qsTr("Format")))
             items: [
-                { text: "Replace Text", value: "replace" },
-                { text: "Add Text", value: "add" },
-                { text: "Format", value: "format" }
+                { text: qsTr("Replace Text"), value: "replace" },
+                { text: qsTr("Add Text"), value: "add" },
+                { text: qsTr("Format"), value: "format" }
             ]
             onPicked: (v) => sheet.mode = v
         }
@@ -368,23 +370,23 @@ Item {
         Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
-            Label { x: 20; y: 41.5; style: Theme.text.caption; text: "Find:"; weight: sheet.labelWeight; color: sheet.ink }
-            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
-            Label { x: 237; y: 41.5; style: Theme.text.caption; text: "Replace with:"; weight: sheet.labelWeight; color: sheet.ink }
-            MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
+            Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 41.5; style: Theme.text.caption; text: qsTr("Find:"); weight: sheet.labelWeight; color: sheet.ink }
+            MiniField { id: findInput; anchors.left: parent.left; anchors.leftMargin: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
+            Label { anchors.left: parent.left; anchors.leftMargin: 237; y: 41.5; style: Theme.text.caption; text: qsTr("Replace with:"); weight: sheet.labelWeight; color: sheet.ink }
+            MiniField { id: replaceInput; anchors.left: parent.left; anchors.leftMargin: 313; y: 36; width: 157; height: 24 }
         }
 
         // Mode 2: Add Text (y=25..63)
         Item {
             visible: sheet.mode === "add"
             x: 0; y: 25; width: parent.width; height: 38
-            MiniField { id: addInput; x: 177; y: 9; width: 178; height: 22 }
+            MiniField { id: addInput; anchors.left: parent.left; anchors.leftMargin: 177; y: 9; width: 178; height: 22 }
             MiniPop {
                 key: "addWhere"
-                x: 363; y: 10; width: 106
+                anchors.left: parent.left; anchors.leftMargin: 363; y: 10; width: 106
                 z: sheet.openPopup === "addWhere" ? 25 : 5
-                label: sheet.addWhere === "after" ? "after name" : "before name"
-                items: [{ text: "after name", value: "after" }, { text: "before name", value: "before" }]
+                label: sheet.addWhere === "after" ? qsTr("after name") : qsTr("before name")
+                items: [{ text: qsTr("after name"), value: "after" }, { text: qsTr("before name"), value: "before" }]
                 onPicked: (v) => sheet.addWhere = v
             }
         }
@@ -393,33 +395,33 @@ Item {
         Item {
             visible: sheet.mode === "format"
             x: 0; y: 25; width: parent.width; height: 96
-            Label { x: 20; y: 40; text: "Name Format:"; font.pixelSize: 11; color: sheet.ink }
+            Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 40; text: qsTr("Name Format:"); font.pixelSize: 11; color: sheet.ink }
             MiniPop {
                 key: "formatKind"
-                x: 112; y: 37; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 112; y: 37; width: 139
                 z: sheet.openPopup === "formatKind" ? 25 : 5
-                label: sheet.formatKind === "index" ? "Name and Index"
-                     : sheet.formatKind === "counter" ? "Name and Counter" : "Name and Date"
+                label: sheet.formatKind === "index" ? qsTr("Name and Index")
+                     : sheet.formatKind === "counter" ? qsTr("Name and Counter") : qsTr("Name and Date")
                 items: [
-                    { text: "Name and Index", value: "index" },
-                    { text: "Name and Counter", value: "counter" },
-                    { text: "Name and Date", value: "date" }
+                    { text: qsTr("Name and Index"), value: "index" },
+                    { text: qsTr("Name and Counter"), value: "counter" },
+                    { text: qsTr("Name and Date"), value: "date" }
                 ]
                 onPicked: (v) => sheet.formatKind = v
             }
-            Label { x: 272; y: 40; text: "Where:"; font.pixelSize: 11; color: sheet.ink }
+            Label { anchors.left: parent.left; anchors.leftMargin: 272; y: 40; text: qsTr("Where:"); font.pixelSize: 11; color: sheet.ink }
             MiniPop {
                 key: "formatWhere"
-                x: 372; y: 37; width: 106
+                anchors.left: parent.left; anchors.leftMargin: 372; y: 37; width: 106
                 z: sheet.openPopup === "formatWhere" ? 25 : 5
-                label: sheet.formatWhere === "after" ? "after name" : "before name"
-                items: [{ text: "after name", value: "after" }, { text: "before name", value: "before" }]
+                label: sheet.formatWhere === "after" ? qsTr("after name") : qsTr("before name")
+                items: [{ text: qsTr("after name"), value: "after" }, { text: qsTr("before name"), value: "before" }]
                 onPicked: (v) => sheet.formatWhere = v
             }
-            Label { x: 20; y: 70; text: "Custom Format:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: customInput; x: 112; y: 66; width: 139; height: 22 }
-            Label { x: 272; y: 70; text: "Start numbers at:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: startInput; x: 372; y: 66; width: 106; height: 22; placeholder: "1" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 70; text: qsTr("Custom Format:"); font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: customInput; anchors.left: parent.left; anchors.leftMargin: 112; y: 66; width: 139; height: 22 }
+            Label { anchors.left: parent.left; anchors.leftMargin: 272; y: 70; text: qsTr("Start numbers at:"); font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: startInput; anchors.left: parent.left; anchors.leftMargin: 372; y: 66; width: 106; height: 22; placeholder: "1" }
         }
 
         // Footer (h=40): divider, live Example preview, Cancel & Rename buttons
@@ -431,7 +433,8 @@ Item {
             Rectangle { x: 0; y: -0.5; width: parent.width; height: 1; color: sheet.hairline }
 
             Label {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 14.5
                 width: 280
                 elide: Text.ElideRight
@@ -444,7 +447,8 @@ Item {
             Rectangle {
                 id: cancelBtn
                 objectName: "bulkRenameCancelBtn"
-                x: 311
+                anchors.left: parent.left
+                anchors.leftMargin: 311
                 y: 8
                 width: 73
                 height: 24
@@ -454,7 +458,7 @@ Item {
                 border.color: sheet.fieldRim
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Cancel"
+                Accessible.name: qsTr("Cancel")
                 Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); event.accepted = true; }
                 Rectangle {
@@ -466,7 +470,7 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     font.pixelSize: 13
                     weight: 400
                     color: sheet.btnInk
@@ -477,7 +481,8 @@ Item {
             Rectangle {
                 id: renameBtn
                 objectName: "bulkRenameApplyBtn"
-                x: 395
+                anchors.left: parent.left
+                anchors.leftMargin: 395
                 y: 8
                 width: 73
                 height: 24
@@ -490,7 +495,7 @@ Item {
                 border.color: sheet.fieldRim
                 activeFocusOnTab: sheet.canRename
                 Accessible.role: Accessible.Button
-                Accessible.name: "Rename"
+                Accessible.name: qsTr("Rename")
                 Keys.onSpacePressed: (event) => { sheet.applyRename(); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.applyRename(); event.accepted = true; }
                 Rectangle {
@@ -502,7 +507,7 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Rename"
+                    text: qsTr("Rename")
                     font.pixelSize: 13
                     weight: sheet.canRename ? 500 : 400
                     color: sheet.canRename ? "#ffffff" : (sheet.dark ? "#6c6a6a" : "#bebebe")
