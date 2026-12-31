@@ -173,5 +173,8 @@
   <message><source>Subscribe</source><translation>구독</translation></message>
   <message><source>Go to date</source><translation>날짜로 이동</translation></message>
   <message><source>Date:</source><translation>날짜:</translation></message>
+  <message><source>%1 more…</source><translation>%1개 더 보기…</translation></message>
+  <message><source>%1 more</source><translation>%1개 더 보기</translation></message>
+  <message><source>all-day</source><translation>하루 종일</translation></message>
 </context>
 </TS>
