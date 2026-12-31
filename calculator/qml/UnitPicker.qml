@@ -98,6 +98,8 @@ Window {
 
     Item {
         id: card
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         x: picker.margin
         y: picker.margin
         width: 330
@@ -159,7 +161,8 @@ Window {
             }
 
             Shape {
-                x: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 7
                 y: 6.5
                 width: 13
                 height: 13
@@ -174,10 +177,13 @@ Window {
             }
             TextInput {
                 id: search
-                x: 24
-                width: parent.width - (text.length > 0 ? 48 : 34)
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: text.length > 0 ? 24 : 10
                 height: parent.height
                 topPadding: 0.5
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 selectByMouse: true
@@ -304,7 +310,7 @@ Window {
                     y: 4
                     height: 24.5
                     verticalAlignment: Text.AlignVCenter
-                    text: kind.modelData.name
+                    text: qsTr(kind.modelData.name)
                     color: kind.shown ? "white" : "#ff9d00"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -378,7 +384,8 @@ Window {
                 // The one in use: a tick before it.
                 Shape {
                     visible: row.inUse
-                    x: 9
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
                     y: 19
                     width: 9
                     height: 8.5
@@ -393,8 +400,11 @@ Window {
                     }
                 }
                 Text {
-                    x: 27.5
-                    width: parent.width - 27.5 - 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 27.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 20
+                    horizontalAlignment: Text.AlignLeft
                     y: 21.5 - baselineOffset
                     elide: Text.ElideRight
                     text: row.modelData.name
@@ -407,7 +417,11 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 27.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 27.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 20
+                    horizontalAlignment: Text.AlignLeft
                     y: 34 - baselineOffset
                     text: row.modelData.symbol
                     color: row.inUse ? "#ff9d00" : "#8e8c89"
@@ -419,9 +433,11 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Rectangle {
-                    x: 27.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 27.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 17
                     y: parent.height - 1
-                    width: parent.width - 27.5 - 17
                     height: 0.5
                     color: "#585651"
                 }
@@ -432,10 +448,11 @@ Window {
                 }
             }
         }
-        // Vertical scrollbar track + thumb on right edge of units list.
+        // Vertical scrollbar track + thumb on trailing edge of units list.
         Rectangle {
             visible: list.contentHeight > list.height
-            x: parent.width - 14
+            anchors.right: parent.right
+            anchors.rightMargin: 3
             y: 95
             width: 11
             height: list.height - 4
@@ -475,7 +492,8 @@ Window {
                 color: "#504b49"
             }
             Text {
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("European Central Bank")
                 color: "#989796"
@@ -487,7 +505,8 @@ Window {
                 renderType: Text.NativeRendering
             }
             Text {
-                x: parent.width - 17.5 - width
+                anchors.right: parent.right
+                anchors.rightMargin: 17.5
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.updated(App.ratesAt, picker.now)
                 color: "#989796"

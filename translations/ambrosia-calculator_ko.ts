@@ -53,5 +53,42 @@
   <message><source>Clear All History…</source><translation>모든 기록 지우기…</translation></message>
   <message><source>Search all units</source><translation>모든 단위 검색</translation></message>
   <message><source>European Central Bank</source><translation>유럽 중앙 은행</translation></message>
+  <message><source>Today</source><translation>오늘</translation></message>
+  <message><source>Yesterday</source><translation>어제</translation></message>
+  <message><source>Previous 7 Days</source><translation>이전 7일</translation></message>
+  <message><source>Previous 30 Days</source><translation>이전 30일</translation></message>
+  <message><source>January</source><translation>1월</translation></message>
+  <message><source>February</source><translation>2월</translation></message>
+  <message><source>March</source><translation>3월</translation></message>
+  <message><source>April</source><translation>4월</translation></message>
+  <message><source>May</source><translation>5월</translation></message>
+  <message><source>June</source><translation>6월</translation></message>
+  <message><source>July</source><translation>7월</translation></message>
+  <message><source>August</source><translation>8월</translation></message>
+  <message><source>September</source><translation>9월</translation></message>
+  <message><source>October</source><translation>10월</translation></message>
+  <message><source>November</source><translation>11월</translation></message>
+  <message><source>December</source><translation>12월</translation></message>
+  <message><source>Are you sure you want to delete this calculation?</source><translation>이 계산을 삭제하겠습니까?</translation></message>
+  <message><source>Are you sure you want to delete %1 calculations?</source><translation>%1개의 계산을 삭제하겠습니까?</translation></message>
+  <message><source>Are you sure you want to delete all calculations?</source><translation>모든 계산을 삭제하겠습니까?</translation></message>
+  <message><source>Clear History</source><translation>기록 지우기</translation></message>
+  <message><source>Cancel</source><translation>취소</translation></message>
+  <message><source>Recents</source><translation>최근 항목</translation></message>
+  <message><source>Angle</source><translation>각도</translation></message>
+  <message><source>Area</source><translation>면적</translation></message>
+  <message><source>Currency</source><translation>통화</translation></message>
+  <message><source>Data</source><translation>데이터</translation></message>
+  <message><source>Energy</source><translation>에너지</translation></message>
+  <message><source>Force</source><translation>힘</translation></message>
+  <message><source>Fuel</source><translation>연비</translation></message>
+  <message><source>Length</source><translation>길이</translation></message>
+  <message><source>Power</source><translation>전력</translation></message>
+  <message><source>Pressure</source><translation>압력</translation></message>
+  <message><source>Speed</source><translation>속도</translation></message>
+  <message><source>Temperature</source><translation>온도</translation></message>
+  <message><source>Time</source><translation>시간</translation></message>
+  <message><source>Volume</source><translation>부피</translation></message>
+  <message><source>Weight</source><translation>무게</translation></message>
 </context>
 </TS>

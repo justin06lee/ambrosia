@@ -53,5 +53,42 @@
   <message><source>Clear All History…</source><translation>مسح كل السجل…</translation></message>
   <message><source>Search all units</source><translation>البحث في جميع الوحدات</translation></message>
   <message><source>European Central Bank</source><translation>البنك المركزي الأوروبي</translation></message>
+  <message><source>Today</source><translation>اليوم</translation></message>
+  <message><source>Yesterday</source><translation>أمس</translation></message>
+  <message><source>Previous 7 Days</source><translation>آخر 7 أيام</translation></message>
+  <message><source>Previous 30 Days</source><translation>آخر 30 يومًا</translation></message>
+  <message><source>January</source><translation>يناير</translation></message>
+  <message><source>February</source><translation>فبراير</translation></message>
+  <message><source>March</source><translation>مارس</translation></message>
+  <message><source>April</source><translation>أبريل</translation></message>
+  <message><source>May</source><translation>مايو</translation></message>
+  <message><source>June</source><translation>يونيو</translation></message>
+  <message><source>July</source><translation>يوليو</translation></message>
+  <message><source>August</source><translation>أغسطس</translation></message>
+  <message><source>September</source><translation>سبتمبر</translation></message>
+  <message><source>October</source><translation>أكتوبر</translation></message>
+  <message><source>November</source><translation>نوفمبر</translation></message>
+  <message><source>December</source><translation>ديسمبر</translation></message>
+  <message><source>Are you sure you want to delete this calculation?</source><translation>هل تريد بالتأكيد حذف هذه العملية الحسابية؟</translation></message>
+  <message><source>Are you sure you want to delete %1 calculations?</source><translation>هل تريد بالتأكيد حذف %1 عمليات حسابية؟</translation></message>
+  <message><source>Are you sure you want to delete all calculations?</source><translation>هل تريد بالتأكيد حذف جميع العمليات الحسابية؟</translation></message>
+  <message><source>Clear History</source><translation>مسح السجل</translation></message>
+  <message><source>Cancel</source><translation>إلغاء</translation></message>
+  <message><source>Recents</source><translation>الأخيرة</translation></message>
+  <message><source>Angle</source><translation>الزاوية</translation></message>
+  <message><source>Area</source><translation>المساحة</translation></message>
+  <message><source>Currency</source><translation>العملة</translation></message>
+  <message><source>Data</source><translation>البيانات</translation></message>
+  <message><source>Energy</source><translation>الطاقة</translation></message>
+  <message><source>Force</source><translation>القوة</translation></message>
+  <message><source>Fuel</source><translation>الوقود</translation></message>
+  <message><source>Length</source><translation>الطول</translation></message>
+  <message><source>Power</source><translation>القدرة</translation></message>
+  <message><source>Pressure</source><translation>الضغط</translation></message>
+  <message><source>Speed</source><translation>السرعة</translation></message>
+  <message><source>Temperature</source><translation>درجة الحرارة</translation></message>
+  <message><source>Time</source><translation>الوقت</translation></message>
+  <message><source>Volume</source><translation>الحجم</translation></message>
+  <message><source>Weight</source><translation>الوزن</translation></message>
 </context>
 </TS>
