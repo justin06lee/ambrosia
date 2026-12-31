@@ -148,7 +148,7 @@ Item {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height - 15.5 - height / 2
-                    text: pane.window.formatStyles(cell.modelData.styles.length)
+                    text: pane.window?.formatStyles ? pane.window.formatStyles(cell.modelData.styles.length) : Book.stylesText(cell.modelData.styles.length)
                     style: Theme.text.footnote
                     color: face.focusedSelection && Look.dark ? "#b4c1d0" : Look.note
                 }

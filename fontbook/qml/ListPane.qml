@@ -123,7 +123,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                text: line.family ? pane.window.formatStyles(line.modelData.styles) : ""
+                text: line.family ? (pane.window?.formatStyles ? pane.window.formatStyles(line.modelData.styles) : Book.stylesText(line.modelData.styles)) : ""
                 font.pixelSize: pane.size
                 color: line.accentRow ? Theme.accent.fg : Look.listSecondary
             }

@@ -225,7 +225,7 @@ Item {
             Label {
                 visible: grid.count > 0 && !pane.window.searching
                 anchors.centerIn: parent
-                text: { pane.shelf.revision; return pane.window.formatCounts(grid.count, pane.shelf.videos); }
+                text: { pane.shelf.revision; return pane.window?.formatCounts ? pane.window.formatCounts(grid.count, pane.shelf.videos) : Logic.countText(grid.count, pane.shelf.videos); }
                 font.weight: 600
                 color: Look.second
             }
