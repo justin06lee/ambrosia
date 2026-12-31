@@ -17,15 +17,15 @@ override_theme=${2:-}
 case $override_theme in ''|*/*|*\\*|-*|.|..) override_theme= ;; esac
 
 # The first config file, the user's own before the session's, that has the key.
-setting() { # key
+ini_setting() { # filename section key
   old_ifs=$IFS
   IFS=:
   set -f
   for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" ${XDG_CONFIG_DIRS:-/etc/xdg}; do
-    [ -n "$dir" ] && [ -r "$dir/kdeglobals" ] || continue
-    value=$(awk -F= -v key="$1" '
+    [ -n "$dir" ] && [ -r "$dir/$1" ] || continue
+    value=$(awk -F= -v sec="$2" -v key="$3" '
       { sub(/\r$/, "") }
-      /^\[/ { on = ($0 == "[Sounds]"); next }
+      /^\[/ { on = ($0 == sec); next }
       on {
         k = $1; gsub(/^[ \t]+|[ \t]+$/, "", k)
         if (k == key) {
@@ -33,7 +33,7 @@ setting() { # key
           print v; exit
         }
       }
-    ' "$dir/kdeglobals")
+    ' "$dir/$1")
     if [ -n "$value" ]; then
       set +f
       IFS=$old_ifs
@@ -44,7 +44,44 @@ setting() { # key
   set +f
   IFS=$old_ifs
 }
+setting() { ini_setting kdeglobals "[Sounds]" "$1"; }
+
+# Read a boolean preference from ~/.config/ambrosia/settings.json (defaulting
+# safely on missing, unreadable, or corrupt JSON so every C++ and shell caller
+# obeys System Settings' Sound Effects toggles consistently).
+json_bool() { # key default
+  cfg="${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/settings.json"
+  if [ ! -r "$cfg" ]; then
+    printf %s "$2"
+    return
+  fi
+  value=$(awk -v key="$1" '
+    { buf = buf $0 " " }
+    END {
+      pat = "\"" key "\"[[:space:]]*:[[:space:]]*(true|false)"
+      if (match(buf, pat)) {
+        seg = substr(buf, RSTART, RLENGTH)
+        if (seg ~ /false$/) print "false"
+        else print "true"
+      }
+    }
+  ' "$cfg")
+  printf %s "${value:-$2}"
+}
+
 [ "$(setting Enable)" != false ] || exit 0
+case $event in
+  service-login|desktop-login)
+    [ "$(json_bool startupSound true)" = true ] || exit 0
+    ;;
+  screen-capture|trash-fill|trash-empty|complete|complete-copy|power-plug|message-sent-email)
+    [ "$(json_bool uiSoundEffects true)" = true ] || exit 0
+    ;;
+  audio-volume-change)
+    fb=$(ini_setting plasmaparc "[General]" AudioFeedback)
+    [ "$fb" = true ] || exit 0
+    ;;
+esac
 if [ -n "$override_theme" ]; then
   theme=$override_theme
 else
