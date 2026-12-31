@@ -525,7 +525,7 @@ Window {
                 model: panel.listed
                             ScrollKeeper { scopeKey: panel.collection + "|" + panel.wanted }
                 Accessible.role: Accessible.List
-                Accessible.name: "Families"
+                Accessible.name: qsTr("Families")
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     id: thumb
                     anchors.right: parent.right
@@ -683,7 +683,7 @@ Window {
                     border.color: Theme.accentName === "blue" ? (panel.dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
                 }
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Size"
+                Accessible.name: qsTr("Size")
                 readonly property string shownSize: String(Math.round(panel.size * 10) / 10)
                 onShownSizeChanged: if (!sizeInput.activeFocus) sizeInput.text = shownSize
                 Component.onCompleted: sizeInput.text = shownSize
@@ -707,7 +707,7 @@ Window {
                     maximumLength: 5
                     activeFocusOnTab: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Size"
+                    Accessible.name: qsTr("Size")
                     function commit() {
                         const typed = parseFloat(text);
                         if (Number.isFinite(typed) && typed !== panel.size)
@@ -757,7 +757,7 @@ Window {
                     radius: 5
                     color: panel.dark ? "#393939" : "#e7e7e7"
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Sizes"
+                    Accessible.name: qsTr("Sizes")
                     Shape {
                         x: 5
                         y: 3
@@ -873,7 +873,7 @@ Window {
                     }
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: "Font Actions"
+                Accessible.name: qsTr("Font Actions")
                 Shape {
                     anchors.centerIn: parent
                     width: 14
@@ -952,7 +952,7 @@ Window {
                     }
                 }
                 Accessible.role: panel.searching ? Accessible.EditableText : Accessible.Button
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 Shape {
                     x: 4.5
                     y: 4.5
@@ -993,7 +993,7 @@ Window {
                     selectByMouse: true
                     clip: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Search Fonts"
+                    Accessible.name: qsTr("Search Fonts")
                     onTextChanged: panel.wanted = text
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         text = "";
@@ -1095,7 +1095,7 @@ Window {
             model: panel.faces
                             ScrollKeeper { scopeKey: panel.family }
             Accessible.role: Accessible.List
-            Accessible.name: "Typefaces"
+            Accessible.name: qsTr("Typefaces")
             Controls.ScrollBar.vertical: Controls.ScrollBar {
                 id: faceThumb
                 anchors.right: parent.right
@@ -1167,7 +1167,7 @@ Window {
                     width: 21
                     height: 21
                     Accessible.role: Accessible.Button
-                    Accessible.name: faceRow.isFav ? "Remove from Favorites" : "Add to Favorites"
+                    Accessible.name: faceRow.isFav ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
                     Shape {
                         anchors.centerIn: parent
                         width: 17

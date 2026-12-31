@@ -191,7 +191,7 @@ Item {
         Text {
             x: 13; y: 14.5; width: 150
             horizontalAlignment: Text.AlignRight
-            text: "Import Using:"
+            text: qsTr("Import Using:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -203,7 +203,7 @@ Item {
         Text {
             x: 13; y: 49.5; width: 150
             horizontalAlignment: Text.AlignRight
-            text: "Setting:"
+            text: qsTr("Setting:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -214,7 +214,7 @@ Item {
         // Details label + recessed card (x=169, y=91, w=274, h=53, r=10)
         Text {
             x: 168; y: 77.5
-            text: "Details"
+            text: qsTr("Details")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
@@ -266,7 +266,7 @@ Item {
                 x: 22.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Use error correction when reading Audio CDs"
+                text: qsTr("Use error correction when reading Audio CDs")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -282,7 +282,7 @@ Item {
         Text {
             x: 186; y: 177.5; width: 282
             wrapMode: Text.WordWrap
-            text: "Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing."
+            text: qsTr("Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -295,7 +295,7 @@ Item {
         Text {
             x: 167; y: 229.5; width: 304
             wrapMode: Text.WordWrap
-            text: "Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store."
+            text: qsTr("Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -335,7 +335,7 @@ Item {
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
-                text: "Choose the audio format and bitrate used when importing CDs or converting files."
+                text: qsTr("Choose the audio format and bitrate used when importing CDs or converting files.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -349,7 +349,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -366,7 +366,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })

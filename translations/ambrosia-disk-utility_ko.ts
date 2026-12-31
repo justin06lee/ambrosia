@@ -561,5 +561,337 @@
         <source>Disk Image Media</source>
         <translation>디스크 이미지 미디어</translation>
     </message>
+    <message>
+        <source>“%1” can’t be replaced because it is open.</source>
+        <translation>‘%1’ 항목이 열려 있기 때문에 대치할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Eject the disk image, then try again.</source>
+        <translation>디스크 이미지를 추출한 다음 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>“%1” already exists. Do you want to replace it?</source>
+        <translation>‘%1’ 항목이 이미 있습니다. 대치하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>A file with the same name already exists in “%1”. Replacing it will overwrite its current contents.</source>
+        <translation>동일한 이름의 파일이 ‘%1’에 이미 있습니다. 대치하면 현재 내용을 덮어쓰게 됩니다.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>대치</translation>
+    </message>
+    <message>
+        <source>Run First Aid on “%1”?</source>
+        <translation>‘%1’에서 검사/복구를 실행하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>First Aid will check the volume for errors. It will then repair the volume if necessary.</source>
+        <translation>검사/복구가 볼륨의 오류를 확인합니다. 필요한 경우 볼륨을 복구합니다.</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>실행</translation>
+    </message>
+    <message>
+        <source>“%1” is already encrypted.</source>
+        <translation>‘%1’이(가) 이미 암호화되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>You can update its encryption password using Change Password.</source>
+        <translation>암호 변경을 사용하여 암호화 암호를 업데이트할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” can’t be encrypted.</source>
+        <translation>‘%1’을(를) 암호화할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>System volumes and read-only media cannot be reformatted as encrypted.</source>
+        <translation>시스템 볼륨과 읽기 전용 미디어는 암호화 포맷으로 다시 포맷할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Erase and encrypt “%1” with LUKS2?</source>
+        <translation>‘%1’을(를) 지우고 LUKS2로 암호화하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Linux LUKS2 encryption requires erasing “%1” and creating a new encrypted volume. Back up any files you want to keep before continuing.</source>
+        <translation>Linux LUKS2 암호화를 사용하려면 ‘%1’을(를) 지우고 새 암호화 볼륨을 생성해야 합니다. 계속하기 전에 보관할 파일을 백업하십시오.</translation>
+    </message>
+    <message>
+        <source>Continue…</source>
+        <translation>계속…</translation>
+    </message>
+    <message>
+        <source>“%1” isn’t encrypted.</source>
+        <translation>‘%1’이(가) 암호화되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Only LUKS encrypted volumes have a passphrase that can be changed.</source>
+        <translation>LUKS 암호화 볼륨에만 변경할 수 있는 암호 문구가 있습니다.</translation>
+    </message>
+    <message>
+        <source>Eject “%1” before resizing.</source>
+        <translation>크기를 변경하기 전에 ‘%1’을(를) 추출하십시오.</translation>
+    </message>
+    <message>
+        <source>An attached disk image can’t be resized while it is open. Eject it from the sidebar and try again.</source>
+        <translation>연결된 디스크 이미지가 열려 있는 동안에는 크기를 변경할 수 없습니다. 사이드바에서 추출한 다음 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t partition “%1”.</source>
+        <translation>‘%1’을(를) 파티션할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No valid partition table target or layout.</source>
+        <translation>유효한 파티션 테이블 대상 또는 레이아웃이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Partitioning “%1”</source>
+        <translation>‘%1’ 파티션 중</translation>
+    </message>
+    <message>
+        <source>Partition process is complete.</source>
+        <translation>파티션 프로세스가 완료되었습니다.</translation>
+    </message>
+    <message>
+        <source>Click Done to continue.</source>
+        <translation>계속하려면 완료를 클릭하십시오.</translation>
+    </message>
+    <message>
+        <source>APFS volumes are not available.</source>
+        <translation>APFS 볼륨을 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Adding APFS volumes is not supported on Linux. Use Partition to create or resize Linux partitions.</source>
+        <translation>Linux에서는 APFS 볼륨 추가가 지원되지 않습니다. 파티션을 사용하여 Linux 파티션을 생성하거나 크기를 변경하십시오.</translation>
+    </message>
+    <message>
+        <source>Converting to APFS is not available.</source>
+        <translation>APFS로 변환할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Converting a volume to Apple File System (APFS) is not supported on Linux.</source>
+        <translation>Linux에서는 볼륨을 Apple 파일 시스템(APFS)으로 변환하는 기능이 지원되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>No restore source selected.</source>
+        <translation>선택된 복원 소스가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Choose a volume or click Image… to pick a disk image.</source>
+        <translation>볼륨을 선택하거나 이미지…를 클릭하여 디스크 이미지를 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>Restoring “%1”</source>
+        <translation>‘%1’ 복원 중</translation>
+    </message>
+    <message>
+        <source>Restore process is complete.</source>
+        <translation>복원 프로세스가 완료되었습니다.</translation>
+    </message>
+    <message>
+        <source>RAID Assistant is not available.</source>
+        <translation>RAID 지원을 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Creating software RAID sets is not supported in Disk Utility.</source>
+        <translation>디스크 유틸리티에서는 소프트웨어 RAID 세트 생성이 지원되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Deleting RAID sets is not available.</source>
+        <translation>RAID 세트 삭제를 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Managing software RAID sets is not supported in Disk Utility.</source>
+        <translation>디스크 유틸리티에서는 소프트웨어 RAID 세트 관리가 지원되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be renamed because one or more apps may be using it.</source>
+        <translation>하나 이상의 앱이 ‘%1’을(를) 사용 중일 수 있어 이름을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be renamed.</source>
+        <translation>‘%1’의 이름을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Quit the apps using it and try again.</source>
+        <translation>사용 중인 앱을 종료하고 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>Password changed.</source>
+        <translation>암호가 변경되었습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t change password.</source>
+        <translation>암호를 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Changing a volume’s passphrase needs an administrator’s leave.</source>
+        <translation>볼륨의 암호 문구를 변경하려면 관리자 권한이 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Check that your old password is correct and try again.</source>
+        <translation>이전 암호가 올바른지 확인하고 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be ejected because one or more apps may be using it.</source>
+        <translation>하나 이상의 앱이 ‘%1’을(를) 사용 중일 수 있어 추출할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be unmounted because one or more apps may be using it.</source>
+        <translation>하나 이상의 앱이 ‘%1’을(를) 사용 중일 수 있어 마운트 해제할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be ejected.</source>
+        <translation>‘%1’을(를) 추출할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be unmounted.</source>
+        <translation>‘%1’을(를) 마운트 해제할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be mounted.</source>
+        <translation>‘%1’을(를) 마운트할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The disk image couldn’t be opened.</source>
+        <translation>디스크 이미지를 열 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No Disks Available</source>
+        <translation>사용 가능한 디스크 없음</translation>
+    </message>
+    <message>
+        <source>No internal, external, or mounted disk images were reported.</source>
+        <translation>내장, 외장 또는 마운트된 디스크 이미지가 보고되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>No disk is selected.</source>
+        <translation>선택된 디스크가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Disk Utility can’t reach the system’s disk service (UDisks2).</source>
+        <translation>디스크 유틸리티가 시스템의 디스크 서비스(UDisks2)에 연결할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Select RAID type</source>
+        <translation>RAID 유형 선택</translation>
+    </message>
+    <message>
+        <source>Configure RAID properties</source>
+        <translation>RAID 속성 구성</translation>
+    </message>
+    <message>
+        <source>Creating RAID set</source>
+        <translation>RAID 세트 생성 중</translation>
+    </message>
+    <message>
+        <source>RAID Assistant</source>
+        <translation>RAID 지원</translation>
+    </message>
+    <message>
+        <source>Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance.</source>
+        <translation>디스크 유틸리티로 생성할 RAID 유형을 선택하십시오. RAID 유형에 따라 데이터 보호 수준이나 성능이 다릅니다.</translation>
+    </message>
+    <message>
+        <source>Striped (RAID 0)</source>
+        <translation>스트라이프(RAID 0)</translation>
+    </message>
+    <message>
+        <source>Splits data evenly across two or more disks, without parity of information, with speed as the intended goal.</source>
+        <translation>패리티 정보 없이 속도를 목적으로 데이터를 두 개 이상의 디스크에 균등하게 분할합니다.</translation>
+    </message>
+    <message>
+        <source>Mirrored (RAID 1)</source>
+        <translation>미러(RAID 1)</translation>
+    </message>
+    <message>
+        <source>An exact copy of a set of data on two or more disks. This type is useful when read performance or reliability is more important.</source>
+        <translation>두 개 이상의 디스크에 동일한 데이터 복사본을 저장합니다. 읽기 성능이나 안정성이 중요할 때 유용합니다.</translation>
+    </message>
+    <message>
+        <source>Concatenated (JBOD)</source>
+        <translation>연결(JBOD)</translation>
+    </message>
+    <message>
+        <source>Concatenated disks is not a RAID, it is a group of disks connected together for the purpose of creating a larger disk.</source>
+        <translation>연결 디스크는 RAID가 아니며 더 큰 디스크를 만들기 위해 여러 디스크를 하나로 연결한 그룹입니다.</translation>
+    </message>
+    <message>
+        <source>Choose a name, filesystem format, and chunk (block) size, for the RAID volume.</source>
+        <translation>RAID 볼륨의 이름, 파일 시스템 포맷 및 청크(블록) 크기를 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>이름:</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>포맷</translation>
+    </message>
+    <message>
+        <source>Chunk size:</source>
+        <translation>청크 크기:</translation>
+    </message>
+    <message>
+        <source>Chunk size</source>
+        <translation>청크 크기</translation>
+    </message>
+    <message>
+        <source>Automatically rebuild</source>
+        <translation>자동으로 재구축</translation>
+    </message>
+    <message>
+        <source>For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks.</source>
+        <translation>최상의 성능을 위해 접근하는 데이터 크기에 맞는 청크 크기를 선택하십시오. 예를 들어 비디오 처리는 큰 청크에, 데이터베이스는 작은 청크에 접근할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>다음</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>생성</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
+    </message>
+    <message>
+        <source>Old password:</source>
+        <translation>이전 암호:</translation>
+    </message>
+    <message>
+        <source>New password:</source>
+        <translation>새로운 암호:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>확인:</translation>
+    </message>
+    <message>
+        <source>Password hint:</source>
+        <translation>암호 힌트:</translation>
+    </message>
+    <message>
+        <source>(recommended)</source>
+        <translation>(권장됨)</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>변경</translation>
+    </message>
 </context>
 </TS>

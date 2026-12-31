@@ -128,14 +128,14 @@ Item {
                 }
             }
 
-            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; subtle: true; glyphSize: 16; strokeWidth: 1.5; width: 24; onTriggered: Library.shuffle = !Library.shuffle }
-            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 25; width: 31; onTriggered: Library.previous() }
-            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 26.5; width: 35; onTriggered: Library.togglePlay() }
-            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 25; width: 30; onTriggered: Library.next() }
+            CtrlBtn { glyph: "shuffle"; label: qsTr("Shuffle"); active: Library.shuffle; subtle: true; glyphSize: 16; strokeWidth: 1.5; width: 24; onTriggered: Library.shuffle = !Library.shuffle }
+            CtrlBtn { glyph: "prev"; label: qsTr("Previous"); filled: true; glyphSize: 25; width: 31; onTriggered: Library.previous() }
+            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? qsTr("Pause") : qsTr("Play"); filled: true; glyphSize: 26.5; width: 35; onTriggered: Library.togglePlay() }
+            CtrlBtn { glyph: "next"; label: qsTr("Next"); filled: true; glyphSize: 25; width: 30; onTriggered: Library.next() }
             CtrlBtn {
                 id: repeatBtn
                 glyph: "repeat"
-                label: Library.repeatMode === "one" ? "Repeat One" : Library.repeatMode === "all" ? "Repeat All" : "Repeat Off"
+                label: Library.repeatMode === "one" ? qsTr("Repeat One") : Library.repeatMode === "all" ? qsTr("Repeat All") : qsTr("Repeat Off")
                 active: Library.repeatMode !== "off"
                 subtle: true
                 glyphSize: 15
@@ -345,7 +345,7 @@ Item {
                             readonly property real frac: Library.duration > 0 ? Math.max(0, Math.min(1, Library.position / Library.duration)) : 0
                             activeFocusOnTab: Library.duration > 0
                             Accessible.role: Accessible.Slider
-                            Accessible.name: "Playback Position"
+                            Accessible.name: qsTr("Playback Position")
                             Keys.onLeftPressed: (event) => { if (Library.duration > 0) { Library.seek(Math.max(0, Library.position - 5000)); event.accepted = true; } }
                             Keys.onRightPressed: (event) => { if (Library.duration > 0) { Library.seek(Math.min(Library.duration, Library.position + 5000)); event.accepted = true; } }
                             Keys.onPressed: (event) => {
@@ -391,7 +391,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Lyrics"
+                Accessible.name: qsTr("Lyrics")
                 Accessible.checked: playerBar.lyricsOpen
                 Keys.onSpacePressed: (event) => { playerBar.toggleLyrics(); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.toggleLyrics(); event.accepted = true; }
@@ -413,7 +413,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Playing Next"
+                Accessible.name: qsTr("Playing Next")
                 Accessible.checked: playerBar.queueOpen
                 Keys.onSpacePressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.toggleQueue(); event.accepted = true; }
@@ -442,7 +442,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Audio Output"
+                Accessible.name: qsTr("Audio Output")
                 Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
                 Rectangle {
@@ -463,7 +463,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: Library.muted ? "Unmute" : "Volume"
+                Accessible.name: Library.muted ? qsTr("Unmute") : qsTr("Volume")
                 Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Library.muted = !Library.muted; event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Library.muted = !Library.muted; event.accepted = true; }
@@ -525,7 +525,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     activeFocusOnTab: volPopover.visible
                     Accessible.role: Accessible.Slider
-                    Accessible.name: "Volume"
+                    Accessible.name: qsTr("Volume")
                     function nudgeVol(delta) {
                         Library.muted = false;
                         Library.volume = Math.max(0, Math.min(1, Library.volume + delta));

@@ -195,5 +195,41 @@
     <message><source>Pencils</source><translation>أقلام رصاص</translation></message>
   <message><source>Spelling and Grammar</source><translation>الإملاء والنحو</translation></message>
   <message><source>Substitutions</source><translation>الاستبدالات</translation></message>
+    <message>
+        <source>Families</source>
+        <translation>العائلات</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>الحجم</translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation>الأحجام</translation>
+    </message>
+    <message>
+        <source>Font Actions</source>
+        <translation>إجراءات الخط</translation>
+    </message>
+    <message>
+        <source>Search Fonts</source>
+        <translation>البحث في الخطوط</translation>
+    </message>
+    <message>
+        <source>Typefaces</source>
+        <translation>أنواع الخطوط</translation>
+    </message>
+    <message>
+        <source>Remove from Favorites</source>
+        <translation>إزالة من المفضلة</translation>
+    </message>
+    <message>
+        <source>Add to Favorites</source>
+        <translation>إضافة إلى المفضلة</translation>
+    </message>
+    <message>
+        <source>Print Help</source>
+        <translation>مساعدة الطباعة</translation>
+    </message>
 </context>
 </TS>

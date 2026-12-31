@@ -246,8 +246,8 @@ Window {
         const pw = passphrase || "";
         const open = Array.from(Disks.blocks).some(block => block.loop && block.backingFile === path);
         if (open) {
-            sheets.ask("image", "“" + file + "” can’t be replaced because it is open.", "Eject the disk image, then try again.",
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], () => sheets.backToImage());
+            sheets.ask("image", qsTr("“%1” can’t be replaced because it is open.").arg(file), qsTr("Eject the disk image, then try again."),
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], () => sheets.backToImage());
             return;
         }
         const go = () => {
@@ -264,18 +264,18 @@ Window {
             go();
             return;
         }
-        sheets.ask("image", "“" + file + "” already exists. Do you want to replace it?",
-            "A file with the same name already exists in “" + App.folderName(path.replace(/\/[^/]*$/, "") || "/") + "”. Replacing it will overwrite its current contents.",
-            [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Replace", role: "replace", primary: true }],
+        sheets.ask("image", qsTr("“%1” already exists. Do you want to replace it?").arg(file),
+            qsTr("A file with the same name already exists in “%1”. Replacing it will overwrite its current contents.").arg(App.folderName(path.replace(/\/[^/]*$/, "") || "/")),
+            [{ text: qsTr("Cancel"), role: "cancel", cancel: true }, { text: qsTr("Replace"), role: "replace", primary: true }],
             (role) => role === "replace" ? go() : sheets.backToImage());
     }
 
     function askFirstAid() {
         if (!item || !may.firstAid)
             return;
-        sheets.ask(iconOf, "Run First Aid on “" + item.name + "”?",
-            "First Aid will check the volume for errors. It will then repair the volume if necessary.",
-            [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Run", role: "run", primary: true }],
+        sheets.ask(iconOf, qsTr("Run First Aid on “%1”?").arg(item.name),
+            qsTr("First Aid will check the volume for errors. It will then repair the volume if necessary."),
+            [{ text: qsTr("Cancel"), role: "cancel", cancel: true }, { text: qsTr("Run"), role: "run", primary: true }],
             (role) => {
                 if (role === "run")
                     runFirstAid();
@@ -293,21 +293,21 @@ Window {
         if (!item) return;
         const thing = item;
         if (Logic.encryptedBlockPath(thing) !== "") {
-            sheets.ask(iconOf, "“" + thing.name + "” is already encrypted.",
-                "You can update its encryption password using Change Password.",
-                [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Change Password…", role: "change", primary: true }],
+            sheets.ask(iconOf, qsTr("“%1” is already encrypted.").arg(thing.name),
+                qsTr("You can update its encryption password using Change Password."),
+                [{ text: qsTr("Cancel"), role: "cancel", cancel: true }, { text: qsTr("Change Password…"), role: "change", primary: true }],
                 (role) => { if (role === "change") askChangePassword(); });
             return;
         }
         if (!may.erase || !thing.block || !thing.block.path) {
-            sheets.ask(iconOf, "“" + thing.name + "” can’t be encrypted.",
-                "System volumes and read-only media cannot be reformatted as encrypted.",
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            sheets.ask(iconOf, qsTr("“%1” can’t be encrypted.").arg(thing.name),
+                qsTr("System volumes and read-only media cannot be reformatted as encrypted."),
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
             return;
         }
-        sheets.ask(iconOf, "Erase and encrypt “" + thing.name + "” with LUKS2?",
-            "Linux LUKS2 encryption requires erasing “" + thing.name + "” and creating a new encrypted volume. Back up any files you want to keep before continuing.",
-            [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Continue…", role: "continue", primary: true }],
+        sheets.ask(iconOf, qsTr("Erase and encrypt “%1” with LUKS2?").arg(thing.name),
+            qsTr("Linux LUKS2 encryption requires erasing “%1” and creating a new encrypted volume. Back up any files you want to keep before continuing.").arg(thing.name),
+            [{ text: qsTr("Cancel"), role: "cancel", cancel: true }, { text: qsTr("Continue…"), role: "continue", primary: true }],
             (role) => {
                 if (role !== "continue")
                     return;
@@ -325,9 +325,9 @@ Window {
         const thing = item;
         const encPath = Logic.encryptedBlockPath(thing);
         if (encPath === "") {
-            sheets.ask(iconOf, "“" + thing.name + "” isn’t encrypted.",
-                "Only LUKS encrypted volumes have a passphrase that can be changed.",
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            sheets.ask(iconOf, qsTr("“%1” isn’t encrypted.").arg(thing.name),
+                qsTr("Only LUKS encrypted volumes have a passphrase that can be changed."),
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
             return;
         }
         changePasswordSheet.open(thing.name, (oldPw, newPw) => {
@@ -349,9 +349,9 @@ Window {
         return false;
     }
     function warnAttachedResize(name) {
-        sheets.ask(iconOf, "Eject “" + name + "” before resizing.",
-            "An attached disk image can’t be resized while it is open. Eject it from the sidebar and try again.",
-            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        sheets.ask(iconOf, qsTr("Eject “%1” before resizing.").arg(name),
+            qsTr("An attached disk image can’t be resized while it is open. Eject it from the sidebar and try again."),
+            [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function askResizeImage() {
         const backing = item ? Logic.backingPathOf(all, item) : "";
@@ -393,27 +393,27 @@ Window {
             const scheme = thing.block && thing.block.table === "dos" ? "dos" : "gpt";
             const specs = Logic.partitionSpecs(next, totalBytes, scheme);
             if (!thing.block || !thing.block.path || specs.length === 0) {
-                sheets.ask(iconOf, "Couldn’t partition “" + thing.name + "”.", "No valid partition table target or layout.",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                sheets.ask(iconOf, qsTr("Couldn’t partition “%1”.").arg(thing.name), qsTr("No valid partition table target or layout."),
+                    [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
-            sheets.progress(iconOf, "Partitioning “" + thing.name + "”", "Partition process is complete.", "Click Done to continue.");
+            sheets.progress(iconOf, qsTr("Partitioning “%1”").arg(thing.name), qsTr("Partition process is complete."), qsTr("Click Done to continue."));
             Disks.partition(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), scheme, specs);
         });
     }
     function addVolume() {
         if (!item)
             return;
-        sheets.ask(iconOf, "APFS volumes are not available.",
-            "Adding APFS volumes is not supported on Linux. Use Partition to create or resize Linux partitions.",
-            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        sheets.ask(iconOf, qsTr("APFS volumes are not available."),
+            qsTr("Adding APFS volumes is not supported on Linux. Use Partition to create or resize Linux partitions."),
+            [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function convertToApfs() {
         if (!item)
             return;
-        sheets.ask(iconOf, "Converting to APFS is not available.",
-            "Converting a volume to Apple File System (APFS) is not supported on Linux.",
-            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        sheets.ask(iconOf, qsTr("Converting to APFS is not available."),
+            qsTr("Converting a volume to Apple File System (APFS) is not supported on Linux."),
+            [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function askRestore() {
         if (!item || !may.erase || !item.block)
@@ -434,11 +434,11 @@ Window {
         restoreSheet.open(iconOf, thing.name, sources, (from, toNew) => {
             const srcPath = typeof from === "object" && from !== null ? (from.value || from.text || "") : String(from || "");
             if (srcPath === "" || srcPath === "No volumes available") {
-                sheets.ask(iconOf, "No restore source selected.", "Choose a volume or click Image… to pick a disk image.",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                sheets.ask(iconOf, qsTr("No restore source selected."), qsTr("Choose a volume or click Image… to pick a disk image."),
+                    [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
-            sheets.progress(iconOf, "Restoring “" + thing.name + "”", "Restore process is complete.", "Click Done to continue.");
+            sheets.progress(iconOf, qsTr("Restoring “%1”").arg(thing.name), qsTr("Restore process is complete."), qsTr("Click Done to continue."));
             sheets.say("Restoring from " + srcPath + " to “" + thing.name + "”.");
             Disks.restore(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), srcPath);
         });
@@ -451,14 +451,14 @@ Window {
         App.chooseFolder(places.length > 0 ? places[0].path : "");
     }
     function askRaidAssistant() {
-        sheets.ask(iconOf, "RAID Assistant is not available.",
-            "Creating software RAID sets is not supported in Disk Utility.",
-            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        sheets.ask(iconOf, qsTr("RAID Assistant is not available."),
+            qsTr("Creating software RAID sets is not supported in Disk Utility."),
+            [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function askDeleteRaid() {
-        sheets.ask(iconOf, "Deleting RAID sets is not available.",
-            "Managing software RAID sets is not supported in Disk Utility.",
-            [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        sheets.ask(iconOf, qsTr("Deleting RAID sets is not available."),
+            qsTr("Managing software RAID sets is not supported in Disk Utility."),
+            [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     property string pendingFolderOp: ""
     property string pendingImageOp: ""
@@ -586,9 +586,9 @@ Window {
         function onRenameDone(ok, code, detail) {
             if (ok || code === "dismissed")
                 return;
-            sheets.ask(win.iconOf, "“" + win.renamed + "” couldn’t be renamed" + (code === "busy" ? " because one or more apps may be using it." : "."),
-                code === "busy" ? "Quit the apps using it and try again." : detail,
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            sheets.ask(win.iconOf, code === "busy" ? qsTr("“%1” couldn’t be renamed because one or more apps may be using it.").arg(win.renamed) : qsTr("“%1” couldn’t be renamed.").arg(win.renamed),
+                code === "busy" ? qsTr("Quit the apps using it and try again.") : detail,
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
         }
         function onImageDone(ok, step, code, detail) {
             if (sheets.mode !== "progress")
@@ -624,20 +624,21 @@ Window {
             if (detail !== "")
                 sheets.say(detail);
             sheets.say(ok ? "Passphrase changed successfully." : "Operation failed.");
-            sheets.finish(ok, ok ? "Password changed." : "Couldn’t change password.",
-                ok ? "Click Done to continue."
-                   : code === "denied" ? "Changing a volume’s passphrase needs an administrator’s leave."
-                   : (detail !== "" ? detail : "Check that your old password is correct and try again."));
+            sheets.finish(ok, ok ? qsTr("Password changed.") : qsTr("Couldn’t change password."),
+                ok ? qsTr("Click Done to continue.")
+                   : code === "denied" ? qsTr("Changing a volume’s passphrase needs an administrator’s leave.")
+                   : (detail !== "" ? detail : qsTr("Check that your old password is correct and try again.")));
         }
         function onFailed(what, code, detail) {
             const name = win.nameOf(win.item);
             const title = what === "unmount" || what === "eject"
-                ? (code === "busy" ? "“" + name + "” couldn’t be " + (what === "eject" ? "ejected" : "unmounted") + " because one or more apps may be using it."
-                                   : "“" + name + "” couldn’t be " + (what === "eject" ? "ejected." : "unmounted."))
-                : what === "mount" ? "“" + name + "” couldn’t be mounted."
-                : "The disk image couldn’t be opened.";
-            sheets.ask(win.iconOf, title, code === "busy" ? "Quit the apps using it and try again." : detail,
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                ? (code === "busy"
+                    ? (what === "eject" ? qsTr("“%1” couldn’t be ejected because one or more apps may be using it.").arg(name) : qsTr("“%1” couldn’t be unmounted because one or more apps may be using it.").arg(name))
+                    : (what === "eject" ? qsTr("“%1” couldn’t be ejected.").arg(name) : qsTr("“%1” couldn’t be unmounted.").arg(name)))
+                : what === "mount" ? qsTr("“%1” couldn’t be mounted.").arg(name)
+                : qsTr("The disk image couldn’t be opened.");
+            sheets.ask(win.iconOf, title, code === "busy" ? qsTr("Quit the apps using it and try again.") : detail,
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
         }
         function onImageOpLine(line) {
             sheets.say(line);
@@ -780,7 +781,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // It opens where it was last, as large (../kit/placing.h).
     property string frameName: "main"
-    title: "Disk Utility"
+    title: qsTr("Disk Utility")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { disks: win }
@@ -820,9 +821,9 @@ Window {
             if (may.firstAid)
                 askFirstAid();
             else if (item)
-                sheets.ask(iconOf, "Run First Aid on “" + item.name + "”?",
-                    "First Aid will check the volume for errors. It will then repair the volume if necessary.",
-                    [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Run", role: "run", primary: true }], null);
+                sheets.ask(iconOf, qsTr("Run First Aid on “%1”?").arg(item.name),
+                    qsTr("First Aid will check the volume for errors. It will then repair the volume if necessary."),
+                    [{ text: qsTr("Cancel"), role: "cancel", cancel: true }, { text: qsTr("Run"), role: "run", primary: true }], null);
         }
         else if (App.sheet === "info")
             showInfo();
@@ -948,14 +949,14 @@ Window {
                 spacing: 6
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "No Disks Available"
+                    text: qsTr("No Disks Available")
                     font.pixelSize: 17
                     font.weight: 600
                     color: Look.note
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "No internal, external, or mounted disk images were reported."
+                    text: qsTr("No internal, external, or mounted disk images were reported.")
                     font.pixelSize: 13
                     color: Look.faint
                 }
@@ -1002,7 +1003,7 @@ Window {
                 width: Math.min(parent.width - 60, 360)
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: Disks.available ? "No disk is selected." : "Disk Utility can’t reach the system’s disk service (UDisks2)."
+                text: Disks.available ? qsTr("No disk is selected.") : qsTr("Disk Utility can’t reach the system’s disk service (UDisks2).")
                 style: Theme.text.title3
                 font.weight: 700
                 color: Look.faint

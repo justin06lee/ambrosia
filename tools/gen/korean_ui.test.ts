@@ -1627,4 +1627,46 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(phAdj).toContain('qsTr("Adjust date and time of selected photos")');
         expect(phAdj).not.toContain('text: "Adjust date and time of selected photos"');
     });
+
+    test("Round AHU: Disk Utility alerts/RAID/ChangePassword, Music PlayerBar/StoreAuth/Burn/SmartPlaylist/Import/Encoders/ConvertID3, TextEdit SelectByStyle, and Kit FontPanel/PrintPanel a11y labels are localized", () => {
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        const duRaid = readFileSync(join(ROOT, "disk-utility/qml/RaidAssistantSheet.qml"), "utf8");
+        const duPw = readFileSync(join(ROOT, "disk-utility/qml/ChangePasswordSheet.qml"), "utf8");
+        expect(duWin).toContain('qsTr("No Disks Available")');
+        expect(duWin).not.toContain('text: "No Disks Available"');
+        expect(duRaid).toContain('qsTr("Striped (RAID 0)")');
+        expect(duRaid).not.toContain('title: "Striped (RAID 0)"');
+        expect(duPw).toContain('qsTr("Old password:")');
+
+        const muBar = readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8");
+        const muAuth = readFileSync(join(ROOT, "music/qml/StoreAuthSheet.qml"), "utf8");
+        const muBurn = readFileSync(join(ROOT, "music/qml/BurnSettingsSheet.qml"), "utf8");
+        const muSmart = readFileSync(join(ROOT, "music/qml/SmartPlaylistSheet.qml"), "utf8");
+        const muImp = readFileSync(join(ROOT, "music/qml/ImportSettingsSheet.qml"), "utf8");
+        const muAac = readFileSync(join(ROOT, "music/qml/AacEncoderSheet.qml"), "utf8");
+        const muMp3 = readFileSync(join(ROOT, "music/qml/Mp3EncoderSheet.qml"), "utf8");
+        const muId3 = readFileSync(join(ROOT, "music/qml/ConvertID3Sheet.qml"), "utf8");
+        expect(muBar).toContain('qsTr("Playback Position")');
+        expect(muAuth).toContain('qsTr("Apple Account")');
+        expect(muAuth).toContain('qsTr("Create Apple Account")');
+        expect(muAuth).not.toContain('text: "Apple Account"');
+        expect(muBurn).toContain('qsTr("Disc Burner:")');
+        expect(muSmart).toContain('qsTr("Live updating")');
+        expect(muSmart).toContain('qsTr("most recently played")');
+        expect(muImp).toContain('qsTr("Import Using:")');
+        expect(muAac).toContain('qsTr("Stereo Bit Rate:")');
+        expect(muMp3).toContain('qsTr("Smart Encoding Adjustments")');
+        expect(muId3).toContain('qsTr("ID3 tag version:")');
+
+        const teSel = readFileSync(join(ROOT, "textedit/qml/SelectByStyleSheet.qml"), "utf8");
+        expect(teSel).toContain('qsTr("Select by font family")');
+        expect(teSel).not.toContain('label: "Select by font family"');
+
+        const kFont = readFileSync(join(ROOT, "kit/FontPanel.qml"), "utf8");
+        const kPrint = readFileSync(join(ROOT, "kit/PrintPanel.qml"), "utf8");
+        expect(kFont).toContain('Accessible.name: qsTr("Search Fonts")');
+        expect(kFont).not.toContain('Accessible.name: "Search Fonts"');
+        expect(kPrint).toContain('Accessible.name: qsTr("Print in Color")');
+        expect(kPrint).not.toContain('Accessible.name: "Print in Color"');
+    });
 });
