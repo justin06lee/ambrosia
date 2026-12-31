@@ -52,7 +52,8 @@ Item {
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : Finder.capsuleRim
     }
     Glyph {
-        x: Finder.searchGlyphX - width / 2
+        anchors.left: parent.left
+        anchors.leftMargin: Finder.searchGlyphX - width / 2
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
         size: 16
@@ -63,7 +64,8 @@ Item {
     Row {
         id: token
         visible: field.finder.searchToken !== null
-        x: Finder.searchTextX + 4
+        anchors.left: parent.left
+        anchors.leftMargin: Finder.searchTextX + 4
         anchors.verticalCenter: parent.verticalCenter
         Rectangle {
             width: mode.implicitWidth + 17
@@ -73,7 +75,8 @@ Item {
             color: Finder.tokenMode
             Label {
                 id: mode
-                x: 4
+                anchors.left: parent.left
+                anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 text: field.finder.searchToken?.mode === "content" ? "CONTENTS" : "NAME"
                 style: Theme.text.caption
@@ -82,7 +85,8 @@ Item {
                 color: "white"
             }
             Glyph {
-                x: parent.width - 11
+                anchors.right: parent.right
+                anchors.rightMargin: 2
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
                 size: 9
@@ -98,7 +102,8 @@ Item {
             color: Finder.tokenText
             Label {
                 id: words
-                x: 4
+                anchors.left: parent.left
+                anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 text: field.finder.searchToken?.text ?? ""
                 color: Theme.color.label.primary
@@ -108,13 +113,17 @@ Item {
 
     TextInput {
         id: input
-        x: token.visible ? token.x + token.width + 3 : Finder.searchTextX
-        width: Math.max(0, clear.x - 6 - x)
+        anchors.left: token.visible ? token.right : parent.left
+        anchors.leftMargin: token.visible ? 3 : Finder.searchTextX
+        anchors.right: clear.left
+        anchors.rightMargin: 6
+        horizontalAlignment: TextInput.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         clip: true
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
         font.weight: Theme.text.body.weight
+        font.letterSpacing: Theme.trackingFor(Theme.text.body.size, text)
         color: Theme.color.label.primary
         selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
@@ -231,7 +240,8 @@ Item {
     Rectangle {
         id: clear
         visible: field.finder.searchText !== "" || field.finder.searchToken !== null
-        x: parent.width - Finder.searchClearX - width / 2
+        anchors.right: parent.right
+        anchors.rightMargin: Finder.searchClearX - width / 2
         anchors.verticalCenter: parent.verticalCenter
         width: Finder.searchClear
         height: width

@@ -16,7 +16,11 @@ Item {
 
     Label {
         id: label
-        x: Look.boxPadding
+        anchors.left: parent.left
+        anchors.leftMargin: Look.boxPadding
+        anchors.right: parent.right
+        anchors.rightMargin: Look.boxPadding
+        horizontalAlignment: Text.AlignLeft
         anchors.bottom: parent.bottom
         text: heading.text
         style: Theme.text.headline

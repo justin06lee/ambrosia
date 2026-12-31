@@ -23,9 +23,10 @@ Item {
     Item {
         id: scrollBackdrop
         visible: toolbar.scrolled
-        x: Look.contentX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.contentX
+        anchors.right: parent.right
         y: 0
-        width: Math.max(0, parent.width - Look.contentX)
         height: Look.toolbar
         clip: true
 
@@ -125,9 +126,10 @@ Item {
     }
     Rectangle {
         visible: toolbar.scrolled && !toolbar.softScrollEdge
-        x: Look.contentX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.contentX
+        anchors.right: parent.right
         y: Look.toolbar
-        width: Math.max(0, parent.width - Look.contentX)
         height: 0.5
         color: Theme.increaseContrast
             ? (Look.dark ? "#6b6967" : "#8e8e93")
@@ -146,7 +148,8 @@ Item {
 
     Capsule {
         id: nav
-        x: Look.navX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.navX
         y: Look.navY
         width: Look.navWidth
 
@@ -192,6 +195,7 @@ Item {
                     name: button.modelData.glyph
                     size: 19.5
                     color: button.modelData.enabled ? Theme.color.label.primary : Theme.color.label.tertiary
+                    transform: Scale { origin.x: 9.75; xScale: toolbar.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 TapHandler {
                     id: tap
@@ -203,7 +207,7 @@ Item {
     }
     // Between the two halves.
     Rectangle {
-        x: nav.x + Look.control
+        anchors.horizontalCenter: nav.horizontalCenter
         y: nav.y + (Look.control - height) / 2
         width: 1
         height: 20
@@ -211,9 +215,12 @@ Item {
     }
 
     Label {
-        x: Look.titleX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.titleX
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        horizontalAlignment: Text.AlignLeft
         y: -0.5
-        width: parent.width - x - 12
         height: Look.toolbar
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

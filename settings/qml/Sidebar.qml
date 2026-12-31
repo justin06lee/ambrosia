@@ -72,12 +72,13 @@ Item {
         }
     }
 
-    // When flush, extend the GlassPane by windowRadius to the right under the
-    // opaque content Backing so the visible glass has rounded left corners and
-    // a razor-sharp vertical right edge along the hairline divider.
+    // When flush, extend the GlassPane by windowRadius inward under the opaque
+    // content Backing so the visible glass has rounded outer corners and a
+    // razor-sharp vertical edge along the hairline divider.
+    readonly property bool rtl: LayoutMirroring.enabled
     GlassPane {
         id: pane
-        x: 0
+        x: sidebar.flush && sidebar.rtl ? -Look.windowRadius : 0
         y: 0
         width: sidebar.flush ? sidebar.width + Look.windowRadius : sidebar.width
         height: sidebar.height
@@ -86,15 +87,15 @@ Item {
         visible: !Theme.reduceTransparency && sidebar.fillTint.a < 1
     }
 
-    // Flush sidebar fill: rounded on the left corners, square on the right.
+    // Flush sidebar fill: rounded on the outer corners, square against content.
     Rectangle {
         visible: sidebar.flush
         anchors.fill: parent
         color: sidebar.fillTint
-        topLeftRadius: Look.windowRadius
-        bottomLeftRadius: Look.windowRadius
-        topRightRadius: 0
-        bottomRightRadius: 0
+        topLeftRadius: sidebar.rtl ? 0 : Look.windowRadius
+        bottomLeftRadius: sidebar.rtl ? 0 : Look.windowRadius
+        topRightRadius: sidebar.rtl ? Look.windowRadius : 0
+        bottomRightRadius: sidebar.rtl ? Look.windowRadius : 0
     }
     Rectangle {
         visible: sidebar.flush
@@ -116,7 +117,8 @@ Item {
     }
 
     TrafficLights {
-        x: Look.lightsX - sidebar.inset
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX - sidebar.inset
         y: Look.lightsY - sidebar.inset
         window: sidebar.settings
         closable: !sidebar.settings.underSheet
@@ -169,7 +171,8 @@ Item {
 
     SearchField {
         id: search
-        x: Look.searchX - sidebar.inset
+        anchors.left: parent.left
+        anchors.leftMargin: Look.searchX - sidebar.inset
         y: Look.searchY - sidebar.inset
         enabled: !sidebar.settings.underSheet
         opacity: enabled ? 1 : Look.sheetFadeIcon
@@ -216,7 +219,8 @@ Item {
                 }
                 Rectangle {
                     visible: appleCard.activeFocus && appleCard.focusReason === Qt.TabFocusReason
-                    x: Look.rowX - sidebar.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowX - sidebar.inset
                     width: Look.rowWidth
                     height: parent.height
                     radius: 10
@@ -226,7 +230,8 @@ Item {
                 }
 
                 Rectangle {
-                    x: Look.rowX - sidebar.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowX - sidebar.inset
                     width: Look.rowWidth
                     height: parent.height
                     radius: 10
@@ -236,7 +241,8 @@ Item {
 
                 Rectangle {
                     id: avatarCircle
-                    x: Look.rowX - sidebar.inset + 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowX - sidebar.inset + 6
                     anchors.verticalCenter: parent.verticalCenter
                     width: 40
                     height: 40
@@ -270,14 +276,17 @@ Item {
                 }
 
                 Column {
-                    x: avatarCircle.x + avatarCircle.width + 10
-                    width: Look.rowX - sidebar.inset + Look.rowWidth - x - 8
+                    anchors.left: avatarCircle.right
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: Math.max(8, parent.width - (Look.rowX - sidebar.inset + Look.rowWidth) + 8)
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     opacity: sidebar.settings.underSheet ? Look.sheetFade : 1
 
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         text: AppleAccount.signedIn ? (AppleAccount.displayName || AppleAccount.appleId) : qsTr("Sign in")
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
@@ -285,6 +294,7 @@ Item {
                     }
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         text: AppleAccount.signedIn ? qsTr("Apple Account") : qsTr("iCloud, Mail & more")
                         style: Theme.text.caption
                         elide: Text.ElideRight
@@ -329,7 +339,8 @@ Item {
                             }
                             Rectangle {
                                 visible: row.activeFocus && row.focusReason === Qt.TabFocusReason
-                                x: Look.rowX - sidebar.inset
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.rowX - sidebar.inset
                                 width: Look.rowWidth
                                 height: parent.height
                                 radius: Look.rowRadius
@@ -339,7 +350,8 @@ Item {
                             }
 
                             Rectangle {
-                                x: Look.rowX - sidebar.inset
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.rowX - sidebar.inset
                                 width: Look.rowWidth
                                 height: parent.height
                                 radius: Look.rowRadius
@@ -347,15 +359,19 @@ Item {
                                 color: row.lit ? Look.sidebarSelected : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
                             }
                             PaneIcon {
-                                x: Look.rowIconX - sidebar.inset
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.rowIconX - sidebar.inset
                                 opacity: sidebar.settings.underSheet ? Look.sheetFadeIcon : 1
                                 anchors.verticalCenter: parent.verticalCenter
                                 glyph: row.modelData.glyph
                                 tint: row.modelData.tint
                             }
                             Label {
-                                x: Look.rowLabelX - sidebar.inset
-                                width: Look.rowX - sidebar.inset + Look.rowWidth - x - 8
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.rowLabelX - sidebar.inset
+                                anchors.right: parent.right
+                                anchors.rightMargin: Math.max(8, parent.width - (Look.rowX - sidebar.inset + Look.rowWidth) + 8)
+                                horizontalAlignment: Text.AlignLeft
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.modelData.name
                                 font.weight: row.current ? Font.DemiBold : Font.Medium

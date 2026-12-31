@@ -15,13 +15,14 @@ Item {
     readonly property bool glassy: pane.available
     readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.finder.looksActive
     readonly property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
+    readonly property bool rtl: LayoutMirroring.enabled
 
-    // Extend the GlassPane by windowRadius to the right under the opaque
-    // content Backing so the visible glass has rounded left corners and a
-    // razor-sharp vertical right edge along the divider.
+    // Extend the GlassPane by windowRadius inward under the opaque content
+    // Backing so the visible glass has rounded outer corners and a razor-sharp
+    // vertical edge along the divider (left in LTR, right in RTL).
     GlassPane {
         id: pane
-        x: 0
+        x: sidebar.rtl ? -Finder.windowRadius : 0
         y: 0
         width: sidebar.width + Finder.windowRadius
         height: sidebar.height
@@ -37,10 +38,10 @@ Item {
         anchors.fill: parent
         color: sidebar.fillTint
         readonly property real r: sidebar.finder.full ? 0 : Finder.windowRadius
-        topLeftRadius: r
-        bottomLeftRadius: r
-        topRightRadius: 0
-        bottomRightRadius: 0
+        topLeftRadius: sidebar.rtl ? 0 : r
+        bottomLeftRadius: sidebar.rtl ? 0 : r
+        topRightRadius: sidebar.rtl ? r : 0
+        bottomRightRadius: sidebar.rtl ? r : 0
     }
 
     // Expanded Save panel top 32pt titlebar strip over the sidebar (close/min disabled, zoom green active)
@@ -57,7 +58,9 @@ Item {
                 PathSvg {
                     readonly property real r: sidebar.finder.full ? 0 : Finder.windowRadius
                     readonly property real w: sidebar.width
-                    path: w < 4 ? "" : (r <= 0 ? `M0 0H${w}V32H0Z` : `M${r} 0H${w}V32H0V${r}A${r} ${r} 0 0 1 ${r} 0Z`)
+                    path: w < 4 ? "" : (r <= 0 ? `M0 0H${w}V32H0Z`
+                        : sidebar.rtl ? `M0 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V32H0Z`
+                        : `M${r} 0H${w}V32H0V${r}A${r} ${r} 0 0 1 ${r} 0Z`)
                 }
             }
         }
@@ -68,7 +71,8 @@ Item {
             color: Theme.dark ? "#383634" : "#e8e8e8"
         }
         Row {
-            x: 11
+            anchors.left: parent.left
+            anchors.leftMargin: 11
             y: 9
             spacing: 8
             Repeater {
@@ -156,7 +160,8 @@ Item {
 
     TrafficLights {
         visible: !sidebar.finder.isPanel
-        x: Finder.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Finder.lightsX
         y: Finder.lightsY
         window: sidebar.finder.window
     }

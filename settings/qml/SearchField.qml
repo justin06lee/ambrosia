@@ -35,7 +35,8 @@ Rectangle {
         visible: input.activeFocus
     }
     Glyph {
-        x: Look.searchGlyphX - Look.searchX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.searchGlyphX - Look.searchX
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
         size: 15
@@ -43,12 +44,15 @@ Rectangle {
     }
     TextInput {
         id: input
-        x: Look.searchTextX - Look.searchX
-        width: parent.width - x - (clear.visible ? 26 : 10)
+        anchors.left: parent.left
+        anchors.leftMargin: Look.searchTextX - Look.searchX
+        anchors.right: clear.visible ? clear.left : parent.right
+        anchors.rightMargin: clear.visible ? 5 : 10
+        horizontalAlignment: TextInput.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         color: Theme.color.label.primary
         selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
@@ -93,7 +97,9 @@ Rectangle {
         }
     }
     Label {
-        x: input.x
+        anchors.left: input.left
+        anchors.right: input.right
+        horizontalAlignment: Text.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         visible: input.text === "" && !input.inputMethodComposing
         text: qsTr("Search")
@@ -103,7 +109,8 @@ Rectangle {
     Rectangle {
         id: clear
         visible: input.text !== ""
-        x: parent.width - 7 - width
+        anchors.right: parent.right
+        anchors.rightMargin: 7
         anchors.verticalCenter: parent.verticalCenter
         width: 14
         height: 14

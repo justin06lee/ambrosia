@@ -55,7 +55,8 @@ Item {
     }
 
     Row {
-        x: Finder.scopeX
+        anchors.left: parent.left
+        anchors.leftMargin: Finder.scopeX
         y: Finder.scopeRow
         height: Finder.scopeRow
         spacing: 8

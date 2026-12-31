@@ -118,7 +118,7 @@ FocusScope {
     // sidebar's glass, in the desktop's place: underSidebar).
     readonly property bool underSidebar: sidebarEdge > 0 && strip.contentX > 0
     ShaderEffectSource {
-        x: -pane.sidebarEdge
+        x: pane.LayoutMirroring.enabled ? pane.width : -pane.sidebarEdge
         y: Finder.windowRadius // clear of the window's rounded corner
         width: pane.sidebarEdge
         height: pane.height - y
@@ -273,7 +273,7 @@ FocusScope {
 
     // Finder's soft edge: the columns fade out under the toolbar.
     Rectangle {
-        x: -pane.sidebarEdge
+        x: pane.LayoutMirroring.enabled ? 0 : -pane.sidebarEdge
         y: Finder.windowRadius
         width: parent.width + pane.sidebarEdge
         height: Finder.columnTop - y
