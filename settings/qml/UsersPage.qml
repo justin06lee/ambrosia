@@ -119,7 +119,7 @@ Page {
                     Label { text: groupRow.modelData.name }
                     Label {
                         readonly property int mCount: (groupRow.modelData.members ?? []).length
-                        text: mCount === 0 ? qsTr("Group") : qsTr("Group · %n member(s)", "", mCount)
+                        text: mCount === 0 ? qsTr("Group") : (mCount === 1 ? qsTr("Group · 1 member") : qsTr("Group · %1 members").arg(mCount))
                         style: Theme.text.caption
                         color: Theme.color.label.secondary
                     }
