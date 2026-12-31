@@ -5514,7 +5514,7 @@ int main(int argc, char **argv) {
         expect(recBlock).toContain("visible: Settings.liveActivityScreenshot");
         expect(recBlock).toContain("Popups.stopRecording()");
         // Control Center right-click menu also offers Stop Screen Recording while active
-        expect(mb).toContain('{ text: "Stop Screen Recording", action: () => Popups.stopRecording() }');
+        expect(mb).toContain('{ text: Tr.t("Stop Screen Recording"), action: () => Popups.stopRecording() }');
 
         // Exercise the exact recording Stop item in qmltestrunner with liveActivityScreenshot = false & true
         const runner = "/opt/homebrew/bin/qmltestrunner";
