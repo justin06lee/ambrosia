@@ -40,7 +40,7 @@ Rectangle {
             color: root.bodyInk
             font.family: Theme.uiFont
             font.pixelSize: 12
-            font.letterSpacing: Theme.trackingFor(12)
+            font.letterSpacing: Theme.trackingFor(12, text)
             font.variableAxes: Theme.axesFor(12, root.dark)
             renderType: Text.NativeRendering
             wrapMode: Text.Wrap
@@ -79,7 +79,7 @@ Rectangle {
             color: root.statusInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, root.dark)
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignLeft

@@ -46,10 +46,10 @@ Rectangle {
     }
 
     function viewLabel(v) {
-        if (v === "list") return "List";
-        if (v === "column") return "Columns";
-        if (v === "gallery") return "Gallery";
-        return "Icons";
+        if (v === "list") return qsTr("List");
+        if (v === "column") return qsTr("Columns");
+        if (v === "gallery") return qsTr("Gallery");
+        return qsTr("Icons");
     }
 
     function showTabs(items, activeIdx) {
@@ -161,7 +161,7 @@ Rectangle {
             spacing: 1
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Tab Overview"
+                text: qsTr("Tab Overview")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
@@ -169,7 +169,7 @@ Rectangle {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: overview.tabItems.length === 1 ? "1 Tab" : (overview.tabItems.length + " Tabs")
+                text: overview.tabItems.length === 1 ? qsTr("1 Tab") : qsTr("%1 Tabs").arg(overview.tabItems.length)
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: overview.inkSecondary
@@ -218,10 +218,10 @@ Rectangle {
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
                 Accessible.role: Accessible.Button
-                Accessible.name: "Done"
+                Accessible.name: qsTr("Done")
                 Text {
                     anchors.centerIn: parent
-                    text: "Done"
+                    text: qsTr("Done")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: overview.inkControl

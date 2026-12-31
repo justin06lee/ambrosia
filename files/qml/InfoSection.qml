@@ -21,17 +21,19 @@ Column {
         width: section.width
         height: 19
         Glyph {
-            x: section.open ? 7.5 : 8.25
+            anchors.left: parent.left
+            anchors.leftMargin: section.open ? 7.5 : 8.25
             anchors.verticalCenter: parent.verticalCenter
             name: "disclosure"
             size: 13.5
             weight: 2.8
-            rotation: section.open ? 90 : 0
+            rotation: section.open ? 90 : (section.LayoutMirroring.enabled ? 180 : 0)
             color: Theme.dark ? "#8c8b8b" : "#787878"
             Behavior on rotation { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120 } }
         }
         Label {
-            x: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1
             font.pixelSize: 11

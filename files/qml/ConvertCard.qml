@@ -21,10 +21,10 @@ Rectangle {
         { text: "HEIF", value: "heif" },
     ]
     readonly property var sizes: [
-        { text: "Small",       value: 320  },
-        { text: "Medium",      value: 640  },
-        { text: "Large",       value: 1280 },
-        { text: "Actual Size", value: 0    },
+        { text: qsTr("Small"),       value: 320  },
+        { text: qsTr("Medium"),      value: 640  },
+        { text: qsTr("Large"),       value: 1280 },
+        { text: qsTr("Actual Size"), value: 0    },
     ]
 
     readonly property string formatLabel: formats.find(each => each.value === format)?.text ?? "JPEG"
@@ -99,7 +99,7 @@ Rectangle {
             height: 16
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: "Convert Image"
+            text: qsTr("Convert Image")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
@@ -108,19 +108,21 @@ Rectangle {
 
         // Format row (y=50)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 54
             width: 96
             height: 16
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Format:"
+            text: qsTr("Format:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: convert.inkControl
         }
         PopupButton {
-            x: 124
+            anchors.left: parent.left
+            anchors.leftMargin: 124
             y: 50
             width: 204
             height: 24
@@ -134,19 +136,21 @@ Rectangle {
 
         // Image Size row (y=84)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 88
             width: 96
             height: 16
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Image Size:"
+            text: qsTr("Image Size:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: convert.inkControl
         }
         PopupButton {
-            x: 124
+            anchors.left: parent.left
+            anchors.leftMargin: 124
             y: 84
             width: 204
             height: 24
@@ -161,19 +165,20 @@ Rectangle {
         // Preserve Metadata checkbox row (y=120, aligned with controls column)
         Item {
             id: metaRow
-            x: 124
+            anchors.left: parent.left
+            anchors.leftMargin: 124
             y: 120
             width: 200
             height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
-            Accessible.name: "Preserve Metadata"
+            Accessible.name: qsTr("Preserve Metadata")
             Accessible.checked: convert.preserveMetadata
             Keys.onSpacePressed: (ev) => { ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
             Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; convert.preserveMetadata = !convert.preserveMetadata; }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: 16
                 height: 16
@@ -212,11 +217,14 @@ Rectangle {
             }
 
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
+                anchors.right: parent.right
                 y: 0
                 height: 16
+                horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
-                text: "Preserve Metadata"
+                text: qsTr("Preserve Metadata")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: convert.inkControl
@@ -240,18 +248,20 @@ Rectangle {
 
         // Action row (Cancel + Convert to <Format>, y=164, h=24)
         PushButton {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 164
             width: 148
-            text: "Cancel"
+            text: qsTr("Cancel")
             onClicked: convert.dismiss()
         }
         PushButton {
-            x: 180
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 164
             width: 148
             primary: true
-            text: "Convert to " + convert.formatLabel
+            text: qsTr("Convert to %1").arg(convert.formatLabel)
             onClicked: convert.accept()
         }
     }

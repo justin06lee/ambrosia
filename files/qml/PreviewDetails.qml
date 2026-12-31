@@ -44,20 +44,22 @@ Item {
     }
 
     Label {
-        x: details.textX
+        anchors.left: parent.left
+        anchors.leftMargin: details.textX
         y: details.infoBase - baselineOffset
         style: headStyle
         font.variableAxes: ({ "opsz": 13, "GRAD": Finder.dark ? 620 : 500 })
         color: details.primaryInk
-        text: "Information"
+        text: qsTr("Information")
     }
     Label {
         visible: details.hasMore
-        x: details.width - details.valueRight - width
+        anchors.right: parent.right
+        anchors.rightMargin: details.valueRight
         y: details.infoBase - baselineOffset
         style: Theme.text.caption
         weight: 400
-        text: details.finder.previewMore ? "Show Less" : "Show More"
+        text: details.finder.previewMore ? qsTr("Show Less") : qsTr("Show More")
         color: Finder.previewLink
         TapHandler { onTapped: details.finder.previewMore = !details.finder.previewMore }
     }
@@ -79,18 +81,20 @@ Item {
 
                 Label {
                     id: name
-                    x: details.textX
+                    anchors.left: parent.left
+                    anchors.leftMargin: details.textX
                     y: 15.5 - baselineOffset
                     style: Theme.text.caption
                     weight: 500
                     font.variableAxes: ({ "opsz": 11, "GRAD": Finder.dark ? 520 : 510 })
-                    text: row.modelData.label
+                    text: qsTr(row.modelData.label)
                     color: Finder.previewSecondaryInk
                 }
                 Label {
                     id: value
                     readonly property real room: Math.max(24, details.width - details.textX - details.valueRight - name.implicitWidth - 12)
-                    x: details.width - details.valueRight - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: details.valueRight
                     y: 15.5 - baselineOffset
                     width: Math.min(implicitWidth, room)
                     style: Theme.text.caption
@@ -125,12 +129,13 @@ Item {
 
     Label {
         id: tagsHead
-        x: details.textX
+        anchors.left: parent.left
+        anchors.leftMargin: details.textX
         y: details.lastBase + Finder.previewTagsGap - baselineOffset
         style: headStyle
         font.variableAxes: ({ "opsz": 13, "GRAD": Finder.dark ? 620 : 500 })
         color: details.primaryInk
-        text: "Tags"
+        text: qsTr("Tags")
     }
     TagField {
         id: tags

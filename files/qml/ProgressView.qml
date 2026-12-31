@@ -223,7 +223,7 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, Theme.dark)
                     color: Finder.progressTitleInk
                     elide: Text.ElideMiddle
@@ -309,7 +309,7 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, Theme.dark)
                     font.features: ({ "tnum": 1 })
                     color: Finder.progressDetailInk

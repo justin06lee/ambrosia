@@ -199,5 +199,53 @@
   <message><source>Replace</source><translation>대치</translation></message>
   <message><source>“%1” already exists. Do you want to replace it?</source><translation>‘%1’ 파일이 이미 존재합니다. 대치하겠습니까?</translation></message>
   <message><source>A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.</source><translation>‘%1’ 폴더에 동일한 이름의 파일이나 폴더가 이미 존재합니다. 대치하면 현재 내용을 덮어씁니다.</translation></message>
+  <!-- Get Info, Convert Image, Clipboard, Tab Overview, Preview Details & Quick Look -->
+  <message><source>%1 Info</source><translation>%1 정보</translation></message>
+  <message><source>Modified: %1</source><translation>수정일: %1</translation></message>
+  <message><source>General:</source><translation>일반:</translation></message>
+  <message><source>Kind:</source><translation>종류:</translation></message>
+  <message><source>Size:</source><translation>크기:</translation></message>
+  <message><source>Where:</source><translation>위치:</translation></message>
+  <message><source>Original:</source><translation>원본:</translation></message>
+  <message><source>Created:</source><translation>생성일:</translation></message>
+  <message><source>Modified:</source><translation>수정일:</translation></message>
+  <message><source>Stationery pad</source><translation>문서 양식</translation></message>
+  <message><source>Locked</source><translation>잠금</translation></message>
+  <message><source>More Info:</source><translation>추가 정보:</translation></message>
+  <message><source>Last opened: %1</source><translation>최근에 연 날짜: %1</translation></message>
+  <message><source>Name &amp; Extension:</source><translation>이름 및 확장자:</translation></message>
+  <message><source>Hide extension</source><translation>확장자 가리기</translation></message>
+  <message><source>Comments:</source><translation>설명:</translation></message>
+  <message><source>Open with:</source><translation>다음으로 열기:</translation></message>
+  <message><source>Use this application to open all documents like this one.</source><translation>이와 유사한 모든 문서를 열 때 이 응용 프로그램 사용</translation></message>
+  <message><source>Updated</source><translation>업데이트됨</translation></message>
+  <message><source>Change All…</source><translation>모두 변경…</translation></message>
+  <message><source>Preview:</source><translation>미리보기:</translation></message>
+  <message><source>Sharing &amp; Permissions:</source><translation>공유 및 사용 권한:</translation></message>
+  <message><source>Privilege</source><translation>권한</translation></message>
+  <message><source>Convert Image</source><translation>이미지 변환</translation></message>
+  <message><source>Format:</source><translation>포맷:</translation></message>
+  <message><source>Image Size:</source><translation>이미지 크기:</translation></message>
+  <message><source>Small</source><translation>작게</translation></message>
+  <message><source>Medium</source><translation>보통</translation></message>
+  <message><source>Large</source><translation>크게</translation></message>
+  <message><source>Actual Size</source><translation>실제 크기</translation></message>
+  <message><source>Preserve Metadata</source><translation>메타데이터 유지</translation></message>
+  <message><source>Convert to %1</source><translation>%1(으)로 변환</translation></message>
+  <message><source>Clipboard</source><translation>클립보드</translation></message>
+  <message><source>Tab Overview</source><translation>탭 개요</translation></message>
+  <message><source>1 Tab</source><translation>1개 탭</translation></message>
+  <message><source>%1 Tabs</source><translation>%1개 탭</translation></message>
+  <message><source>Done</source><translation>완료</translation></message>
+  <message><source>Icons</source><translation>아이콘</translation></message>
+  <message><source>List</source><translation>목록</translation></message>
+  <message><source>Columns</source><translation>계층</translation></message>
+  <message><source>Gallery</source><translation>갤러리</translation></message>
+  <message><source>Information</source><translation>정보</translation></message>
+  <message><source>Show More</source><translation>더 보기</translation></message>
+  <message><source>Show Less</source><translation>간단히 보기</translation></message>
+  <message><source>Open with %1</source><translation>%1(으)로 열기</translation></message>
+  <message><source>Created</source><translation>생성일</translation></message>
+  <message><source>Modified</source><translation>수정일</translation></message>
 </context>
 </TS>
