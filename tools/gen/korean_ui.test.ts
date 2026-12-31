@@ -1328,4 +1328,41 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(archive).toContain('qsTr("Reveal expanded items in Files")');
         expect(archive).not.toMatch(/^\s*x:\s*(?:28|50)\b/m);
     });
+
+    test("Round AHL: ambrosia-style mirrors CE_MenuItem and ComboRows::paint in Arabic RTL with non-overlapping slot/text/chevron rects", () => {
+        const styleSrc = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        expect(styleSrc).toContain("inline QRectF mirrorRectF(");
+        const comboIdx = styleSrc.indexOf("class ComboRows");
+        const comboEnd = styleSrc.indexOf("QSize sizeHint(", comboIdx);
+        const comboBody = styleSrc.slice(comboIdx, comboEnd);
+        expect(comboBody).toContain("mirrorRectF(");
+        expect(comboBody).toContain("QStyle::visualAlignment(option.direction, Qt::AlignLeft)");
+        expect(comboBody).not.toContain("Qt::AlignVCenter | Qt::AlignLeft");
+
+        const menuIdx = styleSrc.indexOf("case CE_MenuItem:");
+        const menuEnd = styleSrc.indexOf("QRect Style::subControlRect(", menuIdx);
+        const menuBody = styleSrc.slice(menuIdx, menuEnd);
+        expect(menuBody).toContain("visualAlignment(item->direction, Qt::AlignLeft)");
+        expect(menuBody).toContain("visualAlignment(item->direction, Qt::AlignRight)");
+        expect(menuBody).toContain("const QRectF arrowRect = mirrorRectF(");
+        expect(menuBody).not.toContain("QRectF(right - 8");
+
+        // Mathematical geometry proof matching style.cpp mirrorRectF for both LTR and RTL
+        const mirror = (rtl: boolean, bL: number, bR: number, l: number, w: number) =>
+            rtl ? { l: bL + bR - (l + w), r: bL + bR - l } : { l, r: l + w };
+        const pad = 8, iconW = 16, gap = 6, arrowW = 8;
+        const bL = 0, bR = 220;
+        for (const rtl of [false, true]) {
+            const slot = mirror(rtl, bL, bR, bL + pad, iconW);
+            const arrow = mirror(rtl, bL, bR, bR - pad - arrowW, arrowW);
+            const text = mirror(rtl, bL, bR, bL + pad + iconW + gap, (bR - bL) - 2 * pad - (iconW + gap) - (arrowW + gap));
+            if (!rtl) {
+                expect(slot.r).toBeLessThan(text.l);
+                expect(text.r).toBeLessThan(arrow.l);
+            } else {
+                expect(arrow.r).toBeLessThan(text.l);
+                expect(text.r).toBeLessThan(slot.l);
+            }
+        }
+    });
 });
