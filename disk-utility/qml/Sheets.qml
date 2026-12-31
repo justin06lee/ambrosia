@@ -329,7 +329,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(fbox.small ? 11 : 13)
+            font.letterSpacing: Theme.trackingFor(fbox.small ? 11 : 13, text)
             font.variableAxes: ({ "opsz": fbox.small ? 11 : 13 })
             color: Theme.color.label.primary
             selectionColor: Theme.accentName === "blue" ? (Look.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight

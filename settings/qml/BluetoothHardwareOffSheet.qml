@@ -115,7 +115,7 @@ Item {
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
         }
@@ -140,7 +140,7 @@ Item {
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
         }

@@ -190,7 +190,7 @@ Item {
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -226,7 +226,7 @@ Item {
                 text: sheet.collectionName
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 color: sheet.dark ? "#fbfbfb" : "#111111"
                 selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"
@@ -304,7 +304,7 @@ Item {
                     textFormat: Text.PlainText
                     font.pixelSize: 11
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, sheet.dark)
                     color: sheet.inkRow
                 }
@@ -457,7 +457,7 @@ Item {
                                     text: ruleRow.value
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.letterSpacing: Theme.trackingFor(11, text)
                                     font.variableAxes: Theme.axesFor(11, sheet.dark)
                                     color: sheet.dark ? "#e1e1e1" : "#262626"
                                     selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"

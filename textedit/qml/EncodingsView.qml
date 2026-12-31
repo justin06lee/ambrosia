@@ -125,7 +125,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(10)
+            font.letterSpacing: Theme.trackingFor(10, text)
             font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
@@ -186,7 +186,7 @@ Rectangle {
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(11)
+                        font.letterSpacing: Theme.trackingFor(11, text)
                         font.variableAxes: ({ "opsz": 11 })
                         color: view.bodyInk
                         renderType: Text.NativeRendering

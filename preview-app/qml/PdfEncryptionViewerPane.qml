@@ -36,20 +36,20 @@ Rectangle {
     readonly property color unknownGray: dark ? "#8e8c8a" : "#86868b"
 
     // Encrypted status header
-    Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
+    Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
     Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
 
     // Permissions + Edit button
-    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         objectName: "editBtn"
         enabled: root.canEdit
         x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
         color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
-        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 
@@ -75,7 +75,7 @@ Rectangle {
                 : modelData.key === "accessibility" ? root.allowAccessibility
                 : root.allowForms
             x: 0; y: modelData.y; width: root.width; height: 16
-            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Canvas {
                 objectName: "permBadge_" + modelData.key
                 x: Math.max(modelData.ix + 0.5, Math.round(permLbl.x + permLbl.implicitWidth + 8.0)); y: 0; width: 15; height: 15
@@ -107,10 +107,10 @@ Rectangle {
     Rectangle { x: 20; y: 303.5; width: 284; height: 1; color: root.sepColor }
 
     // Unlock as Owner footer
-    Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
         x: 20; y: 346.5; width: 278; height: 48
         text: "To enable full permissions for this document, or to edit the permissions, you must enter the owner password"
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
 }

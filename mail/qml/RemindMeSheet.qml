@@ -208,7 +208,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark, 700)
             renderType: Text.NativeRendering
         }
@@ -222,7 +222,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 12
-            font.letterSpacing: Theme.trackingFor(12)
+            font.letterSpacing: Theme.trackingFor(12, text)
             font.variableAxes: Theme.axesFor(12, root.dark)
             renderType: Text.NativeRendering
         }
@@ -247,7 +247,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
@@ -279,7 +279,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
@@ -317,7 +317,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 700
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, root.dark, 700)
                 renderType: Text.NativeRendering
             }
@@ -366,7 +366,7 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.weight: 700
-                            font.letterSpacing: Theme.trackingFor(10)
+                            font.letterSpacing: Theme.trackingFor(10, text)
                             font.variableAxes: Theme.axesFor(10, root.dark, 700)
                             renderType: Text.NativeRendering
                         }
@@ -415,7 +415,7 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(10)
+                            font.letterSpacing: Theme.trackingFor(10, text)
                             font.variableAxes: Theme.axesFor(10, root.dark)
                             renderType: Text.NativeRendering
                         }
@@ -537,7 +537,7 @@ Item {
                     color: "#000000"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, false)
                     renderType: Text.NativeRendering
                 }
@@ -552,7 +552,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, false, 500)
                 renderType: Text.NativeRendering
                 MouseArea {
@@ -581,7 +581,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
@@ -614,7 +614,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, root.dark)
                 renderType: Text.NativeRendering
             }
@@ -635,7 +635,7 @@ Item {
             color: root.dark ? "#ff6961" : "#d70015"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, root.dark)
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
@@ -667,7 +667,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, true, 500)
                 renderType: Text.NativeRendering
             }

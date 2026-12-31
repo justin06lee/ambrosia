@@ -139,7 +139,7 @@ Window {
                 text: "CPU History"
                 font.pixelSize: 11
                 font.weight: 500
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: ({ "opsz": 11 })
                 color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#6f6d6c" : "#bfbfbf")
             }

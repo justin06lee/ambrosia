@@ -56,7 +56,7 @@ Capsule {
         anchors.verticalCenter: parent.verticalCenter
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         color: Theme.color.label.primary
         selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary

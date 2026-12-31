@@ -120,7 +120,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
@@ -249,7 +249,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter

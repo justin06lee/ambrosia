@@ -92,7 +92,7 @@ Controls.Popup {
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
         font.weight: Theme.text.body.weight
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.isRtl ? 0 : Theme.trackingFor(13)
     }
     onOpened: {
         lit = currentIndex;
