@@ -9,6 +9,7 @@ Type=notify
 NotifyAccess=all
 TimeoutStartSec=20s
 ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
+ExecStartPre=-/usr/lib/ambrosia/prune-quickshell-logs
 ExecStart=/usr/bin/quickshell --path /usr/share/ambrosia/shell
 # A shell that crashes is started again here, cleanly, and says nothing, as
 # a Mac's Dock is. Quickshell's own crash handler would start it again
