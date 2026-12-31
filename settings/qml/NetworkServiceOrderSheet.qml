@@ -101,7 +101,8 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 17
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             y: 6
             width: 10
             height: 12

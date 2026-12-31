@@ -174,7 +174,8 @@ Page {
         }
         Label {
             visible: row.badge !== ""
-            x: rowChevron.x - width - 6
+            anchors.right: rowChevron.left
+            anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: row.badge
@@ -182,7 +183,8 @@ Page {
         }
         Glyph {
             id: rowChevron
-            x: parent.width - Look.chevronRight - width + 3
+            anchors.right: parent.right
+            anchors.rightMargin: Look.chevronRight - 3
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronRight"
             size: 14.5
@@ -267,12 +269,14 @@ Page {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Focus status: Not available")
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10.5
                 text: qsTr("Focus status")
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 30.5
                 width: parent.width - 70
                 style: Theme.text.caption

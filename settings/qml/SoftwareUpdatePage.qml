@@ -22,16 +22,19 @@ Page {
             height: page.busy ? 36 : 52
             PaneIcon {
                 visible: !page.busy
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 size: 28
                 glyph: (page.count === 0 && Updates.state !== "failed") ? "check" : "update"
                 tint: (page.count === 0 && Updates.state !== "failed") ? "green" : "gray"
             }
             Column {
-                x: page.busy ? Look.boxPadding : Look.boxPadding + 28 + 10
+                anchors.left: parent.left
+                anchors.leftMargin: page.busy ? Look.boxPadding : Look.boxPadding + 28 + 10
                 anchors.verticalCenter: parent.verticalCenter
-                width: actionRow.x - x - 12
+                anchors.right: actionRow.left
+                anchors.rightMargin: 12
                 spacing: 1
                 Label {
                     width: parent.width
@@ -58,7 +61,8 @@ Page {
             }
             Row {
                 id: actionRow
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
                 Spinner {
@@ -88,7 +92,8 @@ Page {
             width: parent.width
             height: 76
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
@@ -117,7 +122,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 text: qsTr("Automatic Updates")
@@ -137,7 +143,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 text: qsTr("Beta Updates")

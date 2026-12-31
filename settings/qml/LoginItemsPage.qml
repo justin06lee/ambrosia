@@ -17,7 +17,8 @@ Page {
             text: qsTr("Open at Login")
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -43,7 +44,8 @@ Page {
             text: qsTr("Background App Activity")
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -73,15 +75,18 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 52
                 PaneIcon {
-                    x: 12.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12.5
                     anchors.verticalCenter: parent.verticalCenter
                     size: Look.largeRowIcon
                     glyph: "general"
                     tint: "black"
                 }
                 Column {
-                    x: 48
-                    width: bgInfo.x - x - 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 48
+                    anchors.right: bgInfo.left
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Label {
@@ -108,7 +113,8 @@ Page {
                 }
                 InfoButton {
                     id: bgInfo
-                    x: bgSwitch.x - width - 10
+                    anchors.right: bgSwitch.left
+                    anchors.rightMargin: 10
                     y: 11
                     onClicked: {
                         page.shownBg = bgRow.modelData;
@@ -117,7 +123,8 @@ Page {
                 }
                 Switch {
                     id: bgSwitch
-                    x: parent.width - Look.boxPadding - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     y: 10
                     checked: bgRow.modelData.enabled === true
                     onToggled: LoginItems.setBackground(bgRow.modelData.id, !checked)
@@ -133,7 +140,8 @@ Page {
             text: qsTr("Extensions")
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -149,15 +157,18 @@ Page {
             width: parent ? parent.width : Look.boxWidth
             height: 44
             PaneIcon {
-                x: 12.5
+                anchors.left: parent.left
+                anchors.leftMargin: 12.5
                 anchors.verticalCenter: parent.verticalCenter
                 size: Look.largeRowIcon
                 glyph: "general"
                 tint: "blue"
             }
             Column {
-                x: 48
-                width: qaInfo.x - x - 10
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: qaInfo.left
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Label {
@@ -179,7 +190,8 @@ Page {
             }
             InfoButton {
                 id: qaInfo
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: qaSheet.open = true
             }
@@ -245,7 +257,8 @@ Page {
                     width: parent ? parent.width : 320
                     height: 36
                     CheckBox {
-                        x: Look.boxPadding
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.boxPadding
                         anchors.verticalCenter: parent.verticalCenter
                         text: qaRow.modelData.label
                         checked: qaRow.modelData.enabled === true

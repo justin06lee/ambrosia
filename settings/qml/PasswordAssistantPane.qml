@@ -143,7 +143,7 @@ Rectangle {
         Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.passwordType; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
         Canvas {
             id: popChev
-            x: parent.width - 17; y: 4; width: 12; height: 12
+            anchors.right: parent.right; anchors.rightMargin: 5; y: 4; width: 12; height: 12
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -189,7 +189,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: parent.width - 23; y: 3; width: 19; height: 16; radius: 4; color: root.comboBtnFill
+            anchors.right: parent.right; anchors.rightMargin: 4; y: 3; width: 19; height: 16; radius: 4; color: root.comboBtnFill
             Canvas {
                 id: comboChev
                 anchors.centerIn: parent; width: 12; height: 12

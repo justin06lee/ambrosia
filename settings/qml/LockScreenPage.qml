@@ -77,7 +77,8 @@ Page {
             Shape {
                 parent: adapterRow
                 visible: Power.displayOffAdapter === 0
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding + 19.0
                 width: 11.5
                 height: 10.5
@@ -103,9 +104,11 @@ Page {
             width: parent.width
             height: 52
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10.5
-                width: waitPopup.x - x - 16
+                anchors.right: waitPopup.left
+                anchors.rightMargin: 16
                 text: qsTr("Require password after screen saver begins or display is turned off")
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
@@ -113,7 +116,8 @@ Page {
             }
             PopUpButton {
                 id: waitPopup
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 7
                 items: page.waitItems
                 current: page.waitItems.some(item => item.value === Power.requirePasswordAfter)

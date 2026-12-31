@@ -31,12 +31,14 @@ Rectangle {
     }
 
     Label {
-        x: 14
+        anchors.left: parent.left
+        anchors.leftMargin: 14
         anchors.verticalCenter: parent.verticalCenter
         text: "⋯"
     }
     Glyph {
-        x: parent.width - 8 - width
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronDown"
         size: 10

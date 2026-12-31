@@ -90,7 +90,8 @@ Page {
         }
         PopUpButton {
             visible: control.idles
-            x: parent.width - Look.boxPadding - width
+            anchors.right: parent.right
+            anchors.rightMargin: Look.boxPadding
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1.5
             items: [
@@ -103,7 +104,8 @@ Page {
         PopUpButton {
             visible: !control.unavailable && control.customItems !== null
             enabled: control.checked
-            x: parent.width - Look.boxPadding - width
+            anchors.right: parent.right
+            anchors.rightMargin: Look.boxPadding
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1.5
             items: control.customItems ?? []
@@ -112,7 +114,8 @@ Page {
         }
         Label {
             visible: control.unavailable
-            x: parent.width - Look.boxPadding - width
+            anchors.right: parent.right
+            anchors.rightMargin: Look.boxPadding
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             color: Theme.color.label.secondary
@@ -196,7 +199,8 @@ Page {
                 text: qsTr("Clock")
             }
             PushButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 text: qsTr("Clock Options…")
@@ -213,12 +217,14 @@ Page {
             width: parent.width
             height: 43
             Label {
-                x: Look.boxPadding + 30
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 30
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show Percentage")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.batteryPercentage === true
                 onToggled: Preferences.set("batteryPercentage", !checked)
@@ -255,13 +261,15 @@ Page {
         bottomPadding: 0.5
         spacing: 3
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             text: qsTr("Live Activities")
             style: Theme.text.headline
             font.weight: 600
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             width: 438
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -276,7 +284,8 @@ Page {
             width: parent.width
             height: 40
             PaneIcon {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 size: 21
                 glyph: "nowPlayingWave"
@@ -291,7 +300,8 @@ Page {
             }
             Switch {
                 objectName: "menuBarLiveNowPlayingSwitch"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.liveActivityNowPlaying ?? true
                 onToggled: Preferences.set("liveActivityNowPlaying", !checked)
@@ -301,7 +311,8 @@ Page {
             width: parent.width
             height: 40
             PaneIcon {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 size: 21
                 glyph: "screenshot"
@@ -316,7 +327,8 @@ Page {
             }
             Switch {
                 objectName: "menuBarLiveScreenshotSwitch"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.liveActivityScreenshot ?? true
                 onToggled: Preferences.set("liveActivityScreenshot", !checked)
@@ -340,7 +352,8 @@ Page {
                 height: 43
                 Image {
                     id: extraIcon
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     width: 22
                     height: 22
@@ -349,7 +362,8 @@ Page {
                     source: "image://icon/" + extra.modelData.id
                 }
                 PaneIcon {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     size: 22
                     visible: !extraIcon.visible
@@ -357,12 +371,14 @@ Page {
                     tint: "gray"
                 }
                 Label {
-                    x: Look.boxPadding + 22 + 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding + 22 + 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: extra.modelData.name
                 }
                 Switch {
-                    x: parent.width - Look.boxPadding - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     checked: !page.hidden.includes(extra.key)
                     onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, extra.key, checked))

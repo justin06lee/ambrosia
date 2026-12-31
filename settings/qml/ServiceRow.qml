@@ -47,28 +47,34 @@ Item {
     }
 
     PaneIcon {
-        x: 11
+        anchors.left: parent.left
+        anchors.leftMargin: 11
         y: 12 + row.topInset
         size: 26
         glyph: row.look.glyph
         tint: row.look.tint
     }
     Label {
-        x: 48.5
+        anchors.left: parent.left
+        anchors.leftMargin: 48.5
+        anchors.right: chevron.visible ? chevron.left : parent.right
+        anchors.rightMargin: 8
+        horizontalAlignment: Text.AlignLeft
         y: 10.5 + row.topInset
-        width: chevron.x - x - 8
         text: row.service.name
         elide: Text.ElideRight
     }
     StatusLine {
-        x: 49
+        anchors.left: parent.left
+        anchors.leftMargin: 49
         y: 28.5 + row.topInset
         state: row.service.state ?? ""
     }
     Glyph {
         id: chevron
         visible: !row.plain
-        x: row.width - 21
+        anchors.right: parent.right
+        anchors.rightMargin: 7
         y: 19.5
         name: "chevronRight"
         size: 14

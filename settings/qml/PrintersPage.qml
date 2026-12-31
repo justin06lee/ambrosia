@@ -40,8 +40,10 @@ Page {
             height: 36
             Label {
                 objectName: "printersErrorLabel"
-                x: Look.boxPadding
-                width: dismissErrBtn.x - x - 8
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
+                anchors.right: dismissErrBtn.left
+                anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 style: Theme.text.caption
@@ -98,15 +100,18 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 52
                 PaneIcon {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     size: 32
                     glyph: "printer"
                     tint: "gray"
                 }
                 Column {
-                    x: 50
-                    width: info.x - x - 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 50
+                    anchors.right: info.left
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Label {
@@ -125,7 +130,8 @@ Page {
                 InfoButton {
                     id: info
                     objectName: "printerInfoBtn_" + row.modelData.name
-                    x: row.width - Look.boxPadding - width - 2
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding + 2
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: {
                         page.shownName = row.modelData.name;

@@ -7131,4 +7131,27 @@ describe("QML runtime hygiene", () => {
         }
         expect(unguarded).toEqual([]);
     });
+
+    test("Round AGJ: zero reachable Settings QML files use raw x: parent/row.width trailing controls or .x - x widths that break Arabic RTL", async () => {
+        const { scanReachability } = await import("../reachability");
+        const report = scanReachability(ROOT);
+        const rawTrailingRe = /\bx\s*:\s*(?:parent|row|card|box|container|btn|pill)\.width\s*-/;
+        const rawSibTrailRe = /\bx\s*:\s*[A-Za-z_][A-Za-z0-9_]*\.x\s*-\s*width\b/;
+        const rawXDiffRe = /\bwidth\s*:\s*(?:Math\.min\([^,]+,\s*)?[A-Za-z_][A-Za-z0-9_]*\.x\s*-\s*x\b/;
+        const violations: string[] = [];
+        for (const rel of [...report.reachableSet].sort()) {
+            if (!rel.startsWith("settings/qml/") || !rel.endsWith(".qml")) continue;
+            // HotCornersSheet positions physical Left/Right monitor corners around a screen diagram.
+            if (rel === "settings/qml/HotCornersSheet.qml") continue;
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                const t = line.trim();
+                if (t.startsWith("//")) return;
+                if (rawTrailingRe.test(line) || rawSibTrailRe.test(line) || rawXDiffRe.test(line)) {
+                    violations.push(`${rel}:${idx + 1}: ${t}`);
+                }
+            });
+        }
+        expect(violations).toEqual([]);
+    });
 });

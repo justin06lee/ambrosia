@@ -25,9 +25,11 @@ Page {
             width: parent.width
             height: 80
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: zoomKeySwitch.x - x - 12
+                anchors.right: zoomKeySwitch.left
+                anchors.rightMargin: 12
                 spacing: 2
                 Label { text: qsTr("Use keyboard shortcuts to zoom") }
                 Label {
@@ -43,7 +45,8 @@ Page {
             }
             Switch {
                 id: zoomKeySwitch
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11
                 checked: Access.zoom
                 onToggled: Access.zoom = !checked
@@ -56,9 +59,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: trackpadZoomUnavailable.x - x - 12
+                anchors.right: trackpadZoomUnavailable.left
+                anchors.rightMargin: 12
                 spacing: 2
                 Label { text: qsTr("Use trackpad gesture to zoom") }
                 Label {
@@ -72,7 +77,8 @@ Page {
             }
             Label {
                 id: trackpadZoomUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -83,13 +89,15 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use scroll gesture with modifier keys to zoom")
             }
             Switch {
                 objectName: "a11yZoomScrollSwitch"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.scrollZoom
                 onToggled: Access.scrollZoom = !checked
@@ -102,7 +110,8 @@ Page {
             enabled: Access.scrollZoom
             opacity: Access.scrollZoom ? 1 : 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 11.5
                 text: qsTr("Modifier key for scroll gesture")
             }
@@ -120,7 +129,8 @@ Page {
                             return modItems[i].text;
                     return modItems[0].text;
                 }
-                x: parent.width - 9.5 - width
+                anchors.right: parent.right
+                anchors.rightMargin: 9.5
                 y: 8
                 width: 152
                 height: 24
@@ -170,7 +180,8 @@ Page {
             width: parent.width
             height: 44
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Zoom style")
             }
@@ -222,12 +233,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Invert colors")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.invertColors
                 onToggled: Access.invertColors = !checked
@@ -240,7 +253,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Invert colors mode")
             }
@@ -256,12 +270,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Increase contrast")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.increaseContrast ?? false
                 onToggled: Preferences.set("increaseContrast", !checked)
@@ -271,12 +287,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Reduce transparency")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.reduceTransparency ?? false
                 onToggled: Preferences.set("reduceTransparency", !checked)
@@ -286,12 +304,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show borders")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.showBorders ?? false
                 onToggled: Preferences.set("showBorders", !checked)
@@ -301,12 +321,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Differentiate without color")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.differentiateWithoutColor ?? false
                 onToggled: Preferences.set("differentiateWithoutColor", !checked)
@@ -319,9 +341,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: dimFlashUnavailable.x - x - 14
+                anchors.right: dimFlashUnavailable.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Dim flashing lights") }
                 Label {
@@ -336,7 +360,8 @@ Page {
             }
             Label {
                 id: dimFlashUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -346,12 +371,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show window title icons")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.showWindowTitleIcons ?? false
                 onToggled: Preferences.set("showWindowTitleIcons", !checked)
@@ -364,12 +391,14 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Display contrast")
             }
             Label {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -390,9 +419,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: textSizeRight.x - x - 14
+                anchors.right: textSizeRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Text size") }
                 Label {
@@ -418,9 +449,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: menuSizeRadios.x - x - 12
+                anchors.right: menuSizeRadios.left
+                anchors.rightMargin: 12
                 spacing: 2
                 Label { text: qsTr("Menu bar size") }
                 Label {
@@ -523,12 +556,14 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Reduce motion")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.reduceMotion
                 onToggled: {
@@ -545,12 +580,14 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Auto-play animated images")
             }
             Label {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -560,12 +597,14 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Prefer non-blinking cursor")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.steadyCursor
                 onToggled: Access.steadyCursor = !checked
@@ -589,12 +628,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Flash the screen when an alert sound occurs")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.flashScreen
                 onToggled: Access.flashScreen = !checked
@@ -604,7 +645,8 @@ Page {
             width: parent.width
             height: 38
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Preview alert screen flash")
             }
@@ -621,12 +663,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Play stereo audio as mono")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.monoAudio
                 onToggled: Access.monoAudio = !checked
@@ -643,9 +687,11 @@ Page {
             width: parent.width
             height: 94
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: bgSoundSwitch.x - x - 14
+                anchors.right: bgSoundSwitch.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Background sounds") }
                 Label {
@@ -663,7 +709,8 @@ Page {
             }
             Switch {
                 id: bgSoundSwitch
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11
                 checked: Preferences.all.bgSoundsEnabled ?? false
                 onToggled: Preferences.set("bgSoundsEnabled", !checked)
@@ -673,7 +720,8 @@ Page {
             width: parent.width
             height: 40
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Background sound")
             }
@@ -697,12 +745,14 @@ Page {
             width: parent.width
             height: 38.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Background sounds volume")
             }
             Slider {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 trackWidth: 201
                 endPad: 4
@@ -716,7 +766,8 @@ Page {
             width: parent.width
             height: 52
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
                 spacing: 2
                 Label { text: qsTr("Equalizer") }
@@ -746,7 +797,8 @@ Page {
             width: parent.width
             height: 40
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Timer")
             }
@@ -770,9 +822,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: bgIdleSwitch.x - x - 14
+                anchors.right: bgIdleSwitch.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Turn off background sounds when your computer is not in use") }
                 Label {
@@ -787,7 +841,8 @@ Page {
             }
             Switch {
                 id: bgIdleSwitch
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11
                 checked: Preferences.all.bgSoundOffWhenIdle ?? false
                 onToggled: Preferences.set("bgSoundOffWhenIdle", !checked)
@@ -800,7 +855,8 @@ Page {
             width: parent.width
             height: 44
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -828,9 +884,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: hpAccommUnavailable.x - x - 14
+                anchors.right: hpAccommUnavailable.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Headphone Accommodations") }
                 Label {
@@ -842,7 +900,8 @@ Page {
             }
             Label {
                 id: hpAccommUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -869,9 +928,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: fkaRight.x - x - 14
+                anchors.right: fkaRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Full Keyboard Access") }
                 Label {
@@ -906,9 +967,11 @@ Page {
             width: parent.width
             height: 48
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: kbSettingsBtn.x - x - 14
+                anchors.right: kbSettingsBtn.left
+                anchors.rightMargin: 14
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -932,9 +995,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: stickyRight.x - x - 14
+                anchors.right: stickyRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Sticky Keys") }
                 Label {
@@ -968,9 +1033,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: slowRight.x - x - 14
+                anchors.right: slowRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Slow Keys") }
                 Label {
@@ -1010,9 +1077,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: a11yKbRight.x - x - 14
+                anchors.right: a11yKbRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Accessibility Keyboard") }
                 Label {
@@ -1041,9 +1110,11 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: panelEditorBtn.x - x - 14
+                anchors.right: panelEditorBtn.left
+                anchors.rightMargin: 14
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -1083,12 +1154,14 @@ Page {
             width: parent.width
             height: 39.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Double-click speed")
             }
             Slider {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 trackWidth: 188
                 ticks: 11
@@ -1107,12 +1180,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Spring-loading")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.springLoading ?? true
                 onToggled: Preferences.set("springLoading", !checked)
@@ -1122,12 +1197,14 @@ Page {
             width: parent.width
             height: 39
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Spring-loading speed")
             }
             Slider {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 trackWidth: 188
                 ticks: 5
@@ -1165,9 +1242,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: mouseKeysRight.x - x - 14
+                anchors.right: mouseKeysRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Mouse Keys") }
                 Label {
@@ -1208,9 +1287,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: altPtrRight.x - x - 14
+                anchors.right: altPtrRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Alternate pointer actions") }
                 Label {
@@ -1238,9 +1319,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: headPtrRight.x - x - 14
+                anchors.right: headPtrRight.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Head pointer") }
                 Label {

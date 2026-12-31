@@ -49,19 +49,22 @@ Page {
                 border.color: Look.focusRing
             }
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 size: 26
                 glyph: "firewall"
                 tint: "orange"
             }
             Label {
-                x: 48.5
+                anchors.left: parent.left
+                anchors.leftMargin: 48.5
                 y: 10.5
                 text: qsTr("Firewall")
             }
             Row {
-                x: 49
+                anchors.left: parent.left
+                anchors.leftMargin: 49
                 y: 28.5
                 spacing: 5
                 Rectangle {
@@ -78,7 +81,8 @@ Page {
                 }
             }
             Glyph {
-                x: parent.width - 21
+                anchors.right: parent.right
+                anchors.rightMargin: 7
                 y: 19.5
                 name: "chevronRight"
                 size: 14

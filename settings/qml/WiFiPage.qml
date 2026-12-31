@@ -52,7 +52,8 @@ Page {
                 text: qsTr("Set up Wi‑Fi to wirelessly connect your computer to the internet. Turn on Wi‑Fi, then choose a network to join.")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 9
                 large: true
                 enabled: !WiFi.blocked
@@ -67,7 +68,8 @@ Page {
             height: 54
             visible: WiFi.enabled && WiFi.current.ssid !== undefined
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
                 width: 300
                 elide: Text.ElideRight
@@ -103,7 +105,8 @@ Page {
                 bars: WiFi.current.bars ?? 3
             }
             PushButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10
                 width: 76
                 text: qsTr("Details…")
@@ -139,7 +142,8 @@ Page {
         visible: WiFi.enabled
         text: qsTr("Other Networks")
         Spinner {
-            x: parent.width - 12 - width
+            anchors.right: parent.right
+            anchors.rightMargin: 12
             anchors.bottom: parent.bottom
             running: WiFi.scanning
         }
@@ -161,7 +165,7 @@ Page {
         height: Look.popupHeight
         visible: WiFi.enabled
         PushButton {
-            x: parent.width - width
+            anchors.right: parent.right
             text: qsTr("Other…")
             onClicked: otherSheet.show()
         }
@@ -172,7 +176,7 @@ Page {
         height: Look.popupHeight + Look.boxGap
         visible: WiFi.available
         PushButton {
-            x: parent.width - width
+            anchors.right: parent.right
             y: Look.boxGap
             text: qsTr("Advanced…")
             onClicked: advancedSheet.show()

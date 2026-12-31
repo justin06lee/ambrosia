@@ -196,14 +196,16 @@ Item {
         Row {
             id: leadingRow
             visible: !sheet.chromeless
-            x: sheet.pageX + Look.margin
+            anchors.left: parent.left
+            anchors.leftMargin: sheet.pageX + Look.margin
             y: rule.y + 1 + Look.margin
             spacing: 8
         }
         Row {
             id: trailingRow
             visible: !sheet.chromeless
-            x: parent.width - Look.margin - width
+            anchors.right: parent.right
+            anchors.rightMargin: Look.margin
             y: leadingRow.y
             spacing: 8
         }

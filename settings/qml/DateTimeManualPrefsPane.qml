@@ -212,7 +212,7 @@ Rectangle {
             elide: Text.ElideRight
         }
         Rectangle {
-            x: parent.width - 28.5; y: 4; width: 23.5; height: 17.5; radius: 4.5
+            anchors.right: parent.right; anchors.rightMargin: 5; y: 4; width: 23.5; height: 17.5; radius: 4.5
             color: root.comboBtnFill
             opacity: root.matchNib ? 0.45 : 1.0
             Canvas {

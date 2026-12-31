@@ -132,9 +132,11 @@ Sheet {
                 height: 36
 
                 Label {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
-                    width: keyLabel.x - x - 12
+                    anchors.right: keyLabel.left
+                    anchors.rightMargin: 12
                     elide: Text.ElideRight
                     text: scRow.modelData.name
                 }

@@ -50,7 +50,8 @@ Page {
         }
         Row {
             visible: row.useSystemState
-            x: parent.width - 12 - width
+            anchors.right: parent.right
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             spacing: 11.5
             Switch {
@@ -148,7 +149,8 @@ Page {
             width: parent.width
             height: 36
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Local hostname")
             }
@@ -164,9 +166,11 @@ Page {
             width: parent.width
             height: 48
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: editHostBtn.x - x - 52
+                anchors.right: editHostBtn.left
+                anchors.rightMargin: 52
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary

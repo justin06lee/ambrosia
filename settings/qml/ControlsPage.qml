@@ -67,7 +67,8 @@ Page {
             width: parent.width
             height: Look.controlRow + 4
             Segmented {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 items: [{ text: "Output", value: "output" }, { text: "Input", value: "input" }]
                 current: page.side
@@ -99,7 +100,7 @@ Page {
         width: Look.boxWidth
         height: Look.help + Look.helpGap - Look.boxGap
         HelpButton {
-            x: parent.width - width
+            anchors.right: parent.right
             y: parent.height - height
         }
     }
