@@ -139,7 +139,7 @@ Rectangle {
                     border.width: row.shown ? 0 : 1.5
                     border.color: sidebar.front ? row.modelData.color : Look.boxOff
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: "Show " + row.modelData.name
+                    Accessible.name: qsTr("Show %1").arg(row.modelData.name)
                     Accessible.checked: row.shown
                     Glyph {
                         visible: row.shown
@@ -201,7 +201,7 @@ Rectangle {
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             Accessible.role: Accessible.EditableText
-                            Accessible.name: "Calendar name"
+                            Accessible.name: qsTr("Calendar name")
                             property bool done: false
                             function finish(keep) {
                                 if (done)
@@ -249,7 +249,7 @@ Rectangle {
             width: column.width
             height: Look.listRow
             Accessible.role: Accessible.ListItem
-            Accessible.name: "Birthdays"
+            Accessible.name: qsTr("Birthdays")
             Rectangle {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.listBoxX
@@ -261,7 +261,7 @@ Rectangle {
                 border.width: birthdaysRow.shown ? 0 : 1.5
                 border.color: sidebar.front ? birthdaysRow.tint : Look.boxOff
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: "Show Birthdays"
+                Accessible.name: qsTr("Show Birthdays")
                 Accessible.checked: birthdaysRow.shown
                 Glyph {
                     visible: birthdaysRow.shown
@@ -304,7 +304,7 @@ Rectangle {
             width: column.width
             height: Look.listRow
             Accessible.role: Accessible.ListItem
-            Accessible.name: "US Holidays"
+            Accessible.name: qsTr("US Holidays")
             Rectangle {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.listBoxX
@@ -316,7 +316,7 @@ Rectangle {
                 border.width: holidaysRow.shown ? 0 : 1.5
                 border.color: sidebar.front ? holidaysRow.tint : Look.boxOff
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: "Show US Holidays"
+                Accessible.name: qsTr("Show US Holidays")
                 Accessible.checked: holidaysRow.shown
                 Glyph {
                     visible: holidaysRow.shown
@@ -339,7 +339,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                text: "US Holidays"
+                text: qsTr("US Holidays")
                 color: sidebar.front ? Look.text : Look.textInactive
             }
         }
@@ -352,7 +352,7 @@ Rectangle {
             width: column.width
             height: Look.listRow
             Accessible.role: Accessible.ListItem
-            Accessible.name: "Scheduled Reminders"
+            Accessible.name: qsTr("Scheduled Reminders")
             Rectangle {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.listBoxX
@@ -364,7 +364,7 @@ Rectangle {
                 border.width: reminders.shown ? 0 : 1.5
                 border.color: sidebar.front ? reminders.tint : Look.boxOff
                 Accessible.role: Accessible.CheckBox
-                Accessible.name: "Show Scheduled Reminders"
+                Accessible.name: qsTr("Show Scheduled Reminders")
                 Accessible.checked: reminders.shown
                 Glyph {
                     visible: reminders.shown
@@ -425,7 +425,7 @@ Rectangle {
             width: 36
             height: 35
             Accessible.role: Accessible.Button
-            Accessible.name: by < 0 ? "Previous Month" : "Next Month"
+            Accessible.name: by < 0 ? qsTr("Previous Month") : qsTr("Next Month")
             Glyph {
                 anchors.centerIn: parent
                 name: turn.glyph

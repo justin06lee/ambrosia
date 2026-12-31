@@ -346,5 +346,197 @@
         <source>December</source>
         <translation>12월</translation>
     </message>
+    <message>
+        <source>work, travel (or empty = any #tag)</source>
+        <translation>업무, 여행(비워 두면 모든 #태그)</translation>
+    </message>
+    <message>
+        <source>Checklists</source>
+        <translation>체크리스트</translation>
+    </message>
+    <message>
+        <source>any / unchecked / checked</source>
+        <translation>모두 / 선택 안 됨 / 선택됨</translation>
+    </message>
+    <message>
+        <source>Attachments</source>
+        <translation>첨부 파일</translation>
+    </message>
+    <message>
+        <source>has attachments</source>
+        <translation>첨부 파일 있음</translation>
+    </message>
+    <message>
+        <source>Contains Text</source>
+        <translation>텍스트 포함</translation>
+    </message>
+    <message>
+        <source>keyword or phrase</source>
+        <translation>키워드 또는 문구</translation>
+    </message>
+    <message>
+        <source>Modified Within (days)</source>
+        <translation>수정 기간(일)</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>이름:</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>실행 복귀</translation>
+    </message>
+    <message>
+        <source>Make into Smart Folder</source>
+        <translation>스마트 폴더로 만들기</translation>
+    </message>
+    <message>
+        <source>Organize using tags and other filters.</source>
+        <translation>태그 및 기타 필터를 사용하여 정리합니다.</translation>
+    </message>
+    <message>
+        <source>Include notes matching</source>
+        <translation>다음 필터 중</translation>
+    </message>
+    <message>
+        <source>Match mode</source>
+        <translation>일치 모드</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <translation>모두</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>하나 이상</translation>
+    </message>
+    <message>
+        <source>of the following filters:</source>
+        <translation>일치하는 메모 포함:</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Why Tags?</source>
+        <translation>태그를 사용하는 이유는 무엇인가요?</translation>
+    </message>
+    <message>
+        <source>Tags let you quickly and automatically organize notes.</source>
+        <translation>태그를 사용하면 메모를 빠르고 자동으로 정리할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Just type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.</source>
+        <translation>메모 본문의 아무 곳에나 태그를 입력하기만 하십시오. #활동, #요리, #아이들과 같이 여러 주제로 분류하기 위해 하나의 메모에 여러 태그를 추가할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>You can use the tag browser or search bar to filter or find notes based on tags.</source>
+        <translation>태그 브라우저나 검색 막대를 사용하여 태그를 기준으로 메모를 필터링하거나 찾을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Using Tags and Folders Together</source>
+        <translation>태그와 폴더 함께 사용하기</translation>
+    </message>
+    <message>
+        <source>Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes.</source>
+        <translation>폴더는 업무나 개인 프로젝트 같은 넓은 영역으로 메모를 정리하는 데 적합합니다. 태그는 #채용 또는 #세금과 같은 더 구체적인 카테고리에 유용합니다.</translation>
+    </message>
+    <message>
+        <source>Adding Tags</source>
+        <translation>태그 추가하기</translation>
+    </message>
+    <message>
+        <source>• Type #, then a keyword to create or use a tag in your note.</source>
+        <translation>• 메모에서 #을 입력한 다음 키워드를 입력하여 태그를 생성하거나 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>• Look out for tag suggestions as you type.</source>
+        <translation>• 입력하는 동안 표시되는 태그 제안을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>The Tag Browser</source>
+        <translation>태그 브라우저</translation>
+    </message>
+    <message>
+        <source>Any tag you create is automatically added as a button in the tag browser.</source>
+        <translation>생성하는 모든 태그는 태그 브라우저에 버튼으로 자동 추가됩니다.</translation>
+    </message>
+    <message>
+        <source>Just click one or more tag buttons to view tagged notes across all of your folders.</source>
+        <translation>하나 이상의 태그 버튼을 클릭하기만 하면 모든 폴더에서 해당 태그가 붙은 메모를 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>You can also use the browser to add tags to a note. Just drag and drop a note onto a tag button.</source>
+        <translation>브라우저를 사용하여 메모에 태그를 추가할 수도 있습니다. 메모를 태그 버튼으로 드래그 앤 드롭하기만 하십시오.</translation>
+    </message>
+    <message>
+        <source>Smart Folders</source>
+        <translation>스마트 폴더</translation>
+    </message>
+    <message>
+        <source>Create custom Smart Folders to gather and view notes you have tagged.</source>
+        <translation>사용자 지정 스마트 폴더를 생성하여 태그를 지정한 메모를 모아 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Learn More…</source>
+        <translation>더 알아보기…</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>메모</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation>선택됨</translation>
+    </message>
+    <message>
+        <source>Unchecked</source>
+        <translation>선택 안 됨</translation>
+    </message>
+    <message>
+        <source>Column selection handle</source>
+        <translation>열 선택 핸들</translation>
+    </message>
+    <message>
+        <source>Row selection handle</source>
+        <translation>행 선택 핸들</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>펜</translation>
+    </message>
+    <message>
+        <source>Marker</source>
+        <translation>형광펜</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>지우개</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
+    </message>
+    <message>
+        <source>Attach File</source>
+        <translation>파일 첨부</translation>
+    </message>
+    <message>
+        <source>Markup</source>
+        <translation>마크업</translation>
+    </message>
+    <message>
+        <source>Writing Tools</source>
+        <translation>글쓰기 도구</translation>
+    </message>
 </context>
 </TS>

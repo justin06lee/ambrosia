@@ -421,5 +421,229 @@
         <source>after</source>
         <translation>후</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Reminder title</source>
+        <translation>미리 알림 제목</translation>
+    </message>
+    <message>
+        <source>All-day (HH:MM)</source>
+        <translation>하루 종일 (HH:MM)</translation>
+    </message>
+    <message>
+        <source>Open in Reminders</source>
+        <translation>미리 알림에서 열기</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>추가</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>Publish calendar</source>
+        <translation>캘린더 발행</translation>
+    </message>
+    <message>
+        <source>Publish calendar as:</source>
+        <translation>캘린더 발행 이름:</translation>
+    </message>
+    <message>
+        <source>Calendar name</source>
+        <translation>캘린더 이름</translation>
+    </message>
+    <message>
+        <source>Base URL:</source>
+        <translation>기본 URL:</translation>
+    </message>
+    <message>
+        <source>Login:</source>
+        <translation>로그인:</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>암호:</translation>
+    </message>
+    <message>
+        <source>Publish changes automatically</source>
+        <translation>변경사항 자동으로 발행</translation>
+    </message>
+    <message>
+        <source>Publish alerts</source>
+        <translation>알림 발행</translation>
+    </message>
+    <message>
+        <source>Publish titles and notes</source>
+        <translation>제목 및 메모 발행</translation>
+    </message>
+    <message>
+        <source>Publish attachments</source>
+        <translation>첨부 파일 발행</translation>
+    </message>
+    <message>
+        <source>Publish</source>
+        <translation>발행</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>실행 복귀</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>이름:</translation>
+    </message>
+    <message>
+        <source>Calendar color</source>
+        <translation>캘린더 색상</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>파란색</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>초록색</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>빨간색</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>주황색</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>분홍색</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>보라색</translation>
+    </message>
+    <message>
+        <source>Ignore alerts</source>
+        <translation>알림 무시</translation>
+    </message>
+    <message>
+        <source>Publish…</source>
+        <translation>발행…</translation>
+    </message>
+    <message>
+        <source>Subscribed Calendar</source>
+        <translation>구독한 캘린더</translation>
+    </message>
+    <message>
+        <source>Just now</source>
+        <translation>방금</translation>
+    </message>
+    <message>
+        <source>Subscribed to:</source>
+        <translation>구독 위치:</translation>
+    </message>
+    <message>
+        <source>Location:</source>
+        <translation>위치:</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>위치</translation>
+    </message>
+    <message>
+        <source>iCloud</source>
+        <translation>iCloud</translation>
+    </message>
+    <message>
+        <source>Remove:</source>
+        <translation>제거:</translation>
+    </message>
+    <message>
+        <source>Attachments</source>
+        <translation>첨부 파일</translation>
+    </message>
+    <message>
+        <source>Last updated:</source>
+        <translation>마지막 업데이트:</translation>
+    </message>
+    <message>
+        <source>Auto-refresh:</source>
+        <translation>자동 새로고침:</translation>
+    </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>자동 새로고침</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>안 함</translation>
+    </message>
+    <message>
+        <source>Every 5 minutes</source>
+        <translation>5분마다</translation>
+    </message>
+    <message>
+        <source>Every hour</source>
+        <translation>매시간</translation>
+    </message>
+    <message>
+        <source>Every day</source>
+        <translation>매일</translation>
+    </message>
+    <message>
+        <source>Every week</source>
+        <translation>매주</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>%1 보기</translation>
+    </message>
+    <message>
+        <source>Show Birthdays</source>
+        <translation>생일 보기</translation>
+    </message>
+    <message>
+        <source>US Holidays</source>
+        <translation>미국 공휴일</translation>
+    </message>
+    <message>
+        <source>Show US Holidays</source>
+        <translation>미국 공휴일 보기</translation>
+    </message>
+    <message>
+        <source>Show Scheduled Reminders</source>
+        <translation>예정된 미리 알림 보기</translation>
+    </message>
+    <message>
+        <source>Previous Month</source>
+        <translation>이전 달</translation>
+    </message>
+    <message>
+        <source>Next Month</source>
+        <translation>다음 달</translation>
+    </message>
 </context>
 </TS>

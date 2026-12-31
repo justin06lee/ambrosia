@@ -640,5 +640,197 @@
         <source>Favorite %1 Photos</source>
         <translation>사진 %1장 즐겨찾기</translation>
     </message>
+    <message>
+        <source>Playing in Picture in Picture</source>
+        <translation>화면 속 화면에서 재생 중</translation>
+    </message>
+    <message>
+        <source>Return to Window</source>
+        <translation>윈도우로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation>다듬기</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>일시 정지</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>재생</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>위치</translation>
+    </message>
+    <message>
+        <source>Playback Speed</source>
+        <translation>재생 속도</translation>
+    </message>
+    <message>
+        <source>Trim Video</source>
+        <translation>비디오 다듬기</translation>
+    </message>
+    <message>
+        <source>Picture in Picture</source>
+        <translation>화면 속 화면</translation>
+    </message>
+    <message>
+        <source>Disable Loop</source>
+        <translation>반복 끄기</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>소리 켬</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>소리 끔</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>음량</translation>
+    </message>
+    <message>
+        <source>ORIGINAL</source>
+        <translation>원본</translation>
+    </message>
+    <message>
+        <source>Live Text</source>
+        <translation>라이브 텍스트</translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation>스타일:</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>스타일</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>기본</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>클래식</translation>
+    </message>
+    <message>
+        <source>Technical</source>
+        <translation>기술</translation>
+    </message>
+    <message>
+        <source>Minimal</source>
+        <translation>미니멀</translation>
+    </message>
+    <message>
+        <source>%1 Contact Sheet Preview</source>
+        <translation>%1 밀착 인화지 미리보기</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>제목</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation>캡션</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>날짜</translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation>키워드</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>파일 이름</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>카메라</translation>
+    </message>
+    <message>
+        <source>Shutter Speed</source>
+        <translation>셔터 속도</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>조리개</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>초점 거리</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>플래시</translation>
+    </message>
+    <message>
+        <source>The original photos will not be adjusted.</source>
+        <translation>원본 사진은 조정되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>%1 day</source>
+        <translation>%1일</translation>
+    </message>
+    <message>
+        <source>%1 days</source>
+        <translation>%1일</translation>
+    </message>
+    <message>
+        <source>%1 hour</source>
+        <translation>%1시간</translation>
+    </message>
+    <message>
+        <source>%1 hours</source>
+        <translation>%1시간</translation>
+    </message>
+    <message>
+        <source>%1 minute</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1분</translation>
+    </message>
+    <message>
+        <source>The original photos will be adjusted by %1.</source>
+        <translation>원본 사진이 %1만큼 조정됩니다.</translation>
+    </message>
+    <message>
+        <source>Selected Photo</source>
+        <translation>선택한 사진</translation>
+    </message>
+    <message>
+        <source>Adjust date and time of selected photos</source>
+        <translation>선택한 사진의 날짜 및 시간 조정</translation>
+    </message>
+    <message>
+        <source>Original:</source>
+        <translation>원본:</translation>
+    </message>
+    <message>
+        <source>Adjusted:</source>
+        <translation>조정됨:</translation>
+    </message>
+    <message>
+        <source>Time Zone:</source>
+        <translation>시간대:</translation>
+    </message>
+    <message>
+        <source>Closest City:</source>
+        <translation>가장 가까운 도시:</translation>
+    </message>
+    <message>
+        <source>Revert</source>
+        <translation>복귀</translation>
+    </message>
 </context>
 </TS>

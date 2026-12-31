@@ -33,7 +33,7 @@ Item {
     property var locationOptions: ["On My Computer", "iCloud"]
     property bool removeAlerts: true
     property bool removeAttachments: false
-    property string lastUpdatedText: matchNib ? "<<do not localize>>" : "Never"
+    property string lastUpdatedText: matchNib ? "<<do not localize>>" : qsTr("Never")
     property string autoRefresh: "Every 15 minutes"
     property var refreshOptions: ["No", "Every 5 minutes", "Every 15 minutes", "Every hour", "Every day", "Every week"]
     property bool ignoreAlerts: true
@@ -59,13 +59,13 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(info, cb) {
-        headingText = (info && info.name) ? info.name : "Subscribed Calendar";
+        headingText = (info && info.name) ? info.name : qsTr("Subscribed Calendar");
         calendarName = (info && info.name) ? info.name : "";
         subscriptionUrl = (info && info.url) ? info.url : "";
         locationName = (info && info.location && info.location !== "On My Mac") ? info.location : "On My Computer";
         removeAlerts = info ? (info.removeAlerts !== false) : true;
         removeAttachments = info ? !!info.removeAttachments : false;
-        lastUpdatedText = (info && info.lastUpdated) ? info.lastUpdated : "Just now";
+        lastUpdatedText = (info && info.lastUpdated) ? info.lastUpdated : qsTr("Just now");
         autoRefresh = (info && info.autoRefresh) ? info.autoRefresh : "Every 15 minutes";
         ignoreAlerts = info ? (info.ignoreAlerts !== false) : true;
         swatchColor = (info && info.color) ? info.color : "#1b89f5";
@@ -213,7 +213,7 @@ Item {
             y: 38.5
             width: 122
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -289,7 +289,7 @@ Item {
             y: 71.5
             width: 122
             height: 16
-            text: "Subscribed to:"
+            text: qsTr("Subscribed to:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -343,7 +343,7 @@ Item {
             y: 108.5
             width: 122
             height: 16
-            text: "Location:"
+            text: qsTr("Location:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -366,8 +366,11 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Location"
-            items: sheet.locationOptions
+            accessibleLabel: qsTr("Location")
+            items: [
+                { text: qsTr("On My Computer"), value: "On My Computer" },
+                { text: qsTr("iCloud"), value: "iCloud" }
+            ]
             current: sheet.locationName
             onChosen: (v) => sheet.locationName = String(v || sheet.locationName)
         }
@@ -378,7 +381,7 @@ Item {
             y: 140.5
             width: 122
             height: 16
-            text: "Remove:"
+            text: qsTr("Remove:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -413,7 +416,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: "Alerts"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: qsTr("Alerts"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -444,7 +447,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: "Attachments"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: qsTr("Attachments"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -457,7 +460,7 @@ Item {
             y: 192.5
             width: 122
             height: 16
-            text: "Last updated:"
+            text: qsTr("Last updated:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -489,7 +492,7 @@ Item {
             y: 226.5
             width: 122
             height: 16
-            text: "Auto-refresh:"
+            text: qsTr("Auto-refresh:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -512,8 +515,15 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Auto-refresh"
-            items: sheet.refreshOptions
+            accessibleLabel: qsTr("Auto-refresh")
+            items: [
+                { text: qsTr("No"), value: "No" },
+                { text: qsTr("Every 5 minutes"), value: "Every 5 minutes" },
+                { text: qsTr("Every 15 minutes"), value: "Every 15 minutes" },
+                { text: qsTr("Every hour"), value: "Every hour" },
+                { text: qsTr("Every day"), value: "Every day" },
+                { text: qsTr("Every week"), value: "Every week" }
+            ]
             current: sheet.autoRefresh
             onChosen: (v) => sheet.autoRefresh = String(v || sheet.autoRefresh)
         }
@@ -543,7 +553,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: "Ignore alerts"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: qsTr("Ignore alerts"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -562,7 +572,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -585,7 +595,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

@@ -142,7 +142,7 @@ Rectangle {
         Label {
             x: 171.5 - width
             y: 51.5
-            text: "Name:"
+            text: qsTr("Name:")
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.matchNib ? (sheet.dark ? "#fbfbfb" : "#050505") : Look.text
@@ -182,7 +182,7 @@ Rectangle {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Name"
+                Accessible.name: qsTr("Name")
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
@@ -220,7 +220,7 @@ Rectangle {
             radius: 7
             color: colorMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             Accessible.role: Accessible.ComboBox
-            Accessible.name: "Color"
+            Accessible.name: qsTr("Color")
 
             Rectangle {
                 visible: !sheet.matchNib && sheet.tint !== ""
@@ -263,7 +263,7 @@ Rectangle {
         Label {
             x: 171.5 - width
             y: 83.5
-            text: "Description:"
+            text: qsTr("Description:")
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.matchNib ? (sheet.dark ? "#fbfbfb" : "#050505") : Look.text
@@ -337,7 +337,7 @@ Rectangle {
             height: 18
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
-            Accessible.name: "Ignore alerts"
+            Accessible.name: qsTr("Ignore alerts")
             Accessible.checked: sheet.ignoreAlerts
             Keys.onSpacePressed: (e) => { sheet.ignoreAlerts = !sheet.ignoreAlerts; e.accepted = true; }
 
@@ -375,7 +375,7 @@ Rectangle {
             Label {
                 x: 22
                 y: 0
-                text: "Ignore alerts"
+                text: qsTr("Ignore alerts")
                 font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.matchNib ? (sheet.dark ? "#e3e3e3" : "#343434") : Look.text
@@ -399,7 +399,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.matchNib ? "Publish..." : "Publish…"
+                text: sheet.matchNib ? "Publish..." : qsTr("Publish…")
                 color: sheet.dark ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -424,7 +424,7 @@ Rectangle {
                 color: cancelMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.dark ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.dark ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: cancelMouse; anchors.fill: parent; onClicked: sheet.finish(false) }
             }
             Rectangle {
@@ -432,7 +432,7 @@ Rectangle {
                 color: !sheet.activeControls ? (sheet.dark ? "#3b3a3a" : "#efefef") : (okMouse.pressed ? "#0066d6" : "#017aff")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e5e5e5" : "#262626"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e5e5e5" : "#262626"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: okMouse; anchors.fill: parent; onClicked: sheet.finish(true) }
             }
         }

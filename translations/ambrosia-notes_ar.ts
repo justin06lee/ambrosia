@@ -346,5 +346,197 @@
         <source>December</source>
         <translation>ديسمبر</translation>
     </message>
+    <message>
+        <source>work, travel (or empty = any #tag)</source>
+        <translation>عمل، سفر (أو فارغ = أي وسم #)</translation>
+    </message>
+    <message>
+        <source>Checklists</source>
+        <translation>قوائم الاختيار</translation>
+    </message>
+    <message>
+        <source>any / unchecked / checked</source>
+        <translation>أي / غير محدد / محدد</translation>
+    </message>
+    <message>
+        <source>Attachments</source>
+        <translation>المرفقات</translation>
+    </message>
+    <message>
+        <source>has attachments</source>
+        <translation>يحتوي على مرفقات</translation>
+    </message>
+    <message>
+        <source>Contains Text</source>
+        <translation>يحتوي على نص</translation>
+    </message>
+    <message>
+        <source>keyword or phrase</source>
+        <translation>كلمة مفتاحية أو عبارة</translation>
+    </message>
+    <message>
+        <source>Modified Within (days)</source>
+        <translation>تم التعديل خلال (أيام)</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>الاسم:</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>إعادة</translation>
+    </message>
+    <message>
+        <source>Make into Smart Folder</source>
+        <translation>تحويل إلى مجلد ذكي</translation>
+    </message>
+    <message>
+        <source>Organize using tags and other filters.</source>
+        <translation>نظّم باستخدام الوسوم والفلاتر الأخرى.</translation>
+    </message>
+    <message>
+        <source>Include notes matching</source>
+        <translation>تضمين الملاحظات المطابقة لـ</translation>
+    </message>
+    <message>
+        <source>Match mode</source>
+        <translation>وضع المطابقة</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <translation>الكل</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>أي</translation>
+    </message>
+    <message>
+        <source>of the following filters:</source>
+        <translation>من الفلاتر التالية:</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Why Tags?</source>
+        <translation>لماذا الوسوم؟</translation>
+    </message>
+    <message>
+        <source>Tags let you quickly and automatically organize notes.</source>
+        <translation>تتيح لك الوسوم تنظيم الملاحظات بسرعة وتلقائيًا.</translation>
+    </message>
+    <message>
+        <source>Just type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.</source>
+        <translation>فقط اكتب وسمك في أي مكان في نص الملاحظة. يمكنك إضافة عدة وسوم إلى ملاحظة لتصنيفها ضمن عدة مواضيع - مثل #أنشطة و#طبخ و#أطفال.</translation>
+    </message>
+    <message>
+        <source>You can use the tag browser or search bar to filter or find notes based on tags.</source>
+        <translation>يمكنك استخدام متصفح الوسوم أو شريط البحث لفلترة الملاحظات أو العثور عليها حسب الوسوم.</translation>
+    </message>
+    <message>
+        <source>Using Tags and Folders Together</source>
+        <translation>استخدام الوسوم والمجلدات معًا</translation>
+    </message>
+    <message>
+        <source>Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes.</source>
+        <translation>تعد المجلدات وسيلة رائعة لتنظيم ملاحظاتك في مجالات واسعة مثل العمل أو المشاريع الشخصية. وتعمل الوسوم بشكل أفضل للفئات الأكثر تحديدًا مثل #توظيف أو #ضرائب.</translation>
+    </message>
+    <message>
+        <source>Adding Tags</source>
+        <translation>إضافة الوسوم</translation>
+    </message>
+    <message>
+        <source>• Type #, then a keyword to create or use a tag in your note.</source>
+        <translation>• اكتب # ثم كلمة مفتاحية لإنشاء وسم أو استخدامه في ملاحظتك.</translation>
+    </message>
+    <message>
+        <source>• Look out for tag suggestions as you type.</source>
+        <translation>• انتبه لاقتراحات الوسوم أثناء الكتابة.</translation>
+    </message>
+    <message>
+        <source>The Tag Browser</source>
+        <translation>متصفح الوسوم</translation>
+    </message>
+    <message>
+        <source>Any tag you create is automatically added as a button in the tag browser.</source>
+        <translation>يتم تلقائيًا إضافة أي وسم تنشئه كزر في متصفح الوسوم.</translation>
+    </message>
+    <message>
+        <source>Just click one or more tag buttons to view tagged notes across all of your folders.</source>
+        <translation>ما عليك سوى النقر على زر وسم واحد أو أكثر لعرض الملاحظات الموسومة في جميع مجلداتك.</translation>
+    </message>
+    <message>
+        <source>You can also use the browser to add tags to a note. Just drag and drop a note onto a tag button.</source>
+        <translation>يمكنك أيضًا استخدام المتصفح لإضافة وسوم إلى ملاحظة. فقط اسحب الملاحظة وأفلتها على زر وسم.</translation>
+    </message>
+    <message>
+        <source>Smart Folders</source>
+        <translation>المجلدات الذكية</translation>
+    </message>
+    <message>
+        <source>Create custom Smart Folders to gather and view notes you have tagged.</source>
+        <translation>أنشئ مجلدات ذكية مخصصة لجمع الملاحظات التي وسمتها وعرضها.</translation>
+    </message>
+    <message>
+        <source>Learn More…</source>
+        <translation>معرفة المزيد…</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>ملاحظة</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation>محدد</translation>
+    </message>
+    <message>
+        <source>Unchecked</source>
+        <translation>غير محدد</translation>
+    </message>
+    <message>
+        <source>Column selection handle</source>
+        <translation>مقبض تحديد العمود</translation>
+    </message>
+    <message>
+        <source>Row selection handle</source>
+        <translation>مقبض تحديد الصف</translation>
+    </message>
+    <message>
+        <source>Pen</source>
+        <translation>قلم</translation>
+    </message>
+    <message>
+        <source>Marker</source>
+        <translation>قلم تمييز</translation>
+    </message>
+    <message>
+        <source>Eraser</source>
+        <translation>ممحاة</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+    <message>
+        <source>Attach File</source>
+        <translation>إرفاق ملف</translation>
+    </message>
+    <message>
+        <source>Markup</source>
+        <translation>التوصيف</translation>
+    </message>
+    <message>
+        <source>Writing Tools</source>
+        <translation>أدوات الكتابة</translation>
+    </message>
 </context>
 </TS>

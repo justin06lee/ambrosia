@@ -421,5 +421,229 @@
         <source>after</source>
         <translation>بعد</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Reminder title</source>
+        <translation>عنوان التذكير</translation>
+    </message>
+    <message>
+        <source>All-day (HH:MM)</source>
+        <translation>طوال اليوم (HH:MM)</translation>
+    </message>
+    <message>
+        <source>Open in Reminders</source>
+        <translation>فتح في التذكيرات</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>حفظ</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>إظهار</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>تجاهل</translation>
+    </message>
+    <message>
+        <source>Publish calendar</source>
+        <translation>نشر التقويم</translation>
+    </message>
+    <message>
+        <source>Publish calendar as:</source>
+        <translation>نشر التقويم باسم:</translation>
+    </message>
+    <message>
+        <source>Calendar name</source>
+        <translation>اسم التقويم</translation>
+    </message>
+    <message>
+        <source>Base URL:</source>
+        <translation>عنوان URL الأساسي:</translation>
+    </message>
+    <message>
+        <source>Login:</source>
+        <translation>تسجيل الدخول:</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>كلمة السر:</translation>
+    </message>
+    <message>
+        <source>Publish changes automatically</source>
+        <translation>نشر التغييرات تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Publish alerts</source>
+        <translation>نشر التنبيهات</translation>
+    </message>
+    <message>
+        <source>Publish titles and notes</source>
+        <translation>نشر العناوين والملاحظات</translation>
+    </message>
+    <message>
+        <source>Publish attachments</source>
+        <translation>نشر المرفقات</translation>
+    </message>
+    <message>
+        <source>Publish</source>
+        <translation>نشر</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>إعادة</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>الاسم:</translation>
+    </message>
+    <message>
+        <source>Calendar color</source>
+        <translation>لون التقويم</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>أزرق</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>أخضر</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>أحمر</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>برتقالي</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>وردي</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>أرجواني</translation>
+    </message>
+    <message>
+        <source>Ignore alerts</source>
+        <translation>تجاهل التنبيهات</translation>
+    </message>
+    <message>
+        <source>Publish…</source>
+        <translation>نشر…</translation>
+    </message>
+    <message>
+        <source>Subscribed Calendar</source>
+        <translation>تقويم مشترك فيه</translation>
+    </message>
+    <message>
+        <source>Just now</source>
+        <translation>الآن</translation>
+    </message>
+    <message>
+        <source>Subscribed to:</source>
+        <translation>مشترك في:</translation>
+    </message>
+    <message>
+        <source>Location:</source>
+        <translation>الموقع:</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>الموقع</translation>
+    </message>
+    <message>
+        <source>iCloud</source>
+        <translation>iCloud</translation>
+    </message>
+    <message>
+        <source>Remove:</source>
+        <translation>إزالة:</translation>
+    </message>
+    <message>
+        <source>Attachments</source>
+        <translation>المرفقات</translation>
+    </message>
+    <message>
+        <source>Last updated:</source>
+        <translation>آخر تحديث:</translation>
+    </message>
+    <message>
+        <source>Auto-refresh:</source>
+        <translation>التحديث التلقائي:</translation>
+    </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>التحديث التلقائي</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>لا</translation>
+    </message>
+    <message>
+        <source>Every 5 minutes</source>
+        <translation>كل 5 دقائق</translation>
+    </message>
+    <message>
+        <source>Every hour</source>
+        <translation>كل ساعة</translation>
+    </message>
+    <message>
+        <source>Every day</source>
+        <translation>كل يوم</translation>
+    </message>
+    <message>
+        <source>Every week</source>
+        <translation>كل أسبوع</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>Show %1</source>
+        <translation>إظهار %1</translation>
+    </message>
+    <message>
+        <source>Show Birthdays</source>
+        <translation>إظهار أعياد الميلاد</translation>
+    </message>
+    <message>
+        <source>US Holidays</source>
+        <translation>العطلات الأمريكية</translation>
+    </message>
+    <message>
+        <source>Show US Holidays</source>
+        <translation>إظهار العطلات الأمريكية</translation>
+    </message>
+    <message>
+        <source>Show Scheduled Reminders</source>
+        <translation>إظهار التذكيرات المجدولة</translation>
+    </message>
+    <message>
+        <source>Previous Month</source>
+        <translation>الشهر السابق</translation>
+    </message>
+    <message>
+        <source>Next Month</source>
+        <translation>الشهر التالي</translation>
+    </message>
 </context>
 </TS>

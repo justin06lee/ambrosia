@@ -14,7 +14,7 @@ Item {
     required property var window
     property bool dark: Look.dark
     property string editingId: ""
-    property string collectionName: "Unnamed Collection"
+    property string collectionName: qsTr("Unnamed Collection")
     property string matchMode: "all"
     // Mirror of rulesModel for external inspection/tests without driving the Repeater.
     property var rules: [{ field: "family", op: "is", value: "" }]
@@ -52,7 +52,7 @@ Item {
 
     function openNew() {
         editingId = "";
-        collectionName = "Unnamed Collection";
+        collectionName = qsTr("Unnamed Collection");
         matchMode = "all";
         loadRules([{ field: "family", op: "is", value: "" }]);
         visible = true;
@@ -64,7 +64,7 @@ Item {
         if (!sc)
             return;
         editingId = sc.id || "";
-        collectionName = sc.name || "Unnamed Collection";
+        collectionName = sc.name || qsTr("Unnamed Collection");
         matchMode = sc.match === "any" ? "any" : "all";
         const initial = (sc.rules && sc.rules.length > 0)
             ? sc.rules.map(r => ({ field: r.field || "family", op: r.op || "is", value: r.value || "" }))
@@ -109,7 +109,7 @@ Item {
     }
 
     function submit() {
-        const clean = collectionName.trim() || "Unnamed Collection";
+        const clean = collectionName.trim() || qsTr("Unnamed Collection");
         const payload = [];
         for (let i = 0; i < rulesModel.count; ++i) {
             const r = rulesModel.get(i);
@@ -184,9 +184,11 @@ Item {
 
         // Top row: "Collection name:" + focused text input
         Label {
-            x: 16
+            id: nameLbl
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: 19.5
-            text: "Collection name:"
+            text: qsTr("Collection name:")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
@@ -197,9 +199,11 @@ Item {
 
         Rectangle {
             id: nameBox
-            x: 125.5
+            anchors.left: nameLbl.right
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 16.5
             y: 15.5
-            width: 508
             height: 24
             radius: 5.5
             color: sheet.dark ? "#191818" : "#ffffff"
@@ -285,22 +289,25 @@ Item {
                 color: sheet.rowBg
 
                 PrefPopup {
-                    x: 6.5
+                    id: matchPop
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6.5
                     y: 9.5
                     width: 74
                     small: true
                     dark: sheet.dark
                     color: sheet.controlFill
                     textInset: 9
-                    items: [{ text: "All", value: "all" }, { text: "Any", value: "any" }]
+                    items: [{ text: qsTr("All"), value: "all" }, { text: qsTr("Any"), value: "any" }]
                     current: sheet.matchMode
                     onChosen: (v) => sheet.matchMode = v
                 }
 
                 Label {
-                    x: 88.5
+                    anchors.left: matchPop.right
+                    anchors.leftMargin: 8
                     y: 12.5
-                    text: "of the following are true"
+                    text: qsTr("of the following are true")
                     textFormat: Text.PlainText
                     font.pixelSize: 11
                     font.weight: 400
@@ -321,7 +328,7 @@ Item {
                     color: topAddTap.pressed ? sheet.controlPress : sheet.controlFill
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Add condition"
+                    Accessible.name: qsTr("Add condition")
                     Keys.onSpacePressed: sheet.addRuleAfter(rulesModel.count - 1)
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.addRuleAfter(rulesModel.count - 1); }
                     Shape {
@@ -401,7 +408,8 @@ Item {
 
                             PrefPopup {
                                 id: fieldPop
-                                x: 36.5
+                                anchors.left: parent.left
+                                anchors.leftMargin: 36.5
                                 y: 10
                                 width: 119
                                 small: true
@@ -426,7 +434,8 @@ Item {
 
                             PrefPopup {
                                 id: opPop
-                                x: fieldPop.x + fieldPop.width + 6
+                                anchors.left: fieldPop.right
+                                anchors.leftMargin: 6
                                 y: 10
                                 width: Math.max(69, implicitWidth - 18)
                                 small: true
@@ -532,7 +541,7 @@ Item {
                                 color: rmTap.pressed ? sheet.controlPress : sheet.controlFill
                                 activeFocusOnTab: visible
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Remove condition"
+                                Accessible.name: qsTr("Remove condition")
                                 Keys.onSpacePressed: sheet.removeRuleAt(ruleRow.index)
                                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.removeRuleAt(ruleRow.index); }
                                 Shape {
@@ -568,7 +577,7 @@ Item {
                                 color: addTap.pressed ? sheet.controlPress : sheet.controlFill
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.Button
-                                Accessible.name: "Add condition"
+                                Accessible.name: qsTr("Add condition")
                                 Keys.onSpacePressed: sheet.addRuleAfter(ruleRow.index)
                                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.addRuleAfter(ruleRow.index); }
                                 Shape {
@@ -623,20 +632,23 @@ Item {
 
         // Bottom buttons: Cancel (98×24) and OK (94×24)
         PushButton {
-            x: 434
+            anchors.right: okBtn.left
+            anchors.rightMargin: 8
             y: 359.5
             width: 98
             height: 24
-            text: "Cancel"
+            text: qsTr("Cancel")
             onSheet: true
             onClicked: sheet.dismiss()
         }
         PushButton {
-            x: 540
+            id: okBtn
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: 359.5
             width: 94
             height: 24
-            text: "OK"
+            text: qsTr("OK")
             primary: true
             onClicked: sheet.submit()
         }

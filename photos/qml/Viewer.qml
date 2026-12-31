@@ -314,7 +314,7 @@ Item {
             spacing: 10
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Playing in Picture in Picture"
+                text: qsTr("Playing in Picture in Picture")
                 font.pixelSize: 13
                 font.weight: 600
                 color: "white"
@@ -325,7 +325,7 @@ Item {
                 height: 26
                 radius: 13
                 color: retPipMa.pressed ? "#55ffffff" : retPipMa.containsMouse ? "#38ffffff" : "#26ffffff"
-                Label { anchors.centerIn: parent; text: "Return to Window"; font.pixelSize: 12; font.weight: 500; color: "white" }
+                Label { anchors.centerIn: parent; text: qsTr("Return to Window"); font.pixelSize: 12; font.weight: 500; color: "white" }
                 MouseArea {
                     id: retPipMa
                     anchors.fill: parent
@@ -457,7 +457,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 52; height: 24; radius: 12
             color: cancelTrimMa.pressed ? "#44ffffff" : "#26ffffff"
-            Label { anchors.centerIn: parent; text: "Cancel"; font.pixelSize: 11; color: "white" }
+            Label { anchors.centerIn: parent; text: qsTr("Cancel"); font.pixelSize: 11; color: "white" }
             MouseArea { id: cancelTrimMa; anchors.fill: parent; onClicked: viewer.trimming = false }
         }
         Rectangle {
@@ -466,7 +466,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 48; height: 24; radius: 12
             color: applyTrimMa.pressed ? "#d4b000" : "#ffd60a"
-            Label { anchors.centerIn: parent; text: "Trim"; font.pixelSize: 11; font.weight: 700; color: "#1c1c1e" }
+            Label { anchors.centerIn: parent; text: qsTr("Trim"); font.pixelSize: 11; font.weight: 700; color: "#1c1c1e" }
             MouseArea { id: applyTrimMa; anchors.fill: parent; onClicked: viewer.commitTrim() }
         }
     }
@@ -534,7 +534,7 @@ Item {
             id: play
             x: 4
             glyph: viewer.playing ? "pause" : "play"
-            name: viewer.playing ? "Pause" : "Play"
+            name: viewer.playing ? qsTr("Pause") : qsTr("Play")
             onPressed: viewer.togglePlay()
         }
         Time {
@@ -550,7 +550,7 @@ Item {
             width: remaining.x - 10 - x
             height: parent.height
             Accessible.role: Accessible.Slider
-            Accessible.name: "Position"
+            Accessible.name: qsTr("Position")
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
@@ -595,7 +595,7 @@ Item {
             width: 38
             height: 44
             Accessible.role: Accessible.Button
-            Accessible.name: "Playback Speed"
+            Accessible.name: qsTr("Playback Speed")
             Rectangle {
                 anchors.centerIn: parent
                 width: 34; height: 24; radius: 12
@@ -624,7 +624,7 @@ Item {
             width: 40
             height: 44
             Accessible.role: Accessible.Button
-            Accessible.name: "Trim Video"
+            Accessible.name: qsTr("Trim Video")
             Rectangle {
                 anchors.centerIn: parent
                 width: 36; height: 24; radius: 12
@@ -632,7 +632,7 @@ Item {
             }
             Label {
                 anchors.centerIn: parent
-                text: "Trim"
+                text: qsTr("Trim")
                 font.pixelSize: 11
                 font.weight: 600
                 color: viewer.trimming ? "#1c1c1e" : "white"
@@ -648,7 +648,7 @@ Item {
             id: pipBtn
             x: loopBtn.x - width
             glyph: "pip"
-            name: viewer.inPip ? "Exit Picture in Picture" : "Picture in Picture"
+            name: viewer.inPip ? qsTr("Exit Picture in Picture") : qsTr("Picture in Picture")
             lit: viewer.inPip
             onPressed: viewer.inPip ? viewer.window.exitPip() : viewer.enterPip()
         }
@@ -656,7 +656,7 @@ Item {
             id: loopBtn
             x: sound.x - width
             glyph: "repeat"
-            name: viewer.looping ? "Disable Loop" : "Loop Video"
+            name: viewer.looping ? qsTr("Disable Loop") : qsTr("Loop Video")
             lit: viewer.looping
             onPressed: {
                 Prefs.loopVideo = !Prefs.loopVideo;
@@ -667,7 +667,7 @@ Item {
             id: sound
             x: volTrack.x - width - 2
             glyph: viewer.muted || viewer.volume <= 0.001 ? "speakerOff" : "speaker"
-            name: viewer.muted ? "Unmute" : "Mute"
+            name: viewer.muted ? qsTr("Unmute") : qsTr("Mute")
             onPressed: {
                 viewer.muted = !viewer.muted;
                 viewer.stir();
@@ -681,7 +681,7 @@ Item {
             width: 56
             height: parent.height
             Accessible.role: Accessible.Slider
-            Accessible.name: "Volume"
+            Accessible.name: qsTr("Volume")
             readonly property real shownVol: viewer.muted ? 0 : viewer.volume
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -795,7 +795,7 @@ Item {
         Label {
             id: origLbl
             anchors.centerIn: parent
-            text: "ORIGINAL"
+            text: qsTr("ORIGINAL")
             font.pixelSize: 11
             font.weight: 600
             font.letterSpacing: 0.8
@@ -857,7 +857,7 @@ Item {
             Label {
                 id: subjLbl
                 anchors.centerIn: parent
-                text: "Copy Subject"
+                text: qsTr("Copy Subject")
                 font.pixelSize: 12
                 font.weight: 500
                 color: "#ffffff"
@@ -885,7 +885,7 @@ Item {
             Label {
                 id: ocrLbl
                 anchors.centerIn: parent
-                text: "Live Text"
+                text: qsTr("Live Text")
                 font.pixelSize: 12
                 font.weight: 500
                 color: "#ffffff"
