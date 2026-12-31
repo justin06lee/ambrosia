@@ -149,7 +149,8 @@ Item {
                 MouseArea { anchors.fill: parent; anchors.margins: -6; enabled: sizer.usable; onClicked: toolbar.window.zoomOut() }
             }
             Glyph {
-                x: parent.width - 9 - width
+                anchors.right: parent.right
+                anchors.rightMargin: 9
                 anchors.verticalCenter: parent.verticalCenter
                 name: "large"
                 size: 16

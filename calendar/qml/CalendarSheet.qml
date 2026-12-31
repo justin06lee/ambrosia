@@ -232,7 +232,8 @@ Rectangle {
                 color: sheet.tint
             }
             Canvas {
-                x: parent.width - 20
+                anchors.right: parent.right
+                anchors.rightMargin: 8
                 y: 4.5
                 width: 12
                 height: 15
@@ -439,7 +440,7 @@ Rectangle {
         // Pop-up color picker dropdown anchored beneath colorPop
         Rectangle {
             visible: sheet.colorMenuOpen
-            x: colorPop.x - 95
+            anchors.right: colorPop.right
             y: colorPop.y + colorPop.height + 4
             width: 136
             height: colorCol.implicitHeight + 10

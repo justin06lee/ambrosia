@@ -464,7 +464,7 @@ Item {
             }
 
             Rectangle {
-                x: parent.width - 27.5; y: 4; width: 23.5; height: 18; radius: 4.5
+                anchors.right: parent.right; anchors.rightMargin: 4; y: 4; width: 23.5; height: 18; radius: 4.5
                 color: sheet.comboBtnFill
                 Canvas {
                     anchors.fill: parent

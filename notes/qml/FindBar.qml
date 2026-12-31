@@ -99,7 +99,8 @@ Rectangle {
         Accessible.name: hint
         Glyph {
             visible: field.glyph !== ""
-            x: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             name: field.glyph
             size: 13
@@ -107,7 +108,8 @@ Rectangle {
         }
         Glyph {
             visible: field.glyph === "search"
-            x: 17.5
+            anchors.left: parent.left
+            anchors.leftMargin: 17.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
@@ -125,9 +127,12 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 24.5 : field.glyph !== "" ? 24 : 8
-            width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
+            anchors.left: parent.left
+            anchors.leftMargin: field.glyph === "search" ? 24.5 : field.glyph !== "" ? 24 : 8
+            anchors.right: parent.right
+            anchors.rightMargin: 8 + (clearBtn.visible ? 18 : 0) + (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: bar.dark ? 500 : 400
@@ -165,8 +170,10 @@ Rectangle {
             }
         }
         Label {
-            x: entry.x
+            anchors.left: entry.left
+            anchors.right: entry.right
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignLeft
             visible: entry.text === ""
             text: field.hint
             font.pixelSize: 11
@@ -176,7 +183,8 @@ Rectangle {
         Label {
             id: count
             visible: field.note !== ""
-            x: parent.width - width - (clearBtn.visible ? 24 : 8)
+            anchors.right: parent.right
+            anchors.rightMargin: clearBtn.visible ? 24 : 8
             anchors.verticalCenter: parent.verticalCenter
             text: field.note
             style: Theme.text.footnote
@@ -227,9 +235,11 @@ Rectangle {
 
     Field {
         id: search
-        x: 7
+        anchors.left: parent.left
+        anchors.leftMargin: 7
+        anchors.right: arrows.left
+        anchors.rightMargin: 7
         y: 5
-        width: arrows.x - x - 7
         height: 22
         hint: qsTr("Find")
         glyph: "search"
@@ -240,7 +250,8 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: doneButton.x - width - 8
+        anchors.right: doneButton.left
+        anchors.rightMargin: 8
         y: 6
         width: 32
         height: 20
@@ -328,7 +339,8 @@ Rectangle {
     }
     Rectangle {
         id: doneButton
-        x: (replaceCheck.visible ? replaceCheck.x : bar.width) - width - 8
+        anchors.right: replaceCheck.visible ? replaceCheck.left : parent.right
+        anchors.rightMargin: 8
         y: 6
         width: 47.5
         height: 20
@@ -355,7 +367,8 @@ Rectangle {
     Item {
         id: replaceCheck
         visible: bar.can
-        x: bar.width - 68
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         y: 6
         width: box.width + 5 + replaceLabel.implicitWidth
         height: 20
@@ -363,6 +376,7 @@ Rectangle {
         Accessible.name: "Replace"
         Rectangle {
             id: box
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             width: 14
             height: 14
@@ -379,7 +393,8 @@ Rectangle {
         }
         Label {
             id: replaceLabel
-            x: box.width + 4.5
+            anchors.left: box.right
+            anchors.leftMargin: 4.5
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("Replace")
             font.pixelSize: 11
@@ -395,9 +410,9 @@ Rectangle {
     Field {
         id: replace
         visible: bar.replacing && bar.can
-        x: 7
+        anchors.left: search.left
+        anchors.right: search.right
         y: 30
-        width: search.width
         height: 22
         hint: qsTr("Replace")
         onAccepted: bar.replaceOne()
@@ -406,7 +421,7 @@ Rectangle {
     Rectangle {
         id: replaceGroup
         visible: replace.visible
-        x: arrows.x
+        anchors.left: arrows.left
         y: 31
         width: 95.5
         height: 20

@@ -96,8 +96,10 @@ Item {
         color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
-            x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
-            width: parent.width - 32; elide: Text.ElideRight
+            anchors.left: parent.left; anchors.leftMargin: 12
+            anchors.right: parent.right; anchors.rightMargin: 20
+            anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+            elide: Text.ElideRight
             text: pop.value
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -105,7 +107,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 20; y: 4.5; width: 12; height: 15
+            anchors.right: parent.right; anchors.rightMargin: 8; y: 4.5; width: 12; height: 15
             property color chevInk: sheet.labelInk
             onChevInkChanged: requestPaint()
             onPaint: {

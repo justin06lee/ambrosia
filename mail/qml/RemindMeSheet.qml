@@ -304,8 +304,8 @@ Item {
             Rectangle { visible: root.dark; x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: "#2c2a2a" }
             Rectangle { x: 0; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
             Rectangle { visible: root.dark; x: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
-            Rectangle { x: parent.width - 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
-            Rectangle { visible: root.dark; x: parent.width - 1; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
+            Rectangle { anchors.right: parent.right; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
+            Rectangle { visible: root.dark; anchors.right: parent.right; anchors.rightMargin: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
             Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 0.5; color: root.dark ? "#3f3e3e" : "#c2c2c2" }
             Rectangle { x: 0; y: parent.height - 0.5; width: parent.width; height: 0.5; color: root.dark ? "#5d5b5b" : "#e0e0e0" }
 
@@ -324,7 +324,9 @@ Item {
 
             // Prev / Today / Next mini arrows
             Canvas {
-                x: parent.width - 40.5; y: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 5
+                y: 4
                 width: 35.5; height: 11
                 property color glyphColor: root.calWeekdayInk
                 onGlyphColorChanged: requestPaint()

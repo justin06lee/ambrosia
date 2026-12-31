@@ -214,8 +214,8 @@ PreferencesWindow {
                 helpTitle: qsTr("General Music Settings")
                 helpBody: "Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists."
             }
-            FlatButton { x: parent.width - 164; y: 303; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
-            FlatButton { x: parent.width - 86; y: 303; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 98; y: 303; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 20; y: 303; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 
@@ -358,8 +358,8 @@ PreferencesWindow {
                 helpTitle: qsTr("Playback Settings")
                 helpBody: "Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback."
             }
-            FlatButton { x: parent.width - 164; y: 405; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
-            FlatButton { x: parent.width - 86; y: 405; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 98; y: 405; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 20; y: 405; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 

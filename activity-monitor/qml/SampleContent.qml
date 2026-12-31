@@ -93,7 +93,8 @@ Rectangle {
 
         Canvas {
             id: chevronCanvas
-            x: parent.width - 16.5
+            anchors.right: parent.right
+            anchors.rightMargin: 6.5
             y: 4
             width: 10
             height: 12
@@ -213,7 +214,8 @@ Rectangle {
 
     // Right action buttons: Symbolicate… (505.5), Refresh (607), Save… (675.5).
     Rectangle {
-        x: parent.width - 244.5
+        anchors.right: parent.right
+        anchors.rightMargin: 151
         y: 9
         width: 93.5
         height: 20
@@ -240,7 +242,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: parent.width - 143
+        anchors.right: parent.right
+        anchors.rightMargin: 82.5
         y: 9
         width: 60.5
         height: 20
@@ -267,7 +270,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: parent.width - 74.5
+        anchors.right: parent.right
+        anchors.rightMargin: 20
         y: 9
         width: 54.5
         height: 20

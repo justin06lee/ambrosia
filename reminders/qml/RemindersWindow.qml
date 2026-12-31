@@ -1919,7 +1919,8 @@ Window {
             }
             Rectangle {
                 visible: pane.dragKeys.length > 1
-                x: parent.width - width - 5
+                anchors.right: parent.right
+                anchors.rightMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(18, count.implicitWidth + 10)
                 height: 18

@@ -433,7 +433,8 @@ Item {
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
                     Rectangle {
-                        x: Look.listDiscX
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listDiscX
                         anchors.verticalCenter: parent.verticalCenter
                         width: Look.listDisc
                         height: Look.listDisc
@@ -448,16 +449,20 @@ Item {
                         }
                     }
                     Label {
-                        x: Look.listTextX
-                        width: smartCnt.x - x - 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listTextX
+                        anchors.right: smartCnt.left
+                        anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: smartRow.modelData.name
                         color: sidebar.front ? Look.text : Look.textInactive
                     }
                     Label {
                         id: smartCnt
-                        x: parent.width - Look.listCountEnd - width
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.listCountEnd
                         anchors.verticalCenter: parent.verticalCenter
                         text: sidebar.window.customSmartCount(smartRow.modelData)
                         color: Look.second

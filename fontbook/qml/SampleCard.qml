@@ -71,7 +71,8 @@ Rectangle {
     }
     Glyph {
         visible: !card.styleCard && card.locked
-        x: parent.width - 18 - width
+        anchors.right: parent.right
+        anchors.rightMargin: 18
         y: 15
         name: "lock"
         size: 12

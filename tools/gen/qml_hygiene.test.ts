@@ -7154,4 +7154,74 @@ describe("QML runtime hygiene", () => {
         }
         expect(violations).toEqual([]);
     });
+
+    test("Round AGU: reachable app/kit Windows wire LayoutMirroring.enabled and zero trailing raw x: parent.width controls creep back", async () => {
+        const { scanReachability } = await import("../reachability");
+        const report = scanReachability(ROOT);
+        const dirs = [
+            "kit/", "files/qml/", "calendar/qml/", "reminders/qml/", "notes/qml/",
+            "preview-app/qml/", "photos/qml/", "mail/qml/", "messages/qml/",
+            "music/qml/", "activity-monitor/qml/", "disk-utility/qml/",
+            "fontbook/qml/", "calculator/qml/", "textedit/qml/",
+        ];
+        // Temporary allowlist for Round AGW (TextEdit) & Round AGX (Calculator ConvertDisplay).
+        const pendingWindowMirror = new Set([
+            "textedit/qml/EncodingsPanel.qml",
+            "textedit/qml/PropertiesPanel.qml",
+            "textedit/qml/SelectLinePanel.qml",
+            "textedit/qml/SettingsWindow.qml",
+            "textedit/qml/TablePanel.qml",
+        ]);
+        const rawXAllowlist = new Set([
+            // Physical LED dot on drawn external drive icon illustration.
+            "disk-utility/qml/DiskIcon.qml",
+            // Scheduled for Round AGW (TextEdit) & Round AGX (Calculator ConvertDisplay).
+            "calculator/qml/ConvertDisplay.qml",
+            "textedit/qml/EncodingsView.qml",
+            "textedit/qml/FindBar.qml",
+            "textedit/qml/PopUp.qml",
+            "textedit/qml/SizeField.qml",
+        ]);
+        const rawTrailingRe = /\bx\s*:\s*(?:parent|root|bar|banner|box|pane|button|row|card|container|btn|pill|sheet|dlg|win|window|field)\.width\s*-/;
+        const missingMirror: string[] = [];
+        const rawTrailing: string[] = [];
+        for (const rel of [...report.reachableSet].sort()) {
+            if (!rel.endsWith(".qml") || !dirs.some((d) => rel.startsWith(d))) continue;
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!pendingWindowMirror.has(rel)) {
+                // Every explicit `Window {` block in the file must wire LayoutMirroring.enabled
+                // (either on the Window itself or its root child inside its balanced block).
+                const windowStarts = [...src.matchAll(/^\s*Window\s*\{/gm)].map((m) => m.index ?? 0);
+                for (const start of windowStarts) {
+                    const braceOpen = src.indexOf("{", start);
+                    let depth = 0;
+                    let end = src.length;
+                    for (let i = braceOpen; i < src.length; i++) {
+                        if (src[i] === "{") depth++;
+                        else if (src[i] === "}") {
+                            depth--;
+                            if (depth === 0) { end = i + 1; break; }
+                        }
+                    }
+                    const block = src.slice(start, end);
+                    if (!block.includes("LayoutMirroring.enabled")) {
+                        const lineNo = src.slice(0, start).split("\n").length;
+                        missingMirror.push(`${rel}:${lineNo}: Window missing LayoutMirroring.enabled`);
+                    }
+                }
+            }
+            if (!rawXAllowlist.has(rel)) {
+                const lines = src.split("\n");
+                lines.forEach((line, idx) => {
+                    const t = line.trim();
+                    if (t.startsWith("//") || /^\s*Path/.test(line)) return;
+                    if (rawTrailingRe.test(line)) {
+                        rawTrailing.push(`${rel}:${idx + 1}: ${t}`);
+                    }
+                });
+            }
+        }
+        expect(missingMirror).toEqual([]);
+        expect(rawTrailing).toEqual([]);
+    });
 });

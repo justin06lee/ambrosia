@@ -107,7 +107,8 @@ Item {
         }
 
         Canvas {
-            x: parent.width - 19
+            anchors.right: parent.right
+            anchors.rightMargin: 5
             y: 5
             width: 14
             height: 14

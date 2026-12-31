@@ -97,8 +97,10 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12
-            width: parent.width - 34
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 22
             elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
@@ -111,7 +113,8 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 20
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             y: 4.5
             width: 12
             height: 15
