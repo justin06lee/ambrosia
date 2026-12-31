@@ -297,7 +297,8 @@ Controls.Popup {
                 }
                 Image {
                     visible: (row.modelData.icon ?? "") !== ""
-                    x: 9
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
                     anchors.verticalCenter: parent.verticalCenter
                     width: 16
                     height: 16
@@ -307,14 +308,17 @@ Controls.Popup {
                 Label {
                     id: label
                     visible: !row.separator && !row.tagRow
-                    x: menu.marks ? 31 : 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: menu.marks ? 31 : 14
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     text: row.modelData.text ?? ""
                     color: row.lit ? Theme.accent.fg : row.usable ? Theme.color.label.primary : Theme.color.label.tertiary
                 }
                 Glyph {
                     visible: row.modelData.submenu !== undefined
-                    x: parent.width - 20
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     name: "pathSeparator"
                     size: 12

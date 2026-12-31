@@ -46,6 +46,8 @@ Window {
 
     ProgressView {
         anchors.fill: parent
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         window: win
         jobsModel: FileOps.jobs
         onStop: (idx) => FileOps.jobs.stop(idx)

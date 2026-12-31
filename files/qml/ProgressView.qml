@@ -29,7 +29,8 @@ Rectangle {
             onActiveChanged: if (active && card.window && card.window.startSystemMove) card.window.startSystemMove()
         }
         TrafficLights {
-            x: 9
+            anchors.left: parent.left
+            anchors.leftMargin: 9
             y: 9
             window: card.window
             zoomEnabled: false
@@ -83,7 +84,8 @@ Rectangle {
                 // Crisp vector file-kind icon (x=23, y=18 -> window y=42, 22×28 pt),
                 // drawing Ambrosia's own marks for archives, folders, images, PDFs, audio, video, text, and plain documents.
                 Canvas {
-                    x: 23
+                    anchors.left: parent.left
+                    anchors.leftMargin: 23
                     y: 18
                     width: 22
                     height: 28
@@ -215,9 +217,12 @@ Rectangle {
 
                 // Operation title ("Copying “Archive.bin” to “DestVol”", x=62, y=10.5 -> window y=34.5, 11pt Regular).
                 Text {
-                    x: Finder.progressMargin
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.progressMargin
+                    anchors.right: parent.right
+                    anchors.rightMargin: 20
+                    horizontalAlignment: Text.AlignLeft
                     y: 10.5
-                    width: parent.width - x - 20
                     text: row.jobTitle
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
@@ -233,9 +238,11 @@ Rectangle {
                 // Progress bar track (x=62, y=28 -> window y=52, 309×8 pt, r=4).
                 Rectangle {
                     id: track
-                    x: Finder.progressMargin
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.progressMargin
+                    anchors.right: stop.left
+                    anchors.rightMargin: 9
                     y: 28
-                    width: stop.x - 9 - x
                     height: Finder.progressBar
                     radius: height / 2
                     color: Finder.progressTrack
@@ -269,7 +276,8 @@ Rectangle {
                 // Stop button (x=380, y=26.5 -> window y=50.5, 11×11 pt circle with crisp ×).
                 Rectangle {
                     id: stop
-                    x: parent.width - 13 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 13
                     y: track.y + track.height / 2 - height / 2
                     width: Finder.progressStop
                     height: width
@@ -301,9 +309,12 @@ Rectangle {
 
                 // Detail line ("1.69 GB of 2.52 GB – About 5 seconds", x=62, y=41.5 -> window y=65.5, 11pt).
                 Text {
-                    x: Finder.progressMargin
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.progressMargin
+                    anchors.right: parent.right
+                    anchors.rightMargin: 20
+                    horizontalAlignment: Text.AlignLeft
                     y: 41.5
-                    width: parent.width - x - 20
                     text: row.jobDetail
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
