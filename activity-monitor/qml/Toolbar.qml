@@ -33,7 +33,7 @@ Item {
         y: 9.5
         visible: width >= 60
         elide: Text.ElideRight
-        text: "Activity Monitor"
+        text: qsTr("Activity Monitor")
         style: Theme.text.headline
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive

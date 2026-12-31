@@ -813,7 +813,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
 
     test("Round AGP: Calculator localizes History date headers, delete confirmation, and UnitPicker categories with RTL-safe anchors", () => {
         const hist = readFileSync(join(ROOT, "calculator/qml/HistorySidebar.qml"), "utf8");
-        expect(hist).toContain('qsTr(row.modelData.heading ?? "")');
+        expect(hist).toContain('sidebar.localizeHeading(row.modelData.heading ?? "")');
         expect(hist).not.toContain("\n                x: 16\n                width: parent.width - 32");
         const picker = readFileSync(join(ROOT, "calculator/qml/UnitPicker.qml"), "utf8");
         expect(picker).toContain("LayoutMirroring.enabled:");
@@ -1424,5 +1424,57 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(mail).toContain('qsTr("All Drafts")');
         expect(mail).toContain('qsTr("Flagged")');
         expect(mail).toContain("localizeScheduledToast(");
+    });
+
+    test("Round AHP: core daily-app .mjs visible strings are localized at QML display sites and present 1:1 in KO & AR catalogs", () => {
+        expect(readFileSync(join(ROOT, "notes/qml/NoteList.qml"), "utf8")).toContain('qsTr("Locked Note")');
+        expect(readFileSync(join(ROOT, "notes/qml/NoteList.qml"), "utf8")).toContain('qsTr("No additional text")');
+        expect(readFileSync(join(ROOT, "notes/qml/NoteGallery.qml"), "utf8")).toContain('qsTr("No Notes")');
+        expect(readFileSync(join(ROOT, "notes/qml/Sidebar.qml"), "utf8")).toContain('qsTr("All On My Computer")');
+
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/Toolbar.qml"), "utf8")).toContain('qsTr("Activity Monitor")');
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/Table.qml"), "utf8")).toContain("localizeCell(");
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/Panel.qml"), "utf8")).toContain("localizeBatteryTime(");
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/MenuBar.qml"), "utf8")).toContain("qsTr(String(modelData.title");
+
+        expect(readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8")).toContain('qsTr("Every Day")');
+        expect(readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8")).toContain('qsTr("Every Year")');
+        expect(readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8")).toContain('qsTr("At time of event")');
+
+        expect(readFileSync(join(ROOT, "reminders/qml/InfoCard.qml"), "utf8")).toContain('qsTr("Every 3 Months")');
+        expect(readFileSync(join(ROOT, "reminders/qml/InfoCard.qml"), "utf8")).toContain('qsTr("Every 6 Months")');
+        expect(readFileSync(join(ROOT, "reminders/qml/ColumnsPane.qml"), "utf8")).toContain('qsTr("New Section")');
+        expect(readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8")).toContain("localizeInfo(");
+
+        expect(readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8")).toContain('qsTr("Not a number")');
+        expect(readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8")).toContain('qsTr("Clear History")');
+        expect(readFileSync(join(ROOT, "calculator/qml/HistorySidebar.qml"), "utf8")).toContain('qsTr("Previous 7 Days")');
+
+        expect(readFileSync(join(ROOT, "fontbook/qml/SmartCollectionSheet.qml"), "utf8")).toContain('qsTr("Family name")');
+        expect(readFileSync(join(ROOT, "fontbook/qml/SmartCollectionSheet.qml"), "utf8")).toContain('qsTr("Design style")');
+        expect(readFileSync(join(ROOT, "fontbook/qml/SamplesPane.qml"), "utf8")).toContain("formatStyles(");
+        expect(readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8")).toContain("formatTypefaces(");
+
+        expect(readFileSync(join(ROOT, "disk-utility/qml/Toolbar.qml"), "utf8")).toContain('qsTr("Disk Utility")');
+        expect(readFileSync(join(ROOT, "disk-utility/qml/DiskPage.qml"), "utf8")).toContain('qsTr("Zero KB")');
+        expect(readFileSync(join(ROOT, "disk-utility/qml/Sheets.qml"), "utf8")).toContain('qsTr("GUID Partition Map")');
+
+        const requiredByApp: Record<string, string[]> = {
+            notes: ["Locked Note", "New Note", "No additional text", "Locked", "All On My Computer", "Smart Folder", "Earlier"],
+            "activity-monitor": ["Process Name", "App Name", "Energy Impact", "Idle Wake Ups", "Yes", "No", "Fully Charged", "Kill (SIGKILL)"],
+            calendar: ["Every Day", "Every Week", "Every 2 Weeks", "Every Month", "Every Year", "At time of event", "Busy", "Free"],
+            reminders: ["Every 3 Months", "Every 6 Months", "New Section", "Weekdays", "Weekends", "5 minutes before", "Rest of %1"],
+            calculator: ["Clear History", "Previous 7 Days", "Not a number"],
+            fontbook: ["Family name", "Style name", "Design style", "Fixed Width", "Family Name", "Glyph Count"],
+            "disk-utility": ["Disk Utility", "Zero KB", "Free Space", "Not Supported", "Verified", "GUID Partition Map", "Master Boot Record"],
+        };
+        for (const [app, keys] of Object.entries(requiredByApp)) {
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${app}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${app}_ar.ts`)).map(e => e.source));
+            for (const k of keys) {
+                expect(ko.has(k), `${app} KO missing ${k}`).toBe(true);
+                expect(ar.has(k), `${app} AR missing ${k}`).toBe(true);
+            }
+        }
     });
 });

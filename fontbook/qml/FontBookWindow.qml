@@ -1059,7 +1059,7 @@ Window {
                         spacing: 8
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Book.typefacesText(win.listedFamilies.length)
+                            text: win.formatTypefaces(win.listedFamilies.length)
                             font.pixelSize: 11
                             color: Look.note
                         }

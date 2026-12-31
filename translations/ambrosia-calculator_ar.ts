@@ -105,5 +105,9 @@
         <source>Start Speaking</source>
         <translation>بدء النطق</translation>
     </message>
+    <message>
+        <source>Not a number</source>
+        <translation>ليس رقمًا</translation>
+    </message>
 </context>
 </TS>

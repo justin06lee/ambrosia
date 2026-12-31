@@ -1379,7 +1379,7 @@ Window {
         endSearch();
         const siblings = folderNames.filter(n => Logic.folderParent(n) === parentKey).map(Logic.folderLeaf);
         const suggested = Logic.freeName(siblings);
-        folderSheet.ask("New Subfolder", suggested, (wanted) => {
+        folderSheet.ask(qsTr("New Subfolder"), suggested, (wanted) => {
             const leaf = String(wanted).trim();
             const fault = Logic.subfolderFault(leaf, parentKey, folderNames);
             if (fault !== "") {
@@ -1440,7 +1440,9 @@ Window {
         if (!smart) {
             const fault = Logic.nameFault(cleanName, folderNames);
             if (fault !== "") {
-                reportSaveError(fault);
+                reportSaveError(fault === "A folder needs a name." ? qsTr("A folder needs a name.")
+                    : fault === "That name can’t be used." ? qsTr("That name can’t be used.")
+                    : fault === "That name is taken." ? qsTr("That name is taken.") : fault);
                 return;
             }
             if (!Store.createFolder(cleanName)) {

@@ -177,7 +177,7 @@ Item {
         y: Look.controlY + Look.control / 2 - height / 2 - 0.5
         visible: width >= 60
         elide: Text.ElideRight
-        text: "Disk Utility"
+        text: qsTr("Disk Utility")
         font.pixelSize: 15
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive

@@ -225,5 +225,201 @@
         <source>Clear</source>
         <translation>مسح</translation>
     </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>Every Day</source>
+        <translation>كل يوم</translation>
+    </message>
+    <message>
+        <source>Every Week</source>
+        <translation>كل أسبوع</translation>
+    </message>
+    <message>
+        <source>Every 2 Weeks</source>
+        <translation>كل أسبوعين</translation>
+    </message>
+    <message>
+        <source>Every Month</source>
+        <translation>كل شهر</translation>
+    </message>
+    <message>
+        <source>Every Year</source>
+        <translation>كل سنة</translation>
+    </message>
+    <message>
+        <source>At time of event</source>
+        <translation>وقت الحدث</translation>
+    </message>
+    <message>
+        <source>5 minutes before</source>
+        <translation>قبل 5 دقائق</translation>
+    </message>
+    <message>
+        <source>10 minutes before</source>
+        <translation>قبل 10 دقائق</translation>
+    </message>
+    <message>
+        <source>15 minutes before</source>
+        <translation>قبل 15 دقيقة</translation>
+    </message>
+    <message>
+        <source>30 minutes before</source>
+        <translation>قبل 30 دقيقة</translation>
+    </message>
+    <message>
+        <source>1 hour before</source>
+        <translation>قبل ساعة واحدة</translation>
+    </message>
+    <message>
+        <source>2 hours before</source>
+        <translation>قبل ساعتين</translation>
+    </message>
+    <message>
+        <source>1 day before</source>
+        <translation>قبل يوم واحد</translation>
+    </message>
+    <message>
+        <source>2 days before</source>
+        <translation>قبل يومين</translation>
+    </message>
+    <message>
+        <source>On day of event (9 AM)</source>
+        <translation>في يوم الحدث (9 ص)</translation>
+    </message>
+    <message>
+        <source>1 day before (9 AM)</source>
+        <translation>قبل يوم واحد (9 ص)</translation>
+    </message>
+    <message>
+        <source>2 days before (9 AM)</source>
+        <translation>قبل يومين (9 ص)</translation>
+    </message>
+    <message>
+        <source>1 week before</source>
+        <translation>قبل أسبوع واحد</translation>
+    </message>
+    <message>
+        <source>1 minute before</source>
+        <translation>قبل دقيقة واحدة</translation>
+    </message>
+    <message>
+        <source>%1 minutes before</source>
+        <translation>قبل %1 دقيقة</translation>
+    </message>
+    <message>
+        <source>1 minute after</source>
+        <translation>بعد دقيقة واحدة</translation>
+    </message>
+    <message>
+        <source>%1 minutes after</source>
+        <translation>بعد %1 دقيقة</translation>
+    </message>
+    <message>
+        <source>1 hour after</source>
+        <translation>بعد ساعة واحدة</translation>
+    </message>
+    <message>
+        <source>%1 hours before</source>
+        <translation>قبل %1 ساعة</translation>
+    </message>
+    <message>
+        <source>%1 hours after</source>
+        <translation>بعد %1 ساعة</translation>
+    </message>
+    <message>
+        <source>1 day after</source>
+        <translation>بعد يوم واحد</translation>
+    </message>
+    <message>
+        <source>%1 days before</source>
+        <translation>قبل %1 يوم</translation>
+    </message>
+    <message>
+        <source>%1 days after</source>
+        <translation>بعد %1 يوم</translation>
+    </message>
+    <message>
+        <source>1 week after</source>
+        <translation>بعد أسبوع واحد</translation>
+    </message>
+    <message>
+        <source>%1 weeks before</source>
+        <translation>قبل %1 أسبوع</translation>
+    </message>
+    <message>
+        <source>%1 weeks after</source>
+        <translation>بعد %1 أسبوع</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 دقائق</translation>
+    </message>
+    <message>
+        <source>15 minutes</source>
+        <translation>15 دقيقة</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 دقيقة</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>ساعة واحدة</translation>
+    </message>
+    <message>
+        <source>1 hour 30 minutes</source>
+        <translation>ساعة و30 دقيقة</translation>
+    </message>
+    <message>
+        <source>2 hours</source>
+        <translation>ساعتان</translation>
+    </message>
+    <message>
+        <source>Busy</source>
+        <translation>مشغول</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <translation>متفرغ</translation>
+    </message>
+    <message>
+        <source>Floating (Local)</source>
+        <translation>متغير (محلي)</translation>
+    </message>
+    <message>
+        <source>starts</source>
+        <translation>يبدأ</translation>
+    </message>
+    <message>
+        <source>ends</source>
+        <translation>ينتهي</translation>
+    </message>
+    <message>
+        <source>repeat</source>
+        <translation>التكرار</translation>
+    </message>
+    <message>
+        <source>alert</source>
+        <translation>تنبيه</translation>
+    </message>
+    <message>
+        <source>alert %1</source>
+        <translation>تنبيه %1</translation>
+    </message>
+    <message>
+        <source>calendar</source>
+        <translation>التقويم</translation>
+    </message>
+    <message>
+        <source>before</source>
+        <translation>قبل</translation>
+    </message>
+    <message>
+        <source>after</source>
+        <translation>بعد</translation>
+    </message>
 </context>
 </TS>

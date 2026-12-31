@@ -24,9 +24,19 @@ Item {
     readonly property int rows: Math.max(told?.left.length ?? 0, told?.right.length ?? 0)
     readonly property bool isRtl: LayoutMirroring.enabled
 
+    function localizeSize(text) {
+        const s = String(text ?? "");
+        if (s === "Zero KB") return qsTr("Zero KB");
+        if (s === "1 byte") return qsTr("1 byte");
+        const m = /^(\d+) bytes$/.exec(s);
+        if (m) return qsTr("%1 bytes").arg(m[1]);
+        return s;
+    }
     function localizeKind(text) {
         if (!text) return "";
         const s = String(text);
+        if (s === "Zero KB" || s === "1 byte" || /^\d+ bytes$/.test(s))
+            return localizeSize(s);
         if (s === "Logical Volume" || s === "Disk Image" || s === "Disk Image Volume")
             return qsTr(s);
         const m = s.match(/^(.+?)\s+(Internal|External)\s+Physical\s+(Disk|Volume)$/);
@@ -74,7 +84,9 @@ Item {
         horizontalAlignment: Text.AlignLeft
         y: Look.titleBase - baselineOffset
         elide: Text.ElideRight
-        text: page.told?.title ?? ""
+        text: page.told?.title === "Untitled" ? qsTr("Untitled")
+            : page.told?.title === "Disk Image Media" ? qsTr("Disk Image Media")
+            : (page.told?.title ?? "")
         textFormat: Text.PlainText
         font.pixelSize: 24
         font.weight: 700
@@ -119,7 +131,7 @@ Item {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -1
-            text: page.told?.capacity ?? ""
+            text: page.localizeSize(page.told?.capacity ?? "")
             font.pixelSize: 18
             font.weight: 400
             color: Look.note
@@ -275,7 +287,7 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 y: 26 - height / 2
                 elide: Text.ElideRight
-                text: modelData.text
+                text: page.localizeSize(modelData.text)
                 font.pixelSize: 11
                 font.weight: 400
                 color: Look.faint

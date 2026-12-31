@@ -262,5 +262,89 @@
         <source>Notes</source>
         <translation>메모</translation>
     </message>
+    <message>
+        <source>Locked Note</source>
+        <translation>잠긴 메모</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>잠김</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>All On My Computer</source>
+        <translation>나의 컴퓨터 전체</translation>
+    </message>
+    <message>
+        <source>Smart Folder</source>
+        <translation>스마트 폴더</translation>
+    </message>
+    <message>
+        <source>New Subfolder</source>
+        <translation>새로운 하위 폴더</translation>
+    </message>
+    <message>
+        <source>That name can’t be used.</source>
+        <translation>해당 이름은 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>That name is taken.</source>
+        <translation>이미 사용 중인 이름입니다.</translation>
+    </message>
+    <message>
+        <source>Incorrect password. Try again.</source>
+        <translation>암호가 올바르지 않습니다. 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>1월</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>2월</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>3월</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>4월</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>5월</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>6월</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>7월</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>8월</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>9월</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>10월</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>11월</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>12월</translation>
+    </message>
 </context>
 </TS>

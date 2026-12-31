@@ -56,6 +56,26 @@ Rectangle {
     property string imageEncryption: "none"
     property string imageFormat: "raw"
     property var onImage: null
+    function localizeScheme(name) {
+        if (name === "GUID Partition Map") return qsTr("GUID Partition Map");
+        if (name === "Master Boot Record") return qsTr("Master Boot Record");
+        if (name === "No partition map") return qsTr("No partition map");
+        return String(name ?? "");
+    }
+    function localizeTrouble(raw) {
+        const s = String(raw ?? "");
+        if (s === "") return "";
+        if (s === "Enter a size, such as 100 MB.")
+            return qsTr("Enter a size, such as 100 MB.");
+        let m = /^(.+) needs at least (.+)\.$/.exec(s);
+        if (m)
+            return qsTr("%1 needs at least %2.").arg(m[1]).arg(m[2]);
+        m = /^There isn’t enough room there: (.+) available\.$/.exec(s);
+        if (m)
+            return qsTr("There isn’t enough room there: %1 available.").arg(m[1]);
+        return s;
+    }
+
     readonly property double imageBytes: Logic.parseSize(sizeBox.input.text)
     readonly property string imageName: Logic.imageFile(saveBox.input.text)
     readonly property string imageTrouble: mode !== "image" ? "" : sizeBox.input.text.trim() === "" ? ""
@@ -594,7 +614,7 @@ Rectangle {
                 y: 170
                 width: 256
                 color: Look.formPush
-                items: Logic.schemes.map(entry => ({ text: entry.name, value: entry.key }))
+                items: Logic.schemes.map(entry => ({ text: sheets.localizeScheme(entry.name), value: entry.key }))
                 current: sheets.scheme
                 onChosen: (value) => sheets.scheme = value
             }
@@ -735,7 +755,7 @@ Rectangle {
                 small: true
                 color: Look.formPush
                 activeFocusOnTab: false
-                items: Logic.imageSchemes.map(entry => ({ text: entry.name, value: entry.key }))
+                items: Logic.imageSchemes.map(entry => ({ text: sheets.localizeScheme(entry.name), value: entry.key }))
                 current: sheets.imageScheme
                 onChosen: (value) => sheets.imageScheme = value
             }
@@ -762,7 +782,7 @@ Rectangle {
                 width: parent.width - 40
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                text: sheets.imageTrouble
+                text: sheets.localizeTrouble(sheets.imageTrouble)
                 style: Theme.text.footnote
                 color: Look.dark ? "#ff6961" : "#d70015"
             }

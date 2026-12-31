@@ -14,6 +14,41 @@ import "notes.mjs" as Logic
 Item {
     id: list
 
+    function localizeHeading(title) {
+        switch (String(title ?? "")) {
+        case "Pinned": return qsTr("Pinned");
+        case "Notes": return qsTr("Notes");
+        case "Today": return qsTr("Today");
+        case "Yesterday": return qsTr("Yesterday");
+        case "Previous 7 Days": return qsTr("Previous 7 Days");
+        case "Previous 30 Days": return qsTr("Previous 30 Days");
+        case "Earlier": return qsTr("Earlier");
+        case "January": return qsTr("January");
+        case "February": return qsTr("February");
+        case "March": return qsTr("March");
+        case "April": return qsTr("April");
+        case "May": return qsTr("May");
+        case "June": return qsTr("June");
+        case "July": return qsTr("July");
+        case "August": return qsTr("August");
+        case "September": return qsTr("September");
+        case "October": return qsTr("October");
+        case "November": return qsTr("November");
+        case "December": return qsTr("December");
+        default: return String(title ?? "");
+        }
+    }
+    function localizeTitle(title) {
+        if (title === "New Note") return qsTr("New Note");
+        if (title === "Locked Note") return qsTr("Locked Note");
+        return String(title ?? "");
+    }
+    function localizeSnippet(snippet) {
+        if (snippet === "No additional text") return qsTr("No additional text");
+        if (snippet === "Locked") return qsTr("Locked");
+        return String(snippet ?? "");
+    }
+
     required property var window
     readonly property bool front: window.looksActive
     readonly property bool keyed: view.activeFocus
@@ -294,7 +329,7 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: Look.listHeadingX
                     y: Look.listHeadingBase - baselineOffset
-                    text: cell.modelData.heading ? qsTr(cell.modelData.title) : ""
+                    text: cell.modelData.heading ? list.localizeHeading(cell.modelData.title) : ""
                     font.pixelSize: 15
                     font.weight: 700
                     color: Look.text
@@ -370,7 +405,7 @@ Item {
                     horizontalAlignment: Text.AlignLeft
                     y: Look.listNameBase - baselineOffset
                     elide: Text.ElideRight
-                    text: cell.modelData.heading ? "" : (cell.modelData.row.title === "New Note" ? qsTr("New Note") : cell.modelData.row.title)
+                    text: cell.modelData.heading ? "" : list.localizeTitle(cell.modelData.row.title)
                     font.pixelSize: 13
                     font.weight: 700
                     color: Look.text
@@ -392,7 +427,7 @@ Item {
                     horizontalAlignment: Text.AlignLeft
                     y: Look.listLineBase - baselineOffset
                     elide: Text.ElideRight
-                    text: cell.modelData.heading ? "" : (cell.modelData.row.snippet === "No additional text" ? qsTr("No additional text") : cell.modelData.row.snippet)
+                    text: cell.modelData.heading ? "" : list.localizeSnippet(cell.modelData.row.snippet)
                     style: Theme.text.callout
                     color: cell.chosen && list.front ? (Look.dark ? Qt.rgba(1, 1, 1, 0.80) : Qt.rgba(0, 0, 0, 0.56)) : Look.note
                 }
@@ -463,7 +498,7 @@ Item {
             y: Look.listHeadingBase - baselineOffset
             width: Math.max(0, parent.width - Look.listHeadingX - 44)
             elide: Text.ElideRight
-            text: list.held ? qsTr(list.held.title) : ""
+            text: list.held ? list.localizeHeading(list.held.title) : ""
             font.pixelSize: 15
             font.weight: 700
             color: Look.text

@@ -19,6 +19,41 @@ Item {
     readonly property int cardPreviewH: 132
     readonly property int cardGap: 18
 
+    function localizeHeading(title) {
+        switch (String(title ?? "")) {
+        case "Pinned": return qsTr("Pinned");
+        case "Notes": return qsTr("Notes");
+        case "Today": return qsTr("Today");
+        case "Yesterday": return qsTr("Yesterday");
+        case "Previous 7 Days": return qsTr("Previous 7 Days");
+        case "Previous 30 Days": return qsTr("Previous 30 Days");
+        case "Earlier": return qsTr("Earlier");
+        case "January": return qsTr("January");
+        case "February": return qsTr("February");
+        case "March": return qsTr("March");
+        case "April": return qsTr("April");
+        case "May": return qsTr("May");
+        case "June": return qsTr("June");
+        case "July": return qsTr("July");
+        case "August": return qsTr("August");
+        case "September": return qsTr("September");
+        case "October": return qsTr("October");
+        case "November": return qsTr("November");
+        case "December": return qsTr("December");
+        default: return String(title ?? "");
+        }
+    }
+    function localizeTitle(title) {
+        if (title === "New Note") return qsTr("New Note");
+        if (title === "Locked Note") return qsTr("Locked Note");
+        return String(title ?? "");
+    }
+    function localizeSnippet(snippet) {
+        if (snippet === "No additional text") return qsTr("No additional text");
+        if (snippet === "Locked") return qsTr("Locked");
+        return String(snippet ?? "");
+    }
+
     function take() {
         keys.forceActiveFocus();
     }
@@ -60,7 +95,7 @@ Item {
     Label {
         anchors.centerIn: parent
         visible: gallery.window.listed.length === 0
-        text: gallery.window.found ? "No Results" : "No Notes"
+        text: gallery.window.found ? qsTr("No Results") : qsTr("No Notes")
         font.pixelSize: 17
         color: Look.note
     }
@@ -163,7 +198,7 @@ Item {
 
                     Label {
                         visible: rowWrap.modelData.kind === "header"
-                        text: rowWrap.modelData.kind === "header" ? rowWrap.modelData.title : ""
+                        text: rowWrap.modelData.kind === "header" ? gallery.localizeHeading(rowWrap.modelData.title) : ""
                         font.pixelSize: 15
                         font.weight: 700
                         color: Look.text
@@ -222,7 +257,7 @@ Item {
                                         }
                                         Label {
                                             anchors.horizontalCenter: parent.horizontalCenter
-                                            text: "Locked"
+                                            text: qsTr("Locked")
                                             font.pixelSize: 11
                                             color: Look.note
                                         }
@@ -238,7 +273,7 @@ Item {
 
                                         Label {
                                             width: parent.width
-                                            text: cardItem.modelData.title
+                                            text: gallery.localizeTitle(cardItem.modelData.title)
                                             font.pixelSize: 12
                                             font.weight: 700
                                             elide: Text.ElideRight
@@ -246,7 +281,7 @@ Item {
                                         }
                                         Label {
                                             width: parent.width
-                                            text: cardItem.modelData.snippet
+                                            text: gallery.localizeSnippet(cardItem.modelData.snippet)
                                             font.pixelSize: 11
                                             wrapMode: Text.Wrap
                                             maximumLineCount: 4
@@ -284,7 +319,7 @@ Item {
                                     x: 2
                                     y: gallery.cardPreviewH + 6
                                     width: parent.width - 4
-                                    text: cardItem.modelData.title
+                                    text: gallery.localizeTitle(cardItem.modelData.title)
                                     font.pixelSize: 12
                                     font.weight: 600
                                     horizontalAlignment: Text.AlignHCenter
@@ -296,7 +331,7 @@ Item {
                                     y: gallery.cardPreviewH + 23
                                     width: parent.width - 4
                                     text: Logic.rowDate(gallery.window.dateOf(cardItem.modelData), gallery.window.now, App.hour24)
-                                        + (gallery.window.folder === Logic.everything && cardItem.modelData.folder ? (" · " + cardItem.modelData.folder) : "")
+                                        + (gallery.window.folder === Logic.everything && cardItem.modelData.folder ? (" · " + (cardItem.modelData.folder === Logic.home ? qsTr("Notes") : cardItem.modelData.folder)) : "")
                                     font.pixelSize: 11
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight

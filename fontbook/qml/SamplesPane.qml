@@ -167,7 +167,7 @@ Item {
                 width: parent.width - Look.pad - Look.padRight
                 window: pane.window
                 title: cell.modelData.family
-                subtitle: Book.stylesText(cell.modelData.styles.length)
+                subtitle: pane.window?.formatStyles ? pane.window.formatStyles(cell.modelData.styles.length) : Book.stylesText(cell.modelData.styles.length)
                 footer: pane.window.plain(cell.modelData).name
                 sample: Book.customLine(cell.modelData, pane.window.customSample)
                 family: cell.modelData.family

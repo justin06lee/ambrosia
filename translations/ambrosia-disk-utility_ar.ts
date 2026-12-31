@@ -445,5 +445,121 @@
         <source>Eject “%1”</source>
         <translation>إخراج "%1"</translation>
     </message>
+    <message>
+        <source>Disk Utility</source>
+        <translation>أداة القرص</translation>
+    </message>
+    <message>
+        <source>Zero KB</source>
+        <translation>صفر ك.ب</translation>
+    </message>
+    <message>
+        <source>Not Supported</source>
+        <translation>غير مدعوم</translation>
+    </message>
+    <message>
+        <source>Failing</source>
+        <translation>يتعطل</translation>
+    </message>
+    <message>
+        <source>Verified</source>
+        <translation>تم التحقق</translation>
+    </message>
+    <message>
+        <source>Disk Image</source>
+        <translation>صورة قرص</translation>
+    </message>
+    <message>
+        <source>Optical</source>
+        <translation>بصري</translation>
+    </message>
+    <message>
+        <source>Disk</source>
+        <translation>قرص</translation>
+    </message>
+    <message>
+        <source>Generic</source>
+        <translation>عام</translation>
+    </message>
+    <message>
+        <source>Encrypted</source>
+        <translation>مشفر</translation>
+    </message>
+    <message>
+        <source>GUID Partition Map</source>
+        <translation>خريطة تقسيم GUID</translation>
+    </message>
+    <message>
+        <source>Master Boot Record</source>
+        <translation>سجل الإقلاع الرئيسي</translation>
+    </message>
+    <message>
+        <source>No partition map</source>
+        <translation>بدون خريطة تقسيم</translation>
+    </message>
+    <message>
+        <source>Thunderbolt</source>
+        <translation>Thunderbolt</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>FireWire</source>
+        <translation>FireWire</translation>
+    </message>
+    <message>
+        <source>Secure Digital</source>
+        <translation>Secure Digital</translation>
+    </message>
+    <message>
+        <source>PCI-Express</source>
+        <translation>PCI-Express</translation>
+    </message>
+    <message>
+        <source>SATA</source>
+        <translation>SATA</translation>
+    </message>
+    <message>
+        <source>SCSI</source>
+        <translation>SCSI</translation>
+    </message>
+    <message>
+        <source>VirtIO</source>
+        <translation>VirtIO</translation>
+    </message>
+    <message>
+        <source>RAID</source>
+        <translation>RAID</translation>
+    </message>
+    <message>
+        <source>Enter a size, such as 100 MB.</source>
+        <translation>أدخل حجمًا مثل 100 MB.</translation>
+    </message>
+    <message>
+        <source>%1 needs at least %2.</source>
+        <translation>يتطلب %1 على الأقل %2.</translation>
+    </message>
+    <message>
+        <source>There isn’t enough room there: %1 available.</source>
+        <translation>لا توجد مساحة كافية هناك: المتوفر %1.</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>بايت واحد</translation>
+    </message>
+    <message>
+        <source>%1 bytes</source>
+        <translation>%1 بايت</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>بدون عنوان</translation>
+    </message>
+    <message>
+        <source>Disk Image Media</source>
+        <translation>وسائط صورة القرص</translation>
+    </message>
 </context>
 </TS>

@@ -210,5 +210,201 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
+    <message>
+        <source>Never</source>
+        <translation>안 함</translation>
+    </message>
+    <message>
+        <source>Hourly</source>
+        <translation>매시간</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>매일</translation>
+    </message>
+    <message>
+        <source>Weekdays</source>
+        <translation>주중</translation>
+    </message>
+    <message>
+        <source>Weekends</source>
+        <translation>주말</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>매주</translation>
+    </message>
+    <message>
+        <source>Biweekly</source>
+        <translation>격주</translation>
+    </message>
+    <message>
+        <source>Monthly</source>
+        <translation>매월</translation>
+    </message>
+    <message>
+        <source>Every 3 Months</source>
+        <translation>3개월마다</translation>
+    </message>
+    <message>
+        <source>Every 6 Months</source>
+        <translation>6개월마다</translation>
+    </message>
+    <message>
+        <source>Yearly</source>
+        <translation>매년</translation>
+    </message>
+    <message>
+        <source>5 minutes before</source>
+        <translation>5분 전</translation>
+    </message>
+    <message>
+        <source>15 minutes before</source>
+        <translation>15분 전</translation>
+    </message>
+    <message>
+        <source>30 minutes before</source>
+        <translation>30분 전</translation>
+    </message>
+    <message>
+        <source>1 hour before</source>
+        <translation>1시간 전</translation>
+    </message>
+    <message>
+        <source>2 hours before</source>
+        <translation>2시간 전</translation>
+    </message>
+    <message>
+        <source>1 day before</source>
+        <translation>1일 전</translation>
+    </message>
+    <message>
+        <source>2 days before</source>
+        <translation>2일 전</translation>
+    </message>
+    <message>
+        <source>1 week before</source>
+        <translation>1주 전</translation>
+    </message>
+    <message>
+        <source>1 month before</source>
+        <translation>1개월 전</translation>
+    </message>
+    <message>
+        <source>Monthly (Last Day)</source>
+        <translation>매월(마지막 날)</translation>
+    </message>
+    <message>
+        <source>Every %1 Hours</source>
+        <translation>%1시간마다</translation>
+    </message>
+    <message>
+        <source>Every %1 Days</source>
+        <translation>%1일마다</translation>
+    </message>
+    <message>
+        <source>Every %1 Weeks</source>
+        <translation>%1주마다</translation>
+    </message>
+    <message>
+        <source>Every %1 Months</source>
+        <translation>%1개월마다</translation>
+    </message>
+    <message>
+        <source>Every %1 Years</source>
+        <translation>%1년마다</translation>
+    </message>
+    <message>
+        <source>Every %1</source>
+        <translation>매 %1</translation>
+    </message>
+    <message>
+        <source>Rest of %1</source>
+        <translation>%1 남은 기간</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>1월</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>2월</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>3월</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>4월</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>5월</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>6월</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>7월</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>8월</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>9월</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>10월</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>11월</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>12월</translation>
+    </message>
+    <message>
+        <source>Produce</source>
+        <translation>농산물</translation>
+    </message>
+    <message>
+        <source>Dairy, Eggs &amp; Cheese</source>
+        <translation>유제품, 달걀 및 치즈</translation>
+    </message>
+    <message>
+        <source>Bakery &amp; Bread</source>
+        <translation>베이커리 및 빵</translation>
+    </message>
+    <message>
+        <source>Meat &amp; Seafood</source>
+        <translation>육류 및 해산물</translation>
+    </message>
+    <message>
+        <source>Frozen</source>
+        <translation>냉동식품</translation>
+    </message>
+    <message>
+        <source>Beverages</source>
+        <translation>음료</translation>
+    </message>
+    <message>
+        <source>Household</source>
+        <translation>생활용품</translation>
+    </message>
+    <message>
+        <source>Personal Care</source>
+        <translation>개인 위생용품</translation>
+    </message>
+    <message>
+        <source>Pantry</source>
+        <translation>식료품</translation>
+    </message>
 </context>
 </TS>
