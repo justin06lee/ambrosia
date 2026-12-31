@@ -100,7 +100,7 @@ Platform.MenuBar {
         title: qsTr("Controls")
         readonly property bool hasTracks: (Library.tracks && Library.tracks.length > 0) || Boolean(Library.currentTrack && Library.currentTrack.path)
         readonly property bool hasQueue: (Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)
-        Platform.MenuItem { text: Library.playing ? qsTr("Pause") : qsTr("Play"); shortcut: editMenu.field === null ? qsTr("Space") : ""; enabled: controlsMenu.hasTracks; onTriggered: Library.togglePlay() }
+        Platform.MenuItem { text: Library.playing ? qsTr("Pause") : qsTr("Play"); shortcut: editMenu.field === null ? "Space" : ""; enabled: controlsMenu.hasTracks; onTriggered: Library.togglePlay() }
         Platform.MenuItem { text: qsTr("Next"); shortcut: "Ctrl+Right"; enabled: controlsMenu.hasQueue; onTriggered: Library.next() }
         Platform.MenuItem { text: qsTr("Previous"); shortcut: "Ctrl+Left"; enabled: controlsMenu.hasQueue; onTriggered: Library.previous() }
         Platform.MenuSeparator {}

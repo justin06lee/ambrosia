@@ -971,4 +971,26 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>Show Binary</source>");
         }
     });
+
+    test("Round AGY: Music wires PlayerBar lyricsOpen/onToggleLyrics, keeps Space shortcut unlocalized, localizes Song Info & EQPresetsSheet, and anchors EQPresetsSheet for RTL", () => {
+        const bar = readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8");
+        expect(bar).not.toContain("playerBar.lyricsOpen = !playerBar.lyricsOpen");
+        const win = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        expect(win).toContain("lyricsOpen: win.lyricsOpen");
+        expect(win).toContain("onToggleLyrics:");
+        expect(win).toContain('qsTr("%1 Audio File")');
+        expect(win).toContain('qsTr("Unknown Album")');
+        const menu = readFileSync(join(ROOT, "music/qml/MenuBar.qml"), "utf8");
+        expect(menu).not.toContain('qsTr("Space")');
+        const eq = readFileSync(join(ROOT, "music/qml/EQPresetsSheet.qml"), "utf8");
+        expect(eq).toContain('qsTr("Rename...")');
+        expect(eq).toContain("anchors.rightMargin: 16.5");
+        expect(eq).not.toContain("x: 254;");
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-music_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>%1 Audio File</source>");
+            expect(ts).toContain("<source>Sample Rate</source>");
+            expect(ts).toContain("<source>Rename...</source>");
+        }
+    });
 });

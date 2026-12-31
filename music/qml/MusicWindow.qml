@@ -2012,8 +2012,8 @@ Window {
 
                         Text {
                             id: lyricText
-                            x: 16; width: parent.width - 32
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors { left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.text
                             textFormat: Text.PlainText
                             wrapMode: Text.WordWrap
@@ -2140,7 +2140,9 @@ Window {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 36; rightMargin: 36; bottomMargin: 16 }
                 z: 10
                 queueOpen: win.queueOpen
-                onToggleQueue: win.queueOpen = !win.queueOpen
+                lyricsOpen: win.lyricsOpen
+                onToggleQueue: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
+                onToggleLyrics: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
                 onGoToCurrent: win.goToCurrentSong()
             }
         }
@@ -2208,7 +2210,7 @@ Window {
                     spacing: 6
                     Text {
                         width: parent.width - 42
-                        text: miniView.hasTrack ? (miniView.track.title || "Untitled") : "Not Playing"
+                        text: miniView.hasTrack ? (miniView.track.title || qsTr("Untitled")) : qsTr("Not Playing")
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
@@ -2367,22 +2369,22 @@ Window {
                             width: parent.width - 82
                             spacing: 3
                             Text {
-                                width: parent.width; elide: Text.ElideRight
-                                text: win.infoTrack.title || "Untitled"
+                                width: parent.width; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight
+                                text: win.infoTrack.title || qsTr("Untitled")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
                                 color: Look.ink; renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width; elide: Text.ElideRight
-                                text: win.infoTrack.artist || "Unknown Artist"
+                                width: parent.width; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight
+                                text: win.infoTrack.artist || qsTr("Unknown Artist")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: Look.accent; renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width; elide: Text.ElideRight
-                                text: win.infoTrack.album || "Unknown Album"
+                                width: parent.width; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight
+                                text: win.infoTrack.album || qsTr("Unknown Album")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary; renderType: Text.NativeRendering
@@ -2394,16 +2396,16 @@ Window {
 
                     Repeater {
                         model: [
-                            { k: "Duration", v: App.formatTime(win.infoTrack.duration || 0) },
-                            { k: "Track", v: win.infoTrack.track > 0 ? String(win.infoTrack.track) : "—" },
-                            { k: "Year", v: win.infoTrack.year > 0 ? String(win.infoTrack.year) : "—" },
-                            { k: "Genre", v: win.infoTrack.genre || "—" },
-                            { k: "Kind", v: (win.infoTrack.format || "AUDIO") + " Audio File" },
-                            { k: "Bit Rate", v: win.infoTrack.bitrate > 0 ? (win.infoTrack.bitrate + " kbps") : "—" },
-                            { k: "Sample Rate", v: win.infoTrack.sampleRate > 0 ? ((win.infoTrack.sampleRate / 1000).toFixed(1) + " kHz") : "—" },
-                            { k: "Channels", v: win.infoTrack.channels === 2 ? "Stereo" : win.infoTrack.channels === 1 ? "Mono" : (win.infoTrack.channels > 0 ? String(win.infoTrack.channels) : "—") },
-                            { k: "Size", v: win.formatFileSize(win.infoTrack.fileSize) },
-                            { k: "Location", v: win.infoTrack.path || "" },
+                            { k: qsTr("Duration"), v: App.formatTime(win.infoTrack.duration || 0) },
+                            { k: qsTr("Track"), v: win.infoTrack.track > 0 ? String(win.infoTrack.track) : "—" },
+                            { k: qsTr("Year"), v: win.infoTrack.year > 0 ? String(win.infoTrack.year) : "—" },
+                            { k: qsTr("Genre"), v: win.infoTrack.genre || "—" },
+                            { k: qsTr("Kind"), v: qsTr("%1 Audio File").arg(win.infoTrack.format || "AUDIO") },
+                            { k: qsTr("Bit Rate"), v: win.infoTrack.bitrate > 0 ? (win.infoTrack.bitrate + " kbps") : "—" },
+                            { k: qsTr("Sample Rate"), v: win.infoTrack.sampleRate > 0 ? ((win.infoTrack.sampleRate / 1000).toFixed(1) + " kHz") : "—" },
+                            { k: qsTr("Channels"), v: win.infoTrack.channels === 2 ? qsTr("Stereo") : win.infoTrack.channels === 1 ? qsTr("Mono") : (win.infoTrack.channels > 0 ? String(win.infoTrack.channels) : "—") },
+                            { k: qsTr("Size"), v: win.formatFileSize(win.infoTrack.fileSize) },
+                            { k: qsTr("Location"), v: win.infoTrack.path || "" },
                         ]
                         Row {
                             required property var modelData
@@ -2418,6 +2420,7 @@ Window {
                             }
                             Text {
                                 width: parent.width - 98
+                                horizontalAlignment: Text.AlignLeft
                                 text: modelData.v
                                 textFormat: Text.PlainText
                                 elide: Text.ElideMiddle

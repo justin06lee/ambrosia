@@ -571,5 +571,22 @@
   <message><source>Place a matching .lrc or .txt lyrics file beside this song.</source><translation>이 노래 옆에 일치하는 .lrc 또는 .txt 가사 파일을 놓으십시오.</translation></message>
   <message><source>Untitled</source><translation>무제</translation></message>
   <message><source>Unknown Artist</source><translation>알 수 없는 아티스트</translation></message>
+  <message><source>Unknown Album</source><translation>알 수 없는 앨범</translation></message>
+  <message><source>Duration</source><translation>재생 시간</translation></message>
+  <message><source>Track</source><translation>트랙</translation></message>
+  <message><source>Year</source><translation>연도</translation></message>
+  <message><source>Genre</source><translation>장르</translation></message>
+  <message><source>Kind</source><translation>종류</translation></message>
+  <message><source>%1 Audio File</source><translation>%1 오디오 파일</translation></message>
+  <message><source>Bit Rate</source><translation>비트율</translation></message>
+  <message><source>Sample Rate</source><translation>샘플률</translation></message>
+  <message><source>Channels</source><translation>채널</translation></message>
+  <message><source>Stereo</source><translation>스테레오</translation></message>
+  <message><source>Mono</source><translation>모노</translation></message>
+  <message><source>Size</source><translation>크기</translation></message>
+  <message><source>Location</source><translation>위치</translation></message>
+  <message><source>Rename...</source><translation>이름 변경…</translation></message>
+  <message><source>Delete</source><translation>삭제</translation></message>
+  <message><source>Not Playing</source><translation>재생 중이 아님</translation></message>
 </context>
 </TS>

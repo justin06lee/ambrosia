@@ -393,8 +393,8 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Lyrics"
                 Accessible.checked: playerBar.lyricsOpen
-                Keys.onSpacePressed: (event) => { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
-                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
+                Keys.onSpacePressed: (event) => { playerBar.toggleLyrics(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } playerBar.toggleLyrics(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent; radius: 15
                     color: playerBar.lyricsOpen ? Look.accentSoft : (lyrMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
@@ -404,7 +404,7 @@ Item {
                     anchors.centerIn: parent; name: "lyrics"; width: 21; height: 21; strokeWidth: 1.65
                     color: playerBar.lyricsOpen ? Look.accent : (Look.dark ? "#ffffff" : "#000000")
                 }
-                MouseArea { id: lyrMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); } }
+                MouseArea { id: lyrMouse; anchors.fill: parent; hoverEnabled: true; onClicked: playerBar.toggleLyrics() }
             }
 
             Item {
