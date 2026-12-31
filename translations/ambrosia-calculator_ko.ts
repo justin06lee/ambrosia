@@ -90,5 +90,8 @@
   <message><source>Time</source><translation>시간</translation></message>
   <message><source>Volume</source><translation>부피</translation></message>
   <message><source>Weight</source><translation>무게</translation></message>
+  <message><source>All Clear</source><translation>모두 지우기</translation></message>
+  <message><source>Hide Binary</source><translation>2진수 가리기</translation></message>
+  <message><source>Show Binary</source><translation>2진수 보기</translation></message>
 </context>
 </TS>

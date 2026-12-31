@@ -953,4 +953,22 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>Not found</source>");
         }
     });
+
+    test("Round AGX: Calculator ConvertDisplay uses RTL-safe anchors and ProgrammerPanel/modeMenu/displayMenu localize binary/clear/history labels", () => {
+        const conv = readFileSync(join(ROOT, "calculator/qml/ConvertDisplay.qml"), "utf8");
+        expect(conv).toContain("anchors.rightMargin: 11.5");
+        expect(conv).not.toContain("x: parent.width - 11.5 - width");
+        expect(conv).not.toContain("x: parent.width - width");
+        const prog = readFileSync(join(ROOT, "calculator/qml/ProgrammerPanel.qml"), "utf8");
+        expect(prog).toContain('qsTr("Hide Binary") : qsTr("Show Binary")');
+        const win = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        expect(win).toContain('qsTr("Clear") : qsTr("All Clear")');
+        expect(win).toContain('qsTr("Hide History") : qsTr("Show History")');
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-calculator_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>All Clear</source>");
+            expect(ts).toContain("<source>Hide Binary</source>");
+            expect(ts).toContain("<source>Show Binary</source>");
+        }
+    });
 });

@@ -7169,8 +7169,6 @@ describe("QML runtime hygiene", () => {
         const rawXAllowlist = new Set([
             // Physical LED dot on drawn external drive icon illustration.
             "disk-utility/qml/DiskIcon.qml",
-            // Scheduled for Round AGX (Calculator ConvertDisplay).
-            "calculator/qml/ConvertDisplay.qml",
         ]);
         const rawTrailingRe = /\bx\s*:\s*(?:parent|root|bar|banner|box|pane|button|row|card|container|btn|pill|sheet|dlg|win|window|field)\.width\s*-/;
         const missingMirror: string[] = [];

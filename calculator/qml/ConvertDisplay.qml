@@ -69,7 +69,7 @@ Item {
         }
         Item {
             id: middle
-            x: unitButton.x + unitButton.width / 2
+            anchors.horizontalCenter: unitButton.horizontalCenter
             y: 18.5
             width: 1
             height: 1
@@ -77,7 +77,8 @@ Item {
         // The unit's sign and the chip beside it: one button.
         Item {
             id: unitButton
-            x: parent.width - 11.5 - width
+            anchors.right: parent.right
+            anchors.rightMargin: 11.5
             y: 34.5
             width: sign.implicitWidth + 5.5 + 11.5
             height: 13
@@ -86,6 +87,7 @@ Item {
 
             Text {
                 id: sign
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.unitOf(line.unit)?.symbol ?? ""
                 color: "#858381"
@@ -96,7 +98,7 @@ Item {
                 renderType: Text.NativeRendering
             }
             Rectangle {
-                x: parent.width - width
+                anchors.right: parent.right
                 y: 0
                 width: 11.5
                 height: 12.5

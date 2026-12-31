@@ -785,7 +785,7 @@ Window {
         Platform.MenuItem { text: qsTr("Programmer"); checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
         Platform.MenuItem { text: qsTr("Math Notes"); checkable: true; checked: win.mode === "mathnotes"; onTriggered: win.setMode("mathnotes") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.mathNotes; onTriggered: win.setConverting(!win.converting) }
+        Platform.MenuItem { text: qsTr("Convert"); checkable: true; checked: win.convert; enabled: !win.programmer && !win.mathNotes; onTriggered: win.setConverting(!win.converting) }
     }
     Platform.Menu {
         id: displayMenu
@@ -802,12 +802,12 @@ Window {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Speak Current Value"); onTriggered: win.speakCurrentValue() }
         Platform.MenuItem {
-            text: win.clearLabel === "C" ? "Clear" : "All Clear"
+            text: win.clearLabel === "C" ? qsTr("Clear") : qsTr("All Clear")
             onTriggered: win.press("ac")
         }
         Platform.MenuSeparator { visible: !win.programmer }
         Platform.MenuItem {
-            text: win.historyShown ? "Hide History" : "Show History"
+            text: win.historyShown ? qsTr("Hide History") : qsTr("Show History")
             visible: !win.programmer && !win.rpn
             onTriggered: win.historyShown = !win.historyShown
         }
