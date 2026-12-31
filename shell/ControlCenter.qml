@@ -19,7 +19,7 @@ import "focus_schedule.mjs" as FocusSched
 // on-states first, then fades the modules.
 Item {
     id: cc
-    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: Tr.isRtl
     LayoutMirroring.childrenInherit: true
 
     property bool open: false
@@ -1064,6 +1064,7 @@ Item {
 
             Row {
                 width: parent.width
+                height: 30
                 spacing: 8
 
                 Icon {

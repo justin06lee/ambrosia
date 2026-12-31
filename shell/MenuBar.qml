@@ -989,7 +989,7 @@ PanelWindow {
 
     Item {
     id: sliding
-    LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: Tr.isRtl
     LayoutMirroring.childrenInherit: true
     width: parent.width
     height: parent.height
