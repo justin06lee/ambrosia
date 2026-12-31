@@ -57,7 +57,7 @@ Item {
             elide: row.muted ? Text.ElideNone : Text.ElideRight
         }
         Label {
-            width: row.fromTop && row.value !== "" ? (row.width - (row.icon !== "" ? Look.navLabelX : Look.boxPadding) - Look.boxPadding - 44) : parent.width
+            width: parent.width
             horizontalAlignment: Text.AlignLeft
             visible: row.description !== ""
             text: row.description

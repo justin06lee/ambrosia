@@ -51,22 +51,28 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 glyph: "privacy"
                 tint: "blue"
                 size: 26
             }
             Column {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10.5
-                width: parent.width - x - Look.boxPadding
                 spacing: 1
                 Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Privacy")
                 }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
@@ -153,10 +159,20 @@ Page {
                 Column {
                     anchors.left: parent.left
                     anchors.leftMargin: 40.5
+                    anchors.right: chevron.left
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
-                    Label { text: row.modelData.name }
                     Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
+                        text: row.modelData.name
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                         text: page.summaryFor(row.modelData)
                         style: Theme.text.caption
                         color: Theme.color.label.secondary

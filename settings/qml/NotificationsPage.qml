@@ -36,21 +36,29 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 size: 26
                 glyph: "notifications"
                 tint: "red"
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                horizontalAlignment: Text.AlignLeft
                 y: 10.5
                 text: qsTr("Notifications")
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                horizontalAlignment: Text.AlignLeft
                 y: 28
-                width: parent.width - x - 10
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
                 wrapMode: Text.WordWrap

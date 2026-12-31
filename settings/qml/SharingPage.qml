@@ -29,14 +29,16 @@ Page {
         opacity: row.useSystemState ? 1.0 : 0.55
 
         PaneIcon {
-            x: 12.5
+            anchors.left: parent.left
+            anchors.leftMargin: 12.5
             anchors.verticalCenter: parent.verticalCenter
             size: Look.largeRowIcon
             glyph: row.glyph
             tint: row.tint
         }
         Label {
-            x: 52
+            anchors.left: parent.left
+            anchors.leftMargin: 52
             anchors.verticalCenter: parent.verticalCenter
             text: row.label
         }

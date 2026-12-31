@@ -1160,5 +1160,220 @@ You can show and hide Notification Center by clicking the clock in the menu bar.
     <message><source>Banners appear briefly; Alerts stay on screen until dismissed.</source><translation>تظهر الشعارات لفترة وجيزة؛ بينما تبقى التنبيهات على الشاشة حتى يتم إغلاقها.</translation></message>
     <message><source>Badge application icon</source><translation>وضع شارة على أيقونة التطبيق</translation></message>
     <message><source>Play sound for notification</source><translation>تشغيل صوت للإشعار</translation></message>
+    <message><source>Use keyboard shortcuts to zoom</source><translation>استخدام اختصارات لوحة المفاتيح للتكبير</translation></message>
+    <message><source>Toggle zoom: ⌥⌘8
+Zoom in: %1
+Zoom out: %2</source><translation>تبديل التكبير: ⌥⌘8
+تكبير: %1
+تصغير: %2</translation></message>
+    <message><source>Toggle zoom: ⌥⌘8
+Zoom in: ⌥⌘=
+Zoom out: ⌥⌘-</source><translation>تبديل التكبير: ⌥⌘8
+تكبير: ⌥⌘=
+تصغير: ⌥⌘-</translation></message>
+    <message><source>Use trackpad gesture to zoom</source><translation>استخدام إيماءة لوحة التعقب للتكبير</translation></message>
+    <message><source>Double-tap three fingers to toggle zoom
+Double-tap three fingers and drag to change zoom</source><translation>الضغط مرتين بثلاثة أصابع لتبديل التكبير
+الضغط مرتين بثلاثة أصابع والسحب لتغيير مستوى التكبير</translation></message>
+    <message><source>Use scroll gesture with modifier keys to zoom</source><translation>استخدام إيماءة التمرير مع مفاتيح التعديل للتكبير</translation></message>
+    <message><source>Modifier key for scroll gesture</source><translation>مفتاح التعديل لإيماءة التمرير</translation></message>
+    <message><source>⌃ Control</source><translation>⌃ Control</translation></message>
+    <message><source>⌥ Option</source><translation>⌥ Option</translation></message>
+    <message><source>⌘ Command</source><translation>⌘ Command</translation></message>
+    <message><source>Modifier key for scroll gesture: </source><translation>مفتاح التعديل لإيماءة التمرير: </translation></message>
+    <message><source>Zoom style</source><translation>نمط التكبير</translation></message>
+    <message><source>Full Screen</source><translation>ملء الشاشة</translation></message>
+    <message><source>Picture-in-Picture</source><translation>صورة داخل صورة</translation></message>
+    <message><source>Choose Display…</source><translation>اختيار الشاشة…</translation></message>
+    <message><source>Invert colors mode</source><translation>نمط عكس الألوان</translation></message>
+    <message><source>Classic only</source><translation>كلاسيكي فقط</translation></message>
+    <message><source>Dim flashing lights</source><translation>تعتيم الأضواء الوامضة</translation></message>
+    <message><source>Video content that depicts repeated flashing or strobing lights will be automatically dimmed.</source><translation>سيتم تعتيم محتوى الفيديو الذي يعرض أضواءً وامضة أو متقطعة متكررة تلقائيًا.</translation></message>
+    <message><source>Show window title icons</source><translation>إظهار أيقونات عنوان النافذة</translation></message>
+    <message><source>Display contrast</source><translation>تباين الشاشة</translation></message>
+    <message><source>Text</source><translation>النص</translation></message>
+    <message><source>Text size</source><translation>حجم النص</translation></message>
+    <message><source>Set your preferred reading size for supported apps and system features.</source><translation>عيّن حجم القراءة المفضل لديك للتطبيقات وميزات النظام المدعومة.</translation></message>
+    <message><source>Menu bar size</source><translation>حجم شريط القوائم</translation></message>
+    <message><source>Some apps or system features may need a log out for the changes to menu bar font size to take effect.</source><translation>قد تحتاج بعض التطبيقات أو ميزات النظام إلى تسجيل الخروج حتى تسري تغييرات حجم خط شريط القوائم.</translation></message>
+    <message><source>Pointer</source><translation>المؤشر</translation></message>
+    <message><source>Shake mouse pointer to locate</source><translation>هزّ مؤشر الماوس لتحديد موقعه</translation></message>
+    <message><source>Quickly move the mouse pointer back and forth to make it bigger.</source><translation>حرّك مؤشر الماوس ذهابًا وإيابًا بسرعة لجعله أكبر.</translation></message>
+    <message><source>Pointer size</source><translation>حجم المؤشر</translation></message>
+    <message><source>Color Filters</source><translation>فلاتر الألوان</translation></message>
+    <message><source>Color filters</source><translation>فلاتر الألوان</translation></message>
+    <message><source>Filter type</source><translation>نوع الفلتر</translation></message>
+    <message><source>Red/Green filter (Protanopia)</source><translation>فلتر أحمر/أخضر (عمى الأحمر)</translation></message>
+    <message><source>Green/Red filter (Deuteranopia)</source><translation>فلتر أخضر/أحمر (عمى الأخضر)</translation></message>
+    <message><source>Blue/Yellow filter (Tritanopia)</source><translation>فلتر أزرق/أصفر (عمى الأزرق)</translation></message>
+    <message><source>Auto-play animated images</source><translation>تشغيل الصور المتحركة تلقائيًا</translation></message>
+    <message><source>Prefer non-blinking cursor</source><translation>تفضيل مؤشر غير وامض</translation></message>
+    <message><source>Flash the screen when an alert sound occurs</source><translation>وميض الشاشة عند صدور صوت تنبيه</translation></message>
+    <message><source>Preview alert screen flash</source><translation>معاينة وميض شاشة التنبيه</translation></message>
+    <message><source>Test Screen Flash…</source><translation>اختبار وميض الشاشة…</translation></message>
+    <message><source>Play stereo audio as mono</source><translation>تشغيل صوت الستيريو كصوت أحادي</translation></message>
+    <message><source>Background Sounds</source><translation>أصوات الخلفية</translation></message>
+    <message><source>Background sounds</source><translation>أصوات الخلفية</translation></message>
+    <message><source>Plays background sounds to mask unwanted environmental noise. These sounds can minimize distractions, increase sense of focus, and help you cope with symptoms related to tinnitus.</source><translation>يشغّل أصوات خلفية لإخفاء الضوضاء البيئية غير المرغوب فيها. يمكن لهذه الأصوات تقليل التشتيت وزيادة التركيز والمساعدة في التخفيف من أعراض طنين الأذن.</translation></message>
+    <message><source>Background sound</source><translation>صوت الخلفية</translation></message>
+    <message><source>Rain</source><translation>مطر</translation></message>
+    <message><source>Choose…</source><translation>اختيار…</translation></message>
+    <message><source>Background sounds volume</source><translation>مستوى أصوات الخلفية</translation></message>
+    <message><source>Equalizer</source><translation>معادل الصوت</translation></message>
+    <message><source>Personalize your listening experience to minimize distractions.</source><translation>خصّص تجربة الاستماع لديك لتقليل التشتيت.</translation></message>
+    <message><source>Timer</source><translation>المؤقت</translation></message>
+    <message><source>Turn off background sounds when your computer is not in use</source><translation>إيقاف أصوات الخلفية عند عدم استخدام الكمبيوتر</translation></message>
+    <message><source>Turn off background sounds automatically with lock screen and screen saver modes.</source><translation>إيقاف أصوات الخلفية تلقائيًا مع نمطي شاشة القفل وشاشة التوقف.</translation></message>
+    <message><source>System volume can be adjusted in Sound settings.</source><translation>يمكن ضبط مستوى صوت النظام في إعدادات الصوت.</translation></message>
+    <message><source>Sound Settings…</source><translation>إعدادات الصوت…</translation></message>
+    <message><source>Headphone Accommodations</source><translation>تسهيلات سماعات الرأس</translation></message>
+    <message><source>Customize audio for supported headphones.</source><translation>خصّص الصوت لسماعات الرأس المدعومة.</translation></message>
+    <message><source>Full Keyboard Access</source><translation>الوصول الكامل بلوحة المفاتيح</translation></message>
+    <message><source>Full Keyboard Access allows the computer to be controlled with a keyboard. Use keyboard shortcuts to navigate through all controls and perform actions.</source><translation>يتيح الوصول الكامل بلوحة المفاتيح التحكم في الكمبيوتر باستخدام لوحة المفاتيح. استخدم اختصارات لوحة المفاتيح للتنقل بين جميع عناصر التحكم وتنفيذ الإجراءات.</translation></message>
+    <message><source>• To show help: Tab H
+• To move forward: Tab
+• To move backward: ⇧ Tab
+• To activate: Space
+• To move inside groups: ↑, ↓, ←, and →
+• To move to next item: ⌃ Tab
+• To move to previous item: ⌃ ⇧ Tab</source><translation>• لإظهار المساعدة: Tab H
+• للانتقال للأمام: Tab
+• للانتقال للخلف: ⇧ Tab
+• للتفعيل: Space
+• للتنقل داخل المجموعات: ↑ و↓ و← و→
+• للانتقال إلى العنصر التالي: ⌃ Tab
+• للانتقال إلى العنصر السابق: ⌃ ⇧ Tab</translation></message>
+    <message><source>Additional keyboard shortcuts can be set in Keyboard settings.</source><translation>يمكن تعيين اختصارات لوحة مفاتيح إضافية في إعدادات لوحة المفاتيح.</translation></message>
+    <message><source>Sticky Keys</source><translation>المفاتيح الثابتة</translation></message>
+    <message><source>Sticky Keys allows modifier keys to be set without having to hold the key down.</source><translation>تتيح المفاتيح الثابتة تعيين مفاتيح التعديل دون الحاجة إلى الضغط المستمر على المفتاح.</translation></message>
+    <message><source>Slow Keys</source><translation>المفاتيح البطيئة</translation></message>
+    <message><source>Slow Keys adjusts the amount of time between when a key is pressed and when it is activated.</source><translation>تضبط المفاتيح البطيئة المدة الزمنية بين الضغط على المفتاح وتفعيله.</translation></message>
+    <message><source>Accessibility Keyboard</source><translation>لوحة مفاتيح تسهيلات الاستخدام</translation></message>
+    <message><source>The Accessibility Keyboard lets you type and interact with Ambrosia without using a hardware keyboard.</source><translation>تتيح لك لوحة مفاتيح تسهيلات الاستخدام الكتابة والتفاعل مع Ambrosia دون استخدام لوحة مفاتيح فعلية.</translation></message>
+    <message><source>The Panel Editor allows you to customize the panels shown by Accessibility Keyboard.</source><translation>يتيح لك محرر اللوحات تخصيص اللوحات التي تعرضها لوحة مفاتيح تسهيلات الاستخدام.</translation></message>
+    <message><source>Mouse &amp; Trackpad</source><translation>الماوس ولوحة التعقب</translation></message>
+    <message><source>Double-click speed</source><translation>سرعة النقر المزدوج</translation></message>
+    <message><source>Spring-loading</source><translation>الفتح التلقائي عند السحب</translation></message>
+    <message><source>Spring-loading speed</source><translation>سرعة الفتح التلقائي</translation></message>
+    <message><source>Mouse Options…</source><translation>خيارات الماوس…</translation></message>
+    <message><source>Alternate Control Methods</source><translation>طرق التحكم البديلة</translation></message>
+    <message><source>Mouse Keys</source><translation>مفاتيح الماوس</translation></message>
+    <message><source>Allows the pointer to be controlled using the keyboard keys or number pad.</source><translation>يسمح بالتحكم في المؤشر باستخدام مفاتيح لوحة المفاتيح أو لوحة الأرقام.</translation></message>
+    <message><source>Alternate pointer actions</source><translation>إجراءات المؤشر البديلة</translation></message>
+    <message><source>Allows a switch or facial expression to be used in place of mouse buttons or pointer actions like left-click and right-click.</source><translation>يسمح باستخدام مفتاح أو تعبير وجه بدلًا من أزرار الماوس أو إجراءات المؤشر مثل النقر الأيسر والأيمن.</translation></message>
+    <message><source>Head pointer</source><translation>مؤشر الرأس</translation></message>
+    <message><source>Allows the pointer to be controlled using the movement of your head captured by a camera; requires an available camera.</source><translation>يسمح بالتحكم في المؤشر باستخدام حركة رأسك التي تلتقطها الكاميرا؛ يتطلب وجود كاميرا متوفرة.</translation></message>
+    <message><source>Use trackpad for dragging</source><translation>استخدام لوحة التعقب للسحب</translation></message>
+    <message><source>Tap, then touch again and move to drag. Needs Tap to click, in Trackpad.</source><translation>اضغط ثم المس مرة أخرى وحرّك للسحب. يتطلب تفعيل «الضغط للنقر» في لوحة التعقب.</translation></message>
+    <message><source>Dragging style</source><translation>نمط السحب</translation></message>
+    <message><source>Without Drag Lock</source><translation>بدون قفل السحب</translation></message>
+    <message><source>With Drag Lock</source><translation>مع قفل السحب</translation></message>
+    <message><source>Zoom Options</source><translation>خيارات التكبير</translation></message>
+    <message><source>Smooth images</source><translation>تنعيم الصور</translation></message>
+    <message><source>Zoom follows keyboard focus</source><translation>التكبير يتبع تركيز لوحة المفاتيح</translation></message>
+    <message><source>Ocean</source><translation>المحيط</translation></message>
+    <message><source>Stream</source><translation>جدول ماء</translation></message>
+    <message><source>Fire</source><translation>نار</translation></message>
+    <message><source>Night</source><translation>الليل</translation></message>
+    <message><source>Balanced Noise</source><translation>ضوضاء متوازنة</translation></message>
+    <message><source>Bright Noise</source><translation>ضوضاء ساطعة</translation></message>
+    <message><source>Dark Noise</source><translation>ضوضاء داكنة</translation></message>
+    <message><source>Balanced</source><translation>متوازن</translation></message>
+    <message><source>Warm</source><translation>دافئ</translation></message>
+    <message><source>Soft</source><translation>ناعم</translation></message>
+    <message><source>Crisp</source><translation>واضح</translation></message>
+    <message><source>15 minutes</source><translation>15 دقيقة</translation></message>
+    <message><source>1 hour</source><translation>ساعة واحدة</translation></message>
+    <message><source>2 hours</source><translation>ساعتان</translation></message>
+    <message><source>Keyboard Options</source><translation>خيارات لوحة المفاتيح</translation></message>
+    <message><source>Beep when a modifier key is set</source><translation>إصدار تنبيه صوتي عند تعيين مفتاح تعديل</translation></message>
+    <message><source>Display pressed keys on screen</source><translation>عرض المفاتيح المضغوطة على الشاشة</translation></message>
+    <message><source>Invert Colors</source><translation>عكس الألوان</translation></message>
+    <message><source>Increase Contrast</source><translation>زيادة التباين</translation></message>
+    <message><source>Reduce Transparency</source><translation>تقليل الشفافية</translation></message>
+    <message><source>Reduce Motion</source><translation>تقليل الحركة</translation></message>
+    <message><source>Vision</source><translation>الرؤية</translation></message>
+    <message><source>VoiceOver</source><translation>VoiceOver</translation></message>
+    <message><source>Hear descriptions of every item on the screen and control this computer using your keyboard or gestures.</source><translation>استمع إلى أوصاف كل عنصر على الشاشة وتحكم في هذا الكمبيوتر باستخدام لوحة المفاتيح أو الإيماءات.</translation></message>
+    <message><source>Hover Text</source><translation>النص عند التمرير</translation></message>
+    <message><source>Display a larger, high-resolution version of text under the pointer when pressing the activation key.</source><translation>عرض نسخة أكبر وعالية الدقة من النص أسفل المؤشر عند الضغط على مفتاح التفعيل.</translation></message>
+    <message><source>Read &amp; Speak</source><translation>القراءة والنطق</translation></message>
+    <message><source>Speak selected text, items under the pointer, or announcements aloud.</source><translation>نطق النص المحدد أو العناصر أسفل المؤشر أو الإعلانات بصوت مسموع.</translation></message>
+    <message><source>Audio Descriptions</source><translation>الأوصاف الصوتية</translation></message>
+    <message><source>Play audio descriptions of visual content in media when available.</source><translation>تشغيل الأوصاف الصوتية للمحتوى المرئي في الوسائط عند توفرها.</translation></message>
+    <message><source>Physical and Motor</source><translation>القدرة الحركية</translation></message>
+    <message><source>Voice Control</source><translation>التحكم بالصوت</translation></message>
+    <message><source>Navigate and interact with this computer using spoken commands.</source><translation>تنقل وتفاعل مع هذا الكمبيوتر باستخدام الأوامر الصوتية.</translation></message>
+    <message><source>Switch Control</source><translation>التحكم بالتبديل</translation></message>
+    <message><source>Control this computer using adaptive switches and scanning.</source><translation>تحكم في هذا الكمبيوتر باستخدام المفاتيح التكيفية والمسح.</translation></message>
+    <message><source>Touch</source><translation>اللمس</translation></message>
+    <message><source>Adjust touch and gesture accommodations for connected touch input devices.</source><translation>اضبط تسهيلات اللمس والإيماءات لأجهزة إدخال اللمس المتصلة.</translation></message>
+    <message><source>Hearing</source><translation>السمع</translation></message>
+    <message><source>Hearing Devices</source><translation>أجهزة السمع</translation></message>
+    <message><source>Pair and configure compatible Bluetooth hearing devices.</source><translation>أقرن أجهزة السمع المتوافقة عبر Bluetooth واضبط إعداداتها.</translation></message>
+    <message><source>RTT</source><translation>RTT</translation></message>
+    <message><source>Enable Real-Time Text (RTT) during voice calls.</source><translation>تمكين النص الفوري (RTT) أثناء المكالمات الصوتية.</translation></message>
+    <message><source>Subtitles and Captioning</source><translation>الترجمة والشرح المكتوب</translation></message>
+    <message><source>Prefer closed captions and SDH subtitles when available in media.</source><translation>تفضيل الشرح المكتوب وترجمات SDH عند توفرها في الوسائط.</translation></message>
+    <message><source>Live Captions</source><translation>الترجمة المباشرة</translation></message>
+    <message><source>Generate real-time captions for spoken audio on this computer.</source><translation>إنشاء ترجمة فورية للصوت المنطوق على هذا الكمبيوتر.</translation></message>
+    <message><source>Name Recognition</source><translation>التعرّف على الاسم</translation></message>
+    <message><source>Listen continuously for your name and alert you when it is spoken.</source><translation>الاستماع باستمرار لاسمك وتنبيهك عند نطقه.</translation></message>
+    <message><source>Speech</source><translation>النطق</translation></message>
+    <message><source>Live Speech</source><translation>النطق المباشر</translation></message>
+    <message><source>Type phrases to have them spoken aloud during calls or in-person conversations.</source><translation>اكتب عبارات ليتم نطقها بصوت مسموع أثناء المكالمات أو المحادثات الشخصية.</translation></message>
+    <message><source>Personal Voice</source><translation>الصوت الشخصي</translation></message>
+    <message><source>Create a synthesized voice stored locally on this computer for Live Speech.</source><translation>أنشئ صوتًا مصطنعًا محفوظًا محليًا على هذا الكمبيوتر لاستخدامه في النطق المباشر.</translation></message>
+    <message><source>Vocal Shortcuts</source><translation>الاختصارات الصوتية</translation></message>
+    <message><source>Assign custom spoken phrases to trigger actions and shortcuts.</source><translation>عيّن عبارات منطوقة مخصصة لتشغيل الإجراءات والاختصارات.</translation></message>
+    <message><source>Voice Assistant</source><translation>المساعد الصوتي</translation></message>
+    <message><source>Type requests instead of speaking and configure accessibility feedback.</source><translation>اكتب الطلبات بدلًا من التحدث واضبط استجابة تسهيلات الاستخدام.</translation></message>
+    <message><source>Choose accessibility features toggled by pressing Option-Command-F5.</source><translation>اختر ميزات تسهيلات الاستخدام التي يتم تبديلها بالضغط على Option-Command-F5.</translation></message>
+    <message><source>Personalize this computer in ways that work best for you with accessibility features for vision, hearing, motor, speech, and cognition.</source><translation>خصّص هذا الكمبيوتر بالطريقة الأنسب لك باستخدام ميزات تسهيلات الاستخدام للرؤية والسمع والحركة والنطق والإدراك.</translation></message>
+    <message><source>Speaking rate</source><translation>سرعة النطق</translation></message>
+    <message><source>System Voice</source><translation>صوت النظام</translation></message>
+    <message><source>Customize…</source><translation>تخصيص…</translation></message>
+    <message><source>Hello, this is Ambrosia system speech.</source><translation>مرحبًا، هذا هو صوت نظام Ambrosia.</translation></message>
+    <message><source>Allow the applications below to access your calendars.</source><translation>السماح للتطبيقات أدناه بالوصول إلى تقويماتك.</translation></message>
+    <message><source>Allow the applications below to access your contacts.</source><translation>السماح للتطبيقات أدناه بالوصول إلى جهات اتصالك.</translation></message>
+    <message><source>Allow the applications below to access files and folders in different locations.</source><translation>السماح للتطبيقات أدناه بالوصول إلى الملفات والمجلدات في مواقع مختلفة.</translation></message>
+    <message><source>Allow the applications below to administer your computer and access all files.</source><translation>السماح للتطبيقات أدناه بإدارة الكمبيوتر والوصول إلى جميع الملفات.</translation></message>
+    <message><source>Allow the applications below to access your Home data.</source><translation>السماح للتطبيقات أدناه بالوصول إلى بيانات المنزل.</translation></message>
+    <message><source>Allow the applications below to access Music, your video and music activity, and your media library.</source><translation>السماح للتطبيقات أدناه بالوصول إلى الموسيقى ونشاط الفيديو والموسيقى ومكتبة الوسائط.</translation></message>
+    <message><source>Allow the web browsers below to use passkeys stored on this computer.</source><translation>السماح لمتصفحات الويب أدناه باستخدام مفاتيح المرور المحفوظة على هذا الكمبيوتر.</translation></message>
+    <message><source>Allow the applications below to access your photos.</source><translation>السماح للتطبيقات أدناه بالوصول إلى صورك.</translation></message>
+    <message><source>Allow the applications below to access your camera.</source><translation>السماح للتطبيقات أدناه بالوصول إلى الكاميرا.</translation></message>
+    <message><source>Allow the applications below to access your microphone.</source><translation>السماح للتطبيقات أدناه بالوصول إلى الميكروفون.</translation></message>
+    <message><source>Allow the applications below to record the content of your screen and audio, even while using other apps.</source><translation>السماح للتطبيقات أدناه بتسجيل محتوى الشاشة والصوت حتى أثناء استخدام تطبيقات أخرى.</translation></message>
+    <message><source>Allow the applications below to access this resource.</source><translation>السماح للتطبيقات أدناه بالوصول إلى هذا المورد.</translation></message>
+    <message><source>No Items</source><translation>لا توجد عناصر</translation></message>
+    <message><source>1 app</source><translation>تطبيق واحد</translation></message>
+    <message><source>%1 apps</source><translation>%1 تطبيقات</translation></message>
+    <message><source>Privacy</source><translation>الخصوصية</translation></message>
+    <message><source>Control which apps can access your data, location, camera, and microphone, and manage safety protections.</source><translation>تحكم في التطبيقات التي يمكنها الوصول إلى بياناتك وموقعك والكاميرا والميكروفون، وأدر وسائل الحماية والأمان.</translation></message>
+    <message><source>Location Services: Not available</source><translation>خدمات الموقع: غير متوفرة</translation></message>
+    <message><source>Location Services</source><translation>خدمات الموقع</translation></message>
+    <message><source>%1: Not available</source><translation>%1: غير متوفر</translation></message>
+    <message><source>Analytics &amp; Improvements: Not available</source><translation>التحليلات والتحسينات: غير متوفرة</translation></message>
+    <message><source>Analytics &amp; Improvements</source><translation>التحليلات والتحسينات</translation></message>
+    <message><source>Advertising: Not available</source><translation>الإعلانات: غير متوفرة</translation></message>
+    <message><source>Advertising</source><translation>الإعلانات</translation></message>
+    <message><source>App Privacy Report: Not available</source><translation>تقرير خصوصية التطبيقات: غير متوفر</translation></message>
+    <message><source>App Privacy Report</source><translation>تقرير خصوصية التطبيقات</translation></message>
+    <message><source>Location Access Report: Not available</source><translation>تقرير الوصول إلى الموقع: غير متوفر</translation></message>
+    <message><source>Location Access Report</source><translation>تقرير الوصول إلى الموقع</translation></message>
+    <message><source>Allow applications from</source><translation>السماح بالتطبيقات من</translation></message>
+    <message><source>Disk Encryption</source><translation>تشفير القرص</translation></message>
+    <message><source>Background Security Improvements: Not available</source><translation>تحسينات الأمان في الخلفية: غير متوفرة</translation></message>
+    <message><source>Background Security Improvements</source><translation>تحسينات الأمان في الخلفية</translation></message>
+    <message><source>Lockdown Mode: Not available</source><translation>نمط المنع: غير متوفر</translation></message>
+    <message><source>Lockdown Mode</source><translation>نمط المنع</translation></message>
+    <message><source>Lockdown Mode is not available on this system. No additional app or feature restrictions are applied by this setting.</source><translation>نمط المنع غير متوفر على هذا النظام. لا يطبّق هذا الإعداد أي قيود إضافية على التطبيقات أو الميزات.</translation></message>
+    <message><source>Disk encryption</source><translation>تشفير القرص</translation></message>
+    <message><source>Whether the disk this system starts from is encrypted.</source><translation>ما إذا كان القرص الذي يبدأ منه هذا النظام مشفرًا.</translation></message>
+    <message><source>Active (%1)</source><translation>نشط (%1)</translation></message>
+    <message><source>Inactive (%1)</source><translation>غير نشط (%1)</translation></message>
+    <message><source>Not available (no firewall service installed)</source><translation>غير متوفر (لم يتم تثبيت خدمة جدار حماية)</translation></message>
+    <message><source>Require administrator password for system-wide settings</source><translation>طلب كلمة سر المسؤول لإعدادات النظام بالكامل</translation></message>
 </context>
 </TS>

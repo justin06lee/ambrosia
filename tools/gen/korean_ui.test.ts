@@ -1027,7 +1027,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(drifts).toEqual([]);
     });
 
-    test("Round AHA: zero missing static qsTr()/Tr.t()/Tr.fmt() keys across reachable kit/, shell/, and all 14 non-Settings apps", async () => {
+    test("Round AHA/AHD: zero missing static qsTr()/Tr.t()/Tr.fmt() keys across all 17 catalogs (reachable kit/, shell/, Settings, and all 14 other apps)", async () => {
         const { reachableSet } = scanReachability(ROOT);
         const reachable = [...reachableSet];
         const unescapeJs = (lit: string): string => lit.slice(1, -1).replace(
@@ -1055,6 +1055,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "photos": "ambrosia-photos",
             "preview-app": "ambrosia-preview",
             "reminders": "ambrosia-reminders",
+            "settings": "ambrosia-settings",
             "textedit": "ambrosia-textedit",
         };
         const kitKo = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ko.ts")).map(e => e.source));

@@ -439,12 +439,19 @@ Item {
             Column {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.boxPadding
+                anchors.right: parent.canHdr ? hdrSwitch.left : hdrUnavailable.left
+                anchors.rightMargin: 14
                 y: 11
-                width: (parent.canHdr ? hdrSwitch.x : hdrUnavailable.x) - x - 14
                 spacing: 1.5
-                Label { text: qsTr("High Dynamic Range") }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
+                    text: qsTr("High Dynamic Range")
+                }
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
+                    wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                     text: qsTr("Automatically adjust the display to show high dynamic range content.")
