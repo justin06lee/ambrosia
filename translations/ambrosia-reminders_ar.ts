@@ -125,5 +125,31 @@
   <message><source>Priority:</source><translation>الأولوية:</translation></message>
   <message><source>Keyword:</source><translation>الكلمة المفتاحية:</translation></message>
   <message><source>Optional text</source><translation>نص اختياري</translation></message>
+  <message><source>repeat</source><translation>التكرار</translation></message>
+  <message><source>early</source><translation>مبكرًا</translation></message>
+  <message><source>priority</source><translation>الأولوية</translation></message>
+  <message><source>list</source><translation>القائمة</translation></message>
+  <message><source>Delete Section</source><translation>حذف القسم</translation></message>
+  <message><source>Move to List</source><translation>نقل إلى قائمة</translation></message>
+  <message><source>Move to Section</source><translation>نقل إلى قسم</translation></message>
+  <message><source>Indent Reminder</source><translation>زيادة المسافة البادئة للتذكير</translation></message>
+  <message><source>Indent %1 Reminders</source><translation>زيادة المسافة البادئة لـ %1 من التذكيرات</translation></message>
+  <message><source>Outdent Reminder</source><translation>إنقاص المسافة البادئة للتذكير</translation></message>
+  <message><source>Outdent %1 Reminders</source><translation>إنقاص المسافة البادئة لـ %1 من التذكيرات</translation></message>
+  <message><source>Show Subtask</source><translation>إظهار المهمة الفرعية</translation></message>
+  <message><source>Show %1 Subtasks</source><translation>إظهار %1 من المهام الفرعية</translation></message>
+  <message><source>Hide Subtask</source><translation>إخفاء المهمة الفرعية</translation></message>
+  <message><source>Hide %1 Subtasks</source><translation>إخفاء %1 من المهام الفرعية</translation></message>
+  <message><source>Duplicate</source><translation>تكرار</translation></message>
+  <message><source>Duplicate %1 Reminders</source><translation>تكرار %1 من التذكيرات</translation></message>
+  <message><source>Cancel</source><translation>إلغاء</translation></message>
+  <message><source>Save</source><translation>حفظ</translation></message>
+  <message><source>Done</source><translation>تم</translation></message>
+  <message><source>Create List</source><translation>إنشاء قائمة</translation></message>
+  <message><source>1 reminder</source><translation>تذكير واحد</translation></message>
+  <message><source>%1 reminders</source><translation>%1 من التذكيرات</translation></message>
+  <message><source>No Templates Yet
+Choose File ▸ Save as Template… to turn any list into a reusable template.</source><translation>لا توجد قوالب بعد
+اختر ملف ▸ حفظ كقالب… لتحويل أي قائمة إلى قالب قابل لإعادة الاستخدام.</translation></message>
 </context>
 </TS>
