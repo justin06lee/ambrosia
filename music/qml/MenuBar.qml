@@ -89,9 +89,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Songs"); shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
         Platform.MenuItem { text: qsTr("Search"); shortcut: "Ctrl+5"; onTriggered: bar.win.go("search", "") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.win.sidebarShown ? qsTr("Hide Sidebar") : qsTr("Show Sidebar"); shortcut: "Ctrl+Alt+S"; enabled: !bar.win.miniPlayer; onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown }
-        Platform.MenuItem { text: bar.win.queueOpen ? qsTr("Hide Playing Next") : qsTr("Show Playing Next"); shortcut: "Ctrl+Alt+U"; onTriggered: { bar.win.queueOpen = !bar.win.queueOpen; if (bar.win.queueOpen) bar.win.lyricsOpen = false; } }
-        Platform.MenuItem { text: bar.win.lyricsOpen ? qsTr("Hide Lyrics") : qsTr("Show Lyrics"); shortcut: "Ctrl+Alt+L"; onTriggered: { bar.win.lyricsOpen = !bar.win.lyricsOpen; if (bar.win.lyricsOpen) bar.win.queueOpen = false; } }
+        Platform.MenuItem { text: bar.win.sidebarShown ? qsTr("Hide Sidebar") : qsTr("Show Sidebar"); shortcut: "Ctrl+Alt+S"; enabled: !bar.win.miniPlayer; onTriggered: bar.win.act("sidebar", () => { bar.win.sidebarShown = !bar.win.sidebarShown; }) }
+        Platform.MenuItem { text: bar.win.queueOpen ? qsTr("Hide Playing Next") : qsTr("Show Playing Next"); shortcut: "Ctrl+Alt+U"; onTriggered: bar.win.act("queue", () => bar.win.toggleQueue()) }
+        Platform.MenuItem { text: bar.win.lyricsOpen ? qsTr("Hide Lyrics") : qsTr("Show Lyrics"); shortcut: "Ctrl+Alt+L"; onTriggered: bar.win.act("lyrics", () => bar.win.toggleLyrics()) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? qsTr("Exit Full Screen") : qsTr("Enter Full Screen"); shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
@@ -106,25 +106,25 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Increase Volume"); shortcut: "Ctrl+Up"; onTriggered: Library.volume = Math.min(1, Library.volume + 0.1) }
         Platform.MenuItem { text: qsTr("Decrease Volume"); shortcut: "Ctrl+Down"; onTriggered: Library.volume = Math.max(0, Library.volume - 0.1) }
-        Platform.MenuItem { text: Library.muted ? qsTr("Unmute") : qsTr("Mute"); shortcut: "Ctrl+Alt+Down"; onTriggered: Library.muted = !Library.muted }
+        Platform.MenuItem { text: Library.muted ? qsTr("Unmute") : qsTr("Mute"); shortcut: "Ctrl+Alt+Down"; onTriggered: bar.win.act("mute", () => { Library.muted = !Library.muted; }) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: (Library.favorites, Library.isFavorite(Library.currentTrack.path || "")) ? qsTr("Undo Favorite") : qsTr("Favorite")
             shortcut: "Ctrl+Shift+L"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
-            onTriggered: bar.win.toggleFavoriteWithUndo(Library.currentTrack.path)
+            onTriggered: bar.win.act("favorite", () => bar.win.toggleFavoriteWithUndo(Library.currentTrack.path))
         }
         Platform.MenuItem {
             text: qsTr("Go to Current Song")
             shortcut: "Ctrl+L"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
-            onTriggered: bar.win.goToCurrentSong()
+            onTriggered: bar.win.act("goCurrent", () => bar.win.goToCurrentSong())
         }
         Platform.MenuItem {
             text: qsTr("Get Info")
             shortcut: "Ctrl+I"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
-            onTriggered: bar.win.openSongInfo(null)
+            onTriggered: bar.win.act("info", () => bar.win.openSongInfo(null))
         }
         Platform.MenuItem { text: qsTr("Clear Playing Next"); enabled: Library.queue.length > 0; onTriggered: Library.clearQueue() }
         Platform.MenuSeparator {}
@@ -148,12 +148,12 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; onTriggered: bar.win.showMinimized() }
         Platform.MenuItem { text: qsTr("Zoom"); onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.win.miniPlayer ? qsTr("Switch to Full Player") : qsTr("Switch to MiniPlayer"); shortcut: "Ctrl+Shift+M"; onTriggered: bar.win.toggleMiniPlayer() }
+        Platform.MenuItem { text: bar.win.miniPlayer ? qsTr("Switch to Full Player") : qsTr("Switch to MiniPlayer"); shortcut: "Ctrl+Shift+M"; onTriggered: bar.win.act("miniPlayer", () => bar.win.toggleMiniPlayer()) }
         Platform.MenuItem { text: qsTr("Keep MiniPlayer on Top"); checkable: true; checked: Prefs.keepMiniPlayerOnTop; onTriggered: Prefs.keepMiniPlayerOnTop = !Prefs.keepMiniPlayerOnTop }
-        Platform.MenuItem { text: bar.win.fullScreenPlayerOpen ? qsTr("Exit Full-Screen Player") : qsTr("Full-Screen Player"); shortcut: "Ctrl+Shift+F"; onTriggered: bar.win.toggleFullScreenPlayer() }
-        Platform.MenuItem { text: qsTr("Equalizer Presets…"); shortcut: "Ctrl+Alt+E"; onTriggered: bar.win.openEQPresets() }
+        Platform.MenuItem { text: bar.win.fullScreenPlayerOpen ? qsTr("Exit Full-Screen Player") : qsTr("Full-Screen Player"); shortcut: "Ctrl+Shift+F"; onTriggered: bar.win.act("fullScreen", () => bar.win.toggleFullScreenPlayer()) }
+        Platform.MenuItem { text: qsTr("Equalizer Presets…"); shortcut: "Ctrl+Alt+E"; onTriggered: bar.win.act("eq", () => bar.win.openEQPresets()) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.win.visualizerOpen ? qsTr("Hide Visualizer") : qsTr("Visualizer"); shortcut: "Ctrl+T"; onTriggered: bar.win.toggleVisualizer() }
+        Platform.MenuItem { text: bar.win.visualizerOpen ? qsTr("Hide Visualizer") : qsTr("Visualizer"); shortcut: "Ctrl+T"; onTriggered: bar.win.act("visualizer", () => bar.win.toggleVisualizer()) }
         Menu {
             title: qsTr("Visualizer Settings")
             Platform.MenuItem { text: qsTr("Nebula"); checkable: true; checked: bar.win.visualizerStyle === "nebula"; onTriggered: { bar.win.visualizerStyle = "nebula"; bar.win.visualizerOpen = true; } }

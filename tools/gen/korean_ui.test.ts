@@ -991,6 +991,15 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>%1 Audio File</source>");
             expect(ts).toContain("<source>Sample Rate</source>");
             expect(ts).toContain("<source>Rename...</source>");
+            expect(ts).toContain("<source>Play Now</source>");
+            expect(ts).toContain("<source>Remove from Playing Next</source>");
+            expect(ts).toContain("<source>Add a matching .lrc file alongside the audio file for time-synced lyrics.</source>");
         }
+        expect(win).toContain('function act(name, run)');
+        expect(win).toContain('win.act("lyrics", () => win.toggleLyrics())');
+        expect(win).toContain('id: floatingPlayer');
+        expect(win).toMatch(/id:\s*floatingPlayer[\s\S]{0,220}\bz:\s*20\b/);
+        expect(win).toContain('qsTr("Play Now")');
+        expect(win).toContain('qsTr("Remove from Playing Next")');
     });
 });
