@@ -17,19 +17,22 @@ Item {
     readonly property bool page: window.opened !== ""
     // Where the part over the views begins.
     readonly property real start: window.sidebarShown ? Look.sidebarWidth : 0
-    readonly property real titleX: back.visible ? back.x + Look.control + 12 : Math.max(start + Look.titleAfterSidebar, Look.sidebarButtonX + Look.control + 12)
+    readonly property real backMargin: Math.max(start + 8, Look.sidebarButtonX + Look.control + 8)
+    readonly property real titleX: back.visible ? backMargin + Look.control + 12 : Math.max(start + Look.titleAfterSidebar, Look.sidebarButtonX + Look.control + 12)
     readonly property bool roomy: width - titleX - tools.fixed - Look.searchWidth - Look.edge >= 120
 
     height: Look.toolbar
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
     // Floating circular Liquid Glass sidebar toggle capsule (matching macOS 26 Font Book).
     Capsule {
-        x: Look.sidebarButtonX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.sidebarButtonX
         y: (Look.toolbar - Look.control) / 2
         width: Look.control
         faceColor: Look.dark ? Look.capsule : "#f8f8f8"
@@ -43,7 +46,8 @@ Item {
     Capsule {
         id: back
         visible: toolbar.page
-        x: Math.max(toolbar.start + 8, Look.sidebarButtonX + Look.control + 8)
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.backMargin
         y: (Look.toolbar - Look.control) / 2
         width: Look.control
         ToolButton {
@@ -56,18 +60,22 @@ Item {
 
     Rectangle {
         visible: toolbar.window.view === "list" && !toolbar.page
-        x: toolbar.start
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.start
+        anchors.right: parent.right
         y: Look.toolbar - 0.5
-        width: parent.width - x
         height: 0.5
         color: Look.hairline
     }
 
     Label {
         id: title
-        x: toolbar.titleX
-        y: 11.5
-        width: Math.max(0, tools.x - x - 12)
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.titleX
+        anchors.right: tools.left
+        anchors.rightMargin: 12
+        horizontalAlignment: Text.AlignLeft
+        y: Theme.hasArabicScript(text) ? 9 : 11.5
         visible: width >= 60
         elide: Text.ElideRight
         text: toolbar.page ? toolbar.window.opened : qsTr(Book.sectionTitle(toolbar.window.section, Library.languages, toolbar.window.smartCollections))
@@ -77,9 +85,10 @@ Item {
     }
     Label {
         visible: title.visible
-        x: title.x
-        y: 27.5
-        width: title.width
+        anchors.left: title.left
+        anchors.right: title.right
+        horizontalAlignment: Text.AlignLeft
+        y: Theme.hasArabicScript(title.text) ? 31 : 27.5
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
         font.pixelSize: 11
@@ -145,8 +154,11 @@ Item {
                     visible: stylesBtn.activeFocus
                 }
                 Label {
-                    x: 8
-                    width: parent.width - 8 - 24
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 24
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: toolbar.window.openedFamily?.styles[toolbar.window.openedStyle]?.name ?? ""
@@ -154,7 +166,8 @@ Item {
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: parent.width - 23
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronUpDown"
                     size: 13
@@ -225,7 +238,7 @@ Item {
                 }
                 Glyph {
                     anchors.centerIn: parent
-                    name: qsTr("info")
+                    name: "info"
                     size: 21.5
                     color: toolbar.window.infoShown && toolbar.window.looksActive
                         ? Theme.accent.fg

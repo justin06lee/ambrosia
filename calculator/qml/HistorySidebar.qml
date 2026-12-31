@@ -58,7 +58,8 @@ Rectangle {
         z: 2
 
         Shape {
-            x: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             width: 12
             height: 12
@@ -73,7 +74,11 @@ Rectangle {
         }
         Text {
             visible: searchInput.text.length === 0
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            horizontalAlignment: Text.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             text: qsTr("Search History")
             color: "#7f7975"
@@ -83,8 +88,11 @@ Rectangle {
         }
         TextInput {
             id: searchInput
-            x: 24
-            width: parent.width - (text.length > 0 ? 44 : 30)
+            anchors.left: parent.left
+            anchors.leftMargin: 24
+            anchors.right: parent.right
+            anchors.rightMargin: text.length > 0 ? 22 : 6
+            horizontalAlignment: TextInput.AlignLeft
             anchors.verticalCenter: parent.verticalCenter
             text: sidebar.window.historyQuery
             color: "#ececeb"
@@ -196,7 +204,11 @@ Rectangle {
 
             Text {
                 visible: row.heading
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                horizontalAlignment: Text.AlignLeft
                 y: 1
                 height: 15
                 verticalAlignment: Text.AlignVCenter

@@ -28,18 +28,24 @@ Item {
             height: pane.pitch
 
             Text {
-                x: pane.leftPad
+                anchors.left: parent.left
+                anchors.leftMargin: pane.leftPad
+                anchors.right: valText.left
+                anchors.rightMargin: 6
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(Look.textSize)
+                font.letterSpacing: Theme.trackingFor(Look.textSize, text)
                 font.variableAxes: Theme.axesFor(Look.textSize)
                 color: row.modelData.bold ? (Look.dark ? "#ffffff" : "#000000") : Look.statText
                 renderType: Text.NativeRendering
             }
             Text {
+                id: valText
                 anchors.right: parent.right
                 anchors.rightMargin: pane.rightPad
                 anchors.verticalCenter: parent.verticalCenter
@@ -47,7 +53,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(Look.textSize)
+                font.letterSpacing: Theme.trackingFor(Look.textSize, text)
                 font.variableAxes: Theme.axesFor(Look.textSize)
                 font.features: ({ "tnum": 1 })
                 color: row.modelData.color ?? Look.statText

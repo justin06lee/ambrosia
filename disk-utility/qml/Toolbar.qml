@@ -19,7 +19,8 @@ Item {
     height: Look.toolbar
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
@@ -98,7 +99,8 @@ Item {
     // View: the sidebar's glyph and a chevron; a menu of what is listed.
     Item {
         id: view
-        x: toolbar.viewX
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.viewX
         width: Look.viewWidth
         height: Look.toolbar
         Capsule {
@@ -134,14 +136,16 @@ Item {
                     visible: viewBtn.activeFocus
                 }
                 Glyph {
-                    x: 8.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8.5
                     anchors.verticalCenter: parent.verticalCenter
-                    name: qsTr("sidebar")
+                    name: "sidebar"
                     size: 20
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 31
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
                     size: 10.5
@@ -165,9 +169,12 @@ Item {
         }
     }
     Label {
-        x: view.x + Look.viewWidth + Look.titleAfterView
+        anchors.left: view.right
+        anchors.leftMargin: Look.titleAfterView
+        anchors.right: tools.left
+        anchors.rightMargin: 12
+        horizontalAlignment: Text.AlignLeft
         y: Look.controlY + Look.control / 2 - height / 2 - 0.5
-        width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
         text: "Disk Utility"

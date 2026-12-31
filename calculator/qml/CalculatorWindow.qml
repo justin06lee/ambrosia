@@ -828,6 +828,8 @@ Window {
 
     Rectangle {
         id: frame
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: win.radius
         color: win.face
@@ -850,9 +852,12 @@ Window {
         HistorySidebar {
             id: historySidebar
             visible: win.sidebar
+            anchors.left: parent.left
             height: parent.height
-            topLeftRadius: win.radius
-            bottomLeftRadius: win.radius
+            topLeftRadius: frame.LayoutMirroring.enabled ? 0 : win.radius
+            bottomLeftRadius: frame.LayoutMirroring.enabled ? 0 : win.radius
+            topRightRadius: frame.LayoutMirroring.enabled ? win.radius : 0
+            bottomRightRadius: frame.LayoutMirroring.enabled ? win.radius : 0
             window: win
         }
 
@@ -860,7 +865,8 @@ Window {
         // Measured on macOS 26.6.2 Calculator: 14 pt lights at (19, 19), 9 pt gap (23 pt pitch).
         Row {
             id: lights
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 19
             spacing: 9
 
@@ -933,7 +939,8 @@ Window {
         // the chosen sum beside it while it is open), and the view's.
         RoundButton {
             visible: win.sidebar && win.chosenEntry >= 0
-            x: 132
+            anchors.left: parent.left
+            anchors.leftMargin: 132
             y: 8
             glyph: "trash"
             lit: win.looksActive
@@ -943,7 +950,8 @@ Window {
         }
         RoundButton {
             visible: !win.programmer && !win.rpn && !win.mathNotes
-            x: win.sidebar ? 176 : 96
+            anchors.left: parent.left
+            anchors.leftMargin: win.sidebar ? 176 : 96
             y: 8
             width: 36
             glyph: "sidebar"
@@ -953,7 +961,8 @@ Window {
             onClicked: win.historyShown = !win.historyShown
         }
         RoundButton {
-            x: parent.width - 44
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             y: 8
             glyph: "mode"
             lit: win.looksActive
@@ -970,10 +979,14 @@ Window {
         }
 
         // The display and the keys, beside the sidebar.
+        // Keep mathematical keypad and numeric display left-to-right (matching macOS Arabic Calculator),
+        // while placing the pane to the physical left of the mirrored right-hand History sidebar in RTL.
         Item {
             id: pane
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             visible: !win.mathNotes
-            x: win.side
+            x: frame.LayoutMirroring.enabled ? 0 : win.side
             width: win.wide
             height: parent.height
 
@@ -1255,54 +1268,64 @@ Window {
                 border.width: 1
                 border.color: "#797979"
                 Text {
-                    x: 22
+                    anchors.left: parent.left
+                    anchors.leftMargin: 22
+                    anchors.right: parent.right
+                    anchors.rightMargin: 22
+                    horizontalAlignment: Text.AlignLeft
                     y: 20
-                    width: 216
                     wrapMode: Text.WordWrap
                     text: History.deleteWords(win.chosen.length, win.history.length).title
                     color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 700
-                    lineHeight: 16
+                    lineHeight: Theme.hasArabicScript(text) ? 20 : 16
                     lineHeightMode: Text.FixedHeight
                 }
                 Text {
-                    x: 22
+                    anchors.left: parent.left
+                    anchors.leftMargin: 22
+                    anchors.right: parent.right
+                    anchors.rightMargin: 22
+                    horizontalAlignment: Text.AlignLeft
                     y: 62
                     text: qsTr("This action cannot be undone.")
                     color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    lineHeight: 16
+                    lineHeight: Theme.hasArabicScript(text) ? 20 : 16
                     lineHeightMode: Text.FixedHeight
                 }
-                Repeater {
-                    model: [{ text: "Cancel", x: 16, destructive: false, act: () => win.deleting = false },
-                            { text: History.deleteWords(win.chosen.length, win.history.length).button, x: 134, destructive: true, act: () => win.deleteEntry() }]
-                    Rectangle {
-                        id: answer
-                        required property var modelData
-                        x: modelData.x
-                        y: 94
-                        width: 110
-                        height: 28
-                        radius: 14
-                        color: answerArea.pressed ? "#646464" : "#565656"
-                        Accessible.role: Accessible.Button
-                        Accessible.name: modelData.text
-                        Text {
-                            anchors.centerIn: parent
-                            text: answer.modelData.text
-                            color: answer.modelData.destructive ? "#ff453a" : "white"
-                            font.family: Theme.uiFont
-                            font.pixelSize: 13
-                            font.weight: 500
-                        }
-                        MouseArea {
-                            id: answerArea
-                            anchors.fill: parent
-                            onClicked: answer.modelData.act()
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 94
+                    spacing: 8
+                    Repeater {
+                        model: [{ text: qsTr("Cancel"), destructive: false, act: () => win.deleting = false },
+                                { text: History.deleteWords(win.chosen.length, win.history.length).button, destructive: true, act: () => win.deleteEntry() }]
+                        Rectangle {
+                            id: answer
+                            required property var modelData
+                            width: 110
+                            height: 28
+                            radius: 14
+                            color: answerArea.pressed ? "#646464" : "#565656"
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.text
+                            Text {
+                                anchors.centerIn: parent
+                                text: answer.modelData.text
+                                color: answer.modelData.destructive ? "#ff453a" : "white"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                font.weight: 500
+                            }
+                            MouseArea {
+                                id: answerArea
+                                anchors.fill: parent
+                                onClicked: answer.modelData.act()
+                            }
                         }
                     }
                 }

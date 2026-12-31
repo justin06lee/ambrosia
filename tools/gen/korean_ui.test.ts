@@ -470,4 +470,46 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const secHead = readFileSync(join(ROOT, "settings/qml/SectionHeading.qml"), "utf8");
         expect(secHead).toContain("anchors.leftMargin: Look.boxPadding");
     });
+
+    test("Round AFV: Calculator, Activity Monitor, Disk Utility, and Font Book wire Arabic RTL mirroring cleanly", () => {
+        for (const rel of [
+            "calculator/qml/CalculatorWindow.qml",
+            "activity-monitor/qml/MonitorWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml",
+            "fontbook/qml/FontBookWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, rel).toContain("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft");
+            expect(src, rel).toContain("LayoutMirroring.childrenInherit: true");
+        }
+        // Calculator keeps mathematical keypad LTR while mirroring chrome & history sidebar
+        const calc = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        expect(calc).toContain("LayoutMirroring.enabled: false");
+        expect(calc).toContain("x: frame.LayoutMirroring.enabled ? 0 : win.side");
+
+        // Disk Utility & Font Book mirror sidebar/body and invert RTL drag delta
+        const duSidebar = readFileSync(join(ROOT, "disk-utility/qml/Sidebar.qml"), "utf8");
+        expect(duSidebar).toContain("sidebar.LayoutMirroring.enabled ? (startX - curX) : (curX - startX)");
+        expect(duSidebar).not.toContain('name: qsTr("eject")');
+
+        // Activity Monitor bottom stat rows anchor labels without raw x: collisions
+        const statRows = readFileSync(join(ROOT, "activity-monitor/qml/StatRows.qml"), "utf8");
+        expect(statRows).toContain("anchors.leftMargin: pane.leftPad");
+        expect(statRows).toContain("anchors.right: valText.left");
+        expect(statRows).not.toContain("x: pane.leftPad");
+
+        // Zero Glyph { name: qsTr(...) } bugs in Activity Monitor, Disk Utility, Font Book
+        for (const rel of [
+            "activity-monitor/qml/Toolbar.qml",
+            "activity-monitor/qml/SearchField.qml",
+            "disk-utility/qml/Toolbar.qml",
+            "disk-utility/qml/Sidebar.qml",
+            "fontbook/qml/Toolbar.qml",
+            "fontbook/qml/Sidebar.qml",
+            "fontbook/qml/SearchField.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, rel).not.toMatch(/Glyph\s*\{[^}]*?(?<![A-Za-z0-9_.])name:\s*[^;\n]*qsTr\(/);
+        }
+    });
 });

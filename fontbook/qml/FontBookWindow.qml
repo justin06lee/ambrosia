@@ -904,6 +904,8 @@ Window {
 
     Item {
         id: frame
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         Rectangle {
             z: 999
@@ -925,6 +927,7 @@ Window {
         Sidebar {
             id: sidebar
             visible: win.sidebarShown
+            anchors.left: parent.left
             height: parent.height
             window: win
         }
@@ -934,9 +937,9 @@ Window {
         // off-screen, where a mask draws nothing: a grab's are square).
         Item {
             id: body
-            x: toolbar.start
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
+            anchors.right: parent.right
             y: Look.toolbar
-            width: parent.width - x
             height: parent.height - Look.toolbar
             layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
@@ -950,7 +953,8 @@ Window {
 
             Item {
                 id: views
-                width: parent.width - (win.infoShown ? Look.infoWidth : 0)
+                anchors.left: parent.left
+                anchors.right: win.infoShown ? infoPane.left : parent.right
                 height: parent.height
 
                 // Filter Bar strip (View ▸ Show Filter Bar, ⌥⌘F)
@@ -971,7 +975,8 @@ Window {
                     }
 
                     Row {
-                        x: 14
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
 
@@ -1154,8 +1159,9 @@ Window {
                 }
             }
             InfoPane {
+                id: infoPane
                 visible: win.infoShown
-                x: parent.width - width
+                anchors.right: parent.right
                 height: parent.height
                 window: win
             }
@@ -1168,18 +1174,20 @@ Window {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                bottomLeftRadius: win.sidebarShown ? 0 : Look.windowRadius
-                bottomRightRadius: Look.windowRadius
+                readonly property bool rtl: frame.LayoutMirroring.enabled
+                bottomLeftRadius: rtl ? Look.windowRadius : (win.sidebarShown ? 0 : Look.windowRadius)
+                bottomRightRadius: rtl ? (win.sidebarShown ? 0 : Look.windowRadius) : Look.windowRadius
                 color: "black"
             }
         }
 
         Rectangle {
-            x: toolbar.start
-            width: parent.width - x
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
+            anchors.right: parent.right
             height: Look.toolbar
-            topLeftRadius: win.sidebarShown ? 0 : win.corner
-            topRightRadius: win.corner
+            readonly property bool rtl: frame.LayoutMirroring.enabled
+            topLeftRadius: rtl ? win.corner : (win.sidebarShown ? 0 : win.corner)
+            topRightRadius: rtl ? (win.sidebarShown ? 0 : win.corner) : win.corner
             color: win.view === "list" && win.opened === "" ? Look.toolbarFill : Look.ground
 
             // The window moves by its toolbar; two clicks zoom it.

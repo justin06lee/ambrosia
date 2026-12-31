@@ -35,8 +35,11 @@ Item {
     // Flush full-height sidebar matching macOS 27.3 Golden Gate Font Book.
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: sidebar.window.corner
-        bottomLeftRadius: sidebar.window.corner
+        readonly property bool rtl: sidebar.LayoutMirroring.enabled
+        topLeftRadius: rtl ? 0 : sidebar.window.corner
+        bottomLeftRadius: rtl ? 0 : sidebar.window.corner
+        topRightRadius: rtl ? sidebar.window.corner : 0
+        bottomRightRadius: rtl ? sidebar.window.corner : 0
         color: Look.sidebarFill
     }
     Rectangle {
@@ -82,7 +85,11 @@ Item {
                         width: parent.width
                         height: Look.sidebarRow
                         Label {
-                            x: 14.5
+                            anchors.left: parent.left
+                            anchors.leftMargin: 14.5
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            horizontalAlignment: Text.AlignLeft
                             y: 22 - height / 2
                             text: qsTr(part.modelData.title)
                             font.pixelSize: 11
@@ -129,9 +136,10 @@ Item {
                                 }
                             }
                             Glyph {
-                                x: 29 - width / 2
+                                anchors.left: parent.left
+                                anchors.leftMargin: 29 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
-                                name: row.modelData.badge !== undefined ? qsTr("badge") : row.modelData.glyph
+                                name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
                                 size: 19
                                 color: row.accentPill ? "#ffffff"
                                     : !sidebar.window.looksActive ? Look.sidebarTextInactive
@@ -140,7 +148,8 @@ Item {
                             }
                             Text {
                                 visible: row.modelData.badge !== undefined
-                                x: 29 - width / 2
+                                anchors.left: parent.left
+                                anchors.leftMargin: 29 - width / 2
                                 width: 19
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignHCenter
@@ -154,8 +163,11 @@ Item {
                             }
                             Label {
                                 visible: !row.renaming
-                                x: Look.sidebarTextX
-                                width: parent.width - x - 14
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.sidebarTextX
+                                anchors.right: parent.right
+                                anchors.rightMargin: 14
+                                horizontalAlignment: Text.AlignLeft
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.verticalCenterOffset: 0.5
                                 elide: Text.ElideRight
