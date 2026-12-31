@@ -158,7 +158,7 @@ Item {
             y: 63.5
             width: 300
             height: 16
-            text: sheet.timeRemaining !== "" ? sheet.timeRemaining : "time remaining"
+            text: sheet.timeRemaining !== "" ? sheet.timeRemaining : qsTr("time remaining")
             color: sheet.timeRemaining !== "" ? sheet.labelInk : sheet.subInk
             font.family: Theme.uiFont
             font.pixelSize: 13

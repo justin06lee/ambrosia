@@ -14,7 +14,7 @@ Item {
     property bool matchNib: false
     property string titleText: "<Title>"
     property string descriptionText: "<Description>"
-    property string actionText: matchNib ? "Run Diagnostics..." : "Try Again"
+    property string actionText: matchNib ? "Run Diagnostics..." : qsTr("Try Again")
     signal cancelRequested()
     signal runDiagnosticsClicked()
 

@@ -31,7 +31,7 @@ Rectangle {
         }
         const hour = numbers[0];
         const parts = [{ what: "hour", text: App.hour24 ? two(hour) : String(hour % 12 === 0 ? 12 : hour % 12) }, { what: "minute", text: two(numbers[1]) }];
-        return App.hour24 ? parts : parts.concat([{ what: "half", text: hour < 12 ? "AM" : "PM" }]);
+        return App.hour24 ? parts : parts.concat([{ what: "half", text: hour < 12 ? qsTr("AM") : qsTr("PM") }]);
     }
 
     function two(n) {

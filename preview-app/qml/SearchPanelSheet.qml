@@ -103,7 +103,7 @@ Item {
             y: 24
             width: 42
             height: 14
-            text: "Search:"
+            text: qsTr("Search:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -131,7 +131,7 @@ Item {
                 width: parent.width - 13
                 height: parent.height
                 visible: sheet.query === ""
-                text: sheet.matchNib ? "No Selection" : "Search"
+                text: sheet.matchNib ? "No Selection" : qsTr("Search")
                 color: sheet.placeholderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -197,7 +197,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -225,7 +225,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11

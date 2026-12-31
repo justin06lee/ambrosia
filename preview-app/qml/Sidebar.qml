@@ -229,7 +229,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: "Select text and right-click or press ⌃⌘H to highlight."
+                text: qsTr("Select text and right-click or press ⌃⌘H to highlight.")
                 style: Theme.text.footnote
                 color: Theme.color.label.tertiary
             }
@@ -281,7 +281,7 @@ Item {
                     Label {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: "Page " + sidebar.window.pageLabelFor(hlRow.modelData.page) + (hlRow.modelData.style === "underline" ? " · Underline" : hlRow.modelData.style === "strike" ? " · Strikethrough" : "")
+                        text: qsTr("Page %1").arg(sidebar.window.pageLabelFor(hlRow.modelData.page)) + (hlRow.modelData.style === "underline" ? (" · " + qsTr("Underline")) : hlRow.modelData.style === "strike" ? (" · " + qsTr("Strikethrough")) : "")
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                         color: hlRow.lit ? "#e6ffffff" : Theme.color.label.secondary
@@ -289,7 +289,7 @@ Item {
                     Label {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: hlRow.modelData.text || "Highlighted Text"
+                        text: hlRow.modelData.text || qsTr("Highlighted Text")
                         font.pixelSize: 12
                         color: hlRow.lit ? "#ffffff" : Theme.color.label.primary
                     }
@@ -361,7 +361,7 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: "Press ⌘D to bookmark a page."
+                text: qsTr("Press ⌘D to bookmark a page.")
                 style: Theme.text.footnote
                 color: Theme.color.label.tertiary
             }

@@ -277,7 +277,7 @@ Item {
             visible: sheet.checking || sheet.errorText !== ""
             x: 100; y: 87.5; width: 230
             elide: Text.ElideRight
-            text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : "Checking URL…") : sheet.errorText
+            text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : qsTr("Checking URL…")) : sheet.errorText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13

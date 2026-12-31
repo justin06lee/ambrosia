@@ -23,6 +23,15 @@ Item {
     property bool typeMenuOpen: false
     property alias valueInput: markerValInput
 
+    function markerTypeLabel(kind) {
+        if (kind === "Left Tab Stop") return qsTr("Left Tab Stop");
+        if (kind === "Right Tab Stop") return qsTr("Right Tab Stop");
+        if (kind === "First Line Indent") return qsTr("First Line Indent");
+        if (kind === "Left Indent") return qsTr("Left Indent");
+        if (kind === "Right Indent") return qsTr("Right Indent");
+        return kind;
+    }
+
     signal markerTypeClicked()
     signal cancelClicked()
     signal okClicked()
@@ -55,7 +64,7 @@ Item {
         y: 24
         width: 151.5
         height: 16
-        text: "Ruler marker type:"
+        text: qsTr("Ruler marker type:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -80,7 +89,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 22
             anchors.verticalCenter: parent.verticalCenter
-            text: root.markerType
+            text: root.markerTypeLabel(root.markerType)
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -135,7 +144,7 @@ Item {
         y: 56
         width: 151.5
         height: 16
-        text: "Input ruler marker value:"
+        text: qsTr("Input ruler marker value:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -205,7 +214,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -236,7 +245,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "OK"
+            text: qsTr("OK")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -292,7 +301,7 @@ Item {
                         Text {
                             x: 8
                             anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData
+                            text: root.markerTypeLabel(parent.modelData)
                             color: optMa.containsMouse ? "#ffffff" : root.textControl
                             font.family: Theme.uiFont
                             font.pixelSize: 11

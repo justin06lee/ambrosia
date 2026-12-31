@@ -14,7 +14,7 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    property string message: embedded ? "Notes are available here for 30 days." : "Do not localize"
+    property string message: embedded ? qsTr("Notes are available here for 30 days.") : "Do not localize"
 
     readonly property color messageInk: dark ? "#d9d9d9" : "#4e4e4e"
 

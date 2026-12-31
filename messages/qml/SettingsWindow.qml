@@ -452,7 +452,7 @@ PreferencesWindow {
             Name { text: qsTr("Relay Server:"); topY: 30 }
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 204.5; y: 30
-                text: MessagesClient.connected ? "Connected (" + MessagesClient.serverUrl + ")" : "Not Connected"
+                text: MessagesClient.connected ? qsTr("Connected (%1)").arg(MessagesClient.serverUrl) : qsTr("Not Connected")
                 textFormat: Text.PlainText
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont

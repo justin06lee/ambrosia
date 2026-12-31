@@ -284,7 +284,7 @@ Item {
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32.5 : Math.round((36 - height) / 2) - 0.5)
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
-                                    text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
+                                    text: panel.copiedRow === infoRow.modelData.label ? qsTr("Copied") : infoRow.modelData.value
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
@@ -424,7 +424,7 @@ Item {
                                 width: parent.width * 0.52 - 10
                                 horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideRight
-                                text: panel.copiedRow === mRow.modelData[0] ? "Copied" : mRow.modelData[1]
+                                text: panel.copiedRow === mRow.modelData[0] ? qsTr("Copied") : mRow.modelData[1]
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
@@ -545,7 +545,7 @@ Item {
                             Text {
                                 id: copyAllKwLbl
                                 anchors.centerIn: parent
-                                text: panel.copiedRow === "kw:all" ? "Copied" : "Copy All"
+                                text: panel.copiedRow === "kw:all" ? qsTr("Copied") : qsTr("Copy All")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 500
@@ -639,7 +639,7 @@ Item {
                             }
                             Text {
                                 anchors { left: parent.left; leftMargin: 20; right: hlDelBtn.left; rightMargin: 6; top: parent.top; topMargin: 5 }
-                                text: hlRow.modelData.text || "Highlight"
+                                text: hlRow.modelData.text || qsTr("Highlight")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
@@ -650,7 +650,7 @@ Item {
                             }
                             Text {
                                 anchors { left: parent.left; leftMargin: 20; right: hlDelBtn.left; rightMargin: 6; bottom: parent.bottom; bottomMargin: 5 }
-                                text: "Page " + (hlRow.modelData.page + 1) + (panel.copiedRow === ("hl:" + hlRow.modelData.id) ? " · Copied" : "")
+                                text: qsTr("Page %1").arg(hlRow.modelData.page + 1) + (panel.copiedRow === ("hl:" + hlRow.modelData.id) ? (" · " + qsTr("Copied")) : "")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 10
                                 color: panel.copiedRow === ("hl:" + hlRow.modelData.id) ? panel.segActive : panel.valueInk
@@ -700,7 +700,7 @@ Item {
                             Text {
                                 id: copyAllHlLbl
                                 anchors.centerIn: parent
-                                text: panel.copiedRow === "hl:all" ? "Copied" : "Copy All Highlights"
+                                text: panel.copiedRow === "hl:all" ? qsTr("Copied") : qsTr("Copy All Highlights")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 500
@@ -712,7 +712,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     const text = annotationsTab.highlights
-                                        .map(h => "Page " + (h.page + 1) + ": " + (h.text || "Highlight"))
+                                        .map(h => qsTr("Page %1").arg(h.page + 1) + ": " + (h.text || qsTr("Highlight")))
                                         .join("\n");
                                     panel.copyField("hl:all", text);
                                 }
@@ -735,7 +735,7 @@ Item {
 
                             Text {
                                 anchors { left: parent.left; leftMargin: 6; right: delBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                                text: (annRow.modelData.kind ?? "Annotation") + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
+                                text: (annRow.modelData.kind ?? qsTr("Annotation")) + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12

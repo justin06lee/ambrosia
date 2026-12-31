@@ -412,5 +412,173 @@
         <source>Flatten Markup</source>
         <translation>دمج التوصيف</translation>
     </message>
-</context>
+    <message>
+      <source> — Edited</source>
+      <translation> — تم التعديل</translation>
+    </message>
+    <message>
+      <source>%1 (Page %2)</source>
+      <translation>%1 (صفحة %2)</translation>
+    </message>
+    <message>
+      <source>%1 items</source>
+      <translation>%1 عناصر</translation>
+    </message>
+    <message>
+      <source>%1 pages</source>
+      <translation>%1 صفحات</translation>
+    </message>
+    <message>
+      <source>1 item</source>
+      <translation>عنصر واحد</translation>
+    </message>
+    <message>
+      <source>Annotation</source>
+      <translation>تعليق توضيحي</translation>
+    </message>
+    <message>
+      <source>Assign ColorSync Profile to Image</source>
+      <translation>تعيين ملف تعريف ColorSync للصورة</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>أزرق</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>ColorSync Profile:</source>
+      <translation>ملف تعريف ColorSync:</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>تم النسخ</translation>
+    </message>
+    <message>
+      <source>Copy All</source>
+      <translation>نسخ الكل</translation>
+    </message>
+    <message>
+      <source>Copy All Highlights</source>
+      <translation>نسخ جميع التمييزات</translation>
+    </message>
+    <message>
+      <source>Create Signature</source>
+      <translation>إنشاء توقيع</translation>
+    </message>
+    <message>
+      <source>Draw your signature here</source>
+      <translation>ارسم توقيعك هنا</translation>
+    </message>
+    <message>
+      <source>Existing Profile in Image</source>
+      <translation>ملف التعريف الموجود في الصورة</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>أخضر</translation>
+    </message>
+    <message>
+      <source>Highlight</source>
+      <translation>تمييز</translation>
+    </message>
+    <message>
+      <source>Highlighted Text</source>
+      <translation>نص مميز</translation>
+    </message>
+    <message>
+      <source>In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again.</source>
+      <translation>لإلغاء قفل طباعة المستندات المقفلة، أدخل كلمات السر في الفاحص، ثم حاول الطباعة مجددًا.</translation>
+    </message>
+    <message>
+      <source>Markup</source>
+      <translation>توصيف</translation>
+    </message>
+    <message>
+      <source>Move</source>
+      <translation>نقل</translation>
+    </message>
+    <message>
+      <source>Move To</source>
+      <translation>نقل إلى</translation>
+    </message>
+    <message>
+      <source>Move To:</source>
+      <translation>نقل إلى:</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>No Fill</source>
+      <translation>بدون تعبئة</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Press ⌘D to bookmark a page.</source>
+      <translation>اضغط على ⌘D لإضافة الصفحة إلى الإشارات المرجعية.</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>إعادة</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>إعادة التسمية</translation>
+    </message>
+    <message>
+      <source>Rename:</source>
+      <translation>إعادة التسمية:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>المقياس:</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>بحث</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>بحث:</translation>
+    </message>
+    <message>
+      <source>Select text and right-click or press ⌃⌘H to highlight.</source>
+      <translation>حدد النص ثم انقر بزر الماوس الأيمن أو اضغط على ⌃⌘H للتمييز.</translation>
+    </message>
+    <message>
+      <source>Show</source>
+      <translation>إظهار</translation>
+    </message>
+    <message>
+      <source>Show Colors…</source>
+      <translation>إظهار الألوان…</translation>
+    </message>
+    <message>
+      <source>Showing all note content</source>
+      <translation>إظهار كل محتوى الملاحظة</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>تراجع</translation>
+    </message>
+    <message>
+      <source>Without the proper passwords, you do not have permission to print some of these documents.</source>
+      <translation>بدون كلمات السر الصحيحة، ليس لديك إذن لطباعة بعض هذه المستندات.</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>أصفر</translation>
+    </message>
+    <message>
+      <source>lines of note content</source>
+      <translation>أسطر من محتوى الملاحظة</translation>
+    </message>
+  </context>
 </TS>

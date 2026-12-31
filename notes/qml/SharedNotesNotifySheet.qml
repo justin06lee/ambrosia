@@ -257,7 +257,7 @@ Item {
             y: 301
             width: 440
             height: 31
-            text: "Keep Up with Your Shared Notes"
+            text: qsTr("Keep Up with Your Shared Notes")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -274,7 +274,7 @@ Item {
             y: 354.5
             width: 440
             height: 16
-            text: "Get notified when others make changes in your shared notes."
+            text: qsTr("Get notified when others make changes in your shared notes.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -306,7 +306,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Continue"
+                text: qsTr("Continue")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

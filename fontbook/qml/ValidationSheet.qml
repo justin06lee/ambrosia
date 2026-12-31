@@ -269,7 +269,7 @@ Item {
             Label {
                 x: 108.5
                 anchors.verticalCenter: parent.verticalCenter
-                text: sheet.mode === "validate" ? "Font Validation" : "Manage Duplicates"
+                text: sheet.mode === "validate" ? qsTr("Font Validation") : qsTr("Manage Duplicates")
                 textFormat: Text.PlainText
                 font.pixelSize: 15
                 font.weight: 700
@@ -860,7 +860,7 @@ Item {
                             width: dupCol.width
                             spacing: 3
                             Label {
-                                text: (modelData.family || "Unknown Font") + (modelData.style ? (" — " + modelData.style) : "")
+                                text: (modelData.family || qsTr("Unknown Font")) + (modelData.style ? (" — " + modelData.style) : "")
                                 textFormat: Text.PlainText
                                 font.pixelSize: 12
                                 font.weight: 600
@@ -874,7 +874,7 @@ Item {
                                     width: dupCol.width - 10
                                     spacing: 8
                                     Label {
-                                        text: modelData.keep ? "Keep" : (modelData.user ? "Trash" : "System")
+                                        text: modelData.keep ? qsTr("Keep") : (modelData.user ? qsTr("Trash") : qsTr("System"))
                                         textFormat: Text.PlainText
                                         font.pixelSize: 11
                                         font.weight: 600

@@ -484,5 +484,37 @@
         <source>⇥ Insert</source>
         <translation>⇥ إدراج</translation>
     </message>
-</context>
+    <message>
+      <source>Connect</source>
+      <translation>اتصال</translation>
+    </message>
+    <message>
+      <source>Connected (%1)</source>
+      <translation>متصل (%1)</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>Not Connected</source>
+      <translation>غير متصل</translation>
+    </message>
+    <message>
+      <source>Send Now</source>
+      <translation>إرسال الآن</translation>
+    </message>
+    <message>
+      <source>Testing…</source>
+      <translation>جارٍ الاختبار…</translation>
+    </message>
+    <message>
+      <source>Text Message · SMS</source>
+      <translation>رسالة نصية · SMS</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>غير معروف</translation>
+    </message>
+  </context>
 </TS>

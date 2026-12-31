@@ -1871,5 +1871,13 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
         <source>Utility</source>
         <translation>أداة مساعدة</translation>
     </message>
-</context>
+    <message>
+      <source>App</source>
+      <translation>تطبيق</translation>
+    </message>
+    <message>
+      <source>Player %1</source>
+      <translation>المشغّل %1</translation>
+    </message>
+  </context>
 </TS>

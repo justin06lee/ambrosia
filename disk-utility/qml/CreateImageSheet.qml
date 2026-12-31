@@ -27,6 +27,21 @@ Item {
     property var partitionOptions: ["GUID Partition Map", "Apple Partition Map", "No partition map"]
     property string selectedImageFormat: "RAW Image"
     property var imageFormatOptions: ["RAW Image", "sparse disk image", "sparse bundle disk image"]
+    readonly property var encryptionChoices: [
+        { text: qsTr("None"), value: "None" },
+        { text: qsTr("128-bit AES encryption (recommended)"), value: "128-bit AES encryption (recommended)" },
+        { text: qsTr("256-bit AES encryption (more secure, but slower)"), value: "256-bit AES encryption (more secure, but slower)" },
+    ]
+    readonly property var partitionChoices: [
+        { text: qsTr("GUID Partition Map"), value: "GUID Partition Map" },
+        { text: qsTr("Apple Partition Map"), value: "Apple Partition Map" },
+        { text: qsTr("No partition map"), value: "No partition map" },
+    ]
+    readonly property var imageFormatChoices: [
+        { text: qsTr("RAW Image"), value: "RAW Image" },
+        { text: qsTr("sparse disk image"), value: "sparse disk image" },
+        { text: qsTr("sparse bundle disk image"), value: "sparse bundle disk image" },
+    ]
     property var onSave: null
 
     readonly property color ground: dark ? "#2a2726" : "#ffffff"
@@ -124,7 +139,8 @@ Item {
         // Exact macOS 27.3 CreateDiskImageAccessory.nib (448×202 pt nib; 431×252 live sheet)
         Rectangle {
             id: accessory
-            x: sheet.matchNib ? 0 : -17
+            anchors.left: parent.left
+            anchors.leftMargin: sheet.matchNib ? 0 : -17
             y: sheet.matchNib ? 0 : -15
             width: 448
             height: 202
@@ -132,9 +148,10 @@ Item {
 
             // Name:
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 24
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Name:")
                 color: sheet.labelInk
@@ -146,7 +163,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle {
-                x: 118
+                anchors.left: parent.left
+                anchors.leftMargin: 118
                 y: 19
                 width: 311
                 height: 24
@@ -203,9 +221,10 @@ Item {
 
             // Size:
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 50
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Size:")
                 color: sheet.labelInk
@@ -218,7 +237,8 @@ Item {
             }
             Rectangle {
                 visible: !sheet.matchNib
-                x: 118
+                anchors.left: parent.left
+                anchors.leftMargin: 118
                 y: 46
                 width: 311
                 height: 24
@@ -275,9 +295,10 @@ Item {
 
             // Format: (y=77 label, y=74 popup)
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 77
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Format:")
                 color: sheet.labelInk
@@ -291,7 +312,8 @@ Item {
             PopupButton {
                 id: imgFmtPop
                 objectName: "duCreateImgFormatPopup"
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 74
                 width: 309
                 height: 20
@@ -310,7 +332,8 @@ Item {
 
             // 1pt horizontal separator (x=12, y=100.5, w=416, h=1)
             Rectangle {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 y: 100.5
                 width: 416
                 height: 1
@@ -319,9 +342,10 @@ Item {
 
             // Encryption: (y=112 label, y=109 popup)
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 112
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Encryption:")
                 color: sheet.labelInk
@@ -335,7 +359,8 @@ Item {
             PopupButton {
                 id: imgEncPop
                 objectName: "duCreateImgEncPopup"
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 109
                 width: 309
                 height: 20
@@ -347,16 +372,17 @@ Item {
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
                 accessibleLabel: "Encryption"
-                items: sheet.encryptionOptions
+                items: sheet.encryptionChoices
                 current: sheet.selectedEncryption
                 onChosen: (v) => sheet.selectedEncryption = String(v || sheet.selectedEncryption)
             }
 
             // Partitions: (y=139 label, y=136 popup)
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 139
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Partitions:")
                 color: sheet.labelInk
@@ -370,7 +396,8 @@ Item {
             PopupButton {
                 id: imgPartPop
                 objectName: "duCreateImgPartPopup"
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 136
                 width: 309
                 height: 20
@@ -382,16 +409,17 @@ Item {
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
                 accessibleLabel: "Partitions"
-                items: sheet.partitionOptions
+                items: sheet.partitionChoices
                 current: sheet.selectedPartitions
                 onChosen: (v) => sheet.selectedPartitions = String(v || sheet.selectedPartitions)
             }
 
             // Image Format: (y=166 label, y=163 popup)
             Text {
-                x: 0
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.matchNib ? 0 : 25
                 y: 166
-                width: 112.5
+                width: sheet.matchNib ? 112.5 : 87.5
                 height: 14
                 text: qsTr("Image Format:")
                 color: sheet.labelInk
@@ -405,7 +433,8 @@ Item {
             PopupButton {
                 id: imgKindPop
                 objectName: "duCreateImgKindPopup"
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 163
                 width: 309
                 height: 20
@@ -417,7 +446,7 @@ Item {
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
                 accessibleLabel: "Image Format"
-                items: sheet.imageFormatOptions
+                items: sheet.imageFormatChoices
                 current: sheet.selectedImageFormat
                 onChosen: (v) => sheet.selectedImageFormat = String(v || sheet.selectedImageFormat)
             }
@@ -436,7 +465,8 @@ Item {
         // Live action buttons (Cancel / Save) below accessory (x=244.5 & 331.5, y=208, w=79, h=24)
         Rectangle {
             visible: !sheet.matchNib
-            x: 244.5
+            anchors.right: parent.right
+            anchors.rightMargin: 107.5
             y: 208
             width: 79
             height: 24
@@ -460,7 +490,8 @@ Item {
 
         Rectangle {
             visible: !sheet.matchNib
-            x: 331.5
+            anchors.right: parent.right
+            anchors.rightMargin: 20.5
             y: 208
             width: 79
             height: 24

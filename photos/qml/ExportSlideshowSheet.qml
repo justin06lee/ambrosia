@@ -15,7 +15,7 @@ Item {
     property bool activeControls: true
     property alias cardItem: card
 
-    property string statusText: "Exporting Slideshow…"
+    property string statusText: qsTr("Exporting Slideshow…")
     property string previewSource: ""
     property real progress: 0
     property bool running: false

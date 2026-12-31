@@ -685,5 +685,21 @@
     <message><source>Type a city name:</source><translation>도시 이름 입력:</translation></message>
     <message><source>Visit Page</source><translation>페이지 방문</translation></message>
     <message><source>Would you like to make Calendar your default calendar application?</source><translation>캘린더를 기본 캘린더 앱으로 설정하시겠습니까?</translation></message>
-</context>
+    <message>
+      <source>Checking URL…</source>
+      <translation>URL 확인 중…</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>기타…</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>오후</translation>
+    </message>
+    <message>
+      <source>“Birthdays” Info</source>
+      <translation>‘생일’ 정보</translation>
+    </message>
+  </context>
 </TS>

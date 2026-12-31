@@ -1060,7 +1060,7 @@ Item {
                     visible: notesInput.text === ""
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
-                    text: "Notes"
+                    text: qsTr("Notes")
                     font.pixelSize: 12
                     color: Look.faint
                 }

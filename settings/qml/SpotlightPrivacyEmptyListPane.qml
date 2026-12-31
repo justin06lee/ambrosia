@@ -14,7 +14,7 @@ Rectangle {
     property bool embedded: false
     property var locations: []
     property int selectedIndex: -1
-    property string emptyText: "No Locations Added"
+    property string emptyText: qsTr("No Locations Added")
 
     // Top 1pt border + 8 alternating zebra rows (22pt each, last row clipped at y=166) + bottom 1pt border at y=166
     Rectangle {

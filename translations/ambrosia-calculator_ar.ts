@@ -125,5 +125,9 @@
         <source>Save…</source>
         <translation>حفظ…</translation>
     </message>
-</context>
+    <message>
+      <source>Copied</source>
+      <translation>تم النسخ</translation>
+    </message>
+  </context>
 </TS>

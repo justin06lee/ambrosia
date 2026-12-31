@@ -325,10 +325,10 @@ Rectangle {
             color: root.calBotBorder
         }
 
-        readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        readonly property var monthNames: [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"), qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"), qsTr("Dec")]
         Text {
             anchors.left: parent.left; anchors.leftMargin: 3; y: 4; height: 15
-            text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || "Jan") + " " + root.year
+            text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || qsTr("Jan")) + " " + root.year
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             font.variableAxes: Theme.axesFor(13, root.dark, 700)
             renderType: Text.NativeRendering
@@ -433,7 +433,7 @@ Rectangle {
         color: root.pickerFill; border.width: 1; border.color: root.pickerBorder
         Text {
             anchors.centerIn: parent
-            text: root.hour + ":" + (root.minute < 10 ? "0" : "") + root.minute + ":" + (root.second < 10 ? "0" : "") + root.second + (root.pm ? " PM" : " AM")
+            text: root.hour + ":" + (root.minute < 10 ? "0" : "") + root.minute + ":" + (root.second < 10 ? "0" : "") + root.second + " " + (root.pm ? qsTr("PM") : qsTr("AM"))
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: Theme.axesFor(13, root.dark, 400)
             renderType: Text.NativeRendering
@@ -532,7 +532,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 70
-            text: root.pm ? "PM" : "AM"
+            text: root.pm ? qsTr("PM") : qsTr("AM")
             color: "#989898"
             font.family: Theme.uiFont
             font.pixelSize: 13

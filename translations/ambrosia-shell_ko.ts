@@ -1871,5 +1871,13 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
         <source>Utility</source>
         <translation>유틸리티</translation>
     </message>
-</context>
+    <message>
+      <source>App</source>
+      <translation>앱</translation>
+    </message>
+    <message>
+      <source>Player %1</source>
+      <translation>플레이어 %1</translation>
+    </message>
+  </context>
 </TS>

@@ -37,7 +37,7 @@ Window {
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
-    title: "CPU History"
+    title: qsTr("CPU History")
 
     readonly property Appearance appearance: Appearance {}
 
@@ -138,7 +138,7 @@ Window {
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "CPU History"
+                text: qsTr("CPU History")
                 font.pixelSize: 11
                 font.weight: 500
                 font.letterSpacing: Theme.trackingFor(11, text)

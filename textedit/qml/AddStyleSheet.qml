@@ -116,7 +116,7 @@ Item {
         y: 20
         width: 211
         height: 14
-        text: "Type a name for the style:"
+        text: qsTr("Type a name for the style:")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
@@ -265,14 +265,14 @@ Item {
 
     SmallCheck {
         y: 72
-        label: "Include the font as part of the style"
+        label: qsTr("Include the font as part of the style")
         checked: root.includeFont
         onToggled: root.includeFont = !root.includeFont
     }
 
     SmallCheck {
         y: 92
-        label: "Include the ruler as part of the style"
+        label: qsTr("Include the ruler as part of the style")
         checked: root.includeRuler
         onToggled: root.includeRuler = !root.includeRuler
     }
@@ -291,7 +291,7 @@ Item {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
@@ -323,7 +323,7 @@ Item {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -0.5
             anchors.verticalCenterOffset: 0.5
-            text: "Add"
+            text: qsTr("Add")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400

@@ -906,5 +906,41 @@
     <message><source>is</source><translation>هو</translation></message>
     <message><source>is not</source><translation>ليس</translation></message>
     <message><source>of the following conditions:</source><translation>من الشروط التالية:</translation></message>
-</context>
+    <message>
+      <source>Done</source>
+      <translation>تم</translation>
+    </message>
+    <message>
+      <source>Exporting Slideshow…</source>
+      <translation>جارٍ تصدير عرض الشرائح…</translation>
+    </message>
+    <message>
+      <source>Hold to Compare Original (M)</source>
+      <translation>اضغط مطولًا لمقارنة الأصل (M)</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>أفقي</translation>
+    </message>
+    <message>
+      <source>No camera information</source>
+      <translation>لا توجد معلومات الكاميرا</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>عمودي</translation>
+    </message>
+    <message>
+      <source>Rescanning Photos library…</source>
+      <translation>جارٍ إعادة فحص مكتبة الصور…</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>التشبع</translation>
+    </message>
+    <message>
+      <source>Showing Original</source>
+      <translation>عرض الأصل</translation>
+    </message>
+  </context>
 </TS>

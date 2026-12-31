@@ -38,7 +38,7 @@ Window {
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
-    title: "CPU Usage"
+    title: qsTr("CPU Usage")
 
     readonly property Appearance appearance: Appearance {}
 

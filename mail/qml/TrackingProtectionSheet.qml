@@ -115,7 +115,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.okInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

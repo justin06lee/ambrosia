@@ -664,5 +664,33 @@
     <message><source>ends with</source><translation>다음으로 끝남</translation></message>
     <message><source>is equal to</source><translation>다음과 같음</translation></message>
     <message><source>of the following conditions:</source><translation>일치하는 메시지 포함:</translation></message>
-</context>
+    <message>
+      <source>Favorite</source>
+      <translation>즐겨찾기</translation>
+    </message>
+    <message>
+      <source>Generating content to print…</source>
+      <translation>프린트할 콘텐츠 생성 중…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>이름:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>확인</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>검색</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>크기</translation>
+    </message>
+    <message>
+      <source>Updated just now</source>
+      <translation>방금 업데이트됨</translation>
+    </message>
+  </context>
 </TS>

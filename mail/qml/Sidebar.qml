@@ -257,7 +257,7 @@ Item {
                         required property var modelData
                         key: modelData.key || ""
                         iconName: modelData.icon || "folder"
-                        label: modelData.label || "Favorite"
+                        label: modelData.label || qsTr("Favorite")
                         badgeCount: (sidebar.rev, modelData.key && !modelData.key.startsWith("smart:") ? MailStore.countFor(modelData.key, true) : 0)
                     }
                 }
@@ -270,7 +270,7 @@ Item {
                         required property var modelData
                         key: "smart:" + modelData.id
                         iconName: "smart"
-                        label: modelData.name || "Smart Mailbox"
+                        label: modelData.name || qsTr("Smart Mailbox")
                         badgeCount: (sidebar.rev, sidebar.smartCountFn ? sidebar.smartCountFn(modelData) : 0)
                     }
                 }
@@ -284,7 +284,7 @@ Item {
                         required property var modelData
                         key: "custom:" + modelData.id
                         iconName: "folder"
-                        label: modelData.name || "Mailbox"
+                        label: modelData.name || qsTr("Mailbox")
                         badgeCount: (sidebar.rev, MailStore.countFor("custom:" + modelData.id, true))
                     }
                 }

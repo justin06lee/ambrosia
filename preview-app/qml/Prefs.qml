@@ -110,7 +110,7 @@ QtObject {
         const exists = cur.some(b => b.page === page);
         const updated = exists
             ? cur.filter(b => b.page !== page)
-            : cur.concat([{ page: page, label: label || ("Page " + (page + 1)) }]).sort((a, b) => a.page - b.page);
+            : cur.concat([{ page: page, label: label || qsTr("Page %1").arg(page + 1) }]).sort((a, b) => a.page - b.page);
         const next = {};
         const names = Object.keys(bookmarks).filter(n => n !== file);
         for (const n of names.slice(Math.max(0, names.length - 199)))
@@ -216,7 +216,7 @@ QtObject {
                 if (Array.isArray(readBm[name])) {
                     const clean = readBm[name].filter(b => b && typeof b.page === "number").map(b => ({
                         page: b.page,
-                        label: typeof b.label === "string" && b.label !== "" ? b.label : ("Page " + (b.page + 1)),
+                        label: typeof b.label === "string" && b.label !== "" ? b.label : qsTr("Page %1").arg(b.page + 1),
                     }));
                     if (clean.length > 0)
                         nextBm[name] = clean;

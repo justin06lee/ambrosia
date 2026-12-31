@@ -14,7 +14,7 @@ Item {
     property bool matchNib: false
     property bool useAppIcon: true
     property alias cardItem: card
-    property string heading: "“Birthdays” Info"
+    property string heading: qsTr("“Birthdays” Info")
     property bool ignoreAlerts: true
     signal openContactsRequested()
     signal accepted(bool ignoreAlerts)

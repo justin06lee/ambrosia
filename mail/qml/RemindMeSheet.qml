@@ -275,7 +275,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? "\u202FPM" : "\u202FAM")
+                text: root.hour12 + ":" + root.pad2Zero(root.minute) + "\u202F" + (root.isPM ? qsTr("PM") : qsTr("AM"))
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

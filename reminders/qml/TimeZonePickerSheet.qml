@@ -128,7 +128,7 @@ Item {
         // Bold 13pt heading (NSTextField x=89 + 2pt = 91, y=15.5, w=581, h=16)
         Text {
             x: 91; y: 15.5; width: 581; height: 16
-            text: "Select a new time zone."
+            text: qsTr("Select a new time zone.")
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -138,7 +138,7 @@ Item {
         // 11pt instruction (x=91, y=39, w=581, h=14)
         Text {
             x: 91; y: 39; width: 581; height: 14
-            text: "Click on your part of the world, and then choose a city from the pop-up menu."
+            text: qsTr("Click on your part of the world, and then choose a city from the pop-up menu.")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11
             font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
@@ -176,7 +176,7 @@ Item {
         // Time zone: (x=208, y=314.5, w=76.5, AlignRight) + value (x=293, y=314.5)
         Text {
             x: 208; y: 314.5; width: 76.5; height: 16
-            text: "Time zone:"; color: sheet.labelInk
+            text: qsTr("Time zone:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -192,7 +192,7 @@ Item {
         // Closest city: (x=208, y=338.5, w=76.5, AlignRight) + ComboBox (292, 333, 240, 26)
         Text {
             x: 208; y: 338.5; width: 76.5; height: 16
-            text: "Closest city:"; color: sheet.labelInk
+            text: qsTr("Closest city:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -317,7 +317,7 @@ Item {
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
             Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -334,7 +334,7 @@ Item {
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
             Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

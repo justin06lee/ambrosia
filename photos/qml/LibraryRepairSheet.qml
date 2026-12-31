@@ -16,7 +16,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string statusText: "Rescanning Photos library…"
+    property string statusText: qsTr("Rescanning Photos library…")
     property real progress: 0.0
     property bool running: false
     property bool failed: false
@@ -32,7 +32,7 @@ Item {
     readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
 
     function open() {
-        statusText = "Rescanning Photos library…";
+        statusText = qsTr("Rescanning Photos library…");
         progress = 0.0;
         running = false;
         failed = false;

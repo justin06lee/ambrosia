@@ -641,5 +641,85 @@
         <source>User Defined 2 (SIGUSR2)</source>
         <translation>معرّف من المستخدم 2 (SIGUSR2)</translation>
     </message>
-</context>
+    <message>
+      <source>%1 idle frames hidden</source>
+      <translation>تم إخفاء %1 من الإطارات الخاملة</translation>
+    </message>
+    <message>
+      <source>Call Tree</source>
+      <translation>شجرة الاستدعاءات</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>إلغاء</translation>
+    </message>
+    <message>
+      <source>Could not save report</source>
+      <translation>تعذر حفظ التقرير</translation>
+    </message>
+    <message>
+      <source>Display:</source>
+      <translation>العرض:</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>تم</translation>
+    </message>
+    <message>
+      <source>Export Process List</source>
+      <translation>تصدير قائمة العمليات</translation>
+    </message>
+    <message>
+      <source>Hide Selected Frame</source>
+      <translation>إخفاء الإطار المحدد</translation>
+    </message>
+    <message>
+      <source>Please wait while the sample is taken.</source>
+      <translation>يرجى الانتظار أثناء أخذ العينة.</translation>
+    </message>
+    <message>
+      <source>Sample Text</source>
+      <translation>نص العينة</translation>
+    </message>
+    <message>
+      <source>Sample of %1 (%2)</source>
+      <translation>عينة من %1 (%2)</translation>
+    </message>
+    <message>
+      <source>Sampling process %1 (%2 lines)</source>
+      <translation>أخذ عينة من العملية %1 (%2 سطر)</translation>
+    </message>
+    <message>
+      <source>Save %1</source>
+      <translation>حفظ %1</translation>
+    </message>
+    <message>
+      <source>Saved %1</source>
+      <translation>تم حفظ %1</translation>
+    </message>
+    <message>
+      <source>Saved to %1</source>
+      <translation>تم الحفظ في %1</translation>
+    </message>
+    <message>
+      <source>Save…</source>
+      <translation>حفظ…</translation>
+    </message>
+    <message>
+      <source>Show hidden frames</source>
+      <translation>إظهار الإطارات المخفية</translation>
+    </message>
+    <message>
+      <source>Spindump complete (%1 lines)</source>
+      <translation>اكتمل تفريغ الحالة (%1 سطر)</translation>
+    </message>
+    <message>
+      <source>Symbolicate…</source>
+      <translation>تحديد الرموز…</translation>
+    </message>
+    <message>
+      <source>Symbols resolved for %1</source>
+      <translation>تم حل الرموز لـ %1</translation>
+    </message>
+  </context>
 </TS>

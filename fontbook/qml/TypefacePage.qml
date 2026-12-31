@@ -329,7 +329,7 @@ Item {
                 Label {
                     id: copyBtnLbl
                     anchors.centerIn: parent
-                    text: page.glyphCopied ? "Copied" : "Copy"
+                    text: page.glyphCopied ? qsTr("Copied") : qsTr("Copy")
                     font.pixelSize: 11
                     font.weight: 600
                     color: "#ffffff"

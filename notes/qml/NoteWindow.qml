@@ -279,7 +279,7 @@ Window {
     // It opens where the last of its name was left, as large
     // (../kit/placing.h; App.frameFor names it for its note).
     property string frameName: ""
-    title: open !== null ? Logic.titleOf(open) : "Notes"
+    title: open !== null ? Logic.titleOf(open) : qsTr("Notes")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { notes: win }

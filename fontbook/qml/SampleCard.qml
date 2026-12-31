@@ -55,7 +55,7 @@ Rectangle {
         y: 13
         width: parent.width - 70
         elide: Text.ElideRight
-        text: card.disabled ? card.title + " · Off" : card.title
+        text: card.disabled ? qsTr("%1 · Off").arg(card.title) : card.title
         font.weight: 700
         color: card.window.looksActive ? Look.text : Look.textInactive
         opacity: card.disabled ? 0.5 : 1.0

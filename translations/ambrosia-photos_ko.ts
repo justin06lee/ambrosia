@@ -906,5 +906,41 @@
     <message><source>is</source><translation>다음과 같음</translation></message>
     <message><source>is not</source><translation>다음과 같지 않음</translation></message>
     <message><source>of the following conditions:</source><translation>다음 조건 중:</translation></message>
-</context>
+    <message>
+      <source>Done</source>
+      <translation>완료</translation>
+    </message>
+    <message>
+      <source>Exporting Slideshow…</source>
+      <translation>슬라이드쇼 내보내는 중…</translation>
+    </message>
+    <message>
+      <source>Hold to Compare Original (M)</source>
+      <translation>길게 눌러 원본 비교(M)</translation>
+    </message>
+    <message>
+      <source>Landscape</source>
+      <translation>가로</translation>
+    </message>
+    <message>
+      <source>No camera information</source>
+      <translation>카메라 정보 없음</translation>
+    </message>
+    <message>
+      <source>Portrait</source>
+      <translation>세로</translation>
+    </message>
+    <message>
+      <source>Rescanning Photos library…</source>
+      <translation>사진 보관함 다시 스캔 중…</translation>
+    </message>
+    <message>
+      <source>Saturation</source>
+      <translation>채도</translation>
+    </message>
+    <message>
+      <source>Showing Original</source>
+      <translation>원본 보는 중</translation>
+    </message>
+  </context>
 </TS>

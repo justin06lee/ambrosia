@@ -342,7 +342,7 @@ Item {
     // What the marks were, kept for Undo before they change.
     function rememberMarks(label) {
         const next = Object.assign({}, steps);
-        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks, label: label || "Markup" }]).slice(-20);
+        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks, label: label || qsTr("Markup") }]).slice(-20);
         steps = next;
         clearRedo(index);
     }

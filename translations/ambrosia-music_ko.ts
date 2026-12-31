@@ -1070,5 +1070,17 @@
     <message><source>Theme:</source><translation>테마:</translation></message>
     <message><source>Upgrade to iTunes Media organization</source><translation>미디어 폴더 구성으로 업그레이드</translation></message>
     <message><source>total errors</source><translation>전체 오류</translation></message>
-</context>
+    <message>
+      <source>%1 seconds</source>
+      <translation>%1초</translation>
+    </message>
+    <message>
+      <source>Untitled Playlist</source>
+      <translation>무제 플레이리스트</translation>
+    </message>
+    <message>
+      <source>time remaining</source>
+      <translation>남은 시간</translation>
+    </message>
+  </context>
 </TS>

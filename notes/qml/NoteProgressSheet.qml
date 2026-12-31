@@ -12,7 +12,7 @@ Item {
     property bool matchNib: false
     property bool hostedInSheet: false
 
-    property string statusText: matchNib ? "Do not localize" : "Updating locked notes\u2026"
+    property string statusText: matchNib ? "Do not localize" : qsTr("Updating locked notes\u2026")
     property real progress: 0.0
 
     signal stopClicked()
@@ -90,7 +90,7 @@ Item {
         color: root.btnBg
         Text {
             anchors.centerIn: parent
-            text: "Stop"
+            text: qsTr("Stop")
             color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13

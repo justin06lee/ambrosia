@@ -3440,7 +3440,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: win.dragMsgSubject || "(No Subject)"
+                    text: win.dragMsgSubject || qsTr("(No Subject)")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.ink

@@ -286,7 +286,7 @@ PreferencesWindow {
                 }
             }
             Caption11 { anchors.left: parent.left; anchors.leftMargin: 284; y: 68; text: "1"; color: settings.colors.label.secondary }
-            Caption11 { anchors.left: parent.left; anchors.leftMargin: 385; y: 68; text: Prefs.crossfadeSeconds + " seconds"; color: settings.colors.label.secondary }
+            Caption11 { anchors.left: parent.left; anchors.leftMargin: 385; y: 68; text: qsTr("%1 seconds").arg(Prefs.crossfadeSeconds); color: settings.colors.label.secondary }
             Caption11 { anchors.left: parent.left; anchors.leftMargin: 515; y: 68; text: "12"; color: settings.colors.label.secondary }
 
             Check {

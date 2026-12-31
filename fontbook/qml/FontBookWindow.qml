@@ -1148,7 +1148,7 @@ Window {
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: toolbar.search.text !== "" ? "No Results" : "No Fonts"
+                        text: toolbar.search.text !== "" ? qsTr("No Results") : qsTr("No Fonts")
                         style: Theme.text.title3
                         font.weight: 700
                         color: Look.heading
@@ -1157,10 +1157,10 @@ Window {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
-                        text: toolbar.search.text !== "" ? "No typeface here has “" + toolbar.search.text + "” in its name."
-                            : win.section === "mine" ? "Fonts you add appear here. Choose File > Add Fonts to Current User…, or drop font files on this window."
-                            : win.section.startsWith("collection:") ? "Drag typefaces onto this collection in the sidebar, or add them from a typeface’s menu."
-                            : "No typeface on this computer belongs here."
+                        text: toolbar.search.text !== "" ? qsTr("No typeface here has “%1” in its name.").arg(toolbar.search.text)
+                            : win.section === "mine" ? qsTr("Fonts you add appear here. Choose File > Add Fonts to Current User…, or drop font files on this window.")
+                            : win.section.startsWith("collection:") ? qsTr("Drag typefaces onto this collection in the sidebar, or add them from a typeface’s menu.")
+                            : qsTr("No typeface on this computer belongs here.")
                         color: Look.note
                     }
                 }

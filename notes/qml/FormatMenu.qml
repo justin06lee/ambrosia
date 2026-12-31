@@ -26,11 +26,11 @@ Item {
         { kind: "number", text: "1. " + qsTr("Numbered List"), size: 14, weight: 400 },
     ]
     readonly property var highlightSwatches: [
-        { key: "purple", label: "Purple", dot: Look.dark ? "#c77dff" : "#af52de" },
-        { key: "pink", label: "Pink", dot: Look.dark ? "#ff6ca8" : "#ff2d55" },
-        { key: "orange", label: "Orange", dot: Look.dark ? "#ff9f45" : "#ff9500" },
-        { key: "mint", label: "Mint", dot: Look.dark ? "#4ee0b0" : "#00c7be" },
-        { key: "blue", label: "Blue", dot: Look.dark ? "#5cb8ff" : "#007aff" },
+        { key: "purple", label: qsTr("Purple"), dot: Look.dark ? "#c77dff" : "#af52de" },
+        { key: "pink", label: qsTr("Pink"), dot: Look.dark ? "#ff6ca8" : "#ff2d55" },
+        { key: "orange", label: qsTr("Orange"), dot: Look.dark ? "#ff9f45" : "#ff9500" },
+        { key: "mint", label: qsTr("Mint"), dot: Look.dark ? "#4ee0b0" : "#00c7be" },
+        { key: "blue", label: qsTr("Blue"), dot: Look.dark ? "#5cb8ff" : "#007aff" },
     ]
     readonly property real hlBarH: 30
     readonly property real quoteY: Look.formatFirst + hlBarH + kinds.length * Look.formatPitch + 12.5

@@ -14,8 +14,8 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string headingText: "Some files weren't imported."
-    property string bodyText: "One file uses an unsupported format and can't be imported into Notes."
+    property string headingText: qsTr("Some files weren't imported.")
+    property string bodyText: qsTr("One file uses an unsupported format and can't be imported into Notes.")
     property string logText: ""
     property bool detailsOpen: false
 
@@ -201,7 +201,7 @@ Item {
                 x: 17
                 y: 0.5
                 height: 16
-                text: "More Info"
+                text: qsTr("More Info")
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -279,7 +279,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

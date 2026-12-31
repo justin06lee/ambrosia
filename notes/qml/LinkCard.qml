@@ -167,7 +167,7 @@ Rectangle {
             Label {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: sheet.editing ? "Edit Link" : "Add Link"
+                text: sheet.editing ? qsTr("Edit Link") : qsTr("Add Link")
                 style: Theme.text.headline
             }
             Item { width: 1; height: 1 }
@@ -203,7 +203,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 14
                                 elide: Text.ElideRight
-                                text: (modelData.title || "Untitled Note") + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
+                                text: (modelData.title || qsTr("Untitled Note")) + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
                                 font.pixelSize: 12
                                 color: suggMa.containsMouse ? "#ffffff" : Theme.color.label.primary
                             }

@@ -316,7 +316,7 @@ Rectangle {
             color: panel.comparing ? Theme.accent.bg : (panel.dark ? "#333336" : "#e5e5e7")
             Label {
                 anchors.centerIn: parent
-                text: panel.comparing ? "Showing Original" : "Hold to Compare Original (M)"
+                text: panel.comparing ? qsTr("Showing Original") : qsTr("Hold to Compare Original (M)")
                 font.pixelSize: 11
                 font.weight: 500
                 color: panel.comparing ? "#ffffff" : (panel.dark ? "#e8e8e8" : "#1c1c1e")

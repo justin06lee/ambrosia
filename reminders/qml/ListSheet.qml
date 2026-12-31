@@ -30,7 +30,7 @@ Rectangle {
     readonly property var iconChoices: [
         { key: "list", label: qsTr("List") },
         { key: "flag", label: qsTr("Flag") },
-        { key: "today", label: "Calendar" },
+        { key: "today", label: qsTr("Calendar") },
         { key: "scheduled", label: qsTr("Scheduled") },
         { key: "folder", label: qsTr("Folder") },
         { key: "clock", label: qsTr("Clock") },
@@ -72,7 +72,7 @@ Rectangle {
         dateFilter = "any";
         priorityFilter = "any";
         flaggedOnly = false;
-        name.text = "New List";
+        name.text = qsTr("New List");
         tagsField.text = "";
         textField.text = "";
         open();
@@ -80,14 +80,14 @@ Rectangle {
     function makeSmart() {
         make();
         smartMode = true;
-        name.text = "New Smart List";
+        name.text = qsTr("New Smart List");
         open();
     }
     function makeSmartFromTags(tagList) {
         const clean = Logic.cleanTags(Array.isArray(tagList) ? tagList : [tagList]);
         make();
         smartMode = true;
-        name.text = clean.length > 0 ? clean.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ") : "New Smart List";
+        name.text = clean.length > 0 ? clean.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ") : qsTr("New Smart List");
         tagsField.text = clean.map(t => "#" + t).join(" ");
         open();
     }
@@ -115,7 +115,7 @@ Rectangle {
         dateFilter = def.dateFilter || "any";
         priorityFilter = def.priority || "any";
         flaggedOnly = Boolean(def.flaggedOnly);
-        name.text = def.name || "Smart List";
+        name.text = def.name || qsTr("Smart List");
         tagsField.text = (def.tags ?? []).map(t => "#" + t).join(" ");
         textField.text = def.text || "";
         open();
@@ -210,9 +210,9 @@ Rectangle {
             y: 20
             width: parent.width - 40
             elide: Text.ElideRight
-            text: sheet.editingSmartId !== "" ? "Edit Smart List"
-                : sheet.smartMode ? "New Smart List"
-                : sheet.about === "" ? "New List" : "“" + (sheet.window?.listOf(sheet.about)?.name ?? "") + "” Info"
+            text: sheet.editingSmartId !== "" ? qsTr("Edit Smart List")
+                : sheet.smartMode ? qsTr("New Smart List")
+                : sheet.about === "" ? qsTr("New List") : qsTr("“%1” Info").arg(sheet.window?.listOf(sheet.about)?.name ?? "")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 700

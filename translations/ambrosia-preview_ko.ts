@@ -412,5 +412,173 @@
         <source>Flatten Markup</source>
         <translation>마크업 병합</translation>
     </message>
-</context>
+    <message>
+      <source> — Edited</source>
+      <translation> — 편집됨</translation>
+    </message>
+    <message>
+      <source>%1 (Page %2)</source>
+      <translation>%1(%2페이지)</translation>
+    </message>
+    <message>
+      <source>%1 items</source>
+      <translation>항목 %1개</translation>
+    </message>
+    <message>
+      <source>%1 pages</source>
+      <translation>%1페이지</translation>
+    </message>
+    <message>
+      <source>1 item</source>
+      <translation>항목 1개</translation>
+    </message>
+    <message>
+      <source>Annotation</source>
+      <translation>주석</translation>
+    </message>
+    <message>
+      <source>Assign ColorSync Profile to Image</source>
+      <translation>이미지에 ColorSync 프로필 지정</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>파란색</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>취소</translation>
+    </message>
+    <message>
+      <source>ColorSync Profile:</source>
+      <translation>ColorSync 프로필:</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>복사됨</translation>
+    </message>
+    <message>
+      <source>Copy All</source>
+      <translation>모두 복사</translation>
+    </message>
+    <message>
+      <source>Copy All Highlights</source>
+      <translation>모든 하이라이트 복사</translation>
+    </message>
+    <message>
+      <source>Create Signature</source>
+      <translation>서명 생성</translation>
+    </message>
+    <message>
+      <source>Draw your signature here</source>
+      <translation>여기에 서명을 그리십시오</translation>
+    </message>
+    <message>
+      <source>Existing Profile in Image</source>
+      <translation>이미지의 기존 프로필</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>초록색</translation>
+    </message>
+    <message>
+      <source>Highlight</source>
+      <translation>하이라이트</translation>
+    </message>
+    <message>
+      <source>Highlighted Text</source>
+      <translation>하이라이트된 텍스트</translation>
+    </message>
+    <message>
+      <source>In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again.</source>
+      <translation>잠긴 문서의 프린트 잠금을 해제하려면 속성에서 암호를 입력하십시오. 그런 다음 다시 프린트해 보십시오.</translation>
+    </message>
+    <message>
+      <source>Markup</source>
+      <translation>마크업</translation>
+    </message>
+    <message>
+      <source>Move</source>
+      <translation>이동</translation>
+    </message>
+    <message>
+      <source>Move To</source>
+      <translation>이동 위치</translation>
+    </message>
+    <message>
+      <source>Move To:</source>
+      <translation>이동 위치:</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>이름:</translation>
+    </message>
+    <message>
+      <source>No Fill</source>
+      <translation>채우기 없음</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>확인</translation>
+    </message>
+    <message>
+      <source>Press ⌘D to bookmark a page.</source>
+      <translation>페이지를 책갈피에 추가하려면 ⌘D를 누르십시오.</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>실행 복귀</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>이름 변경</translation>
+    </message>
+    <message>
+      <source>Rename:</source>
+      <translation>이름 변경:</translation>
+    </message>
+    <message>
+      <source>Scale:</source>
+      <translation>크기 조절:</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>검색</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>검색:</translation>
+    </message>
+    <message>
+      <source>Select text and right-click or press ⌃⌘H to highlight.</source>
+      <translation>하이라이트하려면 텍스트를 선택한 후 보조 클릭하거나 ⌃⌘H를 누르십시오.</translation>
+    </message>
+    <message>
+      <source>Show</source>
+      <translation>보기</translation>
+    </message>
+    <message>
+      <source>Show Colors…</source>
+      <translation>색상 보기…</translation>
+    </message>
+    <message>
+      <source>Showing all note content</source>
+      <translation>모든 메모 콘텐츠 보기</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>실행 취소</translation>
+    </message>
+    <message>
+      <source>Without the proper passwords, you do not have permission to print some of these documents.</source>
+      <translation>올바른 암호가 없으므로 이 문서 중 일부를 프린트할 권한이 없습니다.</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>노란색</translation>
+    </message>
+    <message>
+      <source>lines of note content</source>
+      <translation>줄의 메모 콘텐츠</translation>
+    </message>
+  </context>
 </TS>

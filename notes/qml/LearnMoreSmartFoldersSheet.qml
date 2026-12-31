@@ -101,7 +101,7 @@ Item {
             y: 129
             width: 516
             height: 19
-            text: "Why Smart Folders?"
+            text: qsTr("Why Smart Folders?")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -116,7 +116,7 @@ Item {
             x: 32
             y: 150.5
             width: 516
-            text: "Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:"
+            text: qsTr("Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -139,16 +139,16 @@ Item {
             columnSpacing: 24
             Repeater {
                 model: [
-                    "Tags (#Recipes, #Work)",
-                    "Date Created",
-                    "Date Modified",
-                    "Shared Notes",
-                    "Mentions",
-                    "Checklists",
-                    "Attachments",
-                    "Folders",
-                    "Quick Notes",
-                    "Pinned Notes",
+                    qsTr("Tags (#Recipes, #Work)"),
+                    qsTr("Date Created"),
+                    qsTr("Date Modified"),
+                    qsTr("Shared Notes"),
+                    qsTr("Mentions"),
+                    qsTr("Checklists"),
+                    qsTr("Attachments"),
+                    qsTr("Folders"),
+                    qsTr("Quick Notes"),
+                    qsTr("Pinned Notes"),
                 ]
                 Text {
                     required property string modelData
@@ -169,7 +169,7 @@ Item {
             y: 444
             width: 516
             height: 19
-            text: "Example:"
+            text: qsTr("Example:")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -184,7 +184,7 @@ Item {
             x: 32
             y: 465.5
             width: 516
-            text: "Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month."
+            text: qsTr("Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -202,7 +202,7 @@ Item {
             y: 521
             width: 516
             height: 19
-            text: "Creating Smart Folders"
+            text: qsTr("Creating Smart Folders")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -217,7 +217,7 @@ Item {
             x: 32
             y: 542.5
             width: 508
-            text: sheet.matchNib ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder." : "• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder."
+            text: sheet.matchNib ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder." : qsTr("• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont

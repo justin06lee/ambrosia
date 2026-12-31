@@ -1901,7 +1901,7 @@ Window {
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                                 spacing: 10
                                 readonly property real albumW: Math.min(110, Math.max(60, Math.floor(width * 0.24)))
-                                Text { text: modelData.title || "Untitled"; textFormat: Text.PlainText; width: Math.max(40, aRowCols.width - aRowCols.albumW - 48 - 20); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.title || qsTr("Untitled"); textFormat: Text.PlainText; width: Math.max(40, aRowCols.width - aRowCols.albumW - 48 - 20); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
                                 Text { text: modelData.album || ""; textFormat: Text.PlainText; width: aRowCols.albumW; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
                                 Text { text: App.formatTime(modelData.duration); width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
@@ -1941,7 +1941,7 @@ Window {
                             width: 164; height: 164; radius: 10; color: Look.cardFill
                             Glyph { anchors.centerIn: parent; name: "playlists"; width: 38; height: 38; color: Look.accent }
                         }
-                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name || "Untitled Playlist"; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name || qsTr("Untitled Playlist"); textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton

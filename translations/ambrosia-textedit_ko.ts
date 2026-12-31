@@ -340,5 +340,129 @@
         <source>Select within existing selection</source>
         <translation>현재 선택 영역 내에서 선택</translation>
     </message>
-</context>
+    <message>
+      <source>%1 chars</source>
+      <translation>%1자</translation>
+    </message>
+    <message>
+      <source>%1 lines</source>
+      <translation>%1줄</translation>
+    </message>
+    <message>
+      <source>%1 words</source>
+      <translation>%1단어</translation>
+    </message>
+    <message>
+      <source>1 char</source>
+      <translation>1자</translation>
+    </message>
+    <message>
+      <source>1 line</source>
+      <translation>1줄</translation>
+    </message>
+    <message>
+      <source>1 word</source>
+      <translation>1단어</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>추가</translation>
+    </message>
+    <message>
+      <source>Add to Favorites</source>
+      <translation>즐겨찾기에 추가</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>적용</translation>
+    </message>
+    <message>
+      <source>First Line Indent</source>
+      <translation>첫 줄 들여쓰기</translation>
+    </message>
+    <message>
+      <source>Include the font as part of the style</source>
+      <translation>스타일의 일부로 서체 포함</translation>
+    </message>
+    <message>
+      <source>Include the ruler as part of the style</source>
+      <translation>스타일의 일부로 눈금자 포함</translation>
+    </message>
+    <message>
+      <source>Input ruler marker value:</source>
+      <translation>눈금자 표시자 값 입력:</translation>
+    </message>
+    <message>
+      <source>Left Indent</source>
+      <translation>왼쪽 들여쓰기</translation>
+    </message>
+    <message>
+      <source>Left Tab Stop</source>
+      <translation>왼쪽 탭 정지</translation>
+    </message>
+    <message>
+      <source>Move</source>
+      <translation>이동</translation>
+    </message>
+    <message>
+      <source>Move To</source>
+      <translation>이동 위치</translation>
+    </message>
+    <message>
+      <source>Move To:</source>
+      <translation>이동 위치:</translation>
+    </message>
+    <message>
+      <source>Remove from Favorites</source>
+      <translation>즐겨찾기에서 제거</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>이름 변경</translation>
+    </message>
+    <message>
+      <source>Rename:</source>
+      <translation>이름 변경:</translation>
+    </message>
+    <message>
+      <source>Right Indent</source>
+      <translation>오른쪽 들여쓰기</translation>
+    </message>
+    <message>
+      <source>Right Tab Stop</source>
+      <translation>오른쪽 탭 정지</translation>
+    </message>
+    <message>
+      <source>Ruler marker type:</source>
+      <translation>눈금자 표시자 유형:</translation>
+    </message>
+    <message>
+      <source>Selection: </source>
+      <translation>선택 항목: </translation>
+    </message>
+    <message>
+      <source>Type a name for the style:</source>
+      <translation>스타일 이름 입력:</translation>
+    </message>
+    <message>
+      <source>after</source>
+      <translation>뒤</translation>
+    </message>
+    <message>
+      <source>before</source>
+      <translation>앞</translation>
+    </message>
+    <message>
+      <source>— Edited</source>
+      <translation>— 편집됨</translation>
+    </message>
+    <message>
+      <source>⇥ Insert</source>
+      <translation>⇥ 삽입</translation>
+    </message>
+    <message>
+      <source>␣ / ⇥ Insert</source>
+      <translation>␣ / ⇥ 삽입</translation>
+    </message>
+  </context>
 </TS>

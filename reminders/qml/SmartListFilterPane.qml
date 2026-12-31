@@ -10,7 +10,7 @@ Rectangle {
     property bool matchNib: false
     property bool embedded: false
     property alias menuOpen: matchPop.menuOpen
-    property var matchModes: ["all", "any"]
+    property var matchModes: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
     property int matchIndex: 0
 
     signal matchModeChanged(string mode)
@@ -26,47 +26,49 @@ Rectangle {
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
-    Text {
-        x: 0
-        y: 12.5
-        text: "Include reminders matching"
-        color: root.inkPrimary
-        font.family: Theme.uiFont
-        font.pixelSize: 13
-        font.variableAxes: ({ opsz: 13 })
-        renderType: Text.NativeRendering
-    }
-
-    PopupButton {
-        id: matchPop
-        objectName: "smartMatchPopup"
-        x: 176.5
+    Row {
+        anchors.left: parent.left
         y: 8
-        width: 69
-        height: 24
-        radius: 7
-        dark: root.dark
-        fillColor: root.ctrlFill
-        pressedColor: root.ctrlPressed
-        inkColor: root.ctrlInk
-        accessibleLabel: "Match mode"
-        items: root.matchModes
-        current: root.matchModes[root.matchIndex] || "all"
-        onChosenIndex: (idx, val) => {
-            if (!root.embedded)
-                root.matchIndex = idx;
-            root.matchModeChanged(String(val || "all"));
-        }
-    }
+        spacing: 8
 
-    Text {
-        x: 253.5
-        y: 12.5
-        text: "of the following filters:"
-        color: root.inkPrimary
-        font.family: Theme.uiFont
-        font.pixelSize: 13
-        font.variableAxes: ({ opsz: 13 })
-        renderType: Text.NativeRendering
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Include reminders matching")
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
+        }
+
+        PopupButton {
+            id: matchPop
+            objectName: "smartMatchPopup"
+            width: 69
+            height: 24
+            radius: 7
+            dark: root.dark
+            fillColor: root.ctrlFill
+            pressedColor: root.ctrlPressed
+            inkColor: root.ctrlInk
+            accessibleLabel: "Match mode"
+            items: root.matchModes
+            current: root.matchModes[root.matchIndex] ? root.matchModes[root.matchIndex].value : "all"
+            onChosenIndex: (idx, val) => {
+                if (!root.embedded)
+                    root.matchIndex = idx;
+                root.matchModeChanged(String(val || "all"));
+            }
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("of the following filters:")
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
+        }
     }
 }

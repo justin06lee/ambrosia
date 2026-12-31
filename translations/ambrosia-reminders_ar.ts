@@ -474,5 +474,145 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Learn More…</source>
         <translation>معرفة المزيد…</translation>
     </message>
-</context>
+    <message>
+      <source>%1 open reminders will be saved in this template.</source>
+      <translation>سيتم حفظ %1 من التذكيرات المفتوحة في هذا القالب.</translation>
+    </message>
+    <message>
+      <source>1 open reminder will be saved in this template.</source>
+      <translation>سيتم حفظ تذكير مفتوح واحد في هذا القالب.</translation>
+    </message>
+    <message>
+      <source>AM</source>
+      <translation>ص</translation>
+    </message>
+    <message>
+      <source>Add Reminders to Smart Lists</source>
+      <translation>إضافة تذكيرات إلى القوائم الذكية</translation>
+    </message>
+    <message>
+      <source>All Tags</source>
+      <translation>كل الوسوم</translation>
+    </message>
+    <message>
+      <source>Calendar</source>
+      <translation>التقويم</translation>
+    </message>
+    <message>
+      <source>Check out the Reminders User Guide for even more ideas on how to use Smart Lists.</source>
+      <translation>اطلع على دليل مستخدم التذكيرات لمزيد من الأفكار حول كيفية استخدام القوائم الذكية.</translation>
+    </message>
+    <message>
+      <source>Click on your part of the world, and then choose a city from the pop-up menu.</source>
+      <translation>انقر على منطقتك في العالم، ثم اختر مدينة من القائمة المنبثقة.</translation>
+    </message>
+    <message>
+      <source>Closest city:</source>
+      <translation>أقرب مدينة:</translation>
+    </message>
+    <message>
+      <source>Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today.</source>
+      <translation>ادمج #مشاوير + بعد الظهر + خلال اليوم القادم لإنشاء قائمة مهام شخصية لإنجازها لاحقًا اليوم.</translation>
+    </message>
+    <message>
+      <source>Creating Smart Lists</source>
+      <translation>إنشاء قوائم ذكية</translation>
+    </message>
+    <message>
+      <source>Dismiss</source>
+      <translation>تجاهل</translation>
+    </message>
+    <message>
+      <source>Edit Smart List</source>
+      <translation>تعديل القائمة الذكية</translation>
+    </message>
+    <message>
+      <source>Include reminders matching</source>
+      <translation>تضمين التذكيرات المطابقة لـ</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>New Smart List</source>
+      <translation>قائمة ذكية جديدة</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>م</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>إعادة</translation>
+    </message>
+    <message>
+      <source>Save as Template</source>
+      <translation>حفظ كقالب</translation>
+    </message>
+    <message>
+      <source>Select a new time zone.</source>
+      <translation>حدد منطقة زمنية جديدة.</translation>
+    </message>
+    <message>
+      <source>Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:</source>
+      <translation>تتيح لك القوائم الذكية جمع التذكيرات تلقائيًا استنادًا إلى الفلاتر. يمكنك اختيار تضمين التذكيرات استنادًا إلى:</translation>
+    </message>
+    <message>
+      <source>Tags:</source>
+      <translation>الوسوم:</translation>
+    </message>
+    <message>
+      <source>Templates</source>
+      <translation>القوالب</translation>
+    </message>
+    <message>
+      <source>Time zone:</source>
+      <translation>المنطقة الزمنية:</translation>
+    </message>
+    <message>
+      <source>To make a Smart List, click Add List (+) then choose Smart List as the List Type.
+Smart Lists can also be created directly from the tag browser. Select one or more tags and choose File &gt; Create Smart List.
+You can make regular lists into Smart Lists. Select the list, then choose File &gt; Convert to Smart List.</source>
+      <translation>لإنشاء قائمة ذكية، انقر على إضافة قائمة (+) ثم اختر قائمة ذكية كنوع القائمة.
+يمكن أيضًا إنشاء القوائم الذكية مباشرة من متصفح الوسوم. حدد وسمًا واحدًا أو أكثر واختر ملف &gt; إنشاء قائمة ذكية.
+يمكنك تحويل القوائم العادية إلى قوائم ذكية. حدد القائمة، ثم اختر ملف &gt; تحويل إلى قائمة ذكية.</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>تراجع</translation>
+    </message>
+    <message>
+      <source>When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder.</source>
+      <translation>عند إضافة تذكير إلى قائمة ذكية، يتم تطبيق الوسوم والخصائص الأخرى للقائمة تلقائيًا على التذكير. على سبيل المثال، إضافة تذكير إلى قائمة ذكية تعتمد على الأعلام ستضيف علمًا إلى التذكير.</translation>
+    </message>
+    <message>
+      <source>Why Smart Lists?</source>
+      <translation>لماذا القوائم الذكية؟</translation>
+    </message>
+    <message>
+      <source>all</source>
+      <translation>الكل</translation>
+    </message>
+    <message>
+      <source>any</source>
+      <translation>أي</translation>
+    </message>
+    <message>
+      <source>of the following filters:</source>
+      <translation>من الفلاتر التالية:</translation>
+    </message>
+    <message>
+      <source>“%1” Info</source>
+      <translation>معلومات «%1»</translation>
+    </message>
+      <message>
+      <source>Others</source>
+      <translation>أخرى</translation>
+    </message>
+  </context>
 </TS>

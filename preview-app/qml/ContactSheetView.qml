@@ -129,7 +129,7 @@ Item {
                 width: sheet.tileSize + 10
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideMiddle
-                text: sheet.pdf ? ("Page " + sheet.window.pageLabelFor(tile.index)) : App.name(sheet.window.files[tile.index])
+                text: sheet.pdf ? qsTr("Page %1").arg(sheet.window.pageLabelFor(tile.index)) : App.name(sheet.window.files[tile.index])
                 style: Theme.text.footnote
                 font.weight: tile.selected ? 600 : 400
                 color: tile.selected ? Theme.accent.fg : Theme.color.label.primary
@@ -179,7 +179,9 @@ Item {
         Label {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
-            text: sheet.count + (sheet.pdf ? (sheet.count === 1 ? " page" : " pages") : (sheet.count === 1 ? " item" : " items"))
+            text: sheet.pdf
+                ? (sheet.count === 1 ? qsTr("1 page") : qsTr("%1 pages").arg(sheet.count))
+                : (sheet.count === 1 ? qsTr("1 item") : qsTr("%1 items").arg(sheet.count))
             style: Theme.text.footnote
             color: Theme.color.label.secondary
         }

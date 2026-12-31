@@ -997,7 +997,7 @@ Window {
                                 Text {
                                     anchors { left: parent.left; right: timeLbl.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                     horizontalAlignment: Text.AlignLeft
-                                    text: modelData.name || "Unknown"
+                                    text: modelData.name || qsTr("Unknown")
                                     textFormat: Text.PlainText
                                     elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -1801,7 +1801,7 @@ Window {
                                         anchors.right: parent.right
                                         spacing: 8
                                         Text {
-                                            text: modelData.failed === true ? qsTr("Retry") : "Send Now"
+                                            text: modelData.failed === true ? qsTr("Retry") : qsTr("Send Now")
                                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                                             color: modelData.failed === true ? "#ff453a" : Look.imessageBlue; renderType: Text.NativeRendering
                                             MouseArea {
@@ -2558,7 +2558,7 @@ Window {
                         visible: composeInput.text === ""
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                         horizontalAlignment: Text.AlignLeft
-                        text: detailPane.isImessage ? qsTr("iMessage") : "Text Message · SMS"
+                        text: detailPane.isImessage ? qsTr("iMessage") : qsTr("Text Message · SMS")
                         font.family: Theme.uiFont; font.pixelSize: 14; color: Look.tertiary
                     }
                 }

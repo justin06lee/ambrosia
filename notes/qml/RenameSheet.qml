@@ -11,7 +11,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property string heading: "Rename"
+    property string heading: qsTr("Rename")
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -31,7 +31,7 @@ Item {
     readonly property color disabledInk: dark ? "#6d6d6d" : "#bcbcbc"
 
     function ask(initialName, then, titleText) {
-        heading = titleText || "Rename";
+        heading = titleText || qsTr("Rename");
         nameInput.text = initialName || "";
         onAccepted = then || null;
         visible = true;
