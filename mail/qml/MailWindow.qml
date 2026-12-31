@@ -1775,9 +1775,9 @@ Window {
                         width: parent.width
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        text: (win.mailbox === "inbox" ? (win.categoryTitle() + " · ") : "")
-                            + win.listed.length + (win.listed.length === 1 ? " message" : " messages")
-                            + (win.unreadCount > 0 ? (", " + win.unreadCount + " unread") : "")
+                        text: (win.mailbox === "inbox" ? (qsTr(win.categoryTitle()) + " · ") : "")
+                            + (win.listed.length === 1 ? qsTr("1 message") : qsTr("%1 messages").arg(win.listed.length))
+                            + (win.unreadCount > 0 ? (", " + qsTr("%1 unread").arg(win.unreadCount)) : "")
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: Look.secondary
                         renderType: Text.NativeRendering
@@ -1872,9 +1872,9 @@ Window {
 
                 Repeater {
                     model: [
-                        { key: "unread", label: "Unread", on: win.unreadOnly },
-                        { key: "flagged", label: "Flagged", on: win.flaggedOnly },
-                        { key: "attachments", label: "Attachments", on: win.attachmentsOnly },
+                        { key: "unread", label: qsTr("Unread"), on: win.unreadOnly },
+                        { key: "flagged", label: qsTr("Flagged"), on: win.flaggedOnly },
+                        { key: "attachments", label: qsTr("Attachments"), on: win.attachmentsOnly },
                     ]
                     Rectangle {
                         required property var modelData
@@ -1907,7 +1907,7 @@ Window {
                     Text {
                         id: clearChipLbl
                         anchors.centerIn: parent
-                        text: "Clear"
+                        text: qsTr("Clear")
                         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
                         color: Look.accent
                     }
@@ -1993,7 +1993,8 @@ Window {
                     // Blue unread dot (8x8) matching macOS 26 Mail
                     Rectangle {
                         visible: mRow.unread
-                        x: 14; y: 14
+                        anchors { left: parent.left; leftMargin: 14 }
+                        y: 14
                         width: 8; height: 8; radius: 4
                         color: Look.accent
                     }
@@ -2001,16 +2002,18 @@ Window {
                     // Sender + Date row (with gold ★ for VIP senders)
                     Text {
                         readonly property bool vip: (win.rev, MailStore.isVip(mRow.modelData.from || "") || MailStore.isVip(mRow.modelData.sender || ""))
-                        x: 28; y: 9
-                        width: parent.width - 104
+                        anchors { left: parent.left; leftMargin: 28; right: rowDateLbl.left; rightMargin: 8 }
+                        horizontalAlignment: Text.AlignLeft
+                        y: 9
                         elide: Text.ElideRight
-                        text: (vip ? "★ " : "") + (mRow.modelData.sender || mRow.modelData.from || "Unknown Sender")
+                        text: (vip ? "★ " : "") + (mRow.modelData.sender || mRow.modelData.from || qsTr("Unknown Sender"))
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: win.parsedListFont.size; font.weight: (mRow.unread && Prefs.boldUnread) ? Font.ExtraBold : Font.Bold
                         color: Look.ink
                         renderType: Text.NativeRendering
                     }
                     Text {
+                        id: rowDateLbl
                         anchors { right: parent.right; rightMargin: 16 }
                         y: 10
                         text: mRow.modelData.dateLabel || ""
@@ -2022,10 +2025,11 @@ Window {
 
                     // Subject
                     Text {
-                        x: 28; y: 27
-                        width: parent.width - 54
+                        anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: mRow.modelData.flagged ? 34 : 16 }
+                        horizontalAlignment: Text.AlignLeft
+                        y: 27
                         elide: Text.ElideRight
-                        text: mRow.modelData.subject || "(No Subject)"
+                        text: mRow.modelData.subject || qsTr("(No Subject)")
                         textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1); font.weight: (mRow.unread && Prefs.boldUnread) ? Font.Bold : Font.Medium
                         color: Look.ink
@@ -2042,8 +2046,9 @@ Window {
                     // Configurable 0–5 line preview excerpt (Prefs.listPreview)
                     Text {
                         visible: win.previewLines > 0
-                        x: 28; y: 44
-                        width: parent.width - 44
+                        anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 16 }
+                        horizontalAlignment: Text.AlignLeft
+                        y: 44
                         maximumLineCount: Math.max(1, win.previewLines)
                         wrapMode: Text.Wrap
                         elide: Text.ElideRight

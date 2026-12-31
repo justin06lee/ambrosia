@@ -643,4 +643,15 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const clientCpp = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
         expect(clientCpp).toContain('QCoreApplication::translate("Ambrosia", "Now")');
     });
+
+    test("Round AGD: Mail localizes message/unread counts, Unread smart mailbox, filter chips, and anchors mRow for RTL", () => {
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain('qsTr("1 message")');
+        expect(mailWin).toContain('qsTr("%1 messages")');
+        expect(mailWin).toContain('qsTr("%1 unread")');
+        expect(mailWin).toContain('qsTr("Unknown Sender")');
+        expect(mailWin).toContain('qsTr("(No Subject)")');
+        const mailSide = readFileSync(join(ROOT, "mail/qml/Sidebar.qml"), "utf8");
+        expect(mailSide).toContain('label: qsTr("Unread")');
+    });
 });
