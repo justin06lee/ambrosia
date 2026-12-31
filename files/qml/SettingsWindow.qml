@@ -42,40 +42,41 @@ PreferencesWindow {
         Item {
             implicitHeight: 408.5
 
-            Line { x: 30; mid: 24.5; text: qsTr("Show these items on the desktop:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 30; mid: 24.5; text: qsTr("Show these items on the desktop:") }
             PrefCheck {
-                x: 48; y: 40.5; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 48; y: 40.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("Hard disks")
                 checked: Prefs.desktopHardDisks
                 onToggled: Prefs.desktopHardDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 63; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 48; y: 63; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("External disks")
                 checked: Prefs.desktopExternalDisks
                 onToggled: Prefs.desktopExternalDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 85.5; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 48; y: 85.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("CDs, DVDs, and iPods")
                 checked: Prefs.desktopOptical
                 onToggled: Prefs.desktopOptical = !checked
             }
             PrefCheck {
-                x: 48; y: 108; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 48; y: 108; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("Connected servers")
                 checked: Prefs.desktopServers
                 onToggled: Prefs.desktopServers = !checked
             }
 
-            Line { x: 30; mid: 155.5; text: qsTr("New Files windows show:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 30; mid: 155.5; text: qsTr("New Files windows show:") }
             Pop {
                 id: newWinPop
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
                 y: 171
                 width: 284
                 textInset: 36
@@ -95,7 +96,7 @@ PreferencesWindow {
                 // 13×13 pt popup clock disc in both Light and Dark).
                 Rectangle {
                     visible: Prefs.newWindow === "recents"
-                    x: 13.5; y: 5.5; width: 13; height: 13; radius: 6.5
+                    anchors.left: parent.left; anchors.leftMargin: 13.5; y: 5.5; width: 13; height: 13; radius: 6.5
                     color: "#e6e6e6"
                     border.width: 0.75
                     border.color: settings.dark ? "#b8b8b8" : "#aeaeae"
@@ -110,7 +111,8 @@ PreferencesWindow {
                 }
                 Glyph {
                     visible: Prefs.newWindow !== "recents"
-                    x: 13
+                    anchors.left: parent.left
+                    anchors.leftMargin: 13
                     y: 4.5
                     size: 15
                     name: Prefs.newWindow === "computer" ? "drive" : Prefs.newWindow
@@ -119,16 +121,18 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 224.5; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 30; y: 224.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("Sync Desktop & Documents folders")
                 enabled: false
                 checked: false
             }
             Text {
-                x: 53.5
+                anchors.left: parent.left
+                anchors.leftMargin: 53.5
                 y: 253.5
                 width: 280
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
@@ -144,7 +148,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 301; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 30; y: 301; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("Open folders in tabs instead of new windows")
                 checked: Prefs.openFoldersInTabs
@@ -153,16 +157,18 @@ PreferencesWindow {
 
             PrefCheck {
                 objectName: "filesSuggestNamesCheck"
-                x: 30; y: 336.5; box: 16; gap: 5; labelOffset: 0
+                anchors.left: parent.left; anchors.leftMargin: 30; y: 336.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: qsTr("Suggest file names")
                 checked: false
                 enabled: false // Unavailable: automatic content-based filename suggestion is not implemented
             }
             Text {
-                x: 51
+                anchors.left: parent.left
+                anchors.leftMargin: 51
                 y: 353.5
                 width: 292
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
@@ -268,11 +274,12 @@ PreferencesWindow {
                 }
             }
 
-            Line { x: 28; mid: 28.5; text: qsTr("Show these tags in the sidebar:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 28.5; text: qsTr("Show these tags in the sidebar:") }
 
             Rectangle {
                 id: box
-                x: 20.5
+                anchors.left: parent.left
+                anchors.leftMargin: 20.5
                 y: 38.5
                 width: 336
                 height: 249.5
@@ -329,7 +336,8 @@ PreferencesWindow {
                                  : page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
 
                             Rectangle {
-                                x: 13.5
+                                anchors.left: parent.left
+                                anchors.leftMargin: 13.5
                                 y: 4
                                 width: 12
                                 height: 12
@@ -339,9 +347,11 @@ PreferencesWindow {
                                 border.color: row.lit && row.modelData.color === "" ? Theme.accent.fg : page.rim(row.modelData.color)
                             }
                             Text {
-                                x: 33.5
+                                anchors.left: parent.left
+                                anchors.leftMargin: 33.5
                                 width: 262
                                 anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                                 visible: page.editing !== row.name
                                 text: row.modelData.label ?? Tags.displayName(row.name)
                                 textFormat: Text.PlainText
@@ -355,6 +365,7 @@ PreferencesWindow {
                             }
                             MouseArea {
                                 id: grip
+                                anchors.left: parent.left
                                 width: 300
                                 height: parent.height
                                 preventStealing: true
@@ -378,9 +389,10 @@ PreferencesWindow {
                                         page.carriedAt = grip.mapToItem(page, mouse.x, mouse.y);
                                 }
                                 onReleased: (mouse) => {
+                                    const onDot = Theme.isRtl ? mouse.x > width - 30 : mouse.x < 30;
                                     if (page.carried !== null) {
                                         page.dropped();
-                                    } else if (mouse.x < 30) {
+                                    } else if (onDot) {
                                         page.coloringY = row.mapToItem(page, 0, 0).y;
                                         page.coloring = row.name;
                                     } else if (wasPicked) {
@@ -388,10 +400,14 @@ PreferencesWindow {
                                     }
                                 }
                                 onCanceled: page.carried = null
-                                onDoubleClicked: (mouse) => { if (mouse.x >= 30) page.editing = row.name }
+                                onDoubleClicked: (mouse) => {
+                                    const onDot = Theme.isRtl ? mouse.x > width - 30 : mouse.x < 30;
+                                    if (!onDot) page.editing = row.name;
+                                }
                             }
                             PrefCheck {
-                                x: 305.5
+                                anchors.right: parent.right
+                                anchors.rightMargin: 14.5
                                 y: 3
                                 box: 14
                                 dark: settings.dark
@@ -402,7 +418,8 @@ PreferencesWindow {
                             }
                             Loader {
                                 active: page.editing === row.name
-                                x: 30
+                                anchors.left: parent.left
+                                anchors.leftMargin: 30
                                 y: -1
                                 sourceComponent: Rectangle {
                                     width: 268
@@ -494,7 +511,8 @@ PreferencesWindow {
 
             // + and −.
             Rectangle {
-                x: 20.5
+                anchors.left: parent.left
+                anchors.leftMargin: 20.5
                 y: 298
                 width: 47
                 height: 24
@@ -527,12 +545,12 @@ PreferencesWindow {
                 }
             }
 
-            Line { x: 28; mid: 339.5; style: Theme.text.caption; text: qsTr("Drag your favorite tags to the area below to make them") }
-            Line { x: 28; mid: 354; style: Theme.text.caption; text: qsTr("available for quick use in Files menus.") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 339.5; style: Theme.text.caption; text: qsTr("Drag your favorite tags to the area below to make them") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 354; style: Theme.text.caption; text: qsTr("available for quick use in Files menus.") }
 
             Rectangle {
                 id: well
-                x: 61.5
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: 367.5
                 width: 254
                 height: 68.5
@@ -541,7 +559,7 @@ PreferencesWindow {
                 border.width: 1
                 border.color: page.overWell ? Theme.accent.bg : page.dark ? "#646360" : "#c5c5c5"
 
-                Line { x: 22; mid: 14.5; text: qsTr("Tags…"); color: settings.colors.label.secondary }
+                Line { anchors.left: parent.left; anchors.leftMargin: 22; mid: 14.5; text: qsTr("Tags…"); color: settings.colors.label.secondary }
                 Repeater {
                     model: page.favorites
 
@@ -591,17 +609,19 @@ PreferencesWindow {
             }
 
             Rectangle {
-                x: 20.5
+                anchors.left: parent.left
+                anchors.leftMargin: 20.5
                 y: 447.5
                 width: 335
                 height: 35
                 radius: 8
                 color: page.dark ? "#302d2b" : "#f8f8f8"
 
-                Line { x: 8; mid: 17.5; text: qsTr("Tint folders based on tags") }
+                Line { anchors.left: parent.left; anchors.leftMargin: 8; mid: 17.5; text: qsTr("Tint folders based on tags") }
                 Rectangle {
                     id: tint
-                    x: 265.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15.5
                     y: 5
                     width: 54
                     height: 24
@@ -773,7 +793,7 @@ PreferencesWindow {
 
             implicitHeight: mids[mids.length - 1] + 40
 
-            Line { x: 28; mid: 28.5; text: qsTr("Show these items in the sidebar:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 28.5; text: qsTr("Show these items in the sidebar:") }
             Repeater {
                 model: list.rows
 
@@ -789,7 +809,8 @@ PreferencesWindow {
 
                     Line {
                         visible: row.modelData.header !== undefined
-                        x: 40.5
+                        anchors.left: parent.left
+                        anchors.leftMargin: 40.5
                         mid: 0
                         text: row.modelData.header ?? ""
                         style: Theme.text.caption
@@ -798,7 +819,8 @@ PreferencesWindow {
                     }
                     PrefCheck {
                         visible: row.modelData.id !== undefined
-                        x: 41
+                        anchors.left: parent.left
+                        anchors.leftMargin: 41
                         y: -7
                         box: 14
                         dark: settings.dark
@@ -809,7 +831,8 @@ PreferencesWindow {
                     }
                     Glyph {
                         visible: row.modelData.id !== undefined
-                        x: 60
+                        anchors.left: parent.left
+                        anchors.leftMargin: 60
                         y: -8
                         size: 16
                         name: row.modelData.glyph ?? ""
@@ -817,7 +840,8 @@ PreferencesWindow {
                     }
                     Line {
                         visible: row.modelData.id !== undefined
-                        x: 81
+                        anchors.left: parent.left
+                        anchors.leftMargin: 81
                         mid: 0
                         text: row.modelData.text ?? ""
                         color: settings.colors.label.primary
@@ -825,7 +849,8 @@ PreferencesWindow {
                     // The whole row takes the click, as the Mac's does.
                     MouseArea {
                         enabled: row.modelData.id !== undefined
-                        x: 41
+                        anchors.left: parent.left
+                        anchors.leftMargin: 41
                         y: -12
                         width: 250
                         height: 24
@@ -843,7 +868,7 @@ PreferencesWindow {
             implicitHeight: 304
 
             PrefCheck {
-                x: 28; y: 19.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 19.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("Show all filename extensions")
@@ -851,7 +876,7 @@ PreferencesWindow {
                 onToggled: Prefs.showAllExtensions = !checked
             }
             PrefCheck {
-                x: 28; y: 45.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 45.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("Show warning before changing an extension")
@@ -859,7 +884,7 @@ PreferencesWindow {
                 onToggled: Prefs.warnExtension = !checked
             }
             PrefCheck {
-                x: 28; y: 71.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 71.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("Show warning before removing from iCloud Drive")
@@ -867,7 +892,7 @@ PreferencesWindow {
                 onToggled: Prefs.warnRemoveICloud = !checked
             }
             PrefCheck {
-                x: 28; y: 97.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 97.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("Show warning before emptying the Trash")
@@ -875,16 +900,16 @@ PreferencesWindow {
                 onToggled: Prefs.warnEmptyTrash = !checked
             }
             PrefCheck {
-                x: 28; y: 123.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 123.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("Remove items from the Trash after 30 days")
                 checked: Prefs.trashExpires
                 onToggled: Prefs.trashExpires = !checked
             }
-            Line { x: 28; mid: 158; text: qsTr("Keep folders on top:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 158; text: qsTr("Keep folders on top:") }
             PrefCheck {
-                x: 50; y: 175.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 50; y: 175.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("In windows when sorting by name")
@@ -892,16 +917,17 @@ PreferencesWindow {
                 onToggled: Prefs.foldersFirst = !checked
             }
             PrefCheck {
-                x: 50; y: 201.5; box: 16; gap: 6
+                anchors.left: parent.left; anchors.leftMargin: 50; y: 201.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: qsTr("On Desktop")
                 checked: Prefs.foldersFirstDesktop
                 onToggled: Prefs.foldersFirstDesktop = !checked
             }
-            Line { x: 28; mid: 244; text: qsTr("When performing a search:") }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 244; text: qsTr("When performing a search:") }
             Pop {
-                x: 50
+                anchors.left: parent.left
+                anchors.leftMargin: 50
                 y: 259.5
                 width: 237.5
                 items: [

@@ -775,8 +775,8 @@ Window {
         const inView = span !== null && today >= span[0] && today <= span[1];
         const at = typeof onDay === "string" && onDay !== "" ? onDay : inView || view === "year" ? today : day;
         const from = typeof time === "string" ? time : at === today ? Logic.nextHour(Date.now()) : String(Prefs.dayStart).padStart(2, "0") + ":00";
-        const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration, { alert: Prefs.alertFor(from === "") });
-        change([calendar.id], () => Logic.insert(calendar, fresh), "New Event");
+        const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration, { title: qsTr("New Event"), alert: Prefs.alertFor(from === "") });
+        change([calendar.id], () => Logic.insert(calendar, fresh), qsTr("New Event"));
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || at < span[0] || at > span[1])
@@ -793,13 +793,13 @@ Window {
         const calendar = defaultCalendar();
         if (calendar === null || !parsed)
             return;
-        const fresh = Logic.freshEvent(Date.now(), parsed.day, parsed.allDay ? "" : parsed.time, parsed.duration, { alert: Prefs.alertFor(parsed.allDay) });
-        fresh.title = parsed.title;
+        const fresh = Logic.freshEvent(Date.now(), parsed.day, parsed.allDay ? "" : parsed.time, parsed.duration, { title: qsTr("New Event"), alert: Prefs.alertFor(parsed.allDay) });
+        fresh.title = parsed.title && parsed.title !== "New Event" ? parsed.title : qsTr("New Event");
         if (parsed.location) {
             fresh.location = parsed.location;
             Prefs.noteLocation(parsed.location);
         }
-        change([calendar.id], () => Logic.insert(calendar, fresh), "New Event");
+        change([calendar.id], () => Logic.insert(calendar, fresh), qsTr("New Event"));
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || parsed.day < span[0] || parsed.day > span[1])
@@ -1475,7 +1475,7 @@ Window {
         App.exportArchive(win, "Calendar " + today, entries);
     }
     function printCurrent() {
-        const model = Logic.buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, Prefs.doneReminders, firstWeekday, App.hour24, Prefs.weekNumbers);
+        const model = Logic.buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, Prefs.doneReminders, firstWeekday, App.hour24, Prefs.weekNumbers, qsTr("New Event"));
         Printing.show({
             title: model.title || "Calendar",
             pdf: true,

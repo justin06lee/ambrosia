@@ -2380,7 +2380,7 @@ export function whenText(shown, hour24) {
 // explicit dates (Dec 25, December 25 2027, 2026-12-25, 12/25),
 // single times & ranges (7pm, 12:30pm, 14:00, 2pm-3:30pm, from 9am to 10am),
 // durations (for 45 min, for 2 hours), and locations (at <Place>).
-export function parseQuickEvent(input, now, defaultDuration = 60) {
+export function parseQuickEvent(input, now, defaultDuration = 60, defaultTitle = "New Event") {
     let text = String(input ?? "").trim();
     if (text === "")
         return null;
@@ -2565,7 +2565,7 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
         text = text.replace(locRe, " ");
     }
 
-    const title = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim() || "New Event";
+    const title = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim() || defaultTitle;
     return { title, day, time, duration, allDay: time === "", location };
 }
 
@@ -2582,7 +2582,7 @@ export function buildArchiveEntries(calendars) {
 
 // Build a serializable print model for App.makePrintPdf(model, target, paper)
 // across Month, Week, Day, and Year views.
-export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers) {
+export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers, defaultTitle = "New Event") {
     const hd = title(view, day);
     const fullTitle = hd.bold ? (hd.bold + " " + hd.light) : hd.light;
     const calMap = Object.create(null);
@@ -2604,7 +2604,7 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
             for (let cur = first; cur <= last; cur = addDays(cur, 1)) {
                 if (!byDay[cur]) byDay[cur] = [];
                 byDay[cur].push({
-                    title: ev.title || "New Event",
+                    title: ev.title || defaultTitle,
                     color: ev.color || blue,
                     allDay: !!ev.allDay,
                     time: ev.allDay ? "" : shortTime(ev.start.time, hour24),
@@ -2655,7 +2655,7 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
             .filter(ev => ev.start.date <= d && lastDay(ev) >= d)
             .sort((a, b) => (a.allDay === b.allDay ? (a.start.time || "").localeCompare(b.start.time || "") : (a.allDay ? -1 : 1)))
             .map(ev => ({
-                title: ev.title || "New Event",
+                title: ev.title || defaultTitle,
                 color: ev.color || blue,
                 timeRange: ev.allDay ? "All-day" : (shortTime(ev.start.time, hour24) + " – " + shortTime(ev.end.time, hour24)),
                 location: ev.location || "",
