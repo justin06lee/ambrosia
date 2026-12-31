@@ -16,10 +16,10 @@ Page {
     property var switches: ({ startup: true, interface: true, feedback: false })
     property string side: "output"
 
-    SectionHeading { first: true; text: "Sound Effects" }
+    SectionHeading { first: true; text: qsTr("Sound Effects") }
     Box {
         FormRow {
-            label: "Alert sound"
+            label: qsTr("Alert sound")
             PopUpButton {
                 items: [{ text: "Boop", value: "boop" }, { text: "Breeze", value: "breeze" }, { text: "Sonar", value: "sonar" }]
                 current: page.alert
@@ -27,15 +27,15 @@ Page {
             }
         }
         FormRow {
-            label: "Play sound effects through"
+            label: qsTr("Play sound effects through")
             PopUpButton {
-                items: [{ text: "Selected Sound Output Device", value: "selected" }, { text: "Speakers", value: "speakers" }]
+                items: [{ text: qsTr("Selected Sound Output Device"), value: "selected" }, { text: qsTr("Speakers"), value: "speakers" }]
                 current: page.device
                 onChosen: (value) => page.device = value
             }
         }
         FormRow {
-            label: "Alert volume"
+            label: qsTr("Alert volume")
             Slider {
                 minGlyph: "volumeLow"
                 maxGlyph: "volumeHigh"
@@ -44,8 +44,8 @@ Page {
             }
         }
         Repeater {
-            model: [["startup", "Play sound on startup"], ["interface", "Play user interface sound effects"],
-                    ["feedback", "Play feedback when volume is changed"]]
+            model: [["startup", qsTr("Play sound on startup")], ["interface", qsTr("Play user interface sound effects")],
+                    ["feedback", qsTr("Play feedback when volume is changed")]]
             FormRow {
                 required property var modelData
                 label: modelData[1]
@@ -61,7 +61,7 @@ Page {
         }
     }
 
-    SectionHeading { text: "Output & Input" }
+    SectionHeading { text: qsTr("Output & Input") }
     Box {
         Item {
             width: parent.width
@@ -70,7 +70,7 @@ Page {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
-                items: [{ text: "Output", value: "output" }, { text: "Input", value: "input" }]
+                items: [{ text: qsTr("Output"), value: "output" }, { text: qsTr("Input"), value: "input" }]
                 current: page.side
                 onChosen: (value) => page.side = value
             }
@@ -78,7 +78,7 @@ Page {
     }
     Box {
         FormRow {
-            label: "Output volume"
+            label: qsTr("Output volume")
             Slider {
                 minGlyph: "volumeLow"
                 maxGlyph: "volumeHigh"
@@ -87,7 +87,7 @@ Page {
             }
         }
         FormRow {
-            label: "Balance"
+            label: qsTr("Balance")
             Slider {
                 ticks: 3
                 value: page.balance
