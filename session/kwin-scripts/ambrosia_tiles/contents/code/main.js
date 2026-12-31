@@ -37,6 +37,9 @@ function hasBlockingOverlay() {
         if (!w || w.deleted || w.minimized) continue;
         const cls = String(w.resourceClass || "").toLowerCase();
         if (cls.indexOf("kscreenlocker") >= 0) return true;
+        // Do not steal keyboard focus back from an active input-taking shell
+        // layer surface (Force Quit, Welcome, Installer, Spotlight, Screenshot bar).
+        if (cls === "quickshell" && w.wantsInput) return true;
     }
     return false;
 }

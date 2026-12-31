@@ -146,24 +146,90 @@ ShellRoot {
             readonly property bool shown: Popups.forceQuitOpen && (Popups.forceQuitScreen === modelData || (!Popups.forceQuitScreen && modelData === Quickshell.screens[0]))
             property real offsetX: 0
             property real offsetY: 0
+            // Float on WlrLayer.Overlay with Exclusive keyboard focus while open
+            // and unobstructed so KWin immediately delivers Up/Down/Return/Escape
+            // on ⌥⌘Esc / `ambrosia force-quit` with zero clicks; drop to WlrLayer.Top
+            // + KeyboardFocus.None whenever any Overlay dialog (ConfirmDialog,
+            // EmojiPicker, ControlCenter, Menu) or Spotlight opens so modal dialogs
+            // sit cleanly above Force Quit and own keyboard focus.
+            readonly property bool wantsFocus: Popups.kind === "" && !Popups.searchOpen && !Popups.welcomeOpen && !Popups.installerOpen
+            property bool asking: false
+            readonly property bool hasKeyboard: fqKeys.Window.active
 
             screen: modelData
             visible: shown
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.layer: wantsFocus ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.namespace: "ambrosia-force-quit"
-            WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: (wantsFocus && asking) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             BackgroundEffect.blurRegion: fqPanel.blurArea
             mask: Region { item: fqPanel }
 
+            onHasKeyboardChanged: {
+                if (shown && wantsFocus && hasKeyboard) {
+                    fqEnsureFocus.stop();
+                    fqKeys.forceActiveFocus();
+                } else if (shown && wantsFocus && asking && !hasKeyboard) {
+                    fqEnsureFocus.restart();
+                }
+            }
+            onWantsFocusChanged: {
+                if (shown && wantsFocus) {
+                    asking = true;
+                    fqEnsureFocus.restart();
+                    Qt.callLater(() => { if (fqWin.shown && fqWin.wantsFocus) fqKeys.forceActiveFocus(); });
+                } else {
+                    fqEnsureFocus.stop();
+                    fqAskAgain.stop();
+                }
+            }
+            Timer {
+                id: fqEnsureFocus
+                interval: 120
+                onTriggered: {
+                    if (fqWin.shown && fqWin.wantsFocus && fqWin.asking && !fqWin.hasKeyboard) {
+                        fqWin.asking = false;
+                        fqAskAgain.restart();
+                    }
+                }
+            }
+            Timer {
+                id: fqAskAgain
+                interval: 35
+                onTriggered: {
+                    fqWin.asking = true;
+                    if (fqWin.shown && fqWin.wantsFocus)
+                        fqKeys.forceActiveFocus();
+                }
+            }
+
             onShownChanged: {
+                asking = shown;
                 if (shown) {
                     offsetX = 0;
                     offsetY = 0;
-                    fqKeys.forceActiveFocus();
+                    fqEnsureFocus.restart();
+                    Qt.callLater(() => { if (fqWin.shown) fqKeys.forceActiveFocus(); });
+                } else {
+                    fqEnsureFocus.stop();
+                    fqAskAgain.stop();
                 }
+            }
+            onVisibleChanged: {
+                if (visible && shown) {
+                    fqEnsureFocus.restart();
+                    Qt.callLater(() => { if (fqWin.shown) fqKeys.forceActiveFocus(); });
+                }
+            }
+
+            // Force a Wayland surface commit whenever `asking` or `wantsFocus` toggles
+            // so KWin receives the updated zwlr_layer_surface_v1.set_keyboard_interactivity.
+            Rectangle {
+                width: 1
+                height: 1
+                color: (fqWin.wantsFocus && fqWin.asking) ? "#01000000" : "#02000000"
             }
 
             Item {

@@ -260,6 +260,8 @@ Singleton {
     }
 
     // Force Quit Applications (ForceQuit.qml), floating independently of the grabbing Overlay.
+    onWelcomeOpenChanged: if (welcomeOpen) forceQuitOpen = false
+    onInstallerOpenChanged: if (installerOpen) forceQuitOpen = false
     function toggleForceQuit(screen) {
         if (forceQuitOpen) {
             forceQuitOpen = false;
