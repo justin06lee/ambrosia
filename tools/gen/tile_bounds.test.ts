@@ -922,4 +922,61 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
         expect(decCpp).toContain("active ? QColor(172, 170, 169) : QColor(96, 95, 95)");
         expect(decCpp).not.toContain("QColor(158, 157, 157)");
     });
+
+    test("Round AFO: Force Quit takes Overlay+Exclusive keyboard focus while unobstructed, yields to Top+None under Overlay dialogs, preserves empty-appId selection, and closes on Welcome/Installer", () => {
+        const shellQml = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+        const fqBlock = shellQml.slice(shellQml.indexOf("id: fqWin"), shellQml.indexOf("FileView {\n        id: searchAckFile"));
+        expect(fqBlock).toContain("WlrLayershell.layer: wantsFocus ? WlrLayer.Overlay : WlrLayer.Top");
+        expect(fqBlock).toContain('readonly property bool wantsFocus: Popups.kind === "" && !Popups.searchOpen && !Popups.welcomeOpen && !Popups.installerOpen');
+        expect(fqBlock).toContain("WlrLayershell.keyboardFocus: (wantsFocus && asking) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None");
+        expect(fqBlock).not.toContain("WlrKeyboardFocus.OnDemand");
+        const fqQml = readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8");
+        expect(fqQml).toContain('const keyOf = (app) => app ? (app.appId !== "" ? ("id:" + app.appId) : ("name:" + app.name)) : "";');
+        const popupsQml = readFileSync(join(ROOT, "shell/Popups.qml"), "utf8");
+        expect(popupsQml).toContain("onWelcomeOpenChanged: if (welcomeOpen) forceQuitOpen = false");
+        expect(popupsQml).toContain("onInstallerOpenChanged: if (installerOpen) forceQuitOpen = false");
+
+        // Behavioral KWin script test: ambrosia_tiles must NOT steal keyboard focus
+        // back from an input-taking quickshell layer surface (Force Quit, Welcome,
+        // Spotlight), MUST still restore focus when only passive shell layers
+        // (Dock/MenuBar/Wallpaper, wantsInput=false) exist, and MUST restore focus
+        // to the prior app as soon as Force Quit closes!
+        const area = { x: 0, y: 28, width: 1440, height: 792 };
+        const filesWin = makeWindow({ id: "files", minW: 520, minH: 360, geom: { x: 80, y: 80, width: 900, height: 580 } });
+        (filesWin as any).resourceClass = "org.ambrosia.files";
+        const dockLayer = makeWindow({ id: "dock", minW: 100, minH: 40, geom: { x: 0, y: 769, width: 1440, height: 131 } });
+        dockLayer.normalWindow = false;
+        dockLayer.skipTaskbar = true;
+        (dockLayer as any).dock = true;
+        (dockLayer as any).resourceClass = "quickshell";
+        (dockLayer as any).wantsInput = false;
+        const fqLayer = makeWindow({ id: "fq", minW: 370, minH: 310, geom: { x: 0, y: 0, width: 1440, height: 900 } });
+        fqLayer.normalWindow = false;
+        fqLayer.skipTaskbar = true;
+        (fqLayer as any).resourceClass = "quickshell";
+        (fqLayer as any).wantsInput = true;
+
+        const wins = [filesWin, dockLayer];
+        const env = loadTilesScript(area, wins);
+        const getActive = () => env.workspace.activeWindow;
+        env.workspace.activeWindow = filesWin;
+        env.workspace.windowActivated.emit(filesWin);
+        env.flushTimers();
+
+        // Force Quit maps with Exclusive keyboard focus -> workspace.activeWindow drops to null.
+        env.workspace.windowList().push(fqLayer);
+        env.workspace.activeWindow = null;
+        env.workspace.windowActivated.emit(null);
+        env.flushTimers();
+        // Refused case: must NOT steal focus back to filesWin while fqLayer wantsInput!
+        expect(getActive()).toBeNull();
+
+        // Force Quit closes -> only passive dockLayer (wantsInput=false) remains -> focus restores to filesWin!
+        const wlist = env.workspace.windowList();
+        wlist.splice(wlist.indexOf(fqLayer), 1);
+        fqLayer.deleted = true;
+        env.workspace.windowRemoved.emit(fqLayer);
+        env.flushTimers();
+        expect(getActive()).toBe(filesWin);
+    });
 });

@@ -68,8 +68,9 @@ Item {
             selectedIndices = [];
             return;
         }
-        const prevSelectedIds = keepSelection ? selectedApps().map(a => a.appId) : [];
-        const prevId = keepSelection && running[current] ? running[current].appId : "";
+        const keyOf = (app) => app ? (app.appId !== "" ? ("id:" + app.appId) : ("name:" + app.name)) : "";
+        const prevSelectedKeys = keepSelection ? selectedApps().map(keyOf) : [];
+        const prevKey = keepSelection && running[current] ? keyOf(running[current]) : "";
         const list = [];
         for (let row = 0; row < Apps.tasks.rowCount(); row++) {
             if (Apps.windowsOf(row).length === 0) continue;
@@ -85,12 +86,12 @@ Item {
         const files = (app) => isFilesApp(app);
         list.sort((a, b) => (files(a) - files(b)) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
         running = list;
-        if (keepSelection && prevId !== "") {
-            const idx = list.findIndex(app => app.appId === prevId);
+        if (keepSelection && prevKey !== "") {
+            const idx = list.findIndex(app => keyOf(app) === prevKey);
             current = idx >= 0 ? idx : Math.max(0, Math.min(current, list.length - 1));
             const nextSel = [];
             for (let i = 0; i < list.length; i++) {
-                if (prevSelectedIds.indexOf(list[i].appId) >= 0) nextSel.push(i);
+                if (prevSelectedKeys.indexOf(keyOf(list[i])) >= 0) nextSel.push(i);
             }
             selectedIndices = nextSel.length > 0 ? nextSel : (list.length > 0 ? [current] : []);
             anchor = Math.max(0, Math.min(anchor, Math.max(0, list.length - 1)));
