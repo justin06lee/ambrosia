@@ -176,5 +176,27 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
   <message><source>#%1 is used in %2 reminders.</source><translation>#%1 태그가 미리 알림 %2개에서 사용 중입니다.</translation></message>
   <message><source>Delete “%1”?</source><translation>“%1” 목록을 삭제하겠습니까?</translation></message>
   <message><source>This will delete all reminders in this list.</source><translation>이 목록의 모든 미리 알림이 삭제됩니다.</translation></message>
+  <message><source>Hide “%1”</source><translation>“%1” 가리기</translation></message>
+  <message><source>Show All Smart Lists</source><translation>모든 스마트 목록 보기</translation></message>
+  <message><source>Rename Tag…</source><translation>태그 이름 변경…</translation></message>
+  <message><source>Delete Tag</source><translation>태그 삭제</translation></message>
+  <message><source>Rename Group</source><translation>그룹 이름 변경</translation></message>
+  <message><source>Ungroup Lists</source><translation>목록 그룹 해제</translation></message>
+  <message><source>Show List Info</source><translation>목록 정보 보기</translation></message>
+  <message><source>Rename</source><translation>이름 변경</translation></message>
+  <message><source>Move to Group</source><translation>그룹으로 이동</translation></message>
+  <message><source>Remove from Group</source><translation>그룹에서 제거</translation></message>
+  <message><source>Edit Smart List…</source><translation>스마트 목록 편집…</translation></message>
+  <message><source>Delete Smart List</source><translation>스마트 목록 삭제</translation></message>
+  <message><source>Transformations</source><translation>변환</translation></message>
+  <message><source>Make Upper Case</source><translation>대문자로 만들기</translation></message>
+  <message><source>Make Lower Case</source><translation>소문자로 만들기</translation></message>
+  <message><source>Capitalize</source><translation>첫 글자 대문자</translation></message>
+  <message><source>New Reminder in Section</source><translation>섹션에 새로운 미리 알림</translation></message>
+  <message><source>Rename Section</source><translation>섹션 이름 변경</translation></message>
+  <message><source>Mail</source><translation>Mail</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Notes</source><translation>메모</translation></message>
+  <message><source>Unflag</source><translation>깃발 표시 제거</translation></message>
 </context>
 </TS>

@@ -229,5 +229,16 @@
   <message><source>%1 documents were moved or deleted and cannot be saved again.</source><translation>تم نقل %1 مستندات أو حذفها ولا يمكن حفظها مرة أخرى.</translation></message>
   <message><source>The document %1 could not be reverted.</source><translation>تعذر إرجاع المستند %1.</translation></message>
   <message><source>%1 documents could not be reverted.</source><translation>تعذر إرجاع %1 مستندات.</translation></message>
+  <message><source>Clear</source><translation>مسح</translation></message>
+  <message><source>Go to Page</source><translation>الانتقال إلى الصفحة</translation></message>
+  <message><source>Copy Highlighted Text</source><translation>نسخ النص المميز</translation></message>
+  <message><source>Change Style</source><translation>تغيير النمط</translation></message>
+  <message><source>Pink</source><translation>وردي</translation></message>
+  <message><source>Purple</source><translation>بنفسجي</translation></message>
+  <message><source>Underline</source><translation>تسطير</translation></message>
+  <message><source>Strikethrough</source><translation>يتوسطه خط</translation></message>
+  <message><source>Remove Highlight</source><translation>إزالة التمييز</translation></message>
+  <message><source>Remove All Highlights</source><translation>إزالة جميع التمييزات</translation></message>
+  <message><source>Remove All Bookmarks</source><translation>إزالة جميع الإشارات المرجعية</translation></message>
 </context>
 </TS>

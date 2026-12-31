@@ -587,5 +587,18 @@
   <message><source>Merge 1 Duplicate?</source><translation>هل تريد دمج عنصر مكرر واحد؟</translation></message>
   <message><source>Merge %1 Duplicates?</source><translation>هل تريد دمج %1 عناصر مكررة؟</translation></message>
   <message><source>Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.</source><translation>سيحتفظ تطبيق الصور بالإصدار الأعلى جودة من كل مجموعة، ويدمج المفضلة والعناوين والأوصاف والكلمات المفتاحية والتعديلات والألبومات، وينقل النسخ الزائدة إلى سلة المهملات.</translation></message>
+  <message><source>Unfavorite</source><translation>إزالة من المفضلة</translation></message>
+  <message><source>Duplicate 1 Photo</source><translation>تكرار صورة واحدة</translation></message>
+  <message><source>Duplicate %1 Photos</source><translation>تكرار %1 صور</translation></message>
+  <message><source>Mail</source><translation>البريد</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Notes</source><translation>الملاحظات</translation></message>
+  <message><source>Export 1 Photo…</source><translation>تصدير صورة واحدة…</translation></message>
+  <message><source>Export %1 Photos…</source><translation>تصدير %1 صور…</translation></message>
+  <message><source>Unhide Photo</source><translation>إظهار الصورة</translation></message>
+  <message><source>Unhide %1 Photos</source><translation>إظهار %1 صور</translation></message>
+  <message><source>Hide Photo</source><translation>إخفاء الصورة</translation></message>
+  <message><source>Hide %1 Photos</source><translation>إخفاء %1 صور</translation></message>
+  <message><source>Delete %1 Photos</source><translation>حذف %1 صور</translation></message>
 </context>
 </TS>

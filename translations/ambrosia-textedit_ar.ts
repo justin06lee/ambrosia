@@ -288,5 +288,17 @@
   <message><source>The document “%1” could not be opened.</source><translation>تعذر فتح المستند “%1”.</translation></message>
   <message><source>Could not change lock state.</source><translation>تعذر تغيير حالة القفل.</translation></message>
   <message><source>Check permissions for “%1”.</source><translation>تحقق من الأذونات الخاصة بـ “%1”.</translation></message>
+  <message><source>Open Link</source><translation>فتح الرابط</translation></message>
+  <message><source>Copy Link</source><translation>نسخ الرابط</translation></message>
+  <message><source>Edit Link…</source><translation>تعديل الرابط…</translation></message>
+  <message><source>No Guesses Found</source><translation>لم يتم العثور على تخمينات</translation></message>
+  <message><source>Ignore Spelling</source><translation>تجاهل الإملاء</translation></message>
+  <message><source>Learn Spelling</source><translation>تعلّم الإملاء</translation></message>
+  <message><source>Look Up “%1”</source><translation>بحث عام عن “%1”</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>البحث باستخدام DuckDuckGo</translation></message>
+  <message><source>Add Link…</source><translation>إضافة رابط…</translation></message>
+  <message><source>Mail</source><translation>البريد</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Notes</source><translation>الملاحظات</translation></message>
 </context>
 </TS>

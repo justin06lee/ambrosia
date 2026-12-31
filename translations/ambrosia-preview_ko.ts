@@ -229,5 +229,16 @@
   <message><source>%1 documents were moved or deleted and cannot be saved again.</source><translation>%1개의 문서가 이동되었거나 삭제되어 다시 저장할 수 없습니다.</translation></message>
   <message><source>The document %1 could not be reverted.</source><translation>%1 문서를 복귀할 수 없습니다.</translation></message>
   <message><source>%1 documents could not be reverted.</source><translation>%1개의 문서를 복귀할 수 없습니다.</translation></message>
+  <message><source>Clear</source><translation>지우기</translation></message>
+  <message><source>Go to Page</source><translation>페이지로 이동</translation></message>
+  <message><source>Copy Highlighted Text</source><translation>하이라이트된 텍스트 복사</translation></message>
+  <message><source>Change Style</source><translation>스타일 변경</translation></message>
+  <message><source>Pink</source><translation>분홍색</translation></message>
+  <message><source>Purple</source><translation>보라색</translation></message>
+  <message><source>Underline</source><translation>밑줄</translation></message>
+  <message><source>Strikethrough</source><translation>취소선</translation></message>
+  <message><source>Remove Highlight</source><translation>하이라이트 제거</translation></message>
+  <message><source>Remove All Highlights</source><translation>모든 하이라이트 제거</translation></message>
+  <message><source>Remove All Bookmarks</source><translation>모든 책갈피 제거</translation></message>
 </context>
 </TS>

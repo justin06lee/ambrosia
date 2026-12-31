@@ -380,8 +380,8 @@ Item {
         Platform.Menu {
             title: qsTr("Share")
             visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked
-            Platform.MenuItem { text: "Mail"; onTriggered: gallery.window.shareNote("mail") }
-            Platform.MenuItem { text: "Messages"; onTriggered: gallery.window.shareNote("messages") }
+            Platform.MenuItem { text: qsTr("Mail"); onTriggered: gallery.window.shareNote("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); onTriggered: gallery.window.shareNote("messages") }
         }
         Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: qsTr("Print…"); onTriggered: gallery.window.printOut() }
         Platform.MenuSeparator {}

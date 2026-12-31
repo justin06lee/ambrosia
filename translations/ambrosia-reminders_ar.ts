@@ -176,5 +176,27 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
   <message><source>#%1 is used in %2 reminders.</source><translation>الوسم #%1 مستخدم في %2 تذكيرات.</translation></message>
   <message><source>Delete “%1”?</source><translation>هل تريد حذف “%1”؟</translation></message>
   <message><source>This will delete all reminders in this list.</source><translation>سيؤدي هذا إلى حذف جميع التذكيرات في هذه القائمة.</translation></message>
+  <message><source>Hide “%1”</source><translation>إخفاء “%1”</translation></message>
+  <message><source>Show All Smart Lists</source><translation>إظهار جميع القوائم الذكية</translation></message>
+  <message><source>Rename Tag…</source><translation>إعادة تسمية الوسم…</translation></message>
+  <message><source>Delete Tag</source><translation>حذف الوسم</translation></message>
+  <message><source>Rename Group</source><translation>إعادة تسمية المجموعة</translation></message>
+  <message><source>Ungroup Lists</source><translation>فك تجميع القوائم</translation></message>
+  <message><source>Show List Info</source><translation>إظهار معلومات القائمة</translation></message>
+  <message><source>Rename</source><translation>إعادة التسمية</translation></message>
+  <message><source>Move to Group</source><translation>نقل إلى مجموعة</translation></message>
+  <message><source>Remove from Group</source><translation>إزالة من المجموعة</translation></message>
+  <message><source>Edit Smart List…</source><translation>تعديل القائمة الذكية…</translation></message>
+  <message><source>Delete Smart List</source><translation>حذف القائمة الذكية</translation></message>
+  <message><source>Transformations</source><translation>التحويلات</translation></message>
+  <message><source>Make Upper Case</source><translation>تحويل إلى أحرف كبيرة</translation></message>
+  <message><source>Make Lower Case</source><translation>تحويل إلى أحرف صغيرة</translation></message>
+  <message><source>Capitalize</source><translation>تكبير أول حرف</translation></message>
+  <message><source>New Reminder in Section</source><translation>تذكير جديد في القسم</translation></message>
+  <message><source>Rename Section</source><translation>إعادة تسمية القسم</translation></message>
+  <message><source>Mail</source><translation>البريد</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Notes</source><translation>الملاحظات</translation></message>
+  <message><source>Unflag</source><translation>إزالة العلم</translation></message>
 </context>
 </TS>

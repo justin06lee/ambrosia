@@ -367,23 +367,23 @@ Item {
                                         onAboutToShow: columnsPane.window.menusOpen += 1
                                         onAboutToHide: columnsPane.window.menusOpen = Math.max(0, columnsPane.window.menusOpen - 1)
                                         Platform.MenuItem {
-                                            text: cardItem.modelData.completed ? "Mark as Incomplete" : "Mark as Completed"
+                                            text: cardItem.modelData.completed ? qsTr("Mark as Incomplete") : qsTr("Mark as Completed")
                                             onTriggered: columnsPane.window.toggleDone(cardItem.modelData.key)
                                         }
                                         Platform.MenuItem {
-                                            text: "Show Info"
+                                            text: qsTr("Show Info")
                                             onTriggered: columnsPane.window.showInfo()
                                         }
                                         Platform.MenuItem {
-                                            text: cardItem.modelData.flagged ? "Unflag" : "Flag"
+                                            text: cardItem.modelData.flagged ? qsTr("Unflag") : qsTr("Flag")
                                             onTriggered: columnsPane.window.toggleFlag(cardItem.modelData.key)
                                         }
                                         Platform.Menu {
                                             id: moveSecMenu
-                                            title: "Move to Section"
+                                            title: qsTr("Move to Section")
                                             visible: columnsPane.window.currentList !== null && (columnsPane.window.currentList.sections ?? []).length > 0
                                             Platform.MenuItem {
-                                                text: "None"
+                                                text: qsTr("None")
                                                 onTriggered: columnsPane.window.moveToSection("")
                                             }
                                             Instantiator {
@@ -399,7 +399,7 @@ Item {
                                         }
                                         Platform.MenuSeparator {}
                                         Platform.MenuItem {
-                                            text: "Delete"
+                                            text: qsTr("Delete")
                                             onTriggered: columnsPane.window.deleteChosen()
                                         }
                                     }

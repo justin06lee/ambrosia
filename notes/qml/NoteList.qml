@@ -547,11 +547,11 @@ Item {
         Platform.Menu {
             title: qsTr("Share")
             visible: !noteMenu.gone && !noteMenu.locked
-            Platform.MenuItem { text: "Mail"; onTriggered: list.window.shareNote("mail") }
-            Platform.MenuItem { text: "Messages"; onTriggered: list.window.shareNote("messages") }
+            Platform.MenuItem { text: qsTr("Mail"); onTriggered: list.window.shareNote("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); onTriggered: list.window.shareNote("messages") }
         }
         Platform.MenuItem { visible: !noteMenu.gone; text: qsTr("Print…"); onTriggered: list.window.printOut() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: noteMenu.gone ? "Delete Permanently…" : "Delete"; onTriggered: list.window.deleteNote(noteMenu.about) }
+        Platform.MenuItem { text: noteMenu.gone ? qsTr("Delete Permanently…") : qsTr("Delete"); onTriggered: list.window.deleteNote(noteMenu.about) }
     }
 }

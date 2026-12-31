@@ -288,5 +288,17 @@
   <message><source>The document “%1” could not be opened.</source><translation>“%1” 문서를 열 수 없습니다.</translation></message>
   <message><source>Could not change lock state.</source><translation>잠금 상태를 변경할 수 없습니다.</translation></message>
   <message><source>Check permissions for “%1”.</source><translation>“%1”의 권한을 확인하십시오.</translation></message>
+  <message><source>Open Link</source><translation>링크 열기</translation></message>
+  <message><source>Copy Link</source><translation>링크 복사</translation></message>
+  <message><source>Edit Link…</source><translation>링크 편집…</translation></message>
+  <message><source>No Guesses Found</source><translation>추천 단어 없음</translation></message>
+  <message><source>Ignore Spelling</source><translation>맞춤법 무시</translation></message>
+  <message><source>Learn Spelling</source><translation>맞춤법 배우기</translation></message>
+  <message><source>Look Up “%1”</source><translation>“%1” 찾아보기</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>DuckDuckGo로 검색</translation></message>
+  <message><source>Add Link…</source><translation>링크 추가…</translation></message>
+  <message><source>Mail</source><translation>Mail</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Notes</source><translation>메모</translation></message>
 </context>
 </TS>

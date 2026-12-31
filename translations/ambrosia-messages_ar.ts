@@ -408,5 +408,13 @@
   <message><source>Not Delivered: %1</source><translation>لم يتم التسليم: %1</translation></message>
   <message><source>Couldn’t save Messages settings.</source><translation>تعذر حفظ إعدادات الرسائل.</translation></message>
   <message><source>Timed Out — May Have Been Sent</source><translation>انتهت المهلة — ربما تم الإرسال</translation></message>
+  <message><source>Love ❤️</source><translation>أحببته ❤️</translation></message>
+  <message><source>Like 👍</source><translation>أعجبني 👍</translation></message>
+  <message><source>Dislike 👎</source><translation>لم يعجبني 👎</translation></message>
+  <message><source>Laugh 😂</source><translation>هاها 😂</translation></message>
+  <message><source>Emphasize ‼️</source><translation>تأكيد ‼️</translation></message>
+  <message><source>Question ❓</source><translation>سؤال ❓</translation></message>
+  <message><source>Look Up “%1”</source><translation>بحث عام عن “%1”</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>البحث باستخدام DuckDuckGo</translation></message>
 </context>
 </TS>

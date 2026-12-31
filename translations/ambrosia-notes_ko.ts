@@ -217,5 +217,38 @@
   <message><source>Your drawing has not been inserted into the note yet.</source><translation>그림이 아직 메모에 삽입되지 않았습니다.</translation></message>
   <message><source>Keep Drawing</source><translation>계속 그리기</translation></message>
   <message><source>Discard</source><translation>폐기</translation></message>
+  <message><source>Create Smart Folder…</source><translation>스마트 폴더 생성…</translation></message>
+  <message><source>Rename Tag…</source><translation>태그 이름 변경…</translation></message>
+  <message><source>Mail</source><translation>Mail</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Add Column Before</source><translation>앞에 열 추가</translation></message>
+  <message><source>Add Column After</source><translation>뒤에 열 추가</translation></message>
+  <message><source>Delete %1 Columns</source><translation>열 %1개 삭제</translation></message>
+  <message><source>Delete Column</source><translation>열 삭제</translation></message>
+  <message><source>Add Row Above</source><translation>위에 행 추가</translation></message>
+  <message><source>Add Row Below</source><translation>아래에 행 추가</translation></message>
+  <message><source>Delete %1 Rows</source><translation>행 %1개 삭제</translation></message>
+  <message><source>Delete Row</source><translation>행 삭제</translation></message>
+  <message><source>No Guesses Found</source><translation>추천 단어 없음</translation></message>
+  <message><source>Ignore Spelling</source><translation>맞춤법 무시</translation></message>
+  <message><source>Learn Spelling</source><translation>맞춤법 배우기</translation></message>
+  <message><source>Open Link</source><translation>링크 열기</translation></message>
+  <message><source>Copy Link</source><translation>링크 복사</translation></message>
+  <message><source>New Email to “%1”</source><translation>“%1”에게 새로운 이메일</translation></message>
+  <message><source>Call “%1”</source><translation>“%1”에 전화 걸기</translation></message>
+  <message><source>Open “%1”</source><translation>“%1” 열기</translation></message>
+  <message><source>Copy Email Address</source><translation>이메일 주소 복사</translation></message>
+  <message><source>Copy Phone Number</source><translation>전화번호 복사</translation></message>
+  <message><source>Copy Date “%1”</source><translation>“%1” 날짜 복사</translation></message>
+  <message><source>Open Attachment</source><translation>첨부 파일 열기</translation></message>
+  <message><source>Save Attachment…</source><translation>첨부 파일 저장…</translation></message>
+  <message><source>Convert Table To Text</source><translation>표를 텍스트로 변환</translation></message>
+  <message><source>Look Up “%1”</source><translation>“%1” 찾아보기</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>DuckDuckGo로 검색</translation></message>
+  <message><source>Highlight Purple</source><translation>보라색 하이라이트</translation></message>
+  <message><source>Highlight Pink</source><translation>분홍색 하이라이트</translation></message>
+  <message><source>Highlight Orange</source><translation>주황색 하이라이트</translation></message>
+  <message><source>Highlight Mint</source><translation>민트색 하이라이트</translation></message>
+  <message><source>Highlight Blue</source><translation>파란색 하이라이트</translation></message>
 </context>
 </TS>

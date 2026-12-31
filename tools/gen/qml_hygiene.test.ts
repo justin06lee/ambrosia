@@ -6262,7 +6262,7 @@ describe("QML runtime hygiene", () => {
 
         // 7. R2688: Repo-wide Platform.MenuItem & mnemonic escaping
         const infoQml = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
-        if (!infoQml.includes('text: "Read && Write"'))
+        if (!/text:\s*(?:qsTr\()?"Read && Write"\)?/.test(infoQml))
             missing.push('files/qml/InfoWindow.qml missing escaped "Read && Write"');
         for (const rel of [
             "reminders/qml/ListPane.qml",
@@ -6437,7 +6437,7 @@ describe("QML runtime hygiene", () => {
         if (!pdfView.includes('text: "Show in Files"') || !pdfView.includes('text: "Slideshow"'))
             missing.push("preview-app/qml/PdfView.qml missing Slideshow / Show in Files context items");
         const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
-        if (!msgWin.includes('text: "Search with DuckDuckGo"') || !msgWin.includes("https://en.wiktionary.org/wiki/") || !msgWin.includes("App.speak("))
+        if (!/text:\s*(?:qsTr\()?"Search with DuckDuckGo"\)?/.test(msgWin) || !msgWin.includes("https://en.wiktionary.org/wiki/") || !msgWin.includes("App.speak("))
             missing.push("messages/qml/MessagesWindow.qml missing Look Up / Search / Speech context items");
 
         // 5. R2707–R2708: Kit Spelling/Typing/Placing/Highlight + Decoration & Style C++ hardening

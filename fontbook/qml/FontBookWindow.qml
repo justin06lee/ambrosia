@@ -1321,24 +1321,24 @@ Window {
         readonly property var item: win.families.find(entry => entry.family === family) ?? null
         readonly property string inCollection: win.section.startsWith("collection:") ? win.section.slice(11) : ""
 
-        Platform.MenuItem { text: "Open"; onTriggered: win.open(familyMenu.family) }
+        Platform.MenuItem { text: qsTr("Open"); onTriggered: win.open(familyMenu.family) }
         Platform.MenuItem {
-            text: "Get Info"
+            text: qsTr("Get Info")
             onTriggered: {
                 win.select(familyMenu.family);
                 win.infoShown = true;
             }
         }
-        Platform.MenuItem { text: "Copy “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”"; onTriggered: App.copyText(familyMenu.family) }
-        Platform.MenuItem { text: "Show in Files"; onTriggered: App.reveal(win.plain(familyMenu.item).file) }
+        Platform.MenuItem { text: qsTr("Copy “%1”").arg(String(familyMenu.family ?? "").replace(/&/g, "&&")); onTriggered: App.copyText(familyMenu.family) }
+        Platform.MenuItem { text: qsTr("Show in Files"); onTriggered: App.reveal(win.plain(familyMenu.item).file) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Validate “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”…"; onTriggered: win.validateFamily(familyMenu.family) }
-        Platform.MenuItem { text: "Export “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”…"; onTriggered: win.exportFamily(familyMenu.family) }
+        Platform.MenuItem { text: qsTr("Validate “%1”…").arg(String(familyMenu.family ?? "").replace(/&/g, "&&")); onTriggered: win.validateFamily(familyMenu.family) }
+        Platform.MenuItem { text: qsTr("Export “%1”…").arg(String(familyMenu.family ?? "").replace(/&/g, "&&")); onTriggered: win.exportFamily(familyMenu.family) }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addTo
-            title: "Add to Collection"
-            Platform.MenuItem { text: "New Collection"; onTriggered: win.newCollection(familyMenu.family) }
+            title: qsTr("Add to Collection")
+            Platform.MenuItem { text: qsTr("New Collection"); onTriggered: win.newCollection(familyMenu.family) }
             Platform.MenuSeparator { visible: Book.collectionNames(win.collections).length > 0 }
             Instantiator {
                 model: Book.collectionNames(win.collections)
@@ -1356,7 +1356,7 @@ Window {
         }
         Platform.MenuItem {
             visible: familyMenu.inCollection !== ""
-            text: "Remove from “" + String(familyMenu.inCollection ?? "").replace(/&/g, "&&") + "”"
+            text: qsTr("Remove from “%1”").arg(String(familyMenu.inCollection ?? "").replace(/&/g, "&&"))
             onTriggered: {
                 if (win.collectionsCorrupt) { win.promptCorruptKey(false); return; }
                 win.collections = Book.withoutMember(win.collections, familyMenu.inCollection, familyMenu.family);
@@ -1364,11 +1364,11 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: (familyMenu.item?.disabled ? "Activate “" : "Deactivate “") + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”"
+            text: (familyMenu.item?.disabled ? qsTr("Activate “%1”") : qsTr("Deactivate “%1”")).arg(String(familyMenu.family ?? "").replace(/&/g, "&&"))
             onTriggered: win.setFamilyActive(familyMenu.family, Boolean(familyMenu.item?.disabled))
         }
         Platform.MenuItem {
-            text: "Remove “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "” Family…"
+            text: qsTr("Remove “%1” Family…").arg(String(familyMenu.family ?? "").replace(/&/g, "&&"))
             enabled: familyMenu.item?.user ?? false
             onTriggered: win.removeFamily(familyMenu.family)
         }

@@ -408,5 +408,13 @@
   <message><source>Not Delivered: %1</source><translation>전송되지 않음: %1</translation></message>
   <message><source>Couldn’t save Messages settings.</source><translation>메시지 설정을 저장할 수 없습니다.</translation></message>
   <message><source>Timed Out — May Have Been Sent</source><translation>시간 초과 — 전송되었을 수 있음</translation></message>
+  <message><source>Love ❤️</source><translation>하트 ❤️</translation></message>
+  <message><source>Like 👍</source><translation>좋아요 👍</translation></message>
+  <message><source>Dislike 👎</source><translation>싫어요 👎</translation></message>
+  <message><source>Laugh 😂</source><translation>하하 😂</translation></message>
+  <message><source>Emphasize ‼️</source><translation>강조 ‼️</translation></message>
+  <message><source>Question ❓</source><translation>물음표 ❓</translation></message>
+  <message><source>Look Up “%1”</source><translation>“%1” 찾아보기</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>DuckDuckGo로 검색</translation></message>
 </context>
 </TS>

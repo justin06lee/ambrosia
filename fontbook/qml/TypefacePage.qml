@@ -45,28 +45,28 @@ Item {
         onAboutToShow: page.window.menusOpen++
         onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Cut"
+            text: qsTr("Cut")
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
             onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.cut()
         }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
             onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.copy()
         }
         Platform.MenuItem {
-            text: "Paste"
+            text: qsTr("Paste")
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.canPaste
             onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.paste()
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.text.length > 0
             onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.selectAll()
         }
         Platform.MenuItem {
-            text: "Reset Sample Text"
+            text: qsTr("Reset Sample Text")
             enabled: page.window.customSample !== ""
             onTriggered: page.window.customSample = ""
         }
@@ -77,12 +77,12 @@ Item {
         onAboutToShow: page.window.menusOpen++
         onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Character"
+            text: qsTr("Copy Character")
             enabled: glyphMenu.glyph !== ""
             onTriggered: page.copyGlyph(glyphMenu.glyph)
         }
         Platform.MenuItem {
-            text: glyphMenu.glyph !== "" ? ("Copy " + Book.glyphCodepoint(glyphMenu.glyph)) : "Copy Unicode Scalar"
+            text: glyphMenu.glyph !== "" ? qsTr("Copy %1").arg(Book.glyphCodepoint(glyphMenu.glyph)) : qsTr("Copy Unicode Scalar")
             enabled: glyphMenu.glyph !== ""
             onTriggered: App.copyText(Book.glyphCodepoint(glyphMenu.glyph))
         }

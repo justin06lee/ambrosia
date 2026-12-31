@@ -561,5 +561,9 @@
   <message><source>Do you really want to quit the %1 selected processes?</source><translation>선택한 프로세스 %1개를 정말로 종료하겠습니까?</translation></message>
   <message><source>Send %1 to %2 processes?</source><translation>프로세스 %2개에 %1 시그널을 보내겠습니까?</translation></message>
   <message><source>Do you want to send %1 to the %2 selected processes?</source><translation>선택한 프로세스 %2개에 %1 시그널을 보내겠습니까?</translation></message>
+  <message><source>Keep CPU Usage on Top</source><translation>CPU 사용량을 항상 위에 표시</translation></message>
+  <message><source>Activity Monitor</source><translation>활성 상태 보기</translation></message>
+  <message><source>Keep CPU History on Top</source><translation>CPU 기록을 항상 위에 표시</translation></message>
+  <message><source>Keep GPU History on Top</source><translation>GPU 기록을 항상 위에 표시</translation></message>
 </context>
 </TS>

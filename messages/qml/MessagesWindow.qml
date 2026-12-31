@@ -1119,12 +1119,12 @@ Window {
                     Platform.Menu {
                         title: qsTr("Tapback")
                         enabled: bubbleContextMenu.guid !== ""
-                        Platform.MenuItem { text: "Love ❤️"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❤️") }
-                        Platform.MenuItem { text: "Like 👍"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👍") }
-                        Platform.MenuItem { text: "Dislike 👎"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👎") }
-                        Platform.MenuItem { text: "Laugh 😂"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "😂") }
-                        Platform.MenuItem { text: "Emphasize ‼️"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "‼️") }
-                        Platform.MenuItem { text: "Question ❓"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❓") }
+                        Platform.MenuItem { text: qsTr("Love ❤️"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❤️") }
+                        Platform.MenuItem { text: qsTr("Like 👍"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👍") }
+                        Platform.MenuItem { text: qsTr("Dislike 👎"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👎") }
+                        Platform.MenuItem { text: qsTr("Laugh 😂"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "😂") }
+                        Platform.MenuItem { text: qsTr("Emphasize ‼️"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "‼️") }
+                        Platform.MenuItem { text: qsTr("Question ❓"); onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❓") }
                     }
                     Platform.MenuItem {
                         text: qsTr("Reply")
@@ -1142,13 +1142,13 @@ Window {
                     Platform.MenuItem {
                         readonly property string cleanBody: bubbleContextMenu.bodyText.trim()
                         visible: cleanBody !== ""
-                        text: "Look Up “" + (cleanBody.length > 22 ? (cleanBody.slice(0, 22) + "…") : cleanBody).replace(/&/g, "&&") + "”"
+                        text: qsTr("Look Up “%1”").arg((cleanBody.length > 22 ? (cleanBody.slice(0, 22) + "…") : cleanBody).replace(/&/g, "&&"))
                         onTriggered: if (cleanBody !== "") App.openUrl("https://en.wiktionary.org/wiki/" + encodeURIComponent(cleanBody.split(/\s+/)[0]))
                     }
                     Platform.MenuItem {
                         readonly property string cleanBody: bubbleContextMenu.bodyText.trim()
                         visible: cleanBody !== ""
-                        text: "Search with DuckDuckGo"
+                        text: qsTr("Search with DuckDuckGo")
                         onTriggered: if (cleanBody !== "") App.openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(cleanBody))
                     }
                     Platform.MenuSeparator { visible: bubbleContextMenu.bodyText.trim() !== "" }
@@ -2491,13 +2491,13 @@ Window {
                         Platform.MenuItem {
                             readonly property string sel: (composeInput.selectedText || "").trim()
                             visible: sel !== ""
-                            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
+                            text: qsTr("Look Up “%1”").arg((sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&"))
                             onTriggered: if (sel !== "") App.openUrl("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
                         }
                         Platform.MenuItem {
                             readonly property string sel: (composeInput.selectedText || "").trim()
                             visible: sel !== ""
-                            text: "Search with DuckDuckGo"
+                            text: qsTr("Search with DuckDuckGo")
                             onTriggered: if (sel !== "") App.openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
                         }
                         Platform.MenuSeparator { visible: (composeInput.selectedText || "").trim() !== "" }

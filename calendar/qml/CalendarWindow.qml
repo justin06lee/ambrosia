@@ -2040,28 +2040,28 @@ Window {
             onAboutToShow: win.menusOpen += 1
             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
             Platform.MenuItem {
-                text: "Get Info"
+                text: qsTr("Get Info")
                 enabled: win.chosenEvent !== null
                 onTriggered: win.showInfo()
             }
             Platform.MenuItem {
                 visible: win.oneEvent || win.chosenReminder
-                text: win.chosenReminder ? "Edit Reminder" : "Edit Event"
+                text: win.chosenReminder ? qsTr("Edit Reminder") : qsTr("Edit Event")
                 onTriggered: win.editEvent()
             }
             Platform.MenuItem {
                 visible: win.chosenReminder
-                text: win.chosenEvent && win.chosenEvent.done ? "Mark Incomplete" : "Mark Completed"
+                text: win.chosenEvent && win.chosenEvent.done ? qsTr("Mark Incomplete") : qsTr("Mark Completed")
                 onTriggered: win.toggleReminder()
             }
             Platform.MenuSeparator { visible: win.oneEvent }
-            Platform.MenuItem { visible: win.oneEvent; text: "Cut"; onTriggered: win.cutEvent() }
-            Platform.MenuItem { visible: win.oneEvent; text: "Copy"; onTriggered: win.copyEvent() }
-            Platform.MenuItem { visible: win.oneEvent; text: "Duplicate"; onTriggered: win.duplicate() }
+            Platform.MenuItem { visible: win.oneEvent; text: qsTr("Cut"); onTriggered: win.cutEvent() }
+            Platform.MenuItem { visible: win.oneEvent; text: qsTr("Copy"); onTriggered: win.copyEvent() }
+            Platform.MenuItem { visible: win.oneEvent; text: qsTr("Duplicate"); onTriggered: win.duplicate() }
             Platform.Menu {
                 id: moveCalendarMenu
                 visible: win.oneEvent && win.order.length > 1
-                title: "Calendar"
+                title: qsTr("Calendar")
                 Instantiator {
                     model: win.order
                     delegate: Platform.MenuItem {
@@ -2076,16 +2076,16 @@ Window {
                 }
             }
             Platform.Menu {
-                title: "Share"
+                title: qsTr("Share")
                 enabled: win.chosenEvent !== null
-                Platform.MenuItem { text: "Mail"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("mail") }
-                Platform.MenuItem { text: "Messages"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("messages") }
-                Platform.MenuItem { text: "Notes"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("notes") }
+                Platform.MenuItem { text: qsTr("Mail"); enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("mail") }
+                Platform.MenuItem { text: qsTr("Messages"); enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("messages") }
+                Platform.MenuItem { text: qsTr("Notes"); enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("notes") }
             }
             Platform.MenuSeparator { visible: win.oneEvent || win.chosenReminder }
             Platform.MenuItem {
                 visible: win.oneEvent || win.chosenReminder
-                text: "Delete"
+                text: qsTr("Delete")
                 onTriggered: win.deleteChosen()
             }
         }
@@ -2097,18 +2097,18 @@ Window {
             onAboutToShow: win.menusOpen += 1
             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
             Platform.MenuItem {
-                text: "New Event"
+                text: qsTr("New Event")
                 enabled: dayContextMenu.targetDay !== ""
                 onTriggered: win.newEvent(dayContextMenu.targetDay, dayContextMenu.targetTime)
             }
             Platform.MenuItem {
-                text: "New Reminder"
+                text: qsTr("New Reminder")
                 enabled: dayContextMenu.targetDay !== ""
                 onTriggered: win.newReminder(dayContextMenu.targetDay, dayContextMenu.targetTime)
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: "Paste"
+                text: qsTr("Paste")
                 enabled: win.clip !== null
                 onTriggered: win.pasteEvent()
             }

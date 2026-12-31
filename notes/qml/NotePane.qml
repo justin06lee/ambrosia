@@ -806,18 +806,18 @@ Item {
         readonly property int count: pane.hands.cells.columns ?? 1
         onAboutToShow: { pane.menuShown += 1; pane.window.menusOpen += 1; }
         onAboutToHide: { pane.menuShown = Math.max(0, pane.menuShown - 1); pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1); }
-        Platform.MenuItem { text: "Add Column Before"; onTriggered: pane.window.table("columnBefore") }
-        Platform.MenuItem { text: "Add Column After"; onTriggered: pane.window.table("columnAfter") }
-        Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; onTriggered: pane.window.table("deleteColumns") }
+        Platform.MenuItem { text: qsTr("Add Column Before"); onTriggered: pane.window.table("columnBefore") }
+        Platform.MenuItem { text: qsTr("Add Column After"); onTriggered: pane.window.table("columnAfter") }
+        Platform.MenuItem { text: columnMenu.count > 1 ? qsTr("Delete %1 Columns").arg(columnMenu.count) : qsTr("Delete Column"); onTriggered: pane.window.table("deleteColumns") }
     }
     Platform.Menu {
         id: rowMenu
         readonly property int count: pane.hands.cells.rows ?? 1
         onAboutToShow: { pane.menuShown += 1; pane.window.menusOpen += 1; }
         onAboutToHide: { pane.menuShown = Math.max(0, pane.menuShown - 1); pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1); }
-        Platform.MenuItem { text: "Add Row Above"; onTriggered: pane.window.table("rowAbove") }
-        Platform.MenuItem { text: "Add Row Below"; onTriggered: pane.window.table("rowBelow") }
-        Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; onTriggered: pane.window.table("deleteRows") }
+        Platform.MenuItem { text: qsTr("Add Row Above"); onTriggered: pane.window.table("rowAbove") }
+        Platform.MenuItem { text: qsTr("Add Row Below"); onTriggered: pane.window.table("rowBelow") }
+        Platform.MenuItem { text: rowMenu.count > 1 ? qsTr("Delete %1 Rows").arg(rowMenu.count) : qsTr("Delete Row"); onTriggered: pane.window.table("deleteRows") }
     }
     readonly property var typist: typing
     Typing { id: typing }
@@ -909,23 +909,23 @@ Item {
         Guess { nth: 2 }
         Guess { nth: 3 }
         Guess { nth: 4 }
-        Platform.MenuItem { text: "No Guesses Found"; enabled: false; visible: context.word !== "" && context.guesses.length === 0 }
+        Platform.MenuItem { text: qsTr("No Guesses Found"); enabled: false; visible: context.word !== "" && context.guesses.length === 0 }
         Platform.MenuSeparator { visible: context.word !== "" }
-        Platform.MenuItem { text: "Ignore Spelling"; visible: context.word !== ""; onTriggered: spelling.ignore(context.word) }
-        Platform.MenuItem { text: "Learn Spelling"; visible: context.word !== ""; onTriggered: spelling.learn(context.word) }
+        Platform.MenuItem { text: qsTr("Ignore Spelling"); visible: context.word !== ""; onTriggered: spelling.ignore(context.word) }
+        Platform.MenuItem { text: qsTr("Learn Spelling"); visible: context.word !== ""; onTriggered: spelling.learn(context.word) }
         Platform.MenuSeparator { visible: context.word !== "" }
         Platform.MenuItem {
-            text: Logic.isNoteLink(context.link.link) ? "Open Note" : "Open Link"
+            text: Logic.isNoteLink(context.link.link) ? qsTr("Open Note") : qsTr("Open Link")
             visible: context.linked
             onTriggered: pane.window.openLink(context.link.link)
         }
         Platform.MenuItem {
-            text: "Copy Link"
+            text: qsTr("Copy Link")
             visible: context.linked
             onTriggered: if (context.linked && context.link.start !== undefined) pane.hands.copyLink(context.link.link, edit.getText(context.link.start, context.link.end))
         }
         Platform.MenuItem {
-            text: "Edit Link…"
+            text: qsTr("Edit Link…")
             visible: context.linked && pane.window.editable
             onTriggered: {
                 if (!context.linked || context.link.start === undefined)
@@ -934,13 +934,13 @@ Item {
                 pane.window.addLink();
             }
         }
-        Platform.MenuItem { text: "Remove Link"; visible: context.linked && pane.window.editable; onTriggered: pane.window.removeLink(context.link) }
+        Platform.MenuItem { text: qsTr("Remove Link"); visible: context.linked && pane.window.editable; onTriggered: pane.window.removeLink(context.link) }
         Platform.MenuSeparator { visible: context.linked }
         Platform.MenuItem {
             visible: context.hasDetected && context.detected.kind !== "date"
-            text: context.detected.kind === "email" ? ("New Email to “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
-                : context.detected.kind === "phone" ? ("Call “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
-                : ("Open “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
+            text: context.detected.kind === "email" ? qsTr("New Email to “%1”").arg(String(context.detected.text ?? "").replace(/&/g, "&&"))
+                : context.detected.kind === "phone" ? qsTr("Call “%1”").arg(String(context.detected.text ?? "").replace(/&/g, "&&"))
+                : qsTr("Open “%1”").arg(String(context.detected.text ?? "").replace(/&/g, "&&"))
             onTriggered: {
                 if (Logic.isSafeExternalUrl(context.detected.value))
                     Qt.openUrlExternally(context.detected.value);
@@ -948,91 +948,91 @@ Item {
         }
         Platform.MenuItem {
             visible: context.hasDetected
-            text: context.detected.kind === "email" ? "Copy Email Address"
-                : context.detected.kind === "phone" ? "Copy Phone Number"
-                : context.detected.kind === "date" ? ("Copy Date “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
-                : "Copy Link"
+            text: context.detected.kind === "email" ? qsTr("Copy Email Address")
+                : context.detected.kind === "phone" ? qsTr("Copy Phone Number")
+                : context.detected.kind === "date" ? qsTr("Copy Date “%1”").arg(String(context.detected.text ?? "").replace(/&/g, "&&"))
+                : qsTr("Copy Link")
             onTriggered: context.detected.kind === "url"
                 ? pane.hands.copyLink(context.detected.value, context.detected.text)
                 : pane.hands.copyText(context.detected.text)
         }
         Platform.MenuSeparator { visible: context.hasDetected }
-        Platform.MenuItem { text: "Open Attachment"; visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }
-        Platform.MenuItem { text: "Save Attachment…"; visible: context.picture !== ""; onTriggered: pane.savePicture(context.picture) }
+        Platform.MenuItem { text: qsTr("Open Attachment"); visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }
+        Platform.MenuItem { text: qsTr("Save Attachment…"); visible: context.picture !== ""; onTriggered: pane.savePicture(context.picture) }
         Platform.MenuSeparator { visible: context.picture !== "" }
         // In a table: its rows and columns.
-        Platform.MenuItem { text: "Add Row Above"; visible: context.tabled; onTriggered: pane.window.table("rowAbove") }
-        Platform.MenuItem { text: "Add Row Below"; visible: context.tabled; onTriggered: pane.window.table("rowBelow") }
-        Platform.MenuItem { text: "Add Column Before"; visible: context.tabled; onTriggered: pane.window.table("columnBefore") }
-        Platform.MenuItem { text: "Add Column After"; visible: context.tabled; onTriggered: pane.window.table("columnAfter") }
-        Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; visible: context.tabled; onTriggered: pane.window.table("deleteRows") }
-        Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; visible: context.tabled; onTriggered: pane.window.table("deleteColumns") }
-        Platform.MenuItem { text: "Convert Table To Text"; visible: context.tabled; onTriggered: pane.window.table("text") }
+        Platform.MenuItem { text: qsTr("Add Row Above"); visible: context.tabled; onTriggered: pane.window.table("rowAbove") }
+        Platform.MenuItem { text: qsTr("Add Row Below"); visible: context.tabled; onTriggered: pane.window.table("rowBelow") }
+        Platform.MenuItem { text: qsTr("Add Column Before"); visible: context.tabled; onTriggered: pane.window.table("columnBefore") }
+        Platform.MenuItem { text: qsTr("Add Column After"); visible: context.tabled; onTriggered: pane.window.table("columnAfter") }
+        Platform.MenuItem { text: rowMenu.count > 1 ? qsTr("Delete %1 Rows").arg(rowMenu.count) : qsTr("Delete Row"); visible: context.tabled; onTriggered: pane.window.table("deleteRows") }
+        Platform.MenuItem { text: columnMenu.count > 1 ? qsTr("Delete %1 Columns").arg(columnMenu.count) : qsTr("Delete Column"); visible: context.tabled; onTriggered: pane.window.table("deleteColumns") }
+        Platform.MenuItem { text: qsTr("Convert Table To Text"); visible: context.tabled; onTriggered: pane.window.table("text") }
         Platform.MenuSeparator { visible: context.tabled }
         Platform.MenuItem {
             readonly property string sel: (edit.selectedText || "").trim()
             visible: sel !== ""
-            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
+            text: qsTr("Look Up “%1”").arg((sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&"))
             onTriggered: if (sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
         }
         Platform.MenuItem {
             readonly property string sel: (edit.selectedText || "").trim()
             visible: sel !== ""
-            text: "Search with DuckDuckGo"
+            text: qsTr("Search with DuckDuckGo")
             onTriggered: if (sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
         }
         Platform.MenuSeparator { visible: (edit.selectedText || "").trim() !== "" }
-        Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }
-        Platform.MenuItem { text: "Paste and Match Style"; enabled: pane.window.editable; onTriggered: pane.window.clip("pastePlain") }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: pane.window.editable; onTriggered: pane.window.paste() }
+        Platform.MenuItem { text: qsTr("Paste and Match Style"); enabled: pane.window.editable; onTriggered: pane.window.clip("pastePlain") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Add Link…"; visible: !context.linked && pane.window.editable; onTriggered: pane.window.addLink() }
+        Platform.MenuItem { text: qsTr("Add Link…"); visible: !context.linked && pane.window.editable; onTriggered: pane.window.addLink() }
         Platform.Menu {
-            title: "Font"
+            title: qsTr("Font")
             visible: pane.window.editable
-            Platform.MenuItem { text: "Bold"; onTriggered: pane.window.format("bold", false) }
-            Platform.MenuItem { text: "Italic"; onTriggered: pane.window.format("italic", false) }
-            Platform.MenuItem { text: "Underline"; onTriggered: pane.window.format("underline", false) }
-            Platform.MenuItem { text: "Strikethrough"; onTriggered: pane.window.format("strike", false) }
+            Platform.MenuItem { text: qsTr("Bold"); onTriggered: pane.window.format("bold", false) }
+            Platform.MenuItem { text: qsTr("Italic"); onTriggered: pane.window.format("italic", false) }
+            Platform.MenuItem { text: qsTr("Underline"); onTriggered: pane.window.format("underline", false) }
+            Platform.MenuItem { text: qsTr("Strikethrough"); onTriggered: pane.window.format("strike", false) }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Highlight Purple"; onTriggered: pane.window.format("highlight:purple", false) }
-            Platform.MenuItem { text: "Highlight Pink"; onTriggered: pane.window.format("highlight:pink", false) }
-            Platform.MenuItem { text: "Highlight Orange"; onTriggered: pane.window.format("highlight:orange", false) }
-            Platform.MenuItem { text: "Highlight Mint"; onTriggered: pane.window.format("highlight:mint", false) }
-            Platform.MenuItem { text: "Highlight Blue"; onTriggered: pane.window.format("highlight:blue", false) }
-            Platform.MenuItem { text: "Remove Highlight"; onTriggered: pane.window.format("highlight:", false) }
+            Platform.MenuItem { text: qsTr("Highlight Purple"); onTriggered: pane.window.format("highlight:purple", false) }
+            Platform.MenuItem { text: qsTr("Highlight Pink"); onTriggered: pane.window.format("highlight:pink", false) }
+            Platform.MenuItem { text: qsTr("Highlight Orange"); onTriggered: pane.window.format("highlight:orange", false) }
+            Platform.MenuItem { text: qsTr("Highlight Mint"); onTriggered: pane.window.format("highlight:mint", false) }
+            Platform.MenuItem { text: qsTr("Highlight Blue"); onTriggered: pane.window.format("highlight:blue", false) }
+            Platform.MenuItem { text: qsTr("Remove Highlight"); onTriggered: pane.window.format("highlight:", false) }
         }
         Platform.Menu {
-            title: "Substitutions"
+            title: qsTr("Substitutions")
             visible: pane.window.editable
-            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
-            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
-            Platform.MenuItem { text: "Smart Links"; checkable: true; checked: Prefs.smartLinks; onTriggered: Prefs.smartLinks = !Prefs.smartLinks }
-            Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+            Platform.MenuItem { text: qsTr("Smart Quotes"); checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+            Platform.MenuItem { text: qsTr("Smart Dashes"); checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+            Platform.MenuItem { text: qsTr("Smart Links"); checkable: true; checked: Prefs.smartLinks; onTriggered: Prefs.smartLinks = !Prefs.smartLinks }
+            Platform.MenuItem { text: qsTr("Text Replacement"); checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
         }
         Platform.Menu {
-            title: "Transformations"
+            title: qsTr("Transformations")
             visible: pane.window.editable
-            Platform.MenuItem { text: "Make Upper Case"; onTriggered: pane.changeCase("upper") }
-            Platform.MenuItem { text: "Make Lower Case"; onTriggered: pane.changeCase("lower") }
-            Platform.MenuItem { text: "Capitalize"; onTriggered: pane.changeCase("capitalize") }
+            Platform.MenuItem { text: qsTr("Make Upper Case"); onTriggered: pane.changeCase("upper") }
+            Platform.MenuItem { text: qsTr("Make Lower Case"); onTriggered: pane.changeCase("lower") }
+            Platform.MenuItem { text: qsTr("Capitalize"); onTriggered: pane.changeCase("capitalize") }
         }
         Platform.MenuItem {
-            text: App.speaking ? "Stop Speaking" : "Start Speaking"
+            text: App.speaking ? qsTr("Stop Speaking") : qsTr("Start Speaking")
             enabled: App.speaking || pane.window.open !== null
             onTriggered: App.speaking ? pane.window.stopSpeaking() : pane.window.startSpeaking()
         }
         Platform.MenuSeparator { visible: pane.window.editable && pane.window.currentKind === "check" }
         Platform.Menu {
-            title: "Checklist"
+            title: qsTr("Checklist")
             visible: pane.window.editable && pane.window.currentKind === "check"
-            Platform.MenuItem { text: "Move Checked to Bottom"; onTriggered: pane.window.format("moveChecked", false) }
+            Platform.MenuItem { text: qsTr("Move Checked to Bottom"); onTriggered: pane.window.format("moveChecked", false) }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Check All"; onTriggered: pane.window.format("checkAll", false) }
-            Platform.MenuItem { text: "Uncheck All"; onTriggered: pane.window.format("uncheckAll", false) }
+            Platform.MenuItem { text: qsTr("Check All"); onTriggered: pane.window.format("checkAll", false) }
+            Platform.MenuItem { text: qsTr("Uncheck All"); onTriggered: pane.window.format("uncheckAll", false) }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Delete Checked"; onTriggered: pane.window.format("deleteChecked", false) }
+            Platform.MenuItem { text: qsTr("Delete Checked"); onTriggered: pane.window.format("deleteChecked", false) }
         }
     }
 

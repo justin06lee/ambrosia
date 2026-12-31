@@ -194,5 +194,16 @@
   <message><source>Delete All Future Events</source><translation>حذف جميع الأحداث المستقبلية</translation></message>
   <message><source>Are you sure you want to delete the calendar “%1”?</source><translation>هل تريد بالتأكيد حذف التقويم “%1”؟</translation></message>
   <message><source>If you delete this calendar, all events associated with it will also be deleted.</source><translation>إذا حذفت هذا التقويم، فسيتم أيضًا حذف جميع الأحداث المرتبطة به.</translation></message>
+  <message><source>Mark Incomplete</source><translation>وضع علامة كغير مكتمل</translation></message>
+  <message><source>Mark Completed</source><translation>وضع علامة كمكتمل</translation></message>
+  <message><source>Calendar</source><translation>التقويم</translation></message>
+  <message><source>Mail</source><translation>البريد</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Notes</source><translation>الملاحظات</translation></message>
+  <message><source>Rename</source><translation>إعادة التسمية</translation></message>
+  <message><source>Color</source><translation>اللون</translation></message>
+  <message><source>Show Only This Calendar</source><translation>إظهار هذا التقويم فقط</translation></message>
+  <message><source>Show All Calendars</source><translation>إظهار جميع التقاويم</translation></message>
+  <message><source>Open Reminders</source><translation>فتح التذكيرات</translation></message>
 </context>
 </TS>

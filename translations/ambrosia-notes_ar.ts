@@ -217,5 +217,38 @@
   <message><source>Your drawing has not been inserted into the note yet.</source><translation>لم يتم إدراج رسمك في الملاحظة بعد.</translation></message>
   <message><source>Keep Drawing</source><translation>متابعة الرسم</translation></message>
   <message><source>Discard</source><translation>تجاهل</translation></message>
+  <message><source>Create Smart Folder…</source><translation>إنشاء مجلد ذكي…</translation></message>
+  <message><source>Rename Tag…</source><translation>إعادة تسمية الوسم…</translation></message>
+  <message><source>Mail</source><translation>البريد</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Add Column Before</source><translation>إضافة عمود قبل</translation></message>
+  <message><source>Add Column After</source><translation>إضافة عمود بعد</translation></message>
+  <message><source>Delete %1 Columns</source><translation>حذف %1 أعمدة</translation></message>
+  <message><source>Delete Column</source><translation>حذف العمود</translation></message>
+  <message><source>Add Row Above</source><translation>إضافة صف أعلى</translation></message>
+  <message><source>Add Row Below</source><translation>إضافة صف أسفل</translation></message>
+  <message><source>Delete %1 Rows</source><translation>حذف %1 صفوف</translation></message>
+  <message><source>Delete Row</source><translation>حذف الصف</translation></message>
+  <message><source>No Guesses Found</source><translation>لم يتم العثور على تخمينات</translation></message>
+  <message><source>Ignore Spelling</source><translation>تجاهل الإملاء</translation></message>
+  <message><source>Learn Spelling</source><translation>تعلّم الإملاء</translation></message>
+  <message><source>Open Link</source><translation>فتح الرابط</translation></message>
+  <message><source>Copy Link</source><translation>نسخ الرابط</translation></message>
+  <message><source>New Email to “%1”</source><translation>بريد إلكتروني جديد إلى “%1”</translation></message>
+  <message><source>Call “%1”</source><translation>الاتصال بـ “%1”</translation></message>
+  <message><source>Open “%1”</source><translation>فتح “%1”</translation></message>
+  <message><source>Copy Email Address</source><translation>نسخ عنوان البريد الإلكتروني</translation></message>
+  <message><source>Copy Phone Number</source><translation>نسخ رقم الهاتف</translation></message>
+  <message><source>Copy Date “%1”</source><translation>نسخ التاريخ “%1”</translation></message>
+  <message><source>Open Attachment</source><translation>فتح المرفق</translation></message>
+  <message><source>Save Attachment…</source><translation>حفظ المرفق…</translation></message>
+  <message><source>Convert Table To Text</source><translation>تحويل الجدول إلى نص</translation></message>
+  <message><source>Look Up “%1”</source><translation>بحث عام عن “%1”</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>البحث باستخدام DuckDuckGo</translation></message>
+  <message><source>Highlight Purple</source><translation>تمييز بالبنفسجي</translation></message>
+  <message><source>Highlight Pink</source><translation>تمييز بالوردي</translation></message>
+  <message><source>Highlight Orange</source><translation>تمييز بالبرتقالي</translation></message>
+  <message><source>Highlight Mint</source><translation>تمييز بالنعناعي</translation></message>
+  <message><source>Highlight Blue</source><translation>تمييز بالأزرق</translation></message>
 </context>
 </TS>

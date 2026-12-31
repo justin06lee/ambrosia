@@ -2119,19 +2119,19 @@ Window {
                 id: msgContextMenu
                 onAboutToShow: win.menusOpen += 1
                 onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                Platform.MenuItem { text: "Reply"; enabled: win.selectedId !== ""; onTriggered: win.replySelected(false) }
-                Platform.MenuItem { text: "Reply All"; enabled: win.selectedId !== ""; onTriggered: win.replySelected(true) }
-                Platform.MenuItem { text: "Forward"; enabled: win.selectedId !== ""; onTriggered: win.forwardSelected() }
-                Platform.MenuItem { text: "Redirect"; enabled: win.selectedId !== ""; onTriggered: win.redirectSelected() }
-                Platform.MenuItem { text: "Send Again"; enabled: win.selectedId !== ""; onTriggered: win.sendAgainSelected() }
+                Platform.MenuItem { text: qsTr("Reply"); enabled: win.selectedId !== ""; onTriggered: win.replySelected(false) }
+                Platform.MenuItem { text: qsTr("Reply All"); enabled: win.selectedId !== ""; onTriggered: win.replySelected(true) }
+                Platform.MenuItem { text: qsTr("Forward"); enabled: win.selectedId !== ""; onTriggered: win.forwardSelected() }
+                Platform.MenuItem { text: qsTr("Redirect"); enabled: win.selectedId !== ""; onTriggered: win.redirectSelected() }
+                Platform.MenuItem { text: qsTr("Send Again"); enabled: win.selectedId !== ""; onTriggered: win.sendAgainSelected() }
                 Platform.MenuSeparator {}
                 Platform.MenuItem {
-                    text: win.currentMsg.read ? "Mark as Unread" : "Mark as Read"
+                    text: win.currentMsg.read ? qsTr("Mark as Unread") : qsTr("Mark as Read")
                     enabled: win.selectedId !== ""
                     onTriggered: win.toggleReadSelected()
                 }
                 Platform.MenuItem {
-                    text: win.currentMsg.flagged ? "Clear Flag" : "Flag"
+                    text: win.currentMsg.flagged ? qsTr("Clear Flag") : qsTr("Flag")
                     enabled: win.selectedId !== ""
                     onTriggered: win.toggleFlagSelected()
                 }
@@ -2141,31 +2141,31 @@ Window {
                     onTriggered: win.toggleVipSelected()
                 }
                 Platform.Menu {
-                    title: "Remind Me"
+                    title: qsTr("Remind Me")
                     enabled: win.selectedId !== ""
-                    Platform.MenuItem { text: "In 1 Hour"; onTriggered: win.remindSelected("1h") }
-                    Platform.MenuItem { text: "Tonight"; onTriggered: win.remindSelected("tonight") }
-                    Platform.MenuItem { text: "Tomorrow"; onTriggered: win.remindSelected("tomorrow") }
-                    Platform.MenuItem { text: "Next Week"; onTriggered: win.remindSelected("nextWeek") }
+                    Platform.MenuItem { text: qsTr("In 1 Hour"); onTriggered: win.remindSelected("1h") }
+                    Platform.MenuItem { text: qsTr("Tonight"); onTriggered: win.remindSelected("tonight") }
+                    Platform.MenuItem { text: qsTr("Tomorrow"); onTriggered: win.remindSelected("tomorrow") }
+                    Platform.MenuItem { text: qsTr("Next Week"); onTriggered: win.remindSelected("nextWeek") }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Remind Me Later…"; onTriggered: win.openRemindMeLater() }
+                    Platform.MenuItem { text: qsTr("Remind Me Later…"); onTriggered: win.openRemindMeLater() }
                 }
                 Platform.MenuSeparator {}
                 Platform.Menu {
                     id: moveMsgMenu
-                    title: "Move to"
+                    title: qsTr("Move to")
                     enabled: win.selectedId !== ""
-                    Platform.MenuItem { text: "Inbox"; enabled: win.mailbox !== "inbox"; onTriggered: win.moveSelectedTo("inbox", "Move to Inbox") }
-                    Platform.MenuItem { text: "Archive"; enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
-                    Platform.MenuItem { text: "Junk"; enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
-                    Platform.MenuItem { text: "Trash"; enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
+                    Platform.MenuItem { text: qsTr("Inbox"); enabled: win.mailbox !== "inbox"; onTriggered: win.moveSelectedTo("inbox", "Move to Inbox") }
+                    Platform.MenuItem { text: qsTr("Archive"); enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
+                    Platform.MenuItem { text: qsTr("Junk"); enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
+                    Platform.MenuItem { text: qsTr("Trash"); enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
                     Platform.MenuSeparator { visible: win.customMailboxes.length > 0 }
                     Instantiator {
                         model: win.customMailboxes
                         delegate: Platform.MenuItem {
                             required property var modelData
                             readonly property string targetKey: "custom:" + modelData.id
-                            text: String(modelData.name || "Mailbox").replace(/&/g, "&&")
+                            text: String(modelData.name || qsTr("Mailbox")).replace(/&/g, "&&")
                             enabled: win.mailbox !== targetKey
                             onTriggered: win.moveSelectedTo(targetKey, "Move")
                         }
@@ -2173,22 +2173,22 @@ Window {
                         onObjectRemoved: (idx, item) => moveMsgMenu.removeItem(item)
                     }
                 }
-                Platform.MenuItem { text: "Archive"; enabled: win.selectedId !== ""; onTriggered: win.archiveSelected() }
-                Platform.MenuItem { text: "Move to Junk"; enabled: win.selectedId !== ""; onTriggered: win.junkSelected() }
-                Platform.MenuItem { text: "Move to Trash"; enabled: win.selectedId !== ""; onTriggered: win.deleteSelected() }
+                Platform.MenuItem { text: qsTr("Archive"); enabled: win.selectedId !== ""; onTriggered: win.archiveSelected() }
+                Platform.MenuItem { text: qsTr("Move to Junk"); enabled: win.selectedId !== ""; onTriggered: win.junkSelected() }
+                Platform.MenuItem { text: qsTr("Move to Trash"); enabled: win.selectedId !== ""; onTriggered: win.deleteSelected() }
                 Platform.MenuSeparator {}
                 Platform.MenuItem {
-                    text: "Copy Subject"
+                    text: qsTr("Copy Subject")
                     enabled: win.selectedId !== "" && String(win.currentMsg.subject || "") !== ""
                     onTriggered: App.copyText(String(win.currentMsg.subject || ""))
                 }
                 Platform.MenuItem {
-                    text: "Copy Sender Address"
+                    text: qsTr("Copy Sender Address")
                     enabled: win.selectedId !== "" && String(win.currentMsg.from || win.currentMsg.sender || "") !== ""
                     onTriggered: App.copyText(String(win.currentMsg.from || win.currentMsg.sender || ""))
                 }
-                Platform.MenuItem { text: "Save As…"; enabled: win.selectedId !== ""; onTriggered: win.saveSelectedAs() }
-                Platform.MenuItem { text: "Print…"; enabled: win.selectedId !== ""; onTriggered: win.printSelected() }
+                Platform.MenuItem { text: qsTr("Save As…"); enabled: win.selectedId !== ""; onTriggered: win.saveSelectedAs() }
+                Platform.MenuItem { text: qsTr("Print…"); enabled: win.selectedId !== ""; onTriggered: win.printSelected() }
             }
         }
 
@@ -2344,12 +2344,12 @@ Window {
                             id: mailSearchMenu
                             onAboutToShow: win.menusOpen += 1
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                            Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
-                            Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                            Platform.MenuItem { text: qsTr("Clear"); enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
                         }
                     }
                     MouseArea {
@@ -2705,18 +2705,18 @@ Window {
                         onAboutToShow: win.menusOpen += 1
                         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Platform.MenuItem {
-                            text: "Open Attachment"
+                            text: qsTr("Open Attachment")
                             enabled: attChipMenu.attPath !== ""
                             onTriggered: App.openAttachment(attChipMenu.attPath)
                         }
                         Platform.MenuItem {
-                            text: "Save Attachment…"
+                            text: qsTr("Save Attachment…")
                             enabled: attChipMenu.attPath !== ""
                             onTriggered: App.saveAttachment(win, attChipMenu.attPath, attChipMenu.attName, Prefs.downloadsFolder)
                         }
                         Platform.MenuSeparator {}
                         Platform.MenuItem {
-                            text: "Reveal in Files"
+                            text: qsTr("Reveal in Files")
                             enabled: attChipMenu.attPath !== ""
                             onTriggered: App.revealAttachment(attChipMenu.attPath)
                         }
@@ -2757,34 +2757,34 @@ Window {
                                 Platform.MenuItem {
                                     readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                     visible: sel !== ""
-                                    text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
+                                    text: qsTr("Look Up “%1”").arg((sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&"))
                                     onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
                                 }
                                 Platform.MenuItem {
                                     readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                     visible: sel !== ""
-                                    text: "Search with DuckDuckGo"
+                                    text: qsTr("Search with DuckDuckGo")
                                     onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
                                 }
                                 Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }
                                 Platform.MenuItem {
-                                    text: "Copy"
+                                    text: qsTr("Copy")
                                     enabled: String(bodyEdit.selectedText || "").length > 0
                                     onTriggered: bodyEdit.copy()
                                 }
                                 Platform.MenuItem {
-                                    text: "Select All"
+                                    text: qsTr("Select All")
                                     onTriggered: bodyEdit.selectAll()
                                 }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Reply"; onTriggered: win.replySelected(false) }
-                                Platform.MenuItem { text: "Reply All"; onTriggered: win.replySelected(true) }
-                                Platform.MenuItem { text: "Forward"; onTriggered: win.forwardSelected() }
+                                Platform.MenuItem { text: qsTr("Reply"); onTriggered: win.replySelected(false) }
+                                Platform.MenuItem { text: qsTr("Reply All"); onTriggered: win.replySelected(true) }
+                                Platform.MenuItem { text: qsTr("Forward"); onTriggered: win.forwardSelected() }
                                 Platform.MenuSeparator {}
                                 Platform.Menu {
-                                    title: "Speech"
+                                    title: qsTr("Speech")
                                     Platform.MenuItem {
-                                        text: "Start Speaking"
+                                        text: qsTr("Start Speaking")
                                         enabled: win.speechText() !== ""
                                         onTriggered: {
                                             const sel = String(bodyEdit.selectedText || "").trim();
@@ -2792,27 +2792,27 @@ Window {
                                         }
                                     }
                                     Platform.MenuItem {
-                                        text: "Stop Speaking"
+                                        text: qsTr("Stop Speaking")
                                         enabled: App.speaking
                                         onTriggered: App.stopSpeaking()
                                     }
                                 }
                                 Platform.MenuSeparator {}
                                 Platform.MenuItem {
-                                    text: win.showAllHeaders ? "Default Headers" : "All Headers"
+                                    text: win.showAllHeaders ? qsTr("Default Headers") : qsTr("All Headers")
                                     checkable: true
                                     checked: win.showAllHeaders
                                     onTriggered: win.showAllHeaders = !win.showAllHeaders
                                 }
                                 Platform.MenuItem {
-                                    text: "Raw Source"
+                                    text: qsTr("Raw Source")
                                     checkable: true
                                     checked: win.showRawSource
                                     onTriggered: win.showRawSource = !win.showRawSource
                                 }
                                 Platform.MenuSeparator {}
                                 Platform.MenuItem {
-                                    text: "Print…"
+                                    text: qsTr("Print…")
                                     onTriggered: win.printSelected()
                                 }
                             }

@@ -587,5 +587,18 @@
   <message><source>Merge 1 Duplicate?</source><translation>중복된 항목 1개를 병합하겠습니까?</translation></message>
   <message><source>Merge %1 Duplicates?</source><translation>중복된 항목 %1개를 병합하겠습니까?</translation></message>
   <message><source>Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.</source><translation>사진 앱은 각 그룹의 최고 화질 버전을 유지하고 즐겨찾기, 제목, 캡션, 키워드, 편집 내용 및 앨범을 결합한 뒤 중복 복사본을 휴지통으로 이동합니다.</translation></message>
+  <message><source>Unfavorite</source><translation>즐겨찾기 해제</translation></message>
+  <message><source>Duplicate 1 Photo</source><translation>사진 1장 복제</translation></message>
+  <message><source>Duplicate %1 Photos</source><translation>사진 %1장 복제</translation></message>
+  <message><source>Mail</source><translation>Mail</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Notes</source><translation>메모</translation></message>
+  <message><source>Export 1 Photo…</source><translation>사진 1장 내보내기…</translation></message>
+  <message><source>Export %1 Photos…</source><translation>사진 %1장 내보내기…</translation></message>
+  <message><source>Unhide Photo</source><translation>사진 가리기 해제</translation></message>
+  <message><source>Unhide %1 Photos</source><translation>사진 %1장 가리기 해제</translation></message>
+  <message><source>Hide Photo</source><translation>사진 가리기</translation></message>
+  <message><source>Hide %1 Photos</source><translation>사진 %1장 가리기</translation></message>
+  <message><source>Delete %1 Photos</source><translation>사진 %1장 삭제</translation></message>
 </context>
 </TS>
