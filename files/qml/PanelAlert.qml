@@ -17,7 +17,7 @@ Rectangle {
     property var then: null
     // The default button's own words and what it does besides closing the
     // card ("Keep .txt" for a changed extension); Cancel and nothing.
-    property string cancelText: "Cancel"
+    property string cancelText: qsTr("Cancel")
     property var otherwise: null
     property int focusedBtn: -1
     signal replaced()
@@ -38,16 +38,16 @@ Rectangle {
 
     function ask(name, folderName) {
         alert.name = name;
-        question("“" + name + "” already exists. Do you want to replace it?",
-                 "A file or folder with the same name already exists in the folder " + folderName
-                 + ". Replacing it will overwrite its current contents.", "Replace", null);
+        question(qsTr("“%1” already exists. Do you want to replace it?").arg(name),
+                 qsTr("A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.").arg(folderName),
+                 qsTr("Replace"), null);
     }
     function question(title, detail, acceptText, then, cancelText, otherwise) {
         alert.title = title;
         alert.detail = detail;
         alert.acceptText = acceptText;
         alert.then = then;
-        alert.cancelText = cancelText ?? "Cancel";
+        alert.cancelText = cancelText ?? qsTr("Cancel");
         alert.otherwise = otherwise ?? null;
         alert.focusedBtn = -1;
         visible = true;
@@ -130,7 +130,7 @@ Rectangle {
                 text: alert.title
                 style: Theme.text.headline
                 font.weight: 700
-                lineHeight: 16
+                lineHeight: Theme.hasArabicScript(text) ? 20 : 16
                 lineHeightMode: Text.FixedHeight
                 color: Theme.dark ? "#e4e4e4" : "#272727"
             }
@@ -143,13 +143,13 @@ Rectangle {
                 horizontalAlignment: column.centered ? Text.AlignHCenter : Text.AlignLeft
                 text: alert.detail
                 style: Theme.text.body
-                lineHeight: 16
+                lineHeight: Theme.hasArabicScript(text) ? 20 : 16
                 lineHeightMode: Text.FixedHeight
                 color: Theme.dark ? "#e4e4e4" : "#272727"
             }
             Item { width: 1; height: 16 }
             Row {
-                x: -6
+                anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
                 PushButton {
                     width: 110

@@ -196,5 +196,8 @@
   <message><source>Search This Computer</source><translation>البحث في هذا الكمبيوتر</translation></message>
   <message><source>Search the Current Folder</source><translation>البحث في المجلد الحالي</translation></message>
   <message><source>Use the Previous Search Scope</source><translation>استخدام نطاق البحث السابق</translation></message>
+  <message><source>Replace</source><translation>استبدال</translation></message>
+  <message><source>“%1” already exists. Do you want to replace it?</source><translation>“%1” موجود بالفعل. هل ترغب في استبداله؟</translation></message>
+  <message><source>A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.</source><translation>يوجد بالفعل ملف أو مجلد بنفس الاسم في المجلد “%1”. سيؤدي استبداله إلى الكتابة فوق محتوياته الحالية.</translation></message>
 </context>
 </TS>

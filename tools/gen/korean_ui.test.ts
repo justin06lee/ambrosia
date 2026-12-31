@@ -374,4 +374,53 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(shellKo.get("Enter your password to allow this.")).toBe("허용하려면 암호를 입력하십시오.");
         expect(shellAr.get("%1 wants to make changes.")).toBe("يرغب %1 في إجراء تغييرات.");
     });
+
+    test("Round AFS: Portal Open/Save defaults, PanelAlert overwrite copy, and PanelName/PanelBar RTL anchors are localized and mirrored cleanly", () => {
+        const portalCpp = readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8");
+        expect(portalCpp).toContain('QCoreApplication::translate("Ambrosia", "Save")');
+        expect(portalCpp).toContain('QCoreApplication::translate("Ambrosia", "Open")');
+
+        const finderQml = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        expect(finderQml).toContain('panelKind === "open" && panelOnFolder ? qsTr("Open") : panel.accept');
+
+        const alertQml = readFileSync(join(ROOT, "files/qml/PanelAlert.qml"), "utf8");
+        expect(alertQml).toContain('qsTr("“%1” already exists. Do you want to replace it?").arg(name)');
+        expect(alertQml).toContain('qsTr("A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.").arg(folderName)');
+        expect(alertQml).toContain('qsTr("Replace")');
+        expect(alertQml).toContain('qsTr("Cancel")');
+        expect(alertQml.match(/lineHeight: Theme\.hasArabicScript\(text\) \? 20 : 16/g)?.length ?? 0).toBe(2);
+        expect(alertQml).not.toContain("x: -6");
+
+        const nameQml = readFileSync(join(ROOT, "files/qml/PanelName.qml"), "utf8");
+        expect(nameQml).toContain("anchors { left: parent.left; leftMargin: 16 }");
+        expect(nameQml).not.toContain("x: 16");
+        expect(nameQml.match(/horizontalAlignment: TextInput\.AlignLeft/g)?.length ?? 0).toBe(2);
+
+        const barQml = readFileSync(join(ROOT, "files/qml/PanelBar.qml"), "utf8");
+        expect(barQml).toContain("anchors.left: parent.left\n        anchors.leftMargin: 20");
+        expect(barQml).not.toContain("x: 20");
+
+        const toolbarQml = readFileSync(join(ROOT, "files/qml/Toolbar.qml"), "utf8");
+        const panelBarSection = toolbarQml.slice(toolbarQml.indexOf("id: panelBar"), toolbarQml.indexOf("id: nav"));
+        expect(panelBarSection).toContain("anchors { left: parent.left; leftMargin: 20 }");
+        expect(panelBarSection).toContain("id: pLocSlot");
+        expect(panelBarSection).toContain("anchors { left: pGroup.right; right: pSearch.left; top: parent.top; bottom: parent.bottom }");
+        expect(panelBarSection).toContain("anchors { left: parent.left; leftMargin: 8.5; verticalCenter: parent.verticalCenter }");
+        expect(panelBarSection).toContain("horizontalAlignment: TextInput.AlignLeft");
+        expect(panelBarSection).not.toContain("pSearch.x");
+
+        const filesKo = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-files_ko.ts")).map(e => [e.source, e.translation]));
+        const filesAr = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-files_ar.ts")).map(e => [e.source, e.translation]));
+        for (const key of [
+            "Save",
+            "Open",
+            "Cancel",
+            "Replace",
+            "“%1” already exists. Do you want to replace it?",
+            "A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.",
+        ]) {
+            expect(filesKo.has(key)).toBe(true);
+            expect(filesAr.has(key)).toBe(true);
+        }
+    });
 });

@@ -20,7 +20,8 @@ Item {
     }
 
     Row {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         spacing: 12

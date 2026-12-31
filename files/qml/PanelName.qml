@@ -19,7 +19,7 @@ Item {
 
     // Subtle macOS 27.3 "Save" titlebar strip (32 pt) above the Save As / Tags form
     Label {
-        x: 16
+        anchors { left: parent.left; leftMargin: 16 }
         y: 8
         text: row.finder.panel?.title && row.finder.panel.title !== "" ? row.finder.panel.title : qsTr("Save")
         font.weight: Font.Bold
@@ -83,6 +83,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
+            horizontalAlignment: TextInput.AlignLeft
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             text: row.finder.panelName
@@ -137,6 +138,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
+            horizontalAlignment: TextInput.AlignLeft
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             text: row.finder.panelTags
