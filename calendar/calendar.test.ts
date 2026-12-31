@@ -1314,4 +1314,38 @@ describe("calendarApplyDiff surgical undo (Round WW)", () => {
         expect(okRes.text).toContain("X-CUSTOM;LANG=en:keep");
         expect(okRes.text).toContain("SUMMARY:Sibling");
     });
+
+    test("Round AGA: holidayEvents & birthdayEvents carry last=start.date so MonthView weekLayout draws full span=1 bars (never 0-width slivers) + Korean date/time formatting", () => {
+        const hols = C.holidayEvents("2026-12-01", "2027-01-05");
+        expect(hols.length).toBeGreaterThanOrEqual(4);
+        for (const h of hols) {
+            expect(h.last).toBe(h.start.date);
+        }
+        const weekDec20 = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26"];
+        const laid = C.weekLayout(weekDec20, hols, 3);
+        expect(laid.items.length).toBe(2);
+        for (const item of laid.items) {
+            expect(item.bar).toBe(true);
+            expect(item.span).toBe(1);
+            expect(item.head).toBe(true);
+            expect(item.tail).toBe(true);
+        }
+        // Birthdays also set last === start.date
+        const bdays = C.birthdayEvents([{ name: "Ada", month: 12, day: 24, birthYear: 1990 }], "2026-12-01", "2026-12-31", null);
+        expect(bdays[0].last).toBe("2026-12-24");
+
+        // Defensive weekLayout: even if an external event omits `last`, span is clamped >= 1 (never 0 or negative)
+        const noLast = [{ key: "x", title: "NoLast", allDay: true, start: { date: "2026-12-24", time: "" }, end: { date: "2026-12-24", time: "" } }];
+        const laidDef = C.weekLayout(weekDec20, noLast, 3);
+        expect(laidDef.items.length).toBe(1);
+        expect(laidDef.items[0].span).toBe(1);
+
+        // Korean month title & 12-hour time formatting
+        const koLoc = { name: "ko_KR", monthName: (i: number) => `${i + 1}월` };
+        expect(C.title("month", "2026-12-31", koLoc)).toEqual({ bold: "2026년 12월", light: "" });
+        expect(C.title("day", "2026-12-31", koLoc)).toEqual({ bold: "2026년 12월 31일", light: "" });
+        expect(C.shortTime("09:00", false, koLoc)).toBe("오전 9시");
+        expect(C.shortTime("13:30", false, koLoc)).toBe("오후 1:30");
+        expect(C.hourLabel(12, false, koLoc)).toEqual({ text: "정오", half: "" });
+    });
 });

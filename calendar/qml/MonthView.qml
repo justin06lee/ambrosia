@@ -129,8 +129,12 @@ Item {
                 y: Look.dayNumberTop
                 text: {
                     const m = Number(cell.day.slice(5, 7));
-                    const mon = cell.day.endsWith("-01") && m >= 1 && m <= 12 ? (Logic.localeMonth(m - 1, true) + " ") : "";
-                    return mon + (Number(cell.day.slice(8)) || "");
+                    const d = Number(cell.day.slice(8)) || "";
+                    const isFirst = cell.day.endsWith("-01") && m >= 1 && m <= 12;
+                    if (Qt.locale().name.toLowerCase().startsWith("ko"))
+                        return isFirst ? (Logic.localeMonth(m - 1, true) + " " + d + "일") : String(d);
+                    const mon = isFirst ? (Logic.localeMonth(m - 1, true) + " ") : "";
+                    return mon + d;
                 }
                 font.pixelSize: Look.dayNumberSize
                 font.weight: cell.today ? 600 : 400
@@ -251,14 +255,14 @@ Item {
             height: at.height
             opacity: shown !== null && month.dragging === shown.key ? 0.5 : 1
             Accessible.role: Accessible.ListItem
-            Accessible.name: shown?.title ?? modelData.more + " more"
+            Accessible.name: shown?.title ?? qsTr("%1 more").arg(modelData.more)
 
             // How many more the day has.
             Label {
                 visible: piece.modelData.more > 0
                 x: 6
                 anchors.verticalCenter: parent.verticalCenter
-                text: piece.modelData.more + " more…"
+                text: qsTr("%1 more…").arg(piece.modelData.more)
                 font.pixelSize: 11
                 color: Look.second
             }

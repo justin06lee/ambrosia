@@ -173,5 +173,8 @@
   <message><source>Subscribe</source><translation>اشتراك</translation></message>
   <message><source>Go to date</source><translation>الانتقال إلى تاريخ</translation></message>
   <message><source>Date:</source><translation>التاريخ:</translation></message>
+  <message><source>%1 more…</source><translation>%1 إضافية…</translation></message>
+  <message><source>%1 more</source><translation>%1 إضافية</translation></message>
+  <message><source>all-day</source><translation>طوال اليوم</translation></message>
 </context>
 </TS>

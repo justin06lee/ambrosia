@@ -154,7 +154,7 @@ Item {
                     id: when
                     x: parent.width - width - 8
                     anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.allDay ? (row.modelData.reminder ? "" : "all-day") : Logic.shortTime(row.modelData.start.time, App.hour24)
+                    text: row.modelData.allDay ? (row.modelData.reminder ? "" : qsTr("all-day")) : Logic.shortTime(row.modelData.start.time, App.hour24)
                     font.pixelSize: 11
                     color: Look.second
                 }

@@ -193,9 +193,23 @@ export function stepped(view, day, by, scrollBy = "week", today = "") {
     return dayString(toYear, toMonth, Math.min(date, daysIn(toYear, toMonth)));
 }
 
+function localeCode(loc) {
+    const l = activeLocale(loc);
+    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+}
+
 // A view's title: what is bold in it and what is light.
 export function title(view, day, loc) {
     const [year, month, date] = parts(day);
+    const code = localeCode(loc);
+    if (code.startsWith("ko")) {
+        if (view === "year")
+            return { bold: year + "년", light: "" };
+        const mon = localeMonth(month - 1, false, loc);
+        if (view === "day")
+            return { bold: year + "년 " + mon + " " + date + "일", light: "" };
+        return { bold: year + "년 " + mon, light: "" };
+    }
     if (view === "year")
         return { bold: "", light: String(year) };
     const mon = localeMonth(month - 1, false, loc);
@@ -205,19 +219,30 @@ export function title(view, day, loc) {
 }
 
 // An hour beside its line: "11" with "AM", "Noon", or "11:00".
-export function hourLabel(hour, hour24) {
+export function hourLabel(hour, hour24, loc) {
     if (!Number.isFinite(hour))
         return { text: "", half: "" };
     const h = Math.max(0, Math.min(23, Math.trunc(hour)));
     if (hour24)
         return { text: two(h) + ":00", half: "" };
+    const code = localeCode(loc);
+    if (code.startsWith("ko")) {
+        if (h === 12)
+            return { text: "정오", half: "" };
+        return { text: String(h % 12 === 0 ? 12 : h % 12) + "시", half: h < 12 ? "오전" : "오후" };
+    }
+    if (code.startsWith("ar")) {
+        if (h === 12)
+            return { text: "ظهرًا", half: "" };
+        return { text: String(h % 12 === 0 ? 12 : h % 12), half: h < 12 ? "ص" : "م" };
+    }
     if (h === 12)
         return { text: "Noon", half: "" };
     return { text: String(h % 12 === 0 ? 12 : h % 12), half: h < 12 ? "AM" : "PM" };
 }
 
 // A time in few letters: "9 AM", "9:30 AM", "09:30".
-export function shortTime(time, hour24) {
+export function shortTime(time, hour24, loc) {
     if (typeof time !== "string" || !time.includes(":"))
         return "";
     if (hour24)
@@ -225,7 +250,13 @@ export function shortTime(time, hour24) {
     const [hour, minute] = time.split(":").map(Number);
     if (!Number.isFinite(hour) || !Number.isFinite(minute))
         return "";
-    return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202FAM" : "\u202FPM");
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    const code = localeCode(loc);
+    if (code.startsWith("ko"))
+        return (hour < 12 ? "오전 " : "오후 ") + h12 + (minute === 0 ? "시" : ":" + two(minute));
+    if (code.startsWith("ar"))
+        return h12 + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202Fص" : "\u202Fم");
+    return h12 + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 // "Dec 10, 2026" (localized month in QML).
@@ -1943,9 +1974,10 @@ export function weekLayout(days, all, rows) {
     let prevBar = null, prevLine = null;
     for (let i = 0; i < all.length; ++i) {
         const each = all[i];
-        if (each.start.date > last || each.last < first)
+        const endDay = each.last || each.start.date;
+        if (each.start.date > last || endDay < first)
             continue;
-        if (!each.reminder && (each.allDay || each.last !== each.start.date)) {
+        if (!each.reminder && (each.allDay || endDay !== each.start.date)) {
             if (barsOrdered && prevBar !== null && byStart(prevBar, each) > 0)
                 barsOrdered = false;
             prevBar = each;
@@ -1973,10 +2005,11 @@ export function weekLayout(days, all, rows) {
     const placeList = (list, isBar) => {
         for (let i = 0; i < list.length; ++i) {
             const each = list[i];
+            const endDay = each.last || each.start.date;
             const fromIdx = dayIdx[each.start.date];
-            const toIdx = dayIdx[each.last];
+            const toIdx = dayIdx[endDay];
             const from = fromIdx !== undefined ? fromIdx : (each.start.date < first ? 0 : Math.max(0, daysBetween(first, each.start.date)));
-            const to = toIdx !== undefined ? toIdx : (each.last > last ? nDays - 1 : Math.min(nDays - 1, daysBetween(first, each.last)));
+            const to = Math.max(from, toIdx !== undefined ? toIdx : (endDay > last ? nDays - 1 : Math.min(nDays - 1, daysBetween(first, endDay))));
             for (let column = from; column <= to; ++column)
                 ++counts[column];
             // Only slots < rows can ever be rendered; anything beyond goes directly into `more`.
@@ -1995,7 +2028,7 @@ export function weekLayout(days, all, rows) {
             if (slot < rows) {
                 for (let column = from; column <= to; ++column)
                     taken[column][slot] = true;
-                candidates.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: isBar, head: each.start.date >= first, tail: each.last <= last });
+                candidates.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: isBar, head: each.start.date >= first, tail: endDay <= last });
             } else {
                 for (let column = from; column <= to; ++column)
                     ++more[column];
@@ -2701,6 +2734,7 @@ export function holidayEvents(fromDay, toDay) {
                 allDay: true,
                 start: { date: date, time: "" },
                 end: { date: date, time: "" },
+                last: date,
                 color: holidaysColor,
                 repeats: false,
                 reminder: false,
@@ -2836,6 +2870,7 @@ export function birthdayEvents(birthdays, fromDay, toDay, defaultAlert) {
                 allDay: true,
                 start: { date: date, time: "" },
                 end: { date: date, time: "" },
+                last: date,
                 color: birthdaysColor,
                 repeats: true,
                 reminder: false,
