@@ -49,7 +49,7 @@ Item {
 
     // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
     Rectangle {
-        x: 0
+        x: sidebar.LayoutMirroring.enabled ? -Look.windowRadius : 0
         y: 0
         width: parent.width + Look.windowRadius
         height: parent.height
@@ -78,7 +78,8 @@ Item {
             DragHandler { onActiveChanged: if (active) sidebar.window.startSystemMove() }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(sidebar.window) }
             TrafficLights {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 19
                 window: sidebar.window
             }
@@ -197,8 +198,8 @@ Item {
                 width: parent.width
                 spacing: 1
 
-                NavRow { key: qsTr("search"); iconName: qsTr("search"); label: qsTr("Search") }
-                NavRow { key: qsTr("home"); iconName: qsTr("home"); label: qsTr("Home") }
+                NavRow { key: "search"; iconName: "search"; label: qsTr("Search") }
+                NavRow { key: "home"; iconName: "home"; label: qsTr("Home") }
                 NavRow { visible: Prefs.showAppleMusic; key: "applemusic"; iconName: "songs"; label: "Apple Music" }
                 NavRow { visible: Prefs.showAppleMusic; key: "radio"; iconName: "albums"; label: qsTr("Radio") }
 

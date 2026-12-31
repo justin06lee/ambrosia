@@ -1244,34 +1244,40 @@ Window {
             Loader {
                 id: viewLoader
                 visible: !win.contactSheet
-                x: win.side
+                anchors.left: parent.left
+                anchors.leftMargin: win.side
+                anchors.right: parent.right
+                anchors.rightMargin: win.inspectorWidth
                 y: win.markupUp ? Look.markupBar : 0
-                width: parent.width - x - win.inspectorWidth
                 height: parent.height - y
                 sourceComponent: win.pdf ? pdfView : imageView
             }
             ContactSheetView {
                 id: contactSheetView
                 visible: win.contactSheet
-                x: win.side
+                anchors.left: parent.left
+                anchors.leftMargin: win.side
+                anchors.right: parent.right
+                anchors.rightMargin: win.inspectorWidth
                 y: 0
-                width: parent.width - x - win.inspectorWidth
                 height: parent.height
                 window: win
             }
             // The Markup toolbar, flush beneath the toolbar and beside the sidebar.
             MarkupBar {
                 visible: win.markupUp
-                x: win.side
+                anchors.left: parent.left
+                anchors.leftMargin: win.side
+                anchors.right: parent.right
+                anchors.rightMargin: win.inspectorWidth
                 y: 0
-                width: parent.width - x - win.inspectorWidth
                 window: win
             }
             // macOS 26 270 pt right-hand Inspector pane.
             Loader {
                 id: inspector
                 active: win.inspecting
-                x: parent.width - 270
+                anchors.right: parent.right
                 y: 0
                 width: 270
                 height: parent.height
@@ -1532,19 +1538,22 @@ Window {
 
             Rectangle {
                 visible: win.sidebarShown
+                anchors.left: parent.left
                 width: Look.sidebarWidth
                 height: parent.height
                 color: Look.sidebarFill
             }
             Sidebar {
                 visible: win.sidebarShown
+                anchors.left: parent.left
                 width: Look.sidebarWidth
                 height: parent.height
                 window: win
             }
             Rectangle {
                 visible: win.sidebarShown
-                x: Look.sidebarWidth - 0.5
+                anchors.left: parent.left
+                anchors.leftMargin: Look.sidebarWidth - 0.5
                 width: 0.5
                 height: parent.height
                 color: Look.sidebarRule
@@ -1585,22 +1594,26 @@ Window {
         }
         Rectangle {
             visible: win.sidebarShown
+            anchors.left: parent.left
             width: Look.sidebarWidth
             height: Look.toolbar
-            topLeftRadius: win.corner
+            topLeftRadius: frame.LayoutMirroring.enabled ? 0 : win.corner
+            topRightRadius: frame.LayoutMirroring.enabled ? win.corner : 0
             color: Look.sidebarFill
         }
         Rectangle {
             visible: !win.markupUp
-            x: win.side
+            anchors.left: parent.left
+            anchors.leftMargin: win.side
+            anchors.right: parent.right
             y: Look.toolbar
-            width: parent.width - x
             height: 0.5
             color: Look.hairline
         }
         Rectangle {
             visible: win.sidebarShown
-            x: Look.sidebarWidth - 0.5
+            anchors.left: parent.left
+            anchors.leftMargin: Look.sidebarWidth - 0.5
             width: 0.5
             height: Look.toolbar
             color: Look.sidebarRule
@@ -1617,9 +1630,10 @@ Window {
             id: searchBanner
             objectName: "searchBanner"
             visible: win.showingSearch
-            x: win.side
+            anchors.left: parent.left
+            anchors.leftMargin: win.side
+            anchors.right: parent.right
             y: Look.toolbar
-            width: parent.width - win.side
             z: 10
             sortMode: win.searchSortMode
             onSortModeChanged: if (win.searchSortMode !== sortMode) win.searchSortMode = sortMode

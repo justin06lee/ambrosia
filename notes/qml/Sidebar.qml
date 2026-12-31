@@ -43,12 +43,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: sidebar.window.corner
-        bottomLeftRadius: sidebar.window.corner
+        topLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : sidebar.window.corner
+        bottomLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : sidebar.window.corner
+        topRightRadius: sidebar.LayoutMirroring.enabled ? sidebar.window.corner : 0
+        bottomRightRadius: sidebar.LayoutMirroring.enabled ? sidebar.window.corner : 0
         color: Look.sidebarFill
     }
     Rectangle {
-        x: parent.width - 0.5
+        anchors.right: parent.right
         width: 0.5
         height: parent.height
         color: Look.hairline
@@ -96,7 +98,8 @@ Item {
                 width: parent.width
                 height: Look.sidebarHeading
                 Label {
-                    x: Look.sidebarGlyphX + 1
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.sidebarGlyphX + 1
                     y: 12 - baselineOffset
                     text: qsTr("On My Computer")
                     style: Theme.text.footnote
@@ -144,12 +147,14 @@ Item {
                     readonly property real chevronShift: (row.modelData.hasChildren ?? false) ? 10 : 0
                     Glyph {
                         visible: row.modelData.hasChildren ?? false
-                        x: Look.sidebarInset + 2 + row.indent
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.sidebarInset + 2 + row.indent
                         anchors.verticalCenter: parent.verticalCenter
                         name: (row.modelData.collapsed ?? false) ? "chevronRight" : "chevronDown"
                         size: 10
                         weight: 2.0
                         color: sidebar.front ? Look.sidebarCount : Look.sidebarCountInactive
+                        transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled && (row.modelData.collapsed ?? false) ? -1 : 1 }
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -5
@@ -157,7 +162,8 @@ Item {
                         }
                     }
                     Glyph {
-                        x: Look.sidebarGlyphX - 1.5 + row.indent + row.chevronShift
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.sidebarGlyphX - 1.5 + row.indent + row.chevronShift
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.glyph
                         size: 21
@@ -167,9 +173,12 @@ Item {
                     Label {
                         id: name
                         visible: !row.renaming
-                        x: Look.sidebarTextX + row.indent + row.chevronShift
-                        width: count.x - x - 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.sidebarTextX + row.indent + row.chevronShift
+                        anchors.right: count.left
+                        anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: qsTr(row.modelData.name)
                         font.weight: row.chosen ? 600 : 500
@@ -178,7 +187,8 @@ Item {
                     Label {
                         id: count
                         visible: !row.renaming
-                        x: parent.width - Look.sidebarCountInset - width
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.sidebarCountInset
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.modelData.count
                         color: sidebar.front ? Look.sidebarCount : Look.sidebarCountInactive
@@ -208,8 +218,10 @@ Item {
                     // The name, being changed.
                     Loader {
                         active: row.renaming
-                        x: Look.sidebarTextX - 5 + row.indent + row.chevronShift
-                        width: parent.width - x - Look.sidebarInset - 4
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.sidebarTextX - 5 + row.indent + row.chevronShift
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.sidebarInset + 4
                         height: 22
                         anchors.verticalCenter: parent.verticalCenter
                         sourceComponent: Rectangle {

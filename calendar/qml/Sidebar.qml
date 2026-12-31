@@ -31,8 +31,10 @@ Rectangle {
     property string month: window.day
 
     color: Look.sidebarFill
-    topLeftRadius: window.corner
-    bottomLeftRadius: window.corner
+    topLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : window.corner
+    bottomLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : window.corner
+    topRightRadius: sidebar.LayoutMirroring.enabled ? window.corner : 0
+    bottomRightRadius: sidebar.LayoutMirroring.enabled ? window.corner : 0
 
     // Calendar id under sidebar-local (sx, sy) for dragging events onto a calendar.
     function calendarAt(sx, sy) {
@@ -73,7 +75,8 @@ Rectangle {
             width: column.width
             height: Look.listRow
             Label {
-                x: Look.listHeadX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listHeadX
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("On My Computer")
                 style: Theme.text.footnote
@@ -126,7 +129,8 @@ Rectangle {
                 }
                 // The box: ticked, the calendar's events show.
                 Rectangle {
-                    x: Look.listBoxX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listBoxX
                     anchors.verticalCenter: parent.verticalCenter
                     width: Look.listBox
                     height: Look.listBox
@@ -152,9 +156,12 @@ Rectangle {
                 }
                 Label {
                     visible: !row.renaming
-                    x: Look.listTextX
-                    width: parent.width - x - Look.sidebarInset - 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sidebarInset + 6
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: row.modelData.name
                     color: sidebar.front ? Look.text : Look.textInactive
@@ -162,8 +169,10 @@ Rectangle {
                 // The name, being changed.
                 Loader {
                     active: row.renaming
-                    x: Look.listTextX - 5
-                    width: parent.width - x - Look.sidebarInset - 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.listTextX - 5
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sidebarInset + 4
                     height: 22
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: Rectangle {
@@ -222,7 +231,8 @@ Rectangle {
             width: column.width
             height: Look.listRow
             Label {
-                x: Look.listHeadX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listHeadX
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Other")
                 style: Theme.text.footnote
@@ -241,7 +251,8 @@ Rectangle {
             Accessible.role: Accessible.ListItem
             Accessible.name: "Birthdays"
             Rectangle {
-                x: Look.listBoxX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listBoxX
                 anchors.verticalCenter: parent.verticalCenter
                 width: Look.listBox
                 height: Look.listBox
@@ -266,9 +277,12 @@ Rectangle {
                 }
             }
             Label {
-                x: Look.listTextX
-                width: parent.width - x - Look.sidebarInset - 6
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listTextX
+                anchors.right: parent.right
+                anchors.rightMargin: Look.sidebarInset + 6
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: qsTr("Birthdays")
                 color: sidebar.front ? Look.text : Look.textInactive
@@ -292,7 +306,8 @@ Rectangle {
             Accessible.role: Accessible.ListItem
             Accessible.name: "US Holidays"
             Rectangle {
-                x: Look.listBoxX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listBoxX
                 anchors.verticalCenter: parent.verticalCenter
                 width: Look.listBox
                 height: Look.listBox
@@ -317,9 +332,12 @@ Rectangle {
                 }
             }
             Label {
-                x: Look.listTextX
-                width: parent.width - x - Look.sidebarInset - 6
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listTextX
+                anchors.right: parent.right
+                anchors.rightMargin: Look.sidebarInset + 6
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: "US Holidays"
                 color: sidebar.front ? Look.text : Look.textInactive
@@ -336,7 +354,8 @@ Rectangle {
             Accessible.role: Accessible.ListItem
             Accessible.name: "Scheduled Reminders"
             Rectangle {
-                x: Look.listBoxX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listBoxX
                 anchors.verticalCenter: parent.verticalCenter
                 width: Look.listBox
                 height: Look.listBox
@@ -361,9 +380,12 @@ Rectangle {
                 }
             }
             Label {
-                x: Look.listTextX
-                width: parent.width - x - Look.sidebarInset - 6
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listTextX
+                anchors.right: parent.right
+                anchors.rightMargin: Look.sidebarInset + 6
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: qsTr("Scheduled Reminders")
                 color: sidebar.front ? Look.text : Look.textInactive
@@ -409,11 +431,12 @@ Rectangle {
                 name: turn.glyph
                 size: 13
                 color: sidebar.front ? Look.second : Look.glyphInactive
+                transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled ? -1 : 1 }
             }
             MouseArea { anchors.fill: parent; onClicked: sidebar.month = Logic.stepped("month", sidebar.month, turn.by) }
         }
-        Turn { x: 10; glyph: "chevronLeft"; by: -1 }
-        Turn { x: 177.5; glyph: "chevronRight"; by: 1 }
+        Turn { anchors.left: parent.left; anchors.leftMargin: 10; glyph: "chevronLeft"; by: -1 }
+        Turn { anchors.right: parent.right; anchors.rightMargin: 10; glyph: "chevronRight"; by: 1 }
         MiniMonth {
             x: 14
             y: 55

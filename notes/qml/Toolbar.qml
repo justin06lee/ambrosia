@@ -17,7 +17,7 @@ Item {
     readonly property real listX: window.listX
     readonly property real noteX: window.noteX
     // Where the Format menu hangs from.
-    readonly property real formatCenter: group.x + Look.groupCell / 2
+    readonly property real formatCenter: toolbar.LayoutMirroring.enabled ? (group.x + group.width - Look.groupCell / 2) : (group.x + Look.groupCell / 2)
 
     height: Look.toolbar
 
@@ -28,7 +28,8 @@ Item {
     }
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
@@ -60,7 +61,8 @@ Item {
 
     Round {
         visible: toolbar.window.sidebarShown
-        x: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
+        anchors.left: parent.left
+        anchors.leftMargin: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
         glyphSize: 23
         name: "New Folder"
@@ -68,7 +70,8 @@ Item {
     }
     Round {
         id: shut
-        x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
         glyphSize: 22.5
         name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
@@ -78,13 +81,16 @@ Item {
     // The folder and how many notes it holds.
     Item {
         id: heading
-        x: toolbar.window.sidebarShown ? toolbar.listX + Look.listTitleX : shut.x + Look.control + 12
-        width: Math.max(0, options.x - x - 8)
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.sidebarShown ? toolbar.listX + Look.listTitleX : (Look.lightsX + 3 * Look.lightPitch + 4 + Look.control + 12)
+        anchors.right: options.left
+        anchors.rightMargin: 8
         height: Look.toolbar
         clip: true
         Label {
             y: Look.listTitleBase - baselineOffset
             width: parent.width
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: toolbar.window.searching && toolbar.window.query.trim() !== "" ? qsTr("Search") : qsTr(toolbar.window.folderTitle)
             font.pixelSize: 13
@@ -94,6 +100,7 @@ Item {
         Label {
             y: Look.listCountBase - baselineOffset
             width: parent.width
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: toolbar.window.countTitle
             font.pixelSize: 11
@@ -103,7 +110,8 @@ Item {
     }
     Round {
         id: options
-        x: toolbar.listX + toolbar.window.listWidth - Look.edge - Look.control
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.listX + toolbar.window.listWidth - Look.edge - Look.control
         glyph: "more"
         glyphSize: 19.5
         name: "View Options"
@@ -113,7 +121,8 @@ Item {
 
     Round {
         id: compose
-        x: toolbar.noteX + Look.composeX
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.noteX + Look.composeX
         glyph: "compose"
         glyphSize: 21
         name: "New Note"
@@ -125,9 +134,13 @@ Item {
     Capsule {
         id: group
         front: toolbar.front
-        x: Math.max(compose.x + Look.control + 12, Math.round(compose.x + Look.control + (more.x - (compose.x + Look.control) - width) / 2))
+        readonly property real leftLimit: toolbar.noteX + Look.composeX + Look.control + 12
+        readonly property real rightLimit: Look.edge + (toolbar.searchExpanded ? finder.width : Look.control) + Look.gap + more.width + 10
+        readonly property real span: toolbar.width - leftLimit - rightLimit
+        anchors.left: parent.left
+        anchors.leftMargin: leftLimit + Math.max(0, Math.round((span - width) / 2))
         y: Look.controlY
-        visible: compose.x + Look.control + 12 + width < more.x - 10
+        visible: span >= width
         // Aa, as the Mac writes it.
         Item {
             id: formatBtn
@@ -233,8 +246,10 @@ Item {
     Capsule {
         id: more
         front: toolbar.front
-        visible: (!toolbar.window.searching || toolbar.width >= 820) && x >= compose.x + Look.control + 6
-        x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - width
+        visible: (!toolbar.window.searching || toolbar.width >= 820)
+            && (toolbar.width - toolbar.noteX - Look.composeX - Look.control) >= (Look.edge + (toolbar.searchExpanded ? finder.width : Look.control) + Look.gap + width + 6)
+        anchors.right: toolbar.searchExpanded ? finder.left : search.left
+        anchors.rightMargin: Look.gap
         y: Look.controlY
         width: 81
         ToolButton {
@@ -263,7 +278,8 @@ Item {
     Round {
         id: search
         visible: !toolbar.searchExpanded
-        x: toolbar.width - Look.edge - Look.control
+        anchors.right: parent.right
+        anchors.rightMargin: Look.edge
         glyph: "search"
         glyphSize: 20.5
         name: "Search"
@@ -275,14 +291,16 @@ Item {
         id: finder
         front: toolbar.front
         visible: toolbar.searchExpanded
-        x: Math.max(compose.x + Look.control + 8, toolbar.width - Look.edge - width)
+        anchors.right: parent.right
+        anchors.rightMargin: Look.edge
         y: Look.controlY
-        width: toolbar.window.searching ? Math.max(Look.control, Math.min(260, toolbar.width - Look.edge - compose.x - Look.control - 8)) : toolbar.searchWidth
+        width: toolbar.window.searching ? Math.max(Look.control, Math.min(260, toolbar.width - Look.edge - toolbar.noteX - Look.composeX - Look.control - 8)) : toolbar.searchWidth
         Item {
             width: finder.width
             height: Look.control
             Glyph {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: 15
@@ -290,9 +308,12 @@ Item {
             }
             TextInput {
                 id: field
-                x: 31
-                width: Math.max(0, parent.width - x - 28)
+                anchors.left: parent.left
+                anchors.leftMargin: 31
+                anchors.right: parent.right
+                anchors.rightMargin: 28
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -343,6 +364,8 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
+                    anchors.left: parent.left
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Search")
                     color: Look.subtitle
                 }
@@ -364,7 +387,8 @@ Item {
                 }
             }
             Glyph {
-                x: parent.width - 26
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text !== ""
                 name: "clear"

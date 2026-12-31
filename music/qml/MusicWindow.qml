@@ -1139,13 +1139,15 @@ Window {
                     border.color: topSearchInput.activeFocus ? Theme.accent.bg : Look.pillRim
 
                     Glyph {
-                        x: 11.5; anchors.verticalCenter: parent.verticalCenter
-                        name: qsTr("search"); width: 16; height: 16; strokeWidth: 1.85
+                        anchors.left: parent.left; anchors.leftMargin: 11.5; anchors.verticalCenter: parent.verticalCenter
+                        name: "search"; width: 16; height: 16; strokeWidth: 1.85
                         color: Look.dark ? "#b0b0af" : "#838383"
                     }
                     TextInput {
                         id: topSearchInput
-                        anchors { left: parent.left; leftMargin: 33.5; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        anchors { left: parent.left; leftMargin: 33.5; right: parent.right; rightMargin: 12; top: parent.top; bottom: parent.bottom }
+                        horizontalAlignment: TextInput.AlignLeft
+                        verticalAlignment: TextInput.AlignVCenter
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Look.dark ? Font.DemiBold : Font.Medium
                         font.variableAxes: ({ "opsz": 13 })
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
@@ -1161,13 +1163,16 @@ Window {
                         Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; win.searchQuery = ""; focus = false; }
                         Text {
                             visible: topSearchInput.text === ""
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
                             text: qsTr("Find in %1").arg(pageTitle.text)
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Look.dark ? Font.DemiBold : Font.Medium
                             font.variableAxes: ({ "opsz": 13 })
                             color: Look.dark ? "#a7a7a6" : "#848484"
                             elide: Text.ElideRight
-                            width: parent.width
                             renderType: Text.NativeRendering
                         }
                     }
@@ -1195,6 +1200,11 @@ Window {
 
                 Text {
                     id: pageTitle
+                    anchors.left: parent.left
+                    anchors.right: importBtn.left
+                    anchors.rightMargin: 12
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
                     text: {
                         if (win.selectedAlbum !== "") return win.selectedAlbum.split(" — ")[1] || win.selectedAlbum;
                         if (win.section === "home") return qsTr("Home");
@@ -1306,10 +1316,12 @@ Window {
                         border.color: Look.dark ? "#9c2a3a" : "#f58a99"
                     }
 
-                    Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: qsTr("search"); width: 15; height: 15; color: Look.secondary }
+                    Glyph { anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; width: 15; height: 15; color: Look.secondary }
                     TextInput {
                         id: searchInput
-                        anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; top: parent.top; bottom: parent.bottom }
+                        horizontalAlignment: TextInput.AlignLeft
+                        verticalAlignment: TextInput.AlignVCenter
                         font.family: Theme.uiFont; font.pixelSize: 14
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         Accessible.role: Accessible.EditableText
@@ -1341,6 +1353,9 @@ Window {
                         }
                         Text {
                             visible: searchInput.text === ""
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
                             text: qsTr("Artists, Songs, Albums, and Genres")
                             font.family: Theme.uiFont; font.pixelSize: 14
                             color: Look.tertiary
@@ -1450,7 +1465,7 @@ Window {
                                 anchors { left: parent.left; bottom: parent.bottom; margins: 10 }
                                 width: 32; height: 32; radius: 16
                                 color: Look.accent
-                                Glyph { anchors.centerIn: parent; name: qsTr("play"); filled: true; width: 14; height: 14; color: "#ffffff" }
+                                Glyph { anchors.centerIn: parent; name: "play"; filled: true; width: 14; height: 14; color: "#ffffff" }
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: Library.playFromList(Library.tracksForAlbum(albumCard.modelData.key), 0)

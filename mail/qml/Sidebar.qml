@@ -53,7 +53,7 @@ Item {
 
     // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
     Rectangle {
-        x: 0
+        x: sidebar.LayoutMirroring.enabled ? -Look.windowRadius : 0
         y: 0
         width: parent.width + Look.windowRadius
         height: parent.height
@@ -80,7 +80,7 @@ Item {
             height: 52
             DragHandler { onActiveChanged: if (active) sidebar.window.startSystemMove() }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(sidebar.window) }
-            TrafficLights { x: 20; y: 19; window: sidebar.window }
+            TrafficLights { anchors.left: parent.left; anchors.leftMargin: 20; y: 19; window: sidebar.window }
             Capsule {
                 id: sidebarToggleBtn
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }

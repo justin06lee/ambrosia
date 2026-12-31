@@ -512,4 +512,60 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src, rel).not.toMatch(/Glyph\s*\{[^}]*?(?<![A-Za-z0-9_.])name:\s*[^;\n]*qsTr\(/);
         }
     });
+
+    test("Round AFW: all 15 main windows declare Arabic RTL mirroring with RTL-safe pane/divider/hit-test/traffic-light layout", () => {
+        const all15 = [
+            "files/qml/FinderWindow.qml",
+            "settings/qml/SettingsWindow.qml",
+            "notes/qml/NotesWindow.qml",
+            "reminders/qml/RemindersWindow.qml",
+            "calendar/qml/CalendarWindow.qml",
+            "photos/qml/PhotosWindow.qml",
+            "preview-app/qml/PreviewWindow.qml",
+            "messages/qml/MessagesWindow.qml",
+            "textedit/qml/EditorWindow.qml",
+            "mail/qml/MailWindow.qml",
+            "music/qml/MusicWindow.qml",
+            "calculator/qml/CalculatorWindow.qml",
+            "activity-monitor/qml/MonitorWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml",
+            "fontbook/qml/FontBookWindow.qml",
+        ];
+        for (const rel of all15) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} missing LayoutMirroring.enabled`).toContain("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft");
+            expect(src, `${rel} missing LayoutMirroring.childrenInherit`).toContain("LayoutMirroring.childrenInherit: true");
+            expect(src, `${rel} raw x: win.listX`).not.toMatch(/\bx:\s*win\.listX\b/);
+            expect(src, `${rel} raw x: win.paneX`).not.toMatch(/\bx:\s*win\.paneX\b/);
+            expect(src, `${rel} raw x: win.side`).not.toMatch(/\bx:\s*win\.side\b/);
+        }
+
+        // Reminders RTL hit-test & drag-resize delta
+        const rem = readFileSync(join(ROOT, "reminders/qml/RemindersWindow.qml"), "utf8");
+        expect(rem).toContain("const sx = x - sidebar.x;");
+        expect(rem).toContain("const signed = frame.LayoutMirroring.enabled ? -delta : delta;");
+        expect(rem).not.toContain("sidebarShown && x < sidebarWidth");
+        const remList = readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8");
+        expect(remList).toContain("if (x < 0 || x >= pane.width)");
+
+        // Notes RTL dropFolder hit-test
+        const notes = readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8");
+        expect(notes).toContain("sidebar.folderAt(dragAt.x - sidebar.x, dragAt.y");
+
+        // Flush sidebars flip corner backdrop in RTL
+        for (const rel of [
+            "messages/qml/MessagesWindow.qml",
+            "mail/qml/Sidebar.qml",
+            "music/qml/Sidebar.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, rel).toContain("? -Look.windowRadius : 0");
+            expect(src, rel).toMatch(/TrafficLights\s*\{\s*anchors\.left:\s*parent\.left/);
+        }
+
+        // Zero translated icon/view keys in Photos, Messages, Music
+        expect(readFileSync(join(ROOT, "photos/qml/Toolbar.qml"), "utf8")).not.toContain('key: qsTr("years")');
+        expect(readFileSync(join(ROOT, "music/qml/Sidebar.qml"), "utf8")).not.toContain('key: qsTr("search")');
+        expect(readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8")).not.toContain('key: qsTr("none")');
+    });
 });

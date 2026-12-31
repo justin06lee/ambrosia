@@ -1170,11 +1170,15 @@ Window {
     }
     // The sidebar's list at a place in the window; none: "".
     function listUnder(x, y) {
-        return sidebarShown && x < sidebarWidth ? sidebar.listAt(x, y) : "";
+        if (!sidebarShown) return "";
+        const sx = x - sidebar.x;
+        return sx >= 0 && sx < sidebar.width ? sidebar.listAt(sx, y) : "";
     }
     // The sidebar's smart tile at a place in the window; none: "".
     function smartUnder(x, y) {
-        return sidebarShown && x < sidebarWidth ? sidebar.smartAt(x, y) : "";
+        if (!sidebarShown) return "";
+        const sx = x - sidebar.x;
+        return sx >= 0 && sx < sidebar.width ? sidebar.smartAt(sx, y) : "";
     }
     // Rows dropped onto a smart tile: Today sets today's due date, Flagged flags,
     // Completed marks each done (honoring repeating reminders).
@@ -1810,8 +1814,10 @@ Window {
         Sidebar {
             id: sidebar
             visible: win.sidebarShown
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             width: win.sidebarWidth
-            height: parent.height
             window: win
         }
 
@@ -1820,8 +1826,8 @@ Window {
         // square).
         Item {
             id: body
-            x: win.paneX
-            width: parent.width - x
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
+            anchors.right: parent.right
             height: parent.height
             layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
@@ -1853,31 +1859,34 @@ Window {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                topLeftRadius: win.sidebarShown ? 0 : Look.windowRadius
-                bottomLeftRadius: win.sidebarShown ? 0 : Look.windowRadius
-                topRightRadius: Look.windowRadius
-                bottomRightRadius: Look.windowRadius
+                topLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.sidebarShown ? 0 : Look.windowRadius)
+                bottomLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.sidebarShown ? 0 : Look.windowRadius)
+                topRightRadius: frame.LayoutMirroring.enabled ? (win.sidebarShown ? 0 : Look.windowRadius) : Look.windowRadius
+                bottomRightRadius: frame.LayoutMirroring.enabled ? (win.sidebarShown ? 0 : Look.windowRadius) : Look.windowRadius
                 color: "black"
             }
         }
         // The splitter: a hairline; the sidebar's width drags by it.
         Rectangle {
             visible: win.sidebarShown
-            x: win.sidebarWidth - 0.5
+            anchors.right: sidebar.right
             width: 0.5
             height: parent.height
             color: Look.divider
         }
         Item {
             visible: win.sidebarShown
-            x: win.sidebarWidth - 3
+            anchors.horizontalCenter: sidebar.right
             y: Look.toolbar
             width: 6
             height: parent.height - y
             HoverHandler { cursorShape: Qt.SplitHCursor }
             DragHandler {
                 target: null
-                xAxis.onActiveValueChanged: (delta) => win.sidebarWidth = Math.max(Look.sidebarMin, Math.min(Look.sidebarMax, Math.min(win.width - 320, win.sidebarWidth + delta)))
+                xAxis.onActiveValueChanged: (delta) => {
+                    const signed = frame.LayoutMirroring.enabled ? -delta : delta;
+                    win.sidebarWidth = Math.max(Look.sidebarMin, Math.min(Look.sidebarMax, Math.min(win.width - 320, win.sidebarWidth + signed)));
+                }
             }
         }
 
@@ -1890,8 +1899,8 @@ Window {
         // What is dragged, by the pointer (over the sidebar too).
         Rectangle {
             visible: pane.dragging
-            x: Math.min(parent.width - width - 4, win.paneX + pane.dragX + 14)
-            y: Math.min(parent.height - height - 4, pane.dragY + 12)
+            x: Math.max(4, Math.min(parent.width - width - 4, body.x + pane.dragX + 14))
+            y: Math.max(4, Math.min(parent.height - height - 4, pane.dragY + 12))
             width: Math.min(240, carried.implicitWidth + 22 + (pane.dragKeys.length > 1 ? 24 : 0))
             height: 26
             radius: 8

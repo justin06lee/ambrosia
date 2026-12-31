@@ -47,7 +47,8 @@ Item {
         const localY = y - flick.y + flick.contentY - tiles.y;
         if (localY < 0 || localY >= tiles.height)
             return "";
-        const col = (x - Look.tileInset) < (tiles.wide + Look.tileGap / 2) ? 0 : 1;
+        const rawCol = (x - Look.tileInset) < (tiles.wide + Look.tileGap / 2) ? 0 : 1;
+        const col = sidebar.LayoutMirroring.enabled ? (1 - rawCol) : rawCol;
         const row = Math.floor(localY / (Look.tileHeight + Look.tileGap));
         const idx = row * 2 + col;
         if (idx < 0 || idx >= window.smartShown.length)
@@ -58,8 +59,10 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: sidebar.window.corner
-        bottomLeftRadius: sidebar.window.corner
+        topLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : sidebar.window.corner
+        bottomLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : sidebar.window.corner
+        topRightRadius: sidebar.LayoutMirroring.enabled ? sidebar.window.corner : 0
+        bottomRightRadius: sidebar.LayoutMirroring.enabled ? sidebar.window.corner : 0
         color: Look.sidebarFill
     }
     // The window moves by the sidebar's top, as by its bar.
@@ -112,7 +115,8 @@ Item {
                     readonly property color accent: Look.tileAccent(modelData.key, modelData.color)
                     readonly property color glyphInk: chosen ? accent : "#ffffff"
 
-                    x: (index % 2) * (tiles.wide + Look.tileGap)
+                    readonly property int colIndex: sidebar.LayoutMirroring.enabled ? (1 - (index % 2)) : (index % 2)
+                    x: colIndex * (tiles.wide + Look.tileGap)
                     y: Math.floor(index / 2) * (Look.tileHeight + Look.tileGap)
                     width: tiles.wide
                     height: Look.tileHeight
@@ -127,7 +131,8 @@ Item {
                     // macOS 26 26x26 circular icon disc: colored when idle, pure white when selected
                     Rectangle {
                         id: disc
-                        x: Look.tilePad
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.tilePad
                         y: 8
                         width: Look.tileDisc
                         height: Look.tileDisc
@@ -159,7 +164,8 @@ Item {
                     }
                     Label {
                         visible: tile.modelData.key !== "completed"
-                        x: parent.width - Look.tilePad - width
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.tilePad
                         y: 8
                         text: sidebar.window.tally[tile.modelData.key] ?? 0
                         font.pixelSize: 20
@@ -167,9 +173,12 @@ Item {
                         color: tile.chosen ? "#ffffff" : Look.tileInk
                     }
                     Label {
-                        x: Look.tilePad
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.tilePad
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.tilePad
                         y: parent.height - 9 - baselineOffset
-                        width: parent.width - 2 * Look.tilePad
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: qsTr(tile.modelData.name)
                         font.pixelSize: 13
@@ -202,7 +211,8 @@ Item {
                 width: parent.width
                 height: Look.heading
                 Label {
-                    x: Look.headingX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.headingX
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("My Lists")
                     style: Theme.text.footnote
@@ -253,7 +263,8 @@ Item {
                         border.color: Theme.accent.bg
                     }
                     Rectangle {
-                        x: Look.listDiscX + row.indent
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listDiscX + row.indent
                         anchors.verticalCenter: parent.verticalCenter
                         width: Look.listDisc
                         height: Look.listDisc
@@ -269,9 +280,12 @@ Item {
                     }
                     Label {
                         visible: !row.renaming
-                        x: Look.listTextX + row.indent
-                        width: (row.isGroup ? chevronBtn.x : count.x) - x - 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listTextX + row.indent
+                        anchors.right: row.isGroup ? chevronBtn.left : count.left
+                        anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: row.modelData.name
                         font.weight: row.isGroup ? 600 : 400
@@ -280,7 +294,8 @@ Item {
                     Item {
                         id: chevronBtn
                         visible: row.isGroup && !row.renaming
-                        x: count.x - 18
+                        anchors.right: count.left
+                        anchors.rightMargin: 2
                         width: 16
                         height: parent.height
                         Glyph {
@@ -288,6 +303,7 @@ Item {
                             name: row.modelData.collapsed ? "chevronRight" : "chevronDown"
                             size: 11
                             color: Look.second
+                            transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled && row.modelData.collapsed ? -1 : 1 }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -298,7 +314,8 @@ Item {
                     Label {
                         id: count
                         visible: !row.renaming
-                        x: parent.width - Look.listCountEnd - width
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.listCountEnd
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.isGroup ? (row.modelData.count ?? 0) : (sidebar.window.tally.lists[row.modelData.id] ?? 0)
                         color: Look.second
@@ -335,8 +352,10 @@ Item {
                     // The name, being changed.
                     Loader {
                         active: row.renaming
-                        x: Look.listTextX + row.indent - 5
-                        width: parent.width - x - Look.sidebarInset - 4
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listTextX + row.indent - 5
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.sidebarInset + 4
                         height: 22
                         anchors.verticalCenter: parent.verticalCenter
                         sourceComponent: Rectangle {
