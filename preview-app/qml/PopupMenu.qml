@@ -111,6 +111,8 @@ Controls.Popup {
 
     contentItem: Column {
         id: rows
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         focus: true
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)

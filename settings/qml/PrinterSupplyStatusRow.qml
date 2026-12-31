@@ -37,7 +37,7 @@ Item {
     }
 
     Text {
-        x: root.width - 134
+        anchors.right: parent.right; anchors.rightMargin: 16
         y: 4
         width: 118
         height: 16

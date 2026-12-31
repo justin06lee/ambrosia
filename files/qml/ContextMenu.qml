@@ -55,7 +55,10 @@ Controls.Popup {
     function place() {
         const root = parent;
         if (asked.beside) {
-            menu.x = asked.right + implicitWidth + 4 <= root.width ? asked.right : Math.max(4, asked.left - implicitWidth);
+            if (Theme.isRtl)
+                menu.x = asked.left - implicitWidth >= 4 ? asked.left - implicitWidth : Math.min(root.width - implicitWidth - 4, asked.right);
+            else
+                menu.x = asked.right + implicitWidth + 4 <= root.width ? asked.right : Math.max(4, asked.left - implicitWidth);
             menu.y = Math.max(4, Math.min(asked.y, root.height - tall - 4));
         } else {
             menu.x = Math.max(4, Math.min(asked.x, root.width - implicitWidth - 4));
@@ -228,6 +231,8 @@ Controls.Popup {
 
     contentItem: Column {
         id: rows
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         focus: true
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)
@@ -235,11 +240,20 @@ Controls.Popup {
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.run(menu.lit); }
         Keys.onSpacePressed: menu.run(menu.lit)
         Keys.onRightPressed: {
-            if (menu.items[menu.lit]?.submenu && menu.items[menu.lit].enabled !== false)
+            if (Theme.isRtl) {
+                if (menu.above) {
+                    menu.why = "left";
+                    menu.close();
+                }
+            } else if (menu.items[menu.lit]?.submenu && menu.items[menu.lit].enabled !== false) {
                 menu.openSub(menu.lit, true);
+            }
         }
         Keys.onLeftPressed: {
-            if (menu.above) {
+            if (Theme.isRtl) {
+                if (menu.items[menu.lit]?.submenu && menu.items[menu.lit].enabled !== false)
+                    menu.openSub(menu.lit, true);
+            } else if (menu.above) {
                 menu.why = "left";
                 menu.close();
             }
@@ -271,7 +285,7 @@ Controls.Popup {
                 readonly property bool lit: !separator && !tagRow && menu.lit === index
                 readonly property bool usable: !separator && !tagRow && modelData.enabled !== false
                 width: menu.availableWidth
-                implicitWidth: tagRow ? dots.implicitWidth + 24 : label.x + label.implicitWidth + (modelData.submenu ? 34 : 26)
+                implicitWidth: tagRow ? dots.implicitWidth + 24 : (menu.marks ? 31 : 14) + label.implicitWidth + (modelData.submenu ? 34 : 26)
                 height: separator ? 11 : tagRow ? Finder.contextTagRow : Finder.menuRow
 
                 Rectangle {
@@ -289,7 +303,8 @@ Controls.Popup {
                 }
                 Glyph {
                     visible: row.modelData.checked === true
-                    x: 9
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
                     size: 13
@@ -346,7 +361,8 @@ Controls.Popup {
                 Row {
                     id: dots
                     visible: row.tagRow
-                    x: 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
                     y: 5
                     spacing: Finder.contextTagGap
                     Repeater {
@@ -405,7 +421,8 @@ Controls.Popup {
                 }
                 Label {
                     visible: row.tagRow
-                    x: 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
                     y: dots.y + Finder.contextTagDot + 5
                     style: Theme.text.caption
                     text: menu.hint

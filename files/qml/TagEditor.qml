@@ -69,6 +69,8 @@ Controls.Popup {
     }
 
     contentItem: Column {
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         topPadding: 4
         bottomPadding: 14
         spacing: 0
@@ -173,7 +175,8 @@ Controls.Popup {
                         color: Theme.accent.bg
                     }
                     Rectangle {
-                        x: 19
+                        anchors.left: parent.left
+                        anchors.leftMargin: 19
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10
                         height: 10
@@ -183,7 +186,8 @@ Controls.Popup {
                         border.color: choice.modelData.color !== "" ? Finder.tagRim[choice.modelData.color] : Theme.color.label.tertiary
                     }
                     Label {
-                        x: 34
+                        anchors.left: parent.left
+                        anchors.leftMargin: 34
                         anchors.verticalCenter: parent.verticalCenter
                         text: choice.modelData.label ?? Tags.displayName(choice.modelData.name)
                         color: pick.hovered ? Theme.accent.fg : Theme.color.label.primary
