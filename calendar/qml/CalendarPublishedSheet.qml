@@ -124,7 +124,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Visit Page"
+                text: qsTr("Visit Page")
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -152,7 +152,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Send Mail"
+                text: qsTr("Send Mail")
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -180,7 +180,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

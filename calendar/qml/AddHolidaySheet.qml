@@ -118,7 +118,7 @@ Item {
             y: 20.5
             width: 499
             height: 17
-            text: "Choose a holiday calendar to add."
+            text: qsTr("Choose a holiday calendar to add.")
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 14
@@ -134,7 +134,7 @@ Item {
             y: 46.5
             width: 50
             height: 16
-            text: "Region:"
+            text: qsTr("Region:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -297,7 +297,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -325,7 +325,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Add"
+                text: qsTr("Add")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

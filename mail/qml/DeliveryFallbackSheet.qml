@@ -225,7 +225,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Edit SMTP Server List"
+                text: qsTr("Edit SMTP Server List")
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.btnInk
@@ -243,7 +243,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Connection Doctor"
+                text: qsTr("Connection Doctor")
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.btnInk
@@ -277,7 +277,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Edit Message"
+                text: qsTr("Edit Message")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -295,7 +295,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Try Later"
+                text: qsTr("Try Later")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -315,7 +315,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Try With Selected Server"
+                text: qsTr("Try With Selected Server")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
@@ -341,7 +341,7 @@ Item {
             Text {
                 anchors.fill: parent; anchors.margins: 8
                 wrapMode: Text.WordWrap
-                text: "Choose another outgoing SMTP server or run Connection Doctor to diagnose mail server connectivity."
+                text: qsTr("Choose another outgoing SMTP server or run Connection Doctor to diagnose mail server connectivity.")
                 font.family: Theme.uiFont; font.pixelSize: 11
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering

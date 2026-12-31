@@ -61,7 +61,7 @@ Window {
     height: Screen.height
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "black"
-    title: "Slideshow"
+    title: qsTr("Slideshow")
     visible: false
 
     function photoAt(slide) {
@@ -628,7 +628,7 @@ Window {
                     Text {
                         id: kbLbl
                         anchors.centerIn: parent
-                        text: "Ken Burns"
+                        text: qsTr("Ken Burns")
                         color: show.kenBurns ? "white" : "#99ffffff"
                         font.family: Theme.uiFont
                         font.pixelSize: 12

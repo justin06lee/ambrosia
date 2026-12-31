@@ -15,8 +15,8 @@ Item {
     property bool matchNib: false
     property bool useAppIcon: true
     property alias cardItem: card
-    property string heading: matchNib ? "Publish failed for calendar \"%@\" <DNL>" : "Authentication required"
-    property string subtitle: matchNib ? "\"%@\" rejected your login or password. <DNL>" : "Enter your login and password to access this calendar."
+    property string heading: matchNib ? "Publish failed for calendar \"%@\" <DNL>" : qsTr("Authentication required")
+    property string subtitle: matchNib ? "\"%@\" rejected your login or password. <DNL>" : qsTr("Enter your login and password to access this calendar.")
     property var onAccepted: null
 
     implicitWidth: 448
@@ -36,8 +36,8 @@ Item {
     readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function ask(titleText, msgText, then) {
-        heading = titleText || "Authentication required";
-        subtitle = msgText || "Enter your login and password to access this calendar.";
+        heading = titleText || qsTr("Authentication required");
+        subtitle = msgText || qsTr("Enter your login and password to access this calendar.");
         loginInput.text = "";
         passInput.text = "";
         onAccepted = then || null;
@@ -184,7 +184,7 @@ Item {
         Text {
             x: 99; y: 70.5; width: 67
             horizontalAlignment: Text.AlignRight
-            text: "Login:"
+            text: qsTr("Login:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
@@ -231,7 +231,7 @@ Item {
         Text {
             x: 99; y: 102.5; width: 67
             horizontalAlignment: Text.AlignRight
-            text: "Password:"
+            text: qsTr("Password:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
@@ -283,7 +283,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -303,7 +303,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && (sheet.matchNib || sheet.canConfirm)) ? Font.Medium : Font.Normal

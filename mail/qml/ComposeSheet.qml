@@ -996,8 +996,8 @@ Rectangle {
                 objectName: "sendLaterPicker"
                 anchors.fill: parent
                 title: qsTr("Send Later")
-                subtitle: "Set a date and time for when Mail should send this message."
-                confirmLabel: "Schedule"
+                subtitle: qsTr("Set a date and time for when Mail should send this message.")
+                confirmLabel: qsTr("Schedule")
                 showRemove: false
                 disallowPast: true
                 onScheduled: (y, m, d, h12, min, pm) => {

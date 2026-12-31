@@ -142,7 +142,7 @@ Item {
             color: doneMa.pressed ? sheet.btnPressed : sheet.btnFill
             Text {
                 anchors.centerIn: parent
-                text: "Done"
+                text: qsTr("Done")
                 color: sheet.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })

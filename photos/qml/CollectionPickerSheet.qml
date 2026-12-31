@@ -8,9 +8,9 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool matchNib: false
-    property string heading: "Add X Photos to Item"
-    property string itemLabel: "Item:"
-    property string nameLabel: "Item Name:"
+    property string heading: qsTr("Add X Photos to Item")
+    property string itemLabel: qsTr("Item:")
+    property string nameLabel: qsTr("Item Name:")
     property var items: ["Item 1", "Item 2", "Item 3"]
     property int currentIndex: 0
     // Index in `items` that enables the free-text `itemName` field (-1 = always enabled).
@@ -26,7 +26,7 @@ Rectangle {
 
     function submit() {
         if (newItemIndex >= 0 && currentIndex === newItemIndex && String(itemName || "").trim() === "") {
-            errorText = "Enter a name for the new album.";
+            errorText = qsTr("Enter a name for the new album.");
             return;
         }
         errorText = "";
@@ -213,7 +213,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Cancel"
+            text: qsTr("Cancel")
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -239,7 +239,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "OK"
+            text: qsTr("OK")
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13

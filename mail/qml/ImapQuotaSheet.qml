@@ -101,7 +101,7 @@ Item {
             y: 18.5
             width: 37
             height: 14
-            text: "Quota:"
+            text: qsTr("Quota:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -138,7 +138,7 @@ Item {
             y: 90
             width: 88
             height: 14
-            text: "Currently in use:"
+            text: qsTr("Currently in use:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -169,7 +169,7 @@ Item {
             y: 108
             width: 88
             height: 14
-            text: "Total available:"
+            text: qsTr("Total available:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -217,7 +217,7 @@ Item {
                     x: 10
                     y: 0
                     height: 28
-                    text: "Mailbox"
+                    text: qsTr("Mailbox")
                     color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -237,7 +237,7 @@ Item {
                     y: 0
                     width: 78
                     height: 28
-                    text: "Messages"
+                    text: qsTr("Messages")
                     color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -258,7 +258,7 @@ Item {
                     y: 0
                     width: 76
                     height: 28
-                    text: "Size"
+                    text: qsTr("Size")
                     color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -387,7 +387,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Show Messages"
+                text: qsTr("Show Messages")
                 color: parent.enabledBtn ? sheet.btnInk : sheet.disBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11

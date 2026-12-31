@@ -136,7 +136,7 @@ Item {
                     visible: input.text === ""
                     x: 9
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Movie at 7pm on Friday"
+                    text: qsTr("Movie at 7pm on Friday")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: pop.inkSecondary
@@ -219,7 +219,7 @@ Item {
                             var p = pop.parsed;
                             var dayStr = Logic.dayLabel(p.day);
                             if (p.allDay)
-                                return dayStr + " · All-day";
+                                return qsTr("%1 · All-day").arg(dayStr);
                             var end = Logic.plus({ date: p.day, time: p.time }, p.duration);
                             return dayStr + " · " + Logic.timeText(p.time, pop.hour24) + " – " + Logic.timeText(end.time, pop.hour24);
                         }

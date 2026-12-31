@@ -115,7 +115,7 @@ Item {
             y: 8.5
             width: 170
             height: 16
-            text: "Type a city name:"
+            text: qsTr("Type a city name:")
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -297,7 +297,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -325,7 +325,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11

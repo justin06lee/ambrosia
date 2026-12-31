@@ -181,8 +181,8 @@ Item {
             }
 
             // Header labels
-            Text { x: 11; y: 8.5; text: "Keyword"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 408; y: 8.5; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 11; y: 8.5; text: qsTr("Keyword"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 408; y: 8.5; text: qsTr("Shortcut"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             // Column divider tick (x=416 in root => x=402 inside box)
             Rectangle { x: 402; y: 7; width: 1; height: 16; color: root.colTick }
@@ -215,7 +215,7 @@ Item {
             objectName: "kwRenameBtn"
             x: 84; y: 265; width: 73; height: 24; radius: 7
             color: renMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: qsTr("Rename"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: renMa; anchors.fill: parent; onClicked: root.renameRequested() }
         }
 
@@ -223,7 +223,7 @@ Item {
             objectName: "kwShortcutBtn"
             x: 163; y: 265; width: 76.5; height: 24; radius: 7
             color: scMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Shortcut"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
         }
 
@@ -265,7 +265,7 @@ Item {
             objectName: "kwOkBtn"
             x: 421; y: 265; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa
                 anchors.fill: parent

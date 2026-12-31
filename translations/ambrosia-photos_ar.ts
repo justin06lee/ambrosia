@@ -832,5 +832,79 @@
         <source>Revert</source>
         <translation>إرجاع</translation>
     </message>
+    <message><source>%1 Duplicate Groups · Save %2</source><translation>%1 مجموعات مكررة · توفير %2</translation></message>
+    <message><source>%1 Items · Save %2</source><translation>%1 عناصر · توفير %2</translation></message>
+    <message><source>%1 conditions active</source><translation>%1 شروط نشطة</translation></message>
+    <message><source>1 Duplicate Group · Save %1</source><translation>مجموعة مكررة واحدة · توفير %1</translation></message>
+    <message><source>1 condition active</source><translation>شرط واحد نشط</translation></message>
+    <message><source>Add X Photos to Item</source><translation>إضافة صور إلى عنصر</translation></message>
+    <message><source>Ambrosia Photos keeps your library locally in %1. Enable iCloud Photos in the iCloud tab to configure shared library preferences.</source><translation>يحتفظ تطبيق صور Ambrosia بمكتبتك محليًا في %1. فعّل صور iCloud في علامة تبويب iCloud لتكوين تفضيلات المكتبة المشتركة.</translation></message>
+    <message><source>Apply to all duplicates</source><translation>تطبيق على جميع العناصر المكررة</translation></message>
+    <message><source>Aspect:</source><translation>نسبة العرض إلى الارتفاع:</translation></message>
+    <message><source>Authenticating…</source><translation>جارٍ المصادقة…</translation></message>
+    <message><source>Camera Model</source><translation>طراز الكاميرا</translation></message>
+    <message><source>Cannot Import Items</source><translation>تعذر استيراد العناصر</translation></message>
+    <message><source>Choose Photo Library</source><translation>اختيار مكتبة الصور</translation></message>
+    <message><source>Choose a photo library from the list, find another library on your computer, or create a new library.</source><translation>اختر مكتبة صور من القائمة، أو ابحث عن مكتبة أخرى على هذا الكمبيوتر، أو أنشئ مكتبة جديدة.</translation></message>
+    <message><source>Create New…</source><translation>إنشاء جديد…</translation></message>
+    <message><source>Custom</source><translation>مخصص</translation></message>
+    <message><source>DURATION</source><translation>المدة</translation></message>
+    <message><source>Date Captured</source><translation>تاريخ الالتقاط</translation></message>
+    <message><source>Direction:</source><translation>الاتجاه:</translation></message>
+    <message><source>Don’t Import</source><translation>عدم الاستيراد</translation></message>
+    <message><source>Enter a name for the new album.</source><translation>أدخل اسمًا للألبوم الجديد.</translation></message>
+    <message><source>Errors</source><translation>الأخطاء</translation></message>
+    <message><source>Exact Copy</source><translation>نسخة مطابقة</translation></message>
+    <message><source>Existing</source><translation>الموجود</translation></message>
+    <message><source>Fast</source><translation>سريع</translation></message>
+    <message><source>File Name</source><translation>اسم الملف</translation></message>
+    <message><source>Filenames</source><translation>أسماء الملفات</translation></message>
+    <message><source>Fit to Music</source><translation>ملاءمة مع الموسيقى</translation></message>
+    <message><source>Hide Info</source><translation>إخفاء المعلومات</translation></message>
+    <message><source>Importing</source><translation>جارٍ الاستيراد</translation></message>
+    <message><source>Item Name:</source><translation>اسم العنصر:</translation></message>
+    <message><source>Item:</source><translation>العنصر:</translation></message>
+    <message><source>Keep</source><translation>الاحتفاظ</translation></message>
+    <message><source>Ken Burns</source><translation>كين بيرنز</translation></message>
+    <message><source>Keyword</source><translation>الكلمة المفتاحية</translation></message>
+    <message><source>Last Modified</source><translation>آخر تعديل</translation></message>
+    <message><source>Learn More</source><translation>معرفة المزيد</translation></message>
+    <message><source>Library Name</source><translation>اسم المكتبة</translation></message>
+    <message><source>MUSIC LIBRARY</source><translation>مكتبة الموسيقى</translation></message>
+    <message><source>Match</source><translation>مطابقة</translation></message>
+    <message><source>Match the following condition:</source><translation>مطابقة الشرط التالي:</translation></message>
+    <message><source>Merge %1 Items</source><translation>دمج %1 عناصر</translation></message>
+    <message><source>Merge All (%1)</source><translation>دمج الكل (%1)</translation></message>
+    <message><source>Merging keeps the highest quality version and combines favorites, titles, captions, keywords, edits, and albums before moving extra copies to the Trash.</source><translation>يحتفظ الدمج بأعلى نسخة جودة ويجمع المفضلة والعناوين والتعليقات والكلمات المفتاحية والتعديلات والألبومات قبل نقل النسخ الإضافية إلى سلة المهملات.</translation></message>
+    <message><source>No Photos in “%1”</source><translation>لا توجد صور في «%1»</translation></message>
+    <message><source>No photos were imported.</source><translation>لم يتم استيراد أي صور.</translation></message>
+    <message><source>Orientation:</source><translation>الاتجاه:</translation></message>
+    <message><source>Other Library…</source><translation>مكتبة أخرى…</translation></message>
+    <message><source>Photo</source><translation>صورة</translation></message>
+    <message><source>Preview:</source><translation>معاينة:</translation></message>
+    <message><source>Reason</source><translation>السبب</translation></message>
+    <message><source>Rename</source><translation>إعادة التسمية</translation></message>
+    <message><source>SELECTED MUSIC</source><translation>الموسيقى المحددة</translation></message>
+    <message><source>Shortcut</source><translation>الاختصار</translation></message>
+    <message><source>Similar</source><translation>مشابه</translation></message>
+    <message><source>Slideshow</source><translation>عرض الشرائح</translation></message>
+    <message><source>Slideshow will play for as long as the music plays.</source><translation>سيستمر تشغيل عرض الشرائح طوال مدة تشغيل الموسيقى.</translation></message>
+    <message><source>Slow</source><translation>بطيء</translation></message>
+    <message><source>Smart Album Name:</source><translation>اسم الألبوم الذكي:</translation></message>
+    <message><source>Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data.</source><translation>تعذرت إضافة بعض العناصر إلى مكتبة الصور لأنها قد تكون بتنسيق ملف غير معروف أو لا تحتوي على بيانات صالحة.</translation></message>
+    <message><source>Speed:</source><translation>السرعة:</translation></message>
+    <message><source>The files chosen are in the library already, or aren’t pictures Photos can show.</source><translation>الملفات المختارة موجودة بالفعل في المكتبة، أو ليست صورًا يمكن لتطبيق الصور عرضها.</translation></message>
+    <message><source>Transition:</source><translation>الانتقال:</translation></message>
+    <message><source>Untitled Smart Album</source><translation>ألبوم ذكي بدون عنوان</translation></message>
+    <message><source>View Album</source><translation>عرض الألبوم</translation></message>
+    <message><source>Working…</source><translation>جارٍ العمل…</translation></message>
+    <message><source>any</source><translation>أي</translation></message>
+    <message><source>begins with</source><translation>يبدأ بـ</translation></message>
+    <message><source>contains</source><translation>يحتوي على</translation></message>
+    <message><source>does not contain</source><translation>لا يحتوي على</translation></message>
+    <message><source>ends with</source><translation>ينتهي بـ</translation></message>
+    <message><source>is</source><translation>هو</translation></message>
+    <message><source>is not</source><translation>ليس</translation></message>
+    <message><source>of the following conditions:</source><translation>من الشروط التالية:</translation></message>
 </context>
 </TS>

@@ -121,13 +121,13 @@ Window {
     readonly property string sourceName: {
         Library.revision;
         switch (source) {
-        case "library": return "Library";
-        case "favorites": return "Favorites";
-        case "recents": return "Recently Saved";
-        case "screenshots": return "Screenshots";
-        case "videos": return "Videos";
-        case "hidden": return "Hidden";
-        case "duplicates": return "Duplicates";
+        case "library": return qsTr("Library");
+        case "favorites": return qsTr("Favorites");
+        case "recents": return qsTr("Recently Saved");
+        case "screenshots": return qsTr("Screenshots");
+        case "videos": return qsTr("Videos");
+        case "hidden": return qsTr("Hidden");
+        case "duplicates": return qsTr("Duplicates");
         }
         if (source.startsWith("album:"))
             return Library.albumName(source.slice(6));
@@ -582,7 +582,7 @@ Window {
         const nextOn = !prevStates.every(s => s.on);
         Library.setFavorite(all, nextOn);
         if (all.every(p => Boolean(Library.isFavorite(p)) === nextOn))
-            pushPhotoUndo({ kind: qsTr("favorite"), label: nextOn ? qsTr("Favorite") : "Unfavorite", paths: all, prevStates: prevStates, nextOn: nextOn });
+            pushPhotoUndo({ kind: "favorite", label: nextOn ? qsTr("Favorite") : qsTr("Unfavorite"), paths: all, prevStates: prevStates, nextOn: nextOn });
     }
     property var adjustTargets: []
     function openAdjustDateTime() {
@@ -602,7 +602,7 @@ Window {
             return;
         const turnedPaths = Array.from(Library.rotatePaths(all, left) || []);
         if (turnedPaths.length > 0)
-            pushPhotoUndo({ kind: qsTr("rotate"), label: left ? qsTr("Rotate Left") : qsTr("Rotate Right"), paths: turnedPaths, left: left });
+            pushPhotoUndo({ kind: "rotate", label: left ? qsTr("Rotate Left") : qsTr("Rotate Right"), paths: turnedPaths, left: left });
         if (turnedPaths.length < all.length) {
             const reason = (typeof Library.lastRotateError === "function") ? String(Library.lastRotateError() || "") : "";
             say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turnedPaths.length) + " photos couldn’t be rotated."),
@@ -1320,7 +1320,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // It opens where it was last, as large (../kit/placing.h).
     property string frameName: "main"
-    title: "Photos"
+    title: qsTr("Photos")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { photos: win }
@@ -1332,7 +1332,7 @@ Window {
             if (count > 0)
                 win.go("folder:" + Library.root + "/Imports");
             else
-                win.say("No photos were imported.", "The files chosen are in the library already, or aren’t pictures Photos can show.");
+                win.say(qsTr("No photos were imported."), qsTr("The files chosen are in the library already, or aren’t pictures Photos can show."));
         }
     }
 
@@ -1345,15 +1345,15 @@ Window {
     }
     Platform.FolderDialog {
         id: libraryFolderDialog
-        title: "Choose Photo Library"
-        acceptLabel: "Choose"
+        title: qsTr("Choose Photo Library")
+        acceptLabel: qsTr("Choose")
         onAccepted: win.switchLibrary(folder)
     }
     Platform.FolderDialog {
         id: exporter
         property var pendingOptions: ({})
         title: qsTr("Export")
-        acceptLabel: "Export"
+        acceptLabel: qsTr("Export")
         onAccepted: {
             const all = win.targets();
             const opts = Object.assign({}, pendingOptions);
@@ -1664,7 +1664,7 @@ Window {
                     }
                     PushButton {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: win.hiddenAuthPending ? "Authenticating…" : "View Album"
+                        text: win.hiddenAuthPending ? qsTr("Authenticating…") : qsTr("View Album")
                         primary: true
                         enabled: !win.hiddenAuthPending
                         onClicked: {
@@ -1688,8 +1688,11 @@ Window {
                     alert.ask(
                         extra === 1 ? qsTr("Merge 1 Duplicate?") : qsTr("Merge %1 Duplicates?").arg(extra),
                         qsTr("Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash."),
-                        qsTr("Merge All"), qsTr("Cancel"), false,
-                        () => { Library.mergeAllDuplicates(); }
+                        [{ text: qsTr("Merge All"), role: "merge", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
+                        (role) => {
+                            if (role === "merge")
+                                Library.mergeAllDuplicates();
+                        }
                     );
                 }
                 onOpenPhotoRequested: (path) => {
@@ -1717,7 +1720,7 @@ Window {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: win.searching ? qsTr("No Results") : Library.scanning ? qsTr("Looking for Photos…") : win.source === "library" ? qsTr("No Photos") : "No Photos in “" + win.sourceName + "”"
+                    text: win.searching ? qsTr("No Results") : Library.scanning ? qsTr("Looking for Photos…") : win.source === "library" ? qsTr("No Photos") : qsTr("No Photos in “%1”").arg(win.sourceName)
                     font.pixelSize: 20
                     font.weight: 700
                     color: Look.second

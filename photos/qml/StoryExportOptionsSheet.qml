@@ -125,7 +125,7 @@ Item {
                 y: 27
                 width: 71.5
                 height: 16
-                text: "Orientation:"
+                text: qsTr("Orientation:")
                 textFormat: Text.PlainText
                 color: sheet.labelInk
                 font.family: Theme.uiFont
@@ -150,7 +150,7 @@ Item {
                 y: 60
                 width: 71.5
                 height: 16
-                text: "Aspect:"
+                text: qsTr("Aspect:")
                 textFormat: Text.PlainText
                 color: sheet.labelInk
                 font.family: Theme.uiFont
@@ -188,7 +188,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     color: sheet.btnInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -213,7 +213,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Export"
+                    text: qsTr("Export")
                     color: "#ffffff"
                     font.family: Theme.uiFont
                     font.pixelSize: 13

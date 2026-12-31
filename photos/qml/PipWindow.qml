@@ -82,7 +82,7 @@ Window {
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
-    title: "Picture in Picture"
+    title: qsTr("Picture in Picture")
 
     onVisibleChanged: {
         if (visible)

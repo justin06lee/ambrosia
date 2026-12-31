@@ -127,7 +127,7 @@ Item {
             visible: week.window.chosenEvent === null
             anchors.horizontalCenter: parent.horizontalCenter
             y: 286
-            text: "No Event Selected"
+            text: qsTr("No Event Selected")
             font.pixelSize: 20
             font.variableAxes: ({ "opsz": 20 })
             color: Look.faint
@@ -183,14 +183,14 @@ Item {
             }
             Label {
                 visible: about.shown?.repeats ?? false
-                text: "Repeats"
+                text: qsTr("Repeats")
                 color: Look.second
             }
             Label {
                 visible: !!about.shown?.reminder
                 width: parent.width
                 elide: Text.ElideRight
-                text: about.shown?.reminder ? "Reminders: " + about.shown.list : ""
+                text: about.shown?.reminder ? qsTr("Reminders: %1").arg(about.shown.list) : ""
                 textFormat: Text.PlainText
                 color: Look.second
             }
@@ -488,7 +488,7 @@ Item {
             Item {
                 id: mark
                 required property int index
-                readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : "AM" }) : Logic.hourLabel(index + 1, App.hour24)
+                readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : qsTr("AM") }) : Logic.hourLabel(index + 1, App.hour24)
                 y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
                 Rectangle {

@@ -170,7 +170,7 @@ Item {
         // Heading & subtitle
         Text {
             x: 92; y: 24.5; width: 344
-            text: "Choose Library"
+            text: qsTr("Choose Library")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -179,7 +179,7 @@ Item {
         Text {
             x: 92; y: 52.5; width: 344
             wrapMode: Text.WordWrap
-            text: "Choose a photo library from the list, find another library on your computer, or create a new library."
+            text: qsTr("Choose a photo library from the list, find another library on your computer, or create a new library.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -201,7 +201,7 @@ Item {
                 Text {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Library Name"
+                    text: qsTr("Library Name")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -211,7 +211,7 @@ Item {
                 Text {
                     x: 231; anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Last Modified"
+                    text: qsTr("Last Modified")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
                     color: sheet.bodyInk
@@ -292,7 +292,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Other Library..."
+                text: qsTr("Other Library…")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -307,7 +307,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Create New..."
+                text: qsTr("Create New…")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -324,7 +324,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Choose Library"
+                text: qsTr("Choose Library")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: !sheet.hasSelection

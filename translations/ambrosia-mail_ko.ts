@@ -608,5 +608,61 @@
         <source>Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read.</source>
         <translation>메시지 목록 미리보기 길이, 대화 스레드, 연락처 사진, 어두운 메시지 배경 및 보이는 메시지가 읽음으로 표시되는 시점을 제어합니다.</translation>
     </message>
+    <message><source>AM</source><translation>오전</translation></message>
+    <message><source>Account</source><translation>계정</translation></message>
+    <message><source>Add Favorite</source><translation>즐겨찾기 추가</translation></message>
+    <message><source>Add header (e.g. X-Mailer, List-Id)</source><translation>헤더 추가(예: X-Mailer, List-Id)</translation></message>
+    <message><source>Add to Contacts</source><translation>연락처에 추가</translation></message>
+    <message><source>Choose another outgoing SMTP server or run Connection Doctor to diagnose mail server connectivity.</source><translation>다른 발신 SMTP 서버를 선택하거나 연결 진단을 실행하여 메일 서버 연결 상태를 확인하십시오.</translation></message>
+    <message><source>Contains messages that match</source><translation>다음 조건 중</translation></message>
+    <message><source>Create a local mailbox on your computer or inside an IMAP account.</source><translation>이 컴퓨터 또는 IMAP 계정 안에 로컬 메일상자를 생성합니다.</translation></message>
+    <message><source>Currently in use:</source><translation>현재 사용 중:</translation></message>
+    <message><source>Date Received</source><translation>수신 날짜</translation></message>
+    <message><source>Edit Message</source><translation>메시지 편집</translation></message>
+    <message><source>Edit SMTP Server List</source><translation>SMTP 서버 목록 편집</translation></message>
+    <message><source>Email</source><translation>이메일</translation></message>
+    <message><source>Ending</source><translation>종료</translation></message>
+    <message><source>Enter the Internet address (URL) for this link.</source><translation>이 링크의 인터넷 주소(URL)를 입력하십시오.</translation></message>
+    <message><source>Entire Message</source><translation>전체 메시지</translation></message>
+    <message><source>External Reply:</source><translation>외부 답장:</translation></message>
+    <message><source>Favorite mailboxes appear at the top of the Mail sidebar for quick access.</source><translation>즐겨찾기 메일상자는 빠른 접근을 위해 Mail 사이드바 상단에 표시됩니다.</translation></message>
+    <message><source>Header</source><translation>헤더</translation></message>
+    <message><source>Include messages from Sent</source><translation>보낸 편지함의 메시지 포함</translation></message>
+    <message><source>Include messages from Trash</source><translation>휴지통의 메시지 포함</translation></message>
+    <message><source>Internal Reply:</source><translation>내부 답장:</translation></message>
+    <message><source>Last Used</source><translation>최근 사용</translation></message>
+    <message><source>Location:</source><translation>위치:</translation></message>
+    <message><source>Mail Message</source><translation>Mail 메시지</translation></message>
+    <message><source>Mail remembers addresses you have sent email to so they auto-complete when composing.</source><translation>Mail은 사용자가 이메일을 보낸 주소를 기억하여 작성 시 자동 완성합니다.</translation></message>
+    <message><source>Mailbox to Add:</source><translation>추가할 메일상자:</translation></message>
+    <message><source>Messages</source><translation>메시지</translation></message>
+    <message><source>Move</source><translation>이동</translation></message>
+    <message><source>Name</source><translation>이름</translation></message>
+    <message><source>New Mailbox</source><translation>새로운 메일상자</translation></message>
+    <message><source>Open Mailbox Quickly</source><translation>메일상자 빠르게 열기</translation></message>
+    <message><source>PM</source><translation>오후</translation></message>
+    <message><source>Quota:</source><translation>할당량:</translation></message>
+    <message><source>Remove</source><translation>제거</translation></message>
+    <message><source>Remove From List</source><translation>목록에서 제거</translation></message>
+    <message><source>Remove Link</source><translation>링크 제거</translation></message>
+    <message><source>Schedule</source><translation>예약</translation></message>
+    <message><source>Select a mailbox to add to your favorites.</source><translation>즐겨찾기에 추가할 메일상자를 선택하십시오.</translation></message>
+    <message><source>Send Out of Office replies:</source><translation>부재중 자동 응답 보내기:</translation></message>
+    <message><source>Set a date and time for when Mail should send this message.</source><translation>Mail이 이 메시지를 보낼 날짜와 시간을 설정하십시오.</translation></message>
+    <message><source>Show Messages</source><translation>메시지 보기</translation></message>
+    <message><source>Smart Mailbox Name:</source><translation>스마트 메일상자 이름:</translation></message>
+    <message><source>Starting</source><translation>시작</translation></message>
+    <message><source>To</source><translation>받는 사람</translation></message>
+    <message><source>Total available:</source><translation>사용 가능한 전체 용량:</translation></message>
+    <message><source>Try Later</source><translation>나중에 다시 시도</translation></message>
+    <message><source>Try With Selected Server</source><translation>선택한 서버로 시도</translation></message>
+    <message><source>all</source><translation>모두</translation></message>
+    <message><source>any</source><translation>어느 하나라도</translation></message>
+    <message><source>begins with</source><translation>다음으로 시작</translation></message>
+    <message><source>contains</source><translation>포함</translation></message>
+    <message><source>does not contain</source><translation>포함하지 않음</translation></message>
+    <message><source>ends with</source><translation>다음으로 끝남</translation></message>
+    <message><source>is equal to</source><translation>다음과 같음</translation></message>
+    <message><source>of the following conditions:</source><translation>일치하는 메시지 포함:</translation></message>
 </context>
 </TS>

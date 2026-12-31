@@ -1104,7 +1104,7 @@ Window {
         if (!currentMsg || !currentMsg.id) return;
         const snapshot = Object.assign({}, currentMsg);
         Printing.show({
-            title: snapshot.subject || "Mail Message",
+            title: snapshot.subject || qsTr("Mail Message"),
             make: (file, size) => App.makePrintPdf(snapshot, file, size)
         }, win);
     }
@@ -1368,7 +1368,7 @@ Window {
         const after = MailStore.messageById(id);
         if (!after || String(after.mailbox || "") !== target)
             return false;
-        pushUndo({ kind: "move", label: label || "Move", id: id, from: fromBox, to: target });
+        pushUndo({ kind: "move", label: label || qsTr("Move"), id: id, from: fromBox, to: target });
         if (wasSelected) {
             selectedId = "";
             if (nextId !== "")
@@ -1472,10 +1472,10 @@ Window {
             selectMessage(nextId);
     }
     function archiveSelected() {
-        moveSelectedTo("archive", "Archive");
+        moveSelectedTo("archive", qsTr("Archive"));
     }
     function junkSelected() {
-        moveSelectedTo("junk", "Move to Junk");
+        moveSelectedTo("junk", qsTr("Move to Junk"));
     }
     function toggleReadSelected() {
         if (!currentMsg.id) return;
@@ -1486,7 +1486,7 @@ Window {
         const after = MailStore.messageById(id);
         if (!after || Boolean(after.read) !== nextRead)
             return;
-        pushUndo({ kind: "read", label: nextRead ? "Mark as Read" : "Mark as Unread", id: id, from: prevRead, to: nextRead });
+        pushUndo({ kind: "read", label: nextRead ? qsTr("Mark as Read") : qsTr("Mark as Unread"), id: id, from: prevRead, to: nextRead });
     }
     function toggleFlagSelected() {
         if (!currentMsg.id) return;
@@ -1497,7 +1497,7 @@ Window {
         const after = MailStore.messageById(id);
         if (!after || Boolean(after.flagged) !== nextFlag)
             return;
-        pushUndo({ kind: "flag", label: nextFlag ? "Flag" : "Clear Flag", id: id, from: prevFlag, to: nextFlag });
+        pushUndo({ kind: "flag", label: nextFlag ? qsTr("Flag") : qsTr("Clear Flag"), id: id, from: prevFlag, to: nextFlag });
     }
     function toggleVipSelected() {
         if (!currentMsg.id) return;
@@ -2271,7 +2271,7 @@ Window {
                 // [Compose] floating circle capsule
                 Capsule {
                     x: 12; y: 10; width: 36
-                    TBtn { anchors.centerIn: parent; glyph: "compose"; label: "New Message"; onAct: win.openCompose("", "", "", "") }
+                    TBtn { anchors.centerIn: parent; glyph: "compose"; label: qsTr("New Message"); onAct: win.openCompose("", "", "", "") }
                 }
 
                 // Center action capsules: [Reply | Reply All | Forward], [Archive | Delete | Junk], [Flag]
@@ -2287,9 +2287,9 @@ Window {
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
-                            TBtn { glyph: "reply";    label: "Reply";     on: actionCaps.hasSel; onAct: win.replySelected(false) }
-                            TBtn { glyph: "replyall"; label: "Reply All"; on: actionCaps.hasSel; onAct: win.replySelected(true) }
-                            TBtn { glyph: "forward";  label: "Forward";   on: actionCaps.hasSel; onAct: win.forwardSelected() }
+                            TBtn { glyph: "reply";    label: qsTr("Reply");     on: actionCaps.hasSel; onAct: win.replySelected(false) }
+                            TBtn { glyph: "replyall"; label: qsTr("Reply All"); on: actionCaps.hasSel; onAct: win.replySelected(true) }
+                            TBtn { glyph: "forward";  label: qsTr("Forward");   on: actionCaps.hasSel; onAct: win.forwardSelected() }
                         }
                     }
                     Capsule {
@@ -2297,9 +2297,9 @@ Window {
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
-                            TBtn { glyph: "archive"; label: "Archive"; on: actionCaps.hasSel; onAct: win.archiveSelected() }
-                            TBtn { glyph: "trash";   label: "Delete";  on: actionCaps.hasSel; onAct: win.deleteSelected() }
-                            TBtn { glyph: "junk";    label: "Junk";    on: actionCaps.hasSel; onAct: win.junkSelected() }
+                            TBtn { glyph: "archive"; label: qsTr("Archive"); on: actionCaps.hasSel; onAct: win.archiveSelected() }
+                            TBtn { glyph: "trash";   label: qsTr("Delete");  on: actionCaps.hasSel; onAct: win.deleteSelected() }
+                            TBtn { glyph: "junk";    label: qsTr("Junk");    on: actionCaps.hasSel; onAct: win.junkSelected() }
                         }
                     }
                     Capsule {
@@ -2452,7 +2452,7 @@ Window {
                             spacing: 2
                             Text {
                                 text: {
-                                    const s = win.currentMsg.sender || win.currentMsg.from || "Unknown Sender";
+                                    const s = win.currentMsg.sender || win.currentMsg.from || qsTr("Unknown Sender");
                                     const f = win.currentMsg.from || "";
                                     return (!Prefs.smartAddresses && f !== "" && f !== s) ? (s + " <" + f + ">") : s;
                                 }
@@ -2462,7 +2462,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                text: win.currentMsg.subject || "(No Subject)"
+                                text: win.currentMsg.subject || qsTr("(No Subject)")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                                 color: Look.ink

@@ -1947,7 +1947,7 @@ describe("QML runtime hygiene", () => {
         if (!calcKey.includes("activeFocusOnTab") || !calcKey.includes("Accessible.Button"))
             missing.push("calculator/qml/Key.qml missing FKA or Accessible.Button");
         const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
-        if (!mailWin.includes('label: "New Message"') || !mailWin.includes("tb.activeFocus"))
+        if (!mailWin.includes('label: qsTr("New Message")') || !mailWin.includes("tb.activeFocus"))
             missing.push("mail/qml/MailWindow.qml missing toolbar TBtn FKA");
         const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
         if (!msgWin.includes("unreadFilterBtn.activeFocus") || !msgWin.includes("Search Messages"))

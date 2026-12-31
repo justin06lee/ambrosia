@@ -14,7 +14,7 @@ PreferencesWindow {
     id: settings
 
     wide: tabs[current]?.wide ?? 537
-    title: tabs[current]?.title ?? "Settings"
+    title: tabs[current]?.title ?? qsTr("Settings")
     hairline: dark ? "#383636" : "#e5e5e5"
     accent: Look.red
     iconScale: 0.85
@@ -66,7 +66,7 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.groundPopup
                 textInset: 31
-                items: [{ text: "Calendar", value: "calendar" }]
+                items: [{ text: qsTr("Calendar"), value: "calendar" }]
                 current: "calendar"
                 // Mini Calendar app icon inside the popup.
                 Rectangle {
@@ -106,7 +106,7 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [
-                    { text: "System Setting (" + Logic.localeWeekday(App.firstWeekday, "long") + ")", value: -1 },
+                    { text: qsTr("System Setting (%1)").arg(Logic.localeWeekday(App.firstWeekday, "long")), value: -1 },
                     {},
                     { text: Logic.localeWeekday(0, "long"), value: 0 },
                     { text: Logic.localeWeekday(1, "long"), value: 1 },
@@ -183,7 +183,7 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [5, 6, 7, 8, 9, 10, 11, 12].map(hour => ({
-                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : hour + ":00 AM", value: hour }))
+                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? qsTr("Noon") : qsTr("%1:00 AM").arg(hour), value: hour }))
                 current: Prefs.dayStart
                 onChosen: (value) => Prefs.dayStart = value
             }
@@ -194,7 +194,7 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].map(hour => ({
-                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : (hour - 12) + ":00 PM", value: hour }))
+                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? qsTr("Noon") : qsTr("%1:00 PM").arg(hour - 12), value: hour }))
                 current: Prefs.dayEnd
                 onChosen: (value) => Prefs.dayEnd = value
             }
@@ -225,7 +225,7 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [15, 30, 45, 60, 90, 120].map(minutes => ({
-                    text: minutes === 60 ? "1 hour" : minutes === 120 ? "2 hours" : minutes + " minutes", value: minutes }))
+                    text: minutes === 60 ? qsTr("1 hour") : minutes === 120 ? qsTr("2 hours") : qsTr("%1 minutes").arg(minutes), value: minutes }))
                 current: Prefs.duration
                 onChosen: (value) => Prefs.duration = value
             }
@@ -292,7 +292,7 @@ PreferencesWindow {
             HelpCircle {
                 anchors.right: parent.right; anchors.rightMargin: 20; y: 513.5
                 helpTitle: qsTr("General Calendar Settings")
-                helpBody: "Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear."
+                helpBody: qsTr("Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear.")
             }
         }
     }
@@ -367,7 +367,7 @@ PreferencesWindow {
             HelpCircle {
                 anchors.right: parent.right; anchors.rightMargin: 20; y: 244
                 helpTitle: qsTr("Calendar Accounts")
-                helpBody: "Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu."
+                helpBody: qsTr("Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu.")
             }
         }
     }
@@ -496,7 +496,7 @@ PreferencesWindow {
             HelpCircle {
                 anchors.right: parent.right; anchors.rightMargin: 20; y: 346.5
                 helpTitle: qsTr("Calendar Alerts")
-                helpBody: "Set default reminder times for timed events, all-day events, and birthdays."
+                helpBody: qsTr("Set default reminder times for timed events, all-day events, and birthdays.")
             }
         }
     }
@@ -673,7 +673,7 @@ PreferencesWindow {
             HelpCircle {
                 anchors.right: parent.right; anchors.rightMargin: 20; y: 301.5
                 helpTitle: qsTr("Advanced Calendar Settings")
-                helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
+                helpBody: qsTr("Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view.")
             }
         }
     }

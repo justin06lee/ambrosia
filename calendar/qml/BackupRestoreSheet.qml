@@ -161,7 +161,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

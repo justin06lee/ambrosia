@@ -100,7 +100,7 @@ Item {
             visible: card.items.length === 0
             x: 16
             y: 50 + (box.rowHeight - height) / 2
-            text: "No Events"
+            text: qsTr("No Events")
             color: Look.second
         }
         ListView {

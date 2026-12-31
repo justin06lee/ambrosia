@@ -241,7 +241,7 @@ Item {
 
         // === Section 1: Photos ===
         Text {
-            x: 31; y: 20.5; text: "Photos"
+            x: 31; y: 20.5; text: qsTr("Photos")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering

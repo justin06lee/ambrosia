@@ -329,7 +329,7 @@ PreferencesWindow {
                         height: 36
                         Label13 {
                             anchors.left: parent.left; anchors.leftMargin: 10; y: 4
-                            text: modelData.name || modelData.email || "Account"
+                            text: modelData.name || modelData.email || qsTr("Account")
                             font.weight: 500
                         }
                         Caption11 {

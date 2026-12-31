@@ -232,7 +232,7 @@ Item {
             Text {
                 x: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
-                text: "Send Out of Office replies:"
+                text: qsTr("Send Out of Office replies:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkInk
@@ -309,7 +309,7 @@ Item {
         Text {
             x: 20; y: 49; height: 22
             verticalAlignment: Text.AlignVCenter
-            text: "Starting"
+            text: qsTr("Starting")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
@@ -353,7 +353,7 @@ Item {
         Text {
             x: 236; y: 49; height: 22
             verticalAlignment: Text.AlignVCenter
-            text: "Ending"
+            text: qsTr("Ending")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
@@ -397,7 +397,7 @@ Item {
         // Internal Reply section
         Text {
             x: 20; y: 78.5; width: 140
-            text: "Internal Reply:"
+            text: qsTr("Internal Reply:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -433,7 +433,7 @@ Item {
         // External Reply section
         Text {
             x: 20; y: 258; width: 140
-            text: "External Reply:"
+            text: qsTr("External Reply:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk

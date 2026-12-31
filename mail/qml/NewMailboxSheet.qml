@@ -147,7 +147,7 @@ Item {
         // Title: "New Mailbox" (x=92, y=20.5, 13 pt Bold)
         Text {
             x: 92; y: 20.5
-            text: "New Mailbox"
+            text: qsTr("New Mailbox")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
@@ -176,7 +176,7 @@ Item {
         Text {
             x: 20; y: 110.5; width: 64
             horizontalAlignment: Text.AlignRight
-            text: "Location:"
+            text: qsTr("Location:")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
@@ -297,7 +297,7 @@ Item {
         Text {
             x: 20; y: 143.5; width: 63.5
             horizontalAlignment: Text.AlignRight
-            text: "Name:"
+            text: qsTr("Name:")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
@@ -391,7 +391,7 @@ Item {
             border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
-                text: "Create a local mailbox on your computer or inside an IMAP account."
+                text: qsTr("Create a local mailbox on your computer or inside an IMAP account.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10
                 color: sheet.bodyInk
@@ -415,7 +415,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -449,7 +449,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canCreate) ? 500 : 400

@@ -123,7 +123,7 @@ Item {
             y: 45
             width: 400
             height: 14
-            text: "This calendar automatically displays scheduled reminders."
+            text: qsTr("This calendar automatically displays scheduled reminders.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -145,7 +145,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.matchNib ? "Open Reminders..." : "Open Reminders…"
+                text: sheet.matchNib ? "Open Reminders..." : qsTr("Open Reminders…")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -176,7 +176,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.defaultInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

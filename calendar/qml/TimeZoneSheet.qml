@@ -168,7 +168,7 @@ Item {
         // Bold heading (x=20, y=17.5, 13 pt Bold)
         Text {
             x: 20; y: 17.5; width: 652
-            text: "Select a new time zone."
+            text: qsTr("Select a new time zone.")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -178,7 +178,7 @@ Item {
         // Instruction subtitle (x=20, y=41.5, 11 pt Regular)
         Text {
             x: 20; y: 41.5; width: 652
-            text: "Click your part of the world, and then choose a city from the pop-up menu."
+            text: qsTr("Click your part of the world, and then choose a city from the pop-up menu.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
@@ -257,7 +257,7 @@ Item {
         Text {
             x: 132.5; y: 316.5; width: 79.5
             horizontalAlignment: Text.AlignRight
-            text: "Time zone:"
+            text: qsTr("Time zone:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -277,7 +277,7 @@ Item {
         Text {
             x: 132.5; y: 340.5; width: 79.5
             horizontalAlignment: Text.AlignRight
-            text: "Closest city:"
+            text: qsTr("Closest city:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -433,7 +433,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -450,7 +450,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })

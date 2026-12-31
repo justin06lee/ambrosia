@@ -955,6 +955,7 @@ Item {
                     }
                     Label {
                         visible: inviteeField.text === ""
+                        anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Add Invitees")
                         font.pixelSize: 12
@@ -1069,6 +1070,7 @@ Item {
                 }
                 Label {
                     visible: notesField.text === ""
+                    anchors.left: parent.left
                     text: qsTr("Add Notes")
                     font.pixelSize: 12
                     color: Look.faint

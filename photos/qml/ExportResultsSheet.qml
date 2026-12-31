@@ -157,7 +157,7 @@ Item {
                     y: 0
                     width: 145
                     height: 27
-                    text: "Filenames"
+                    text: qsTr("Filenames")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -181,7 +181,7 @@ Item {
                     y: 0
                     width: parent.width - 170
                     height: 27
-                    text: "Errors"
+                    text: qsTr("Errors")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -300,7 +300,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

@@ -22,8 +22,20 @@ Item {
     property string matchMode: "any"
     property bool matchMenuOpen: false
     property int _openPopups: 0
-    readonly property var fieldOptions: ["From", "To", "Subject", "Entire Message", "Date Received"]
-    readonly property var opOptions: ["contains", "does not contain", "begins with", "ends with", "is equal to"]
+    readonly property var fieldOptions: [
+        { text: qsTr("From"), value: "From" },
+        { text: qsTr("To"), value: "To" },
+        { text: qsTr("Subject"), value: "Subject" },
+        { text: qsTr("Entire Message"), value: "Entire Message" },
+        { text: qsTr("Date Received"), value: "Date Received" }
+    ]
+    readonly property var opOptions: [
+        { text: qsTr("contains"), value: "contains" },
+        { text: qsTr("does not contain"), value: "does not contain" },
+        { text: qsTr("begins with"), value: "begins with" },
+        { text: qsTr("ends with"), value: "ends with" },
+        { text: qsTr("is equal to"), value: "is equal to" }
+    ]
     property bool includeTrash: false
     property bool includeSent: false
     property var rules: [{ field: "From", op: "contains", value: "" }]
@@ -207,8 +219,11 @@ Item {
 
         // "Smart Mailbox Name:" label (x=20, y=24.5, 13 pt Regular)
         Text {
-            x: 20; y: 24.5
-            text: "Smart Mailbox Name:"
+            id: smartNameLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 24.5
+            text: qsTr("Smart Mailbox Name:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -219,7 +234,11 @@ Item {
 
         // Smart Mailbox Name field (x=156.5, y=19, w=471.5, h=26, r=7.5)
         Rectangle {
-            x: 156.5; y: 19; width: 471.5; height: 26; radius: 7.5
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(156.5, smartNameLabel.implicitWidth + 28)
+            anchors.right: parent.right
+            anchors.rightMargin: 19
+            y: 19; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -230,6 +249,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -269,44 +289,53 @@ Item {
             }
         }
 
-        // "Contains messages that match" (x=20, y=60.5)
-        Text {
-            x: 20; y: 60.5
-            text: "Contains messages that match"
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.weight: 400
-            font.variableAxes: ({ opsz: 13 })
-            color: sheet.ink
-            renderType: Text.NativeRendering
-        }
+        // "Contains messages that match [any|all] of the following conditions:" (x=20, y=56)
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 56
+            spacing: 8
 
-        // [any | all] pop-up (x=215, y=56, w=69, h=24, r=7)
-        PopupButton {
-            id: matchBtn
-            objectName: "mailSmartMatchPopup"
-            x: 215; y: 56; width: 69; height: 24; radius: 7
-            dark: sheet.dark
-            fillColor: sheet.btnFace
-            pressedColor: sheet.btnPressed
-            inkColor: sheet.bodyInk
-            accessibleLabel: "Match mode"
-            items: ["any", "all"]
-            current: sheet.matchMode
-            onChosen: (v) => sheet.matchMode = v
-            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
-        }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Contains messages that match")
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
 
-        // "of the following conditions:" (x=292, y=60.5)
-        Text {
-            x: 292; y: 60.5
-            text: "of the following conditions:"
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.weight: 400
-            font.variableAxes: ({ opsz: 13 })
-            color: sheet.ink
-            renderType: Text.NativeRendering
+            PopupButton {
+                id: matchBtn
+                objectName: "mailSmartMatchPopup"
+                width: sheet.matchNib ? 69 : 116; height: 24; radius: 7
+                anchors.verticalCenter: parent.verticalCenter
+                dark: sheet.dark
+                fillColor: sheet.btnFace
+                pressedColor: sheet.btnPressed
+                inkColor: sheet.bodyInk
+                accessibleLabel: "Match mode"
+                items: [
+                    { text: qsTr("any"), value: "any" },
+                    { text: qsTr("all"), value: "all" }
+                ]
+                current: sheet.matchMode
+                onChosen: (v) => sheet.matchMode = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("of the following conditions:")
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
         }
 
         // Bordered conditions box (x=20, y=92, w=607, h=28 + extraRowsHeight)
@@ -462,7 +491,8 @@ Item {
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
 
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left
+                y: 0; width: 16; height: 16; radius: 4.5
                 color: parent.checked ? "#017aff" : sheet.chkFill
                 Rectangle {
                     visible: parent.parent.activeFocus
@@ -491,7 +521,8 @@ Item {
             }
 
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: parent.label
@@ -512,8 +543,10 @@ Item {
         // Include messages from Trash (x=20, y=132)
         SheetCheck {
             objectName: "mailSmartTrashCheck"
-            x: 20; y: 132 + sheet.extraRowsHeight
-            label: "Include messages from Trash"
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 132 + sheet.extraRowsHeight
+            label: qsTr("Include messages from Trash")
             checked: sheet.includeTrash
             onToggled: sheet.includeTrash = !sheet.includeTrash
         }
@@ -521,8 +554,10 @@ Item {
         // Include messages from Sent (x=20, y=154)
         SheetCheck {
             objectName: "mailSmartSentCheck"
-            x: 20; y: 154 + sheet.extraRowsHeight
-            label: "Include messages from Sent"
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 154 + sheet.extraRowsHeight
+            label: qsTr("Include messages from Sent")
             checked: sheet.includeSent
             onToggled: sheet.includeSent = !sheet.includeSent
         }
@@ -531,7 +566,9 @@ Item {
         Rectangle {
             id: cancelBtn
             objectName: "mailSmartCancelBtn"
-            x: 475; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 102
+            y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -549,7 +586,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -568,7 +605,9 @@ Item {
         Rectangle {
             id: okBtn
             objectName: "mailSmartOkBtn"
-            x: 557; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
             enabled: sheet.canConfirm
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
@@ -589,7 +628,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400
