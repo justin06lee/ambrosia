@@ -66,7 +66,8 @@ Sheet {
     }
 
     side: Column {
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
         y: 10
         width: parent.width - 20
         Repeater {
@@ -87,16 +88,19 @@ Sheet {
                 color: chosen ? Look.accentBlue : "transparent"
                 PaneIcon {
                     visible: entry.network
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     size: 28
                     glyph: sheet.glyph
                     tint: sheet.tint
                 }
                 Label {
-                    x: entry.network ? 40 : 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: entry.network ? 40 : 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: entry.network ? 8 : (parent.height - height) / 2
-                    width: parent.width - x - 6
                     elide: Text.ElideRight
                     text: entry.network ? (sheet.name || (sheet.shown.ssid ?? "")) : entry.modelData.name
                     font.weight: entry.network ? 600 : 400
@@ -104,7 +108,8 @@ Sheet {
                 }
                 Rectangle {
                     visible: entry.network
-                    x: 41
+                    anchors.left: parent.left
+                    anchors.leftMargin: 41
                     y: 29
                     width: 8.5
                     height: width
@@ -113,8 +118,12 @@ Sheet {
                 }
                 Label {
                     visible: entry.network
-                    x: 53.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 53.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: 25.5
+                    elide: Text.ElideRight
                     style: Theme.text.caption
                     text: sheet.inUse ? qsTr("Connected") : qsTr("Not Connected")
                     color: entry.chosen ? Theme.accent.fg : Theme.color.label.secondary

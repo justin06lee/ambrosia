@@ -1379,5 +1379,313 @@ Double-tap three fingers and drag to change zoom</source><translation>세 손가
     <message><source>Inactive (%1)</source><translation>비활성(%1)</translation></message>
     <message><source>Not available (no firewall service installed)</source><translation>사용할 수 없음(설치된 방화벽 서비스 없음)</translation></message>
     <message><source>Require administrator password for system-wide settings</source><translation>시스템 전체 설정에 관리자 암호 요구</translation></message>
+    <message>
+        <source>Controls</source>
+        <translation>제어기</translation>
+    </message>
+    <message>
+        <source>Bluetooth Hardware is Off</source>
+        <translation>Bluetooth 하드웨어가 꺼져 있음</translation>
+    </message>
+    <message>
+        <source>In order to use this application, the Bluetooth hardware must be on.
+Do you want to turn it on?</source>
+        <translation>이 응용 프로그램을 사용하려면 Bluetooth 하드웨어가 켜져 있어야 합니다.
+켜시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Leave Bluetooth Off</source>
+        <translation>Bluetooth 끄기 유지</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth On</source>
+        <translation>Bluetooth 켜기</translation>
+    </message>
+    <message>
+        <source>No Bluetooth Hardware Found</source>
+        <translation>Bluetooth 하드웨어를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>In order to use this application, you must have a Bluetooth module.  Please verify that your Bluetooth hardware is properly attached to the computer.</source>
+        <translation>이 응용 프로그램을 사용하려면 Bluetooth 모듈이 필요합니다. Bluetooth 하드웨어가 컴퓨터에 올바르게 연결되어 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>The remote device requires a passkey in order to establish a secure connection. Please provide the passkey below and click Continue to complete the connection. Otherwise, click Cancel to reject the connection.</source>
+        <translation>보안 연결을 설정하려면 원격 기기에 암호 키가 필요합니다. 아래에 암호 키를 입력하고 계속을 클릭하여 연결을 완료하십시오. 그렇지 않으면 취소를 클릭하여 연결을 거부하십시오.</translation>
+    </message>
+    <message>
+        <source>Passkey:</source>
+        <translation>암호 키:</translation>
+    </message>
+    <message>
+        <source>If you're not sure what passkey to use, see the documentation that came with the device.</source>
+        <translation>사용할 암호 키를 잘 모를 경우 기기와 함께 제공된 설명서를 참조하십시오.</translation>
+    </message>
+    <message>
+        <source>Last Accessed</source>
+        <translation>마지막 접근일</translation>
+    </message>
+    <message>
+        <source>Set date and time automatically:</source>
+        <translation>날짜 및 시간 자동 설정:</translation>
+    </message>
+    <message>
+        <source>Today's Date</source>
+        <translation>오늘 날짜</translation>
+    </message>
+    <message>
+        <source>Current Time</source>
+        <translation>현재 시간</translation>
+    </message>
+    <message>
+        <source>Revert</source>
+        <translation>복귀</translation>
+    </message>
+    <message>
+        <source>To set date and time formats, use Language &amp; Region preferences.</source>
+        <translation>날짜 및 시간 포맷을 설정하려면 언어 및 지역 설정을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Open Language &amp; Region...</source>
+        <translation>언어 및 지역 열기...</translation>
+    </message>
+    <message>
+        <source>Select a preferred language to add</source>
+        <translation>추가할 선호 언어 선택</translation>
+    </message>
+    <message>
+        <source>Printer Sharing allows other people to use printers connected to
+this computer.</source>
+        <translation>프린터 공유를 사용하면 다른 사람이 이 컴퓨터에 연결된
+프린터를 사용할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Open Printers &amp; Scanners Settings...</source>
+        <translation>프린터 및 스캐너 설정 열기...</translation>
+    </message>
+    <message>
+        <source>Printers:</source>
+        <translation>프린터:</translation>
+    </message>
+    <message>
+        <source>Users:</source>
+        <translation>사용자:</translation>
+    </message>
+    <message>
+        <source>Location:</source>
+        <translation>위치:</translation>
+    </message>
+    <message>
+        <source>Service Order:</source>
+        <translation>서비스 순서:</translation>
+    </message>
+    <message>
+        <source>Drag services to change order.</source>
+        <translation>순서를 변경하려면 서비스를 드래그하십시오.</translation>
+    </message>
+    <message>
+        <source>Enter a lock screen message…</source>
+        <translation>잠금 화면 메시지 입력…</translation>
+    </message>
+    <message>
+        <source>Message:</source>
+        <translation>메시지:</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>무작위</translation>
+    </message>
+    <message>
+        <source>Memorable</source>
+        <translation>기억하기 쉬움</translation>
+    </message>
+    <message>
+        <source>Letters &amp; Numbers</source>
+        <translation>문자 및 숫자</translation>
+    </message>
+    <message>
+        <source>Numbers Only</source>
+        <translation>숫자만</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>수동</translation>
+    </message>
+    <message>
+        <source>Click the arrow to generate a strong password.</source>
+        <translation>강력한 암호를 생성하려면 화살표를 클릭하십시오.</translation>
+    </message>
+    <message>
+        <source>Longer passwords are harder to guess.</source>
+        <translation>길이가 긴 암호는 추측하기 어렵습니다.</translation>
+    </message>
+    <message>
+        <source>Mix letters, numbers, and symbols.</source>
+        <translation>문자, 숫자 및 기호를 조합하십시오.</translation>
+    </message>
+    <message>
+        <source>Strong password.</source>
+        <translation>강력한 암호입니다.</translation>
+    </message>
+    <message>
+        <source>Fair password — try making it longer.</source>
+        <translation>보통 수준의 암호입니다 — 더 길게 만들어 보십시오.</translation>
+    </message>
+    <message>
+        <source>Weak password — increase length or change type.</source>
+        <translation>약한 암호입니다 — 길이를 늘리거나 유형을 변경하십시오.</translation>
+    </message>
+    <message>
+        <source>Length: %1 characters · ~%2 bits (%3).</source>
+        <translation>길이: %1자 · 약 %2비트(%3).</translation>
+    </message>
+    <message>
+        <source>Press Return to use this password.</source>
+        <translation>이 암호를 사용하려면 Return 키를 누르십시오.</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>유형:</translation>
+    </message>
+    <message>
+        <source>Suggestion:</source>
+        <translation>제안:</translation>
+    </message>
+    <message>
+        <source>Length:</source>
+        <translation>길이:</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>품질:</translation>
+    </message>
+    <message>
+        <source>Tips:</source>
+        <translation>팁:</translation>
+    </message>
+    <message>
+        <source>Resetting the account password doesn’t reset the password
+for the user’s “login” keychain.</source>
+        <translation>계정 암호를 재설정해도 사용자의 ‘로그인’ 키체인
+암호는 재설정되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>To reset the password for the “login” keychain, use Keychain Access,
+located in the Utilities folder.</source>
+        <translation>‘로그인’ 키체인의 암호를 재설정하려면 유틸리티 폴더에 있는
+키체인 접근을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>New Password:</source>
+        <translation>새로운 암호:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>확인:</translation>
+    </message>
+    <message>
+        <source>Password Hint:</source>
+        <translation>암호 힌트:</translation>
+    </message>
+    <message>
+        <source>(Recommended)</source>
+        <translation>(권장)</translation>
+    </message>
+    <message>
+        <source>Browse using language and select an input source to add</source>
+        <translation>언어로 탐색하여 추가할 입력 소스 선택</translation>
+    </message>
+    <message>
+        <source>Layout code: %1</source>
+        <translation>레이아웃 코드: %1</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>위치</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>모델</translation>
+    </message>
+    <message>
+        <source>Device Name</source>
+        <translation>기기 이름</translation>
+    </message>
+    <message>
+        <source>Open Printer Utility</source>
+        <translation>프린터 유틸리티 열기</translation>
+    </message>
+    <message>
+        <source>Clean Print Heads</source>
+        <translation>프린트 헤드 청소</translation>
+    </message>
+    <message>
+        <source>Use:</source>
+        <translation>사용:</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>주소:</translation>
+    </message>
+    <message>
+        <source>Enter host name or IP address.</source>
+        <translation>호스트 이름 또는 IP 주소를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Protocol:</source>
+        <translation>프로토콜:</translation>
+    </message>
+    <message>
+        <source>Queue:</source>
+        <translation>대기열:</translation>
+    </message>
+    <message>
+        <source>Leave blank for default queue.</source>
+        <translation>기본 대기열을 사용하려면 비워 두십시오.</translation>
+    </message>
+    <message>
+        <source>Select a Shortcut to run:</source>
+        <translation>실행할 단축어 선택:</translation>
+    </message>
+    <message>
+        <source>Voice:</source>
+        <translation>음성:</translation>
+    </message>
+    <message>
+        <source>Use System Voice</source>
+        <translation>시스템 음성 사용</translation>
+    </message>
+    <message>
+        <source>Use custom rate</source>
+        <translation>사용자 지정 속도 사용</translation>
+    </message>
+    <message>
+        <source>Use custom volume</source>
+        <translation>사용자 지정 음량 사용</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>재생</translation>
+    </message>
+    <message>
+        <source>Press the Option key five times to toggle Mouse Keys</source>
+        <translation>Option 키를 5번 눌러 마우스 키 켜기/끄기</translation>
+    </message>
+    <message>
+        <source>Ignore built-in trackpad when Mouse Keys is on</source>
+        <translation>마우스 키가 켜져 있을 때 내장 트랙패드 무시</translation>
+    </message>
+    <message>
+        <source>Initial Delay:</source>
+        <translation>초기 지연:</translation>
+    </message>
+    <message>
+        <source>Maximum Speed:</source>
+        <translation>최고 속도:</translation>
+    </message>
+    <message>
+        <source>Test Screen Flash</source>
+        <translation>화면 깜박임 테스트</translation>
+    </message>
 </context>
 </TS>

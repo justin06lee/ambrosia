@@ -35,7 +35,8 @@ Item {
     }
 
     Text {
-        x: 28
+        anchors.left: parent.left
+        anchors.leftMargin: 28
         y: 0
         height: 16
         verticalAlignment: Text.AlignVCenter
@@ -46,9 +47,13 @@ Item {
     }
 
     Text {
-        x: 8
+        anchors.left: parent.left
+        anchors.leftMargin: 8
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         y: 24
-        text: "Printer Sharing allows other people to use printers connected to\nthis computer."
+        wrapMode: Text.WordWrap
+        text: qsTr("Printer Sharing allows other people to use printers connected to\nthis computer.")
         font.family: Theme.uiFont
         font.pixelSize: 11
         lineHeight: 14
@@ -57,7 +62,8 @@ Item {
     }
 
     Rectangle {
-        x: 174.5
+        anchors.left: parent.left
+        anchors.leftMargin: 174.5
         y: 65
         width: 244.5
         height: 24
@@ -66,7 +72,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Open Printers & Scanners Settings..."
+            text: qsTr("Open Printers & Scanners Settings...")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
@@ -81,18 +87,20 @@ Item {
     }
 
     Text {
-        x: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 6
         y: 95
         height: 16
         verticalAlignment: Text.AlignVCenter
-        text: "Printers:"
+        text: qsTr("Printers:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.primaryText
     }
 
     Rectangle {
-        x: 5
+        anchors.left: parent.left
+        anchors.leftMargin: 5
         y: 117
         width: 162
         height: 139
@@ -117,7 +125,8 @@ Item {
                 height: 22
                 Rectangle {
                     visible: pRow.isObj
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12; height: 12; radius: 3
                     color: pRow.pShared ? Theme.accent.bg : (root.dark ? "#3a3939" : "#e6e6e6")
@@ -129,8 +138,10 @@ Item {
                     }
                 }
                 Text {
-                    x: pRow.isObj ? 24 : 8
-                    width: parent.width - x - 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: pRow.isObj ? 24 : 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     text: pRow.pTitle
                     elide: Text.ElideRight
@@ -150,18 +161,20 @@ Item {
     }
 
     Text {
-        x: 177
+        anchors.left: parent.left
+        anchors.leftMargin: 177
         y: 95
         height: 16
         verticalAlignment: Text.AlignVCenter
-        text: "Users:"
+        text: qsTr("Users:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.primaryText
     }
 
     Rectangle {
-        x: 176
+        anchors.left: parent.left
+        anchors.leftMargin: 176
         y: 117
         width: 242
         height: 139
@@ -178,8 +191,10 @@ Item {
                 width: ListView.view.width
                 height: 22
                 Text {
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData
@@ -194,9 +209,11 @@ Item {
     Text {
         objectName: "printerSharingErrorLabel"
         visible: root.errorText !== ""
-        x: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 6
+        anchors.right: parent.right
+        anchors.rightMargin: 6
         y: 263
-        width: root.width - 12
         elide: Text.ElideRight
         text: root.errorText
         font.family: Theme.uiFont

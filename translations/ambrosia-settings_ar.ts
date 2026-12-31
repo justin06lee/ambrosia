@@ -1375,5 +1375,313 @@ Double-tap three fingers and drag to change zoom</source><translation>الضغط
     <message><source>Inactive (%1)</source><translation>غير نشط (%1)</translation></message>
     <message><source>Not available (no firewall service installed)</source><translation>غير متوفر (لم يتم تثبيت خدمة جدار حماية)</translation></message>
     <message><source>Require administrator password for system-wide settings</source><translation>طلب كلمة سر المسؤول لإعدادات النظام بالكامل</translation></message>
+    <message>
+        <source>Controls</source>
+        <translation>عناصر التحكم</translation>
+    </message>
+    <message>
+        <source>Bluetooth Hardware is Off</source>
+        <translation>جهاز Bluetooth متوقف</translation>
+    </message>
+    <message>
+        <source>In order to use this application, the Bluetooth hardware must be on.
+Do you want to turn it on?</source>
+        <translation>لاستخدام هذا التطبيق، يجب تشغيل جهاز Bluetooth.
+هل تريد تشغيله؟</translation>
+    </message>
+    <message>
+        <source>Leave Bluetooth Off</source>
+        <translation>ترك Bluetooth متوقفًا</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth On</source>
+        <translation>تشغيل Bluetooth</translation>
+    </message>
+    <message>
+        <source>No Bluetooth Hardware Found</source>
+        <translation>لم يتم العثور على جهاز Bluetooth</translation>
+    </message>
+    <message>
+        <source>In order to use this application, you must have a Bluetooth module.  Please verify that your Bluetooth hardware is properly attached to the computer.</source>
+        <translation>لاستخدام هذا التطبيق، يجب توفر وحدة Bluetooth. يرجى التحقق من توصيل جهاز Bluetooth بالكمبيوتر بشكل صحيح.</translation>
+    </message>
+    <message>
+        <source>The remote device requires a passkey in order to establish a secure connection. Please provide the passkey below and click Continue to complete the connection. Otherwise, click Cancel to reject the connection.</source>
+        <translation>يتطلب الجهاز البعيد مفتاح مرور لإنشاء اتصال آمن. يرجى إدخال مفتاح المرور أدناه والنقر على متابعة لإكمال الاتصال. وإلا فانقر على إلغاء لرفض الاتصال.</translation>
+    </message>
+    <message>
+        <source>Passkey:</source>
+        <translation>مفتاح المرور:</translation>
+    </message>
+    <message>
+        <source>If you're not sure what passkey to use, see the documentation that came with the device.</source>
+        <translation>إذا لم تكن متأكدًا من مفتاح المرور المطلوب، فراجع الوثائق المرفقة بالجهاز.</translation>
+    </message>
+    <message>
+        <source>Last Accessed</source>
+        <translation>آخر وصول</translation>
+    </message>
+    <message>
+        <source>Set date and time automatically:</source>
+        <translation>تعيين التاريخ والوقت تلقائيًا:</translation>
+    </message>
+    <message>
+        <source>Today's Date</source>
+        <translation>تاريخ اليوم</translation>
+    </message>
+    <message>
+        <source>Current Time</source>
+        <translation>الوقت الحالي</translation>
+    </message>
+    <message>
+        <source>Revert</source>
+        <translation>الرجوع</translation>
+    </message>
+    <message>
+        <source>To set date and time formats, use Language &amp; Region preferences.</source>
+        <translation>لتعيين تنسيقات التاريخ والوقت، استخدم إعدادات اللغة والمنطقة.</translation>
+    </message>
+    <message>
+        <source>Open Language &amp; Region...</source>
+        <translation>فتح اللغة والمنطقة...</translation>
+    </message>
+    <message>
+        <source>Select a preferred language to add</source>
+        <translation>اختر لغة مفضلة لإضافتها</translation>
+    </message>
+    <message>
+        <source>Printer Sharing allows other people to use printers connected to
+this computer.</source>
+        <translation>تسمح مشاركة الطابعة للآخرين باستخدام الطابعات المتصلة
+بهذا الكمبيوتر.</translation>
+    </message>
+    <message>
+        <source>Open Printers &amp; Scanners Settings...</source>
+        <translation>فتح إعدادات الطابعات والماسحات الضوئية...</translation>
+    </message>
+    <message>
+        <source>Printers:</source>
+        <translation>الطابعات:</translation>
+    </message>
+    <message>
+        <source>Users:</source>
+        <translation>المستخدمون:</translation>
+    </message>
+    <message>
+        <source>Location:</source>
+        <translation>الموقع:</translation>
+    </message>
+    <message>
+        <source>Service Order:</source>
+        <translation>ترتيب الخدمة:</translation>
+    </message>
+    <message>
+        <source>Drag services to change order.</source>
+        <translation>اسحب الخدمات لتغيير الترتيب.</translation>
+    </message>
+    <message>
+        <source>Enter a lock screen message…</source>
+        <translation>أدخل رسالة شاشة القفل…</translation>
+    </message>
+    <message>
+        <source>Message:</source>
+        <translation>الرسالة:</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>عشوائية</translation>
+    </message>
+    <message>
+        <source>Memorable</source>
+        <translation>سهلة التذكر</translation>
+    </message>
+    <message>
+        <source>Letters &amp; Numbers</source>
+        <translation>أحرف وأرقام</translation>
+    </message>
+    <message>
+        <source>Numbers Only</source>
+        <translation>أرقام فقط</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>يدوي</translation>
+    </message>
+    <message>
+        <source>Click the arrow to generate a strong password.</source>
+        <translation>انقر على السهم لإنشاء كلمة سر قوية.</translation>
+    </message>
+    <message>
+        <source>Longer passwords are harder to guess.</source>
+        <translation>كلمات السر الأطول أصعب في التخمين.</translation>
+    </message>
+    <message>
+        <source>Mix letters, numbers, and symbols.</source>
+        <translation>امزج الأحرف والأرقام والرموز.</translation>
+    </message>
+    <message>
+        <source>Strong password.</source>
+        <translation>كلمة سر قوية.</translation>
+    </message>
+    <message>
+        <source>Fair password — try making it longer.</source>
+        <translation>كلمة سر متوسطة — حاول جعلها أطول.</translation>
+    </message>
+    <message>
+        <source>Weak password — increase length or change type.</source>
+        <translation>كلمة سر ضعيفة — زد الطول أو غيّر النوع.</translation>
+    </message>
+    <message>
+        <source>Length: %1 characters · ~%2 bits (%3).</source>
+        <translation>الطول: %1 حرف · ~%2 بت (%3).</translation>
+    </message>
+    <message>
+        <source>Press Return to use this password.</source>
+        <translation>اضغط على Return لاستخدام كلمة السر هذه.</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>النوع:</translation>
+    </message>
+    <message>
+        <source>Suggestion:</source>
+        <translation>الاقتراح:</translation>
+    </message>
+    <message>
+        <source>Length:</source>
+        <translation>الطول:</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>الجودة:</translation>
+    </message>
+    <message>
+        <source>Tips:</source>
+        <translation>تلميحات:</translation>
+    </message>
+    <message>
+        <source>Resetting the account password doesn’t reset the password
+for the user’s “login” keychain.</source>
+        <translation>إعادة تعيين كلمة سر الحساب لا تعيد تعيين كلمة السر
+لسلسلة مفاتيح "تسجيل الدخول" الخاصة بالمستخدم.</translation>
+    </message>
+    <message>
+        <source>To reset the password for the “login” keychain, use Keychain Access,
+located in the Utilities folder.</source>
+        <translation>لإعادة تعيين كلمة سر سلسلة مفاتيح "تسجيل الدخول"، استخدم الوصول إلى سلسلة المفاتيح،
+الموجود في مجلد الأدوات المساعدة.</translation>
+    </message>
+    <message>
+        <source>New Password:</source>
+        <translation>كلمة السر الجديدة:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>التحقق:</translation>
+    </message>
+    <message>
+        <source>Password Hint:</source>
+        <translation>تلميح كلمة السر:</translation>
+    </message>
+    <message>
+        <source>(Recommended)</source>
+        <translation>(موصى به)</translation>
+    </message>
+    <message>
+        <source>Browse using language and select an input source to add</source>
+        <translation>تصفح حسب اللغة واختر مصدر إدخال لإضافته</translation>
+    </message>
+    <message>
+        <source>Layout code: %1</source>
+        <translation>رمز التخطيط: %1</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>الموقع</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>الطراز</translation>
+    </message>
+    <message>
+        <source>Device Name</source>
+        <translation>اسم الجهاز</translation>
+    </message>
+    <message>
+        <source>Open Printer Utility</source>
+        <translation>فتح أداة الطابعة</translation>
+    </message>
+    <message>
+        <source>Clean Print Heads</source>
+        <translation>تنظيف رؤوس الطباعة</translation>
+    </message>
+    <message>
+        <source>Use:</source>
+        <translation>استخدام:</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>العنوان:</translation>
+    </message>
+    <message>
+        <source>Enter host name or IP address.</source>
+        <translation>أدخل اسم المضيف أو عنوان IP.</translation>
+    </message>
+    <message>
+        <source>Protocol:</source>
+        <translation>البروتوكول:</translation>
+    </message>
+    <message>
+        <source>Queue:</source>
+        <translation>قائمة الانتظار:</translation>
+    </message>
+    <message>
+        <source>Leave blank for default queue.</source>
+        <translation>اتركه فارغًا لقائمة الانتظار الافتراضية.</translation>
+    </message>
+    <message>
+        <source>Select a Shortcut to run:</source>
+        <translation>اختر اختصارًا لتشغيله:</translation>
+    </message>
+    <message>
+        <source>Voice:</source>
+        <translation>الصوت:</translation>
+    </message>
+    <message>
+        <source>Use System Voice</source>
+        <translation>استخدام صوت النظام</translation>
+    </message>
+    <message>
+        <source>Use custom rate</source>
+        <translation>استخدام معدل مخصص</translation>
+    </message>
+    <message>
+        <source>Use custom volume</source>
+        <translation>استخدام مستوى صوت مخصص</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Press the Option key five times to toggle Mouse Keys</source>
+        <translation>اضغط على مفتاح Option خمس مرات لتبديل مفاتيح الماوس</translation>
+    </message>
+    <message>
+        <source>Ignore built-in trackpad when Mouse Keys is on</source>
+        <translation>تجاهل لوحة التعقب المدمجة عند تشغيل مفاتيح الماوس</translation>
+    </message>
+    <message>
+        <source>Initial Delay:</source>
+        <translation>التأخير الأولي:</translation>
+    </message>
+    <message>
+        <source>Maximum Speed:</source>
+        <translation>السرعة القصوى:</translation>
+    </message>
+    <message>
+        <source>Test Screen Flash</source>
+        <translation>اختبار وميض الشاشة</translation>
+    </message>
 </context>
 </TS>

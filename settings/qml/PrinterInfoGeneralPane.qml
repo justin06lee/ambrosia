@@ -53,7 +53,7 @@ Item {
         TextInput {
             objectName: rowItem.inputObjectName
             visible: rowItem.editable
-            x: 130
+            anchors.left: parent.left; anchors.leftMargin: 130
             y: 9.5
             width: Math.max(120, rowItem.width - 134)
             height: 18
@@ -71,7 +71,7 @@ Item {
 
         Text {
             visible: !rowItem.editable
-            x: 130
+            anchors.left: parent.left; anchors.leftMargin: 130
             y: 9.5
             width: Math.max(120, rowItem.width - 134)
             horizontalAlignment: Text.AlignRight
@@ -96,7 +96,7 @@ Item {
 
     InfoRow {
         y: 11
-        label: "Name"
+        label: qsTr("Name")
         value: root.printerName
         editable: root.canEdit
         inputObjectName: "printerInfoNameInput"
@@ -109,7 +109,7 @@ Item {
 
     InfoRow {
         y: 44
-        label: "Location"
+        label: qsTr("Location")
         value: root.printerLocation
         editable: root.canEdit
         inputObjectName: "printerInfoLocationInput"
@@ -122,7 +122,7 @@ Item {
 
     InfoRow {
         y: 77
-        label: "Model"
+        label: qsTr("Model")
         value: root.printerModel
         editable: false
         insetDivider: true
@@ -130,7 +130,7 @@ Item {
 
     InfoRow {
         y: 110
-        label: "Device Name"
+        label: qsTr("Device Name")
         value: root.deviceName
         editable: false
     }

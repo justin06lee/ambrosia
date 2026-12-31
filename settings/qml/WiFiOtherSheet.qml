@@ -51,22 +51,28 @@ Sheet {
             width: parent.width
             height: 66
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 size: 26
                 glyph: "wifi"
                 tint: "blue"
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 10
                 text: qsTr("Add a Wi‑Fi Network Profile")
                 font.weight: 600
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 28
-                width: parent.width - x - 20
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14

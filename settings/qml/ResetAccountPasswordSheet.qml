@@ -65,11 +65,11 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 20
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
-        text: "Resetting the account password doesn’t reset the password\nfor the user’s “login” keychain."
+        text: qsTr("Resetting the account password doesn’t reset the password\nfor the user’s “login” keychain.")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -77,11 +77,11 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 61
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        text: "To reset the password for the “login” keychain, use Keychain Access,\nlocated in the Utilities folder."
+        text: qsTr("To reset the password for the “login” keychain, use Keychain Access,\nlocated in the Utilities folder.")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -90,18 +90,18 @@ Item {
 
     // New Password row
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 118
         width: 132
         horizontalAlignment: Text.AlignRight
-        text: "New Password:"
+        text: qsTr("New Password:")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
 
     Rectangle {
-        x: 163
+        anchors.left: parent.left; anchors.leftMargin: 163
         y: 112
         width: 237
         height: 26
@@ -130,18 +130,18 @@ Item {
 
     // Verify row
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 165
         width: 132
         horizontalAlignment: Text.AlignRight
-        text: "Verify:"
+        text: qsTr("Verify:")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
 
     Rectangle {
-        x: 163
+        anchors.left: parent.left; anchors.leftMargin: 163
         y: 159
         width: 266
         height: 26
@@ -170,29 +170,29 @@ Item {
 
     // Password Hint row
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 209
         width: 132
         horizontalAlignment: Text.AlignRight
-        text: "Password Hint:"
+        text: qsTr("Password Hint:")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 227
         width: 132
         horizontalAlignment: Text.AlignRight
-        text: "(Recommended)"
+        text: qsTr("(Recommended)")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
     }
 
     Rectangle {
-        x: 163
+        anchors.left: parent.left; anchors.leftMargin: 163
         y: 203
         width: 266
         height: 44
@@ -216,7 +216,7 @@ Item {
 
     Text {
         visible: root.errorText !== ""
-        x: 20; y: 254; width: 408
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 254; width: 408
         text: root.errorText
         color: Theme.color.palette.red
         font.family: Theme.uiFont; font.pixelSize: 11
@@ -225,27 +225,27 @@ Item {
 
     // Cancel button (x:217.5 y:276 w:66 h:24)
     Rectangle {
-        x: 217.5
+        anchors.left: parent.left; anchors.leftMargin: 217.5
         y: 276
         width: 66
         height: 24
         radius: 6
         color: cancelArea.pressed ? root.btnPressed : root.btnFill
 
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: qsTr("Cancel"); color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: cancelArea; objectName: "resetPwCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
     // Change Password button (x:295.5 y:276 w:132.5 h:24)
     Rectangle {
-        x: 295.5
+        anchors.left: parent.left; anchors.leftMargin: 295.5
         y: 276
         width: 132.5
         height: 24
         radius: 6
         color: okArea.pressed ? root.btnPressed : root.btnFill
 
-        Text { anchors.centerIn: parent; text: "Change Password"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: qsTr("Change Password"); color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: okArea; objectName: "resetPwSubmitBtn"; anchors.fill: parent; onClicked: root.submit() }
     }
 }

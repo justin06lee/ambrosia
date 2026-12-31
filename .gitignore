@@ -7,3 +7,5 @@ dist/
 .vscode/
 .idea/
 out/
+
+__pycache__/

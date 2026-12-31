@@ -157,7 +157,7 @@ Rectangle {
 
     // Top row: Set date and time automatically + NTP combo box
     Rectangle {
-        x: 50; y: 22; width: 16; height: 16; radius: 4.5
+        anchors.left: parent.left; anchors.leftMargin: 50; y: 22; width: 16; height: 16; radius: 4.5
         color: root.matchNib ? (root.dark ? "#343232" : "#f5f5f5")
              : (root.automatic ? (root.dark ? "#0a84ff" : "#007aff") : root.cbFill)
         Canvas {
@@ -187,8 +187,8 @@ Rectangle {
         }
     }
     Text {
-        x: 72; y: 22; height: 16
-        text: "Set date and time automatically:"
+        anchors.left: parent.left; anchors.leftMargin: 72; y: 22; height: 16
+        text: qsTr("Set date and time automatically:")
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: Theme.axesFor(13, root.dark, 400)
         renderType: Text.NativeRendering
@@ -196,13 +196,13 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 274; y: 20; width: 278; height: 26; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 274; y: 20; width: 278; height: 26; radius: 6
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
 
         Text {
-            x: 8; y: 0; width: parent.width - 36; height: parent.height
+            anchors.left: parent.left; anchors.leftMargin: 8; y: 0; width: parent.width - 36; height: parent.height
             text: root.timeServer
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: Theme.axesFor(13, root.dark, 400)
@@ -236,8 +236,8 @@ Rectangle {
     // Section headings (hidden in automatic/locked nib state)
     Text {
         visible: !root.automatic
-        x: 160; y: 53; width: 92; height: 16
-        text: "Today's Date"
+        anchors.left: parent.left; anchors.leftMargin: 160; y: 53; width: 92; height: 16
+        text: qsTr("Today's Date")
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         font.variableAxes: Theme.axesFor(13, root.dark, 700)
         renderType: Text.NativeRendering
@@ -247,8 +247,8 @@ Rectangle {
     }
     Text {
         visible: !root.automatic
-        x: 380; y: 53; width: 93; height: 16
-        text: "Current Time"
+        anchors.left: parent.left; anchors.leftMargin: 380; y: 53; width: 93; height: 16
+        text: qsTr("Current Time")
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         font.variableAxes: Theme.axesFor(13, root.dark, 700)
         renderType: Text.NativeRendering
@@ -259,7 +259,7 @@ Rectangle {
 
     // Date field + stepper (disabled & greyed while automatic is on)
     Rectangle {
-        x: 153.5; y: 73; width: 80; height: 26; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 153.5; y: 73; width: 80; height: 26; radius: 6
         color: root.pickerFill; border.width: 1; border.color: root.pickerBorder
         Text {
             anchors.centerIn: parent
@@ -271,11 +271,11 @@ Rectangle {
         }
     }
     Rectangle {
-        x: 236.5; y: 74; width: 20; height: 24; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 236.5; y: 74; width: 20; height: 24; radius: 5
         color: root.stepFill
         enabled: root.manualEnabled
         opacity: root.manualEnabled ? 1.0 : 0.45
-        Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: dateStep
             anchors.fill: parent
@@ -310,7 +310,7 @@ Rectangle {
     // macOS keeps in-month digits, weekday headers, and out-of-month digits at full
     // contrast when automatic is on; only the month/year header & nav arrows dim.
     Rectangle {
-        x: 137; y: 107; width: 136.5; height: 146
+        anchors.left: parent.left; anchors.leftMargin: 137; y: 107; width: 136.5; height: 146
         color: root.calBg
         border.width: 0.5
         border.color: root.calBorder
@@ -327,7 +327,7 @@ Rectangle {
 
         readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         Text {
-            x: 3; y: 4; height: 15
+            anchors.left: parent.left; anchors.leftMargin: 3; y: 4; height: 15
             text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || "Jan") + " " + root.year
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             font.variableAxes: Theme.axesFor(13, root.dark, 700)
@@ -339,7 +339,7 @@ Rectangle {
         // Prev / Today / Next glyphs
         Canvas {
             id: calNav
-            x: 96; y: 5; width: 38; height: 12
+            anchors.left: parent.left; anchors.leftMargin: 96; y: 5; width: 38; height: 12
             onPaint: {
                 var ctx = getContext("2d")
                 if (!ctx) return
@@ -357,8 +357,8 @@ Rectangle {
             }
             Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
             MouseArea { objectName: "dtManualPrevMonth"; x: 0; y: 0; width: 12; height: 12; onClicked: root.stepMonth(-1) }
-            MouseArea { objectName: "dtManualToday"; x: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
-            MouseArea { objectName: "dtManualNextMonth"; x: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(1) }
+            MouseArea { objectName: "dtManualToday"; anchors.left: parent.left; anchors.leftMargin: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
+            MouseArea { objectName: "dtManualNextMonth"; anchors.left: parent.left; anchors.leftMargin: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(1) }
         }
 
         // Weekday headers
@@ -377,7 +377,7 @@ Rectangle {
             }
         }
 
-        Rectangle { x: 1; y: 36; width: 134.5; height: 1; color: root.calDiv }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 36; width: 134.5; height: 1; color: root.calDiv }
 
         // Dynamic 42-cell month grid (matches Feb 2020 when year=2020, month=2)
         readonly property var calDays: {
@@ -429,7 +429,7 @@ Rectangle {
 
     // Time field + stepper (disabled & greyed while automatic is on)
     Rectangle {
-        x: 372; y: 72; width: 85; height: 26; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 372; y: 72; width: 85; height: 26; radius: 6
         color: root.pickerFill; border.width: 1; border.color: root.pickerBorder
         Text {
             anchors.centerIn: parent
@@ -441,11 +441,11 @@ Rectangle {
         }
     }
     Rectangle {
-        x: 460; y: 73; width: 20; height: 24; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 460; y: 73; width: 20; height: 24; radius: 5
         color: root.stepFill
         enabled: root.manualEnabled
         opacity: root.manualEnabled ? 1.0 : 0.45
-        Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: timeStep
             anchors.fill: parent
@@ -478,7 +478,7 @@ Rectangle {
 
     // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5)
     Item {
-        x: 367; y: 122.5; width: 120; height: 120
+        anchors.left: parent.left; anchors.leftMargin: 367; y: 122.5; width: 120; height: 120
 
         // Clock face + bezel
         Canvas {
@@ -588,11 +588,11 @@ Rectangle {
     // Revert & Save buttons (hidden in locked/automatic nib state; Save disabled while automatic is unchanged)
     Rectangle {
         visible: !root.matchNib && (!root.automatic || root.isDirty)
-        x: 241.5; y: 265; width: 63.5; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 241.5; y: 265; width: 63.5; height: 24; radius: 6
         color: revertMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Revert"
+            text: qsTr("Revert")
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
             font.variableAxes: Theme.axesFor(13, root.dark, 400)
             renderType: Text.NativeRendering
@@ -601,13 +601,13 @@ Rectangle {
     }
     Rectangle {
         visible: !root.matchNib && (!root.automatic || root.isDirty)
-        x: 317; y: 265; width: 63.5; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 317; y: 265; width: 63.5; height: 24; radius: 6
         color: saveMa.pressed ? root.btnPress : root.btnFill
         enabled: root.canSave
         opacity: root.canSave ? 1.0 : 0.45
         Text {
             anchors.centerIn: parent
-            text: "Save"
+            text: qsTr("Save")
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
             font.variableAxes: Theme.axesFor(13, root.dark, 400)
             renderType: Text.NativeRendering
@@ -617,8 +617,8 @@ Rectangle {
 
     // Bottom footer row
     Text {
-        x: 30; y: 331; height: 15
-        text: "To set date and time formats, use Language & Region preferences."
+        anchors.left: parent.left; anchors.leftMargin: 30; y: 331; height: 15
+        text: qsTr("To set date and time formats, use Language & Region preferences.")
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         font.variableAxes: Theme.axesFor(11, root.dark, 500)
         renderType: Text.NativeRendering
@@ -627,11 +627,11 @@ Rectangle {
     }
 
     Rectangle {
-        x: 388; y: 328; width: 163; height: 20; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 388; y: 328; width: 163; height: 20; radius: 5
         color: langMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Open Language & Region..."
+            text: qsTr("Open Language & Region...")
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlInk
             font.variableAxes: Theme.axesFor(11, root.dark, 400)
             renderType: Text.NativeRendering

@@ -43,6 +43,9 @@ Sheet {
     Box {
         width: parent.width
         Item {
+            // Physical display corners stay in physical left/right geometry even in RTL.
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             width: parent.width
             height: 96
             Corner {

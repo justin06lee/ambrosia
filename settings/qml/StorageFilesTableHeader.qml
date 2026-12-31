@@ -53,8 +53,8 @@ Item {
     }
 
     Text {
-        x: 10.5; y: 7.5
-        text: root.embedded && root.sortColumn === "name" ? ("Name " + (root.ascending ? "▴" : "▾")) : "Name"
+        anchors.left: parent.left; anchors.leftMargin: 10.5; y: 7.5
+        text: root.embedded && root.sortColumn === "name" ? (qsTr("Name") + " " + (root.ascending ? "▴" : "▾")) : qsTr("Name")
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -75,8 +75,8 @@ Item {
 
     Text {
         visible: !root.embedded
-        x: 353.5; y: 7.5
-        text: "Kind"
+        anchors.left: parent.left; anchors.leftMargin: 353.5; y: 7.5
+        text: qsTr("Kind")
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -93,8 +93,8 @@ Item {
 
     Text {
         visible: !root.embedded
-        x: 466; y: 7.5
-        text: "Last Accessed"
+        anchors.left: parent.left; anchors.leftMargin: 466; y: 7.5
+        text: qsTr("Last Accessed")
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -111,7 +111,7 @@ Item {
 
     Text {
         x: root.embedded ? (root.width - implicitWidth - 14) : 623.5; y: 7.5
-        text: root.embedded && root.sortColumn === "size" ? ("Size " + (root.ascending ? "▴" : "▾")) : "Size"
+        text: root.embedded && root.sortColumn === "size" ? (qsTr("Size") + " " + (root.ascending ? "▴" : "▾")) : qsTr("Size")
         color: root.hdrTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11

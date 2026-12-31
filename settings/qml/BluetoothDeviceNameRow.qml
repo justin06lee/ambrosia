@@ -21,9 +21,9 @@ Item {
     }
 
     Text {
-        x: 10
+        anchors.left: parent.left; anchors.leftMargin: 10
         anchors.verticalCenter: parent.verticalCenter
-        text: "Name:"
+        text: qsTr("Name:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 })
@@ -32,7 +32,7 @@ Item {
     }
 
     Rectangle {
-        x: 51.5; y: 6; width: Math.max(120, root.width - 62); height: 26; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 51.5; y: 6; width: Math.max(120, root.width - 62); height: 26; radius: 6
         color: root.isDark ? "#161616" : "#ffffff"
         border.width: 1
         border.color: root.isDark ? "#333333" : "#d1d1d1"

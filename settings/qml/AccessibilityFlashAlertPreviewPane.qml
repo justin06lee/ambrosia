@@ -10,7 +10,7 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: false
-    property string buttonText: "Test Screen Flash"
+    property string buttonText: qsTr("Test Screen Flash")
 
     signal testFlashClicked()
 
@@ -26,7 +26,7 @@ Item {
 
     Rectangle {
         objectName: "a11yFlashTriggerBtn"
-        x: 193
+        anchors.left: parent.left; anchors.leftMargin: 193
         y: 38
         width: root.matchNib ? 64.5 : Math.max(64.5, btnLabel.implicitWidth + 24)
         height: 24

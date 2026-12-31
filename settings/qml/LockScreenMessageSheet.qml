@@ -16,7 +16,7 @@ Rectangle {
 
     property string messageText: ""
     onMessageTextChanged: if (msgEdit.text !== messageText) msgEdit.text = messageText
-    property string placeholderText: matchNib ? "This is a placeholder to test things" : "Enter a lock screen message\u2026"
+    property string placeholderText: matchNib ? "This is a placeholder to test things" : qsTr("Enter a lock screen message\u2026")
     function focusInput() {
         msgEdit.forceActiveFocus();
         msgEdit.cursorPosition = msgEdit.text.length;
@@ -49,9 +49,9 @@ Rectangle {
     color: bgColor
 
     Text {
-        x: 18; y: 24; width: 63
+        anchors.left: parent.left; anchors.leftMargin: 18; y: 24; width: 63
         horizontalAlignment: Text.AlignRight
-        text: "Message:"
+        text: qsTr("Message:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelColor
@@ -60,7 +60,7 @@ Rectangle {
     // Outer-1pt multi-line field (x=86..386, y=19..59)
     Canvas {
         id: msgBox
-        x: 86; y: 19; width: 300; height: 40
+        anchors.left: parent.left; anchors.leftMargin: 86; y: 19; width: 300; height: 40
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
@@ -80,7 +80,7 @@ Rectangle {
 
         Text {
             visible: msgEdit.text.length === 0
-            x: 5; y: 5; width: 290
+            anchors.left: parent.left; anchors.leftMargin: 5; y: 5; width: 290
             text: root.placeholderText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -90,7 +90,7 @@ Rectangle {
         TextEdit {
             id: msgEdit
             objectName: "lockMsgInput"
-            x: 5; y: 5; width: 290; height: 30
+            anchors.left: parent.left; anchors.leftMargin: 5; y: 5; width: 290; height: 30
             text: root.messageText
             textFormat: TextEdit.PlainText
             font.family: Theme.uiFont
@@ -110,11 +110,11 @@ Rectangle {
 
     Rectangle {
         objectName: "lockMsgCancelBtn"
-        x: 229; y: 78; width: 72; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 229; y: 78; width: 72; height: 24; radius: 6
         color: cancelMa.pressed ? root.btnPressed : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13, text)
@@ -131,11 +131,11 @@ Rectangle {
 
     Rectangle {
         objectName: "lockMsgOkBtn"
-        x: 313; y: 78; width: 72; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 313; y: 78; width: 72; height: 24; radius: 6
         color: okMa.pressed ? root.btnPressed : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "OK"
+            text: qsTr("OK")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13, text)

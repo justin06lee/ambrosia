@@ -18,7 +18,7 @@ Item {
     property string bodyText: "To connect to the device, click Connect to complete the connection process.\n\nTo reject the connection with the device, click Cancel."
     property bool ignoreDevice: false
     property string ignoreLabel: "Ignore this device"
-    property string cancelText: "Cancel"
+    property string cancelText: qsTr("Cancel")
     property string connectText: "Connect"
 
     signal cancelled()
@@ -46,7 +46,7 @@ Item {
 
     // Original Ambrosia 64x64 Bluetooth app icon
     Canvas {
-        x: 24
+        anchors.left: parent.left; anchors.leftMargin: 24
         y: 15
         width: 64
         height: 64
@@ -91,7 +91,7 @@ Item {
     }
 
     Text {
-        x: 97
+        anchors.left: parent.left; anchors.leftMargin: 97
         y: 15
         width: 173
         height: 16
@@ -104,7 +104,7 @@ Item {
     }
 
     Text {
-        x: 269
+        anchors.left: parent.left; anchors.leftMargin: 269
         y: 15
         width: 208
         height: 16
@@ -117,7 +117,7 @@ Item {
     }
 
     Text {
-        x: 97
+        anchors.left: parent.left; anchors.leftMargin: 97
         y: 46
         width: 382
         height: 62
@@ -132,7 +132,7 @@ Item {
 
     // Ignore this device checkbox (x=20, y=120, 16x16 box + label)
     Item {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 120
         width: 140
         height: 16
@@ -166,7 +166,7 @@ Item {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left; anchors.leftMargin: 22
             y: 0
             height: 16
             text: root.ignoreLabel
@@ -183,7 +183,7 @@ Item {
     }
 
     Rectangle {
-        x: 306
+        anchors.left: parent.left; anchors.leftMargin: 306
         y: 116
         width: 78.5
         height: 24
@@ -206,7 +206,7 @@ Item {
     }
 
     Rectangle {
-        x: 401.5
+        anchors.left: parent.left; anchors.leftMargin: 401.5
         y: 116
         width: 75.5
         height: 24

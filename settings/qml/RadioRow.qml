@@ -32,6 +32,7 @@ Item {
     readonly property bool inactiveAccent: !windowActive || (!row.enabled && Boolean(row.Window.window?.underSheet))
 
     Rectangle {
+        anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         width: 16
@@ -63,7 +64,8 @@ Item {
     }
     Label {
         id: label
-        x: 21
+        anchors.left: parent.left
+        anchors.leftMargin: 21
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         opacity: row.enabled ? 1 : 0.45

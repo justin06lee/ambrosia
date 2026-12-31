@@ -40,24 +40,24 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
-        x: 18; y: 20; width: 406; height: 64
-        text: "The remote device requires a passkey in order to establish a secure connection. Please provide the passkey below and click Continue to complete the connection. Otherwise, click Cancel to reject the connection."
+        anchors.left: parent.left; anchors.leftMargin: 18; y: 20; width: 406; height: 64
+        text: qsTr("The remote device requires a passkey in order to establish a secure connection. Please provide the passkey below and click Continue to complete the connection. Otherwise, click Cancel to reject the connection.")
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         wrapMode: Text.WordWrap
     }
 
     Text {
-        x: 116.5; y: 96; width: 57.5; height: 16
-        text: "Passkey:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 116.5; y: 96; width: 57.5; height: 16
+        text: qsTr("Passkey:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 179; y: 91; width: 146; height: 26; radius: 7; color: root.fieldBorder
+        anchors.left: parent.left; anchors.leftMargin: 179; y: 91; width: 146; height: 26; radius: 7; color: root.fieldBorder
         Rectangle {
-            x: 1; y: 1; width: 144; height: 24; radius: 6; color: root.fieldBg
+            anchors.left: parent.left; anchors.leftMargin: 1; y: 1; width: 144; height: 24; radius: 6; color: root.fieldBg
             TextInput {
                 id: passkeyInput
                 objectName: "btPasskeyInput"
@@ -73,21 +73,21 @@ Rectangle {
     }
 
     Text {
-        x: 18; y: 124; width: 406; height: 28
-        text: "If you're not sure what passkey to use, see the documentation that came with the device."
+        anchors.left: parent.left; anchors.leftMargin: 18; y: 124; width: 406; height: 28
+        text: qsTr("If you're not sure what passkey to use, see the documentation that came with the device.")
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         wrapMode: Text.WordWrap
     }
 
     Rectangle {
-        x: 238; y: 172; width: 86; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        anchors.left: parent.left; anchors.leftMargin: 238; y: 172; width: 86; height: 24; radius: 6; color: root.btnFill
+        Text { anchors.centerIn: parent; text: qsTr("Cancel"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 336; y: 172; width: 86; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Continue"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        anchors.left: parent.left; anchors.leftMargin: 336; y: 172; width: 86; height: 24; radius: 6; color: root.btnFill
+        Text { anchors.centerIn: parent; text: qsTr("Continue"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.continueClicked(root.passkey) }
     }
 }

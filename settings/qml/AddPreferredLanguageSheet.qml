@@ -67,9 +67,13 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        anchors.right: searchBox.left
+        anchors.rightMargin: 8
         y: 24.5
-        text: "Select a preferred language to add"
+        text: qsTr("Select a preferred language to add")
+        elide: Text.ElideRight
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -81,7 +85,9 @@ Item {
 
     // Search field (x:334 y:19 w:162 h:26 r:13)
     Rectangle {
-        x: 334
+        id: searchBox
+        anchors.left: parent.left
+        anchors.leftMargin: 334
         y: 19
         width: 162
         height: 26
@@ -92,7 +98,8 @@ Item {
 
         Canvas {
             id: searchGlyph
-            x: 8
+            anchors.left: parent.left
+            anchors.leftMargin: 8
             y: 6
             width: 14
             height: 14
@@ -114,10 +121,11 @@ Item {
         }
 
         Text {
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
             anchors.verticalCenter: parent.verticalCenter
             visible: root.searchQuery.length === 0
-            text: "Search"
+            text: qsTr("Search")
             color: root.placeholderColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -144,7 +152,8 @@ Item {
 
     // Language list well (x:20 y:52 w:475 h:268)
     Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 52
         width: 475
         height: 268
@@ -170,8 +179,10 @@ Item {
                 readonly property bool selected: root.selectedItem !== null && root.selectedItem.value === modelData.value
                 color: selected ? Theme.accent.bg : "transparent"
                 Text {
-                    x: 10
-                    width: parent.width - 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.text ?? ""
                     textFormat: Text.PlainText
@@ -199,7 +210,8 @@ Item {
     // Caution triangle badge (x:20 y:329 w:16 h:15)
     Canvas {
         id: warnGlyph
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 329
         width: 16
         height: 15
@@ -229,9 +241,13 @@ Item {
     }
 
     Text {
-        x: 44
+        anchors.left: parent.left
+        anchors.leftMargin: 44
+        anchors.right: parent.right
+        anchors.rightMargin: 20
         y: 329
         visible: root.showUnsupportedNotice
+        wrapMode: Text.WordWrap
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         text: qsTr("While some applications and web pages can use the selected language, it is not fully\nsupported by Ambrosia.")
@@ -245,7 +261,8 @@ Item {
 
     // Circular Help button (x:20 y:364 w:24 h:24)
     Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 364
         width: 24
         height: 24
@@ -272,7 +289,8 @@ Item {
     // Cancel button (x:343 y:364 w:70 h:24)
     Rectangle {
         objectName: "addLangCancelBtn"
-        x: 343
+        anchors.left: parent.left
+        anchors.leftMargin: 343
         y: 364
         width: 70
         height: 24
@@ -281,7 +299,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -299,7 +317,8 @@ Item {
     // Add button (x:425 y:364 w:70 h:24)
     Rectangle {
         objectName: "addLangAddBtn"
-        x: 425
+        anchors.left: parent.left
+        anchors.leftMargin: 425
         y: 364
         width: 70
         height: 24
@@ -308,7 +327,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Add"
+            text: qsTr("Add")
             color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13

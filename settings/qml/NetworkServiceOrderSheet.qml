@@ -80,19 +80,19 @@ Rectangle {
 
     // Location row
     Text {
-        x: 44; y: 14; width: 60
-        text: "Location:"
+        anchors.left: parent.left; anchors.leftMargin: 44; y: 14; width: 60
+        text: qsTr("Location:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelColor
     }
 
     Rectangle {
-        x: 108; y: 11.5; width: 205; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 108; y: 11.5; width: 205; height: 24; radius: 6
         color: locMa.pressed ? root.btnPressed : root.btnFill
 
         Text {
-            x: 10
+            anchors.left: parent.left; anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.locationName
             font.family: Theme.uiFont
@@ -139,8 +139,8 @@ Rectangle {
 
     // Service Order heading
     Text {
-        x: 18; y: 46; width: 91.5
-        text: "Service Order:"
+        anchors.left: parent.left; anchors.leftMargin: 18; y: 46; width: 91.5
+        text: qsTr("Service Order:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelColor
@@ -148,7 +148,7 @@ Rectangle {
 
     // Bordered service list well
     Rectangle {
-        x: 20; y: 68; width: 319; height: 156
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 68; width: 319; height: 156
         color: root.wellFill
         border.width: 1
         border.color: root.wellBorder
@@ -168,7 +168,7 @@ Rectangle {
                 height: 24
                 color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
-                    x: 8
+                    anchors.left: parent.left; anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.labelOf(parent.modelData)
                     font.family: Theme.uiFont
@@ -201,10 +201,10 @@ Rectangle {
     // Instruction / inline error label
     Text {
         objectName: "netOrderErrorLabel"
-        x: 20; y: 232; width: 319
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 232; width: 319
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
-        text: root.errorText !== "" ? root.errorText : "Drag services to change order."
+        text: root.errorText !== "" ? root.errorText : qsTr("Drag services to change order.")
         font.family: Theme.uiFont
         font.pixelSize: root.errorText !== "" ? 11 : 13
         renderType: Text.NativeRendering
@@ -214,7 +214,7 @@ Rectangle {
     // Up / Down reorder buttons (hidden in nib screenshot mode; real keyboard/click reorder)
     Rectangle {
         visible: !root.matchNib
-        x: 20; y: 256; width: 28; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 256; width: 28; height: 24; radius: 6
         color: upMa.pressed ? root.btnPressed : root.btnFill
         enabled: root.selectedIndex > 0
         opacity: enabled ? 1.0 : 0.45
@@ -223,7 +223,7 @@ Rectangle {
     }
     Rectangle {
         visible: !root.matchNib
-        x: 54; y: 256; width: 28; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 54; y: 256; width: 28; height: 24; radius: 6
         color: downMa.pressed ? root.btnPressed : root.btnFill
         enabled: root.selectedIndex >= 0 && root.selectedIndex < (root.services ? root.services.length - 1 : 0)
         opacity: enabled ? 1.0 : 0.45
@@ -233,11 +233,11 @@ Rectangle {
 
     // Cancel & OK buttons
     Rectangle {
-        x: 187; y: 256; width: 70; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 187; y: 256; width: 70; height: 24; radius: 6
         color: cancelMa.pressed ? root.btnPressed : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlTextColor
@@ -251,11 +251,11 @@ Rectangle {
     }
 
     Rectangle {
-        x: 269; y: 256; width: 70; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 269; y: 256; width: 70; height: 24; radius: 6
         color: okMa.pressed ? root.btnPressed : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "OK"
+            text: qsTr("OK")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlTextColor

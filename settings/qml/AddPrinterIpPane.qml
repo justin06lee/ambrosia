@@ -54,7 +54,7 @@ Rectangle {
 
     // Rounded NSBox card (24, 24, 438x174, radius 10)
     Rectangle {
-        x: 24
+        anchors.left: parent.left; anchors.leftMargin: 24
         y: 24
         width: 438
         height: 174
@@ -62,11 +62,11 @@ Rectangle {
         color: root.cardFill
 
         Text {
-            x: 11
+            anchors.left: parent.left; anchors.leftMargin: 11
             y: 16.5
             width: 58.5
             horizontalAlignment: Text.AlignRight
-            text: "Address:"
+            text: qsTr("Address:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -76,7 +76,7 @@ Rectangle {
 
         // NSTextField bezel 1pt outside (102.5, 36, 343.5x24 -> local 77.5, 11, 345.5x26)
         Rectangle {
-            x: 77.5
+            anchors.left: parent.left; anchors.leftMargin: 77.5
             y: 11
             width: 345.5
             height: 26
@@ -112,10 +112,10 @@ Rectangle {
         }
 
         Text {
-            x: 78.5
+            anchors.left: parent.left; anchors.leftMargin: 78.5
             y: 42.5
             width: 345
-            text: "Enter host name or IP address."
+            text: qsTr("Enter host name or IP address.")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: ({ opsz: 11 })
@@ -124,11 +124,11 @@ Rectangle {
         }
 
         Text {
-            x: 11
+            anchors.left: parent.left; anchors.leftMargin: 11
             y: 67.5
             width: 58.5
             horizontalAlignment: Text.AlignRight
-            text: "Protocol:"
+            text: qsTr("Protocol:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -138,7 +138,7 @@ Rectangle {
 
         Rectangle {
             id: protoPopupBtn
-            x: 78.5
+            anchors.left: parent.left; anchors.leftMargin: 78.5
             y: 63
             width: 343.5
             height: 24
@@ -149,7 +149,7 @@ Rectangle {
             Accessible.name: qsTr("Printer protocol")
 
             Text {
-                x: 12
+                anchors.left: parent.left; anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.protocols[root.protocolIndex]
                 font.family: Theme.uiFont
@@ -161,7 +161,7 @@ Rectangle {
 
             Canvas {
                 id: chev
-                x: 324.5
+                anchors.left: parent.left; anchors.leftMargin: 324.5
                 y: 5
                 width: 14
                 height: 14
@@ -209,11 +209,11 @@ Rectangle {
         }
 
         Text {
-            x: 11
+            anchors.left: parent.left; anchors.leftMargin: 11
             y: 100
             width: 58.5
             horizontalAlignment: Text.AlignRight
-            text: "Queue:"
+            text: qsTr("Queue:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -222,7 +222,7 @@ Rectangle {
         }
 
         Rectangle {
-            x: 77.5
+            anchors.left: parent.left; anchors.leftMargin: 77.5
             y: 94
             width: 345.5
             height: 26
@@ -248,10 +248,10 @@ Rectangle {
         }
 
         Text {
-            x: 78.5
+            anchors.left: parent.left; anchors.leftMargin: 78.5
             y: 125.5
             width: 345
-            text: "Leave blank for default queue."
+            text: qsTr("Leave blank for default queue.")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: ({ opsz: 11 })
@@ -262,7 +262,7 @@ Rectangle {
 
     // PrinterInspector NSBox card (24, 206, 438x124, radius 10)
     Rectangle {
-        x: 24
+        anchors.left: parent.left; anchors.leftMargin: 24
         y: 206
         width: 438
         height: 124
@@ -270,16 +270,16 @@ Rectangle {
         color: root.cardFill
 
         Text {
-            x: 13.5; y: 17.5; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 13.5; y: 17.5; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Name:"
+            text: qsTr("Name:")
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 12; width: 342; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 81; y: 12; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.fieldBorder
             TextInput {
@@ -297,16 +297,16 @@ Rectangle {
         }
 
         Text {
-            x: 13.5; y: 49; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 13.5; y: 49; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Location:"
+            text: qsTr("Location:")
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 44; width: 342; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 81; y: 44; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.fieldBorder
             TextInput {
@@ -323,20 +323,20 @@ Rectangle {
         }
 
         Text {
-            x: 13.5; y: 79.5; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 13.5; y: 79.5; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Use:"
+            text: qsTr("Use:")
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 83; y: 76; width: 338; height: 24; radius: 6
             color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
 
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter
                 text: root.driverName
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -345,7 +345,7 @@ Rectangle {
             }
             Canvas {
                 id: useChevIp
-                x: 319; y: 5; width: 14; height: 14
+                anchors.left: parent.left; anchors.leftMargin: 319; y: 5; width: 14; height: 14
                 onPaint: {
                     var ctx = getContext("2d")
                     if (!ctx) return
@@ -401,7 +401,7 @@ Rectangle {
         objectName: "addPrinterIpProtocolMenu"
         visible: root.protocolMenuOpen && !root.matchNib
         z: 20
-        x: 24 + 78.5; y: 24 + 63 + 26
+        anchors.left: parent.left; anchors.leftMargin: 24 + 78.5; y: 24 + 63 + 26
         width: 343.5
         height: root.protocols.length * 24 + 8
         radius: 6
@@ -420,14 +420,14 @@ Rectangle {
                     width: parent.width; height: 24; radius: 4
                     color: root.protocolMenuIndex === index ? (root.dark ? "#0d7eff" : "#007aff") : "transparent"
                     Text {
-                        x: 8; width: 14; height: parent.height
+                        anchors.left: parent.left; anchors.leftMargin: 8; width: 14; height: parent.height
                         text: root.protocolIndex === index ? "✓" : ""
                         color: root.protocolMenuIndex === index ? "#ffffff" : root.popupText
                         font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        x: 24; width: parent.width - 30; height: parent.height
+                        anchors.left: parent.left; anchors.leftMargin: 24; width: parent.width - 30; height: parent.height
                         text: modelData
                         color: root.protocolMenuIndex === index ? "#ffffff" : root.popupText
                         font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter

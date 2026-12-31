@@ -37,7 +37,7 @@ Item {
 
     // Checkbox 1: Press the Option key five times to toggle Mouse Keys
     Item {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 20
         width: 370
         height: 16
@@ -81,9 +81,9 @@ Item {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left; anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
-            text: "Press the Option key five times to toggle Mouse Keys"
+            text: qsTr("Press the Option key five times to toggle Mouse Keys")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -99,7 +99,7 @@ Item {
 
     // Checkbox 2: Ignore built-in trackpad when Mouse Keys is on
     Item {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 44
         width: 370
         height: 16
@@ -143,9 +143,9 @@ Item {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left; anchors.leftMargin: 22
             anchors.verticalCenter: parent.verticalCenter
-            text: "Ignore built-in trackpad when Mouse Keys is on"
+            text: qsTr("Ignore built-in trackpad when Mouse Keys is on")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -161,9 +161,10 @@ Item {
 
     // Initial Delay slider
     Text {
-        x: 51
+        anchors.left: parent.left
+        anchors.leftMargin: 51
         y: 78.5
-        text: "Initial Delay:"
+        text: qsTr("Initial Delay:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 })
@@ -172,7 +173,11 @@ Item {
     }
 
     Item {
-        x: 130.5
+        id: delaySlider
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        anchors.left: parent.left
+        anchors.leftMargin: 130.5
         y: 78
         width: 254
         height: 18
@@ -230,9 +235,10 @@ Item {
     }
 
     Text {
-        x: 124
+        anchors.left: delaySlider.left
+        anchors.leftMargin: -6
         y: 96.5
-        text: "Short"
+        text: qsTr("Short")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 })
@@ -241,9 +247,10 @@ Item {
     }
 
     Text {
-        x: 363.5
+        anchors.right: delaySlider.right
+        anchors.rightMargin: -6
         y: 96.5
-        text: "Long"
+        text: qsTr("Long")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 })
@@ -253,9 +260,10 @@ Item {
 
     // Maximum Speed slider
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 127.5
-        text: "Maximum Speed:"
+        text: qsTr("Maximum Speed:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 })
@@ -264,7 +272,11 @@ Item {
     }
 
     Item {
-        x: 130.5
+        id: speedSlider
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        anchors.left: parent.left
+        anchors.leftMargin: 130.5
         y: 127
         width: 254
         height: 18
@@ -322,9 +334,10 @@ Item {
     }
 
     Text {
-        x: 126
+        anchors.left: speedSlider.left
+        anchors.leftMargin: -4
         y: 145.5
-        text: "Slow"
+        text: qsTr("Slow")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 })
@@ -333,9 +346,10 @@ Item {
     }
 
     Text {
-        x: 365.5
+        anchors.right: speedSlider.right
+        anchors.rightMargin: -4
         y: 145.5
-        text: "Fast"
+        text: qsTr("Fast")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 })
@@ -345,7 +359,8 @@ Item {
 
     // Cancel & OK buttons
     Rectangle {
-        x: 252
+        anchors.left: parent.left
+        anchors.leftMargin: 252
         y: 179
         width: 66
         height: 24
@@ -353,7 +368,7 @@ Item {
         color: cancelMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -369,7 +384,8 @@ Item {
     }
 
     Rectangle {
-        x: 330
+        anchors.left: parent.left
+        anchors.leftMargin: 330
         y: 179
         width: 66
         height: 24
@@ -377,7 +393,7 @@ Item {
         color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
-            text: "OK"
+            text: qsTr("OK")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })

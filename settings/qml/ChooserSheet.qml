@@ -75,7 +75,7 @@ Sheet {
                 border.color: Look.focusRing
             }
             Glyph {
-                x: 8
+                anchors.left: parent.left; anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 size: 14
                 name: "search"
@@ -83,14 +83,14 @@ Sheet {
             }
             Label {
                 visible: search.text === ""
-                x: 26
+                anchors.left: parent.left; anchors.leftMargin: 26
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Search")
                 color: Theme.color.label.tertiary
             }
             TextInput {
                 id: search
-                x: 26
+                anchors.left: parent.left; anchors.leftMargin: 26
                 width: parent.width - 34
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.uiFont
@@ -149,7 +149,7 @@ Sheet {
                 radius: 6
                 color: isChosen ? Look.accentBlue : "transparent"
                 Label {
-                    x: 12
+                    anchors.left: parent.left; anchors.leftMargin: 12
                     width: parent.width - 24
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight

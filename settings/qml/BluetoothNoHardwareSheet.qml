@@ -35,7 +35,7 @@ Item {
     // Vector Bluetooth squircle icon (x:26 y:26 w:52 h:52)
     Canvas {
         id: btIcon
-        x: 26
+        anchors.left: parent.left; anchors.leftMargin: 26
         y: 26
         width: 52
         height: 52
@@ -80,9 +80,9 @@ Item {
     }
 
     Text {
-        x: 96
+        anchors.left: parent.left; anchors.leftMargin: 96
         y: 20
-        text: "No Bluetooth Hardware Found"
+        text: qsTr("No Bluetooth Hardware Found")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -90,11 +90,11 @@ Item {
     }
 
     Text {
-        x: 96
+        anchors.left: parent.left; anchors.leftMargin: 96
         y: 44
         width: 288
         wrapMode: Text.WordWrap
-        text: "In order to use this application, you must have a Bluetooth module.  Please verify that your Bluetooth hardware is properly attached to the computer."
+        text: qsTr("In order to use this application, you must have a Bluetooth module.  Please verify that your Bluetooth hardware is properly attached to the computer.")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -104,7 +104,7 @@ Item {
     // Quit/OK button (x:330 y:94 w:70 h:24)
     Rectangle {
         objectName: "btNoHwDismissBtn"
-        x: 330
+        anchors.left: parent.left; anchors.leftMargin: 330
         y: 94
         width: 70
         height: 24
