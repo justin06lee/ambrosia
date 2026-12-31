@@ -1397,4 +1397,32 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ar[key], `shell AR missing ${key}`).toBeTruthy();
         }
     });
+
+    test("Round AHO: Files ContextMenu/ViewOptionsCard/ScopeBar/ConnectToCard/EncryptDiskSheet & MailWindow/scheduled strings are localized and RTL-anchored", () => {
+        const finder = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        for (const s of ['qsTr("New Tab")', 'qsTr("Show All Tabs")', 'qsTr("Open With")', 'qsTr("Move to Trash")', 'qsTr("Get Info")', 'qsTr("Quick Actions")', 'qsTr("Save Smart Folder")']) {
+            expect(finder).toContain(s);
+        }
+        const vo = readFileSync(join(ROOT, "files/qml/ViewOptionsCard.qml"), "utf8");
+        expect(vo).toContain('qsTr("Always open in %1")');
+        expect(vo).toContain('qsTr("Browse in %1")');
+        expect(vo).toContain('qsTr("Group By:")');
+        expect(vo).toContain('qsTr("Sort By:")');
+        expect(vo).toContain('qsTr("Use as Defaults")');
+        expect(vo).not.toContain("sheet.setOpt(");
+        expect(vo).not.toMatch(/x:\s*sheet\.matchNib\s*\?\s*0\s*:\s*Math\.max/);
+
+        const scope = readFileSync(join(ROOT, "files/qml/ScopeBar.qml"), "utf8");
+        expect(scope).toContain('qsTr("This Computer")');
+        expect(scope).toContain('qsTr("Kind")');
+        expect(scope).toContain('qsTr("Any")');
+
+        const mail = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mail).toContain('qsTr("No Messages")');
+        expect(mail).toContain('qsTr("All Inboxes")');
+        expect(mail).toContain('qsTr("All Sent")');
+        expect(mail).toContain('qsTr("All Drafts")');
+        expect(mail).toContain('qsTr("Flagged")');
+        expect(mail).toContain("localizeScheduledToast(");
+    });
 });

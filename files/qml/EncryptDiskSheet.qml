@@ -39,7 +39,7 @@ Item {
     readonly property color errorInk: dark ? "#ff6961" : "#d70015"
 
     function open(name, cb) {
-        diskName = name || "Volume";
+        diskName = name || qsTr("Volume");
         password = "";
         verifyPassword = "";
         passwordHint = "";
@@ -58,11 +58,11 @@ Item {
 
     function submit() {
         if (password === "" || password !== verifyPassword) {
-            errorText = "The passwords do not match.";
+            errorText = qsTr("The passwords do not match.");
             return;
         }
         if (passwordHint.trim() === "" || passwordHint === password) {
-            errorText = "The hint and password cannot match.";
+            errorText = qsTr("The hint and password cannot match.");
             return;
         }
         const cb = onEncrypt;
@@ -164,10 +164,11 @@ Item {
 
         // Warning paragraph (103, 60.5, 390×70 pt, 11pt Regular).
         Text {
-            x: 103
+            anchors.left: parent.left
+            anchors.leftMargin: 103
             y: 60.5
             width: 390
-            text: "Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.\n\nFor help creating a good password, click the key."
+            text: qsTr("Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.\n\nFor help creating a good password, click the key.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -185,7 +186,7 @@ Item {
             y: 142.5
             width: 134
             height: 16
-            text: "Encryption password:"
+            text: qsTr("Encryption password:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -259,7 +260,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: sheet.errorText = "Use a strong passphrase you can remember."
+                onClicked: sheet.errorText = qsTr("Use a strong passphrase you can remember.")
             }
         }
 
@@ -286,7 +287,7 @@ Item {
             y: 187.5
             width: 134
             height: 16
-            text: "Verify password:"
+            text: qsTr("Verify password:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -343,7 +344,7 @@ Item {
             y: 232.5
             width: 134
             height: 16
-            text: "Password hint:"
+            text: qsTr("Password hint:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -370,7 +371,7 @@ Item {
                 width: parent.width - 14
                 height: parent.height
                 visible: hintInput.text === ""
-                text: "Required"
+                text: qsTr("Required")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -432,7 +433,7 @@ Item {
             MouseArea {
                 id: helpArea
                 anchors.fill: parent
-                onClicked: sheet.errorText = "Use a strong passphrase you can remember."
+                onClicked: sheet.errorText = qsTr("Use a strong passphrase you can remember.")
             }
         }
 
@@ -448,7 +449,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -476,7 +477,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Encrypt Disk"
+                text: qsTr("Encrypt Disk")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

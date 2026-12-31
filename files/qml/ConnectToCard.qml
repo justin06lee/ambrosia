@@ -260,9 +260,10 @@ Item {
                 }
             }
             Label {
-                x: 84
+                anchors.left: parent.left
+                anchors.leftMargin: 84
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Connect to Server"
+                text: qsTr("Connect to Server")
                 font.pixelSize: 13
                 font.weight: 700
                 color: sheet.titleInk
@@ -357,10 +358,11 @@ Item {
                 }
                 Label {
                     visible: addressInput.text.length === 0
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0
-                    text: "Server Address"
+                    text: qsTr("Server Address")
                     font.pixelSize: 13
                     font.weight: 400
                     color: sheet.dark ? "#a1a1a0" : "#8b8b8b"
@@ -405,9 +407,10 @@ Item {
 
             // "Favorite Servers:" label (x=20, y=56.5, 11 pt)
             Label {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 56.5
-                text: "Favorite Servers:"
+                text: qsTr("Favorite Servers:")
                 font.pixelSize: 11
                 font.weight: 400
                 color: sheet.ink
@@ -607,7 +610,7 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Browse"
+                    text: qsTr("Browse")
                     font.pixelSize: 13
                     font.weight: 400
                     color: sheet.btnInk
@@ -636,7 +639,7 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Connect"
+                    text: qsTr("Connect")
                     font.pixelSize: 13
                     font.weight: sheet.canConnect ? 500 : 400
                     color: sheet.canConnect ? "#ffffff" : sheet.disabledInk
@@ -703,8 +706,9 @@ Item {
                     anchors.fill: parent; anchors.margins: 4; radius: 5
                     color: clrMa.containsMouse ? Theme.accent.bg : "transparent"
                     Label {
-                        x: 8; anchors.verticalCenter: parent.verticalCenter
-                        text: "Clear Recent Servers"
+                        anchors.left: parent.left; anchors.leftMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Clear Recent Servers")
                         font.pixelSize: 12
                         color: clrMa.containsMouse ? "#ffffff" : sheet.ink
                     }
@@ -734,7 +738,7 @@ Item {
                     wrapMode: Text.WordWrap
                     font.pixelSize: 11
                     color: sheet.ink
-                    text: "Enter a server address such as smb://server/share, sftp://host/path, nfs://host/export, or davs://host/path and click Connect."
+                    text: qsTr("Enter a server address such as smb://server/share, sftp://host/path, nfs://host/export, or davs://host/path and click Connect.")
                 }
             }
         }

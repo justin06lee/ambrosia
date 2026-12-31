@@ -288,5 +288,169 @@
         <source>Make Plain Text</source>
         <translation>일반 텍스트 만들기</translation>
     </message>
+    <message>
+        <source>%1 scheduled emails were interrupted mid-send — check Sent before retrying.</source>
+        <translation>예약된 이메일 %1개가 전송 도중 중단되었습니다 — 다시 시도하기 전에 보낸 편지함을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>%1 scheduled messages failed: %2</source>
+        <translation>예약된 메시지 %1개 전송 실패: %2</translation>
+    </message>
+    <message>
+        <source>%1 scheduled messages sent</source>
+        <translation>예약된 메시지 %1개 전송됨</translation>
+    </message>
+    <message>
+        <source>%1 scheduled sent; %2 failed: %3</source>
+        <translation>예약됨 %1개 전송됨, %2개 실패: %3</translation>
+    </message>
+    <message>
+        <source>1 scheduled email was interrupted mid-send — check Sent before retrying.</source>
+        <translation>예약된 이메일 1개가 전송 도중 중단되었습니다 — 다시 시도하기 전에 보낸 편지함을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>All Sent</source>
+        <translation>모든 보낸 편지함</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>파란색</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Category: %1</source>
+        <translation>카테고리: %1</translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation>참조: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t save scheduled send state to disk — message was not sent.</source>
+        <translation>예약 전송 상태를 디스크에 저장할 수 없어 메시지가 전송되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Custom headers aren’t stored for this message.</source>
+        <translation>이 메시지에는 사용자 지정 헤더가 저장되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>닫기</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>보낸 사람: %1</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>초록색</translation>
+    </message>
+    <message>
+        <source>Load Older</source>
+        <translation>이전 메시지 불러오기</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>불러오는 중…</translation>
+    </message>
+    <message>
+        <source>Magenta</source>
+        <translation>자홍색</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+    <message>
+        <source>Mailbox: %1</source>
+        <translation>메일상자: %1</translation>
+    </message>
+    <message>
+        <source>No Messages</source>
+        <translation>메시지 없음</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>기타…</translation>
+    </message>
+    <message>
+        <source>Previous send was interrupted — check Sent before retrying.</source>
+        <translation>이전 전송이 중단되었습니다 — 다시 시도하기 전에 보낸 편지함을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>실행 복귀</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Save All…</source>
+        <translation>모두 저장…</translation>
+    </message>
+    <message>
+        <source>Scheduled message failed: %1</source>
+        <translation>예약된 메시지 전송 실패: %1</translation>
+    </message>
+    <message>
+        <source>Scheduled message sent</source>
+        <translation>예약된 메시지 전송됨</translation>
+    </message>
+    <message>
+        <source>Scheduled send canceled</source>
+        <translation>예약 전송 취소됨</translation>
+    </message>
+    <message>
+        <source>Send Failed (%1/%2)</source>
+        <translation>전송 실패 (%1/%2)</translation>
+    </message>
+    <message>
+        <source>Send Later (%1) · %2</source>
+        <translation>나중에 보내기 (%1) · %2</translation>
+    </message>
+    <message>
+        <source>Send Now</source>
+        <translation>지금 보내기</translation>
+    </message>
+    <message>
+        <source>Send failed</source>
+        <translation>전송 실패</translation>
+    </message>
+    <message>
+        <source>Sending message… %1s</source>
+        <translation>메시지 보내는 중… %1초</translation>
+    </message>
+    <message>
+        <source>Smart Mailbox</source>
+        <translation>스마트 메일상자</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>받는 사람: %1</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>오늘</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>실행 취소</translation>
+    </message>
+    <message>
+        <source>Undo Send</source>
+        <translation>전송 취소</translation>
+    </message>
 </context>
 </TS>

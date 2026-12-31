@@ -48,25 +48,21 @@ Item {
     property string openPopup: ""
 
     readonly property string mode: finder ? finder.view : "icon"
-    readonly property string viewLabel: mode === "icon" ? "icon view"
-        : mode === "list" ? "list view"
-        : mode === "column" ? "column view" : "gallery view"
-    readonly property string groupLabel: {
-        const g = finder && finder.model ? finder.model.groupBy : "none";
-        if (g === "name") return "Name";
-        if (g === "kind") return "Kind";
-        if (g === "date") return "Date Modified";
-        if (g === "size") return "Size";
-        return "None";
-    }
-    readonly property string sortLabel: {
-        const col = finder && finder.model ? finder.model.sortColumn : "name";
-        if (col === "none") return "None";
-        if (col === "kind") return "Kind";
-        if (col === "date") return "Date Modified";
-        if (col === "size") return "Size";
-        return "Name";
-    }
+    readonly property string viewLabel: mode === "icon" ? qsTr("icon view")
+        : mode === "list" ? qsTr("list view")
+        : mode === "column" ? qsTr("column view") : qsTr("gallery view")
+    readonly property string groupKey: finder && finder.model ? (finder.model.groupBy || "none") : "none"
+    readonly property string sortKey: finder && finder.model ? (finder.model.sortColumn || "name") : "name"
+    readonly property string groupLabel: groupKey === "name" ? qsTr("Name")
+        : groupKey === "kind" ? qsTr("Kind")
+        : groupKey === "date" ? qsTr("Date Modified")
+        : groupKey === "size" ? qsTr("Size")
+        : qsTr("None")
+    readonly property string sortLabel: sortKey === "none" ? qsTr("None")
+        : sortKey === "kind" ? qsTr("Kind")
+        : sortKey === "date" ? qsTr("Date Modified")
+        : sortKey === "size" ? qsTr("Size")
+        : qsTr("Name")
     readonly property int titleBarHeight: matchNib ? 0 : 24
     readonly property int bodyHeight: mode === "icon" ? 608
         : mode === "list" ? 548
@@ -104,21 +100,23 @@ Item {
         if (finder && finder.panelFocus) finder.panelFocus();
     }
 
-    function applyGroup(label) {
-        groupBy = label;
+    function applyGroup(val) {
+        groupBy = val;
         if (!finder || !finder.setGroupBy) return;
-        if (label === "Name") finder.setGroupBy("name");
-        else if (label === "Kind") finder.setGroupBy("kind");
-        else if (label === "Date Modified") finder.setGroupBy("date");
-        else if (label === "Size") finder.setGroupBy("size");
+        const k = String(val || "").toLowerCase();
+        if (k === "name") finder.setGroupBy("name");
+        else if (k === "kind") finder.setGroupBy("kind");
+        else if (k === "date" || k === "date modified") finder.setGroupBy("date");
+        else if (k === "size") finder.setGroupBy("size");
         else finder.setGroupBy("none");
     }
 
-    function applySort(label) {
+    function applySort(val) {
         if (!finder || !finder.sortBy) return;
-        if (label === "Kind") finder.sortBy("kind");
-        else if (label === "Date Modified") finder.sortBy("date");
-        else if (label === "Size") finder.sortBy("size");
+        const k = String(val || "").toLowerCase();
+        if (k === "kind") finder.sortBy("kind");
+        else if (k === "date" || k === "date modified") finder.sortBy("date");
+        else if (k === "size") finder.sortBy("size");
         else finder.sortBy("name");
     }
 
@@ -196,7 +194,8 @@ Item {
 
         Rectangle {
             id: box
-            x: 0; y: 0; width: 14; height: 14; radius: 3.5
+            anchors.left: parent.left
+            y: 0; width: 14; height: 14; radius: 3.5
             color: !mc.checkEnabled ? sheet.cbDisabled
                 : mc.checked ? sheet.cbOnBg : sheet.cbOff
 
@@ -223,7 +222,8 @@ Item {
         }
 
         Label {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             anchors.verticalCenter: box.verticalCenter
             anchors.verticalCenterOffset: 0.5
             style: Theme.text.caption
@@ -253,7 +253,8 @@ Item {
 
         Rectangle {
             id: ring
-            x: 0; y: 0; width: 14; height: 14; radius: 7
+            anchors.left: parent.left
+            y: 0; width: 14; height: 14; radius: 7
             color: !mr.radioEnabled ? sheet.cbDisabled
                 : mr.checked ? sheet.cbOnBg : sheet.cbOff
 
@@ -266,7 +267,8 @@ Item {
 
         Label {
             id: rLbl
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             anchors.verticalCenter: ring.verticalCenter
             anchors.verticalCenterOffset: 0.5
             style: Theme.text.caption
@@ -300,10 +302,13 @@ Item {
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Label {
-                x: 10
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 18
+                horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                width: parent.width - 28
                 elide: Text.ElideRight
                 style: Theme.text.caption
                 text: mp.current
@@ -361,18 +366,22 @@ Item {
                 Repeater {
                     model: mp.items
                     delegate: Rectangle {
-                        required property string modelData
+                        required property var modelData
+                        readonly property string itemText: typeof modelData === "object" ? String(modelData.text ?? "") : String(modelData)
+                        readonly property string itemValue: typeof modelData === "object" ? String(modelData.value ?? modelData.text ?? "") : String(modelData)
                         width: parent.width; height: 20; radius: 4
                         color: itemMa.containsMouse ? "#017aff" : "transparent"
                         Label {
-                            x: 16; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
+                            anchors.left: parent.left; anchors.leftMargin: 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: parent.itemText
                             font.pixelSize: 11
                             color: itemMa.containsMouse ? "#ffffff" : sheet.ink
                         }
                         Label {
-                            visible: modelData === mp.current
-                            x: 4; anchors.verticalCenter: parent.verticalCenter
+                            visible: parent.itemText === mp.current || parent.itemValue === mp.current
+                            anchors.left: parent.left; anchors.leftMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.pixelSize: 10
                             color: itemMa.containsMouse ? "#ffffff" : sheet.ink
@@ -383,7 +392,7 @@ Item {
                             hoverEnabled: true
                             onClicked: {
                                 sheet.openPopup = "";
-                                mp.picked(modelData);
+                                mp.picked(parent.itemValue);
                             }
                         }
                     }
@@ -406,64 +415,71 @@ Item {
         readonly property real thumbH: 18
         readonly property real thumbX: ratio * (width - thumbW)
 
-        // Track (y = 7..11, height 4 pt)
-        Rectangle {
-            x: 0; y: 7; width: ts.width; height: 4; radius: 2
-            color: sheet.trackBg
-
-            Rectangle {
-                x: 0; y: 0
-                width: Math.max(4, ts.thumbX + ts.thumbW / 2)
-                height: 4; radius: 2
-                color: sheet.trackFill
-            }
-        }
-
-        // Tick dots below track (2×2 pt circles, center y = 15.0 pt)
-        Repeater {
-            model: ts.ticks
-            delegate: Rectangle {
-                required property int index
-                x: 3.75 + (ts.ticks > 1 ? index * (ts.width - 10.0) / (ts.ticks - 1) : 0)
-                y: 14.0
-                width: 2; height: 2; radius: 1
-                color: sheet.tickColor
-            }
-        }
-
-        // macOS 27.3 vertical capsule thumb (borderless raised white glass pill)
-        Rectangle {
-            x: Math.round(ts.thumbX * 2) / 2
-            y: 0
-            width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
-            color: "#ffffff"
-            border.width: 0
-            layer.enabled: !Theme.dark
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: "#000000"
-                shadowOpacity: 0.14
-                shadowBlur: 0.58
-                shadowVerticalOffset: 1.5
-                blurMax: 14
-                paddingRect: Qt.rect(6, 4, 6, 10)
-            }
-        }
-
-        MouseArea {
+        Item {
             anchors.fill: parent
-            function update(mx) {
-                const r = Math.max(0, Math.min(1, (mx - ts.thumbW / 2) / (ts.width - ts.thumbW)));
-                ts.moved(ts.minVal + r * (ts.maxVal - ts.minVal));
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            // Track (y = 7..11, height 4 pt)
+            Rectangle {
+                x: 0; y: 7; width: ts.width; height: 4; radius: 2
+                color: sheet.trackBg
+
+                Rectangle {
+                    x: 0; y: 0
+                    width: Math.max(4, ts.thumbX + ts.thumbW / 2)
+                    height: 4; radius: 2
+                    color: sheet.trackFill
+                }
             }
-            onPressed: (mouse) => { sheet.openPopup = ""; update(mouse.x); }
-            onPositionChanged: (mouse) => { if (pressed) update(mouse.x); }
+
+            // Tick dots below track (2×2 pt circles, center y = 15.0 pt)
+            Repeater {
+                model: ts.ticks
+                delegate: Rectangle {
+                    required property int index
+                    x: 3.75 + (ts.ticks > 1 ? index * (ts.width - 10.0) / (ts.ticks - 1) : 0)
+                    y: 14.0
+                    width: 2; height: 2; radius: 1
+                    color: sheet.tickColor
+                }
+            }
+
+            // macOS 27.3 vertical capsule thumb (borderless raised white glass pill)
+            Rectangle {
+                x: Math.round(ts.thumbX * 2) / 2
+                y: 0
+                width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
+                color: "#ffffff"
+                border.width: 0
+                layer.enabled: !Theme.dark
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "#000000"
+                    shadowOpacity: 0.14
+                    shadowBlur: 0.58
+                    shadowVerticalOffset: 1.5
+                    blurMax: 14
+                    paddingRect: Qt.rect(6, 4, 6, 10)
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                function update(mx) {
+                    const r = Math.max(0, Math.min(1, (mx - ts.thumbW / 2) / (ts.width - ts.thumbW)));
+                    ts.moved(ts.minVal + r * (ts.maxVal - ts.minVal));
+                }
+                onPressed: (mouse) => { sheet.openPopup = ""; update(mouse.x); }
+                onPositionChanged: (mouse) => { if (pressed) update(mouse.x); }
+            }
         }
     }
 
         Rectangle {
             id: card
-            x: sheet.matchNib ? 0 : Math.max(0, parent.width - width - 20)
+            anchors.right: sheet.matchNib ? undefined : parent.right
+            anchors.rightMargin: sheet.matchNib ? 0 : 20
+            x: sheet.matchNib ? 0 : undefined
             y: sheet.matchNib ? 0 : Math.round((parent.height - height) / 2)
             width: 236
             height: sheet.titleBarHeight + sheet.bodyHeight
@@ -507,7 +523,8 @@ Item {
             }
 
             Rectangle {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 8
                 width: 10; height: 10; radius: 5
                 color: sheet.activeControls ? (sheet.dark ? "#d4554c" : "#de463c") : (sheet.dark ? "#585656" : "#efeff3")
@@ -538,7 +555,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideMiddle
                 style: Theme.text.caption
-                text: sheet.finder ? sheet.finder.placeName : "Files"
+                text: sheet.finder ? sheet.finder.placeName : qsTr("Files")
                 weight: 400
                 font.variableAxes: sheet.activeControls ? Theme.axesFor(11, sheet.dark, 400) : ({ "opsz": 11, "GRAD": sheet.dark ? 480 : 465 })
                 color: sheet.titleInk
@@ -564,8 +581,8 @@ Item {
             // persisted per folder in files.conf via Prefs.setFolderView().
             MiniCheck {
                 id: alwaysOpenCheck
-                x: 20; y: 12
-                label: "Always open in " + sheet.viewLabel
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 12
+                label: qsTr("Always open in %1").arg(sheet.viewLabel)
                 checked: sheet.folderPref.view === sheet.mode
                 checkEnabled: true
                 onToggled: {
@@ -583,8 +600,8 @@ Item {
             }
             MiniCheck {
                 id: browseInCheck
-                x: 30; y: 34
-                label: "Browse in " + sheet.viewLabel
+                anchors.left: parent.left; anchors.leftMargin: 30; y: 34
+                label: qsTr("Browse in %1").arg(sheet.viewLabel)
                 checked: alwaysOpenCheck.checked && Boolean(sheet.folderPref.browseIn)
                 checkEnabled: alwaysOpenCheck.checked
                 onToggled: {
@@ -600,32 +617,43 @@ Item {
 
             // Group By & Sort By (y = 57..121)
             Label {
-                x: 20; y: 68.5
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 68.5
                 style: Theme.text.caption
-                text: "Group By:"
+                text: qsTr("Group By:")
                 weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
                 popupId: "groupBy"
-                x: 82; y: 65; width: 134
+                anchors.left: parent.left; anchors.leftMargin: 82; y: 65; width: 134
                 current: sheet.groupLabel
-                items: ["None", "Name", "Kind", "Date Modified", "Size"]
+                items: [
+                    { text: qsTr("None"), value: "none" },
+                    { text: qsTr("Name"), value: "name" },
+                    { text: qsTr("Kind"), value: "kind" },
+                    { text: qsTr("Date Modified"), value: "date" },
+                    { text: qsTr("Size"), value: "size" },
+                ]
                 onPicked: (v) => sheet.applyGroup(v)
             }
 
             Label {
-                x: 20; y: 96.5
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 96.5
                 style: Theme.text.caption
-                text: "Sort By:"
+                text: qsTr("Sort By:")
                 weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
                 popupId: "sortBy"
-                x: 82; y: 93; width: 134
+                anchors.left: parent.left; anchors.leftMargin: 82; y: 93; width: 134
                 current: sheet.sortLabel
-                items: ["Name", "Kind", "Date Modified", "Size"]
+                items: [
+                    { text: qsTr("Name"), value: "name" },
+                    { text: qsTr("Kind"), value: "kind" },
+                    { text: qsTr("Date Modified"), value: "date" },
+                    { text: qsTr("Size"), value: "size" },
+                ]
                 onPicked: (v) => sheet.applySort(v)
             }
             HSep { y: 120.5 }
@@ -636,14 +664,14 @@ Item {
                 anchors.fill: parent
 
                 Label {
-                    x: 20; y: 130.5
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 130.5
                     style: Theme.text.caption
-                    text: "Icon size:"
+                    text: qsTr("Icon size:")
                     weight: sheet.labelWeight
                     color: sheet.ink
                 }
                 Label {
-                    x: 78; y: 130.5
+                    anchors.left: parent.left; anchors.leftMargin: 78; y: 130.5
                     style: Theme.text.caption
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
@@ -857,9 +885,9 @@ Item {
                 }
 
                 Label {
-                    x: 20; y: 175.5
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 175.5
                     style: Theme.text.caption
-                    text: "Grid spacing:"
+                    text: qsTr("Grid spacing:")
                     weight: 400
                     color: sheet.ink
                 }
@@ -922,15 +950,15 @@ Item {
                 HSep { y: 224.5 }
 
                 Label {
-                    x: 20; y: 237.5
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 237.5
                     style: Theme.text.caption
-                    text: "Text size:"
+                    text: qsTr("Text size:")
                     weight: 400
                     color: sheet.ink
                 }
                 MiniPopUp {
                     popupId: "textSize"
-                    x: 77.5; y: 234; width: 64
+                    anchors.left: parent.left; anchors.leftMargin: 77.5; y: 234; width: 64
                     current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
@@ -941,15 +969,15 @@ Item {
                 }
 
                 Label {
-                    x: 20; y: 262.5
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 262.5
                     style: Theme.text.caption
-                    text: "Label position:"
+                    text: qsTr("Label position:")
                     weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
-                    x: 20; y: 283
-                    label: "Bottom"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 283
+                    label: qsTr("Bottom")
                     checked: !(sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight)
                     onSelected: {
                         sheet.labelRight = false;
@@ -957,8 +985,8 @@ Item {
                     }
                 }
                 MiniRadio {
-                    x: 84.5; y: 283
-                    label: "Right"
+                    anchors.left: parent.left; anchors.leftMargin: 84.5; y: 283
+                    label: qsTr("Right")
                     checked: sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight
                     onSelected: {
                         sheet.labelRight = true;
@@ -969,8 +997,8 @@ Item {
                 HSep { y: 304.5 }
 
                 MiniCheck {
-                    x: 20; y: 314
-                    label: "Show item info"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 314
+                    label: qsTr("Show item info")
                     checked: sheet.finder ? sheet.finder.iconShowItemInfo : sheet.showItemInfo
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.iconShowItemInfo : sheet.showItemInfo);
@@ -979,8 +1007,8 @@ Item {
                     }
                 }
                 MiniCheck {
-                    x: 20; y: 334
-                    label: "Show icon preview"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 334
+                    label: qsTr("Show icon preview")
                     checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
@@ -992,15 +1020,15 @@ Item {
                 HSep { y: 375.5 }
 
                 Label {
-                    x: 20; y: 385.5
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 385.5
                     style: Theme.text.caption
-                    text: "Background:"
+                    text: qsTr("Background:")
                     weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
-                    x: 20; y: 402
-                    label: "Default"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 402
+                    label: qsTr("Default")
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "default"
                     onSelected: {
                         sheet.backgroundMode = "default";
@@ -1008,8 +1036,8 @@ Item {
                     }
                 }
                 MiniRadio {
-                    x: 20; y: 420
-                    label: "Color"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 420
+                    label: qsTr("Color")
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
                     onSelected: {
                         sheet.backgroundMode = "color";
@@ -1017,8 +1045,8 @@ Item {
                     }
                 }
                 MiniRadio {
-                    x: 20; y: 438
-                    label: "Picture"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 438
+                    label: qsTr("Picture")
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "picture"
                     onSelected: {
                         sheet.backgroundMode = "picture";
@@ -1030,7 +1058,7 @@ Item {
                 Rectangle {
                     id: pictureWell
                     visible: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "picture"
-                    x: 112; y: 400.5; width: 104; height: 50; radius: 6
+                    anchors.left: parent.left; anchors.leftMargin: 112; y: 400.5; width: 104; height: 50; radius: 6
                     color: sheet.ctrlFill
                     border.width: pictureDrop.containsDrag ? 2 : 1
                     border.color: pictureDrop.containsDrag ? Theme.accent.bg : sheet.sepColor
@@ -1056,7 +1084,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         style: Theme.text.caption
-                        text: "Drag image here\nor click…"
+                        text: qsTr("Drag image here\nor click…")
                         color: sheet.disabledInk
                     }
                     DropArea {
@@ -1079,7 +1107,7 @@ Item {
                     }
                     Platform.FileDialog {
                         id: pictureDialog
-                        title: "Choose Background Picture"
+                        title: qsTr("Choose Background Picture")
                         fileMode: Platform.FileDialog.OpenFile
                         nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.svg *.bmp *.gif)"]
                         onAccepted: {
@@ -1094,13 +1122,13 @@ Item {
                 Rectangle {
                     id: bgColorWell
                     visible: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
-                    x: 143; y: 400.5; width: 36; height: 36; radius: 18
+                    anchors.left: parent.left; anchors.leftMargin: 143; y: 400.5; width: 36; height: 36; radius: 18
                     color: sheet.finder ? sheet.finder.iconBackgroundColor : sheet.backgroundColor
                     border.width: 2
                     border.color: Theme.dark ? "#525252" : "#d0d0d0"
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.ComboBox
-                    Accessible.name: "Background color"
+                    Accessible.name: qsTr("Background color")
                     Keys.onSpacePressed: (event) => { bgColorPop.open(); event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bgColorPop.open(); event.accepted = true; }
                     Keys.onDownPressed: (event) => { bgColorPop.open(); event.accepted = true; }
@@ -1112,16 +1140,16 @@ Item {
                         opacity: 0
                         activeFocusOnTab: false
                         dark: sheet.dark
-                        accessibleLabel: "Background color"
+                        accessibleLabel: qsTr("Background color")
                         items: [
-                            { text: "White", value: "#ffffff", swatch: "#ffffff" },
-                            { text: "Warm Paper", value: "#f5f4f0", swatch: "#f5f4f0" },
-                            { text: "Soft Blue", value: "#eef5ff", swatch: "#eef5ff" },
-                            { text: "Soft Mint", value: "#eef8f2", swatch: "#eef8f2" },
-                            { text: "Cream", value: "#fff8eb", swatch: "#fff8eb" },
-                            { text: "Charcoal", value: "#2c2b2a", swatch: "#2c2b2a" },
-                            { text: "Slate", value: "#1f242b", swatch: "#1f242b" },
-                            { text: "Plum", value: "#2a2433", swatch: "#2a2433" },
+                            { text: qsTr("White"), value: "#ffffff", swatch: "#ffffff" },
+                            { text: qsTr("Warm Paper"), value: "#f5f4f0", swatch: "#f5f4f0" },
+                            { text: qsTr("Soft Blue"), value: "#eef5ff", swatch: "#eef5ff" },
+                            { text: qsTr("Soft Mint"), value: "#eef8f2", swatch: "#eef8f2" },
+                            { text: qsTr("Cream"), value: "#fff8eb", swatch: "#fff8eb" },
+                            { text: qsTr("Charcoal"), value: "#2c2b2a", swatch: "#2c2b2a" },
+                            { text: qsTr("Slate"), value: "#1f242b", swatch: "#1f242b" },
+                            { text: qsTr("Plum"), value: "#2a2433", swatch: "#2a2433" },
                         ]
                         current: String(bgColorWell.color).toLowerCase()
                         onChosen: (v) => {
@@ -1146,13 +1174,13 @@ Item {
                 visible: sheet.mode === "list"
                 anchors.fill: parent
 
-                Label { x: 20; y: 148; style: Theme.text.caption; text: "Icon size:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniRadio { x: 95; y: 170; label: ""; checked: !(sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon); onSelected: { sheet.listLargeIcon = false; sheet.setIconOpt("listLargeIcon", false); } }
-                MiniRadio { x: 140; y: 170; label: ""; checked: sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon; onSelected: { sheet.listLargeIcon = true; sheet.setIconOpt("listLargeIcon", true); } }
-                Label { x: 20; y: 197; style: Theme.text.caption; text: "Text size:"; weight: sheet.labelWeight; color: sheet.ink }
+                Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 148; style: Theme.text.caption; text: qsTr("Icon size:"); weight: sheet.labelWeight; color: sheet.ink }
+                MiniRadio { anchors.left: parent.left; anchors.leftMargin: 95; y: 170; label: ""; checked: !(sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon); onSelected: { sheet.listLargeIcon = false; sheet.setIconOpt("listLargeIcon", false); } }
+                MiniRadio { anchors.left: parent.left; anchors.leftMargin: 140; y: 170; label: ""; checked: sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon; onSelected: { sheet.listLargeIcon = true; sheet.setIconOpt("listLargeIcon", true); } }
+                Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 197; style: Theme.text.caption; text: qsTr("Text size:"); weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "listTextSize"
-                    x: 77.5; y: 194; width: 64
+                    anchors.left: parent.left; anchors.leftMargin: 77.5; y: 194; width: 64
                     current: String(sheet.finder ? sheet.finder.listTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
@@ -1161,19 +1189,19 @@ Item {
                         sheet.setIconOpt("listTextSize", sz);
                     }
                 }
-                Label { x: 20; y: 222; style: Theme.text.caption; text: "Show Columns:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: sheet.setIconOpt("listShowDate", !(sheet.finder ? sheet.finder.listShowDate : true)) }
-                MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false; checkEnabled: false }
-                MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false; checkEnabled: false }
-                MiniCheck { x: 20; y: 300; label: "Date Added"; checked: false; checkEnabled: false }
-                MiniCheck { x: 20; y: 320; label: "Size"; checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: sheet.setIconOpt("listShowSize", !(sheet.finder ? sheet.finder.listShowSize : true)) }
-                MiniCheck { x: 20; y: 340; label: "Kind"; checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: sheet.setIconOpt("listShowKind", !(sheet.finder ? sheet.finder.listShowKind : true)) }
-                MiniCheck { x: 20; y: 360; label: "Tags"; checked: false; checkEnabled: false }
+                Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 222; style: Theme.text.caption; text: qsTr("Show Columns:"); weight: sheet.labelWeight; color: sheet.ink }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 240; label: qsTr("Date Modified"); checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: sheet.setIconOpt("listShowDate", !(sheet.finder ? sheet.finder.listShowDate : true)) }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 260; label: qsTr("Date Created"); checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 280; label: qsTr("Date Last Opened"); checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 300; label: qsTr("Date Added"); checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 320; label: qsTr("Size"); checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: sheet.setIconOpt("listShowSize", !(sheet.finder ? sheet.finder.listShowSize : true)) }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 340; label: qsTr("Kind"); checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: sheet.setIconOpt("listShowKind", !(sheet.finder ? sheet.finder.listShowKind : true)) }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 360; label: qsTr("Tags"); checked: false; checkEnabled: false }
                 HSep { y: 386 }
-                MiniCheck { x: 20; y: 398; label: "Use relative dates"; checked: false; checkEnabled: false }
-                MiniCheck { x: 20; y: 418; label: "Calculate all sizes"; checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 398; label: qsTr("Use relative dates"); checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 418; label: qsTr("Calculate all sizes"); checked: false; checkEnabled: false }
                 MiniCheck {
-                    x: 20; y: 438; label: "Show icon preview"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 438; label: qsTr("Show icon preview")
                     checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
@@ -1189,43 +1217,43 @@ Item {
                 visible: sheet.mode === "column"
                 anchors.fill: parent
 
-                Label { x: 20; y: 133; style: Theme.text.caption; text: "Text size:"; weight: sheet.labelWeight; color: sheet.ink }
+                Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 133; style: Theme.text.caption; text: qsTr("Text size:"); weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "colTextSize"
-                    x: 77.5; y: 130; width: 64
+                    anchors.left: parent.left; anchors.leftMargin: 77.5; y: 130; width: 64
                     current: String(sheet.finder ? sheet.finder.colTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        sheet.setOpt("colTextSize", sz);
+                        sheet.setIconOpt("colTextSize", sz);
                     }
                 }
                 MiniCheck {
-                    x: 20; y: 158; label: "Show icons"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 158; label: qsTr("Show icons")
                     checked: sheet.finder ? sheet.finder.colShowIcons : sheet.colShowIcons
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.colShowIcons : sheet.colShowIcons);
                         sheet.colShowIcons = next;
-                        sheet.setOpt("colShowIcons", next);
+                        sheet.setIconOpt("colShowIcons", next);
                     }
                 }
                 MiniCheck {
-                    x: 20; y: 178; label: "Show icon preview"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 178; label: qsTr("Show icon preview")
                     checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        sheet.setOpt("showIconPreview", next);
+                        sheet.setIconOpt("showIconPreview", next);
                     }
                 }
                 MiniCheck {
-                    x: 20; y: 198
-                    label: "Show preview column"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 198
+                    label: qsTr("Show preview column")
                     checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
-                MiniCheck { x: 20; y: 218; label: "Resize columns to fit filenames"; checked: false; checkEnabled: false }
+                MiniCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 218; label: qsTr("Resize columns to fit filenames"); checked: false; checkEnabled: false }
                 HSep { y: 240 }
             }
 
@@ -1234,33 +1262,33 @@ Item {
                 visible: sheet.mode === "gallery"
                 anchors.fill: parent
 
-                Label { x: 20; y: 130; style: Theme.text.caption; text: "Thumbnail size:"; weight: sheet.labelWeight; color: sheet.ink }
-                MiniRadio { x: 29; y: 212; label: "Small"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; sheet.setOpt("galleryThumbSize", 0); } }
-                MiniRadio { x: 95; y: 212; label: "Medium"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; sheet.setOpt("galleryThumbSize", 1); } }
-                MiniRadio { x: 165; y: 212; label: "Large"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; sheet.setOpt("galleryThumbSize", 2); } }
+                Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 130; style: Theme.text.caption; text: qsTr("Thumbnail size:"); weight: sheet.labelWeight; color: sheet.ink }
+                MiniRadio { anchors.left: parent.left; anchors.leftMargin: 29; y: 212; label: qsTr("Small"); checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; sheet.setIconOpt("galleryThumbSize", 0); } }
+                MiniRadio { anchors.left: parent.left; anchors.leftMargin: 95; y: 212; label: qsTr("Medium"); checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; sheet.setIconOpt("galleryThumbSize", 1); } }
+                MiniRadio { anchors.left: parent.left; anchors.leftMargin: 165; y: 212; label: qsTr("Large"); checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; sheet.setIconOpt("galleryThumbSize", 2); } }
                 HSep { y: 232 }
                 MiniCheck {
-                    x: 20; y: 243
-                    label: "Show preview column"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 243
+                    label: qsTr("Show preview column")
                     checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
                 MiniCheck {
-                    x: 20; y: 263; label: "Show icon preview"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 263; label: qsTr("Show icon preview")
                     checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        sheet.setOpt("showIconPreview", next);
+                        sheet.setIconOpt("showIconPreview", next);
                     }
                 }
                 MiniCheck {
-                    x: 20; y: 283; label: "Show filename"
+                    anchors.left: parent.left; anchors.leftMargin: 20; y: 283; label: qsTr("Show filename")
                     checked: sheet.finder ? sheet.finder.galleryShowFilename : sheet.galleryShowFilename
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.galleryShowFilename : sheet.galleryShowFilename);
                         sheet.galleryShowFilename = next;
-                        sheet.setOpt("galleryShowFilename", next);
+                        sheet.setIconOpt("galleryShowFilename", next);
                     }
                 }
                 HSep { y: 302 }
@@ -1268,7 +1296,7 @@ Item {
 
             // Bottom "Use as Defaults" button (y = bodyHeight - 40, 121×20 pt)
             Rectangle {
-                x: 57.5
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: sheet.bodyHeight - 40
                 width: 121; height: 20; radius: 6
                 color: uadMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
@@ -1277,7 +1305,7 @@ Item {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
                     style: Theme.text.caption
-                    text: "Use as Defaults"
+                    text: qsTr("Use as Defaults")
                     weight: sheet.labelWeight
                     color: sheet.bodyInk
                 }

@@ -20,9 +20,9 @@ Controls.Popup {
             const rawName = slash >= 0 ? p.slice(slash + 1) : p;
             let name = rawName;
             try { name = decodeURIComponent(rawName); } catch (e) {}
-            return name !== "" ? "Assign tags to “" + name + "”" : "Assign tags";
+            return name !== "" ? qsTr("Assign tags to “%1”").arg(name) : qsTr("Assign tags");
         }
-        return urls.length > 1 ? "Assign tags to " + urls.length + " items" : "Assign tags";
+        return urls.length > 1 ? qsTr("Assign tags to %1 items").arg(urls.length) : qsTr("Assign tags");
     }
     function refresh() { common = urls.length > 0 ? Tags.common(urls) : []; }
     function openAt(x, y) {

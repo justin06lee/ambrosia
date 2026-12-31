@@ -455,5 +455,387 @@
         <source>Reveal expanded items in Files</source>
         <translation>압축 해제한 항목을 파일에서 보기</translation>
     </message>
+    <message>
+        <source>Add Tag “%1”</source>
+        <translation>“%1” 태그 추가</translation>
+    </message>
+    <message>
+        <source>Always open in %1</source>
+        <translation>항상 %1(으)로 열기</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>모두</translation>
+    </message>
+    <message>
+        <source>Archive</source>
+        <translation>아카이브</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete the tag “%1”?</source>
+        <translation>“%1” 태그를 삭제하겠습니까?</translation>
+    </message>
+    <message>
+        <source>Assign tags</source>
+        <translation>태그 지정</translation>
+    </message>
+    <message>
+        <source>Assign tags to %1 items</source>
+        <translation>%1개 항목에 태그 지정</translation>
+    </message>
+    <message>
+        <source>Assign tags to “%1”</source>
+        <translation>“%1”에 태그 지정</translation>
+    </message>
+    <message>
+        <source>Background color</source>
+        <translation>배경 색상</translation>
+    </message>
+    <message>
+        <source>Background:</source>
+        <translation>배경:</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>하단</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>탐색</translation>
+    </message>
+    <message>
+        <source>Browse in %1</source>
+        <translation>%1(으)로 탐색</translation>
+    </message>
+    <message>
+        <source>Calculate all sizes</source>
+        <translation>모든 크기 계산</translation>
+    </message>
+    <message>
+        <source>Charcoal</source>
+        <translation>차콜</translation>
+    </message>
+    <message>
+        <source>Choose Background Picture</source>
+        <translation>배경 사진 선택</translation>
+    </message>
+    <message>
+        <source>Clear Recent Servers</source>
+        <translation>최근 서버 지우기</translation>
+    </message>
+    <message>
+        <source>Close Other Tabs</source>
+        <translation>다른 탭 닫기</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>색상</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Connect to Server</source>
+        <translation>서버에 연결</translation>
+    </message>
+    <message>
+        <source>Copy %1 Items</source>
+        <translation>%1개 항목 복사</translation>
+    </message>
+    <message>
+        <source>Copy “%1”</source>
+        <translation>“%1” 복사</translation>
+    </message>
+    <message>
+        <source>Cream</source>
+        <translation>크림</translation>
+    </message>
+    <message>
+        <source>Create PDF</source>
+        <translation>PDF 생성</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>사용자화…</translation>
+    </message>
+    <message>
+        <source>Date Created</source>
+        <translation>생성일</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>기본값</translation>
+    </message>
+    <message>
+        <source>Delete Tag</source>
+        <translation>태그 삭제</translation>
+    </message>
+    <message>
+        <source>Delete Tag “%1”…</source>
+        <translation>“%1” 태그 삭제…</translation>
+    </message>
+    <message>
+        <source>Deleting a tag removes it from every item it is attached to.</source>
+        <translation>태그를 삭제하면 해당 태그가 지정된 모든 항목에서 제거됩니다.</translation>
+    </message>
+    <message>
+        <source>Drag image here
+or click…</source>
+        <translation>여기로 이미지를 드래그하거나
+클릭…</translation>
+    </message>
+    <message>
+        <source>Encrypt Disk</source>
+        <translation>디스크 암호화</translation>
+    </message>
+    <message>
+        <source>Encryption password:</source>
+        <translation>암호화 암호:</translation>
+    </message>
+    <message>
+        <source>Enter a server address such as smb://server/share, sftp://host/path, nfs://host/export, or davs://host/path and click Connect.</source>
+        <translation>smb://server/share, sftp://host/path, nfs://host/export 또는 davs://host/path와 같은 서버 주소를 입력하고 연결을 클릭하십시오.</translation>
+    </message>
+    <message>
+        <source>Favorite Servers:</source>
+        <translation>즐겨찾는 서버:</translation>
+    </message>
+    <message>
+        <source>Grid spacing:</source>
+        <translation>격자 간격:</translation>
+    </message>
+    <message>
+        <source>Group By:</source>
+        <translation>그룹:</translation>
+    </message>
+    <message>
+        <source>Icon size:</source>
+        <translation>아이콘 크기:</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>이미지</translation>
+    </message>
+    <message>
+        <source>Label position:</source>
+        <translation>레이블 위치:</translation>
+    </message>
+    <message>
+        <source>Movie</source>
+        <translation>동영상</translation>
+    </message>
+    <message>
+        <source>New Terminal at Folder</source>
+        <translation>폴더에서 새로운 터미널 열기</translation>
+    </message>
+    <message>
+        <source>Nothing to Share With</source>
+        <translation>공유할 대상 없음</translation>
+    </message>
+    <message>
+        <source>Open With</source>
+        <translation>다음으로 열기</translation>
+    </message>
+    <message>
+        <source>Open in New Window</source>
+        <translation>새로운 윈도우에서 열기</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>Password hint:</source>
+        <translation>암호 힌트:</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>사진</translation>
+    </message>
+    <message>
+        <source>Plum</source>
+        <translation>자두색</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>프레젠테이션</translation>
+    </message>
+    <message>
+        <source>Quick Actions</source>
+        <translation>빠른 동작</translation>
+    </message>
+    <message>
+        <source>Remove from Dock</source>
+        <translation>Dock에서 제거</translation>
+    </message>
+    <message>
+        <source>Remove from Sidebar</source>
+        <translation>사이드바에서 제거</translation>
+    </message>
+    <message>
+        <source>Rename Smart Folder</source>
+        <translation>스마트 폴더 이름 변경</translation>
+    </message>
+    <message>
+        <source>Rename Smart Folder…</source>
+        <translation>스마트 폴더 이름 변경…</translation>
+    </message>
+    <message>
+        <source>Rename “%1”</source>
+        <translation>“%1” 이름 변경</translation>
+    </message>
+    <message>
+        <source>Required</source>
+        <translation>필수</translation>
+    </message>
+    <message>
+        <source>Resize columns to fit filenames</source>
+        <translation>파일 이름에 맞게 열 크기 조절</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>오른쪽</translation>
+    </message>
+    <message>
+        <source>Save Smart Folder</source>
+        <translation>스마트 폴더 저장</translation>
+    </message>
+    <message>
+        <source>Server Address</source>
+        <translation>서버 주소</translation>
+    </message>
+    <message>
+        <source>Show Columns:</source>
+        <translation>열 보기:</translation>
+    </message>
+    <message>
+        <source>Show Package Contents</source>
+        <translation>패키지 내용 보기</translation>
+    </message>
+    <message>
+        <source>Show Search Criteria</source>
+        <translation>검색 기준 보기</translation>
+    </message>
+    <message>
+        <source>Show filename</source>
+        <translation>파일 이름 보기</translation>
+    </message>
+    <message>
+        <source>Show icon preview</source>
+        <translation>아이콘 미리보기 보기</translation>
+    </message>
+    <message>
+        <source>Show icons</source>
+        <translation>아이콘 보기</translation>
+    </message>
+    <message>
+        <source>Show item info</source>
+        <translation>항목 정보 보기</translation>
+    </message>
+    <message>
+        <source>Show preview column</source>
+        <translation>미리보기 열 보기</translation>
+    </message>
+    <message>
+        <source>Slate</source>
+        <translation>슬레이트</translation>
+    </message>
+    <message>
+        <source>Soft Blue</source>
+        <translation>부드러운 파란색</translation>
+    </message>
+    <message>
+        <source>Soft Mint</source>
+        <translation>부드러운 민트</translation>
+    </message>
+    <message>
+        <source>Sort By:</source>
+        <translation>정렬:</translation>
+    </message>
+    <message>
+        <source>Tag:</source>
+        <translation>태그:</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>텍스트</translation>
+    </message>
+    <message>
+        <source>Text size:</source>
+        <translation>텍스트 크기:</translation>
+    </message>
+    <message>
+        <source>The hint and password cannot match.</source>
+        <translation>힌트와 암호는 같을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The passwords do not match.</source>
+        <translation>암호가 일치하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>이 컴퓨터</translation>
+    </message>
+    <message>
+        <source>Thumbnail size:</source>
+        <translation>축소판 크기:</translation>
+    </message>
+    <message>
+        <source>Use a strong passphrase you can remember.</source>
+        <translation>기억할 수 있는 강력한 암호 구문을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Use as Defaults</source>
+        <translation>기본값으로 사용</translation>
+    </message>
+    <message>
+        <source>Use relative dates</source>
+        <translation>상대적 날짜 사용</translation>
+    </message>
+    <message>
+        <source>Verify password:</source>
+        <translation>암호 확인:</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>볼륨</translation>
+    </message>
+    <message>
+        <source>Warm Paper</source>
+        <translation>따뜻한 종이</translation>
+    </message>
+    <message>
+        <source>Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.
+
+For help creating a good password, click the key.</source>
+        <translation>경고: 암호화 이후에 저장된 데이터만 보호됩니다. 이 암호를 잊어버리면 암호화 이후에 저장된 데이터를 복구할 수 없습니다. 암호화 이전에 저장된 데이터는 복구 도구로 계속 접근할 수 있습니다.
+
+안전한 암호를 만드는 데 도움이 필요하면 열쇠 아이콘을 클릭하십시오.</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>흰색</translation>
+    </message>
+    <message>
+        <source>column view</source>
+        <translation>계층 보기</translation>
+    </message>
+    <message>
+        <source>gallery view</source>
+        <translation>갤러리 보기</translation>
+    </message>
+    <message>
+        <source>icon view</source>
+        <translation>아이콘 보기</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>일치</translation>
+    </message>
+    <message>
+        <source>list view</source>
+        <translation>목록 보기</translation>
+    </message>
 </context>
 </TS>
