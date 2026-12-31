@@ -389,7 +389,7 @@
     </message>
     <message>
         <source>favorite</source>
-        <translation>즐겨찾는 사진</translation>
+        <translation>즐겨찾기</translation>
     </message>
     <message>
         <source>Add to Playlist</source>
@@ -567,5 +567,9 @@
   <message><source>Keep video playback on top of all other windows</source><translation>다른 모든 윈도우 위에 비디오 재생 유지</translation></message>
   <message><source>Animated Art</source><translation>움직이는 앨범 표지</translation></message>
   <message><source>Advanced Music Settings</source><translation>고급 Music 설정</translation></message>
+  <message><source>Lyrics</source><translation>가사</translation></message>
+  <message><source>Place a matching .lrc or .txt lyrics file beside this song.</source><translation>이 노래 옆에 일치하는 .lrc 또는 .txt 가사 파일을 놓으십시오.</translation></message>
+  <message><source>Untitled</source><translation>무제</translation></message>
+  <message><source>Unknown Artist</source><translation>알 수 없는 아티스트</translation></message>
 </context>
 </TS>

@@ -635,7 +635,7 @@ Window {
         if (!Library.toggleFavorite(path)) return false;
         const now = Boolean(Library.isFavorite(path));
         if (now === prev) return false;
-        pushMusicUndo({ kind: qsTr("favorite"), label: now ? qsTr("Favorite") : qsTr("Undo Favorite"), path: path, from: prev, to: now });
+        pushMusicUndo({ kind: "favorite", label: now ? qsTr("Favorite") : qsTr("Undo Favorite"), path: path, from: prev, to: now });
         return true;
     }
     // Drag a track row onto a user playlist in the sidebar (with drop mark, Escape cancel, and refused targets).
@@ -1257,7 +1257,7 @@ Window {
                     color: Look.cardFill
                     Text {
                         anchors.centerIn: parent
-                        text: qsTr("‹ Back")
+                        text: (frame.LayoutMirroring.enabled ? "› " : "‹ ") + qsTr("Back")
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                         color: Look.accent
                         renderType: Text.NativeRendering
@@ -1976,16 +1976,19 @@ Window {
                 }
 
                 Column {
-                    x: 16; y: 12; width: parent.width - 32; spacing: 2
+                    anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16 }
+                    y: 12; spacing: 2
                     Text {
                         width: parent.width
-                        text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Lyrics"
+                        horizontalAlignment: Text.AlignLeft
+                        text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : qsTr("Lyrics")
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                         color: Look.ink; elide: Text.ElideRight; renderType: Text.NativeRendering
                     }
                     Text {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         visible: text.length > 0
                         text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : ""
                         textFormat: Text.PlainText
@@ -2044,7 +2047,7 @@ Window {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
-                        text: "Place a matching .lrc or .txt lyrics file beside this song."
+                        text: qsTr("Place a matching .lrc or .txt lyrics file beside this song.")
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: Look.secondary; renderType: Text.NativeRendering
                     }
@@ -2065,7 +2068,7 @@ Window {
                 clip: true
 
                 Text {
-                    x: 16; y: 14
+                    anchors { left: parent.left; leftMargin: 16; top: parent.top; topMargin: 14 }
                     text: qsTr("Playing Next")
                     font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                     color: Look.ink
@@ -2097,7 +2100,7 @@ Window {
                             Column {
                                 width: parent.width - 68
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: modelData.title || "Untitled"; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.title || qsTr("Untitled"); textFormat: Text.PlainText; width: parent.width; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
                                 Text { text: modelData.artist || ""; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
                             }
                             Text { text: App.formatTime(modelData.duration); width: 44; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
@@ -2239,7 +2242,7 @@ Window {
 
                 Text {
                     width: parent.width
-                    text: miniView.hasTrack ? ((miniView.track.artist || "Unknown Artist") + (miniView.track.album ? qsTr(" — ") + miniView.track.album : "")) : "Ambrosia Music"
+                    text: miniView.hasTrack ? ((miniView.track.artist || qsTr("Unknown Artist")) + (miniView.track.album ? qsTr(" — ") + miniView.track.album : "")) : "Ambrosia Music"
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11

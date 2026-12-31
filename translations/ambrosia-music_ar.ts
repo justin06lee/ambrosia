@@ -567,5 +567,9 @@
   <message><source>Keep video playback on top of all other windows</source><translation>إبقاء تشغيل الفيديو فوق جميع النوافذ الأخرى</translation></message>
   <message><source>Animated Art</source><translation>أغلفة متحركة</translation></message>
   <message><source>Advanced Music Settings</source><translation>إعدادات الموسيقى المتقدمة</translation></message>
+  <message><source>Lyrics</source><translation>كلمات الأغنية</translation></message>
+  <message><source>Place a matching .lrc or .txt lyrics file beside this song.</source><translation>ضع ملف كلمات مطابقًا بامتداد ‎.lrc أو ‎.txt بجانب هذه الأغنية.</translation></message>
+  <message><source>Untitled</source><translation>بلا عنوان</translation></message>
+  <message><source>Unknown Artist</source><translation>فنان غير معروف</translation></message>
 </context>
 </TS>

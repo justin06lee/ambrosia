@@ -826,4 +826,20 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>Currency</source>");
         }
     });
+
+    test("Round AGQ: Music keeps transport LTR, flips RTL Back chevron, anchors popovers, fixes undo/ko favorite, and shell MenuBar deduplicates cross-locale Window/Help", () => {
+        const bar = readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8");
+        expect(bar).toContain("LayoutMirroring.enabled: false");
+        const win = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        expect(win).toContain('(frame.LayoutMirroring.enabled ? "› " : "‹ ") + qsTr("Back")');
+        expect(win).toContain('kind: "favorite"');
+        expect(win).toContain('qsTr("Unknown Artist")');
+        expect(win).toContain('qsTr("Lyrics")');
+        const ko = readFileSync(join(ROOT, "translations/ambrosia-music_ko.ts"), "utf8");
+        expect(ko).not.toContain("즐겨찾는 사진");
+        const menuBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuBar).toContain("function isKnownMenuTitle(");
+        expect(menuBar).toContain('"윈도우"');
+        expect(menuBar).toContain('"نافذة"');
+    });
 });
