@@ -389,21 +389,21 @@ Item {
             };
             const list = [
                 {
-                    label: "Do Not Disturb",
+                    label: Tr.t("Do Not Disturb"),
                     icon: "moonSolid",
                     active: curMode === "dnd",
                     detail: curMode === "dnd" ? untilLabel : "",
                     action: () => toggleMode("dnd")
                 },
                 {
-                    label: "Reduce Interruptions",
+                    label: Tr.t("Reduce Interruptions"),
                     icon: "moon",
                     active: curMode === "reduce",
                     detail: curMode === "reduce" ? untilLabel : "",
                     action: () => toggleMode("reduce")
                 },
                 {
-                    label: "Sleep",
+                    label: Tr.t("Sleep"),
                     icon: "bed",
                     active: curMode === "sleep",
                     detail: curMode === "sleep" ? untilLabel : "",
@@ -424,7 +424,7 @@ Item {
             }
             list.push(
                 {
-                    label: "For 1 Hour",
+                    label: Tr.t("For 1 Hour"),
                     icon: "clock",
                     active: Settings.doNotDisturb && Settings.dndUntil > Date.now() && (Settings.dndUntil - Date.now()) <= 3700000,
                     detail: "",
@@ -451,21 +451,21 @@ Item {
         if (kind === "airdrop") {
             return [
                 {
-                    label: "Receiving Off",
+                    label: Tr.t("Receiving Off"),
                     icon: "airdrop",
                     active: Settings.airdrop === "off",
                     detail: "",
                     action: () => { Settings.airdrop = "off"; }
                 },
                 {
-                    label: "Contacts Only",
+                    label: Tr.t("Contacts Only"),
                     icon: "airdrop",
                     active: Settings.airdrop === "contacts",
                     detail: "",
                     action: () => { Settings.airdrop = "contacts"; }
                 },
                 {
-                    label: "Everyone",
+                    label: Tr.t("Everyone"),
                     icon: "airdrop",
                     active: Settings.airdrop === "everyone",
                     detail: "",
@@ -476,10 +476,10 @@ Item {
         if (kind === "battery") {
             const lowPower = pop.powerProfile === "power-saver";
             return [{
-                label: "Low Power Mode",
+                label: Tr.t("Low Power Mode"),
                 icon: "battery",
                 active: lowPower,
-                detail: lowPower ? "On" : "",
+                detail: lowPower ? Tr.t("On") : "",
                 action: () => {
                     if (setPowerProfile.running) setPowerProfile.running = false;
                     setPowerProfile.target = lowPower ? "balanced" : "power-saver";
@@ -497,7 +497,7 @@ Item {
                 const resTxt = (w > 0 && h > 0) ? (w + "×" + h) : "";
                 const scaleTxt = dpr !== 1 ? (Math.round(dpr * 100) + "%") : "";
                 out.push({
-                    label: s.name || ("Display " + (i + 1)),
+                    label: s.name || Tr.fmt("Display %1", i + 1),
                     icon: "display",
                     active: i === 0,
                     detail: resTxt && scaleTxt ? (resTxt + " · " + scaleTxt) : (resTxt || scaleTxt),
@@ -509,7 +509,7 @@ Item {
                 const primary = screens[0];
                 const second = screens[1];
                 out.push({
-                    label: "Mirror Displays",
+                    label: Tr.t("Mirror Displays"),
                     icon: "screenMirroring",
                     active: false,
                     detail: "",
@@ -521,7 +521,7 @@ Item {
                     }
                 });
                 out.push({
-                    label: "Extend Displays",
+                    label: Tr.t("Extend Displays"),
                     icon: "display",
                     active: false,
                     detail: "",
@@ -534,10 +534,10 @@ Item {
                 });
             }
             out.push({
-                label: "Night Shift",
+                label: Tr.t("Night Shift"),
                 icon: "nightlight",
                 active: Appearance.nightLight,
-                detail: Appearance.nightLight ? "On" : "Off",
+                detail: Appearance.nightLight ? Tr.t("On") : Tr.t("Off"),
                 action: () => Appearance.setNightLight(!Appearance.nightLight)
             });
             return out;
@@ -545,17 +545,17 @@ Item {
         if (kind === "display") {
             const out = [
                 {
-                    label: "Dark Mode",
+                    label: Tr.t("Dark Mode"),
                     icon: "contrast",
                     active: Settings.dark,
-                    detail: Settings.dark ? "On" : "Off",
+                    detail: Settings.dark ? Tr.t("On") : Tr.t("Off"),
                     action: () => Appearance.setDark(!Settings.dark)
                 },
                 {
-                    label: "Night Shift",
+                    label: Tr.t("Night Shift"),
                     icon: "nightlight",
                     active: Appearance.nightLight,
-                    detail: Appearance.nightLight ? "On" : "Off",
+                    detail: Appearance.nightLight ? Tr.t("On") : Tr.t("Off"),
                     action: () => Appearance.setNightLight(!Appearance.nightLight)
                 },
             ];
@@ -1740,24 +1740,24 @@ Item {
                 if (!Popups.optionHeld) return [];
                 const out = [];
                 if (pop.kind === "wifi") {
-                    if (pop.wifiIface !== "") out.push({ label: "Interface", value: pop.wifiIface, copy: pop.wifiIface });
-                    if (pop.wifiIp !== "") out.push({ label: "IP Address", value: pop.wifiIp, copy: pop.wifiIp });
+                    if (pop.wifiIface !== "") out.push({ label: Tr.t("Interface"), value: pop.wifiIface, copy: pop.wifiIface });
+                    if (pop.wifiIp !== "") out.push({ label: Tr.t("IP Address"), value: pop.wifiIp, copy: pop.wifiIp });
                     const activeNet = pop.wifiDevice ? (pop.wifiDevice.networks?.values ?? []).find(n => n && n.connected) : null;
                     if (activeNet && typeof activeNet.signalStrength === "number")
-                        out.push({ label: "Signal", value: Math.round(activeNet.signalStrength * 100) + "%", copy: "" });
+                        out.push({ label: Tr.t("Signal"), value: Math.round(activeNet.signalStrength * 100) + "%", copy: "" });
                 } else if (pop.kind === "battery" && pop.battery) {
                     const hp = typeof pop.battery.healthPercentage === "number" ? pop.battery.healthPercentage : 0;
                     if (hp > 0) {
-                        out.push({ label: "Condition", value: hp >= 80 ? "Normal" : "Service Recommended", copy: "" });
-                        out.push({ label: "Maximum Capacity", value: Math.round(hp) + "%", copy: "" });
+                        out.push({ label: Tr.t("Condition"), value: hp >= 80 ? Tr.t("Normal") : Tr.t("Service Recommended"), copy: "" });
+                        out.push({ label: Tr.t("Maximum Capacity"), value: Math.round(hp) + "%", copy: "" });
                     }
                     const rate = typeof pop.battery.changeRate === "number" ? pop.battery.changeRate : 0;
                     if (rate > 0.05)
-                        out.push({ label: "Power Draw", value: rate.toFixed(1) + " W", copy: "" });
+                        out.push({ label: Tr.t("Power Draw"), value: rate.toFixed(1) + " W", copy: "" });
                 } else if (pop.kind === "bluetooth" && pop.btAdapter) {
                     if (pop.btAdapter.address)
-                        out.push({ label: "Address", value: pop.btAdapter.address, copy: pop.btAdapter.address });
-                    out.push({ label: "Discoverable", value: pop.btAdapter.discoverable ? "On" : "Off", copy: "" });
+                        out.push({ label: Tr.t("Address"), value: pop.btAdapter.address, copy: pop.btAdapter.address });
+                    out.push({ label: Tr.t("Discoverable"), value: pop.btAdapter.discoverable ? Tr.t("On") : Tr.t("Off"), copy: "" });
                 }
                 return out;
             }

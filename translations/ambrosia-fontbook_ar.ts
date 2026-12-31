@@ -314,5 +314,16 @@ already installed</source><translation>يوجد إصدار من هذا الخط
   <message><source>Keep Both</source><translation>الاحتفاظ بالاثنين</translation></message>
   <message><source>Skip</source><translation>تخطي</translation></message>
   <message><source>Install</source><translation>تثبيت</translation></message>
+  <message><source>Are you sure you want to remove the “%1” family?</source><translation>هل تريد بالتأكيد إزالة عائلة الخطوط “%1”؟</translation></message>
+  <message><source>Its font files will be moved to the Trash.</source><translation>سيتم نقل ملفات الخطوط الخاصة بها إلى سلة المهملات.</translation></message>
+  <message><source>The “%1” family couldn’t be removed.</source><translation>تعذرت إزالة عائلة الخطوط “%1”.</translation></message>
+  <message><source>Couldn’t save smart collections.</source><translation>تعذر حفظ المجموعات الذكية.</translation></message>
+  <message><source>Couldn’t save collections.</source><translation>تعذر حفظ المجموعات.</translation></message>
+  <message><source>Saved smart collections (key “window/smartCollections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.</source><translation>تعذرت قراءة المجموعات الذكية المحفوظة (المفتاح “window/smartCollections”) وتم تركها دون تغيير. يمكنك أخذ نسخة احتياطية من هذه القيمة بجانب ملف إعدادات دفتر الخطوط وإعادة تعيين هذا المفتاح فقط دون التأثير على إعداداتك الأخرى.</translation></message>
+  <message><source>Saved font collections (key “window/collections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.</source><translation>تعذرت قراءة مجموعات الخطوط المحفوظة (المفتاح “window/collections”) وتم تركها دون تغيير. يمكنك أخذ نسخة احتياطية من هذه القيمة بجانب ملف إعدادات دفتر الخطوط وإعادة تعيين هذا المفتاح فقط دون التأثير على إعداداتك الأخرى.</translation></message>
+  <message><source>Leave As Is</source><translation>تركها كما هي</translation></message>
+  <message><source>Reset Key</source><translation>إعادة تعيين المفتاح</translation></message>
+  <message><source>Couldn’t back up corrupt key.</source><translation>تعذر أخذ نسخة احتياطية للمفتاح التالف.</translation></message>
+  <message><source>The backup file couldn’t be written beside Font Book’s settings file, so key “%1” was left unchanged.</source><translation>تعذرت كتابة ملف النسخة الاحتياطية بجانب ملف إعدادات دفتر الخطوط، لذا تم ترك المفتاح “%1” دون تغيير.</translation></message>
 </context>
 </TS>

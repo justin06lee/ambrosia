@@ -64,11 +64,11 @@ Item {
         }
         if (pane.alert) {
             pane.alert.ask(
-                "Discard unfinished sketch?",
-                "Your drawing has not been inserted into the note yet.",
+                qsTr("Discard unfinished sketch?"),
+                qsTr("Your drawing has not been inserted into the note yet."),
                 [
-                    { text: "Keep Drawing", role: "cancel", primary: true, cancel: true },
-                    { text: "Discard", role: "discard", discard: true }
+                    { text: qsTr("Keep Drawing"), role: "cancel", primary: true, cancel: true },
+                    { text: qsTr("Discard"), role: "discard", discard: true }
                 ],
                 (role) => {
                     if (role === "discard") {

@@ -225,5 +225,9 @@
   <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>الملف “%1” غير قابل للقراءة أو تالف وتم تركه دون تغيير. اختر ملف ▸ فتح الحديث ▸ مسح القائمة (أو انقل الملف جانبًا) لإعادة تعيينه.</translation></message>
   <message><source>Could not change lock state.</source><translation>تعذر تغيير حالة القفل.</translation></message>
   <message><source>Check permissions for “%1”.</source><translation>تحقق من الأذونات الخاصة بـ “%1”.</translation></message>
+  <message><source>The document %1 was moved or deleted and cannot be saved again.</source><translation>تم نقل المستند %1 أو حذفه ولا يمكن حفظه مرة أخرى.</translation></message>
+  <message><source>%1 documents were moved or deleted and cannot be saved again.</source><translation>تم نقل %1 مستندات أو حذفها ولا يمكن حفظها مرة أخرى.</translation></message>
+  <message><source>The document %1 could not be reverted.</source><translation>تعذر إرجاع المستند %1.</translation></message>
+  <message><source>%1 documents could not be reverted.</source><translation>تعذر إرجاع %1 مستندات.</translation></message>
 </context>
 </TS>

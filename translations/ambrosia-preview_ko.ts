@@ -225,5 +225,9 @@
   <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>“%1” 파일은 읽을 수 없거나 손상되어 변경하지 않고 유지했습니다. 재설정하려면 파일 ▸ 최근 사용 항목 열기 ▸ 메뉴 지우기를 선택하거나 해당 파일을 다른 곳으로 이동하십시오.</translation></message>
   <message><source>Could not change lock state.</source><translation>잠금 상태를 변경할 수 없습니다.</translation></message>
   <message><source>Check permissions for “%1”.</source><translation>“%1”의 권한을 확인하십시오.</translation></message>
+  <message><source>The document %1 was moved or deleted and cannot be saved again.</source><translation>%1 문서가 이동되었거나 삭제되어 다시 저장할 수 없습니다.</translation></message>
+  <message><source>%1 documents were moved or deleted and cannot be saved again.</source><translation>%1개의 문서가 이동되었거나 삭제되어 다시 저장할 수 없습니다.</translation></message>
+  <message><source>The document %1 could not be reverted.</source><translation>%1 문서를 복귀할 수 없습니다.</translation></message>
+  <message><source>%1 documents could not be reverted.</source><translation>%1개의 문서를 복귀할 수 없습니다.</translation></message>
 </context>
 </TS>

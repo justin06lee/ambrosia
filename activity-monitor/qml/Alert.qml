@@ -123,9 +123,9 @@ Rectangle {
     // Quit ends it at once. Another user's needs an administrator.
     function quit(process) {
         const mine = process.uid === Sampler.me;
-        ask("Are you sure you want to quit this process?",
-            (mine ? "" : "The process “" + process.name + "” is owned by " + process.user + ".\n\n") + "Do you really want to quit “" + process.name + "”?",
-            [{ text: "Quit", role: "quit", primary: true }, { text: "Force Quit", role: "force" }, { text: "Cancel", role: "cancel", cancel: true }],
+        ask(qsTr("Are you sure you want to quit this process?"),
+            (mine ? "" : qsTr("The process “%1” is owned by %2.\n\n").arg(process.name).arg(process.user)) + qsTr("Do you really want to quit “%1”?").arg(process.name),
+            [{ text: qsTr("Quit"), role: "quit", primary: true }, { text: qsTr("Force Quit"), role: "force" }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role === "cancel")
                     return;
@@ -136,9 +136,9 @@ Rectangle {
     }
     function confirmSignal(process, sigNum, sigName) {
         const mine = process.uid === Sampler.me;
-        ask("Send " + sigName + "?",
-            (mine ? "" : "The process “" + process.name + "” is owned by " + process.user + ".\n\n") + "Do you want to send " + sigName + " to “" + process.name + "” (PID " + process.pid + ")?",
-            [{ text: "Send", role: "send", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        ask(qsTr("Send %1?").arg(sigName),
+            (mine ? "" : qsTr("The process “%1” is owned by %2.\n\n").arg(process.name).arg(process.user)) + qsTr("Do you want to send %1 to “%2” (PID %3)?").arg(sigName).arg(process.name).arg(process.pid),
+            [{ text: qsTr("Send"), role: "send", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role !== "send")
                     return;
@@ -151,9 +151,9 @@ Rectangle {
             return;
         if (list.length === 1)
             return quit(list[0]);
-        ask("Are you sure you want to quit " + list.length + " processes?",
-            "Do you really want to quit the " + list.length + " selected processes?",
-            [{ text: "Quit", role: "quit", primary: true }, { text: "Force Quit", role: "force" }, { text: "Cancel", role: "cancel", cancel: true }],
+        ask(qsTr("Are you sure you want to quit %1 processes?").arg(list.length),
+            qsTr("Do you really want to quit the %1 selected processes?").arg(list.length),
+            [{ text: qsTr("Quit"), role: "quit", primary: true }, { text: qsTr("Force Quit"), role: "force" }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role === "cancel")
                     return;
@@ -168,9 +168,9 @@ Rectangle {
             return;
         if (list.length === 1)
             return confirmSignal(list[0], sigNum, sigName);
-        ask("Send " + sigName + " to " + list.length + " processes?",
-            "Do you want to send " + sigName + " to the " + list.length + " selected processes?",
-            [{ text: "Send", role: "send", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        ask(qsTr("Send %1 to %2 processes?").arg(sigName).arg(list.length),
+            qsTr("Do you want to send %1 to the %2 selected processes?").arg(sigName).arg(list.length),
+            [{ text: qsTr("Send"), role: "send", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role !== "send")
                     return;

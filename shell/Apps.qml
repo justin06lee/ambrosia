@@ -688,33 +688,33 @@ Singleton {
         const any = window.row >= 0;
         const to = (text, where, shortcut) => ({ text: text, shortcut: shortcut ?? "", enabled: any, action: () => apps.placeWindow(window, where) });
         return [
-            { text: "Halves", heading: true, enabled: false },
-            to("Left", "Ambrosia Tile Left", "⌃⌥←"),
-            to("Right", "Ambrosia Tile Right", "⌃⌥→"),
-            to("Top", "Ambrosia Tile Top", "⌃⌥↑"),
-            to("Bottom", "Ambrosia Tile Bottom", "⌃⌥↓"),
+            { text: Tr.t("Halves"), heading: true, enabled: false },
+            to(Tr.t("Left"), "Ambrosia Tile Left", "⌃⌥←"),
+            to(Tr.t("Right"), "Ambrosia Tile Right", "⌃⌥→"),
+            to(Tr.t("Top"), "Ambrosia Tile Top", "⌃⌥↑"),
+            to(Tr.t("Bottom"), "Ambrosia Tile Bottom", "⌃⌥↓"),
             { separator: true },
-            { text: "Quarters", heading: true, enabled: false },
-            to("Top Left", "Ambrosia Tile Top Left"),
-            to("Top Right", "Ambrosia Tile Top Right"),
-            to("Bottom Left", "Ambrosia Tile Bottom Left"),
-            to("Bottom Right", "Ambrosia Tile Bottom Right"),
+            { text: Tr.t("Quarters"), heading: true, enabled: false },
+            to(Tr.t("Top Left"), "Ambrosia Tile Top Left"),
+            to(Tr.t("Top Right"), "Ambrosia Tile Top Right"),
+            to(Tr.t("Bottom Left"), "Ambrosia Tile Bottom Left"),
+            to(Tr.t("Bottom Right"), "Ambrosia Tile Bottom Right"),
             { separator: true },
-            { text: "Arrange", heading: true, enabled: false },
-            to("Left & Right", "Ambrosia Arrange Left Right", "⌃⌥⇧←"),
-            to("Right & Left", "Ambrosia Arrange Right Left", "⌃⌥⇧→"),
-            to("Top & Bottom", "Ambrosia Arrange Top Bottom", "⌃⌥⇧↑"),
-            to("Bottom & Top", "Ambrosia Arrange Bottom Top", "⌃⌥⇧↓"),
-            to("Left & Quarters", "Ambrosia Arrange Left Quarters"),
-            to("Right & Quarters", "Ambrosia Arrange Right Quarters"),
-            to("Quarters", "Ambrosia Arrange Quarters"),
+            { text: Tr.t("Arrange"), heading: true, enabled: false },
+            to(Tr.t("Left & Right"), "Ambrosia Arrange Left Right", "⌃⌥⇧←"),
+            to(Tr.t("Right & Left"), "Ambrosia Arrange Right Left", "⌃⌥⇧→"),
+            to(Tr.t("Top & Bottom"), "Ambrosia Arrange Top Bottom", "⌃⌥⇧↑"),
+            to(Tr.t("Bottom & Top"), "Ambrosia Arrange Bottom Top", "⌃⌥⇧↓"),
+            to(Tr.t("Left & Quarters"), "Ambrosia Arrange Left Quarters"),
+            to(Tr.t("Right & Quarters"), "Ambrosia Arrange Right Quarters"),
+            to(Tr.t("Quarters"), "Ambrosia Arrange Quarters"),
             { separator: true },
-            to("Fill", "Ambrosia Tile Fill", "⌃⌥↩"),
-            to("Center", "Ambrosia Tile Center", "⌃⌥C"),
-            to("Return to Previous Size", "Ambrosia Return Previous Size", "⌃⌥⌫"),
+            to(Tr.t("Fill"), "Ambrosia Tile Fill", "⌃⌥↩"),
+            to(Tr.t("Center"), "Ambrosia Tile Center", "⌃⌥C"),
+            to(Tr.t("Return to Previous Size"), "Ambrosia Return Previous Size", "⌃⌥⌫"),
         ].concat(Quickshell.screens.length > 1 ? [
             { separator: true },
-            to("Move to Next Display", "Ambrosia Move Next Screen"),
+            to(Tr.t("Move to Next Display"), "Ambrosia Move Next Screen"),
         ] : []);
     }
 
@@ -737,7 +737,7 @@ Singleton {
         // The window in front stays the one in front.
         const front = windows.find(window => get(window, TaskManager.AbstractTasksModel.IsActive) === true);
         const rows = withBringAll ? [
-            { text: "Bring All to Front", enabled: shown.length > 0, action: () => {
+            { text: Tr.t("Bring All to Front"), enabled: shown.length > 0, action: () => {
                 apps.raise(shown);
                 if (front) tasksModel.requestActivate(front);
             } },

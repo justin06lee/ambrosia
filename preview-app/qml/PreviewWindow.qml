@@ -562,8 +562,8 @@ Window {
         if (unrecoverableMissingNames.length > 0) {
             clearSaveContinuations();
             const heading = unrecoverableMissingNames.length === 1
-                ? "The document " + unrecoverableMissingNames[0] + " was moved or deleted and cannot be saved again."
-                : unrecoverableMissingNames.length + " documents were moved or deleted and cannot be saved again.";
+                ? qsTr("The document %1 was moved or deleted and cannot be saved again.").arg(unrecoverableMissingNames[0])
+                : qsTr("%1 documents were moved or deleted and cannot be saved again.").arg(unrecoverableMissingNames.length);
             const detail = unrecoverableMissingNames.length === 1
                 ? qsTr("The original file is gone and Preview has no edited pixel copy in memory to recreate it.")
                 : qsTr("The original files are gone and Preview has no edited pixel copy in memory to recreate them: %1.").arg(unrecoverableMissingNames.join(", "));
@@ -614,8 +614,8 @@ Window {
         }
         if (failedNames.length > 0) {
             const heading = failedNames.length === 1
-                ? "The document " + failedNames[0] + " could not be reverted."
-                : failedNames.length + " documents could not be reverted.";
+                ? qsTr("The document %1 could not be reverted.").arg(failedNames[0])
+                : qsTr("%1 documents could not be reverted.").arg(failedNames.length);
             const detail = failedNames.length === 1
                 ? qsTr("The file could not be read from disk. It may have been moved, deleted, or made unreadable.")
                 : qsTr("Could not read from disk: %1.").arg(failedNames.join(", "));
@@ -1200,25 +1200,25 @@ Window {
             id: thumbContextMenu
             onAboutToShow: win.menusOpen += 1
             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-            Platform.MenuItem { text: "Rotate Left"; enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(-1) }
-            Platform.MenuItem { text: "Rotate Right"; enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(1) }
-            Platform.MenuItem { visible: win.editable; text: "Flip Horizontal"; onTriggered: if (win.view) win.view.flip(true) }
-            Platform.MenuItem { visible: win.editable; text: "Flip Vertical"; onTriggered: if (win.view) win.view.flip(false) }
+            Platform.MenuItem { text: qsTr("Rotate Left"); enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(-1) }
+            Platform.MenuItem { text: qsTr("Rotate Right"); enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(1) }
+            Platform.MenuItem { visible: win.editable; text: qsTr("Flip Horizontal"); onTriggered: if (win.view) win.view.flip(true) }
+            Platform.MenuItem { visible: win.editable; text: qsTr("Flip Vertical"); onTriggered: if (win.view) win.view.flip(false) }
             Platform.MenuItem {
                 visible: win.canFind
-                text: win.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark"
+                text: win.currentPageBookmarked ? qsTr("Remove Bookmark") : qsTr("Add Bookmark")
                 onTriggered: win.toggleBookmark()
             }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Export…"; enabled: win.showsDocument; onTriggered: win.exportAs(false) }
-            Platform.MenuItem { text: "Export as PDF…"; enabled: win.showsDocument; onTriggered: win.exportAs(true) }
-            Platform.MenuItem { visible: win.editable; text: "Copy Subject"; onTriggered: if (win.view) win.view.copySubject() }
-            Platform.MenuItem { visible: win.editable; text: "Copy Live Text"; onTriggered: if (win.view) win.view.copyLiveText() }
-            Platform.MenuItem { visible: win.editable; text: "Remove Background"; onTriggered: if (win.view) win.view.removeBackground() }
+            Platform.MenuItem { text: qsTr("Export…"); enabled: win.showsDocument; onTriggered: win.exportAs(false) }
+            Platform.MenuItem { text: qsTr("Export as PDF…"); enabled: win.showsDocument; onTriggered: win.exportAs(true) }
+            Platform.MenuItem { visible: win.editable; text: qsTr("Copy Subject"); onTriggered: if (win.view) win.view.copySubject() }
+            Platform.MenuItem { visible: win.editable; text: qsTr("Copy Live Text"); onTriggered: if (win.view) win.view.copyLiveText() }
+            Platform.MenuItem { visible: win.editable; text: qsTr("Remove Background"); onTriggered: if (win.view) win.view.removeBackground() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Show in Files"; enabled: win.showsDocument; onTriggered: win.revealDocument() }
-            Platform.MenuItem { visible: !win.pdf; text: "Set Desktop Picture"; enabled: win.showsDocument; onTriggered: win.setDesktopPicture() }
-            Platform.MenuItem { text: win.inspecting ? "Hide Inspector" : "Show Inspector"; enabled: win.showsDocument; onTriggered: win.inspect() }
+            Platform.MenuItem { text: qsTr("Show in Files"); enabled: win.showsDocument; onTriggered: win.revealDocument() }
+            Platform.MenuItem { visible: !win.pdf; text: qsTr("Set Desktop Picture"); enabled: win.showsDocument; onTriggered: win.setDesktopPicture() }
+            Platform.MenuItem { text: win.inspecting ? qsTr("Hide Inspector") : qsTr("Show Inspector"); enabled: win.showsDocument; onTriggered: win.inspect() }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: qsTr("Duplicate"); enabled: win.showsDocument; onTriggered: win.duplicateDocument() }
             Platform.MenuItem { text: qsTr("Move to Trash"); enabled: win.showsDocument && !win.edited; onTriggered: win.trashDocument() }

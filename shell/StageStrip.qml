@@ -205,9 +205,9 @@ PanelWindow {
                             const row = card.modelData.row;
                             const name = card.modelData.appName;
                             const items = [
-                                { text: "Switch to " + name, action: () => Apps.switchStage(row, false) },
-                                { text: "Add to Current Stage", action: () => Apps.switchStage(row, true) },
-                                { text: "Show All Windows", action: () => Apps.showWindows(row) },
+                                { text: Tr.fmt("Switch to %1", name), action: () => Apps.switchStage(row, false) },
+                                { text: Tr.t("Add to Current Stage"), action: () => Apps.switchStage(row, true) },
+                                { text: Tr.t("Show All Windows"), action: () => Apps.showWindows(row) },
                             ];
                             const wins = Apps.windowsOf(row);
                             if (wins.length > 1) {
@@ -220,10 +220,10 @@ PanelWindow {
                             }
                             items.push(
                                 { separator: true },
-                                { text: "Hide " + name, action: () => Apps.hideRow(row) },
-                                { text: "Quit " + name, action: () => Apps.quit(row) },
+                                { text: Tr.fmt("Hide %1", name), action: () => Apps.hideRow(row) },
+                                { text: Tr.fmt("Quit %1", name), action: () => Apps.quit(row) },
                                 { separator: true },
-                                { text: "Turn Off Stage Manager", action: () => Settings.stageManager = false }
+                                { text: Tr.t("Turn Off Stage Manager"), action: () => Settings.stageManager = false }
                             );
                             if (!strip.screen) return;
                             const sx = strip.onRight

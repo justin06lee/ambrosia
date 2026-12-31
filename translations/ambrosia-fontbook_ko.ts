@@ -314,5 +314,16 @@ already installed</source><translation>이 서체의 버전이
   <message><source>Keep Both</source><translation>모두 유지</translation></message>
   <message><source>Skip</source><translation>건너뛰기</translation></message>
   <message><source>Install</source><translation>설치</translation></message>
+  <message><source>Are you sure you want to remove the “%1” family?</source><translation>“%1” 서체 모음을 제거하겠습니까?</translation></message>
+  <message><source>Its font files will be moved to the Trash.</source><translation>해당 서체 파일이 휴지통으로 이동됩니다.</translation></message>
+  <message><source>The “%1” family couldn’t be removed.</source><translation>“%1” 서체 모음을 제거할 수 없습니다.</translation></message>
+  <message><source>Couldn’t save smart collections.</source><translation>스마트 모음을 저장할 수 없습니다.</translation></message>
+  <message><source>Couldn’t save collections.</source><translation>모음을 저장할 수 없습니다.</translation></message>
+  <message><source>Saved smart collections (key “window/smartCollections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.</source><translation>저장된 스마트 모음(“window/smartCollections” 키)을 읽을 수 없어 변경하지 않고 유지했습니다. 서체 관리자 설정 파일 옆에 해당 값을 백업하고 다른 설정에 영향을 주지 않고 이 키만 재설정할 수 있습니다.</translation></message>
+  <message><source>Saved font collections (key “window/collections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.</source><translation>저장된 서체 모음(“window/collections” 키)을 읽을 수 없어 변경하지 않고 유지했습니다. 서체 관리자 설정 파일 옆에 해당 값을 백업하고 다른 설정에 영향을 주지 않고 이 키만 재설정할 수 있습니다.</translation></message>
+  <message><source>Leave As Is</source><translation>그대로 두기</translation></message>
+  <message><source>Reset Key</source><translation>키 재설정</translation></message>
+  <message><source>Couldn’t back up corrupt key.</source><translation>손상된 키를 백업할 수 없습니다.</translation></message>
+  <message><source>The backup file couldn’t be written beside Font Book’s settings file, so key “%1” was left unchanged.</source><translation>서체 관리자 설정 파일 옆에 백업 파일을 쓸 수 없어 “%1” 키를 변경하지 않고 유지했습니다.</translation></message>
 </context>
 </TS>

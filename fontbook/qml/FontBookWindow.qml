@@ -279,14 +279,14 @@ Window {
         const item = families.find(entry => entry.family === family);
         if (!item || !item.user)
             return;
-        alert.ask("Are you sure you want to remove the “" + family + "” family?",
-            "Its font files will be moved to the Trash.",
-            [{ text: "Remove", role: "remove", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Are you sure you want to remove the “%1” family?").arg(family),
+            qsTr("Its font files will be moved to the Trash."),
+            [{ text: qsTr("Remove"), role: "remove", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role !== "remove")
                     return;
                 if (Library.remove(family) === 0) {
-                    say("The “" + family + "” family couldn’t be removed.", "");
+                    say(qsTr("The “%1” family couldn’t be removed.").arg(family), "");
                     return;
                 }
                 if (opened === family)
@@ -419,16 +419,16 @@ Window {
 
     function promptCorruptKey(isSmart) {
         const keyName = isSmart ? "window/smartCollections" : "window/collections";
-        const heading = isSmart ? "Couldn’t save smart collections." : "Couldn’t save collections.";
+        const heading = isSmart ? qsTr("Couldn’t save smart collections.") : qsTr("Couldn’t save collections.");
         const detail = isSmart
-            ? "Saved smart collections (key “window/smartCollections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings."
-            : "Saved font collections (key “window/collections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.";
+            ? qsTr("Saved smart collections (key “window/smartCollections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.")
+            : qsTr("Saved font collections (key “window/collections”) couldn’t be read and were left unchanged. You can back up that value beside Font Book’s settings file and reset only that key without affecting your other settings.");
         alert.ask(
             heading,
             detail,
             [
-                { text: "Leave As Is", role: "cancel", primary: true, cancel: true },
-                { text: "Reset Key", role: "reset" },
+                { text: qsTr("Leave As Is"), role: "cancel", primary: true, cancel: true },
+                { text: qsTr("Reset Key"), role: "reset" },
             ],
             function (role) {
                 if (role !== "reset")
@@ -436,7 +436,7 @@ Window {
                 const rawVal = isSmart ? String(kept.smartCollections || "") : String(kept.collections || "");
                 const bak = typeof App.backupCorruptKey === "function" ? App.backupCorruptKey(keyName, rawVal) : "";
                 if (!bak || bak === "") {
-                    win.say("Couldn’t back up corrupt key.", "The backup file couldn’t be written beside Font Book’s settings file, so key “" + keyName + "” was left unchanged.");
+                    win.say(qsTr("Couldn’t back up corrupt key."), qsTr("The backup file couldn’t be written beside Font Book’s settings file, so key “%1” was left unchanged.").arg(keyName));
                     return;
                 }
                 if (isSmart) {

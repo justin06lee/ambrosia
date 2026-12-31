@@ -55,6 +55,16 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
+### Next — Shell Tiling & `AHE` Stragglers, Native App Context Menus, Settings Sheets RTL/i18n & `"Finder"` Branding Cleanup (`Rounds AHF–AHJ`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
+
+- [x] **1. Shell Window/Tiling menu (`shell/Apps.qml`), `DesktopViewOptions`, `FileKinds`/`StageStrip`/`StatusPopover`, & `AHE` alert/menu stragglers (`Round AHF` — `kwin vm`, live Korean `윈도우 → 이동 및 크기 조절`, Arabic RTL `نافذة` menu, and clean foreground Arabic RTL TextEdit dirty-close alert screenshots inspected by eye strictly from installed `/` `0.1.0-177`, `0` QML errors)**: localized all `21` Window/Tiling & `Bring All to Front` entries in `shell/Apps.qml:687–745`, `shell/DesktopViewOptions.qml:714,840` (`Icon size`, `Grid spacing`), `shell/FileKinds.qml` (Open With, Share, and Quick Actions), `shell/StageStrip.qml` (Stage Manager context menu), and `shell/StatusPopover.qml` (Focus, AirDrop, Battery, Displays, and Option-held diagnostics) into `translations/ambrosia-shell_{ko,ar}.ts` (`+37`, regenerated `shell/translations_{ko,ar}.mjs` at `578` entries each); closed all `AHE` stragglers across `preview-app/qml/PreviewWindow.qml` (unrecoverable-missing & revert-failed alert headings + full `thumbContextMenu`), `fontbook/qml/FontBookWindow.qml` (`removeFamily`, `promptCorruptKey`), `notes/qml/{Editing,NotePane,NoteWindow}.qml` (attachment/sketch/permanent-delete/save-failed alerts), and `activity-monitor/qml/Alert.qml` (`quit`, `confirmSignal`, `quitMany`, `confirmSignalMany`); guarded in `tools/gen/korean_ui.test.ts` (`34/34`), `qml_hygiene.test.ts` (`108/108`), and `tsc` clean.
+- [ ] **2a. Native-app right-click context menus & Activity Monitor utility window menus (`Round AHG`)**
+- [ ] **2b. Sheet/toolbar edit context menus + `Share` submenus + permanent guard & live `kwin vm` spot-checks (`Round AHH`)**
+- [ ] **3a. Settings secondary sheets/panes RTL & bare English + live `kwin vm` sheet verification (`Round AHI`)**
+- [ ] **3b. Remaining user-facing `"Finder"` branding leaks + `ArchiveSettingsWindow` i18n + permanent guard (`Round AHJ`)**
+
 ### Completed — Package Parity & Live Closing, KO↔AR Catalog Parity, Settings 1,084-String Coverage & Shell/Kit/Daily Alerts (`Rounds AGZ–AHE`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
