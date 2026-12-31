@@ -600,5 +600,45 @@
   <message><source>Hide Photo</source><translation>إخفاء الصورة</translation></message>
   <message><source>Hide %1 Photos</source><translation>إخفاء %1 صور</translation></message>
   <message><source>Delete %1 Photos</source><translation>حذف %1 صور</translation></message>
+    <message>
+        <source>New Album with Selection (1 Photo)</source>
+        <translation>ألبوم جديد بالتحديد (صورة واحدة)</translation>
+    </message>
+    <message>
+        <source>New Album with Selection (%1 Photos)</source>
+        <translation>ألبوم جديد بالتحديد (%1 من الصور)</translation>
+    </message>
+    <message>
+        <source>Export Unmodified Original for 1 Photo…</source>
+        <translation>تصدير الأصل غير المعدّل لصورة واحدة…</translation>
+    </message>
+    <message>
+        <source>Export Unmodified Original for %1 Photos…</source>
+        <translation>تصدير الأصل غير المعدّل لـ %1 من الصور…</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Unfavorite Photo</source>
+        <translation>إزالة الصورة من المفضلة</translation>
+    </message>
+    <message>
+        <source>Unfavorite %1 Photos</source>
+        <translation>إزالة %1 من الصور من المفضلة</translation>
+    </message>
+    <message>
+        <source>Favorite Photo</source>
+        <translation>تفضيل الصورة</translation>
+    </message>
+    <message>
+        <source>Favorite %1 Photos</source>
+        <translation>تفضيل %1 من الصور</translation>
+    </message>
 </context>
 </TS>

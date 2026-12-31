@@ -240,5 +240,65 @@
   <message><source>Remove Highlight</source><translation>إزالة التمييز</translation></message>
   <message><source>Remove All Highlights</source><translation>إزالة جميع التمييزات</translation></message>
   <message><source>Remove All Bookmarks</source><translation>إزالة جميع الإشارات المرجعية</translation></message>
+    <message>
+        <source>Mail</source>
+        <translation>البريد</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>الرسائل</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>الملاحظات</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Rounded Rectangle</source>
+        <translation>مستطيل مستدير</translation>
+    </message>
+    <message>
+        <source>Loupe (2× Magnifier)</source>
+        <translation>عدسة مكبرة (تكبير 2×)</translation>
+    </message>
+    <message>
+        <source>Copy Path</source>
+        <translation>نسخ المسار</translation>
+    </message>
+    <message>
+        <source>Look Up “%1”</source>
+        <translation>البحث العام عن "%1"</translation>
+    </message>
+    <message>
+        <source>Search with DuckDuckGo</source>
+        <translation>البحث باستخدام DuckDuckGo</translation>
+    </message>
+    <message>
+        <source>Highlight (Yellow)</source>
+        <translation>تمييز (أصفر)</translation>
+    </message>
+    <message>
+        <source>Highlight (Green)</source>
+        <translation>تمييز (أخضر)</translation>
+    </message>
+    <message>
+        <source>Highlight (Blue)</source>
+        <translation>تمييز (أزرق)</translation>
+    </message>
+    <message>
+        <source>Highlight (Pink)</source>
+        <translation>تمييز (وردي)</translation>
+    </message>
+    <message>
+        <source>Highlight (Purple)</source>
+        <translation>تمييز (أرجواني)</translation>
+    </message>
 </context>
 </TS>

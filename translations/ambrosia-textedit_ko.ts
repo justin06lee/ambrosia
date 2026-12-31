@@ -300,5 +300,21 @@
   <message><source>Mail</source><translation>Mail</translation></message>
   <message><source>Messages</source><translation>메시지</translation></message>
   <message><source>Notes</source><translation>메모</translation></message>
+    <message>
+        <source>Undo Prevent Editing</source>
+        <translation>편집 방지 실행 취소</translation>
+    </message>
+    <message>
+        <source>Undo Allow Editing</source>
+        <translation>편집 허용 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo Allow Editing</source>
+        <translation>편집 허용 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Redo Prevent Editing</source>
+        <translation>편집 방지 실행 복귀</translation>
+    </message>
 </context>
 </TS>

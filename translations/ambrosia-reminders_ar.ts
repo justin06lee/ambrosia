@@ -198,5 +198,17 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
   <message><source>Messages</source><translation>الرسائل</translation></message>
   <message><source>Notes</source><translation>الملاحظات</translation></message>
   <message><source>Unflag</source><translation>إزالة العلم</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
 </context>
 </TS>

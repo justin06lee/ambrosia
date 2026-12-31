@@ -204,14 +204,14 @@ Item {
                 id: miniCtxMenu
                 onAboutToShow: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen++
                 onAboutToHide: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen = Math.max(0, sheet.finder.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: ti.canUndo; onTriggered: ti.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: ti.canRedo; onTriggered: ti.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: ti.canUndo; onTriggered: ti.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: ti.canRedo; onTriggered: ti.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: ti.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: ti.canPaste; onTriggered: ti.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
             }
         }
         Label {

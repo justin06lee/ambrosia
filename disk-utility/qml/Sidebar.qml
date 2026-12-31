@@ -323,7 +323,7 @@ Item {
         Platform.MenuItem { text: qsTr("Restore…"); enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askRestore() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: sidebar.window.item ? ("Image from “" + String(sidebar.window.item.name ?? "").replace(/&/g, "&&") + "”…") : qsTr("Image from Device…")
+            text: sidebar.window.item ? qsTr("Image from “%1”…").arg(String(sidebar.window.item.name ?? "").replace(/&/g, "&&")) : qsTr("Image from Device…")
             enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.path)
             onTriggered: sidebar.window.askImageFromDevice()
         }

@@ -90,11 +90,11 @@ Item {
         property var targetField: null
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.canPaste); onTriggered: encDiskMenu.targetField.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.canPaste); onTriggered: encDiskMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.text.length > 0); onTriggered: encDiskMenu.targetField.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.text.length > 0); onTriggered: encDiskMenu.targetField.selectAll() }
     }
 
     Rectangle {

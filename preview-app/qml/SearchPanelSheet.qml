@@ -172,15 +172,15 @@ Item {
                     id: pvSearchMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: queryInput.canUndo; onTriggered: queryInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: queryInput.canRedo; onTriggered: queryInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: queryInput.canUndo; onTriggered: queryInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: queryInput.canRedo; onTriggered: queryInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: queryInput.canPaste; onTriggered: queryInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: queryInput.canPaste; onTriggered: queryInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: queryInput.text.length > 0; onTriggered: queryInput.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: queryInput.text.length > 0; onTriggered: { queryInput.text = ""; sheet.query = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: queryInput.text.length > 0; onTriggered: queryInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: queryInput.text.length > 0; onTriggered: { queryInput.text = ""; sheet.query = ""; } }
                 }
             }
         }

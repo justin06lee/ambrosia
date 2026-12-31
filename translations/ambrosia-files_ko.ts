@@ -264,5 +264,89 @@
   <message><source>Write only (Drop Box)</source><translation>쓰기 전용(드롭 박스)</translation></message>
   <message><source>No Access</source><translation>접근 권한 없음</translation></message>
   <message><source>Apply to enclosed items…</source><translation>하위 항목에 적용…</translation></message>
+    <message>
+        <source>Rename %1 Items…</source>
+        <translation>항목 %1개 이름 변경…</translation>
+    </message>
+    <message>
+        <source>Compress “%1”</source>
+        <translation>‘%1’ 압축</translation>
+    </message>
+    <message>
+        <source>Compress %1 Items</source>
+        <translation>항목 %1개 압축</translation>
+    </message>
+    <message>
+        <source>Quick Look “%1”</source>
+        <translation>‘%1’ 훑어보기</translation>
+    </message>
+    <message>
+        <source>Quick Look %1 Items</source>
+        <translation>항목 %1개 훑어보기</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>메시지</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>메모</translation>
+    </message>
+    <message>
+        <source>Copy “%1” as Pathname</source>
+        <translation>‘%1’을(를) 경로 이름으로 복사</translation>
+    </message>
+    <message>
+        <source>Copy %1 Items as Pathnames</source>
+        <translation>항목 %1개를 경로 이름으로 복사</translation>
+    </message>
+    <message>
+        <source>Paste %1 Items</source>
+        <translation>항목 %1개 붙여넣기</translation>
+    </message>
+    <message>
+        <source>Move %1 Items Here</source>
+        <translation>항목 %1개 여기로 이동</translation>
+    </message>
+    <message>
+        <source>Copy Subject</source>
+        <translation>대상 복사</translation>
+    </message>
+    <message>
+        <source>Copy Live Text</source>
+        <translation>라이브 텍스트 복사</translation>
+    </message>
+    <message>
+        <source>Rotate Left</source>
+        <translation>왼쪽으로 회전</translation>
+    </message>
+    <message>
+        <source>Markup</source>
+        <translation>마크업</translation>
+    </message>
+    <message>
+        <source>Remove Background</source>
+        <translation>배경 제거</translation>
+    </message>
+    <message>
+        <source>Remove Tag “%1”</source>
+        <translation>‘%1’ 태그 제거</translation>
+    </message>
+    <message>
+        <source>Remove Tag</source>
+        <translation>태그 제거</translation>
+    </message>
+    <message>
+        <source>Copy Tag Name</source>
+        <translation>태그 이름 복사</translation>
+    </message>
+    <message>
+        <source>Copy Row</source>
+        <translation>행 복사</translation>
+    </message>
 </context>
 </TS>

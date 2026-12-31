@@ -300,5 +300,21 @@
   <message><source>Mail</source><translation>البريد</translation></message>
   <message><source>Messages</source><translation>الرسائل</translation></message>
   <message><source>Notes</source><translation>الملاحظات</translation></message>
+    <message>
+        <source>Undo Prevent Editing</source>
+        <translation>تراجع عن منع التحرير</translation>
+    </message>
+    <message>
+        <source>Undo Allow Editing</source>
+        <translation>تراجع عن السماح بالتحرير</translation>
+    </message>
+    <message>
+        <source>Redo Allow Editing</source>
+        <translation>إعادة السماح بالتحرير</translation>
+    </message>
+    <message>
+        <source>Redo Prevent Editing</source>
+        <translation>إعادة منع التحرير</translation>
+    </message>
 </context>
 </TS>

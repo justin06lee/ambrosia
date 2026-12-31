@@ -250,5 +250,17 @@
   <message><source>Highlight Orange</source><translation>تمييز بالبرتقالي</translation></message>
   <message><source>Highlight Mint</source><translation>تمييز بالنعناعي</translation></message>
   <message><source>Highlight Blue</source><translation>تمييز بالأزرق</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>الملاحظات</translation>
+    </message>
 </context>
 </TS>

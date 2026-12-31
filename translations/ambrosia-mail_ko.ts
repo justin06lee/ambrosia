@@ -272,5 +272,21 @@
   <message><source>Delete Smart Mailbox</source><translation>스마트 메일상자 삭제</translation></message>
   <message><source>Delete Mailbox</source><translation>메일상자 삭제</translation></message>
   <message><source>Get New Mail</source><translation>새로운 메일 받기</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Make Rich Text</source>
+        <translation>리치 텍스트 만들기</translation>
+    </message>
+    <message>
+        <source>Make Plain Text</source>
+        <translation>일반 텍스트 만들기</translation>
+    </message>
 </context>
 </TS>

@@ -341,5 +341,13 @@ already installed</source><translation>이 서체의 버전이
   <message><source>Copy Character</source><translation>문자 복사</translation></message>
   <message><source>Copy %1</source><translation>%1 복사</translation></message>
   <message><source>Copy Unicode Scalar</source><translation>유니코드 스칼라 복사</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
 </context>
 </TS>

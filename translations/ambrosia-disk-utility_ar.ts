@@ -429,5 +429,21 @@
   <message><source>Yes</source><translation>نعم</translation></message>
   <message><source>No</source><translation>لا</translation></message>
   <message><source>None</source><translation>لا شيء</translation></message>
+    <message>
+        <source>Image from “%1”…</source>
+        <translation>صورة من "%1"…</translation>
+    </message>
+    <message>
+        <source>Mount “%1”</source>
+        <translation>توصيل "%1"</translation>
+    </message>
+    <message>
+        <source>Unmount “%1”</source>
+        <translation>إلغاء توصيل "%1"</translation>
+    </message>
+    <message>
+        <source>Eject “%1”</source>
+        <translation>إخراج "%1"</translation>
+    </message>
 </context>
 </TS>

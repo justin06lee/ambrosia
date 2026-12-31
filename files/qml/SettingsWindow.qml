@@ -461,14 +461,14 @@ PreferencesWindow {
                                             id: tagEditMenu
                                             onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                                             onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                            Platform.MenuItem { text: "Undo"; enabled: typed.canUndo; onTriggered: typed.undo() }
-                                            Platform.MenuItem { text: "Redo"; enabled: typed.canRedo; onTriggered: typed.redo() }
+                                            Platform.MenuItem { text: qsTr("Undo"); enabled: typed.canUndo; onTriggered: typed.undo() }
+                                            Platform.MenuItem { text: qsTr("Redo"); enabled: typed.canRedo; onTriggered: typed.redo() }
                                             Platform.MenuSeparator {}
-                                            Platform.MenuItem { text: "Cut"; enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
-                                            Platform.MenuItem { text: "Copy"; enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
-                                            Platform.MenuItem { text: "Paste"; enabled: typed.canPaste; onTriggered: typed.paste() }
+                                            Platform.MenuItem { text: qsTr("Cut"); enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
+                                            Platform.MenuItem { text: qsTr("Copy"); enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
+                                            Platform.MenuItem { text: qsTr("Paste"); enabled: typed.canPaste; onTriggered: typed.paste() }
                                             Platform.MenuSeparator {}
-                                            Platform.MenuItem { text: "Select All"; enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
+                                            Platform.MenuItem { text: qsTr("Select All"); enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
                                         }
                                         Component.onCompleted: {
                                             forceActiveFocus();

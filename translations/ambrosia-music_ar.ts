@@ -592,5 +592,13 @@
   <message><source>Play Now</source><translation>تشغيل الآن</translation></message>
   <message><source>Remove from Playing Next</source><translation>إزالة من قائمة التشغيل التالي</translation></message>
   <message><source>Couldn’t save library changes.</source><translation>تعذر حفظ تغييرات المكتبة.</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
 </context>
 </TS>

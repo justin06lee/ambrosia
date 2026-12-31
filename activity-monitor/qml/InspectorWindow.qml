@@ -203,7 +203,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: textMenu.edit === sampleEdit ? "Copy Full Sample" : "Copy All Open Files"
+            text: textMenu.edit === sampleEdit ? qsTr("Copy Full Sample") : qsTr("Copy All Open Files")
             enabled: textMenu.edit !== null && textMenu.edit.text.length > 0
             onTriggered: App.copy(textMenu.edit.text)
         }

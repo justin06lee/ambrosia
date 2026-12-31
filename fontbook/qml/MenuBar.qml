@@ -52,7 +52,7 @@ Platform.MenuBar {
         readonly property var field: (bar.book.activeFocusItem, bar.book.activeTextField())
         readonly property bool secret: bar.book.isSecretField(field)
         Platform.MenuItem {
-            text: editMenu.field === null && bar.book.undoFontActionLabel !== "" ? ("Undo " + bar.book.undoFontActionLabel) : qsTr("Undo")
+            text: editMenu.field === null && bar.book.undoFontActionLabel !== "" ? qsTr("Undo %1").arg(bar.book.undoFontActionLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.book.canUndoFontAction
             onTriggered: {
@@ -62,7 +62,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: editMenu.field === null && bar.book.redoFontActionLabel !== "" ? ("Redo " + bar.book.redoFontActionLabel) : qsTr("Redo")
+            text: editMenu.field === null && bar.book.redoFontActionLabel !== "" ? qsTr("Redo %1").arg(bar.book.redoFontActionLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.book.canRedoFontAction
             onTriggered: {

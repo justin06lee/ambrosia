@@ -145,12 +145,12 @@ Rectangle {
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Platform.MenuItem {
-            text: tokenMenu.tagName !== "" ? ("Remove Tag “" + tokenMenu.tagName.replace(/&/g, "&&") + "”") : "Remove Tag"
+            text: tokenMenu.tagName !== "" ? qsTr("Remove Tag “%1”").arg(tokenMenu.tagName.replace(/&/g, "&&")) : qsTr("Remove Tag")
             enabled: !tagInput.readOnly && tokenMenu.tagName !== ""
             onTriggered: Tags.remove([field.item.url], tokenMenu.tagName)
         }
         Platform.MenuItem {
-            text: "Copy Tag Name"
+            text: qsTr("Copy Tag Name")
             enabled: tokenMenu.tagName !== ""
             onTriggered: FileOps.copyText(tokenMenu.tagName)
         }
@@ -159,10 +159,10 @@ Rectangle {
         id: tagInputMenu
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: !tagInput.readOnly && tagInput.selectedText.length > 0; onTriggered: tagInput.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: tagInput.selectedText.length > 0; onTriggered: tagInput.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: !tagInput.readOnly && tagInput.canPaste; onTriggered: tagInput.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: !tagInput.readOnly && tagInput.selectedText.length > 0; onTriggered: tagInput.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: tagInput.selectedText.length > 0; onTriggered: tagInput.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: !tagInput.readOnly && tagInput.canPaste; onTriggered: tagInput.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: tagInput.text.length > 0; onTriggered: tagInput.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: tagInput.text.length > 0; onTriggered: tagInput.selectAll() }
     }
 }

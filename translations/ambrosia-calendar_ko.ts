@@ -205,5 +205,25 @@
   <message><source>Show Only This Calendar</source><translation>이 캘린더만 보기</translation></message>
   <message><source>Show All Calendars</source><translation>모든 캘린더 보기</translation></message>
   <message><source>Open Reminders</source><translation>미리 알림 열기</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Mark as Not Completed</source>
+        <translation>완료되지 않음으로 표시</translation>
+    </message>
+    <message>
+        <source>Mark as Completed</source>
+        <translation>완료됨으로 표시</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>지우기</translation>
+    </message>
 </context>
 </TS>

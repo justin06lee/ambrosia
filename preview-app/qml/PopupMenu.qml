@@ -9,6 +9,8 @@ import Preview
 // the accent color, and a click, Return or Space chooses it.
 Controls.Popup {
     id: menu
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // [{text, value}]; an item without a value is a separator.
     property var items: []
@@ -154,7 +156,8 @@ Controls.Popup {
                 }
                 Glyph {
                     visible: !row.separator && menu.current === row.modelData.value
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
                     size: 13
@@ -163,7 +166,8 @@ Controls.Popup {
                 Label {
                     id: label
                     visible: !row.separator
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.text ?? ""
                     color: row.lit ? Theme.accent.fg : row.usable ? Theme.color.label.primary : Theme.color.label.tertiary

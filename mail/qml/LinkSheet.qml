@@ -151,14 +151,14 @@ Item {
                     id: urlCtxMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: urlInput.canPaste; onTriggered: urlInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: urlInput.canPaste; onTriggered: urlInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
                 }
             }
         }

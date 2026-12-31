@@ -6431,10 +6431,10 @@ describe("QML runtime hygiene", () => {
 
         // 4. R2705–R2706: Preview ImageView/PdfView & Messages Look Up / Search / Speech / Undo / Redo context menus
         const imgView = readFileSync(join(ROOT, "preview-app/qml/ImageView.qml"), "utf8");
-        if (!imgView.includes('text: "Set Desktop Picture"') || !imgView.includes('text: "Show in Files"') || !imgView.includes('text: "Slideshow"'))
+        if (!/text:\s*(?:qsTr\()?"Set Desktop Picture"\)?/.test(imgView) || !/text:\s*(?:qsTr\()?"Show in Files"\)?/.test(imgView) || !/text:\s*(?:qsTr\()?"Slideshow"\)?/.test(imgView))
             missing.push("preview-app/qml/ImageView.qml missing Slideshow / Set Desktop Picture / Show in Files context items");
         const pdfView = readFileSync(join(ROOT, "preview-app/qml/PdfView.qml"), "utf8");
-        if (!pdfView.includes('text: "Show in Files"') || !pdfView.includes('text: "Slideshow"'))
+        if (!/text:\s*(?:qsTr\()?"Show in Files"\)?/.test(pdfView) || !/text:\s*(?:qsTr\()?"Slideshow"\)?/.test(pdfView))
             missing.push("preview-app/qml/PdfView.qml missing Slideshow / Show in Files context items");
         const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
         if (!/text:\s*(?:qsTr\()?"Search with DuckDuckGo"\)?/.test(msgWin) || !msgWin.includes("https://en.wiktionary.org/wiki/") || !msgWin.includes("App.speak("))
@@ -6516,7 +6516,7 @@ describe("QML runtime hygiene", () => {
         const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
         if (!dockQml.includes("cur.length < 32") || !dockQml.includes("sleep 0.35 && exec ambrosia-files") || !dockQml.includes('["ambrosia-mail", "--", "mailto:"]'))
             missing.push("shell/Dock.qml missing 32-folder cap, Relaunch delay, or -- mailto guard");
-        if (!readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8").includes('text: "Set Desktop Picture"'))
+        if (!/text:\s*(?:qsTr\()?"Set Desktop Picture"\)?/.test(readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8")))
             missing.push("files/qml/QuickLook.qml missing Set Desktop Picture context item");
         const mbQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
         if (mbQml.includes('if (Settings.uiSoundEffects) Session.sound("audio-volume-change")') || !mbQml.includes('ambrosia-mail -- "mailto:?body=$enc"'))

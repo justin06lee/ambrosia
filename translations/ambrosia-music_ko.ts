@@ -592,5 +592,13 @@
   <message><source>Play Now</source><translation>지금 재생</translation></message>
   <message><source>Remove from Playing Next</source><translation>다음 재생 목록에서 제거</translation></message>
   <message><source>Couldn’t save library changes.</source><translation>보관함 변경사항을 저장할 수 없습니다.</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
 </context>
 </TS>

@@ -148,9 +148,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Export as PDF…"); onTriggered: bar.doc.exportPdf() }
         Menu {
             title: qsTr("Share")
-            Platform.MenuItem { text: "Mail"; onTriggered: bar.doc.shareDocument("mail") }
-            Platform.MenuItem { text: "Messages"; onTriggered: bar.doc.shareDocument("messages") }
-            Platform.MenuItem { text: "Notes"; onTriggered: bar.doc.shareDocument("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); onTriggered: bar.doc.shareDocument("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); onTriggered: bar.doc.shareDocument("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); onTriggered: bar.doc.shareDocument("notes") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.doc.propertiesShown ? qsTr("Hide Properties") : qsTr("Show Properties"); shortcut: "Ctrl+Alt+P"; onTriggered: bar.doc.act("properties", bar.doc.showProperties) }
@@ -167,13 +167,13 @@ Platform.MenuBar {
         }
         readonly property bool secretField: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: editMenu.field !== null ? "Undo" : (bar.doc.readOnlyUndo.length > 0 ? (bar.locked ? "Undo Prevent Editing" : "Undo Allow Editing") : "Undo")
+            text: editMenu.field !== null ? qsTr("Undo") : (bar.doc.readOnlyUndo.length > 0 ? (bar.locked ? qsTr("Undo Prevent Editing") : qsTr("Undo Allow Editing")) : qsTr("Undo"))
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo)) : bar.doc.canUndoAction
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canUndo) editMenu.field.undo(); } else bar.doc.undoAction(); }
         }
         Platform.MenuItem {
-            text: editMenu.field !== null ? "Redo" : (bar.doc.readOnlyRedo.length > 0 ? (bar.locked ? "Redo Allow Editing" : "Redo Prevent Editing") : "Redo")
+            text: editMenu.field !== null ? qsTr("Redo") : (bar.doc.readOnlyRedo.length > 0 ? (bar.locked ? qsTr("Redo Allow Editing") : qsTr("Redo Prevent Editing")) : qsTr("Redo"))
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo)) : bar.doc.canRedoAction
             onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canRedo) editMenu.field.redo(); } else bar.doc.redoAction(); }

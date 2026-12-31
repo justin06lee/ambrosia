@@ -57,11 +57,11 @@ TextInput {
         id: fieldMenu
         onAboutToShow: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
         onAboutToHide: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-        Platform.MenuItem { text: "Cut"; enabled: !field.readOnly && field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: !field.readOnly && field.canPaste; onTriggered: field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: !field.readOnly && field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: !field.readOnly && field.canPaste; onTriggered: field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: field.text.length > 0; onTriggered: field.selectAll() }
     }
 
     Label {

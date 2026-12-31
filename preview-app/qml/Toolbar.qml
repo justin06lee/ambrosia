@@ -443,13 +443,13 @@ Item {
     PopupMenu {
         id: highlightMenu
         items: [
-            { text: "Yellow", value: "yellow" },
-            { text: "Green", value: "green" },
-            { text: "Blue", value: "blue" },
-            { text: "Pink", value: "pink" },
-            { text: "Purple", value: "purple" },
-            { text: "Underline", value: "underline" },
-            { text: "Strikethrough", value: "strike" },
+            { text: qsTr("Yellow"), value: "yellow" },
+            { text: qsTr("Green"), value: "green" },
+            { text: qsTr("Blue"), value: "blue" },
+            { text: qsTr("Pink"), value: "pink" },
+            { text: qsTr("Purple"), value: "purple" },
+            { text: qsTr("Underline"), value: "underline" },
+            { text: qsTr("Strikethrough"), value: "strike" },
         ]
         current: toolbar.activeHighlight
         onChosen: (value) => {
@@ -463,9 +463,9 @@ Item {
     PopupMenu {
         id: shareMenu
         items: [
-            { text: "Copy Path", value: "copy" },
-            { text: "Export…", value: "export" },
-            { text: "Print…", value: "print" },
+            { text: qsTr("Copy Path"), value: "copy" },
+            { text: qsTr("Export…"), value: "export" },
+            { text: qsTr("Print…"), value: "print" },
         ]
         onChosen: (value) => {
             if (value === "copy") {
@@ -483,7 +483,7 @@ Item {
     PopupMenu {
         id: overflowMenu
         items: [
-            { text: toolbar.window.markupUp ? "Hide Markup Toolbar" : "Show Markup Toolbar", value: "markup", enabled: toolbar.window.canMarkup },
+            { text: toolbar.window.markupUp ? qsTr("Hide Markup Toolbar") : qsTr("Show Markup Toolbar"), value: "markup", enabled: toolbar.window.canMarkup },
             { text: qsTr("Show Inspector"), value: "inspect", enabled: toolbar.ready },
             { text: qsTr("Export…"), value: "export", enabled: toolbar.ready },
             { text: qsTr("Print…"), value: "print", enabled: toolbar.ready },

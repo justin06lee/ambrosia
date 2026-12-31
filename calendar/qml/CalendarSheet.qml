@@ -198,14 +198,14 @@ Rectangle {
                     id: calNameCtxMenu
                     onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                     onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: name.canUndo; onTriggered: name.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: name.canRedo; onTriggered: name.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: name.canUndo; onTriggered: name.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: name.canRedo; onTriggered: name.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: name.canPaste; onTriggered: name.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: name.selectedText.length > 0; onTriggered: name.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: name.selectedText.length > 0; onTriggered: name.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: name.canPaste; onTriggered: name.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: name.text.length > 0; onTriggered: name.selectAll() }
                 }
             }
         }
@@ -316,14 +316,14 @@ Rectangle {
                     id: calDescCtxMenu
                     onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                     onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: descEdit.canUndo; onTriggered: descEdit.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: descEdit.canRedo; onTriggered: descEdit.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: descEdit.canUndo; onTriggered: descEdit.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: descEdit.canRedo; onTriggered: descEdit.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: descEdit.canPaste; onTriggered: descEdit.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: descEdit.canPaste; onTriggered: descEdit.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: descEdit.text.length > 0; onTriggered: descEdit.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: descEdit.text.length > 0; onTriggered: descEdit.selectAll() }
                 }
             }
         }

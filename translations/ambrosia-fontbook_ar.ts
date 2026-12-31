@@ -341,5 +341,13 @@ already installed</source><translation>يوجد إصدار من هذا الخط
   <message><source>Copy Character</source><translation>نسخ الحرف</translation></message>
   <message><source>Copy %1</source><translation>نسخ %1</translation></message>
   <message><source>Copy Unicode Scalar</source><translation>نسخ قيمة Unicode</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
 </context>
 </TS>

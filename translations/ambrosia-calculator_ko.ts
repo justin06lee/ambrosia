@@ -93,5 +93,17 @@
   <message><source>All Clear</source><translation>모두 지우기</translation></message>
   <message><source>Hide Binary</source><translation>2진수 가리기</translation></message>
   <message><source>Show Binary</source><translation>2진수 보기</translation></message>
+    <message>
+        <source>Insert Example</source>
+        <translation>예제 삽입</translation>
+    </message>
+    <message>
+        <source>Clear Math Notes</source>
+        <translation>수학 메모 지우기</translation>
+    </message>
+    <message>
+        <source>Start Speaking</source>
+        <translation>말하기 시작</translation>
+    </message>
 </context>
 </TS>

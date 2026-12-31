@@ -600,5 +600,45 @@
   <message><source>Hide Photo</source><translation>사진 가리기</translation></message>
   <message><source>Hide %1 Photos</source><translation>사진 %1장 가리기</translation></message>
   <message><source>Delete %1 Photos</source><translation>사진 %1장 삭제</translation></message>
+    <message>
+        <source>New Album with Selection (1 Photo)</source>
+        <translation>선택 항목으로 새로운 앨범 생성(사진 1장)</translation>
+    </message>
+    <message>
+        <source>New Album with Selection (%1 Photos)</source>
+        <translation>선택 항목으로 새로운 앨범 생성(사진 %1장)</translation>
+    </message>
+    <message>
+        <source>Export Unmodified Original for 1 Photo…</source>
+        <translation>사진 1장의 수정되지 않은 원본 내보내기…</translation>
+    </message>
+    <message>
+        <source>Export Unmodified Original for %1 Photos…</source>
+        <translation>사진 %1장의 수정되지 않은 원본 내보내기…</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Unfavorite Photo</source>
+        <translation>사진 즐겨찾기 해제</translation>
+    </message>
+    <message>
+        <source>Unfavorite %1 Photos</source>
+        <translation>사진 %1장 즐겨찾기 해제</translation>
+    </message>
+    <message>
+        <source>Favorite Photo</source>
+        <translation>사진 즐겨찾기</translation>
+    </message>
+    <message>
+        <source>Favorite %1 Photos</source>
+        <translation>사진 %1장 즐겨찾기</translation>
+    </message>
 </context>
 </TS>

@@ -673,7 +673,7 @@ Window {
             onAboutToHide: look.finder.menusOpen = Math.max(0, look.finder.menusOpen - 1)
             Platform.MenuItem {
                 visible: !info.isDir
-                text: info.appName !== "" ? ("Open with " + String(info.appName).replace(/&/g, "&&")) : "Open"
+                text: info.appName !== "" ? qsTr("Open with %1").arg(String(info.appName).replace(/&/g, "&&")) : qsTr("Open")
                 onTriggered: {
                     App.openFile(info.url);
                     look.finder.closeLook();
@@ -681,18 +681,18 @@ Window {
             }
             Platform.MenuSeparator { visible: !info.isDir }
             Platform.MenuItem {
-                text: "Copy"
+                text: qsTr("Copy")
                 enabled: info.url.toString() !== ""
                 onTriggered: FileOps.copyToClipboard([info.url])
             }
             Platform.MenuItem {
-                text: "Copy Pathname"
+                text: qsTr("Copy Pathname")
                 enabled: info.url.toString() !== ""
                 onTriggered: FileOps.copyPathnames([info.url])
             }
             Platform.MenuItem {
                 visible: qlContextMenu.isRaster
-                text: "Copy Subject"
+                text: qsTr("Copy Subject")
                 onTriggered: {
                     const ok = FileOps.copySubject(info.url);
                     qlSubjectPill.feedback = ok ? "Copied Subject" : "Subject Failed";
@@ -701,7 +701,7 @@ Window {
             }
             Platform.MenuItem {
                 visible: qlContextMenu.isRaster
-                text: "Copy Live Text"
+                text: qsTr("Copy Live Text")
                 onTriggered: {
                     const extracted = FileOps.copyLiveText(info.url);
                     qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
@@ -711,7 +711,7 @@ Window {
             Platform.MenuSeparator { visible: look.picture }
             Platform.MenuItem {
                 visible: look.picture
-                text: "Rotate Left"
+                text: qsTr("Rotate Left")
                 onTriggered: {
                     look.finder.rotateLeft([info.url]);
                     turned.restart();
@@ -719,7 +719,7 @@ Window {
             }
             Platform.MenuItem {
                 visible: look.picture
-                text: "Markup"
+                text: qsTr("Markup")
                 onTriggered: {
                     App.markup(info.url);
                     look.finder.closeLook();
@@ -727,21 +727,21 @@ Window {
             }
             Platform.MenuItem {
                 visible: qlContextMenu.isRaster
-                text: "Remove Background"
+                text: qsTr("Remove Background")
                 onTriggered: FileOps.removeBackground([info.url])
             }
             Platform.MenuItem {
                 visible: qlContextMenu.isRaster
-                text: "Set Desktop Picture"
+                text: qsTr("Set Desktop Picture")
                 onTriggered: App.setDesktopPicture(info.url)
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: look.full ? "Exit Full Screen" : "Enter Full Screen"
+                text: look.full ? qsTr("Exit Full Screen") : qsTr("Enter Full Screen")
                 onTriggered: look.full ? look.showNormal() : look.showFullScreen()
             }
             Platform.MenuItem {
-                text: "Move to Trash"
+                text: qsTr("Move to Trash")
                 enabled: info.url.toString() !== ""
                 onTriggered: FileOps.trash([info.url])
             }
