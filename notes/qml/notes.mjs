@@ -1223,17 +1223,29 @@ export function entryFromText(folder, id, text, stamp) {
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+let _cachedLocInit = false;
+let _cachedLoc = null;
+let _cachedCode = "";
+
 function activeLocale(loc) {
     if (loc && typeof loc.name === "string")
         return loc;
-    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
-        return Qt.locale();
-    return null;
+    if (!_cachedLocInit) {
+        _cachedLocInit = true;
+        if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+            _cachedLoc = Qt.locale();
+            _cachedCode = _cachedLoc && typeof _cachedLoc.name === "string" ? _cachedLoc.name.toLowerCase() : "";
+        }
+    }
+    return _cachedLoc;
 }
 
 function localeCode(loc) {
-    const l = activeLocale(loc);
-    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+    if (loc && typeof loc.name === "string")
+        return loc.name.toLowerCase();
+    if (!_cachedLocInit)
+        activeLocale(null);
+    return _cachedCode;
 }
 
 function dayStart(when) {
@@ -1249,21 +1261,24 @@ function daysBetween(then, now) {
     return Math.round((dayStart(now) - dayStart(then)) / 86400000);
 }
 
-export function clock(when, hour24, loc) {
-    const d = new Date(when);
-    if (!Number.isFinite(d.getTime()))
-        return "";
+function formatClock(d, hour24, code) {
     const minutes = String(d.getMinutes()).padStart(2, "0");
     if (hour24)
         return String(d.getHours()).padStart(2, "0") + ":" + minutes;
     const hour = d.getHours() % 12;
     const h12 = hour === 0 ? 12 : hour;
-    const code = localeCode(loc);
     if (code.startsWith("ko"))
         return (d.getHours() < 12 ? "오전 " : "오후 ") + h12 + ":" + minutes;
     if (code.startsWith("ar"))
         return h12 + ":" + minutes + (d.getHours() < 12 ? "\u202Fص" : "\u202Fم");
     return h12 + ":" + minutes + (d.getHours() < 12 ? "\u202FAM" : "\u202FPM");
+}
+
+export function clock(when, hour24, loc) {
+    const d = new Date(when);
+    if (!Number.isFinite(d.getTime()))
+        return "";
+    return formatClock(d, hour24, hour24 ? "" : localeCode(loc));
 }
 
 // A row's date: the time today, Yesterday, the weekday within the week,
@@ -1275,13 +1290,13 @@ export function rowDate(when, now, hour24, loc) {
     const days = daysBetween(when, now);
     if (!Number.isFinite(days))
         return "";
-    const l = activeLocale(loc);
     const code = localeCode(loc);
     if (days <= 0)
-        return clock(when, hour24, loc);
+        return formatClock(d, hour24, code);
     if (days === 1)
         return code.startsWith("ko") ? "어제" : code.startsWith("ar") ? "أمس" : "Yesterday";
     if (days < 7) {
+        const l = activeLocale(loc);
         if (l && typeof l.dayName === "function") {
             const name = l.dayName(d.getDay(), 0);
             if (name && name.length > 0)
@@ -1299,15 +1314,15 @@ export function longDate(when, hour24, loc) {
     const d = new Date(when);
     if (!Number.isFinite(d.getTime()))
         return "";
-    const l = activeLocale(loc);
     const code = localeCode(loc);
     if (code.startsWith("ko"))
-        return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + clock(when, hour24, loc);
+        return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + formatClock(d, hour24, code);
     if (code.startsWith("ar")) {
+        const l = activeLocale(loc);
         const mon = (l && typeof l.monthName === "function") ? (l.monthName(d.getMonth(), 0) || months[d.getMonth()]) : months[d.getMonth()];
-        return d.getDate() + " " + mon + " " + d.getFullYear() + " الساعة " + clock(when, hour24, loc);
+        return d.getDate() + " " + mon + " " + d.getFullYear() + " الساعة " + formatClock(d, hour24, code);
     }
-    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + clock(when, hour24, loc);
+    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + formatClock(d, hour24, code);
 }
 
 // ---------------------------------------------------------------------------

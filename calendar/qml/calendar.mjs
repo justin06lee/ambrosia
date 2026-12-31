@@ -42,12 +42,21 @@ export const months = ["January", "February", "March", "April", "May", "June", "
 export const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
+let _cachedLocInit = false;
+let _cachedLoc = null;
+let _cachedCode = "";
+
 function activeLocale(loc) {
     if (loc && typeof loc.monthName === "function")
         return loc;
-    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
-        return Qt.locale();
-    return null;
+    if (!_cachedLocInit) {
+        _cachedLocInit = true;
+        if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+            _cachedLoc = Qt.locale();
+            _cachedCode = _cachedLoc && typeof _cachedLoc.name === "string" ? _cachedLoc.name.toLowerCase() : "";
+        }
+    }
+    return _cachedLoc;
 }
 
 // Localized month name (index 0..11; QML Qt.locale().monthName is 0-indexed).
@@ -194,8 +203,11 @@ export function stepped(view, day, by, scrollBy = "week", today = "") {
 }
 
 function localeCode(loc) {
-    const l = activeLocale(loc);
-    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+    if (loc && typeof loc.name === "string")
+        return loc.name.toLowerCase();
+    if (!_cachedLocInit)
+        activeLocale(null);
+    return _cachedCode;
 }
 
 // A view's title: what is bold in it and what is light.

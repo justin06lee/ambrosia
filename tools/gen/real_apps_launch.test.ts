@@ -180,10 +180,10 @@ describe("Real compiled apps offscreen launch, big-data first-frame & zero-warni
                     minDeltaBytes: number;
                 }> = [
                     { label: "textedit-20mb", app: "textedit", args: [bigTxt], maxMs: 2500, minDeltaBytes: 80000 },
-                    { label: "notes-5000", app: "notes", args: ["--store", notesDir], maxMs: 1800, minDeltaBytes: 50000 },
+                    { label: "notes-5000", app: "notes", args: ["--store", notesDir], maxMs: 1000, minDeltaBytes: 50000 },
                     { label: "mail-5000", app: "mail", args: ["--store", mailDir], maxMs: 2500, minDeltaBytes: 30000 },
-                    { label: "calendar-2000", app: "calendar", args: ["--store", calDir, "--reminders", remDir, "--view", "month", "--day", "2026-12-15"], maxMs: 1800, minDeltaBytes: 20000 },
-                    { label: "reminders-2000", app: "reminders", args: ["--store", remDir], maxMs: 1800, minDeltaBytes: 30000 },
+                    { label: "calendar-2000", app: "calendar", args: ["--store", calDir, "--reminders", remDir, "--view", "month", "--day", "2026-12-15"], maxMs: 1000, minDeltaBytes: 20000 },
+                    { label: "reminders-2000", app: "reminders", args: ["--store", remDir], maxMs: 1000, minDeltaBytes: 30000 },
                 ];
 
                 const report: string[] = [];

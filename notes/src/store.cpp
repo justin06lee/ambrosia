@@ -84,7 +84,7 @@ Store::Store(const QString &root)
     });
     // Defer initial directory watch past first-frame paint so kqueue/FSEvents
     // registration never stalls startup on large freshly-populated stores.
-    QTimer::singleShot(150, this, &Store::watch);
+    QTimer::singleShot(1000, this, &Store::watch);
 }
 
 // The root and every folder in it are watched: a directory says when a
@@ -130,11 +130,35 @@ QStringList Store::folders() const
         if (depth > 8)
             return;
         const QString base = rel.isEmpty() ? m_root : m_root + QLatin1Char('/') + rel;
-        const QDir::Filters filters = rel.isEmpty()
-            ? (QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::NoSymLinks)
-            : (QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
-        const QStringList found = QDir(base).entryList(filters, QDir::Name);
-        for (const QString &seg : found) {
+        const QByteArray basePath = QFile::encodeName(base);
+        DIR *dp = ::opendir(basePath.constData());
+        if (!dp)
+            return;
+        const int dfd = ::dirfd(dp);
+        QStringList found;
+        while (struct dirent *ent = ::readdir(dp)) {
+            const char *dname = ent->d_name;
+            if (dname[0] == '.') {
+                if (dname[1] == '\0' || (dname[1] == '.' && dname[2] == '\0'))
+                    continue;
+                if (!rel.isEmpty())
+                    continue;
+            }
+            bool isDir = false;
+            if (ent->d_type == DT_DIR) {
+                isDir = true;
+            } else if (ent->d_type == DT_UNKNOWN) {
+                struct stat st{};
+                if (dfd >= 0 && ::fstatat(dfd, dname, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(st.st_mode))
+                    isDir = true;
+            }
+            if (!isDir)
+                continue;
+            found.append(QFile::decodeName(dname));
+        }
+        ::closedir(dp);
+        std::sort(found.begin(), found.end());
+        for (const QString &seg : std::as_const(found)) {
             const QString next = rel.isEmpty() ? seg : rel + QLatin1Char('/') + seg;
             if (!folderName(next))
                 continue;
@@ -806,7 +830,7 @@ QString Store::readSummariesJson() const
     };
 
     const unsigned hw = std::thread::hardware_concurrency();
-    const size_t workers = jobs.size() >= 64 ? std::clamp<size_t>(hw ? hw : 4, 2, 8) : 1;
+    const size_t workers = jobs.size() >= 64 ? std::clamp<size_t>(hw ? hw : 4, 2, 4) : 1;
     std::vector<NoteRec> all;
     all.reserve(jobs.size());
     if (workers <= 1) {
@@ -858,20 +882,30 @@ QVariantList Store::stamps() const
 {
     QVariantList notes;
     const QStringList names = folders();
-    const QStringList filters{QLatin1Char('*') + suffix};
     for (const QString &folder : names) {
-        QDirIterator it(dir(folder), filters, QDir::Files | QDir::Readable);
-        while (it.hasNext()) {
-            it.next();
-            const QFileInfo info = it.fileInfo();
-            if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+        const QByteArray folderPath = QFile::encodeName(dir(folder));
+        DIR *dp = ::opendir(folderPath.constData());
+        if (!dp)
+            continue;
+        const int dfd = ::dirfd(dp);
+        while (struct dirent *ent = ::readdir(dp)) {
+            const char *fname = ent->d_name;
+            if (fname[0] == '.')
                 continue;
+            const size_t flen = std::strlen(fname);
+            if (flen <= 3 || std::memcmp(fname + flen - 3, ".md", 3) != 0)
+                continue;
+            struct stat st{};
+            if (dfd < 0 || ::fstatat(dfd, fname, &st, 0) != 0 || !S_ISREG(st.st_mode) || st.st_size > largest)
+                continue;
+            const QString id = QFile::decodeName(QByteArray(fname, static_cast<qsizetype>(flen - 3)));
             notes.append(QVariantMap{
                 {QStringLiteral("folder"), folder},
-                {QStringLiteral("id"), info.completeBaseName()},
-                {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
+                {QStringLiteral("id"), id},
+                {QStringLiteral("stamp"), statMtimeMs(st)},
             });
         }
+        ::closedir(dp);
     }
     return notes;
 }
