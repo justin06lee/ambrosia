@@ -90,5 +90,8 @@
   <message><source>Time</source><translation>الوقت</translation></message>
   <message><source>Volume</source><translation>الحجم</translation></message>
   <message><source>Weight</source><translation>الوزن</translation></message>
+  <message><source>All Clear</source><translation>مسح الكل</translation></message>
+  <message><source>Hide Binary</source><translation>إخفاء الثنائي</translation></message>
+  <message><source>Show Binary</source><translation>إظهار الثنائي</translation></message>
 </context>
 </TS>

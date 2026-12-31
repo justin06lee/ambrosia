@@ -100,7 +100,7 @@ Item {
             id: hide
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: panel.window.binaryShown ? "Hide Binary" : "Show Binary"
+            text: panel.window.binaryShown ? qsTr("Hide Binary") : qsTr("Show Binary")
             color: panel.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
