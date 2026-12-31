@@ -162,4 +162,22 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         expect(contrastRatio(msgFgD, msgBgD)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(msgFgL, msgBgL)).toBeGreaterThanOrEqual(4.5);
     });
+
+    test("Round AFP: ConfirmDialog uses frosted regular glass + Light contrast veil (>= 7:1 over #000000), RTL icon anchor, and Arabic lineHeight", () => {
+        const cd = readFileSync(join(ROOT, "shell/ConfirmDialog.qml"), "utf8");
+        expect(cd).toContain('material: "regular"');
+        expect(cd).not.toContain('material: "clear"');
+        expect(cd).toContain("Qt.rgba(0.95, 0.95, 0.96, 0.68)");
+        expect(cd).toContain("anchors.left: parent.left\n            width: 64\n            height: 64");
+        expect(cd.match(/lineHeight: Tr\.isArabic \? 20 : 16/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+
+        // Over worst-case pure black (#000000), regular Light glass lift (0.528) composited
+        // under the 0.68 alpha 0.95 frosted veil yields ~0.815 sRGB -> > 9:1 WCAG AAA for #272727.
+        const compositeLightOverBlack = 0.528 * (1 - 0.68) + 0.95 * 0.68;
+        const srgbToLin = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const bgLum = srgbToLin(compositeLightOverBlack);
+        const fgLum = srgbToLin(0x27 / 255);
+        const ratio = (bgLum + 0.05) / (fgLum + 0.05);
+        expect(ratio).toBeGreaterThanOrEqual(7.0);
+    });
 });

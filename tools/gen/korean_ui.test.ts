@@ -345,4 +345,33 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src).not.toContain("my-mac.local");
         }
     });
+
+    test("Round AFP: Polkit Authorization.qml uses Tr.t/Tr.fmt with official macOS Korean & Arabic SecurityAgent strings", () => {
+        const authQml = readFileSync(join(ROOT, "shell/Authorization.qml"), "utf8");
+        const shellKo = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-shell_ko.ts")).map(e => [e.source, e.translation]));
+        const shellAr = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-shell_ar.ts")).map(e => [e.source, e.translation]));
+        const mjsKo = readFileSync(join(ROOT, "shell/translations_ko.mjs"), "utf8");
+        const mjsAr = readFileSync(join(ROOT, "shell/translations_ar.mjs"), "utf8");
+
+        const required = [
+            "System Settings",
+            "Software Update",
+            "%1 wants to make changes.",
+            "Authentication is required.",
+            "Enter your password to allow this.",
+            "Enter the password for “%1” to allow this.",
+            "Password",
+            "OK",
+        ];
+        for (const key of required) {
+            expect(authQml).toContain(JSON.stringify(key));
+            expect(shellKo.has(key)).toBe(true);
+            expect(shellAr.has(key)).toBe(true);
+            expect(mjsKo).toContain(JSON.stringify(key));
+            expect(mjsAr).toContain(JSON.stringify(key));
+        }
+        expect(shellKo.get("%1 wants to make changes.")).toBe("%1이(가) 변경하려고 합니다.");
+        expect(shellKo.get("Enter your password to allow this.")).toBe("허용하려면 암호를 입력하십시오.");
+        expect(shellAr.get("%1 wants to make changes.")).toBe("يرغب %1 في إجراء تغييرات.");
+    });
 });

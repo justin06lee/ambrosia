@@ -463,5 +463,10 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>Right &amp; Left</source><translation>يمين ويسار</translation></message>
   <message><source>Right &amp; Quarters</source><translation>يمين وأرباع</translation></message>
   <message><source>Previous Size</source><translation>الحجم السابق</translation></message>
+  <message><source>Software Update</source><translation>تحديث البرامج</translation></message>
+  <message><source>%1 wants to make changes.</source><translation>يرغب %1 في إجراء تغييرات.</translation></message>
+  <message><source>Authentication is required.</source><translation>المصادقة مطلوبة.</translation></message>
+  <message><source>Enter your password to allow this.</source><translation>أدخل كلمة السر الخاصة بك للسماح بذلك.</translation></message>
+  <message><source>Enter the password for “%1” to allow this.</source><translation>أدخل كلمة السر لـ “%1” للسماح بذلك.</translation></message>
 </context>
 </TS>

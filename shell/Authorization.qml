@@ -23,9 +23,9 @@ Scope {
             || actionId.startsWith("org.opensuse.cupspkhelper.")
             || actionId.startsWith("org.freedesktop.networkmanager.")
             || actionId.startsWith("org.freedesktop.accounts."))
-            return { name: "System Settings", icon: Quickshell.iconPath("org.ambrosia.settings", "") };
+            return { name: Tr.t("System Settings"), icon: Quickshell.iconPath("org.ambrosia.settings", "") };
         if (actionId.startsWith("org.freedesktop.packagekit.") || actionId.startsWith("org.kde.discover."))
-            return { name: "Software Update", icon: Quickshell.iconPath("org.ambrosia.settings", "") };
+            return { name: Tr.t("Software Update"), icon: Quickshell.iconPath("org.ambrosia.settings", "") };
         if (actionId.startsWith("org.freedesktop.udisks2."))
             return { name: "Disk Utility", icon: Quickshell.iconPath("org.ambrosia.diskutility", "") };
         const iconFromFlow = flow?.iconName ? Quickshell.iconPath(flow.iconName, "") : "";
@@ -46,10 +46,13 @@ Scope {
         const ids = Array.from(flow.identities ?? []);
         const names = ids.map(id => id?.displayName || "").filter(Boolean);
         const rawMsg = String(flow.message ?? "").trim();
-        const title = req.name ? `${req.name} wants to make changes.` : (rawMsg || "Authentication is required.");
-        const body = req.name && rawMsg
-            ? `${rawMsg}\n\n${who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this."}`
-            : (who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this.");
+        const title = req.name
+            ? Tr.fmt("%1 wants to make changes.", req.name)
+            : (rawMsg || Tr.t("Authentication is required."));
+        const prompt = who
+            ? Tr.fmt("Enter the password for “%1” to allow this.", who)
+            : Tr.t("Enter your password to allow this.");
+        const body = req.name && rawMsg ? `${rawMsg}\n\n${prompt}` : prompt;
         const targetScreen = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
         if (!targetScreen) {
             flow.cancelAuthenticationRequest();
@@ -67,11 +70,11 @@ Scope {
                 if (idx >= 0 && idx < ids.length && ids[idx])
                     flow.selectedIdentity = ids[idx];
             },
-            placeholder: "Password",
+            placeholder: Tr.t("Password"),
             password: true,
             // An answer that isn't a secret (a code read off a device) is shown.
             shown: flow.responseVisible,
-            accept: "OK",
+            accept: Tr.t("OK"),
             // Stays up until polkit has said yes or no.
             hold: true,
             action: answer => flow.submit(answer),

@@ -463,5 +463,10 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>Right &amp; Left</source><translation>오른쪽 및 왼쪽</translation></message>
   <message><source>Right &amp; Quarters</source><translation>오른쪽 및 4분할</translation></message>
   <message><source>Previous Size</source><translation>이전 크기</translation></message>
+  <message><source>Software Update</source><translation>소프트웨어 업데이트</translation></message>
+  <message><source>%1 wants to make changes.</source><translation>%1이(가) 변경하려고 합니다.</translation></message>
+  <message><source>Authentication is required.</source><translation>인증이 필요합니다.</translation></message>
+  <message><source>Enter your password to allow this.</source><translation>허용하려면 암호를 입력하십시오.</translation></message>
+  <message><source>Enter the password for “%1” to allow this.</source><translation>허용하려면 “%1”의 암호를 입력하십시오.</translation></message>
 </context>
 </TS>
