@@ -148,7 +148,7 @@ Item {
             height: Look.control
             activeFocusOnTab: toolbar.window.editable
             Accessible.role: Accessible.Button
-            Accessible.name: "Format"
+            Accessible.name: qsTr("Format")
             Keys.onSpacePressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
             Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
@@ -194,7 +194,7 @@ Item {
             glyphSize: 22.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
-            Accessible.name: "Checklist"
+            Accessible.name: qsTr("Checklist")
             onClicked: toolbar.window.format("check")
         }
         ToolButton {
@@ -204,7 +204,7 @@ Item {
             glyphSize: 22.5
             usable: toolbar.window.editable && !toolbar.window.inTable
             Accessible.role: Accessible.Button
-            Accessible.name: "Table"
+            Accessible.name: qsTr("Table")
             onClicked: toolbar.window.table("insert")
         }
         ToolButton {
@@ -214,7 +214,7 @@ Item {
             glyphSize: 23.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
-            Accessible.name: "Attach File"
+            Accessible.name: qsTr("Attach File")
             onClicked: toolbar.window.attach()
         }
         // Inline Markup / Sketch drawing canvas (A11).
@@ -226,7 +226,7 @@ Item {
             glyphSize: 22.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
-            Accessible.name: "Markup"
+            Accessible.name: qsTr("Markup")
             onClicked: toolbar.window.toggleSketch()
         }
         // Unavailable: Apple Intelligence Writing Tools is not implemented.
@@ -237,7 +237,7 @@ Item {
             glyphSize: 22.5
             usable: false
             Accessible.role: Accessible.Button
-            Accessible.name: "Writing Tools"
+            Accessible.name: qsTr("Writing Tools")
             Accessible.description: "Not available"
         }
     }
@@ -259,7 +259,7 @@ Item {
             glyphSize: 22.5
             usable: toolbar.window.open !== null
             Accessible.role: Accessible.Button
-            Accessible.name: "Share"
+            Accessible.name: qsTr("Share")
             Item { id: underShare; y: Look.control + 4; width: 1; height: 1 }
             onClicked: shareMenu.open(underShare)
         }
@@ -270,7 +270,7 @@ Item {
             glyphSize: 19.5
             usable: toolbar.window.open !== null
             Accessible.role: Accessible.Button
-            Accessible.name: "More"
+            Accessible.name: qsTr("More")
             Item { id: underMore; y: Look.control + 4; width: 1; height: 1 }
             onClicked: moreMenu.open(underMore)
         }
@@ -323,7 +323,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 Timer {
                     id: searchDebounce
                     interval: 80

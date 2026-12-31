@@ -184,7 +184,7 @@ Item {
             y: 51.5
             width: 75.5
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -249,14 +249,14 @@ Item {
             inkColor: sheet.btnInk
             textInset: 8
             showSwatch: !sheet.matchNib
-            accessibleLabel: "Calendar color"
+            accessibleLabel: qsTr("Calendar color")
             items: [
-                { text: "Blue", value: "#0a84ff", swatch: "#0a84ff" },
-                { text: "Green", value: "#30d158", swatch: "#30d158" },
-                { text: "Red", value: "#ff453a", swatch: "#ff453a" },
-                { text: "Orange", value: "#ff9f0a", swatch: "#ff9f0a" },
-                { text: "Pink", value: "#ff375f", swatch: "#ff375f" },
-                { text: "Purple", value: "#bf5af2", swatch: "#bf5af2" },
+                { text: qsTr("Blue"), value: "#0a84ff", swatch: "#0a84ff" },
+                { text: qsTr("Green"), value: "#30d158", swatch: "#30d158" },
+                { text: qsTr("Red"), value: "#ff453a", swatch: "#ff453a" },
+                { text: qsTr("Orange"), value: "#ff9f0a", swatch: "#ff9f0a" },
+                { text: qsTr("Pink"), value: "#ff375f", swatch: "#ff375f" },
+                { text: qsTr("Purple"), value: "#bf5af2", swatch: "#bf5af2" },
             ]
             current: String(sheet.calendarColor).toLowerCase()
             onChosen: (v) => sheet.calendarColor = String(v || "#0a84ff")
@@ -268,7 +268,7 @@ Item {
             y: 83.5
             width: 75.5
             height: 16
-            text: "Description:"
+            text: qsTr("Description:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -356,7 +356,7 @@ Item {
                 x: 22
                 y: 0.5
                 height: 16
-                text: "Ignore alerts"
+                text: qsTr("Ignore alerts")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -384,7 +384,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.matchNib ? "Publish..." : "Publish…"
+                text: sheet.matchNib ? "Publish..." : qsTr("Publish…")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -415,7 +415,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -442,7 +442,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

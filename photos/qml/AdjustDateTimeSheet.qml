@@ -22,7 +22,7 @@ Item {
     property string photoSource: ""
     property string originalDateText: "2/13/1982,    1:00:00 AM"
     property string adjustedDateText: "2/13/1982,    1:00:00 AM"
-    property string deltaText: "The original photos will be adjusted by 1 minute."
+    property string deltaText: qsTr("The original photos will not be adjusted.")
     property string timeZoneText: matchNib ? "Button" : "UTC+09:00 — Asia/Seoul"
     property string closestCity: ""
     onClosestCityChanged: if (cityInput.text !== closestCity) cityInput.text = closestCity
@@ -75,19 +75,19 @@ Item {
     function formatDeltaText(diffMin) {
         const absMin = Math.abs(Math.round(diffMin));
         if (absMin === 0)
-            return "The original photos will not be adjusted.";
+            return qsTr("The original photos will not be adjusted.");
         const days = Math.floor(absMin / 1440);
         const hrs = Math.floor((absMin % 1440) / 60);
         const mins = absMin % 60;
         const parts = [];
-        if (days > 0) parts.push(days + (days === 1 ? " day" : " days"));
-        if (hrs > 0) parts.push(hrs + (hrs === 1 ? " hour" : " hours"));
-        if (mins > 0 || parts.length === 0) parts.push(mins + (mins === 1 ? " minute" : " minutes"));
-        return "The original photos will be adjusted by " + parts.join(" ") + ".";
+        if (days > 0) parts.push(days === 1 ? qsTr("%1 day").arg(days) : qsTr("%1 days").arg(days));
+        if (hrs > 0) parts.push(hrs === 1 ? qsTr("%1 hour").arg(hrs) : qsTr("%1 hours").arg(hrs));
+        if (mins > 0 || parts.length === 0) parts.push(mins === 1 ? qsTr("%1 minute").arg(mins) : qsTr("%1 minutes").arg(mins));
+        return qsTr("The original photos will be adjusted by %1.").arg(parts.join(" "));
     }
 
     function open(title, sourceUrl, dateStr, takenMs) {
-        photoTitle = title && title.length > 0 ? title : "Selected Photo";
+        photoTitle = title && title.length > 0 ? title : qsTr("Selected Photo");
         photoSource = sourceUrl || "";
         const baseMs = (typeof takenMs === "number" && Number.isFinite(takenMs) && takenMs > 0)
             ? takenMs
@@ -97,7 +97,7 @@ Item {
         const d = dateStr && dateStr.length > 0 ? dateStr : new Date(baseMs).toLocaleString();
         originalDateText = d;
         adjustedDateText = d;
-        deltaText = "The original photos will not be adjusted.";
+        deltaText = qsTr("The original photos will not be adjusted.");
         closestCity = "Seoul, South Korea";
         timeZoneText = "UTC+09:00 — Asia/Seoul";
         selectedBand = 21;
@@ -197,7 +197,7 @@ Item {
         // Heading & photo title
         Text {
             x: 258; y: 16.5; width: 341
-            text: "Adjust date and time of selected photos"
+            text: qsTr("Adjust date and time of selected photos")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -217,7 +217,7 @@ Item {
         Text {
             x: 248; y: 78.5; width: 66.5
             horizontalAlignment: Text.AlignRight
-            text: "Original:"
+            text: qsTr("Original:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -237,7 +237,7 @@ Item {
             x: 248; y: 100; width: 66.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Adjusted:"
+            text: qsTr("Adjusted:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -389,7 +389,7 @@ Item {
         Text {
             x: 132; y: 473.5; width: 84.5
             horizontalAlignment: Text.AlignRight
-            text: "Time Zone:"
+            text: qsTr("Time Zone:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -409,7 +409,7 @@ Item {
             x: 132; y: 493.5; width: 84.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Closest City:"
+            text: qsTr("Closest City:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -498,7 +498,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Revert"
+                text: qsTr("Revert")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -508,7 +508,7 @@ Item {
                 id: revMa; anchors.fill: parent
                 onClicked: {
                     sheet.adjustedDateText = sheet.originalDateText;
-                    sheet.deltaText = "The original photos will not be adjusted.";
+                    sheet.deltaText = qsTr("The original photos will not be adjusted.");
                 }
             }
         }
@@ -521,7 +521,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -540,7 +540,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Adjust"
+                text: qsTr("Adjust")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

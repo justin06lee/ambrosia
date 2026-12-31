@@ -406,5 +406,73 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Pantry</source>
         <translation>مؤن ومعلبات</translation>
     </message>
+    <message>
+        <source>Why Tags?</source>
+        <translation>لماذا الوسوم؟</translation>
+    </message>
+    <message>
+        <source>Tags let you quickly and automatically organize reminders. Tap # and type one or more keywords.</source>
+        <translation>تتيح لك الوسوم تنظيم التذكيرات بسرعة وتلقائيًا. اضغط على # واكتب كلمة مفتاحية واحدة أو أكثر.</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <translation>مثال</translation>
+    </message>
+    <message>
+        <source>Create a reminder to get birthday cake ingredients with tags like #Kids, #Errands, #Groceries.</source>
+        <translation>أنشئ تذكيرًا لشراء مكونات كعكة عيد الميلاد بوسوم مثل #أطفال و#مهام و#بقالة.</translation>
+    </message>
+    <message>
+        <source>You can use the tag browser or search bar to filter or find reminders based on tags.</source>
+        <translation>يمكنك استخدام متصفح الوسوم أو شريط البحث لفلترة التذكيرات أو العثور عليها حسب الوسوم.</translation>
+    </message>
+    <message>
+        <source>Using Tags and Lists Together</source>
+        <translation>استخدام الوسوم والقوائم معًا</translation>
+    </message>
+    <message>
+        <source>Lists are a great way to organize your reminders into broad areas like work or home. Tags work well for more specific categories like #NewProject or #Renovation — or activities like #Calls or #Emails.</source>
+        <translation>تعد القوائم وسيلة رائعة لتنظيم تذكيراتك في مجالات واسعة مثل العمل أو المنزل. وتعمل الوسوم بشكل أفضل للفئات الأكثر تحديدًا مثل #مشروع_جديد أو #تجديد — أو الأنشطة مثل #مكالمات أو #رسائل.</translation>
+    </message>
+    <message>
+        <source>Adding Tags</source>
+        <translation>إضافة الوسوم</translation>
+    </message>
+    <message>
+        <source>• Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.</source>
+        <translation>• انقر على # من شريط الأدوات السريع ثم اكتب كلمة مفتاحية. يمكنك أيضًا إضافة وسم مباشرة في عنوان التذكير بكتابة علامة #.</translation>
+    </message>
+    <message>
+        <source>• Look out for tag suggestions in the Quick Toolbar as you type.</source>
+        <translation>• انتبه لاقتراحات الوسوم في شريط الأدوات السريع أثناء الكتابة.</translation>
+    </message>
+    <message>
+        <source>The Tag Browser</source>
+        <translation>متصفح الوسوم</translation>
+    </message>
+    <message>
+        <source>Any tag you create is automatically added as a button in the tag browser.</source>
+        <translation>يتم تلقائيًا إضافة أي وسم تنشئه كزر في متصفح الوسوم.</translation>
+    </message>
+    <message>
+        <source>Just click one or more tag buttons to view tagged reminders across all of your lists.</source>
+        <translation>ما عليك سوى النقر على زر وسم واحد أو أكثر لعرض التذكيرات الموسومة في جميع قوائمك.</translation>
+    </message>
+    <message>
+        <source>You can also use the browser to add tags to a reminder. Just drag and drop a reminder onto a tag button.</source>
+        <translation>يمكنك أيضًا استخدام المتصفح لإضافة وسوم إلى تذكير. فقط اسحب التذكير وأفلته على زر وسم.</translation>
+    </message>
+    <message>
+        <source>Smart Lists</source>
+        <translation>القوائم الذكية</translation>
+    </message>
+    <message>
+        <source>Combine tags with Smart Lists to create custom lists tailored to your workflow.</source>
+        <translation>اجمع بين الوسوم والقوائم الذكية لإنشاء قوائم مخصصة تناسب سير عملك.</translation>
+    </message>
+    <message>
+        <source>Learn More…</source>
+        <translation>معرفة المزيد…</translation>
+    </message>
 </context>
 </TS>

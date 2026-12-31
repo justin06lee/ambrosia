@@ -185,7 +185,7 @@ Item {
         // Bold heading: Publish calendar (x=20, y=20.5)
         Text {
             x: 20; y: 20.5; width: 491
-            text: "Publish calendar"
+            text: qsTr("Publish calendar")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -197,7 +197,7 @@ Item {
             x: 16; y: 43.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Publish calendar as:"
+            text: qsTr("Publish calendar as:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -211,7 +211,7 @@ Item {
             Text {
                 visible: nameInput.text.length === 0
                 x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
-                text: "Calendar name"
+                text: qsTr("Calendar name")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.placeholderInk
@@ -245,7 +245,7 @@ Item {
             x: 16; y: 74.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Base URL:"
+            text: qsTr("Base URL:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -293,7 +293,7 @@ Item {
             x: 16; y: 105.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Login:"
+            text: qsTr("Login:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -332,7 +332,7 @@ Item {
             x: 16; y: 136.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Password:"
+            text: qsTr("Password:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -370,25 +370,25 @@ Item {
         // 2×2 Checkboxes
         CheckBoxRow {
             x: 20; y: 173; width: 210
-            label: "Publish changes automatically"
+            label: qsTr("Publish changes automatically")
             checked: sheet.autoPublish
             onToggled: sheet.autoPublish = !sheet.autoPublish
         }
         CheckBoxRow {
             x: 245.5; y: 173; width: 145
-            label: "Publish alerts"
+            label: qsTr("Publish alerts")
             checked: sheet.publishAlerts
             onToggled: sheet.publishAlerts = !sheet.publishAlerts
         }
         CheckBoxRow {
             x: 20; y: 199; width: 210
-            label: "Publish titles and notes"
+            label: qsTr("Publish titles and notes")
             checked: sheet.publishTitlesNotes
             onToggled: sheet.publishTitlesNotes = !sheet.publishTitlesNotes
         }
         CheckBoxRow {
             x: 245.5; y: 199; width: 160
-            label: "Publish attachments"
+            label: qsTr("Publish attachments")
             checked: sheet.publishAttachments
             onToggled: sheet.publishAttachments = !sheet.publishAttachments
         }
@@ -400,7 +400,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -417,7 +417,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Publish"
+                text: qsTr("Publish")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

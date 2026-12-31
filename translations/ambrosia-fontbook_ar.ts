@@ -401,5 +401,89 @@ already installed</source><translation>يوجد إصدار من هذا الخط
         <source>Unnamed Collection</source>
         <translation>مجموعة بدون اسم</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Activate Font</source>
+        <translation>تنشيط الخط</translation>
+    </message>
+    <message>
+        <source>Deactivate Font</source>
+        <translation>إلغاء تنشيط الخط</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Delete Collection</source>
+        <translation>حذف المجموعة</translation>
+    </message>
+    <message>
+        <source>Delete Smart Collection</source>
+        <translation>حذف المجموعة الذكية</translation>
+    </message>
+    <message>
+        <source>Activate Collection</source>
+        <translation>تنشيط المجموعة</translation>
+    </message>
+    <message>
+        <source>Deactivate Collection</source>
+        <translation>إلغاء تنشيط المجموعة</translation>
+    </message>
+    <message>
+        <source>Font Book</source>
+        <translation>دفتر الخطوط</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>المستخدم</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>OpenType</source>
+        <translation>OpenType</translation>
+    </message>
+    <message>
+        <source>TrueType</source>
+        <translation>TrueType</translation>
+    </message>
+    <message>
+        <source>Variable</source>
+        <translation>متغير</translation>
+    </message>
+    <message>
+        <source>Deactivated</source>
+        <translation>غير نشط</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>إعادة تعيين</translation>
+    </message>
+    <message>
+        <source>Collection name:</source>
+        <translation>اسم المجموعة:</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>أي</translation>
+    </message>
+    <message>
+        <source>of the following are true</source>
+        <translation>مما يلي صحيح</translation>
+    </message>
+    <message>
+        <source>Add condition</source>
+        <translation>إضافة شرط</translation>
+    </message>
+    <message>
+        <source>Remove condition</source>
+        <translation>إزالة شرط</translation>
+    </message>
 </context>
 </TS>

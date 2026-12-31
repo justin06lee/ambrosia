@@ -403,14 +403,14 @@ Window {
             say("Couldn’t " + (active ? "activate" : "deactivate") + " “" + family + "”.", "Check that your fontconfig directory is writable.");
             return;
         }
-        pushFontUndo({ kind: "active", label: active ? "Activate Font" : "Deactivate Font", family: family, from: !active, to: active });
+        pushFontUndo({ kind: "active", label: active ? qsTr("Activate Font") : qsTr("Deactivate Font"), family: family, from: !active, to: active });
     }
     function toggleSelectedActive() {
         if (canToggleActive)
             setFamilyActive(infoFamily.family, selectedDisabled);
     }
     function say(title, detail) {
-        alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        alert.ask(title, detail, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     function menuFor(family) {
         familyMenu.family = family;
@@ -499,7 +499,7 @@ Window {
         collections = Book.withoutCollection(collections, name);
         if (section === "collection:" + name)
             section = "all";
-        pushFontUndo({ kind: "collection", label: "Delete Collection", name: name, members: members });
+        pushFontUndo({ kind: "collection", label: qsTr("Delete Collection"), name: name, members: members });
     }
     function newSmartCollection() {
         smartSheet.openNew();
@@ -535,7 +535,7 @@ Window {
         smartCollections = Book.withoutSmartCollection(list, id);
         if (section === "smart:" + id)
             section = "all";
-        pushFontUndo({ kind: "smartCollection", label: "Delete Smart Collection", id: id, item: item, index: idx });
+        pushFontUndo({ kind: "smartCollection", label: qsTr("Delete Smart Collection"), id: id, item: item, index: idx });
     }
     function familiesInSection(sectionKey) {
         return Book.listed(families, {
@@ -573,7 +573,7 @@ Window {
                 changed.push(fam.family);
         }
         if (changed.length > 0)
-            pushFontUndo({ kind: "activeBatch", label: active ? "Activate Collection" : "Deactivate Collection", name: name, families: changed, from: !active, to: active });
+            pushFontUndo({ kind: "activeBatch", label: active ? qsTr("Activate Collection") : qsTr("Deactivate Collection"), name: name, families: changed, from: !active, to: active });
         if (failed > 0)
             say("Couldn’t " + (active ? "activate" : "deactivate") + " all fonts in “" + name + "”.", "Check that your fontconfig directory is writable.");
     }
@@ -744,7 +744,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // It opens where it was last, as large (../kit/placing.h).
     property string frameName: "main"
-    title: "Font Book"
+    title: qsTr("Font Book")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { book: win }
@@ -989,16 +989,16 @@ Window {
 
                         Repeater {
                             model: [
-                                { group: "source", key: "all", label: "All" },
-                                { group: "source", key: "user", label: "User" },
-                                { group: "source", key: "system", label: "System" },
+                                { group: "source", key: "all", label: qsTr("All") },
+                                { group: "source", key: "user", label: qsTr("User") },
+                                { group: "source", key: "system", label: qsTr("System") },
                                 { group: "sep", key: "s1", label: "" },
-                                { group: "format", key: "otf", label: "OpenType" },
-                                { group: "format", key: "ttf", label: "TrueType" },
-                                { group: "format", key: "variable", label: "Variable" },
+                                { group: "format", key: "otf", label: qsTr("OpenType") },
+                                { group: "format", key: "ttf", label: qsTr("TrueType") },
+                                { group: "format", key: "variable", label: qsTr("Variable") },
                                 { group: "sep", key: "s2", label: "" },
-                                { group: "mono", key: "mono", label: "Fixed Width" },
-                                { group: "status", key: "disabled", label: "Deactivated" },
+                                { group: "mono", key: "mono", label: qsTr("Fixed Width") },
+                                { group: "status", key: "disabled", label: qsTr("Deactivated") },
                             ]
                             Loader {
                                 required property var modelData
@@ -1073,7 +1073,7 @@ Window {
                             Label {
                                 id: resetLbl
                                 anchors.centerIn: parent
-                                text: "Reset"
+                                text: qsTr("Reset")
                                 font.pixelSize: 11
                                 font.weight: 600
                                 color: Theme.accent.bg

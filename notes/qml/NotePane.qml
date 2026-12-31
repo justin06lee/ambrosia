@@ -444,7 +444,7 @@ Item {
             persistentSelection: true
             readOnly: !pane.window.editable
             cursorDelegate: caret
-            Accessible.name: "Note"
+            Accessible.name: qsTr("Note")
             onLinkActivated: (link) => pane.window.openLink(link)
             // (Asked for, so that hoveredLink is kept: the pointer is a
             // hand over a link.)
@@ -689,7 +689,7 @@ Item {
                     border.width: mark.modelData.checked ? 0 : 1.25
                     border.color: Look.ring
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: mark.modelData.checked ? "Checked" : "Unchecked"
+                    Accessible.name: mark.modelData.checked ? qsTr("Checked") : qsTr("Unchecked")
                     Glyph {
                         visible: mark.modelData.checked
                         anchors.centerIn: parent
@@ -757,7 +757,7 @@ Item {
             radius: 4
             color: chosen ? Look.tint : Look.handleFill
             Accessible.role: Accessible.Button
-            Accessible.name: across ? "Column selection handle" : "Row selection handle"
+            Accessible.name: across ? qsTr("Column selection handle") : qsTr("Row selection handle")
             Row {
                 anchors.centerIn: parent
                 spacing: 2.5
@@ -1192,9 +1192,9 @@ Item {
                 spacing: 6
                 Repeater {
                     model: [
-                        { id: "pen", label: "Pen" },
-                        { id: "marker", label: "Marker" },
-                        { id: "eraser", label: "Eraser" }
+                        { id: "pen", label: qsTr("Pen") },
+                        { id: "marker", label: qsTr("Marker") },
+                        { id: "eraser", label: qsTr("Eraser") }
                     ]
                     delegate: Rectangle {
                         required property var modelData
@@ -1353,7 +1353,7 @@ Item {
                     width: 54; height: 24; radius: 6
                     color: Look.dark ? "#3a3938" : "#e9e9e9"
                     opacity: sketchSheet.strokes.length > 0 ? 1.0 : 0.45
-                    Text { anchors.centerIn: parent; text: "Undo"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    Text { anchors.centerIn: parent; text: qsTr("Undo"); font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; enabled: sketchSheet.strokes.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.undoStroke() }
                 }
                 Rectangle {
@@ -1361,7 +1361,7 @@ Item {
                     width: 54; height: 24; radius: 6
                     color: Look.dark ? "#3a3938" : "#e9e9e9"
                     opacity: sketchSheet.strokes.length > 0 ? 1.0 : 0.45
-                    Text { anchors.centerIn: parent; text: "Clear"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    Text { anchors.centerIn: parent; text: qsTr("Clear"); font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; enabled: sketchSheet.strokes.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.clearAll() }
                 }
                 Text {
@@ -1386,14 +1386,14 @@ Item {
                     objectName: "notesSketchCancelBtn"
                     width: 64; height: 24; radius: 6
                     color: Look.dark ? "#3a3938" : "#e9e9e9"
-                    Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
+                    Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pane.closeSketch() }
                 }
                 Rectangle {
                     objectName: "notesSketchDoneBtn"
                     width: 64; height: 24; radius: 6
                     color: Theme.accent.bg
-                    Text { anchors.centerIn: parent; text: "Done"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                    Text { anchors.centerIn: parent; text: qsTr("Done"); font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.commitSketch() }
                 }
             }

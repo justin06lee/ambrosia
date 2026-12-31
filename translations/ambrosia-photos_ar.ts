@@ -640,5 +640,197 @@
         <source>Favorite %1 Photos</source>
         <translation>تفضيل %1 من الصور</translation>
     </message>
+    <message>
+        <source>Playing in Picture in Picture</source>
+        <translation>قيد التشغيل في صورة داخل صورة</translation>
+    </message>
+    <message>
+        <source>Return to Window</source>
+        <translation>العودة إلى النافذة</translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation>قص</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>إيقاف مؤقت</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>الموضع</translation>
+    </message>
+    <message>
+        <source>Playback Speed</source>
+        <translation>سرعة التشغيل</translation>
+    </message>
+    <message>
+        <source>Trim Video</source>
+        <translation>قص الفيديو</translation>
+    </message>
+    <message>
+        <source>Picture in Picture</source>
+        <translation>صورة داخل صورة</translation>
+    </message>
+    <message>
+        <source>Disable Loop</source>
+        <translation>إيقاف التكرار</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>إلغاء الكتم</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
+    </message>
+    <message>
+        <source>ORIGINAL</source>
+        <translation>الأصلي</translation>
+    </message>
+    <message>
+        <source>Live Text</source>
+        <translation>النص الحي</translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation>النمط:</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>النمط</translation>
+    </message>
+    <message>
+        <source>Basic</source>
+        <translation>أساسي</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>كلاسيكي</translation>
+    </message>
+    <message>
+        <source>Technical</source>
+        <translation>تقني</translation>
+    </message>
+    <message>
+        <source>Minimal</source>
+        <translation>بسيط</translation>
+    </message>
+    <message>
+        <source>%1 Contact Sheet Preview</source>
+        <translation>معاينة ورقة الاتصال (%1)</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>Captions</source>
+        <translation>التعليقات التوضيحية</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>التاريخ</translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation>الكلمات المفتاحية</translation>
+    </message>
+    <message>
+        <source>Filename</source>
+        <translation>اسم الملف</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>الكاميرا</translation>
+    </message>
+    <message>
+        <source>Shutter Speed</source>
+        <translation>سرعة الغالق</translation>
+    </message>
+    <message>
+        <source>Aperture</source>
+        <translation>فتحة العدسة</translation>
+    </message>
+    <message>
+        <source>Focal Length</source>
+        <translation>البعد البؤري</translation>
+    </message>
+    <message>
+        <source>ISO</source>
+        <translation>ISO</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>الفلاش</translation>
+    </message>
+    <message>
+        <source>The original photos will not be adjusted.</source>
+        <translation>لن يتم تعديل الصور الأصلية.</translation>
+    </message>
+    <message>
+        <source>%1 day</source>
+        <translation>%1 يوم</translation>
+    </message>
+    <message>
+        <source>%1 days</source>
+        <translation>%1 أيام</translation>
+    </message>
+    <message>
+        <source>%1 hour</source>
+        <translation>%1 ساعة</translation>
+    </message>
+    <message>
+        <source>%1 hours</source>
+        <translation>%1 ساعات</translation>
+    </message>
+    <message>
+        <source>%1 minute</source>
+        <translation>%1 دقيقة</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 دقائق</translation>
+    </message>
+    <message>
+        <source>The original photos will be adjusted by %1.</source>
+        <translation>سيتم تعديل الصور الأصلية بمقدار %1.</translation>
+    </message>
+    <message>
+        <source>Selected Photo</source>
+        <translation>الصورة المحددة</translation>
+    </message>
+    <message>
+        <source>Adjust date and time of selected photos</source>
+        <translation>ضبط تاريخ ووقت الصور المحددة</translation>
+    </message>
+    <message>
+        <source>Original:</source>
+        <translation>الأصلي:</translation>
+    </message>
+    <message>
+        <source>Adjusted:</source>
+        <translation>المعدَّل:</translation>
+    </message>
+    <message>
+        <source>Time Zone:</source>
+        <translation>النطاق الزمني:</translation>
+    </message>
+    <message>
+        <source>Closest City:</source>
+        <translation>أقرب مدينة:</translation>
+    </message>
+    <message>
+        <source>Revert</source>
+        <translation>إرجاع</translation>
+    </message>
 </context>
 </TS>

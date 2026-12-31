@@ -1538,7 +1538,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // It opens where it was last, as large (../kit/placing.h).
     property string frameName: "main"
-    title: "Calendar"
+    title: qsTr("Calendar")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { calendar: win }
@@ -2295,7 +2295,7 @@ Window {
                         Label {
                             visible: remTitleInput.text === ""
                             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: "Reminder title"
+                            text: qsTr("Reminder title")
                             font.pixelSize: 13; color: Look.second
                         }
                     }
@@ -2330,7 +2330,7 @@ Window {
                             Label {
                                 visible: remTimeInput.text === ""
                                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                                text: "All-day (HH:MM)"
+                                text: qsTr("All-day (HH:MM)")
                                 font.pixelSize: 11; color: Look.second
                             }
                         }
@@ -2352,7 +2352,7 @@ Window {
                         Label {
                             visible: remNotesEdit.text === ""
                             anchors { left: parent.left; leftMargin: 8; top: parent.top; topMargin: 6 }
-                            text: "Notes"
+                            text: qsTr("Notes")
                             font.pixelSize: 12; color: Look.second
                         }
                     }
@@ -2361,7 +2361,7 @@ Window {
                         PushButton {
                             visible: reminderSheet.editKey !== ""
                             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                            text: "Open in Reminders"
+                            text: qsTr("Open in Reminders")
                             onClicked: {
                                 reminderSheet.visible = false;
                                 App.openReminders();
@@ -2371,11 +2371,11 @@ Window {
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                             spacing: 8
                             PushButton {
-                                text: "Cancel"
+                                text: qsTr("Cancel")
                                 onClicked: reminderSheet.finish(false)
                             }
                             PushButton {
-                                text: reminderSheet.editKey !== "" ? "Save" : "Add"
+                                text: reminderSheet.editKey !== "" ? qsTr("Save") : qsTr("Add")
                                 primary: true
                                 onClicked: reminderSheet.finish(true)
                             }
@@ -2439,7 +2439,7 @@ Window {
                 Label {
                     x: 103
                     y: 17
-                    text: "Go to date"
+                    text: qsTr("Go to date")
                     font.pixelSize: 13
                     font.weight: 700
                     color: Look.text
@@ -2447,7 +2447,7 @@ Window {
                 Label {
                     x: 103
                     y: 43
-                    text: "Date:"
+                    text: qsTr("Date:")
                     font.pixelSize: 13
                     color: Look.text
                 }
@@ -2510,8 +2510,8 @@ Window {
                     x: 112
                     y: 83
                     spacing: 12
-                    PushButton { text: "Cancel"; width: 72; height: 24; onClicked: dateSheet.finish(false) }
-                    PushButton { text: "Show"; width: 72; height: 24; primary: true; onClicked: dateSheet.finish(true) }
+                    PushButton { text: qsTr("Cancel"); width: 72; height: 24; onClicked: dateSheet.finish(false) }
+                    PushButton { text: qsTr("Show"); width: 72; height: 24; primary: true; onClicked: dateSheet.finish(true) }
                 }
             }
         }
@@ -2548,7 +2548,7 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12

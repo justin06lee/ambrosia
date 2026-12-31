@@ -1583,4 +1583,48 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(msgSet).toContain('qsTr("Podcasts")');
         expect(msgSet).not.toContain('label: "Podcasts"');
     });
+
+    test("Round AHT: Calendar sheets/sidebar, Reminders LearnMoreTags, Notes SmartFolder/Tags/Sketch/Toolbar, Font Book filters/SmartCollection, and Photos Viewer/PrintCaption/AdjustDateTime are localized", () => {
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        const calPub = readFileSync(join(ROOT, "calendar/qml/PublishSheet.qml"), "utf8");
+        const calSub = readFileSync(join(ROOT, "calendar/qml/SubscriptionInfoSheet.qml"), "utf8");
+        const calSide = readFileSync(join(ROOT, "calendar/qml/Sidebar.qml"), "utf8");
+        expect(calWin).toContain('qsTr("Go to date")');
+        expect(calPub).toContain('qsTr("Publish calendar")');
+        expect(calPub).not.toContain('text: "Publish calendar"');
+        expect(calSub).toContain('qsTr("Auto-refresh:")');
+        expect(calSub).toContain('qsTr("Every 5 minutes")');
+        expect(calSide).toContain('qsTr("US Holidays")');
+
+        const remTags = readFileSync(join(ROOT, "reminders/qml/LearnMoreTagsSheet.qml"), "utf8");
+        expect(remTags).toContain('qsTr("Why Tags?")');
+        expect(remTags).not.toContain('text: "Why Tags?"');
+
+        const notesSf = readFileSync(join(ROOT, "notes/qml/SmartFolderComposerSheet.qml"), "utf8");
+        const notesTags = readFileSync(join(ROOT, "notes/qml/LearnMoreTagsSheet.qml"), "utf8");
+        const notesPane = readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8");
+        expect(notesSf).toContain('qsTr("Make into Smart Folder")');
+        expect(notesSf).not.toContain('text: "Make into Smart Folder"');
+        expect(notesTags).toContain('qsTr("Why Tags?")');
+        expect(notesPane).toContain('qsTr("Eraser")');
+
+        const fbWin = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        const fbSc = readFileSync(join(ROOT, "fontbook/qml/SmartCollectionSheet.qml"), "utf8");
+        expect(fbWin).toContain('qsTr("Deactivated")');
+        expect(fbSc).toContain('qsTr("Collection name:")');
+        expect(fbSc).toContain('qsTr("of the following are true")');
+        expect(fbSc).toContain('qsTr("Unnamed Collection")');
+        expect(fbSc).toContain('anchors.left: fieldPop.right');
+        expect(fbSc).not.toContain('text: "Collection name:"');
+
+        const phViewer = readFileSync(join(ROOT, "photos/qml/Viewer.qml"), "utf8");
+        const phCap = readFileSync(join(ROOT, "photos/qml/PrintCaptionOptionsSheet.qml"), "utf8");
+        const phAdj = readFileSync(join(ROOT, "photos/qml/AdjustDateTimeSheet.qml"), "utf8");
+        expect(phViewer).toContain('qsTr("Playing in Picture in Picture")');
+        expect(phViewer).toContain('qsTr("Live Text")');
+        expect(phViewer).not.toContain('text: "Live Text"');
+        expect(phCap).toContain('qsTr("Shutter Speed")');
+        expect(phAdj).toContain('qsTr("Adjust date and time of selected photos")');
+        expect(phAdj).not.toContain('text: "Adjust date and time of selected photos"');
+    });
 });

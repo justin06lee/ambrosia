@@ -401,5 +401,89 @@ already installed</source><translation>이 서체의 버전이
         <source>Unnamed Collection</source>
         <translation>이름 없는 모음</translation>
     </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Activate Font</source>
+        <translation>서체 활성화</translation>
+    </message>
+    <message>
+        <source>Deactivate Font</source>
+        <translation>서체 비활성화</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Delete Collection</source>
+        <translation>모음 삭제</translation>
+    </message>
+    <message>
+        <source>Delete Smart Collection</source>
+        <translation>스마트 모음 삭제</translation>
+    </message>
+    <message>
+        <source>Activate Collection</source>
+        <translation>모음 활성화</translation>
+    </message>
+    <message>
+        <source>Deactivate Collection</source>
+        <translation>모음 비활성화</translation>
+    </message>
+    <message>
+        <source>Font Book</source>
+        <translation>서체 관리자</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>사용자</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>시스템</translation>
+    </message>
+    <message>
+        <source>OpenType</source>
+        <translation>OpenType</translation>
+    </message>
+    <message>
+        <source>TrueType</source>
+        <translation>TrueType</translation>
+    </message>
+    <message>
+        <source>Variable</source>
+        <translation>가변</translation>
+    </message>
+    <message>
+        <source>Deactivated</source>
+        <translation>비활성화됨</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>재설정</translation>
+    </message>
+    <message>
+        <source>Collection name:</source>
+        <translation>모음 이름:</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>하나 이상</translation>
+    </message>
+    <message>
+        <source>of the following are true</source>
+        <translation>다음 조건에 일치</translation>
+    </message>
+    <message>
+        <source>Add condition</source>
+        <translation>조건 추가</translation>
+    </message>
+    <message>
+        <source>Remove condition</source>
+        <translation>조건 제거</translation>
+    </message>
 </context>
 </TS>

@@ -74,7 +74,7 @@ Item {
         // "Why Tags?" (x=32, y=129, w=588, h=19)
         Text {
             x: 32; y: 129; width: 588; height: 19
-            text: "Why Tags?"
+            text: qsTr("Why Tags?")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
@@ -83,7 +83,7 @@ Item {
 
         Text {
             x: 32; y: 150.5; width: 588
-            text: "Tags let you quickly and automatically organize notes.\n\nJust type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.\n\nYou can use the tag browser or search bar to filter or find notes based on tags. "
+            text: qsTr("Tags let you quickly and automatically organize notes.") + "\n\n" + qsTr("Just type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.") + "\n\n" + qsTr("You can use the tag browser or search bar to filter or find notes based on tags.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -93,7 +93,7 @@ Item {
         // "Using Tags and Folders Together" (x=32, y=270)
         Text {
             x: 32; y: 270; width: 588; height: 19
-            text: "Using Tags and Folders Together"
+            text: qsTr("Using Tags and Folders Together")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
@@ -102,7 +102,7 @@ Item {
 
         Text {
             x: 32; y: 291.5; width: 588
-            text: "Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes."
+            text: qsTr("Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -112,7 +112,7 @@ Item {
         // "Adding Tags" (x=32, y=347)
         Text {
             x: 32; y: 347; width: 588; height: 19
-            text: "Adding Tags"
+            text: qsTr("Adding Tags")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
@@ -121,7 +121,7 @@ Item {
 
         Text {
             x: 32; y: 368.5; width: 588
-            text: "• Type #, then a keyword to create or use a tag in your note. \n• Look out for tag suggestions as you type."
+            text: qsTr("• Type #, then a keyword to create or use a tag in your note.") + "\n" + qsTr("• Look out for tag suggestions as you type.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -131,7 +131,7 @@ Item {
         // "The Tag Browser" (x=32, y=424)
         Text {
             x: 32; y: 424; width: 588; height: 19
-            text: "The Tag Browser"
+            text: qsTr("The Tag Browser")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
@@ -140,7 +140,7 @@ Item {
 
         Text {
             x: 32; y: 445.5; width: 588; height: 16
-            text: "Any tag you create is automatically added as a button in the tag browser."
+            text: qsTr("Any tag you create is automatically added as a button in the tag browser.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -198,7 +198,7 @@ Item {
         // Drag/drop instructions (x=32, y=577.5)
         Text {
             x: 32; y: 577.5; width: 588
-            text: "Just click one or more tag buttons to view tagged notes across all of your folders.\n\nYou can also use the browser to add tags to a note. Just drag and drop a note onto a tag button."
+            text: qsTr("Just click one or more tag buttons to view tagged notes across all of your folders.") + "\n\n" + qsTr("You can also use the browser to add tags to a note. Just drag and drop a note onto a tag button.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -208,7 +208,7 @@ Item {
         // "Smart Folders" (x=32, y=649)
         Text {
             x: 32; y: 649; width: 588; height: 19
-            text: "Smart Folders"
+            text: qsTr("Smart Folders")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
@@ -217,7 +217,7 @@ Item {
 
         Text {
             x: 32; y: 670.5; width: 588; height: 16
-            text: "Create custom Smart Folders to gather and view notes you have tagged."
+            text: qsTr("Create custom Smart Folders to gather and view notes you have tagged.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -227,7 +227,7 @@ Item {
         // "Learn More…" link (x=32, y=702.5, h=16)
         Text {
             x: 32; y: 702.5; height: 16
-            text: sheet.matchNib ? "Learn More..." : "Learn More…"
+            text: sheet.matchNib ? "Learn More..." : qsTr("Learn More…")
             color: sheet.linkBlue
             renderType: Text.NativeRendering
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })

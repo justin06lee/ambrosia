@@ -88,7 +88,7 @@ Item {
         // Style: label (x=141, y=28.5, w=36.5, AlignRight) + popup (x=183.5, y=24, w=120, h=24)
         Text {
             x: 141; y: 28.5; width: 36.5; height: 16
-            text: "Style:"; color: sheet.labelInk
+            text: qsTr("Style:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
@@ -102,8 +102,13 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Style"
-            items: sheet.styleOptions
+            accessibleLabel: qsTr("Style")
+            items: [
+                { text: qsTr("Basic"), value: "Basic" },
+                { text: qsTr("Classic"), value: "Classic" },
+                { text: qsTr("Technical"), value: "Technical" },
+                { text: qsTr("Minimal"), value: "Minimal" }
+            ]
             current: sheet.styleName
             onChosen: (v) => sheet.styleName = String(v || sheet.styleName)
         }
@@ -116,7 +121,11 @@ Item {
             border.width: 1; border.color: sheet.dark ? "#333333" : "#d0d0d0"
             Text {
                 anchors.centerIn: parent
-                text: sheet.styleName + " Contact Sheet Preview"
+                text: qsTr("%1 Contact Sheet Preview").arg(
+                    sheet.styleName === "Classic" ? qsTr("Classic")
+                    : sheet.styleName === "Technical" ? qsTr("Technical")
+                    : sheet.styleName === "Minimal" ? qsTr("Minimal")
+                    : qsTr("Basic"))
                 color: sheet.dark ? "#9a9a9a" : "#666666"
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ opsz: 12 })
@@ -125,25 +134,25 @@ Item {
         }
 
         // Left column checkboxes (x=74, y=269, 291, 313, 335, 357)
-        ChkRow { x: 74; y: 269; width: 120; checked: sheet.showTitle; label: "Title"; onToggled: sheet.showTitle = !sheet.showTitle }
-        ChkRow { x: 74; y: 291; width: 120; checked: sheet.showCaptions; label: "Captions"; onToggled: sheet.showCaptions = !sheet.showCaptions }
-        ChkRow { x: 74; y: 313; width: 120; checked: sheet.showDate; label: "Date"; onToggled: sheet.showDate = !sheet.showDate }
-        ChkRow { x: 74; y: 335; width: 120; checked: sheet.showKeywords; label: "Keywords"; onToggled: sheet.showKeywords = !sheet.showKeywords }
-        ChkRow { x: 74; y: 357; width: 120; checked: sheet.showFilename; label: "Filename"; onToggled: sheet.showFilename = !sheet.showFilename }
+        ChkRow { x: 74; y: 269; width: 120; checked: sheet.showTitle; label: qsTr("Title"); onToggled: sheet.showTitle = !sheet.showTitle }
+        ChkRow { x: 74; y: 291; width: 120; checked: sheet.showCaptions; label: qsTr("Captions"); onToggled: sheet.showCaptions = !sheet.showCaptions }
+        ChkRow { x: 74; y: 313; width: 120; checked: sheet.showDate; label: qsTr("Date"); onToggled: sheet.showDate = !sheet.showDate }
+        ChkRow { x: 74; y: 335; width: 120; checked: sheet.showKeywords; label: qsTr("Keywords"); onToggled: sheet.showKeywords = !sheet.showKeywords }
+        ChkRow { x: 74; y: 357; width: 120; checked: sheet.showFilename; label: qsTr("Filename"); onToggled: sheet.showFilename = !sheet.showFilename }
 
         // Right column checkboxes (x=263, y=269, 291, 313, 335, 357, 379)
-        ChkRow { x: 263; y: 269; width: 140; checked: sheet.showCamera; label: "Camera"; onToggled: sheet.showCamera = !sheet.showCamera }
-        ChkRow { x: 263; y: 291; width: 140; checked: sheet.showShutter; label: "Shutter Speed"; onToggled: sheet.showShutter = !sheet.showShutter }
-        ChkRow { x: 263; y: 313; width: 140; checked: sheet.showAperture; label: "Aperture"; onToggled: sheet.showAperture = !sheet.showAperture }
-        ChkRow { x: 263; y: 335; width: 140; checked: sheet.showFocal; label: "Focal Length"; onToggled: sheet.showFocal = !sheet.showFocal }
-        ChkRow { x: 263; y: 357; width: 140; checked: sheet.showIso; label: "ISO"; onToggled: sheet.showIso = !sheet.showIso }
-        ChkRow { x: 263; y: 379; width: 140; checked: sheet.showFlash; label: "Flash"; onToggled: sheet.showFlash = !sheet.showFlash }
+        ChkRow { x: 263; y: 269; width: 140; checked: sheet.showCamera; label: qsTr("Camera"); onToggled: sheet.showCamera = !sheet.showCamera }
+        ChkRow { x: 263; y: 291; width: 140; checked: sheet.showShutter; label: qsTr("Shutter Speed"); onToggled: sheet.showShutter = !sheet.showShutter }
+        ChkRow { x: 263; y: 313; width: 140; checked: sheet.showAperture; label: qsTr("Aperture"); onToggled: sheet.showAperture = !sheet.showAperture }
+        ChkRow { x: 263; y: 335; width: 140; checked: sheet.showFocal; label: qsTr("Focal Length"); onToggled: sheet.showFocal = !sheet.showFocal }
+        ChkRow { x: 263; y: 357; width: 140; checked: sheet.showIso; label: qsTr("ISO"); onToggled: sheet.showIso = !sheet.showIso }
+        ChkRow { x: 263; y: 379; width: 140; checked: sheet.showFlash; label: qsTr("Flash"); onToggled: sheet.showFlash = !sheet.showFlash }
 
         // Cancel (282, 406, 66×24)
         Rectangle {
             x: 282; y: 406; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -151,7 +160,7 @@ Item {
         Rectangle {
             x: 360; y: 406; width: 66; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {

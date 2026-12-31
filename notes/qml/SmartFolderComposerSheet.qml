@@ -58,12 +58,12 @@ Item {
     }
 
     readonly property var ruleKinds: [
-        { id: "tags", label: "Tags", placeholder: "work, travel (or empty = any #tag)" },
-        { id: "pinned", label: "Pinned", placeholder: "true" },
-        { id: "checklists", label: "Checklists", placeholder: "any / unchecked / checked" },
-        { id: "attachments", label: "Attachments", placeholder: "has attachments" },
-        { id: "text", label: "Contains Text", placeholder: "keyword or phrase" },
-        { id: "modifiedDays", label: "Modified Within (days)", placeholder: "7" }
+        { id: "tags", label: qsTr("Tags"), placeholder: qsTr("work, travel (or empty = any #tag)") },
+        { id: "pinned", label: qsTr("Pinned"), placeholder: "true" },
+        { id: "checklists", label: qsTr("Checklists"), placeholder: qsTr("any / unchecked / checked") },
+        { id: "attachments", label: qsTr("Attachments"), placeholder: qsTr("has attachments") },
+        { id: "text", label: qsTr("Contains Text"), placeholder: qsTr("keyword or phrase") },
+        { id: "modifiedDays", label: qsTr("Modified Within (days)"), placeholder: "7" }
     ]
 
     signal accepted(string name, bool smart, string matchMode)
@@ -72,7 +72,7 @@ Item {
 
     function kindLabel(id) {
         const hit = ruleKinds.find(k => k.id === id);
-        return hit ? hit.label : "Tags";
+        return hit ? hit.label : qsTr("Tags");
     }
     function kindPlaceholder(id) {
         const hit = ruleKinds.find(k => k.id === id);
@@ -138,7 +138,7 @@ Item {
 
         Text {
             x: 20; y: 20.5
-            text: "New Folder"
+            text: qsTr("New Folder")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -149,7 +149,7 @@ Item {
 
         Text {
             x: 20; y: 56.5
-            text: "Name:"
+            text: qsTr("Name:")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -224,7 +224,7 @@ Item {
             x: 20; y: 92; width: 220; height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
-            Accessible.name: "Make into Smart Folder"
+            Accessible.name: qsTr("Make into Smart Folder")
             Accessible.checked: root.makeSmart
             Keys.onSpacePressed: (event) => { root.makeSmart = !root.makeSmart; event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
@@ -253,7 +253,7 @@ Item {
             }
             Text {
                 x: 22; y: 0.5
-                text: "Make into Smart Folder"
+                text: qsTr("Make into Smart Folder")
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -265,7 +265,7 @@ Item {
 
         Text {
             x: 40; y: 110.5
-            text: "Organize using tags and other filters."
+            text: qsTr("Organize using tags and other filters.")
             color: root.subInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -278,7 +278,7 @@ Item {
 
         Text {
             x: 20; y: 163.5
-            text: "Include notes matching"
+            text: qsTr("Include notes matching")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -294,8 +294,8 @@ Item {
             fillColor: root.btnBg
             pressedColor: root.btnPressed
             inkColor: root.ink
-            accessibleLabel: "Match mode"
-            items: ["all", "any"]
+            accessibleLabel: qsTr("Match mode")
+            items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
             current: root.matchMode
             onChosen: (v) => root.matchMode = v
             onMenuOpenChanged: root._openPopups += menuOpen ? 1 : -1
@@ -303,7 +303,7 @@ Item {
 
         Text {
             x: 246.5; y: 163.5
-            text: "of the following filters:"
+            text: qsTr("of the following filters:")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -435,7 +435,7 @@ Item {
             border.color: root.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
             Rectangle {
@@ -444,7 +444,7 @@ Item {
                 color: "transparent"; border.width: 2.5
                 border.color: root.dark ? "#286d9b" : "#97b7fb"
             }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
@@ -457,7 +457,7 @@ Item {
             border.color: root.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             Keys.onSpacePressed: (event) => {
                 root.accepted(root.folderName, root.makeSmart, root.matchMode);
                 root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
@@ -474,7 +474,7 @@ Item {
                 color: "transparent"; border.width: 2.5
                 border.color: root.dark ? "#286d9b" : "#97b7fb"
             }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
                 onClicked: {

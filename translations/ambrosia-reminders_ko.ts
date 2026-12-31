@@ -406,5 +406,73 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Pantry</source>
         <translation>식료품</translation>
     </message>
+    <message>
+        <source>Why Tags?</source>
+        <translation>태그를 사용하는 이유는 무엇인가요?</translation>
+    </message>
+    <message>
+        <source>Tags let you quickly and automatically organize reminders. Tap # and type one or more keywords.</source>
+        <translation>태그를 사용하면 미리 알림을 빠르고 자동으로 정리할 수 있습니다. #을 탭하고 하나 이상의 키워드를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <translation>예제</translation>
+    </message>
+    <message>
+        <source>Create a reminder to get birthday cake ingredients with tags like #Kids, #Errands, #Groceries.</source>
+        <translation>#아이들, #심부름, #식료품과 같은 태그를 붙여 생일 케이크 재료 사기 미리 알림을 생성하십시오.</translation>
+    </message>
+    <message>
+        <source>You can use the tag browser or search bar to filter or find reminders based on tags.</source>
+        <translation>태그 브라우저나 검색 막대를 사용하여 태그를 기준으로 미리 알림을 필터링하거나 찾을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Using Tags and Lists Together</source>
+        <translation>태그와 목록 함께 사용하기</translation>
+    </message>
+    <message>
+        <source>Lists are a great way to organize your reminders into broad areas like work or home. Tags work well for more specific categories like #NewProject or #Renovation — or activities like #Calls or #Emails.</source>
+        <translation>목록은 직장이나 가정과 같은 넓은 영역으로 미리 알림을 정리하는 데 적합합니다. 태그는 #새프로젝트 또는 #리모델링과 같은 더 구체적인 카테고리나 #통화, #이메일 같은 활동에 유용합니다.</translation>
+    </message>
+    <message>
+        <source>Adding Tags</source>
+        <translation>태그 추가하기</translation>
+    </message>
+    <message>
+        <source>• Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.</source>
+        <translation>• 빠른 도구 막대에서 #을 클릭한 다음 키워드를 입력하십시오. 미리 알림 제목에 # 기호를 직접 입력하여 태그를 추가할 수도 있습니다.</translation>
+    </message>
+    <message>
+        <source>• Look out for tag suggestions in the Quick Toolbar as you type.</source>
+        <translation>• 입력하는 동안 빠른 도구 막대에 표시되는 태그 제안을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>The Tag Browser</source>
+        <translation>태그 브라우저</translation>
+    </message>
+    <message>
+        <source>Any tag you create is automatically added as a button in the tag browser.</source>
+        <translation>생성하는 모든 태그는 태그 브라우저에 버튼으로 자동 추가됩니다.</translation>
+    </message>
+    <message>
+        <source>Just click one or more tag buttons to view tagged reminders across all of your lists.</source>
+        <translation>하나 이상의 태그 버튼을 클릭하기만 하면 모든 목록에서 해당 태그가 붙은 미리 알림을 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>You can also use the browser to add tags to a reminder. Just drag and drop a reminder onto a tag button.</source>
+        <translation>브라우저를 사용하여 미리 알림에 태그를 추가할 수도 있습니다. 미리 알림을 태그 버튼으로 드래그 앤 드롭하기만 하십시오.</translation>
+    </message>
+    <message>
+        <source>Smart Lists</source>
+        <translation>스마트 목록</translation>
+    </message>
+    <message>
+        <source>Combine tags with Smart Lists to create custom lists tailored to your workflow.</source>
+        <translation>태그와 스마트 목록을 결합하여 작업 흐름에 맞춘 사용자 지정 목록을 생성하십시오.</translation>
+    </message>
+    <message>
+        <source>Learn More…</source>
+        <translation>더 알아보기…</translation>
+    </message>
 </context>
 </TS>
