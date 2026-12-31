@@ -11,6 +11,8 @@ import "nc_text.mjs" as NcText
 // Without previews (Settings) it says only that there's one.
 Item {
     id: card
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property string appName
     Accessible.role: Accessible.AlertMessage
@@ -184,7 +186,8 @@ Item {
                     id: titleLabel
                     anchors.left: parent.left
                     width: parent.width - (timeLabel.visible ? timeLabel.implicitWidth + Theme.space.s2 : 0)
-                    text: card.showPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
+                    horizontalAlignment: Text.AlignLeft
+                    text: card.showPreviews ? (card.summary || card.appName) : (card.appName || Tr.t("Notification"))
                     style: Theme.text.headline
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.90)
                     elide: Text.ElideRight
@@ -202,8 +205,9 @@ Item {
             Label {
                 anchors.left: parent.left
                 width: Math.max(0, parent.width - 22)
+                horizontalAlignment: Text.AlignLeft
                 visible: text !== ""
-                text: card.showPreviews ? card.sanitizeBody(card.body) : "Notification"
+                text: card.showPreviews ? card.sanitizeBody(card.body) : Tr.t("Notification")
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.84)
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
@@ -216,9 +220,8 @@ Item {
     Row {
         id: actions
         visible: card.buttons.length > 0 && !card.blank
-        x: Theme.space.s3
+        anchors { left: parent.left; leftMargin: Theme.space.s3; right: parent.right; rightMargin: Theme.space.s3 }
         y: card.bodyHeight
-        width: parent.width - 2 * Theme.space.s3
         spacing: Theme.space.s2
 
         Repeater {
@@ -259,7 +262,7 @@ Item {
     // Close: shown on hover, top left, as on a Mac.
     Rectangle {
         visible: card.closable && !card.blank && (area.containsMouse || closeArea.containsMouse)
-        x: -6
+        anchors { left: parent.left; leftMargin: -6 }
         y: -6
         width: 20
         height: 20

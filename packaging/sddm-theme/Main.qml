@@ -16,6 +16,40 @@ import Ambrosia
 // which draws the user's own behind this.
 Item {
     id: root
+    readonly property string localeName: String(Qt.locale().name || "en_US")
+    readonly property bool isKorean: /^ko(?:$|[_-])/i.test(localeName)
+    readonly property bool isArabic: /^ar(?:$|[_-])/i.test(localeName)
+    readonly property bool isRtl: isArabic || Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: root.isRtl
+    LayoutMirroring.childrenInherit: true
+
+    function t(source) {
+        if (isKorean) {
+            const ko = {
+                "Enter Password": "암호 입력",
+                "Your password is required to unlock": "잠금을 해제하려면 암호가 필요합니다",
+                "Hint: %1": "힌트: %1",
+                "Sleep": "잠자기",
+                "Restart": "재시동",
+                "Shut Down": "시스템 종료",
+                "Switch User": "사용자 전환",
+            };
+            return ko[source] ?? source;
+        }
+        if (isArabic) {
+            const ar = {
+                "Enter Password": "أدخل كلمة السر",
+                "Your password is required to unlock": "يلزم إدخال كلمة السر لفتح القفل",
+                "Hint: %1": "تلميح: %1",
+                "Sleep": "إسبات",
+                "Restart": "إعادة التشغيل",
+                "Shut Down": "إيقاف التشغيل",
+                "Switch User": "تبديل المستخدم",
+            };
+            return ar[source] ?? source;
+        }
+        return source;
+    }
 
     width: 1920
     height: 1200
@@ -277,12 +311,12 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDate(root.now, "dddd, MMMM d")
+                text: Qt.locale().toString(root.now, "dddd, MMMM d")
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(21 * root.u))
                 font.weight: Font.DemiBold
-                font.letterSpacing: -0.2 * root.u
+                font.letterSpacing: root.isArabic ? 0 : (-0.2 * root.u)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -504,6 +538,7 @@ Item {
                     anchors.fill: parent
                     anchors.leftMargin: 14 * root.u
                     anchors.rightMargin: ((go.visible || hintBtn.visible ? 28 : 14) + (caps.visible ? 22 : 0)) * root.u
+                    horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     focus: true
@@ -546,7 +581,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         visible: password.text === ""
-                        text: "Enter Password"
+                        text: root.t("Enter Password")
                         color: root.faint
                         font: password.font
                     }
@@ -633,7 +668,7 @@ Item {
                 readonly property bool revealHint: root.showHints && root.passwordHint.trim() !== "" && (root.hintRevealed || root.failedAttempts >= 3)
                 visible: (root.lockScreen && !root.busy) || revealHint
                 textFormat: Text.PlainText
-                text: revealHint ? ("Hint: " + root.passwordHint.trim()) : "Your password is required to unlock"
+                text: revealHint ? root.t("Hint: %1").replace("%1", root.passwordHint.trim()) : root.t("Your password is required to unlock")
                 color: revealHint ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.72)
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(11 * root.u))
@@ -687,19 +722,19 @@ Item {
             visible: !root.lockScreen && root.showPowerButtons
 
             PowerButton {
-                name: "Sleep"
+                name: root.t("Sleep")
                 path: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"
                 enabled: sddm.canSuspend
                 onPressed: sddm.suspend()
             }
             PowerButton {
-                name: "Restart"
+                name: root.t("Restart")
                 path: "M17.8 12.2A5.8 5.8 0 1 1 16.1 8.1M16.6 4.6v3.8h-3.8"
                 enabled: sddm.canReboot
                 onPressed: sddm.reboot()
             }
             PowerButton {
-                name: "Shut Down"
+                name: root.t("Shut Down")
                 path: "M12 3.5v8M7.2 6.3a7.5 7.5 0 1 0 9.6 0"
                 enabled: sddm.canPowerOff
                 onPressed: sddm.powerOff()
@@ -716,14 +751,14 @@ Item {
 
             PowerButton {
                 visible: sddm.canSuspend
-                name: "Sleep"
+                name: root.t("Sleep")
                 path: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"
                 enabled: sddm.canSuspend
                 onPressed: sddm.suspend()
             }
             PowerButton {
                 visible: Boolean(sddm.canSwitchUser)
-                name: "Switch User"
+                name: root.t("Switch User")
                 path: "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 19.5a6 6 0 0 1 12 0"
                 enabled: Boolean(sddm.canSwitchUser)
                 onPressed: if (typeof sddm.switchUser === "function") sddm.switchUser()

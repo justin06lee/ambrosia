@@ -8,6 +8,8 @@ import Ambrosia
 // accepts and Escape cancels.
 Item {
     id: dialog
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // { title, text, accept: button label, password: bool, action: function },
     // where action is given the password when there is one. Also: `glyph`,
@@ -152,7 +154,7 @@ Item {
     // left-aligned wrapping suppression checkbox, full-capsule 110x28 buttons.
     Column {
         id: content
-        x: 22
+        anchors.horizontalCenter: parent.horizontalCenter
         y: 20
         width: 216
         spacing: 0
@@ -211,7 +213,7 @@ Item {
             }
             Rectangle {
                 visible: authAppImg.visible
-                x: 36; y: 36
+                anchors { right: parent.right; rightMargin: 2; bottom: parent.bottom; bottomMargin: 2 }
                 width: 26; height: 26
                 radius: 13
                 color: Theme.dark ? "#3b3a3a" : "#ffffff"
@@ -239,12 +241,13 @@ Item {
         Label {
             width: parent.width
             topPadding: 0.5
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             text: dialog.confirmation?.title ?? ""
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Bold
-            font.letterSpacing: 0.02
+            font.letterSpacing: Tr.isArabic ? 0 : 0.02
             font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
@@ -257,13 +260,14 @@ Item {
             id: bodyText
             width: parent.width
             topPadding: 0.5
+            horizontalAlignment: Text.AlignLeft
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Normal
-            font.letterSpacing: 0.025
+            font.letterSpacing: Tr.isArabic ? 0 : 0.025
             font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
@@ -284,7 +288,7 @@ Item {
             Keys.onSpacePressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: 16
                 height: 16
@@ -313,9 +317,9 @@ Item {
             }
             Label {
                 id: checkLabel
-                x: 22
+                anchors { left: parent.left; leftMargin: 22; right: parent.right }
                 y: 0.5
-                width: parent.width - 22
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
                 text: dialog.confirmation?.check?.text ?? ""
                 textFormat: Text.PlainText
@@ -344,7 +348,7 @@ Item {
                 ? (accountList[dialog.accountIndex] ?? dialog.confirmation?.account ?? "")
                 : (dialog.confirmation?.account ?? "")
             visible: dialog.confirmation?.password === true && shownAccount !== ""
-            x: -6
+            anchors.horizontalCenter: parent.horizontalCenter
             width: 228
             height: 26
 
@@ -407,7 +411,7 @@ Item {
 
         Rectangle {
             visible: dialog.confirmation?.password === true
-            x: -6
+            anchors.horizontalCenter: parent.horizontalCenter
             width: 228
             height: 26
             radius: 6
@@ -430,6 +434,7 @@ Item {
             Label {
                 visible: password.text === ""
                 anchors { fill: parent; leftMargin: 8; rightMargin: 28 }
+                horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: dialog.confirmation?.placeholder ?? Tr.t("Password")
                 font.pixelSize: Theme.text.body.size
@@ -439,6 +444,7 @@ Item {
             TextInput {
                 id: password
                 anchors { fill: parent; leftMargin: 8; rightMargin: dialog.confirmation?.shown ? 8 : 28 }
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: (dialog.confirmation?.shown || dialog.revealPassword) ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting
@@ -531,7 +537,7 @@ Item {
         Item { width: 1; height: 16 }
 
         Row {
-            x: -6
+            anchors.horizontalCenter: parent.horizontalCenter
             width: 228
             spacing: 8
 

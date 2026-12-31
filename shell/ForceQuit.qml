@@ -13,6 +13,8 @@ import Ambrosia
 // icons), Command-Option-Escape hint, and full-capsule #246ef7 button.
 Item {
     id: panel
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     readonly property Region blurArea: Region { item: panel; radius: 16 }
     signal dragMoved(real dx, real dy)
@@ -205,8 +207,8 @@ Item {
             return;
         }
         const title = targets.length === 1
-            ? `Do you want to force “${targets[0].name}” to quit?`
-            : `Do you want to force ${targets.length} apps to quit?`;
+            ? Tr.fmt("Do you want to force “%1” to quit?", targets[0].name)
+            : Tr.fmt("Do you want to force %1 apps to quit?", targets.length);
         const fallbackScreen = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
         const scr = Popups.forceQuitScreen ?? Popups.screen ?? fallbackScreen;
         if (!scr) {
@@ -273,6 +275,8 @@ Item {
         // Title bar (32pt): red active, yellow disabled, green active, bold title at x=84.
         Item {
             id: titleBar
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             width: parent.width
             height: 32
             readonly property bool lightsHovered: closeHit.containsMouse || zoomHit.containsMouse || Theme.differentiateWithoutColor
@@ -450,8 +454,11 @@ Item {
 
             Text {
                 x: 84
+                width: parent.width - 100
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Tr.isRtl ? Text.AlignRight : Text.AlignLeft
+                elide: Text.ElideRight
                 text: Tr.t("Force Quit Applications")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -464,9 +471,9 @@ Item {
 
         // Dynamic instruction copy matching macOS 27.3 verbatim.
         Text {
-            x: 20
+            anchors { left: parent.left; leftMargin: 20; right: parent.right; rightMargin: 20 }
             y: 52.5
-            width: parent.width - 40
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
@@ -476,7 +483,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: 0.04
+            font.letterSpacing: Tr.isArabic ? 0 : 0.04
             font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             renderType: Text.NativeRendering
@@ -556,8 +563,7 @@ Item {
 
                             AppTile {
                                 id: tile
-                                x: 8
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                                 width: 16
                                 height: 16
                                 tiled: Theme.tileIcons.includes(row.modelData.icon)
@@ -576,6 +582,7 @@ Item {
                                     rightMargin: 12
                                     verticalCenter: parent.verticalCenter
                                 }
+                                horizontalAlignment: Text.AlignLeft
                                 text: row.modelData.name
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
@@ -608,8 +615,10 @@ Item {
 
         // Bottom-left shortcut hint.
         Text {
-            x: 20
+            anchors { left: parent.left; leftMargin: 20; right: quit.left; rightMargin: 12 }
             y: panel.height - 43.5
+            horizontalAlignment: Text.AlignLeft
+            wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 13
             text: Tr.t("You can open this window by pressing\nCommand-Option-Escape.")

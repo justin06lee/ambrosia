@@ -16,6 +16,8 @@ import "emoji.js" as Emoji
 // - Arrows move, Return or click inserts via ambrosia-input, Escape clears/closes
 Item {
     id: panel
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     readonly property Region blurArea: Region { item: panel; radius: 20 }
     readonly property var size: Theme.size.emoji
@@ -197,7 +199,7 @@ Item {
     function copyCurrent() {
         if (!currentCell) return;
         Session.copyText(currentCell.emoji);
-        copiedToastText = "Copied";
+        copiedToastText = Tr.t("Copied");
         copiedToast = true;
         copiedTimer.restart();
     }
@@ -206,7 +208,7 @@ Item {
         const cp = codepointLabel(currentCell.emoji);
         if (!cp) return;
         Session.copyText(cp);
-        copiedToastText = "Copied " + cp;
+        copiedToastText = Tr.fmt("Copied %1", cp);
         copiedToast = true;
         copiedTimer.restart();
     }
@@ -484,8 +486,7 @@ Item {
 
             Icon {
                 id: magnifier
-                x: 7.5
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 7.5; verticalCenter: parent.verticalCenter }
                 name: "search"
                 size: 16.5
                 weight: 2.0
@@ -495,6 +496,7 @@ Item {
             TextInput {
                 id: field
                 anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 3; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                horizontalAlignment: TextInput.AlignLeft
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -666,14 +668,13 @@ Item {
                 }
 
                 Label {
-                    x: 1.5
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
+                    anchors { left: parent.left; leftMargin: 1.5; right: parent.right; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+                    horizontalAlignment: Text.AlignLeft
                     visible: field.text === ""
-                    text: panel.symbolsMode ? "Search Symbols" : "Search"
+                    text: panel.symbolsMode ? Tr.t("Search Symbols") : Tr.t("Search")
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: Theme.dark ? "#bcbcbc" : "#808080"
                 }
@@ -707,7 +708,8 @@ Item {
     // the frosted bottom category strip (y=47..444, footer 44 pt) so row 9 blurs behind the strip.
     ListView {
         id: list
-        x: 8
+        anchors.left: parent.left
+        anchors.leftMargin: 8
         y: 47
         width: 287
         height: panel.height - y
@@ -726,12 +728,12 @@ Item {
 
             Label {
                 visible: line.modelData.heading !== ""
-                x: 8
-                anchors { bottom: parent.bottom; bottomMargin: 3 }
-                text: line.modelData.heading.toUpperCase()
+                anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; bottom: parent.bottom; bottomMargin: 3 }
+                horizontalAlignment: Text.AlignLeft
+                text: Tr.t(line.modelData.heading).toUpperCase()
                 style: Theme.text.caption
                 font.weight: Font.DemiBold
-                font.letterSpacing: 0.4
+                font.letterSpacing: Tr.isArabic ? 0 : 0.4
                 color: Theme.color.label.secondary
             }
 
@@ -827,7 +829,7 @@ Item {
         Label {
             visible: panel.rows.length === 0 && panel.activeCatalog.length > 0
             anchors.centerIn: parent
-            text: panel.symbolsMode ? "No Symbols Found" : "No Emoji Found"
+            text: panel.symbolsMode ? Tr.t("No Symbols Found") : Tr.t("No Emoji Found")
             color: Theme.color.label.secondary
         }
     }
@@ -836,7 +838,8 @@ Item {
     Rectangle {
         id: scrollTrack
         visible: list.contentHeight > list.height
-        x: 306
+        anchors.right: parent.right
+        anchors.rightMargin: 3
         y: 51
         width: 11
         height: 346
@@ -1077,6 +1080,7 @@ Item {
                 width: 12
                 height: 14
                 preferredRendererType: Shape.CurveRenderer
+                transform: Scale { origin.x: 6; xScale: Tr.isRtl ? -1 : 1 }
                 ShapePath {
                     strokeColor: Theme.dark ? "#ffffff" : "#000000"
                     strokeWidth: 1.9

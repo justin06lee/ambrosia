@@ -33,10 +33,12 @@ Singleton {
         return key;
     }
 
-    function fmt(source, arg1, arg2) {
+    function fmt(source) {
         let out = t(source);
-        if (arg1 !== undefined) out = out.replace("%1", String(arg1));
-        if (arg2 !== undefined) out = out.replace("%2", String(arg2));
+        for (let i = 1; i < arguments.length; i++) {
+            if (arguments[i] !== undefined)
+                out = out.replace("%" + i, String(arguments[i]));
+        }
         return out;
     }
 }

@@ -102,19 +102,19 @@ Singleton {
         if (!app) return [];
         const items = [];
         if (isAppMuted(app)) {
-            items.push({ text: "Unmute “" + app + "”", action: () => unmuteApp(app) });
+            items.push({ text: Tr.fmt("Unmute “%1”", app), action: () => unmuteApp(app) });
         } else {
-            items.push({ text: "Mute for 1 Hour", action: () => { muteApp(app, 3600 * 1000); if (onSilence) onSilence(); } });
-            items.push({ text: "Mute for Today", action: () => { muteAppForToday(app); if (onSilence) onSilence(); } });
+            items.push({ text: Tr.t("Mute for 1 Hour"), action: () => { muteApp(app, 3600 * 1000); if (onSilence) onSilence(); } });
+            items.push({ text: Tr.t("Mute for Today"), action: () => { muteAppForToday(app); if (onSilence) onSilence(); } });
         }
         const isQuiet = (Settings.notificationsQuiet ?? []).includes(app);
         items.push({
-            text: isQuiet ? "Deliver Prominently" : "Deliver Quietly",
+            text: isQuiet ? Tr.t("Deliver Prominently") : Tr.t("Deliver Quietly"),
             action: () => { toggleDeliverQuietly(app); if (!isQuiet && onSilence) onSilence(); }
         });
         if (!(Settings.notificationsOff ?? []).includes(app)) {
             items.push({
-                text: "Turn Off Notifications from “" + app + "”",
+                text: Tr.fmt("Turn Off Notifications from “%1”", app),
                 action: () => {
                     Settings.notificationsOff = Array.from(Settings.notificationsOff ?? []).concat([app]);
                     if (onSilence) onSilence();
