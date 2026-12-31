@@ -55,6 +55,22 @@ Window {
             Qt.callLater(App.shown, win);
     }
 
+    function localizeValue(text) {
+        if (!text) return "";
+        const s = String(text);
+        if (s === "Logical Volume" || s === "Disk Image" || s === "Disk Image Volume")
+            return qsTr(s);
+        const m = s.match(/^(.+?)\s+(Internal|External)\s+Physical\s+(Disk|Volume)$/);
+        if (m) {
+            const bus = qsTr(m[1]);
+            if (m[2] === "Internal" && m[3] === "Disk") return qsTr("%1 Internal Physical Disk").arg(bus);
+            if (m[2] === "Internal" && m[3] === "Volume") return qsTr("%1 Internal Physical Volume").arg(bus);
+            if (m[2] === "External" && m[3] === "Disk") return qsTr("%1 External Physical Disk").arg(bus);
+            return qsTr("%1 External Physical Volume").arg(bus);
+        }
+        return qsTr(s);
+    }
+
     function formattedInfo() {
         return win.rows.map(r => r[0] + "\t" + r[1]).join("\n");
     }
@@ -106,6 +122,8 @@ Window {
     Rectangle {
         id: frame
         anchors.fill: parent
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         radius: win.visibility === Window.Maximized ? 0 : win.corner
         color: Look.infoGround
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -120,13 +138,25 @@ Window {
 
         Flickable {
             id: list
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.rightMargin: 17
             y: Look.titleBar + 0.5
-            width: parent.width - 17
             height: parent.height - y - 17
             contentWidth: Math.max(width, column.maxWidth)
             contentHeight: column.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            property bool userScrolledX: false
+            onContentWidthChanged: {
+                if (frame.LayoutMirroring.enabled && !userScrolledX)
+                    contentX = Math.max(0, contentWidth - width);
+            }
+            onWidthChanged: {
+                if (frame.LayoutMirroring.enabled && !userScrolledX)
+                    contentX = Math.max(0, contentWidth - width);
+            }
+            onDraggingHorizontallyChanged: if (draggingHorizontally) userScrolledX = true
 
             Column {
                 id: column
@@ -142,10 +172,12 @@ Window {
                         height: Look.infoRow
                         color: index % 2 === 1 ? Look.infoBand : "transparent"
                         Label {
-                            x: 18
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
                             width: 233
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: -0.5
+                            horizontalAlignment: Text.AlignLeft
                             font.weight: 400
                             elide: Text.ElideRight
                             text: qsTr(modelData[0])
@@ -153,18 +185,20 @@ Window {
                         }
                         Label {
                             id: valLabel
-                            x: 258
+                            anchors.left: parent.left
+                            anchors.leftMargin: 258
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: -0.5
+                            horizontalAlignment: Text.AlignLeft
                             font.weight: 400
-                            text: modelData[1]
+                            text: win.localizeValue(modelData[1])
                             color: Look.infoText
                             onImplicitWidthChanged: {
-                                const need = x + implicitWidth + 18;
+                                const need = 258 + implicitWidth + 18;
                                 if (need > column.maxWidth) column.maxWidth = need;
                             }
                             Component.onCompleted: {
-                                const need = x + implicitWidth + 18;
+                                const need = 258 + implicitWidth + 18;
                                 if (need > column.maxWidth) column.maxWidth = need;
                             }
                         }
@@ -185,7 +219,8 @@ Window {
         // Right vertical scrollbar pill track & thumb (x=466..477, y=35..282).
         Rectangle {
             id: vTrack
-            x: frame.width - 14
+            anchors.right: parent.right
+            anchors.rightMargin: 3
             y: Look.titleBar + 3
             width: 11
             height: Math.max(24, list.height - 6)
@@ -219,7 +254,8 @@ Window {
         // Bottom horizontal scrollbar pill track & thumb (x=11..460, y=288..299).
         Rectangle {
             id: hTrack
-            x: 11
+            anchors.left: parent.left
+            anchors.leftMargin: 11
             y: frame.height - 14
             width: Math.max(24, list.width - 14)
             height: 11
@@ -240,7 +276,7 @@ Window {
                     anchors.fill: parent
                     property real startX
                     property real startContentX
-                    onPressed: (mouse) => { startX = mouse.x; startContentX = list.contentX }
+                    onPressed: (mouse) => { startX = mouse.x; startContentX = list.contentX; list.userScrolledX = true }
                     onPositionChanged: (mouse) => {
                         if (!pressed || hTrack.maxX <= 0 || list.contentWidth <= list.width) return;
                         const delta = (mouse.x - startX) * (list.contentWidth - list.width) / hTrack.maxX;
@@ -252,7 +288,7 @@ Window {
 
         // Bottom-right corner well between the two scrollbar tracks.
         Rectangle {
-            x: frame.width - 16
+            anchors.right: parent.right
             y: frame.height - 16
             width: 16
             height: 16
@@ -272,14 +308,17 @@ Window {
             }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
             TrafficLights {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 window: win
             }
             Row {
-                x: 82
+                anchors.left: parent.left
+                anchors.leftMargin: 82
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - x - 16
                 spacing: 3
                 Item {
                     width: 16

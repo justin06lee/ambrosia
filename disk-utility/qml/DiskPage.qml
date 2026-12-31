@@ -22,6 +22,37 @@ Item {
     readonly property real legendCol: (inner + 4) / perRow
     readonly property real tableY: Look.legendY + (legendRows - 1) * Look.legendRow + Look.tableAfterLegend
     readonly property int rows: Math.max(told?.left.length ?? 0, told?.right.length ?? 0)
+    readonly property bool isRtl: LayoutMirroring.enabled
+
+    function localizeKind(text) {
+        if (!text) return "";
+        const s = String(text);
+        if (s === "Logical Volume" || s === "Disk Image" || s === "Disk Image Volume")
+            return qsTr(s);
+        const m = s.match(/^(.+?)\s+(Internal|External)\s+Physical\s+(Disk|Volume)$/);
+        if (m) {
+            const bus = qsTr(m[1]);
+            if (m[2] === "Internal" && m[3] === "Disk") return qsTr("%1 Internal Physical Disk").arg(bus);
+            if (m[2] === "Internal" && m[3] === "Volume") return qsTr("%1 Internal Physical Volume").arg(bus);
+            if (m[2] === "External" && m[3] === "Disk") return qsTr("%1 External Physical Disk").arg(bus);
+            return qsTr("%1 External Physical Volume").arg(bus);
+        }
+        return qsTr(s);
+    }
+    function localizeSubtitle(text) {
+        if (!text) return "";
+        const s = String(text);
+        const sep = " • ";
+        const idx = s.indexOf(sep);
+        if (idx < 0) return localizeKind(s);
+        const left = localizeKind(s.slice(0, idx));
+        let right = s.slice(idx + sep.length);
+        if (right.endsWith(" (Encrypted)"))
+            right = qsTr("%1 (Encrypted)").arg(qsTr(right.slice(0, -" (Encrypted)".length)));
+        else
+            right = qsTr(right);
+        return left + sep + right;
+    }
 
     visible: told !== null
     Accessible.role: Accessible.Pane
@@ -56,7 +87,7 @@ Item {
         horizontalAlignment: Text.AlignLeft
         y: Look.subtitleBase - baselineOffset
         elide: Text.ElideRight
-        text: page.told?.subtitle ?? ""
+        text: page.localizeSubtitle(page.told?.subtitle ?? "")
         font.pixelSize: 13
         font.weight: 400
         color: Look.note
@@ -108,7 +139,8 @@ Item {
     }
 
     Rectangle {
-        x: Look.pad
+        anchors.left: parent.left
+        anchors.leftMargin: Look.pad
         y: Look.ruleY
         width: page.inner
         height: 1
@@ -119,12 +151,13 @@ Item {
     // first and last take the bar's round ends.
     Item {
         id: bar
-        x: Look.pad + Look.barInsetLeft
+        anchors.left: parent.left
+        anchors.leftMargin: Look.pad + Look.barInsetLeft
         y: Look.barY
         width: page.barWidth
         height: Look.barHeight
         Accessible.role: Accessible.ProgressBar
-        Accessible.name: "Storage usage"
+        Accessible.name: qsTr("Storage usage")
 
         // Each part's width: its share, but at least 8, the rest shrunk to
         // make room.
@@ -159,17 +192,18 @@ Item {
                 readonly property bool last: bar.widths.slice(index + 1).every(w => w === 0)
                 readonly property real rawX: bar.widths.slice(0, index).reduce((sum, w) => sum + w, 0)
                 readonly property real rawEnd: rawX + (bar.widths[index] ?? 0)
-                x: Math.round(rawX)
-                width: Math.max(0, Math.round(rawEnd) - x)
+                anchors.left: parent.left
+                anchors.leftMargin: Math.round(rawX)
+                width: Math.max(0, Math.round(rawEnd) - Math.round(rawX))
                 height: bar.height
                 visible: !isFree && width > 0
 
                 Rectangle {
                     anchors.fill: parent
-                    topLeftRadius: parent.first ? 5 : 0
-                    bottomLeftRadius: parent.first ? 5 : 0
-                    topRightRadius: parent.last ? 5 : 0
-                    bottomRightRadius: parent.last ? 5 : 0
+                    topLeftRadius: (page.isRtl ? parent.last : parent.first) ? 5 : 0
+                    bottomLeftRadius: (page.isRtl ? parent.last : parent.first) ? 5 : 0
+                    topRightRadius: (page.isRtl ? parent.first : parent.last) ? 5 : 0
+                    bottomRightRadius: (page.isRtl ? parent.first : parent.last) ? 5 : 0
                     color: Look.partFill(parent.modelData.color)
                     border.width: Look.dark || parent.first || parent.last ? 1 : 0
                     border.color: Look.partLine(parent.modelData.color)
@@ -185,17 +219,17 @@ Item {
                     y: parent.height - 1; width: parent.width; height: 1
                     color: Look.partLine(parent.modelData.color)
                 }
-                // In Light mode, cover the right seam border of a non-last first segment cleanly.
+                // In Light mode, cover the trailing seam border of a non-last first segment cleanly.
                 Rectangle {
                     visible: !Look.dark && parent.first && !parent.last
-                    x: parent.width - 1; y: 1; width: 1; height: parent.height - 2
+                    anchors.right: parent.right; y: 1; width: 1; height: parent.height - 2
                     color: Look.partFill(parent.modelData.color)
                 }
-                // In Dark mode, overlap by 1 pt on the left of subsequent non-free segments so adjacent
+                // In Dark mode, overlap by 1 pt on the leading side of subsequent non-free segments so adjacent
                 // segments share one single 1 pt border instead of a 2 pt double seam.
                 Rectangle {
                     visible: Look.dark && !parent.first
-                    x: -1; y: 0; width: 1; height: parent.height
+                    anchors.left: parent.left; anchors.leftMargin: -1; y: 0; width: 1; height: parent.height
                     color: Look.partLine(parent.modelData.color)
                 }
             }
@@ -208,11 +242,13 @@ Item {
         Item {
             required property var modelData
             required property int index
-            x: Look.pad + Look.barInsetLeft + (index % page.perRow) * page.legendCol
+            anchors.left: parent.left
+            anchors.leftMargin: Look.pad + Look.barInsetLeft + (index % page.perRow) * page.legendCol
             y: Look.legendY + Math.floor(index / page.perRow) * Look.legendRow
             width: page.legendCol - 12
             height: 36
             Rectangle {
+                anchors.left: parent.left
                 width: 10
                 height: 10
                 radius: 3
@@ -221,9 +257,11 @@ Item {
                 border.color: Look.partLine(modelData.color)
             }
             Label {
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                horizontalAlignment: Text.AlignLeft
                 y: 6 - height / 2
-                width: parent.width - x
                 elide: Text.ElideRight
                 text: qsTr(modelData.name)
                 font.pixelSize: 11
@@ -231,9 +269,11 @@ Item {
                 color: Look.text
             }
             Label {
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                horizontalAlignment: Text.AlignLeft
                 y: 26 - height / 2
-                width: parent.width - x
                 elide: Text.ElideRight
                 text: modelData.text
                 font.pixelSize: 11
@@ -246,7 +286,8 @@ Item {
     // The table.
     Rectangle {
         id: table
-        x: Look.pad
+        anchors.left: parent.left
+        anchors.leftMargin: Look.pad
         y: page.tableY
         width: page.inner
         height: page.rows * Look.tableRow + 1
@@ -257,7 +298,8 @@ Item {
         readonly property real half: Math.round(width / 2)
 
         Rectangle {
-            x: table.half - 1.5
+            anchors.left: parent.left
+            anchors.leftMargin: table.half - 1.5
             y: 10
             width: 1
             height: parent.height - 20
@@ -269,7 +311,8 @@ Item {
                 id: column
                 required property var modelData
                 required property int index
-                x: index === 0 ? 0 : table.half
+                anchors.left: parent.left
+                anchors.leftMargin: index === 0 ? 0 : table.half
                 width: index === 0 ? table.half : table.width - table.half
                 height: table.height
                 Repeater {
@@ -283,22 +326,26 @@ Item {
                         height: Look.tableRow
                         Label {
                             id: name
-                            x: column.index === 0 ? Look.tablePad : Look.tablePad - 0.5
+                            anchors.left: parent.left
+                            anchors.leftMargin: column.index === 0 ? Look.tablePad : Look.tablePad - 0.5
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
+                            horizontalAlignment: Text.AlignLeft
                             text: qsTr(row.modelData[0])
                             font.pixelSize: 11
                             font.weight: 400
                             color: Look.text
                         }
                         Label {
-                            x: name.x + name.implicitWidth + 6
-                            width: Math.max(0, parent.width - x - Look.tablePad)
+                            anchors.left: name.right
+                            anchors.leftMargin: 6
+                            anchors.right: parent.right
+                            anchors.rightMargin: Look.tablePad
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
-                            text: qsTr(row.modelData[1])
+                            text: page.localizeKind(row.modelData[1])
                             textFormat: Text.PlainText
                             font.pixelSize: 11
                             font.weight: 400
@@ -308,9 +355,11 @@ Item {
                         // middle.
                         Rectangle {
                             visible: row.index < column.modelData.length - 1
-                            x: 10
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
                             y: parent.height
-                            width: parent.width - 20
                             height: 1
                             color: Look.tableRim
                         }
@@ -336,7 +385,7 @@ Item {
         onAboutToShow: page.window.menusOpen += 1
         onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
-            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&") + "”") : qsTr("Copy Value")
+            text: rowMenu.fieldValue !== "" ? qsTr("Copy “%1”").arg((rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&")) : qsTr("Copy Value")
             enabled: rowMenu.fieldValue !== ""
             onTriggered: App.copyText(rowMenu.fieldValue)
         }

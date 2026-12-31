@@ -400,5 +400,33 @@
   <message><source>Partition name</source><translation>파티션 이름</translation></message>
   <message><source>Partition type</source><translation>파티션 유형</translation></message>
   <message><source>Parent disks</source><translation>상위 디스크</translation></message>
+  <message><source>%1 Internal Physical Disk</source><translation>%1 내장 물리 디스크</translation></message>
+  <message><source>%1 Internal Physical Volume</source><translation>%1 내장 물리 볼륨</translation></message>
+  <message><source>%1 External Physical Disk</source><translation>%1 외장 물리 디스크</translation></message>
+  <message><source>%1 External Physical Volume</source><translation>%1 외장 물리 볼륨</translation></message>
+  <message><source>%1 (Encrypted)</source><translation>%1(암호화됨)</translation></message>
+  <message><source>Logical Volume</source><translation>논리 볼륨</translation></message>
+  <message><source>Disk Image Volume</source><translation>디스크 이미지 볼륨</translation></message>
+  <message><source>Copy “%1”</source><translation>“%1” 복사</translation></message>
+  <message><source>Storage usage</source><translation>저장 공간 사용량</translation></message>
+  <message><source>Size Options…</source><translation>크기 옵션…</translation></message>
+  <message><source>Size Options</source><translation>크기 옵션</translation></message>
+  <message><source>APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.</source><translation>APFS 볼륨은 컨테이너 내의 저장 공간을 공유합니다. 선택적 예약 크기는 이 볼륨에 항상 사용할 수 있는 최소 저장 공간을 보장합니다. 선택적 할당량 크기는 이 볼륨이 할당할 수 있는 최대 저장 공간을 제한합니다.</translation></message>
+  <message><source>Reserve Size:</source><translation>예약 크기:</translation></message>
+  <message><source>Quota Size:</source><translation>할당량 크기:</translation></message>
+  <message><source>Image…</source><translation>이미지…</translation></message>
+  <message><source>Save As:</source><translation>별도 저장:</translation></message>
+  <message><source>Tags:</source><translation>태그:</translation></message>
+  <message><source>Where:</source><translation>위치:</translation></message>
+  <message><source>Other…</source><translation>기타…</translation></message>
+  <message><source>Password:</source><translation>암호:</translation></message>
+  <message><source>That password didn’t unlock it.</source><translation>해당 암호로 잠금을 해제할 수 없습니다.</translation></message>
+  <message><source>128-bit AES encryption</source><translation>128비트 AES 암호화</translation></message>
+  <message><source>256-bit AES encryption</source><translation>256비트 AES 암호화</translation></message>
+  <message><source>RAW Image</source><translation>RAW 이미지</translation></message>
+  <message><source>read/write disk image</source><translation>읽기/쓰기 디스크 이미지</translation></message>
+  <message><source>sparse disk image</source><translation>스파스 디스크 이미지</translation></message>
+  <message><source>Yes</source><translation>예</translation></message>
+  <message><source>No</source><translation>아니요</translation></message>
 </context>
 </TS>
