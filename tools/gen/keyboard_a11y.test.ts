@@ -286,4 +286,80 @@ Item {
         // Frosted regular glass readability over open windows
         expect(w).toContain('material: "regular"');
     });
+
+    qmlTest("Round AFR: Lock Screen & SDDM Main.qml formats Korean date as 'MMMM d일 dddd' (12월 31일 목요일) and mirrors submit arrow in Arabic RTL", () => {
+        const sddmSrc = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
+        expect(sddmSrc).toContain('root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : "dddd, MMMM d")');
+        expect(sddmSrc).toContain("transform: Scale { origin.x: width / 2; xScale: root.isRtl ? -1 : 1 }");
+
+        const tmp = mkdtempSync(join(tmpdir(), "ambrosia-afr-sddm-"));
+        try {
+            const sddmUrl = "file://" + join(ROOT, "packaging/sddm-theme/Main.qml");
+            const makeTest = (localeCode: string, assertBody: string) => {
+                const tst = join(tmp, `tst_afr_${localeCode.slice(0, 2)}.qml`);
+                writeFileSync(
+                    tst,
+                    `import QtQuick
+import QtTest
+import Ambrosia
+
+Item {
+    width: 1280; height: 800
+    QtObject { id: fakeSddm; property bool canSuspend: true; property bool canReboot: true; property bool canPowerOff: true; property bool canSwitchUser: false; signal loginFailed(); signal loginSucceeded(); function login(u, p, s) {} function suspend() {} function reboot() {} function powerOff() {} }
+    QtObject { id: fakeKeyboard; property bool capsLock: false; property int currentLayout: 0; property var layouts: [{ shortName: "en", longName: "English" }] }
+    ListModel { id: fakeUsers; property int lastIndex: 0; property string lastUser: "alice"; ListElement { name: "alice"; realName: "Alice"; icon: "" } }
+    ListModel { id: fakeSessions; property int lastIndex: 0; ListElement { name: "Ambrosia" } }
+    QtObject { id: fakeConfig; property string background: "" }
+    property alias sddm: fakeSddm
+    property alias keyboard: fakeKeyboard
+    property alias userModel: fakeUsers
+    property alias sessionModel: fakeSessions
+    property alias config: fakeConfig
+    Loader { id: loader; anchors.fill: parent; source: "${sddmUrl}" }
+    TestCase {
+        name: "LockScreenLocale_${localeCode.slice(0, 2)}"
+        when: windowShown && loader.status === Loader.Ready
+        function findByObj(item, name) {
+            if (!item) return null;
+            if (item.objectName === name) return item;
+            const ch = item.children || [];
+            for (let i = 0; i < ch.length; i++) {
+                const h = findByObj(ch[i], name);
+                if (h) return h;
+            }
+            return null;
+        }
+        function test_locale() {
+            const root = loader.item;
+            root.localeOverride = "${localeCode}";
+            root.now = new Date(2026, 11, 31, 10, 0, 0);
+            const dateLbl = findByObj(root, "lockDateLabel");
+            const arrow = findByObj(root, "submitArrowGlyph");
+            verify(dateLbl !== null);
+            verify(arrow !== null);
+            ${assertBody}
+        }
+    }
+}
+`,
+                );
+                const run = spawnSync(
+                    RUNNER!,
+                    ["-input", tst, "-import", join(ROOT, "dist/qml")],
+                    {
+                        encoding: "utf8",
+                        timeout: 20000,
+                        env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QML_DISABLE_DISK_CACHE: "1" },
+                    },
+                );
+                if (run.status !== 0)
+                    throw new Error(`LockScreenLocale_${localeCode} failed (${run.status}):\nstdout=${run.stdout}\nstderr=${run.stderr}`);
+                expect(run.stdout).toContain(`PASS   : qmltestrunner::LockScreenLocale_${localeCode.slice(0, 2)}::test_locale()`);
+            };
+            makeTest("ko_KR", 'compare(root.isKorean, true); compare(dateLbl.text, "12월 31일 목요일"); compare(arrow.transform[0].xScale, 1);');
+            makeTest("ar_SA", 'compare(root.isRtl, true); compare(arrow.transform[0].xScale, -1);');
+        } finally {
+            rmSync(tmp, { recursive: true, force: true });
+        }
+    });
 });
