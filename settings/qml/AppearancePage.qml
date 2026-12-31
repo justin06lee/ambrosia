@@ -59,12 +59,14 @@ Page {
             width: parent.width
             height: 86
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 text: qsTr("Appearance")
             }
             Row {
-                x: 220
+                anchors.left: parent.left
+                anchors.leftMargin: 220
                 y: 10
                 spacing: 8
                 Repeater {
@@ -87,7 +89,8 @@ Page {
             width: parent.width
             height: 232
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 text: qsTr("Liquid Glass")
             }
@@ -103,7 +106,9 @@ Page {
             // never expands glassPreview's layer bounds) for authentic Liquid Glass refraction.
             Item {
                 id: blurredScene
-                x: 182; y: 10; width: 283; height: 180
+                anchors.left: parent.left
+                anchors.leftMargin: 182
+                y: 10; width: 283; height: 180
                 visible: false
                 layer.enabled: true
                 MultiEffect {
@@ -118,7 +123,8 @@ Page {
             }
             Item {
                 id: glassPreview
-                x: 182
+                anchors.left: parent.left
+                anchors.leftMargin: 182
                 y: 10
                 width: 283
                 height: 180
@@ -487,12 +493,14 @@ Page {
             width: parent.width
             height: 61.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 text: qsTr("Color")
             }
             Row {
-                x: 144
+                anchors.left: parent.left
+                anchors.leftMargin: 144
                 y: 6
                 Repeater {
                     model: page.accentSwatches
@@ -670,12 +678,14 @@ Page {
             width: parent.width
             height: 88
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 text: qsTr("Icon & widget style")
             }
             Row {
-                x: 261.5
+                anchors.left: parent.left
+                anchors.leftMargin: 261.5
                 y: 8
                 spacing: 3.5
                 Repeater {
@@ -779,7 +789,8 @@ Page {
             width: parent.width
             height: 40
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -2
                 text: qsTr("Folder color")
@@ -835,11 +846,15 @@ Page {
     }
     Box {
         Column {
-            x: Look.boxPadding
-            width: parent.width - 2 * Look.boxPadding
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: Look.boxPadding
+            anchors.rightMargin: Look.boxPadding
             topPadding: 10
             bottomPadding: 6
             Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 height: 21.5
                 text: qsTr("Show scroll bars")
             }
@@ -860,11 +875,15 @@ Page {
             }
         }
         Column {
-            x: Look.boxPadding
-            width: parent.width - 2 * Look.boxPadding
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: Look.boxPadding
+            anchors.rightMargin: Look.boxPadding
             topPadding: 10
             bottomPadding: 7
             Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 height: 21
                 text: qsTr("Click in the scroll bar to")
             }

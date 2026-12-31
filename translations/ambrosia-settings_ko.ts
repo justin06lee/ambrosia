@@ -248,5 +248,29 @@
     <message><source>Forward</source><translation>앞으로</translation></message>
     <message><source>Window</source><translation>윈도우</translation></message>
     <message><source>Close</source><translation>닫기</translation></message>
+    <message><source>Sound Effects</source><translation>사운드 효과</translation></message>
+    <message><source>Alert sound</source><translation>알림 사운드</translation></message>
+    <message><source>Play sound effects through</source><translation>사운드 효과 재생 기기</translation></message>
+    <message><source>Selected Sound Output Device</source><translation>선택한 사운드 출력 기기</translation></message>
+    <message><source>Alert volume</source><translation>알림 음량</translation></message>
+    <message><source>Play sound on startup</source><translation>시동 시 사운드 재생</translation></message>
+    <message><source>Play user interface sound effects</source><translation>사용자 인터페이스 사운드 효과 재생</translation></message>
+    <message><source>Play feedback when volume is changed</source><translation>음량을 변경할 때 피드백 재생</translation></message>
+    <message><source>Output &amp; Input</source><translation>출력 및 입력</translation></message>
+    <message><source>Output</source><translation>출력</translation></message>
+    <message><source>Input</source><translation>입력</translation></message>
+    <message><source>Output volume</source><translation>출력 음량</translation></message>
+    <message><source>Mute</source><translation>소리 끔</translation></message>
+    <message><source>Balance</source><translation>밸런스</translation></message>
+    <message><source>Input volume</source><translation>입력 음량</translation></message>
+    <message><source>Input level</source><translation>입력 레벨</translation></message>
+    <message><source>Dynamic Wallpapers</source><translation>다이내믹 배경화면</translation></message>
+    <message><source>Your Photos</source><translation>사용자의 사진</translation></message>
+    <message><source>Show All (%1)</source><translation>모두 보기 (%1)</translation></message>
+    <message><source>Show on all Spaces</source><translation>모든 Space에 표시</translation></message>
+    <message><source>Screen Saver…</source><translation>화면 보호기…</translation></message>
+    <message><source>Clock Appearance…</source><translation>시계 모양…</translation></message>
+    <message><source>Add Photo…</source><translation>사진 추가…</translation></message>
+    <message><source>Type</source><translation>유형</translation></message>
 </context>
 </TS>

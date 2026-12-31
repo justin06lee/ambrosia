@@ -37,7 +37,8 @@ Rectangle {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: list.heading
                 font.weight: 600
@@ -57,14 +58,16 @@ Rectangle {
             topRightRadius: list.heading === "" ? Look.boxRadius : 0
             color: Look.tableFill
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: list.title
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
             }
             Label {
-                x: 242
+                anchors.left: parent.left
+                anchors.leftMargin: 242
                 anchors.verticalCenter: parent.verticalCenter
                 text: list.column
                 style: Theme.text.caption
@@ -89,27 +92,33 @@ Rectangle {
                 color: isChosen ? Look.accentBlue : (index % 2 === 1 ? Look.tableFill : Look.box)
                 Label {
                     visible: row.entry !== null
-                    x: Look.boxPadding
-                    width: (row.entry && row.entry.sub) ? list.subX - x - 8 : (list.detail !== "" ? 226 : parent.width - 2 * x)
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
+                    width: (row.entry && row.entry.sub) ? list.subX - Look.boxPadding - 8 : (list.detail !== "" ? 226 : parent.width - 2 * Look.boxPadding)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(text) ? 1.5 : 0.5
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
                     visible: row.entry !== null && !!row.entry.sub
-                    x: list.subX
-                    width: parent.width - x - Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: list.subX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: row.entry && row.entry.sub ? row.entry.sub : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.secondary
                 }
                 Label {
                     visible: row.entry !== null && list.detail !== ""
-                    x: 242
+                    anchors.left: parent.left
+                    anchors.leftMargin: 242
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: list.detail
@@ -139,7 +148,8 @@ Rectangle {
             bottomRightRadius: Look.boxRadius
             color: Look.dark ? "#3b3a39" : "#f2f2f2"
             Row {
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
                 height: parent.height
                 Item {
                     objectName: "pickListAddBtn"

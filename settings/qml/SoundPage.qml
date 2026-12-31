@@ -40,7 +40,8 @@ Page {
             width: parent.width
             height: 40
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1.5
                 text: qsTr("Alert sound")
@@ -93,7 +94,8 @@ Page {
             width: parent.width
             height: 37.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Play sound effects through")
@@ -115,14 +117,16 @@ Page {
             width: parent.width
             height: 39
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1.5
                 text: qsTr("Alert volume")
                 opacity: Sound.hasAlerts ? 1 : 0.45
             }
             Slider {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 trackWidth: 205
@@ -138,12 +142,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Play sound on startup")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.startupSound ?? true
                 onToggled: Preferences.set("startupSound", !checked)
@@ -153,12 +159,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Play user interface sound effects")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.uiSoundEffects ?? true
                 onToggled: Preferences.set("uiSoundEffects", !checked)
@@ -168,12 +176,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Play feedback when volume is changed")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Sound.feedback
                 onToggled: Sound.setFeedback(!Sound.feedback)
@@ -187,7 +197,8 @@ Page {
             width: parent.width
             height: Look.boxPadding + Look.segmented + Look.boxPadding
             Segmented {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 items: [{ text: qsTr("Output"), value: "output" }, { text: qsTr("Input"), value: "input" }]
                 current: page.side

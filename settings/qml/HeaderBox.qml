@@ -22,8 +22,9 @@ Rectangle {
         tint: header.pane.tint
     }
     Label {
+        id: titleLabel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Look.headerTitleY
+        y: Theme.hasArabicScript(text) ? Look.headerTitleY - 3 : Look.headerTitleY
         text: header.pane.name
         style: Theme.text.title1
         font.pixelSize: 23
@@ -31,7 +32,7 @@ Rectangle {
     }
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Look.headerTextY
+        y: Theme.hasArabicScript(titleLabel.text) ? Look.headerTextY + 3 : Look.headerTextY
         width: Look.headerTextWidth
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap

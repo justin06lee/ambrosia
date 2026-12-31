@@ -41,9 +41,12 @@ Page {
             height: 36
             Label {
                 objectName: "btErrorLabel"
-                x: Look.boxPadding
-                width: btDismissErrBtn.x - x - 8
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
+                anchors.right: btDismissErrBtn.left
+                anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 style: Theme.text.caption
                 color: Theme.color.palette.red
@@ -66,22 +69,27 @@ Page {
             width: parent.width
             height: 68
             PaneIcon {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 12
                 size: 28
                 glyph: "bluetooth"
                 tint: "blue"
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
                 y: 11
                 text: qsTr("Bluetooth")
                 font.weight: 600
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: btSwitch.left
+                anchors.rightMargin: 12
                 y: 28
-                width: 340
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
@@ -93,7 +101,9 @@ Page {
                 onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("bluetooth")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                id: btSwitch
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 9
                 large: true
                 animated: Bluetooth.ready
@@ -109,9 +119,12 @@ Page {
             visible: Bluetooth.enabled
             Label {
                 id: note
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10
-                width: 420
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 15
