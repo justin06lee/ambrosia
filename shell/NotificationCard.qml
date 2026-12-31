@@ -56,17 +56,17 @@ Item {
     }
 
     function ago(time, now) {
-        if (!time) return "now";
+        if (!time) return Tr.t("now");
         const minutes = Math.floor((now.getTime() - time) / 60000);
-        if (minutes < 1) return "now";
-        if (minutes < 60) return `${minutes}m ago`;
+        if (minutes < 1) return Tr.t("now");
+        if (minutes < 60) return Tr.fmt("%1m ago", minutes);
         const then = new Date(time);
         const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate())
             - new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
-        if (days === 0) return `${Math.floor(minutes / 60)}h ago`;
-        if (days === 1) return "Yesterday";
-        if (days < 7) return Qt.formatDate(then, "dddd");
-        return Qt.formatDate(then, "MMM d");
+        if (days === 0) return Tr.fmt("%1h ago", Math.floor(minutes / 60));
+        if (days === 1) return Tr.t("Yesterday");
+        if (days < 7) return Qt.locale().toString(then, "dddd");
+        return Qt.locale().toString(then, "MMM d");
     }
 
     Glass {
@@ -146,7 +146,7 @@ Item {
     Row {
         id: row
         visible: !card.blank
-        x: 14
+        anchors { left: parent.left; leftMargin: 14 }
         y: Math.round((card.bodyHeight - height) / 2)
         width: parent.width - 14 - 16
         spacing: 13
@@ -182,6 +182,7 @@ Item {
 
                 Label {
                     id: titleLabel
+                    anchors.left: parent.left
                     width: parent.width - (timeLabel.visible ? timeLabel.implicitWidth + Theme.space.s2 : 0)
                     text: card.showPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
                     style: Theme.text.headline
@@ -199,6 +200,7 @@ Item {
                 }
             }
             Label {
+                anchors.left: parent.left
                 width: Math.max(0, parent.width - 22)
                 visible: text !== ""
                 text: card.showPreviews ? card.sanitizeBody(card.body) : "Notification"

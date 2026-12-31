@@ -137,6 +137,10 @@ Only</source><translation>연락처만</translation></message>
     <message><source>Clear All</source><translation>모두 지우기</translation></message>
     <message><source>Edit Widgets</source><translation>위젯 편집</translation></message>
     <message><source>Done</source><translation>완료</translation></message>
+    <message><source>now</source><translation>지금</translation></message>
+    <message><source>%1m ago</source><translation>%1분 전</translation></message>
+    <message><source>%1h ago</source><translation>%1시간 전</translation></message>
+    <message><source>Yesterday</source><translation>어제</translation></message>
     <message><source>Calendar</source><translation>캘린더</translation></message>
     <message><source>Weather</source><translation>날씨</translation></message>
     <message><source>Reminders</source><translation>미리 알림</translation></message>

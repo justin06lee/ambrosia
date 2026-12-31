@@ -143,6 +143,10 @@ Only</source><translation>جهات الاتصال فقط</translation></message>
     <message><source>Clear All</source><translation>مسح الكل</translation></message>
     <message><source>Edit Widgets</source><translation>تحرير الأدوات</translation></message>
     <message><source>Done</source><translation>تم</translation></message>
+    <message><source>now</source><translation>الآن</translation></message>
+    <message><source>%1m ago</source><translation>منذ %1 د</translation></message>
+    <message><source>%1h ago</source><translation>منذ %1 س</translation></message>
+    <message><source>Yesterday</source><translation>أمس</translation></message>
     <message><source>Calendar</source><translation>التقويم</translation></message>
     <message><source>Weather</source><translation>الطقس</translation></message>
     <message><source>Reminders</source><translation>التذكيرات</translation></message>

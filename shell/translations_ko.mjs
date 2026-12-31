@@ -1,6 +1,8 @@
 // Generated from translations/ambrosia-shell_ko.ts by tools/build-translations.ts — do not edit by hand.
 export const ko = {
     "%1 seconds": "%1초",
+    "%1h ago": "%1시간 전",
+    "%1m ago": "%1분 전",
     "1 second": "1초",
     "4 Cities": "4개 도시",
     "About %1": "%1에 관하여",
@@ -165,6 +167,7 @@ export const ko = {
     "Not Playing": "재생 중 아님",
     "Notes": "메모",
     "Notification Center": "알림 센터",
+    "now": "지금",
     "Now Playing": "지금 재생 중",
     "Off": "끔",
     "OK": "확인",
@@ -270,6 +273,7 @@ export const ko = {
     "WIDGETS": "위젯",
     "Window": "윈도우",
     "World Clock": "세계 시계",
+    "Yesterday": "어제",
     "You can open this window by pressing\nCommand-Option-Escape.": "Command-Option-Escape를 눌러\n이 윈도우를 열 수 있습니다.",
     "You can't undo this action.": "이 동작은 취소할 수 없습니다.",
     "You will lose any unsaved changes.": "저장하지 않은 변경 사항은 유실됩니다.",

@@ -872,4 +872,26 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
         expect(overlayQml).not.toContain("Region { item: slot; radius: 12 }");
         expect(overlayQml).not.toContain("Region { item: helpPreviewMenu; radius: 12 }");
     });
+
+    test("Round AFG: NotificationCenter peek/blurArea/focusRing and Notifications banner match NotificationCard radius 19, localize Edit Widgets/ago(), and anchor for RTL", () => {
+        const cardQml = readFileSync(join(ROOT, "shell/NotificationCard.qml"), "utf8");
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        const bannersQml = readFileSync(join(ROOT, "shell/Notifications.qml"), "utf8");
+
+        expect(cardQml).toContain("radius: 19");
+        expect(ncQml).toContain("readonly property real corner: 19");
+        expect(ncQml).toContain("Region { item: card; radius: 19 }");
+        expect(ncQml).not.toContain("readonly property real corner: 22");
+        expect(ncQml).not.toContain("Region { item: card; radius: 22 }");
+        expect(bannersQml).toContain("Region { item: banner; radius: 19 }");
+        expect(bannersQml).not.toContain("Region { item: banner; radius: 22 }");
+
+        expect(ncQml).toContain('text: nc.editingWidgets ? Tr.t("Done") : Tr.t("Edit Widgets")');
+        expect(cardQml).toContain('Tr.t("now")');
+        expect(cardQml).toContain('Tr.fmt("%1m ago"');
+        expect(cardQml).toContain('Tr.t("Yesterday")');
+        expect(cardQml).toContain("Qt.locale().toString(then,");
+        expect(cardQml).toContain("anchors { left: parent.left; leftMargin: 14 }");
+        expect(cardQml).toContain("id: titleLabel\n                    anchors.left: parent.left");
+    });
 });
