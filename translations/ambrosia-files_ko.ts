@@ -31,7 +31,6 @@
     <message><source>Go</source><translation>이동</translation></message>
     <message><source>Window</source><translation>윈도우</translation></message>
     <message><source>Help</source><translation>도움말</translation></message>
-    <message><source>New Finder Window</source><translation>새 Files 윈도우</translation></message>
     <message><source>New Tab</source><translation>새로운 탭</translation></message>
     <message><source>New Folder</source><translation>새로운 폴더</translation></message>
     <message><source>New Folder with Selection</source><translation>선택 항목으로 새로운 폴더 생성</translation></message>
@@ -347,6 +346,114 @@
     <message>
         <source>Copy Row</source>
         <translation>행 복사</translation>
+    </message>
+    <message>
+        <source>New Folder with Selection (1 Item)</source>
+        <translation>선택 항목으로 새로운 폴더 생성(1개 항목)</translation>
+    </message>
+    <message>
+        <source>New Folder with Selection (%1 Items)</source>
+        <translation>선택 항목으로 새로운 폴더 생성(%1개 항목)</translation>
+    </message>
+    <message>
+        <source>Rename Items:</source>
+        <translation>항목 이름 변경:</translation>
+    </message>
+    <message>
+        <source>Replace Text</source>
+        <translation>텍스트 대치</translation>
+    </message>
+    <message>
+        <source>Add Text</source>
+        <translation>텍스트 추가</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>포맷</translation>
+    </message>
+    <message>
+        <source>Find:</source>
+        <translation>찾기:</translation>
+    </message>
+    <message>
+        <source>Replace with:</source>
+        <translation>대치할 내용:</translation>
+    </message>
+    <message>
+        <source>after name</source>
+        <translation>이름 뒤</translation>
+    </message>
+    <message>
+        <source>before name</source>
+        <translation>이름 앞</translation>
+    </message>
+    <message>
+        <source>Name Format:</source>
+        <translation>이름 포맷:</translation>
+    </message>
+    <message>
+        <source>Name and Index</source>
+        <translation>이름 및 인덱스</translation>
+    </message>
+    <message>
+        <source>Name and Counter</source>
+        <translation>이름 및 카운터</translation>
+    </message>
+    <message>
+        <source>Name and Date</source>
+        <translation>이름 및 날짜</translation>
+    </message>
+    <message>
+        <source>Custom Format:</source>
+        <translation>사용자 설정 포맷:</translation>
+    </message>
+    <message>
+        <source>Start numbers at:</source>
+        <translation>숫자 시작 번호:</translation>
+    </message>
+    <message>
+        <source>You must create a password. Files will use this password to encrypt “%1”.</source>
+        <translation>암호를 생성해야 합니다. 파일 앱에서 이 암호를 사용하여 ‘%1’을(를) 암호화합니다.</translation>
+    </message>
+    <message>
+        <source>Archive Utility Settings</source>
+        <translation>아카이브 유틸리티 설정</translation>
+    </message>
+    <message>
+        <source>Save expanded archives:</source>
+        <translation>압축 해제한 아카이브 저장 위치:</translation>
+    </message>
+    <message>
+        <source>Into Same Directory as Archive</source>
+        <translation>아카이브와 같은 디렉토리에</translation>
+    </message>
+    <message>
+        <source>Into Downloads</source>
+        <translation>다운로드에</translation>
+    </message>
+    <message>
+        <source>Into Desktop</source>
+        <translation>데스크탑에</translation>
+    </message>
+    <message>
+        <source>After expanding an archive:</source>
+        <translation>아카이브 압축 해제 후:</translation>
+    </message>
+    <message>
+        <source>Leave Archive Alone</source>
+        <translation>아카이브 그대로 두기</translation>
+    </message>
+    <message>
+        <source>Move Archive to Trash</source>
+        <translation>아카이브를 휴지통으로 이동</translation>
+    </message>
+    <message>
+        <source>Delete Archive</source>
+        <translation>아카이브 삭제</translation>
+    </message>
+    <message>
+        <source>Reveal expanded items in Files</source>
+        <translation>압축 해제한 항목을 파일에서 보기</translation>
     </message>
 </context>
 </TS>

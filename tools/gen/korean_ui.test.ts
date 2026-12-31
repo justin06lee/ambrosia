@@ -1222,19 +1222,16 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
                         const rhs = pm[1]!.trim();
                         const rootLit = rhs.match(/^"([^"]+)"$/);
                         if (!(top.isRootAppMenu && rootLit && APP_ROOT_MENUS.has(rootLit[1]!))) {
-                            // Files " Item)" / " Items)" will be cleaned in Round AHJ
-                            if (!(rel === "files/qml/MenuBar.qml" && rhs.includes(" Item)"))) {
-                                const stripped = rhs.replace(/qsTr\s*\(\s*"(?:[^"\\]|\\.)*"\s*\)/g, "QSTR");
-                                const lits = stripped.match(/"(?:[^"\\]|\\.)*"/g) || [];
-                                for (const lit of lits) {
-                                    const inner = lit.slice(1, -1);
-                                    if (!/[A-Za-z]{2,}/.test(inner) || /^(?:mailto:|https?:|file:|#)/.test(inner)) continue;
-                                    const esc = lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                                    if (new RegExp(`(?:===|!==|==|!=)\\s*${esc}`).test(stripped)) continue;
-                                    if (new RegExp(`${esc}\\s*(?:===|!==|==|!=)`).test(stripped)) continue;
-                                    violations.push(`${rel}:${i + 1} [${top.kind}] ${line.trim()}`);
-                                    break;
-                                }
+                            const stripped = rhs.replace(/qsTr\s*\(\s*"(?:[^"\\]|\\.)*"\s*\)/g, "QSTR");
+                            const lits = stripped.match(/"(?:[^"\\]|\\.)*"/g) || [];
+                            for (const lit of lits) {
+                                const inner = lit.slice(1, -1);
+                                if (!/[A-Za-z]{2,}/.test(inner) || /^(?:mailto:|https?:|file:|#)/.test(inner)) continue;
+                                const esc = lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                                if (new RegExp(`(?:===|!==|==|!=)\\s*${esc}`).test(stripped)) continue;
+                                if (new RegExp(`${esc}\\s*(?:===|!==|==|!=)`).test(stripped)) continue;
+                                violations.push(`${rel}:${i + 1} [${top.kind}] ${line.trim()}`);
+                                break;
                             }
                         }
                     }
@@ -1292,5 +1289,43 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const panes = readFileSync(join(ROOT, "settings/qml/Panes.qml"), "utf8");
         expect(panes).toContain('qsTr("Apple Account")');
         expect(panes).toContain('qsTr("Controls")');
+    });
+
+    test("Round AHJ: zero user-visible Finder branding leaks in reachable QML or translations, and ArchiveSettingsWindow/BulkRenameCard are localized", () => {
+        const reach = scanReachability(ROOT);
+        const qmls = Array.from(reach.reachableSet).filter((f) => f.endsWith(".qml")).sort();
+        const compatFiles = new Set([
+            "shell/ForceQuit.qml", // app.name === "Finder" internal app-identity match
+        ]);
+        const leaks: string[] = [];
+
+        for (const rel of qmls) {
+            if (compatFiles.has(rel)) continue;
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const code = lines[i]!.replace(/\/\/.*$/, "");
+                for (const m of code.matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
+                    const inner = m[1]!;
+                    if (/\bFinder\b/.test(inner)) {
+                        leaks.push(`${rel}:${i + 1} ${lines[i]!.trim()}`);
+                    }
+                }
+            }
+        }
+        for (const f of readdirSync(join(ROOT, "translations")).filter((x) => x.endsWith(".ts")).sort()) {
+            const lines = readFileSync(join(ROOT, "translations", f), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                if (/\bFinder\b/.test(lines[i]!)) {
+                    leaks.push(`translations/${f}:${i + 1} ${lines[i]!.trim()}`);
+                }
+            }
+        }
+        expect(leaks).toEqual([]);
+
+        const archive = readFileSync(join(ROOT, "files/qml/ArchiveSettingsWindow.qml"), "utf8");
+        expect(archive).toContain('qsTr("Archive Utility Settings")');
+        expect(archive).toContain('qsTr("Save expanded archives:")');
+        expect(archive).toContain('qsTr("Reveal expanded items in Files")');
+        expect(archive).not.toMatch(/^\s*x:\s*(?:28|50)\b/m);
     });
 });

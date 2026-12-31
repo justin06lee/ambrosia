@@ -36,12 +36,14 @@ Platform.MenuBar {
         }
         onAboutToHide: bar.finder.menusOpen = Math.max(0, bar.finder.menusOpen - 1)
         title: qsTr("File")
-        Platform.MenuItem { text: qsTr("New Finder Window"); shortcut: "Ctrl+N"; onTriggered: bar.finder.act("new", () => App.openWindow(Prefs.newWindowUrl)) }
+        Platform.MenuItem { text: qsTr("New Files Window"); shortcut: "Ctrl+N"; onTriggered: bar.finder.act("new", () => App.openWindow(Prefs.newWindowUrl)) }
         Platform.MenuItem { text: qsTr("New Tab"); shortcut: "Ctrl+T"; onTriggered: bar.finder.act("newTab", () => bar.finder.newTab()) }
         Platform.MenuItem { text: qsTr("New Folder"); shortcut: "Ctrl+Shift+N"; enabled: bar.finder.local; onTriggered: bar.finder.act("newFolder", bar.finder.newFolder) }
         Platform.MenuItem {
             text: bar.finder.hasSelection
-                ? (qsTr("New Folder with Selection") + " (" + bar.finder.selectedCount + (bar.finder.selectedCount === 1 ? " Item)" : " Items)"))
+                ? (bar.finder.selectedCount === 1
+                    ? qsTr("New Folder with Selection (1 Item)")
+                    : qsTr("New Folder with Selection (%1 Items)").arg(bar.finder.selectedCount))
                 : qsTr("New Folder with Selection")
             shortcut: "Meta+Ctrl+N"
             enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems && !bar.finder.inTrash

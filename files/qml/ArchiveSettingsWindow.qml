@@ -9,10 +9,10 @@ import Files
 PreferencesWindow {
     id: archiveSettings
 
-    title: "Archive Utility Settings"
+    title: qsTr("Archive Utility Settings")
     width: 377
     tabs: [
-        { title: "Archive Utility Settings", page: archivePage },
+        { title: qsTr("Archive Utility Settings"), page: archivePage },
     ]
 
     component Line: Text {
@@ -40,42 +40,45 @@ PreferencesWindow {
         Item {
             implicitHeight: 176
 
-            Line { x: 28; mid: 26; text: "Save expanded archives:" }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 26; text: qsTr("Save expanded archives:") }
             Pop {
-                x: 50
+                anchors.left: parent.left
+                anchors.leftMargin: 50
                 y: 41
                 width: 237.5
                 items: [
-                    { text: "Into Same Directory as Archive", value: "same" },
-                    { text: "Into Downloads", value: "downloads" },
-                    { text: "Into Desktop", value: "desktop" },
+                    { text: qsTr("Into Same Directory as Archive"), value: "same" },
+                    { text: qsTr("Into Downloads"), value: "downloads" },
+                    { text: qsTr("Into Desktop"), value: "desktop" },
                 ]
                 current: Prefs.archiveExpandInto
                 onChosen: (value) => Prefs.archiveExpandInto = value
             }
 
-            Line { x: 28; mid: 84; text: "After expanding an archive:" }
+            Line { anchors.left: parent.left; anchors.leftMargin: 28; mid: 84; text: qsTr("After expanding an archive:") }
             Pop {
-                x: 50
+                anchors.left: parent.left
+                anchors.leftMargin: 50
                 y: 99
                 width: 237.5
                 items: [
-                    { text: "Leave Archive Alone", value: "leave" },
-                    { text: "Move Archive to Trash", value: "trash" },
-                    { text: "Delete Archive", value: "delete" },
+                    { text: qsTr("Leave Archive Alone"), value: "leave" },
+                    { text: qsTr("Move Archive to Trash"), value: "trash" },
+                    { text: qsTr("Delete Archive"), value: "delete" },
                 ]
                 current: Prefs.archiveAfterExpand
                 onChosen: (value) => Prefs.archiveAfterExpand = value
             }
 
             PrefCheck {
-                x: 28
+                anchors.left: parent.left
+                anchors.leftMargin: 28
                 y: 138
                 box: 16
                 gap: 6
                 dark: archiveSettings.dark
                 front: archiveSettings.looksActive
-                text: "Reveal expanded items in Files"
+                text: qsTr("Reveal expanded items in Files")
                 checked: Prefs.archiveRevealExpanded
                 onToggled: Prefs.archiveRevealExpanded = !checked
             }

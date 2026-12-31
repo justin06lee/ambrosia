@@ -887,7 +887,7 @@ Ambrosia에서는 완전히 지원되지 않습니다.</translation></message>
     <message><source>Copy picture of selected area to clipboard</source><translation>선택한 영역의 그림을 클립보드에 복사</translation></message>
     <message><source>Screenshot and recording options</source><translation>스크린샷 및 기록 옵션</translation></message>
     <message><source>Show Spotlight search</source><translation>Spotlight 검색 보기</translation></message>
-    <message><source>Show Finder search window</source><translation>파일 검색 윈도우 보기</translation></message>
+    <message><source>Show Files search window</source><translation>파일 검색 윈도우 보기</translation></message>
     <message><source>Turn zoom on or off</source><translation>확대/축소 켜기 또는 끄기</translation></message>
     <message><source>Turn VoiceOver on or off</source><translation>VoiceOver 켜기 또는 끄기</translation></message>
     <message><source>Tile Window to Left of Screen</source><translation>윈도우를 화면 왼쪽으로 타일 정렬</translation></message>
