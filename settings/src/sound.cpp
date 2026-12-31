@@ -336,12 +336,14 @@ QString Sound::theme() const
 {
     const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     cfg->reparseConfiguration();
-    return cfg->group(QStringLiteral("Sounds")).readEntry("Theme", QStringLiteral("ocean"));
+    return cfg->group(QStringLiteral("Sounds")).readEntry("Theme", QStringLiteral("ambrosia"));
 }
 
 bool Sound::feedback() const
 {
-    return KSharedConfig::openConfig(QStringLiteral("plasmaparc"))->group(QStringLiteral("General")).readEntry("AudioFeedback", true);
+    const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("plasmaparc"));
+    cfg->reparseConfiguration();
+    return cfg->group(QStringLiteral("General")).readEntry("AudioFeedback", false);
 }
 
 void Sound::setDefaultOutput(const QString &name)

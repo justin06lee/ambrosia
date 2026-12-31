@@ -287,17 +287,18 @@ Singleton {
     //  - startupSound       → "service-login"
     //  - volumeFeedback     → "audio-volume-change" (plasmaparc AudioFeedback)
     //  - uiSoundEffects     → UI feedback effects (trash, screenshot, complete, power)
-    property bool volumeFeedback: true
+    property bool volumeFeedback: false
     readonly property var uiEffectSounds: ({
         "screen-capture": true,
         "trash-fill": true,
         "trash-empty": true,
         "complete": true,
         "power-plug": true,
+        "message-sent-email": true,
     })
     function parseVolumeFeedback(raw) {
         const m = String(raw || "").match(/^\s*AudioFeedback\s*=\s*(true|false)\s*$/mi);
-        return m ? (m[1].toLowerCase() === "true") : true;
+        return m ? (m[1].toLowerCase() === "true") : false;
     }
     FileView {
         id: plasmaPaRc
@@ -306,10 +307,10 @@ Singleton {
         printErrors: false
         onLoaded: {
             const raw = text();
-            session.volumeFeedback = (raw && raw.length <= (1 << 20)) ? session.parseVolumeFeedback(raw) : true;
+            session.volumeFeedback = (raw && raw.length <= (1 << 20)) ? session.parseVolumeFeedback(raw) : false;
         }
         onFileChanged: reload()
-        onLoadFailed: session.volumeFeedback = true
+        onLoadFailed: session.volumeFeedback = false
     }
     function sound(name) {
         if (name === "service-login" && !Settings.startupSound)

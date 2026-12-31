@@ -1,4 +1,8 @@
 import { expect, test } from "bun:test";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { alertSounds, sounds } from "../../design/sounds";
 import { RATE, SOUND_THEME, soundTheme, synthesize, wav } from "./targets/sounds";
 
@@ -145,4 +149,97 @@ test("the same recipe gives the same bytes", () => {
     if (typeof content !== "string") expect(Buffer.compare(Buffer.from(content), Buffer.from(again.files[path] as Uint8Array)), path).toBe(0);
   }
   expect(wav(new Float64Array([0, 1, -1])).length).toBe(44 + 12);
+});
+
+test("Round AFN: session/sound, Session.qml, and Sound backend enforce uiSoundEffects, startupSound, AudioFeedback, and refused event names", () => {
+  const root = resolve(import.meta.dir, "../..");
+  const script = join(root, "session/sound");
+  const tmp = mkdtempSync(join(tmpdir(), "ambrosia-afn-sound-"));
+  try {
+    const spyDir = join(tmp, "bin");
+    const logPath = join(tmp, "calls.log");
+    const dataDir = join(tmp, "share");
+    const stereoDir = join(dataDir, "sounds/ambrosia/stereo");
+    const sysCfg = join(tmp, "etc-xdg");
+    const userCfg = join(tmp, "user-cfg");
+    mkdirSync(spyDir, { recursive: true });
+    mkdirSync(stereoDir, { recursive: true });
+    mkdirSync(sysCfg, { recursive: true });
+    mkdirSync(join(userCfg, "ambrosia"), { recursive: true });
+
+    // Spy paplay logs every invocation instead of playing audio
+    const spy = join(spyDir, "paplay");
+    writeFileSync(spy, `#!/bin/sh\nprintf '%s\\n' "$*" >> "${logPath}"\n`);
+    chmodSync(spy, 0o755);
+
+    writeFileSync(join(dataDir, "sounds/ambrosia/index.theme"), "[Sound Theme]\nName=Ambrosia\nDirectories=stereo\n");
+    for (const ev of ["bell", "message-new-instant", "trash-fill", "trash-empty", "screen-capture", "complete", "complete-copy", "power-plug", "message-sent-email", "service-login", "desktop-login", "audio-volume-change"]) {
+      writeFileSync(join(stereoDir, `${ev}.wav`), "RIFF0000WAVE");
+    }
+    writeFileSync(join(sysCfg, "kdeglobals"), "[Sounds]\nTheme=ambrosia\n");
+    writeFileSync(join(sysCfg, "plasmaparc"), "[General]\nAudioFeedback=false\n");
+
+    const runSound = (ev: string) => {
+      writeFileSync(logPath, "");
+      const r = spawnSync("/bin/sh", [script, ev], {
+        encoding: "utf8",
+        env: {
+          PATH: `${spyDir}:/usr/bin:/bin`,
+          HOME: tmp,
+          XDG_CONFIG_HOME: userCfg,
+          XDG_CONFIG_DIRS: sysCfg,
+          XDG_DATA_HOME: join(tmp, "empty-data"),
+          XDG_DATA_DIRS: dataDir,
+        },
+      });
+      expect(r.status).toBe(0);
+      return readFileSync(logPath, "utf8").trim();
+    };
+
+    // 1. Fresh defaults: UI + startup + bell play; volume feedback is OFF (macOS default)
+    expect(runSound("trash-fill")).toContain("trash-fill.wav");
+    expect(runSound("service-login")).toContain("service-login.wav");
+    expect(runSound("bell")).toContain("bell.wav");
+    expect(runSound("audio-volume-change")).toBe("");
+
+    // 2. uiSoundEffects=false silences all UI effects (including message-sent-email & complete-copy) while leaving bell/alerts/startup active
+    writeFileSync(join(userCfg, "ambrosia/settings.json"), JSON.stringify({ uiSoundEffects: false, startupSound: true }));
+    for (const ev of ["trash-fill", "trash-empty", "screen-capture", "complete", "complete-copy", "power-plug", "message-sent-email"]) {
+      expect(runSound(ev), `uiSoundEffects=false should silence ${ev}`).toBe("");
+    }
+    expect(runSound("bell")).toContain("bell.wav");
+    expect(runSound("message-new-instant")).toContain("message-new-instant.wav");
+    expect(runSound("service-login")).toContain("service-login.wav");
+
+    // 3. startupSound=false silences service-login & desktop-login while UI/bell still play
+    writeFileSync(join(userCfg, "ambrosia/settings.json"), JSON.stringify({ uiSoundEffects: true, startupSound: false }));
+    expect(runSound("service-login")).toBe("");
+    expect(runSound("desktop-login")).toBe("");
+    expect(runSound("trash-fill")).toContain("trash-fill.wav");
+    expect(runSound("bell")).toContain("bell.wav");
+
+    // 4. User plasmaparc AudioFeedback=true enables audio-volume-change
+    writeFileSync(join(userCfg, "plasmaparc"), "[General]\nAudioFeedback=true\n");
+    expect(runSound("audio-volume-change")).toContain("audio-volume-change.wav");
+
+    // 5. Refused cases: path traversal, leading dash, corrupt settings.json, and [Sounds] Enable=false
+    for (const bad of ["../bell", "foo/bar", "-x", ".."]) {
+      expect(runSound(bad), `refused event ${bad}`).toBe("");
+    }
+    writeFileSync(join(userCfg, "ambrosia/settings.json"), "{corrupt json");
+    expect(runSound("trash-fill")).toContain("trash-fill.wav");
+    writeFileSync(join(userCfg, "kdeglobals"), "[Sounds]\nEnable=false\n");
+    expect(runSound("bell")).toBe("");
+    expect(runSound("trash-fill")).toBe("");
+
+    // 6. Session.qml & settings/src/sound.cpp align with macOS defaults
+    const sessionQml = readFileSync(join(root, "shell/Session.qml"), "utf8");
+    expect(sessionQml).toContain("property bool volumeFeedback: false");
+    expect(sessionQml).toContain('"message-sent-email": true');
+    const soundCpp = readFileSync(join(root, "settings/src/sound.cpp"), "utf8");
+    expect(soundCpp).toContain('readEntry("Theme", QStringLiteral("ambrosia"))');
+    expect(soundCpp).toContain('readEntry("AudioFeedback", false)');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

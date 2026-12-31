@@ -4968,7 +4968,7 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "site/server.ts"), "utf8").includes("const realPrefix = realpathSync(resolve(realRoot, prefix))"))
             missing.push("site/server.ts missing static-prefix symlink confinement");
         const sessionQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
-        if (!sessionQml.includes("onLoadFailed: session.volumeFeedback = true") || !sessionQml.includes('method !== "logoutAndShutdown"'))
+        if (!sessionQml.includes("onLoadFailed: session.volumeFeedback = false") || !sessionQml.includes('method !== "logoutAndShutdown"'))
             missing.push("shell/Session.qml missing fresh-install volumeFeedback default or shutdownCall allowlist");
         if (!readFileSync(join(ROOT, "shell/StageStrip.qml"), "utf8").includes("strip.screen.width - strip.implicitWidth - 12 + pt.x"))
             missing.push("shell/StageStrip.qml missing right-edge context menu screen coordinates");
