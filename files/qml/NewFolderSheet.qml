@@ -8,7 +8,7 @@ Item {
 
     property bool dark: Theme.dark
     property bool matchNib: false
-    property string headingText: "New Folder"
+    property string headingText: qsTr("New Folder")
     property string parentFolderName: matchNib ? "^0" : ""
     property string folderName: ""
     property string errorText: matchNib ? "Error Message" : ""
@@ -71,7 +71,7 @@ Item {
             x: 20; y: 46.5
             width: 280
             elide: Text.ElideRight
-            text: "Name of new folder inside \u201c" + root.parentFolderName + "\u201d:"
+            text: qsTr("Name of new folder inside “%1”:").arg(root.parentFolderName)
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -136,7 +136,7 @@ Item {
                 color: "transparent"; border.width: 2.5
                 border.color: root.dark ? "#286d9b" : "#97b7fb"
             }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; objectName: "newFolderCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
@@ -155,7 +155,7 @@ Item {
                 color: "transparent"; border.width: 2.5
                 border.color: root.dark ? "#286d9b" : "#97b7fb"
             }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Create"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createMa; objectName: "newFolderCreateBtn"; anchors.fill: parent; onClicked: root.submit() }
         }
     }

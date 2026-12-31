@@ -50,7 +50,7 @@ Rectangle {
 
         Text {
             x: 22; y: 0.5; height: 16
-            text: "Add To Sidebar"
+            text: qsTr("Add To Sidebar")
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13

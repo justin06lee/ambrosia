@@ -893,5 +893,55 @@
         <source>Change</source>
         <translation>변경</translation>
     </message>
+    <message><source>%1 snapshots</source><translation>스냅샷 %1개</translation></message>
+    <message><source>1 snapshot</source><translation>스냅샷 1개</translation></message>
+    <message><source>128-bit AES encryption (recommended)</source><translation>128비트 AES 암호화(권장)</translation></message>
+    <message><source>256-bit AES encryption (more secure, but slower)</source><translation>256비트 AES 암호화(더 안전하지만 느림)</translation></message>
+    <message><source>APFS (Case-sensitive)</source><translation>APFS(대소문자 구분)</translation></message>
+    <message><source>APFS (Case-sensitive, Encrypted)</source><translation>APFS(대소문자 구분, 암호화됨)</translation></message>
+    <message><source>APFS (Encrypted)</source><translation>APFS(암호화됨)</translation></message>
+    <message><source>APFS Snapshots</source><translation>APFS 스냅샷</translation></message>
+    <message><source>APFS volumes share storage space within their container.</source><translation>APFS 볼륨은 컨테이너 내에서 저장 공간을 공유합니다.</translation></message>
+    <message><source>Add</source><translation>추가</translation></message>
+    <message><source>Add APFS volume to %1?</source><translation>%1에 APFS 볼륨을 추가하시겠습니까?</translation></message>
+    <message><source>Add APFS volume to container?</source><translation>컨테이너에 APFS 볼륨을 추가하시겠습니까?</translation></message>
+    <message><source>Choose</source><translation>선택</translation></message>
+    <message><source>Converting “%1” to APFS</source><translation>“%1”을(를) APFS로 변환 중</translation></message>
+    <message><source>Converting “%1” to APFS is not supported on Linux.</source><translation>Linux에서는 “%1”의 APFS 변환이 지원되지 않습니다.</translation></message>
+    <message><source>DVD/CD master</source><translation>DVD/CD 마스터</translation></message>
+    <message><source>Data on “%1” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.</source><translation>“%1”의 데이터가 삭제되지만 복구 도구를 사용하면 여전히 접근할 수 있습니다. 지우기가 완료될 때까지 기기를 연결된 상태로 유지하십시오. 이 동작은 취소할 수 없습니다.</translation></message>
+    <message><source>Date Created</source><translation>생성일</translation></message>
+    <message><source>Deleting RAID set “%1”</source><translation>RAID 세트 “%1” 삭제 중</translation></message>
+    <message><source>Enter a password to unlock the disk “%1”.</source><translation>디스크 “%1”의 잠금을 해제하려면 암호를 입력하십시오.</translation></message>
+    <message><source>Erase “%1”?</source><translation>“%1”을(를) 지우시겠습니까?</translation></message>
+    <message><source>Erasing “%1” will permanently erase all data stored on it. Keep the device connected until the erase completes. You can’t undo this action.</source><translation>“%1”을(를) 지우면 저장된 모든 데이터가 영구적으로 삭제됩니다. 지우기가 완료될 때까지 기기를 연결된 상태로 유지하십시오. 이 동작은 취소할 수 없습니다.</translation></message>
+    <message><source>Fastest</source><translation>가장 빠름</translation></message>
+    <message><source>Kind</source><translation>종류</translation></message>
+    <message><source>Must be larger than current size.</source><translation>현재 크기보다 커야 합니다.</translation></message>
+    <message><source>Name</source><translation>이름</translation></message>
+    <message><source>New Size:</source><translation>새로운 크기:</translation></message>
+    <message><source>No snapshots on this volume</source><translation>이 볼륨에 스냅샷 없음</translation></message>
+    <message><source>Partition device “%1”?</source><translation>기기 “%1”을(를) 파티션하시겠습니까?</translation></message>
+    <message><source>Password cannot be empty.</source><translation>암호는 비워 둘 수 없습니다.</translation></message>
+    <message><source>Passwords do not match.</source><translation>암호가 일치하지 않습니다.</translation></message>
+    <message><source>Preparing to delete RAID set “%1”…</source><translation>RAID 세트 “%1” 삭제 준비 중…</translation></message>
+    <message><source>Resize</source><translation>크기 조절</translation></message>
+    <message><source>Restore to “%1”?</source><translation>“%1”(으)로 복원하시겠습니까?</translation></message>
+    <message><source>Save</source><translation>저장</translation></message>
+    <message><source>Security Options</source><translation>보안 옵션</translation></message>
+    <message><source>Size</source><translation>크기</translation></message>
+    <message><source>These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data.</source><translation>이 옵션은 복구 도구가 데이터에 접근하지 못하도록 선택한 디스크 또는 볼륨을 지우는 방법을 지정합니다.</translation></message>
+    <message><source>This option does not securely erase the files on the disk. A disk recovery application may be able to recover the files.</source><translation>이 옵션은 디스크의 파일을 안전하게 지우지 않습니다. 디스크 복구 앱이 파일을 복구할 수 있습니다.</translation></message>
+    <message><source>This option writes a single pass of zeros over the entire disk before formatting. Multi-pass random, DOE, and DoD overwrites are not available.</source><translation>이 옵션은 포맷하기 전에 전체 디스크에 0을 한 번 덮어씁니다. 다중 패스 무작위, DOE 및 DoD 덮어쓰기는 사용할 수 없습니다.</translation></message>
+    <message><source>This volume can’t be resized.</source><translation>이 볼륨의 크기는 조절할 수 없습니다.</translation></message>
+    <message><source>This volume has %1 used space.</source><translation>이 볼륨에서 %1의 공간이 사용 중입니다.</translation></message>
+    <message><source>Tidemark</source><translation>기준 표시</translation></message>
+    <message><source>Unlock</source><translation>잠금 해제</translation></message>
+    <message><source>Zero-fill</source><translation>0으로 채우기</translation></message>
+    <message><source>compressed</source><translation>압축됨</translation></message>
+    <message><source>none</source><translation>없음</translation></message>
+    <message><source>read-only</source><translation>읽기 전용</translation></message>
+    <message><source>read/write</source><translation>읽기/쓰기</translation></message>
+    <message><source>“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.</source><translation>“%1”의 내용이 지워지고 아래에서 선택한 볼륨의 데이터로 대치됩니다. 이 동작은 취소할 수 없습니다. “%1”(으)로 복원할 볼륨을 선택하십시오.</translation></message>
 </context>
 </TS>

@@ -15,11 +15,23 @@ Item {
     implicitHeight: 186
 
     property string sampleRate: "Auto"
-    property var sampleRateOptions: ["Auto", "44.100 kHz", "48.000 kHz"]
+    property var sampleRateOptions: [
+        { text: qsTr("Auto"), value: "Auto" },
+        { text: "44.100 kHz", value: "44.100 kHz" },
+        { text: "48.000 kHz", value: "48.000 kHz" }
+    ]
     property string sampleSize: "Auto"
-    property var sampleSizeOptions: ["Auto", "8-bit", "16-bit"]
+    property var sampleSizeOptions: [
+        { text: qsTr("Auto"), value: "Auto" },
+        { text: "8-bit", value: "8-bit" },
+        { text: "16-bit", value: "16-bit" }
+    ]
     property string channels: "Auto"
-    property var channelOptions: ["Auto", "Mono", "Stereo"]
+    property var channelOptions: [
+        { text: qsTr("Auto"), value: "Auto" },
+        { text: qsTr("Mono"), value: "Mono" },
+        { text: qsTr("Stereo"), value: "Stereo" }
+    ]
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -82,34 +94,34 @@ Item {
         clip: true
 
         // Sample Rate:
-        Text { x: 32; y: 24.5; width: 139; height: 16; text: "Sample Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 32; y: 24.5; width: 139; height: 16; text: qsTr("Sample Rate:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { objectName: "musicPcmSampleRatePopup"; x: 176; y: 20; width: 118.5; value: sheet.sampleRate; options: sheet.sampleRateOptions; onPicked: (v) => sheet.sampleRate = v }
 
         // Sample Size:
-        Text { x: 31; y: 64.5; width: 140; height: 16; text: "Sample Size:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 31; y: 64.5; width: 140; height: 16; text: qsTr("Sample Size:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { objectName: "musicPcmSampleSizePopup"; x: 176; y: 60; width: 118.5; value: sheet.sampleSize; options: sheet.sampleSizeOptions; onPicked: (v) => sheet.sampleSize = v }
 
         // Channels:
-        Text { x: 35; y: 105.5; width: 136; height: 16; text: "Channels:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 35; y: 105.5; width: 136; height: 16; text: qsTr("Channels:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { objectName: "musicPcmChannelsPopup"; x: 176; y: 101; width: 118.5; value: sheet.channels; options: sheet.channelOptions; onPicked: (v) => sheet.channels = v }
 
         // Bottom buttons
         Rectangle {
             x: 20; y: 144; width: 121.5; height: 24; radius: 7
             color: defA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -0.5; anchors.verticalCenterOffset: 0.5; text: "Default Settings"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -0.5; anchors.verticalCenterOffset: 0.5; text: qsTr("Default Settings"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: defA; anchors.fill: parent; onClicked: sheet.resetDefaults() }
         }
         Rectangle {
             x: 224; y: 144; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
             x: 298; y: 144; width: 66; height: 24; radius: 7
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {

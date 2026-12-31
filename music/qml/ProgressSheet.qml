@@ -137,7 +137,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Stop"
+                text: qsTr("Stop")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

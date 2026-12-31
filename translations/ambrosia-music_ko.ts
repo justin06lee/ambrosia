@@ -1016,5 +1016,59 @@
         <source>Correct song information that may have been stored as Unicode in an incorrect format.</source>
         <translation>잘못된 포맷의 유니코드로 저장되었을 수 있는 노래 정보를 수정합니다.</translation>
     </message>
+    <message><source>%1 errors</source><translation>오류 %1개</translation></message>
+    <message><source>1 error</source><translation>오류 1개</translation></message>
+    <message><source>Add a description for this playlist…</source><translation>이 플레이리스트에 대한 설명 추가…</translation></message>
+    <message><source>Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback.</source><translation>로컬 재생을 위한 노래 크로스페이드, 사운드 인핸서, 음량 자동 조절 및 오디오 음질 설정을 조절합니다.</translation></message>
+    <message><source>Album List Preview</source><translation>앨범 목록 미리보기</translation></message>
+    <message><source>Album list</source><translation>앨범 목록</translation></message>
+    <message><source>Apps</source><translation>앱</translation></message>
+    <message><source>Audiobooks</source><translation>오디오북</translation></message>
+    <message><source>Auto</source><translation>자동</translation></message>
+    <message><source>Automatically copy new purchases from “%1” for:</source><translation>“%1”의 새로운 구입 항목 자동 복사 대상:</translation></message>
+    <message><source>CD Insert Preview</source><translation>CD 커버 미리보기</translation></message>
+    <message><source>CD jewel case insert</source><translation>CD 케이스 커버</translation></message>
+    <message><source>Choose a song to begin</source><translation>시작할 노래 선택</translation></message>
+    <message><source>Choose a song to play</source><translation>재생할 노래 선택</translation></message>
+    <message><source>Choose where your Music Media folder lives, whether Music keeps imported tracks organized, and configure import encoding options.</source><translation>음악 미디어 폴더 위치, 가져온 트랙 자동 정리 여부 및 가져오기 인코딩 옵션을 설정합니다.</translation></message>
+    <message><source>Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists.</source><translation>음악 보관함 이름, 자동 다운로드, 별점 및 보관함 동기화 옵션을 구성합니다. 파일 ▸ 보관함을 사용하여 M3U/M3U8 플레이리스트를 가져오거나 내보낼 수 있습니다.</translation></message>
+    <message><source>Consolidate files</source><translation>파일 통합</translation></message>
+    <message><source>Control MiniPlayer and video floating window behavior, animated artwork, and dialog warnings.</source><translation>미니플레이어 및 비디오 플로팅 윈도우 동작, 움직이는 앨범 커버 및 대화상자 경고를 제어합니다.</translation></message>
+    <message><source>Copy all media files used by your library into the Media folder. Original files will remain in their current locations.</source><translation>보관함에서 사용하는 모든 미디어 파일을 미디어 폴더로 복사합니다. 원본 파일은 현재 위치에 그대로 유지됩니다.</translation></message>
+    <message><source>Do not warn me again</source><translation>다시 경고하지 않음</translation></message>
+    <message><source>Library Rescanned</source><translation>보관함 다시 스캔됨</translation></message>
+    <message><source>Loading Apple Music…</source><translation>Apple Music 로드 중…</translation></message>
+    <message><source>Mosaic</source><translation>모자이크</translation></message>
+    <message><source>Movies</source><translation>영화</translation></message>
+    <message><source>Multiline Label</source><translation>여러 줄 레이블</translation></message>
+    <message><source>Music</source><translation>음악</translation></message>
+    <message><source>My Library</source><translation>내 보관함</translation></message>
+    <message><source>Page Setup…</source><translation>페이지 설정…</translation></message>
+    <message><source>Place music, movies, and other media into folders inside your Media folder.</source><translation>음악, 영화 및 기타 미디어를 미디어 폴더 내부의 폴더에 정리합니다.</translation></message>
+    <message><source>Playlist Description</source><translation>플레이리스트 설명</translation></message>
+    <message><source>Playlist Name:</source><translation>플레이리스트 이름:</translation></message>
+    <message><source>Print:</source><translation>프린트:</translation></message>
+    <message><source>Prints a list of albums with artwork.</source><translation>앨범 커버와 함께 앨범 목록을 프린트합니다.</translation></message>
+    <message><source>Prints all songs in the current playlist.</source><translation>현재 플레이리스트의 모든 노래를 프린트합니다.</translation></message>
+    <message><source>Prints front and back jewel case inserts.</source><translation>CD 케이스 앞면 및 뒷면 커버를 프린트합니다.</translation></message>
+    <message><source>Prompt:</source><translation>입력:</translation></message>
+    <message><source>Reset Cache</source><translation>캐시 재설정</translation></message>
+    <message><source>Sample Size:</source><translation>샘플 크기:</translation></message>
+    <message><source>Save</source><translation>저장</translation></message>
+    <message><source>See the list below for details.</source><translation>자세한 내용은 아래 목록을 확인하십시오.</translation></message>
+    <message><source>Select an item:</source><translation>항목 선택:</translation></message>
+    <message><source>Sign In / Account</source><translation>로그인 / 계정</translation></message>
+    <message><source>Single cover</source><translation>단일 커버</translation></message>
+    <message><source>Smart Playlist Name:</source><translation>스마트 플레이리스트 이름:</translation></message>
+    <message><source>Some items could not be processed.</source><translation>일부 항목을 처리할 수 없습니다.</translation></message>
+    <message><source>Some tracks could not be imported.</source><translation>일부 트랙을 가져올 수 없습니다.</translation></message>
+    <message><source>Song List Preview</source><translation>노래 목록 미리보기</translation></message>
+    <message><source>Song list</source><translation>노래 목록</translation></message>
+    <message><source>Stop</source><translation>중단</translation></message>
+    <message><source>TV Shows</source><translation>TV 프로그램</translation></message>
+    <message><source>Text only</source><translation>텍스트만</translation></message>
+    <message><source>Theme:</source><translation>테마:</translation></message>
+    <message><source>Upgrade to iTunes Media organization</source><translation>미디어 폴더 구성으로 업그레이드</translation></message>
+    <message><source>total errors</source><translation>전체 오류</translation></message>
 </context>
 </TS>

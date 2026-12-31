@@ -15,7 +15,7 @@ Item {
     property url iconSource: "qrc:/qt/qml/Files/art/folder.svg"
     property alias cardItem: card
 
-    property string promptText: "Enter the name of the group you want to add:"
+    property string promptText: qsTr("Enter the name of the group you want to add:")
     property string valueText: ""
     onValueTextChanged: if (nameInput.text !== valueText) nameInput.text = valueText
     property bool isGroup: false
@@ -191,7 +191,7 @@ Item {
                 }
             }
             Text {
-                x: 18; y: 0; height: 14; text: "User"
+                x: 18; y: 0; height: 14; text: qsTr("User")
                 color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -211,7 +211,7 @@ Item {
                 }
             }
             Text {
-                x: 18; y: 0; height: 14; text: "Group"
+                x: 18; y: 0; height: 14; text: qsTr("Group")
                 color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -223,7 +223,7 @@ Item {
         Rectangle {
             x: 180; y: 63; width: 56; height: 20; radius: 5
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -232,7 +232,7 @@ Item {
             readonly property bool canOk: sheet.valueText.trim() !== ""
             x: 246; y: 63; width: 52; height: 20; radius: 5
             color: canOk ? (okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill) : sheet.disBtnFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; enabled: parent.canOk; onClicked: sheet.submit() }
         }
     }

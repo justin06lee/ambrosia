@@ -14,7 +14,7 @@ Item {
     implicitWidth: 352
     implicitHeight: 183
 
-    property string libraryName: "My Library"
+    property string libraryName: qsTr("My Library")
     property bool copyMusic: true
     property bool copyMovies: true
     property bool copyTvShows: true
@@ -40,7 +40,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name) {
-        libraryName = name && name.length > 0 ? name : "My Library";
+        libraryName = name && name.length > 0 ? name : qsTr("My Library");
         visible = true;
     }
 
@@ -143,7 +143,7 @@ Item {
             visible: !sheet.matchNib
             x: 20; y: 14; width: 312
             wrapMode: Text.WordWrap
-            text: "Automatically copy new purchases from “" + sheet.libraryName + "” for:"
+            text: qsTr("Automatically copy new purchases from “%1” for:").arg(sheet.libraryName)
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
@@ -154,19 +154,19 @@ Item {
         // Left column: Music, Movies, TV Shows
         CheckBoxRow {
             x: 41; y: 54; width: 95
-            label: "Music"
+            label: qsTr("Music")
             checked: sheet.copyMusic
             onToggled: sheet.copyMusic = !sheet.copyMusic
         }
         CheckBoxRow {
             x: 41; y: 76.5; width: 95
-            label: "Movies"
+            label: qsTr("Movies")
             checked: sheet.copyMovies
             onToggled: sheet.copyMovies = !sheet.copyMovies
         }
         CheckBoxRow {
             x: 41; y: 100.5; width: 110
-            label: "TV Shows"
+            label: qsTr("TV Shows")
             checked: sheet.copyTvShows
             onToggled: sheet.copyTvShows = !sheet.copyTvShows
         }
@@ -174,13 +174,13 @@ Item {
         // Right column: Audiobooks, Apps
         CheckBoxRow {
             x: 184.5; y: 53; width: 120
-            label: "Audiobooks"
+            label: qsTr("Audiobooks")
             checked: sheet.copyAudiobooks
             onToggled: sheet.copyAudiobooks = !sheet.copyAudiobooks
         }
         CheckBoxRow {
             x: 184.5; y: 77; width: 100
-            label: "Apps"
+            label: qsTr("Apps")
             checked: sheet.copyApps
             onToggled: sheet.copyApps = !sheet.copyApps
         }
@@ -192,7 +192,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -209,7 +209,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

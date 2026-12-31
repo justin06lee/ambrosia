@@ -219,7 +219,7 @@ Item {
                         key: "smart"
                         playlistId: modelData.id
                         iconName: "smart"
-                        label: modelData.name || "Smart Playlist"
+                        label: modelData.name || qsTr("Smart Playlist")
                     }
                 }
 

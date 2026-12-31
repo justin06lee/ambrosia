@@ -837,5 +837,58 @@ For help creating a good password, click the key.</source>
         <source>list view</source>
         <translation>목록 보기</translation>
     </message>
+    <message><source>%1 enclosed items in “%2” couldn’t be changed.</source><translation>“%2” 내부의 %1개 항목을 변경할 수 없습니다.</translation></message>
+    <message><source>1 enclosed item in “%1” couldn’t be changed.</source><translation>“%1” 내부의 1개 항목을 변경할 수 없습니다.</translation></message>
+    <message><source>A password is required to turn off encryption.</source><translation>암호화를 끄려면 암호가 필요합니다.</translation></message>
+    <message><source>Add To Sidebar</source><translation>사이드바에 추가</translation></message>
+    <message><source>Applying privileges to “%1”</source><translation>“%1”에 권한 적용 중</translation></message>
+    <message><source>Applying privileges to “^0”</source><translation>“^0”에 권한 적용 중</translation></message>
+    <message><source>Are you sure you want to burn the contents of “%1” to a disc?</source><translation>“%1”의 콘텐츠를 디스크에 구우시겠습니까?</translation></message>
+    <message><source>Are you sure you want to change the permissions of all items enclosed in “%1”?</source><translation>“%1” 내부의 모든 항목의 권한을 변경하시겠습니까?</translation></message>
+    <message><source>Burn</source><translation>굽기</translation></message>
+    <message><source>Burn Folder</source><translation>굽기 폴더</translation></message>
+    <message><source>Burn Speed:</source><translation>굽기 속도:</translation></message>
+    <message><source>CONTENTS</source><translation>콘텐츠</translation></message>
+    <message><source>CPGZ archive</source><translation>CPGZ 압축 파일</translation></message>
+    <message><source>CPIO archive</source><translation>CPIO 압축 파일</translation></message>
+    <message><source>Choose a password for the archive.</source><translation>압축 파일의 암호를 선택하십시오.</translation></message>
+    <message><source>Compression format:</source><translation>압축 포맷:</translation></message>
+    <message><source>Contains “%1”</source><translation>“%1” 포함</translation></message>
+    <message><source>Content</source><translation>콘텐츠</translation></message>
+    <message><source>Copied Live Text</source><translation>라이브 텍스트 복사됨</translation></message>
+    <message><source>Copied Subject</source><translation>피사체 복사됨</translation></message>
+    <message><source>Create</source><translation>생성</translation></message>
+    <message><source>Disc Name:</source><translation>디스크 이름:</translation></message>
+    <message><source>Encrypt with password</source><translation>암호로 암호화</translation></message>
+    <message><source>Enter the name of the group you want to add:</source><translation>추가할 그룹의 이름을 입력하십시오:</translation></message>
+    <message><source>Filenames</source><translation>파일 이름</translation></message>
+    <message><source>Go to Folder</source><translation>폴더로 이동</translation></message>
+    <message><source>Go to:</source><translation>이동:</translation></message>
+    <message><source>Group</source><translation>그룹</translation></message>
+    <message><source>Last modified %1</source><translation>최근 수정일 %1</translation></message>
+    <message><source>Last opened</source><translation>최근 열어본 날짜</translation></message>
+    <message><source>Live Text</source><translation>라이브 텍스트</translation></message>
+    <message><source>Maximum Possible (8×)</source><translation>가능한 최대 속도(8×)</translation></message>
+    <message><source>NAME</source><translation>이름</translation></message>
+    <message><source>Name Contains “%1”</source><translation>이름에 “%1” 포함</translation></message>
+    <message><source>Name of new folder inside “%1”:</source><translation>“%1” 내부의 새 폴더 이름:</translation></message>
+    <message><source>No Text Found</source><translation>텍스트를 찾을 수 없음</translation></message>
+    <message><source>OK</source><translation>확인</translation></message>
+    <message><source>Other…</source><translation>기타…</translation></message>
+    <message><source>Password:</source><translation>암호:</translation></message>
+    <message><source>Paused</source><translation>일시 정지됨</translation></message>
+    <message><source>Playing</source><translation>재생 중</translation></message>
+    <message><source>Please enter the password for “%1”.</source><translation>“%1”의 암호를 입력하십시오.</translation></message>
+    <message><source>Save Burn Folder To:</source><translation>굽기 폴더 저장 위치:</translation></message>
+    <message><source>Search for:</source><translation>검색 대상:</translation></message>
+    <message><source>Searching</source><translation>검색 중</translation></message>
+    <message><source>Searching “%1”</source><translation>“%1” 검색 중</translation></message>
+    <message><source>Some permissions couldn’t be applied.</source><translation>일부 권한을 적용할 수 없습니다.</translation></message>
+    <message><source>Subject Failed</source><translation>피사체 추출 실패</translation></message>
+    <message><source>This action can’t be undone.</source><translation>이 동작은 취소할 수 없습니다.</translation></message>
+    <message><source>Turn Off Encryption</source><translation>암호화 끄기</translation></message>
+    <message><source>User</source><translation>사용자</translation></message>
+    <message><source>Zip archive</source><translation>Zip 압축 파일</translation></message>
+    <message><source>Zstandard archive (.tar.zst)</source><translation>Zstandard 압축 파일(.tar.zst)</translation></message>
 </context>
 </TS>

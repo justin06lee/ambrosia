@@ -14,7 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool embedded: false
-    property string label: "Search for:"
+    property string label: qsTr("Search for:")
     property var suggestions: []
     property bool showSuggestions: false
     property alias text: input.text

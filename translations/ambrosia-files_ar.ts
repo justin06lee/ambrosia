@@ -837,5 +837,58 @@ For help creating a good password, click the key.</source>
         <source>list view</source>
         <translation>عرض القائمة</translation>
     </message>
+    <message><source>%1 enclosed items in “%2” couldn’t be changed.</source><translation>تعذر تغيير %1 من العناصر الموجودة داخل “%2”.</translation></message>
+    <message><source>1 enclosed item in “%1” couldn’t be changed.</source><translation>تعذر تغيير عنصر واحد موجود داخل “%1”.</translation></message>
+    <message><source>A password is required to turn off encryption.</source><translation>يلزم إدخال كلمة سر لإيقاف التشفير.</translation></message>
+    <message><source>Add To Sidebar</source><translation>إضافة إلى الشريط الجانبي</translation></message>
+    <message><source>Applying privileges to “%1”</source><translation>جارٍ تطبيق الصلاحيات على “%1”</translation></message>
+    <message><source>Applying privileges to “^0”</source><translation>جارٍ تطبيق الصلاحيات على “^0”</translation></message>
+    <message><source>Are you sure you want to burn the contents of “%1” to a disc?</source><translation>هل أنت متأكد من أنك تريد نسخ محتويات “%1” على قرص؟</translation></message>
+    <message><source>Are you sure you want to change the permissions of all items enclosed in “%1”?</source><translation>هل أنت متأكد من أنك تريد تغيير أذونات جميع العناصر الموجودة داخل “%1”؟</translation></message>
+    <message><source>Burn</source><translation>نسخ</translation></message>
+    <message><source>Burn Folder</source><translation>مجلد النسخ</translation></message>
+    <message><source>Burn Speed:</source><translation>سرعة النسخ:</translation></message>
+    <message><source>CONTENTS</source><translation>المحتوى</translation></message>
+    <message><source>CPGZ archive</source><translation>أرشيف CPGZ</translation></message>
+    <message><source>CPIO archive</source><translation>أرشيف CPIO</translation></message>
+    <message><source>Choose a password for the archive.</source><translation>اختر كلمة سر للأرشيف.</translation></message>
+    <message><source>Compression format:</source><translation>تنسيق الضغط:</translation></message>
+    <message><source>Contains “%1”</source><translation>يحتوي على “%1”</translation></message>
+    <message><source>Content</source><translation>المحتوى</translation></message>
+    <message><source>Copied Live Text</source><translation>تم نسخ النص الحي</translation></message>
+    <message><source>Copied Subject</source><translation>تم نسخ العنصر</translation></message>
+    <message><source>Create</source><translation>إنشاء</translation></message>
+    <message><source>Disc Name:</source><translation>اسم القرص:</translation></message>
+    <message><source>Encrypt with password</source><translation>التشفير بكلمة سر</translation></message>
+    <message><source>Enter the name of the group you want to add:</source><translation>أدخل اسم المجموعة التي تريد إضافتها:</translation></message>
+    <message><source>Filenames</source><translation>أسماء الملفات</translation></message>
+    <message><source>Go to Folder</source><translation>الانتقال إلى مجلد</translation></message>
+    <message><source>Go to:</source><translation>الانتقال إلى:</translation></message>
+    <message><source>Group</source><translation>مجموعة</translation></message>
+    <message><source>Last modified %1</source><translation>آخر تعديل %1</translation></message>
+    <message><source>Last opened</source><translation>آخر فتح</translation></message>
+    <message><source>Live Text</source><translation>النص الحي</translation></message>
+    <message><source>Maximum Possible (8×)</source><translation>أقصى سرعة ممكنة (8×)</translation></message>
+    <message><source>NAME</source><translation>الاسم</translation></message>
+    <message><source>Name Contains “%1”</source><translation>الاسم يحتوي على “%1”</translation></message>
+    <message><source>Name of new folder inside “%1”:</source><translation>اسم المجلد الجديد داخل “%1”:</translation></message>
+    <message><source>No Text Found</source><translation>لم يتم العثور على نص</translation></message>
+    <message><source>OK</source><translation>موافق</translation></message>
+    <message><source>Other…</source><translation>أخرى…</translation></message>
+    <message><source>Password:</source><translation>كلمة السر:</translation></message>
+    <message><source>Paused</source><translation>متوقف مؤقتًا</translation></message>
+    <message><source>Playing</source><translation>قيد التشغيل</translation></message>
+    <message><source>Please enter the password for “%1”.</source><translation>يرجى إدخال كلمة السر لـ “%1”.</translation></message>
+    <message><source>Save Burn Folder To:</source><translation>حفظ مجلد النسخ في:</translation></message>
+    <message><source>Search for:</source><translation>البحث عن:</translation></message>
+    <message><source>Searching</source><translation>جارٍ البحث</translation></message>
+    <message><source>Searching “%1”</source><translation>جارٍ البحث في “%1”</translation></message>
+    <message><source>Some permissions couldn’t be applied.</source><translation>تعذر تطبيق بعض الأذونات.</translation></message>
+    <message><source>Subject Failed</source><translation>فشل نسخ العنصر</translation></message>
+    <message><source>This action can’t be undone.</source><translation>لا يمكن التراجع عن هذا الإجراء.</translation></message>
+    <message><source>Turn Off Encryption</source><translation>إيقاف التشفير</translation></message>
+    <message><source>User</source><translation>مستخدم</translation></message>
+    <message><source>Zip archive</source><translation>أرشيف Zip</translation></message>
+    <message><source>Zstandard archive (.tar.zst)</source><translation>أرشيف Zstandard (.tar.zst)</translation></message>
 </context>
 </TS>

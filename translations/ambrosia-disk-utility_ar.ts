@@ -893,5 +893,55 @@
         <source>Change</source>
         <translation>تغيير</translation>
     </message>
+    <message><source>%1 snapshots</source><translation>%1 من اللقطات</translation></message>
+    <message><source>1 snapshot</source><translation>لقطة واحدة</translation></message>
+    <message><source>128-bit AES encryption (recommended)</source><translation>تشفير AES ‏128-بت (موصى به)</translation></message>
+    <message><source>256-bit AES encryption (more secure, but slower)</source><translation>تشفير AES ‏256-بت (أكثر أمانًا ولكنه أبطأ)</translation></message>
+    <message><source>APFS (Case-sensitive)</source><translation>APFS (حساس لحالة الأحرف)</translation></message>
+    <message><source>APFS (Case-sensitive, Encrypted)</source><translation>APFS (حساس لحالة الأحرف، مشفر)</translation></message>
+    <message><source>APFS (Encrypted)</source><translation>APFS (مشفر)</translation></message>
+    <message><source>APFS Snapshots</source><translation>لقطات APFS</translation></message>
+    <message><source>APFS volumes share storage space within their container.</source><translation>تتشارك وحدات تخزين APFS مساحة التخزين داخل الحاوية الخاصة بها.</translation></message>
+    <message><source>Add</source><translation>إضافة</translation></message>
+    <message><source>Add APFS volume to %1?</source><translation>هل تريد إضافة وحدة تخزين APFS إلى %1؟</translation></message>
+    <message><source>Add APFS volume to container?</source><translation>هل تريد إضافة وحدة تخزين APFS إلى الحاوية؟</translation></message>
+    <message><source>Choose</source><translation>اختيار</translation></message>
+    <message><source>Converting “%1” to APFS</source><translation>جارٍ تحويل “%1” إلى APFS</translation></message>
+    <message><source>Converting “%1” to APFS is not supported on Linux.</source><translation>تحويل “%1” إلى APFS غير مدعوم على Linux.</translation></message>
+    <message><source>DVD/CD master</source><translation>قرص DVD/CD رئيسي</translation></message>
+    <message><source>Data on “%1” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.</source><translation>سيتم حذف البيانات الموجودة على “%1”، ولكن قد يظل الوصول إليها ممكنًا باستخدام أدوات الاسترداد. أبقِ الجهاز متصلاً حتى يكتمل المسح. لا يمكن التراجع عن هذا الإجراء.</translation></message>
+    <message><source>Date Created</source><translation>تاريخ الإنشاء</translation></message>
+    <message><source>Deleting RAID set “%1”</source><translation>جارٍ حذف مجموعة RAID “%1”</translation></message>
+    <message><source>Enter a password to unlock the disk “%1”.</source><translation>أدخل كلمة سر لفتح قفل القرص “%1”.</translation></message>
+    <message><source>Erase “%1”?</source><translation>هل تريد مسح “%1”؟</translation></message>
+    <message><source>Erasing “%1” will permanently erase all data stored on it. Keep the device connected until the erase completes. You can’t undo this action.</source><translation>سيؤدي مسح “%1” إلى مسح جميع البيانات المخزنة عليه نهائيًا. أبقِ الجهاز متصلاً حتى يكتمل المسح. لا يمكن التراجع عن هذا الإجراء.</translation></message>
+    <message><source>Fastest</source><translation>الأسرع</translation></message>
+    <message><source>Kind</source><translation>النوع</translation></message>
+    <message><source>Must be larger than current size.</source><translation>يجب أن يكون أكبر من الحجم الحالي.</translation></message>
+    <message><source>Name</source><translation>الاسم</translation></message>
+    <message><source>New Size:</source><translation>الحجم الجديد:</translation></message>
+    <message><source>No snapshots on this volume</source><translation>لا توجد لقطات على وحدة التخزين هذه</translation></message>
+    <message><source>Partition device “%1”?</source><translation>هل تريد تقسيم الجهاز “%1”؟</translation></message>
+    <message><source>Password cannot be empty.</source><translation>لا يمكن أن تكون كلمة السر فارغة.</translation></message>
+    <message><source>Passwords do not match.</source><translation>كلمتا السر غير متطابقتين.</translation></message>
+    <message><source>Preparing to delete RAID set “%1”…</source><translation>جارٍ التحضير لحذف مجموعة RAID “%1”…</translation></message>
+    <message><source>Resize</source><translation>تغيير الحجم</translation></message>
+    <message><source>Restore to “%1”?</source><translation>هل تريد الاستعادة إلى “%1”؟</translation></message>
+    <message><source>Save</source><translation>حفظ</translation></message>
+    <message><source>Security Options</source><translation>خيارات الأمان</translation></message>
+    <message><source>Size</source><translation>الحجم</translation></message>
+    <message><source>These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data.</source><translation>تحدد هذه الخيارات كيفية مسح القرص أو وحدة التخزين المحددة لمنع أدوات الاسترداد من الوصول إلى البيانات.</translation></message>
+    <message><source>This option does not securely erase the files on the disk. A disk recovery application may be able to recover the files.</source><translation>لا يقوم هذا الخيار بمسح الملفات الموجودة على القرص بشكل آمن. قد يتمكن تطبيق استرداد الأقراص من استرداد الملفات.</translation></message>
+    <message><source>This option writes a single pass of zeros over the entire disk before formatting. Multi-pass random, DOE, and DoD overwrites are not available.</source><translation>يقوم هذا الخيار بكتابة تمريرة واحدة من الأصفار على القرص بالكامل قبل التهيئة. الكتابة المتعددة العشوائية وDOE وDoD غير متوفرة.</translation></message>
+    <message><source>This volume can’t be resized.</source><translation>لا يمكن تغيير حجم وحدة التخزين هذه.</translation></message>
+    <message><source>This volume has %1 used space.</source><translation>تحتوي وحدة التخزين هذه على %1 من المساحة المستخدمة.</translation></message>
+    <message><source>Tidemark</source><translation>العلامة المرجعية</translation></message>
+    <message><source>Unlock</source><translation>فتح القفل</translation></message>
+    <message><source>Zero-fill</source><translation>ملء بالأصفار</translation></message>
+    <message><source>compressed</source><translation>مضغوط</translation></message>
+    <message><source>none</source><translation>لا شيء</translation></message>
+    <message><source>read-only</source><translation>للقراءة فقط</translation></message>
+    <message><source>read/write</source><translation>قراءة/كتابة</translation></message>
+    <message><source>“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.</source><translation>سيتم مسح “%1” واستبداله ببيانات وحدة التخزين المحددة أدناه. لا يمكن التراجع عن هذا الإجراء. اختر وحدة التخزين التي تريد استعادتها إلى “%1”.</translation></message>
 </context>
 </TS>

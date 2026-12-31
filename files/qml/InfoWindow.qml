@@ -44,8 +44,8 @@ Window {
         onApplyPrivilegesFinished: (updated, failed) => {
             if (failed > 0) {
                 win.applyErrorText = failed === 1
-                    ? "1 enclosed item in “" + info.name + "” couldn’t be changed."
-                    : (failed + " enclosed items in “" + info.name + "” couldn’t be changed.");
+                    ? qsTr("1 enclosed item in “%1” couldn’t be changed.").arg(info.name)
+                    : qsTr("%1 enclosed items in “%2” couldn’t be changed.").arg(failed).arg(info.name);
                 win.applyErrorOpen = true;
             }
         }
@@ -975,26 +975,26 @@ Window {
                         wrapMode: Text.WordWrap
                         font.pixelSize: 12
                         font.weight: 600
-                        text: "Are you sure you want to change the permissions of all items enclosed in “" + info.name + "”?"
+                        text: qsTr("Are you sure you want to change the permissions of all items enclosed in “%1”?").arg(info.name)
                     }
                     Label {
                         width: parent.width
                         wrapMode: Text.WordWrap
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
-                        text: "This action can’t be undone."
+                        text: qsTr("This action can’t be undone.")
                     }
                     Row {
                         anchors.right: parent.right
                         spacing: 8
                         PushButton {
                             objectName: "applyCancelBtn"
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             onClicked: win.applyConfirmOpen = false
                         }
                         PushButton {
                             objectName: "applyOkBtn"
-                            text: "OK"
+                            text: qsTr("OK")
                             primary: true
                             onClicked: {
                                 win.applyConfirmOpen = false;
@@ -1033,7 +1033,7 @@ Window {
                         wrapMode: Text.WordWrap
                         font.pixelSize: 12
                         font.weight: 600
-                        text: "Some permissions couldn’t be applied."
+                        text: qsTr("Some permissions couldn’t be applied.")
                     }
                     Label {
                         objectName: "applyErrorDetail"
@@ -1047,7 +1047,7 @@ Window {
                         anchors.right: parent.right
                         PushButton {
                             objectName: "applyErrorOkBtn"
-                            text: "OK"
+                            text: qsTr("OK")
                             primary: true
                             onClicked: win.applyErrorOpen = false
                         }
@@ -1076,7 +1076,7 @@ Window {
         InfoWindowApplyPrivilegesSheet {
             id: applyPrivsSheet
             dark: Theme.dark
-            statusText: "Applying privileges to “" + info.name + "”"
+            statusText: qsTr("Applying privileges to “%1”").arg(info.name)
             progress: info.applyProgress
             onCancelClicked: info.cancelApplyToEnclosed()
         }

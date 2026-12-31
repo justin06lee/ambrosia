@@ -15,7 +15,7 @@ Item {
     property alias cardItem: card
     implicitWidth: 553
     implicitHeight: 390
-    property string heading: "Playlist Description"
+    property string heading: qsTr("Playlist Description")
     property string descriptionText: ""
     signal saved(string description)
 
@@ -28,7 +28,7 @@ Item {
     readonly property color placeholderInk: dark ? "#898989" : "#adadad"
 
     function open(titleText, currentDesc) {
-        heading = titleText || "Playlist Description";
+        heading = titleText || qsTr("Playlist Description");
         descriptionText = currentDesc || "";
         descEdit.text = descriptionText;
         visible = true;
@@ -123,7 +123,7 @@ Item {
                 Text {
                     visible: descEdit.text.length === 0 && sheet.activeControls && !sheet.matchNib
                     x: 2; y: 2
-                    text: "Add a description for this playlist…"
+                    text: qsTr("Add a description for this playlist…")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.variableAxes: ({ opsz: 13 })
@@ -174,7 +174,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -191,7 +191,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })

@@ -16,7 +16,7 @@ Item {
     implicitWidth: 360
     implicitHeight: 103
 
-    property string promptLabel: "Prompt:"
+    property string promptLabel: qsTr("Prompt:")
     property string valueText: ""
     property var onAccept: null
 
@@ -31,7 +31,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(label, initial, cb) {
-        promptLabel = label || "Prompt:";
+        promptLabel = label || qsTr("Prompt:");
         valueText = initial || "";
         onAccept = cb || null;
         visible = true;
@@ -188,7 +188,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -226,7 +226,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

@@ -13,7 +13,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string raidName: "Disk"
+    property string raidName: qsTr("Disk")
     property real progress: 0.0
     property bool showDetails: false
     property string detailsText: ""
@@ -29,10 +29,10 @@ Item {
     readonly property color chevronInk: dark ? "#888888" : "#999999"
 
     function open(name, cb) {
-        raidName = name || "Disk";
+        raidName = name || qsTr("Disk");
         progress = 0.0;
         showDetails = false;
-        detailsText = "Preparing to delete RAID set \"" + raidName + "\"…";
+        detailsText = qsTr("Preparing to delete RAID set “%1”…").arg(raidName);
         onCancel = cb || null;
         visible = true;
     }
@@ -97,7 +97,7 @@ Item {
             y: 20
             width: 368
             height: 16
-            text: "Deleting RAID set \"" + sheet.raidName + "\""
+            text: qsTr("Deleting RAID set “%1”").arg(sheet.raidName)
             textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
@@ -186,7 +186,7 @@ Item {
                 x: 23
                 y: 0
                 height: 14
-                text: sheet.showDetails ? "Hide Details" : "Show Details"
+                text: sheet.showDetails ? qsTr("Hide Details") : qsTr("Show Details")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -246,7 +246,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

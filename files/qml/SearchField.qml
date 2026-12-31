@@ -13,8 +13,8 @@ Item {
     required property var finder
     readonly property string typed: finder.searchText.trim()
     readonly property var suggestions: finder.searchToken || typed === "" ? [] : [
-        { header: "Filenames", text: "Name Contains “" + typed + "”", mode: "name" },
-        { header: "Content", text: "Contains “" + typed + "”", mode: "content" },
+        { header: qsTr("Filenames"), text: qsTr("Name Contains “%1”").arg(typed), mode: "name" },
+        { header: qsTr("Content"), text: qsTr("Contains “%1”").arg(typed), mode: "content" },
     ]
     property bool suggesting: false
     property int lit: -1
@@ -78,7 +78,7 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
-                text: field.finder.searchToken?.mode === "content" ? "CONTENTS" : "NAME"
+                text: field.finder.searchToken?.mode === "content" ? qsTr("CONTENTS") : qsTr("NAME")
                 style: Theme.text.caption
                 font.pixelSize: 10
                 font.weight: 700

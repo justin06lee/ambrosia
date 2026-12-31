@@ -253,9 +253,10 @@ Item {
 
             Label {
                 visible: input.text.length === 0
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Go to Folder"
+                text: qsTr("Go to Folder")
                 font.pixelSize: 15
                 color: Theme.color.label.tertiary
             }
@@ -301,9 +302,10 @@ Item {
 
         // "Go to:" section label.
         Label {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 49.5
-            text: "Go to:"
+            text: qsTr("Go to:")
             font.pixelSize: 12
             font.weight: 600
             color: Theme.dark ? "#686765" : "#c5c5c5"
@@ -322,7 +324,8 @@ Item {
 
             Row {
                 id: crumbRow
-                x: 7.5
+                anchors.left: parent.left
+                anchors.leftMargin: 7.5
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 Repeater {

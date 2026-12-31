@@ -22,7 +22,7 @@ Item {
         target: preview.finder
         function onShownRevisionChanged() { fileInfo.refresh() }
     }
-    readonly property var dates: [["Created", times.created], ["Modified", times.modified], ["Last opened", times.opened]]
+    readonly property var dates: [[qsTr("Created"), times.created], [qsTr("Modified"), times.modified], [qsTr("Last opened"), times.opened]]
     // Only while the pane shows in Gallery view (Icon/List keep their own inline
     // RenameField, avoiding focus conflict).
     readonly property bool renaming: finder.view === "gallery" && finder.previewShown && one && finder.renaming && finder.editing.toString() === (info.url ?? "").toString()
@@ -102,7 +102,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             style: nameStyle
-            text: preview.finder.title || "Files"
+            text: preview.finder.title || qsTr("Files")
             elide: Text.ElideMiddle
         }
         Label {
@@ -112,7 +112,7 @@ Item {
             color: Theme.color.label.secondary
             text: {
                 const n = preview.finder.model ? preview.finder.model.count : 0;
-                return n === 1 ? "1 item" : (n + " items");
+                return n === 1 ? qsTr("1 item") : qsTr("%1 items").arg(n);
             }
         }
     }
@@ -213,7 +213,7 @@ Item {
                 width: preview.width - x - 12
                 style: nameStyle
                 color: Finder.previewPrimaryInk
-                text: preview.one ? (preview.info.displayName || preview.info.name || "") : preview.finder.selectedCount + " items"
+                text: preview.one ? (preview.info.displayName || preview.info.name || "") : qsTr("%1 items").arg(preview.finder.selectedCount)
                 elide: Text.ElideMiddle
             }
             Loader {

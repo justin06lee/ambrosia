@@ -14,8 +14,8 @@ Item {
     property real cardRadius: 16
     property alias cardItem: card
 
-    property string diskName: "Disk"
-    property string headingText: "Converting \"" + diskName + "\" to APFS"
+    property string diskName: qsTr("Disk")
+    property string headingText: qsTr("Converting “%1” to APFS").arg(diskName)
     property real progress: 0
     property bool detailsOpen: false
     property bool finished: false
@@ -35,12 +35,12 @@ Item {
     readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
 
     function start(name) {
-        diskName = name || "Disk";
+        diskName = name || qsTr("Disk");
         progress = 0;
         detailsOpen = false;
         finished = true;
         logLines = [
-            "Converting \"" + diskName + "\" to APFS is not supported on Linux."
+            qsTr("Converting “%1” to APFS is not supported on Linux.").arg(diskName)
         ];
         visible = true;
     }
@@ -179,7 +179,7 @@ Item {
                 x: 23
                 y: 0
                 height: 14
-                text: sheet.detailsOpen ? "Hide Details" : "Show Details"
+                text: sheet.detailsOpen ? qsTr("Hide Details") : qsTr("Show Details")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -246,7 +246,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.finished ? "Done" : "Cancel"
+                text: sheet.finished ? qsTr("Done") : qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

@@ -98,12 +98,12 @@ Rectangle {
 
     function askAddVolume(icon, formats, then) {
         sheets.icon = icon;
-        sheets.title = "Add APFS volume to container?";
-        sheets.detail = "APFS volumes share storage space within their container.";
+        sheets.title = qsTr("Add APFS volume to container?");
+        sheets.detail = qsTr("APFS volumes share storage space within their container.");
         sheets.addVolFormats = formats && formats.length > 0 ? formats : [
             { text: "APFS", value: "apfs" },
-            { text: "APFS (Encrypted)", value: "apfs-enc" },
-            { text: "APFS (Case-sensitive)", value: "apfs-cs" },
+            { text: qsTr("APFS (Encrypted)"), value: "apfs-enc" },
+            { text: qsTr("APFS (Case-sensitive)"), value: "apfs-cs" },
             { text: "Btrfs", value: "btrfs" },
             { text: "ext4", value: "ext4" }
         ];
@@ -120,8 +120,8 @@ Rectangle {
     }
     function askRestore(icon, name, sources, then) {
         sheets.icon = icon;
-        sheets.title = "Restore to “" + name + "”?";
-        sheets.detail = "“" + name + "” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “" + name + "”.";
+        sheets.title = qsTr("Restore to “%1”?").arg(name);
+        sheets.detail = qsTr("“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.").arg(name);
         sheets.restoreSources = sources ?? [];
         sheets.restoreFrom = sources && sources.length > 0 ? sources[0].value : "";
         sheets.restoreNewVolume = false;
@@ -131,10 +131,10 @@ Rectangle {
     }
     function askErase(icon, name, whole, formats, format, then) {
         sheets.icon = icon;
-        sheets.title = "Erase “" + name + "”?";
+        sheets.title = qsTr("Erase “%1”?").arg(name);
         sheets.detail = whole
-            ? "Erasing “" + name + "” will permanently erase all data stored on it. Keep the device connected until the erase completes. You can’t undo this action."
-            : "Data on “" + name + "” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.";
+            ? qsTr("Erasing “%1” will permanently erase all data stored on it. Keep the device connected until the erase completes. You can’t undo this action.").arg(name)
+            : qsTr("Data on “%1” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.").arg(name);
         sheets.whole = whole;
         sheets.formats = formats;
         sheets.format = formats.some(entry => entry.type === format) ? format : (formats[0]?.type ?? "");
@@ -180,7 +180,7 @@ Rectangle {
     }
     function askPassword(icon, name, then) {
         sheets.icon = icon;
-        sheets.title = "Enter a password to unlock the disk “" + name + "”.";
+        sheets.title = qsTr("Enter a password to unlock the disk “%1”.").arg(name);
         sheets.detail = "";
         sheets.wrong = false;
         sheets.unlocking = false;
@@ -871,7 +871,7 @@ Rectangle {
                     id: showLabel
                     x: 18
                     anchors.verticalCenter: parent.verticalCenter
-                    text: sheets.details ? "Hide Details" : "Show Details"
+                    text: sheets.details ? qsTr("Hide Details") : qsTr("Show Details")
                     style: Theme.text.footnote
                     font.weight: 400
                     color: Theme.color.label.primary
@@ -920,7 +920,7 @@ Rectangle {
                 visible: sheets.mode !== "progress" && sheets.mode !== "sizeOptions"
                 width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onClicked: sheets.cancel()
             }
             PushButton {
@@ -932,12 +932,12 @@ Rectangle {
                        : sheets.mode === "restore" || sheets.mode === "addVolume" || sheets.mode === "sizeOptions" ? true
                        : card.saving ? sheets.imageReady
                        : sheets.format !== ""
-                text: sheets.mode === "erase" ? "Erase"
-                    : sheets.mode === "restore" ? "Restore"
-                    : sheets.mode === "addVolume" ? "Add"
-                    : sheets.mode === "sizeOptions" ? "OK"
-                    : sheets.mode === "unlock" ? "Unlock"
-                    : card.saving ? "Save" : "Done"
+                text: sheets.mode === "erase" ? qsTr("Erase")
+                    : sheets.mode === "restore" ? qsTr("Restore")
+                    : sheets.mode === "addVolume" ? qsTr("Add")
+                    : sheets.mode === "sizeOptions" ? qsTr("OK")
+                    : sheets.mode === "unlock" ? qsTr("Unlock")
+                    : card.saving ? qsTr("Save") : qsTr("Done")
                 onClicked: sheets.accept()
             }
         }

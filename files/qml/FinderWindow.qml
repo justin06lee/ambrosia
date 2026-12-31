@@ -428,18 +428,18 @@ Window {
                 }
                 if (params.title) return params.title;
                 if (params.tag) return params.tag;
-                if (params.q) return "Searching “" + params.q + "”";
+                if (params.q) return qsTr("Searching “%1”").arg(params.q);
             }
-            return "Searching";
+            return qsTr("Searching");
         }
         if (s.startsWith("trash:"))
-            return "Trash";
+            return qsTr("Trash");
         if (s.startsWith("recentlyused:"))
-            return "Recents";
+            return qsTr("Recents");
         if (s.startsWith("applications:"))
-            return "Applications";
+            return qsTr("Applications");
         if (s.startsWith("remote:"))
-            return "Network";
+            return qsTr("Network");
         const volume = Places.volumeOf(to);
         if (volume.url !== undefined && volume.url.toString().replace(/\/+$/, "") === s.replace(/\/+$/, ""))
             return volume.name;
@@ -1336,13 +1336,13 @@ Window {
     function openWithEntries() {
         const urls = selectedUrls();
         const apps = App.appsFor(urls[0]);
-        const row = (app, first) => ({ text: app.name + (first ? " (default)" : ""), icon: app.icon, run: () => App.openWith(urls, app.id) });
+        const row = (app, first) => ({ text: first ? qsTr("%1 (default)").arg(app.name) : app.name, icon: app.icon, run: () => App.openWith(urls, app.id) });
         const rows = apps.length > 0 ? [row(apps[0], true)] : [];
         if (apps.length > 1)
             rows.push({ separator: true }, ...apps.slice(1).map(app => row(app, false)));
         if (rows.length > 0)
             rows.push({ separator: true });
-        rows.push({ text: "Other…", icon: "", run: () => App.openWith(urls, "") });
+        rows.push({ text: qsTr("Other…"), icon: "", run: () => App.openWith(urls, "") });
         return rows;
     }
     readonly property url selectedOriginal: selectedCount === 1 ? FileOps.aliasTarget(folder.urlAt(shownRow)) : ""
