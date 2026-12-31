@@ -25,7 +25,7 @@
 pkgname=quickshell
 # The pinned commit's `git describe --long --tags`, as 0.3.2.rN.gHASH.
 pkgver=0.3.2.r0.g4f508be
-pkgrel=6
+pkgrel=7
 pkgdesc='Flexible toolkit for making desktop shells with QtQuick'
 arch=(x86_64 aarch64)
 url="https://git.outfoxxed.me/$pkgname/$pkgname"
@@ -61,15 +61,18 @@ makedepends=(git
 _commit=4f508be500dea6e5732cc3d50382a0048b17e7b1 # v0.3.2
 source=("git+$url.git#commit=$_commit"
         dbusmenu-source.patch
-        popup-grab.patch)
+        popup-grab.patch
+        context-menu-null-focus.patch)
 sha256sums=('SKIP'
             '3e2e27fe908cda9436baa8d30f3270885a0f4e6a687f62988d0e83d2d6440d64'
-            'beb68e0502558f778385da19e65af048a1e847a27d587d0f9fe81afc1a01f7d3')
+            'beb68e0502558f778385da19e65af048a1e847a27d587d0f9fe81afc1a01f7d3'
+            'c15a9d25201572b91833b7086a2779d7ddf9d0195fc27e5089464eb9d2b6ee3c')
 
 prepare() {
 	cd "$pkgname"
 	git apply "$srcdir/dbusmenu-source.patch"
 	git apply "$srcdir/popup-grab.patch"
+	git apply "$srcdir/context-menu-null-focus.patch"
 }
 
 build() {

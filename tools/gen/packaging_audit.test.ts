@@ -593,4 +593,22 @@ sys.exit(rc)
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round AHK: quickshell patches Qt 6.12 null-focus (0,0) QContextMenuEvent SIGSEGV and kit/scrolling.h guards it OS-wide", () => {
+    const patchPath = join(ROOT, "packaging/quickshell/context-menu-null-focus.patch");
+    const patch = readFileSync(patchPath, "utf8");
+    const qsPkgbuild = readFileSync(join(ROOT, "packaging/quickshell/PKGBUILD"), "utf8");
+    expect(patch).toContain("QEvent::ContextMenu");
+    expect(patch).toContain("activeFocusItem() == nullptr");
+    expect(patch).toContain("cme->pos().isNull()");
+    expect(qsPkgbuild).toContain("context-menu-null-focus.patch");
+    expect(qsPkgbuild).toContain('git apply "$srcdir/context-menu-null-focus.patch"');
+    const actualSha = new Bun.CryptoHasher("sha256").update(patch).digest("hex");
+    expect(qsPkgbuild).toContain(actualSha);
+
+    const scrolling = readFileSync(join(ROOT, "kit/scrolling.h"), "utf8");
+    expect(scrolling).toContain("case QEvent::ContextMenu:");
+    expect(scrolling).toContain('to->property("activeFocusItem").value<QObject *>() == nullptr');
+    expect(scrolling).toContain("cme->pos().isNull()");
+  });
 });

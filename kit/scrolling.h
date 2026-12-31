@@ -3,6 +3,7 @@
 #include "hold.h"
 
 #include <QAbstractAnimation>
+#include <QContextMenuEvent>
 #include <QGuiApplication>
 #include <QList>
 #include <QMouseEvent>
@@ -107,6 +108,19 @@ protected:
         case QEvent::KeyPress:
             if (!m_fingers && state() == Running && to->isWindowType())
                 settle();
+            return false;
+        case QEvent::ContextMenu:
+            // Guard against Qt 6.12 QQuickDeliveryAgentPrivate::contextMenuTargets()
+            // dereferencing null activeFocusItem when a ContextMenu event arrives at
+            // (0, 0) on a QQuickWindow with no focused item (e.g. right-click at top-left
+            // corner or keyboard Menu key on a focusless layer-shell/desktop window).
+            if (to->isWindowType() && to->inherits("QQuickWindow")) {
+                auto *cme = static_cast<QContextMenuEvent *>(event);
+                if (cme->pos().isNull() && to->property("activeFocusItem").value<QObject *>() == nullptr) {
+                    cme->ignore();
+                    return true;
+                }
+            }
             return false;
         default:
             return false;

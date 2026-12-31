@@ -1,0 +1,23 @@
+diff --git a/src/window/proxywindow.cpp b/src/window/proxywindow.cpp
+--- a/src/window/proxywindow.cpp
++++ b/src/window/proxywindow.cpp
+@@ -646,6 +646,19 @@ bool ProxiedWindow::event(QEvent* event) {
+ 		emit this->devicePixelRatioChanged();
+ 	}
+ 
++	// Qt 6.12's QQuickDeliveryAgentPrivate::contextMenuTargets() treats
++	// event->pos().isNull() (i.e. (0, 0), such as a right-click at the
++	// top-left corner of the menu bar or wallpaper, or a keyboard Menu key)
++	// as a keyboard context-menu event and calls activeFocusItem->mapToScene()
++	// without checking for null, segfaulting on focusless layer-shell windows.
++	if (event->type() == QEvent::ContextMenu && this->activeFocusItem() == nullptr) {
++		auto* cme = static_cast<QContextMenuEvent*>(event);
++		if (cme->pos().isNull()) {
++			cme->ignore();
++			return false;
++		}
++	}
++
+ 	return this->QQuickWindow::event(event);
+ }
+ 
