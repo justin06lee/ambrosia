@@ -56,17 +56,29 @@ export const daysBetween = Days.daysBetween;
 export const weekdayOf = Days.weekdayOf;
 export const timeText = Days.timeText;
 
+let _cachedLocInit = false;
+let _cachedLoc = null;
+let _cachedCode = "";
+
 function activeLocale(loc) {
     if (loc && typeof loc.name === "string")
         return loc;
-    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
-        return Qt.locale();
-    return null;
+    if (!_cachedLocInit) {
+        _cachedLocInit = true;
+        if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+            _cachedLoc = Qt.locale();
+            _cachedCode = _cachedLoc && typeof _cachedLoc.name === "string" ? _cachedLoc.name.toLowerCase() : "";
+        }
+    }
+    return _cachedLoc;
 }
 
 function localeCode(loc) {
-    const l = activeLocale(loc);
-    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+    if (loc && typeof loc.name === "string")
+        return loc.name.toLowerCase();
+    if (!_cachedLocInit)
+        activeLocale(null);
+    return _cachedCode;
 }
 
 function localeTime(time, hour24, loc) {
@@ -1552,6 +1564,7 @@ export function sections(lists, view, now, options) {
     const timeCache = Object.create(null);
     const h24 = !!opts.hour24;
     const shortDateFn = opts.shortDate;
+    const dueSep = localeCode().startsWith("ar") ? "، " : ", ";
     const cachedDayText = (day) => {
         const hit = dayCache[day];
         if (hit !== undefined)
@@ -1571,7 +1584,7 @@ export function sections(lists, view, now, options) {
             t = localeTime(due.time, h24);
             timeCache[due.time] = t;
         }
-        return d + (localeCode().startsWith("ar") ? "، " : ", ") + t;
+        return d + dueSep + t;
     };
     const fastLate = (reminder) => {
         const due = reminder.due;
