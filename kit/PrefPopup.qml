@@ -97,8 +97,11 @@ Rectangle {
 
     Text {
         id: label
-        x: button.textInset
-        width: button.width - x - 26
+        anchors.left: parent.left
+        anchors.leftMargin: button.textInset
+        anchors.right: parent.right
+        anchors.rightMargin: 26
+        horizontalAlignment: Text.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         elide: Text.ElideRight
@@ -113,7 +116,8 @@ Rectangle {
         renderType: Text.NativeRendering
     }
     Shape {
-        x: button.width - (button.small ? 16.5 : 20)
+        anchors.right: parent.right
+        anchors.rightMargin: button.small ? 6.5 : 8
         y: (button.height - (button.small ? 11 : 12)) / 2
         width: button.small ? 10 : 12
         height: button.small ? 11 : 12

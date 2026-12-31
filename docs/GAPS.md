@@ -55,6 +55,18 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
+### Next — Shared `kit/` RTL, Files Column View & Daily-App RTL + Guard, Shell Remaining RTL/i18n, TextEdit Live Re-Walk, Calculator Convert/Prog/RPN & Music Live Playback (`Rounds AGS–AGY`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
+
+- [x] **1. Shared `kit/` RTL mirroring & raw-`x:` anchors (`Round AGS` — `kwin vm`, live Arabic RTL & English LTR `kit/PreferencesWindow` + `kit/PrefPopup` screenshots inspected by eye strictly from installed `/` `ambrosia-theme`/`ambrosia-notes 0.1.0-165`, `0` QML errors)**: wired `LayoutMirroring.enabled: Theme.isRtl` + `childrenInherit: true` across all `10` reachable `kit/` `Window` components (`AboutWindow`, `AlertWindow`, `ColorPanel`, `FontPanel`, `PageSetupPanel`, `PreferencesWindow`, `PrintPanel`, `SavePanel`, `SpellingWindow`, `SubstitutionsWindow`) and anchored traffic lights cleanly in `AboutWindow`/`PreferencesWindow`/`SpellingWindow`/`SubstitutionsWindow`; converted chevron/label raw `x: button.width - ...` in `kit/PopupButton.qml` & `kit/PrefPopup.qml` and all trailing raw `x: parent/root.width - ...` across `DocumentTitlebarPopover`, `SavePanel`, `PrintPanel`, `PageSetupPanel`, `FontPanel`, `ColorPanel`, `SpellingPanel`, `SubstitutionsPanel`, `FindReplacePanel`, `MoveDocumentSheet`, `PdfExportAccessory`, `CustomizeToolbarSheet`, and `PasswordAssistantPane` to RTL-safe anchors (preserving `PathLine`/canvas geometry). Guarded in `tools/gen/korean_ui.test.ts` (`25/25`) & `tools/gen/popup_button.test.ts` (`8/8`).
+- [ ] **2a. Files Column View, ProgressWindow & Files RTL raw-`x:` (`Round AGT`)**
+- [ ] **2b. Daily apps RTL raw-`x:`, secondary-window `LayoutMirroring` & permanent `qml_hygiene.test.ts` guard (`Round AGU`)**
+- [ ] **3. Shell remaining surfaces — RTL mirroring & Korean/Arabic localization (`Round AGV`)**
+- [ ] **4. TextEdit live `kwin vm` re-walk — Light/Dark/KO/AR + FindBar/PopUp/SizeField/secondary panels (`Round AGW`)**
+- [ ] **5a. Calculator Convert (`ConvertDisplay.qml` RTL), Programmer & RPN live `kwin vm` audit (`Round AGX`)**
+- [ ] **5b. Music live synthetic audio import & playback end-to-end on `kwin vm` (`Round AGY`)**
+
 ### Completed — Notes Perf & Locale Cache, RTL Chevrons & Invitations, Remaining 24 Settings Pages RTL, Mac Branding & Quickshell Hygiene, `#25` Wave 2 Native Apps (`Rounds AGH–AGQ`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.

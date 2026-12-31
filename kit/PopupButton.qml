@@ -281,7 +281,8 @@ Rectangle {
     // Optional color swatch dot inside button
     Rectangle {
         visible: button.showSwatch && button.currentSwatch !== ""
-        x: button.textInset
+        anchors.left: parent.left
+        anchors.leftMargin: button.textInset
         anchors.verticalCenter: parent.verticalCenter
         width: 11; height: 11; radius: 5.5
         color: button.currentSwatch !== "" ? button.currentSwatch : "transparent"
@@ -291,8 +292,10 @@ Rectangle {
 
     Text {
         id: label
-        x: button.centerText ? 4 : (button.textInset + (button.showSwatch && button.currentSwatch !== "" ? 17 : 0))
-        width: Math.max(4, button.width - x - (button.small ? 18 : 24))
+        anchors.left: parent.left
+        anchors.leftMargin: button.centerText ? 4 : (button.textInset + (button.showSwatch && button.currentSwatch !== "" ? 17 : 0))
+        anchors.right: parent.right
+        anchors.rightMargin: button.small ? 18 : 24
         horizontalAlignment: button.centerText ? Text.AlignHCenter : Text.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
@@ -309,7 +312,8 @@ Rectangle {
     }
 
     Shape {
-        x: button.width - (button.small ? 15 : 19)
+        anchors.right: parent.right
+        anchors.rightMargin: button.small ? 5 : 7
         y: (button.height - (button.small ? 10 : 12)) / 2
         width: button.small ? 10 : 12
         height: button.small ? 10 : 12

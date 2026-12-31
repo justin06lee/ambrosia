@@ -500,12 +500,18 @@ Window {
         Accessible.name: label.text
         Words {
             id: label
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 24
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             text: choice.items.find(item => item.value === choice.current)?.text ?? ""
         }
         Shape {
-            x: parent.width - 21
+            anchors.right: parent.right
+            anchors.rightMargin: 9
             y: 6
             width: 12
             height: 12
@@ -548,6 +554,8 @@ Window {
 
     FocusScope {
         id: keys
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         focus: true
         Keys.onShortcutOverride: (event) => {
@@ -1730,7 +1738,7 @@ Window {
             }
 
             Figure {
-                x: parent.width - 50
+                anchors.right: parent.right
                 y: opTrackArea.y
                 width: 50
                 height: 22.5

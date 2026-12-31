@@ -842,4 +842,33 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(menuBar).toContain('"윈도우"');
         expect(menuBar).toContain('"نافذة"');
     });
+
+    test("Round AGS: all 10 kit/ Windows wire LayoutMirroring.enabled: Theme.isRtl and kit/ controls avoid trailing raw x: parent/button.width", () => {
+        const kitWindows = [
+            "kit/AboutWindow.qml", "kit/AlertWindow.qml", "kit/ColorPanel.qml",
+            "kit/FontPanel.qml", "kit/PageSetupPanel.qml", "kit/PreferencesWindow.qml",
+            "kit/PrintPanel.qml", "kit/SavePanel.qml", "kit/SpellingWindow.qml",
+            "kit/SubstitutionsWindow.qml",
+        ];
+        for (const rel of kitWindows) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        }
+        const rawTrail = /\bx\s*:\s*(?:parent|button|root)\.width\s*-/;
+        const checked = [
+            "kit/PopupButton.qml", "kit/PrefPopup.qml", "kit/DocumentTitlebarPopover.qml",
+            "kit/SavePanel.qml", "kit/PrintPanel.qml", "kit/PageSetupPanel.qml",
+            "kit/FontPanel.qml", "kit/ColorPanel.qml", "kit/SpellingPanel.qml",
+            "kit/SubstitutionsPanel.qml", "kit/FindReplacePanel.qml",
+            "kit/MoveDocumentSheet.qml", "kit/PdfExportAccessory.qml",
+            "kit/CustomizeToolbarSheet.qml", "kit/PasswordAssistantPane.qml",
+        ];
+        for (const rel of checked) {
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            for (const line of lines) {
+                if (line.includes("Path")) continue;
+                expect(rawTrail.test(line)).toBe(false);
+            }
+        }
+    });
 });

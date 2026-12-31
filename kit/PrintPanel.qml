@@ -514,12 +514,13 @@ Window {
             color: panel.quiet
         }
         Chevrons {
-            x: parent.width - 20
+            anchors.right: parent.right
             y: 3
         }
         Item {
             id: under
-            x: parent.width - 20
+            anchors.right: parent.right
+            anchors.rightMargin: 19
             y: parent.height + 2
             width: 1
             height: 1
@@ -724,6 +725,8 @@ Window {
 
     Rectangle {
         id: body
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: 20
         color: panel.ground
@@ -902,9 +905,10 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 13; y: 24.5 - height / 2; text: qsTr("Printer") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 24.5 - height / 2; text: qsTr("Printer") }
                 Chooser {
-                    x: parent.width - 16.5 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16.5
                     y: 11.5
                     name: "Printer"
                     warns: panel.printer === ""
@@ -916,9 +920,10 @@ Window {
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 67.5 - height / 2; text: qsTr("Presets") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 67.5 - height / 2; text: qsTr("Presets") }
                 Chooser {
-                    x: parent.width - 16.5 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16.5
                     y: 54.5
                     name: "Presets"
                     readonly property var presetItems: {
@@ -1009,7 +1014,8 @@ Window {
 
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     id: rightBar
-                    x: parent.width - 14
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
                     y: 4
                     width: 11
                     height: parent.height - 8
@@ -1156,9 +1162,10 @@ Window {
                             y: 178
                             width: parent.width
                             height: panel.row
-                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Print in Color") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 22.5 - height / 2; text: qsTr("Print in Color") }
                             Rectangle {
-                                x: parent.width - 12 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 14.5
                                 width: 36
                                 height: 16
@@ -1188,9 +1195,10 @@ Window {
                             y: 178 + (panel.can.color ? panel.row : 0)
                             width: parent.width
                             height: panel.row
-                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Double-sided") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 22.5 - height / 2; text: qsTr("Double-sided") }
                             Chooser {
-                                x: parent.width - 12 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 9.5
                                 name: "Double-sided"
                                 readonly property var ways: [
@@ -1214,9 +1222,10 @@ Window {
                             y: 178 + panel.grown
                             width: parent.width
                             height: 89
-                            Words { x: 12; y: 22 - height / 2; text: qsTr("Paper Size") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 22 - height / 2; text: qsTr("Paper Size") }
                             Chooser {
-                                x: parent.width - 16.5 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16.5
                                 y: 9
                                 name: "Paper Size"
                                 text: panel.sheet?.name ?? ""
@@ -1227,9 +1236,10 @@ Window {
                             }
                             Rectangle { x: 12; y: 43; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 66.5 - height / 2; text: qsTr("Orientation") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 66.5 - height / 2; text: qsTr("Orientation") }
                             Row {
-                                x: parent.width - 16.5 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16.5
                                 y: 58.5
                                 spacing: 12
                                 PrefRadio {
@@ -1314,9 +1324,10 @@ Window {
                             border.width: 1
                             border.color: panel.boxRim
 
-                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Pages per Sheet") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 22.5 - height / 2; text: qsTr("Pages per Sheet") }
                             Chooser {
-                                x: parent.width - 12 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 9.5
                                 name: "Pages per Sheet"
                                 text: String(panel.pagesPerSheet)
@@ -1326,9 +1337,10 @@ Window {
                             }
                             Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 67.5 - height / 2; text: qsTr("Scale") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 67.5 - height / 2; text: qsTr("Scale") }
                             Figure {
-                                x: parent.width - 28 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 28
                                 y: 55.5
                                 name: "Scale"
                                 least: 25
@@ -1337,16 +1349,18 @@ Window {
                                 onEntered: (value) => panel.scalePercent = value
                             }
                             Words {
-                                x: parent.width - 23
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 67.5 - height / 2
                                 text: "%"
                                 color: panel.quiet
                             }
                             Rectangle { x: 12; y: 89.5; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 112.5 - height / 2; text: qsTr("Print Headers and Footers") }
+                            Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 112.5 - height / 2; text: qsTr("Print Headers and Footers") }
                             Rectangle {
-                                x: parent.width - 12 - width
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 104.5
                                 width: 36
                                 height: 16

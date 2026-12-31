@@ -94,6 +94,8 @@ Window {
 
     Rectangle {
         anchors.fill: parent
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         radius: 16
         color: prefs.ground
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
@@ -118,7 +120,8 @@ Window {
 
             // Traffic lights: red close lit, yellow & green disabled (macOS 26 Settings).
             Row {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 spacing: 9
                 HoverHandler { id: lightHover }

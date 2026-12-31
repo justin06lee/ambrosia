@@ -178,7 +178,9 @@ Rectangle {
     // Primary Done button (72×24, 28 pt from right, 20 pt from bottom)
     Rectangle {
         id: doneBtn
-        x: root.width - 99.5; y: root.height - 44; width: 72; height: 24; radius: 6
+        anchors.right: parent.right
+        anchors.rightMargin: 27.5
+        y: root.height - 44; width: 72; height: 24; radius: 6
         color: root.activeControls
             ? (doneMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
