@@ -189,7 +189,9 @@ Item {
                 renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 19.5; y: 4.5; width: 12; height: 15
+                anchors.right: parent.right
+                anchors.rightMargin: 7.5
+                y: 4.5; width: 12; height: 15
                 property color chevInk: sheet.bodyInk
                 onChevInkChanged: requestPaint()
                 onPaint: {

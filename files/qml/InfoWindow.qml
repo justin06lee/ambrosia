@@ -1064,6 +1064,8 @@ Window {
     // macOS Finder InfoWindowApplyToWindow (424×60) shown while applying permissions to enclosed items.
     Window {
         id: applyPrivsWindow
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         transientParent: win
         modality: Qt.WindowModal
         flags: Qt.Sheet | Qt.FramelessWindowHint

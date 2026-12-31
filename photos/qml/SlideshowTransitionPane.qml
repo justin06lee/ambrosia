@@ -76,9 +76,9 @@ Item {
             objectName: "slideshowTransitionPopup"
             x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
             opacity: root.transitionEnabled ? 1.0 : 0.45
-            Text { x: 12; width: parent.width - 30; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             Canvas {
-                x: parent.width - 20; y: 4.5; width: 12; height: 15
+                anchors.right: parent.right; anchors.rightMargin: 8; y: 4.5; width: 12; height: 15
                 property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);

@@ -444,6 +444,8 @@ Window {
 
     Item {
         id: keys
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         focus: true
         Keys.onPressed: (event) => {
             switch (event.key) {

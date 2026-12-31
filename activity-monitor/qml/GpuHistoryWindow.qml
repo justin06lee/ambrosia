@@ -74,6 +74,8 @@ Window {
 
     Rectangle {
         id: frame
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: 10
         color: Look.dark ? "#888787" : "#d7d7d7"

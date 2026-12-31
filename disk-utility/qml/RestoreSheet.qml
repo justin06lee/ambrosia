@@ -298,7 +298,8 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18.75
+                anchors.right: parent.right
+                anchors.rightMargin: 8.75
                 y: 5.25
                 width: 10
                 height: 14

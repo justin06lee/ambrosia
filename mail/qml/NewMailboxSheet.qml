@@ -208,7 +208,9 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 19.5; y: 4.5
+                anchors.right: parent.right
+                anchors.rightMargin: 7.5
+                y: 4.5
                 width: 12; height: 15
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()

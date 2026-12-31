@@ -449,7 +449,7 @@ Rectangle {
 
     // The list's edge.
     Rectangle {
-        x: parent.width - 0.5
+        anchors.right: parent.right
         width: 0.5
         height: parent.height
         color: Look.sidebarEdge

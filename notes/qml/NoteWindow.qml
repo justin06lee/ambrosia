@@ -408,6 +408,8 @@ Window {
 
     Item {
         id: frame
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         Rectangle {
             z: 999
@@ -535,7 +537,8 @@ Window {
         }
         Capsule {
             front: win.looksActive
-            x: parent.width - Look.edge - Look.control
+            anchors.right: parent.right
+            anchors.rightMargin: Look.edge
             y: Look.controlY
             width: Look.control
             Accessible.role: Accessible.Button

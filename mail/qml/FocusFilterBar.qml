@@ -65,7 +65,9 @@ Rectangle {
 
     // Action button (x=width-76.5, y=16, w=64.5, h=24, r=7)
     Rectangle {
-        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 7
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        y: 16; width: 64.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {

@@ -141,7 +141,8 @@ Item {
 
             Text {
                 visible: sheet.showValues
-                x: 11.5; width: parent.width - 32
+                anchors.left: parent.left; anchors.leftMargin: 11.5
+                anchors.right: parent.right; anchors.rightMargin: 20.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 elide: Text.ElideRight
@@ -153,7 +154,7 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 20; y: 4.5
+                anchors.right: parent.right; anchors.rightMargin: 8; y: 4.5
                 width: 12; height: 15
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()

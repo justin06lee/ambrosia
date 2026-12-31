@@ -30,7 +30,8 @@ Controls.ScrollBar {
     background: Rectangle {
         visible: bar.inspectorOverlay && bar.alwaysShown && bar.size < 0.999
         implicitWidth: 10
-        x: bar.width - width - bar.rightPadding
+        anchors.right: parent.right
+        anchors.rightMargin: bar.rightPadding
         y: bar.topPadding
         width: 10
         height: Math.max(0, bar.height - bar.topPadding - bar.bottomPadding)

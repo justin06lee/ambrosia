@@ -280,7 +280,7 @@ Item {
         // Full-width table (y=34..276)
         Rectangle { x: 0; y: 34; width: parent.width; height: 242; color: sheet.dark ? "#1e1e1e" : "#ffffff" }
         Rectangle { x: 0; y: 34; width: parent.width; height: 1; color: sheet.boxBorder }
-        Rectangle { x: parent.width - 1; y: 34; width: 1; height: 242; color: sheet.boxBorder }
+        Rectangle { anchors.right: parent.right; y: 34; width: 1; height: 242; color: sheet.boxBorder }
         Rectangle { x: 0; y: 275; width: parent.width; height: 1; color: sheet.boxBorder }
 
         // Table header row (y=35..62)

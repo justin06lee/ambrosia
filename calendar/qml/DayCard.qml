@@ -135,7 +135,8 @@ Item {
                 }
                 Rectangle {
                     visible: !row.modelData.reminder
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     width: 8
                     height: 8
@@ -144,7 +145,8 @@ Item {
                 }
                 Tick {
                     visible: !!row.modelData.reminder
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     tint: row.modelData.color
                     done: !!row.modelData.done
@@ -152,16 +154,20 @@ Item {
                 }
                 Label {
                     id: when
-                    x: parent.width - width - 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.allDay ? (row.modelData.reminder ? "" : qsTr("all-day")) : Logic.shortTime(row.modelData.start.time, App.hour24)
                     font.pixelSize: 11
                     color: Look.second
                 }
                 Label {
-                    x: 26
-                    width: when.x - 6 - x
+                    anchors.left: parent.left
+                    anchors.leftMargin: 26
+                    anchors.right: when.left
+                    anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: row.modelData.title
                     color: row.modelData.done ? Look.second : Look.text

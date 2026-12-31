@@ -31,7 +31,8 @@ Rectangle {
     // "Sort By:" (x=7+2=9, y=6, w=52.5, h=16, 13pt)
     Text {
         id: sortByLbl
-        x: 9
+        anchors.left: parent.left
+        anchors.leftMargin: 9
         y: 6.5
         width: Math.max(52.5, implicitWidth)
         height: 16
@@ -50,7 +51,8 @@ Rectangle {
     Rectangle {
         id: rankBtn
         objectName: "rankBtn"
-        x: Math.max(65.5, sortByLbl.x + sortByLbl.width + 6)
+        anchors.left: sortByLbl.right
+        anchors.leftMargin: 6
         y: 5
         width: 98
         height: 20
@@ -83,8 +85,10 @@ Rectangle {
 
     // "Page Order" recessed scope button (171.5, 5, 98×20, r=5)
     Rectangle {
+        id: orderBtn
         objectName: "orderBtn"
-        x: rankBtn.x + rankBtn.width + 8
+        anchors.left: rankBtn.right
+        anchors.leftMargin: 8
         y: 5
         width: 98
         height: 20
@@ -114,11 +118,13 @@ Rectangle {
         }
     }
 
-    // Match summary right-aligned (299.5 .. width-115.5)
+    // Match summary trailing-aligned between Page Order and Prev/Next
     Text {
-        x: 299.5
+        anchors.left: orderBtn.right
+        anchors.leftMargin: 12
+        anchors.right: navPill.left
+        anchors.rightMargin: 6
         y: 7
-        width: Math.max(0, banner.width - 415)
         height: 14
         text: banner.matchSummary
         color: banner.sortInk
@@ -135,7 +141,9 @@ Rectangle {
 
     // Prev/Next segmented control (width - 109.5, y=1, 38×24, r=7)
     Rectangle {
-        x: banner.width - 109.5
+        id: navPill
+        anchors.right: parent.right
+        anchors.rightMargin: 71.5
         y: 1
         width: 38
         height: 24
@@ -227,7 +235,8 @@ Rectangle {
     // Done button (width - 63.5, y=1, 55.5×24, r=7)
     Rectangle {
         objectName: "doneBtn"
-        x: banner.width - 63.5
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         y: 1
         width: 55.5
         height: 24

@@ -903,6 +903,8 @@ PreferencesWindow {
     Window {
         id: smtpDialogWin
         objectName: "mailSmtpDialogWin"
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         transientParent: settings
         modality: Qt.WindowModal
         flags: Qt.Dialog | Qt.FramelessWindowHint
@@ -958,6 +960,8 @@ PreferencesWindow {
     Window {
         id: headersDialogWin
         objectName: "mailHeadersDialogWin"
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         transientParent: settings
         modality: Qt.WindowModal
         flags: Qt.Dialog | Qt.FramelessWindowHint

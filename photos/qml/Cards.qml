@@ -59,7 +59,7 @@ Item {
         cacheBuffer: 400
         Controls.ScrollBar.vertical: ScrollThumb {
             parent: pane
-            x: pane.width - width
+            anchors.right: parent.right
             y: Look.toolbar
             height: pane.height - Look.toolbar
         }

@@ -452,7 +452,8 @@ Item {
             }
         }
         Rectangle {
-            x: parent.width - 118
+            anchors.right: parent.right
+            anchors.rightMargin: 66
             anchors.verticalCenter: parent.verticalCenter
             width: 52; height: 24; radius: 12
             color: cancelTrimMa.pressed ? "#44ffffff" : "#26ffffff"
@@ -460,7 +461,8 @@ Item {
             MouseArea { id: cancelTrimMa; anchors.fill: parent; onClicked: viewer.trimming = false }
         }
         Rectangle {
-            x: parent.width - 60
+            anchors.right: parent.right
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             width: 48; height: 24; radius: 12
             color: applyTrimMa.pressed ? "#d4b000" : "#ffd60a"
@@ -471,6 +473,9 @@ Item {
 
     Rectangle {
         id: bar
+        // Keep video transport bar strictly physical LTR in Arabic RTL (play/scrub timeline/volume).
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
         readonly property real length: viewer.player !== null ? Math.max(viewer.player.duration, viewer.photo.duration ?? 0) : 0
         readonly property real at: viewer.player !== null ? viewer.player.position : 0
         visible: viewer.film && !viewer.inPip && opacity > 0
@@ -671,7 +676,8 @@ Item {
         // Inline macOS 27.3 volume slider inside the video transport pill.
         Item {
             id: volTrack
-            x: parent.width - width - 16
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             width: 56
             height: parent.height
             Accessible.role: Accessible.Slider

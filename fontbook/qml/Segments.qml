@@ -71,7 +71,8 @@ Capsule {
                 Rectangle {
                     // Between this one and the next, neither chosen.
                     visible: segment.index < segments.items.length - 1 && !segment.on && segments.current !== segments.items[segment.index + 1].key
-                    x: parent.width - 0.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: -0.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 20

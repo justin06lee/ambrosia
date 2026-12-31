@@ -79,6 +79,8 @@ Window {
     }
 
     Rectangle {
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: win.corner
         color: Look.previewGround
@@ -325,10 +327,11 @@ Window {
             }
             PushButton {
                 visible: !win.alreadyInstalled
-                x: parent.width - 16 - width
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 y: 11
                 width: Math.max(60, implicitWidth)
-                text: "Install"
+                text: qsTr("Install")
                 primary: win.looksActive
                 onClicked: win.install()
             }

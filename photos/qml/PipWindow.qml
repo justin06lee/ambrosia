@@ -111,6 +111,8 @@ Window {
 
     Rectangle {
         id: surface
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: 14
         color: "#0e0e0e"

@@ -20,15 +20,17 @@ Rectangle {
 
     Label {
         id: label
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         font.pixelSize: button.fontSize
         font.weight: Finder.dark ? Font.Medium : 450
-        font.letterSpacing: 0.06
+        font.letterSpacing: Theme.isRtl ? 0 : 0.06
         text: button.text
     }
     Glyph {
-        x: parent.width - 11.5 - width / 2
+        anchors.right: parent.right
+        anchors.rightMargin: Math.round(11.5 - width / 2)
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronUpDown"
         size: 12

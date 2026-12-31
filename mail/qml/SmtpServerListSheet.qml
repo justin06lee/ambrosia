@@ -382,7 +382,9 @@ Rectangle {
             font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 17; y: 3.5; width: 11; height: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            y: 3.5; width: 11; height: 13
             property color ink: root.hasSelection ? root.btnInk : root.disabledInk
             onInkChanged: requestPaint()
             onPaint: {

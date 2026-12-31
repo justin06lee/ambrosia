@@ -184,7 +184,8 @@ Item {
         Canvas {
             property color ink: root.chevronColor
             onInkChanged: requestPaint()
-            x: parent.width - 20
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             y: 4.5
             width: 12
             height: 15

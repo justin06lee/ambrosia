@@ -105,17 +105,22 @@ Item {
 
             Label {
                 visible: Prefs.alternateCalendar
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: number.left
+                anchors.rightMargin: 4
                 y: Look.dayNumberTop + 2
-                width: Math.max(0, number.x - 10)
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: Prefs.alternateCalendar ? Logic.alternateDayLabel(cell.day, Prefs.alternateCalendarKind) : ""
                 font.pixelSize: 10
                 color: Look.otherMonth
             }
             Rectangle {
+                id: todayDisc
                 visible: cell.today
-                x: parent.width - Look.todayDiscEnd - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.todayDiscEnd
                 y: Look.todayDiscTop
                 width: Math.max(Look.todayDisc, number.width + 12)
                 height: Look.todayDisc
@@ -125,7 +130,9 @@ Item {
             Label {
                 id: number
                 // (Today's stands in the middle of its disc.)
-                x: cell.today ? parent.width - Look.todayDiscEnd - Math.max(Look.todayDisc, width + 12) / 2 - width / 2 : parent.width - Look.dayNumberEnd - width
+                anchors.horizontalCenter: cell.today ? todayDisc.horizontalCenter : undefined
+                anchors.right: cell.today ? undefined : parent.right
+                anchors.rightMargin: Look.dayNumberEnd
                 y: Look.dayNumberTop
                 text: {
                     const m = Number(cell.day.slice(5, 7));
@@ -149,7 +156,7 @@ Item {
         width: month.lead
         height: parent.height - y
         color: Look.cell
-        Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Look.line }
+        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Look.line }
     }
     Repeater {
         model: month.lead > 0 ? 6 : 0
@@ -260,7 +267,8 @@ Item {
             // How many more the day has.
             Label {
                 visible: piece.modelData.more > 0
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("%1 more…").arg(piece.modelData.more)
                 font.pixelSize: 11
@@ -281,7 +289,8 @@ Item {
             // A line's dot.
             Rectangle {
                 visible: piece.shown !== null && !piece.modelData.bar && !piece.reminder
-                x: 5
+                anchors.left: parent.left
+                anchors.leftMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 7
                 height: 7
@@ -291,7 +300,8 @@ Item {
             Label {
                 id: when
                 visible: piece.shown !== null && !piece.modelData.bar && piece.width > 90
-                x: parent.width - width - 5
+                anchors.right: parent.right
+                anchors.rightMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 text: piece.shown !== null && !piece.shown.allDay ? Logic.shortTime(piece.shown.start.time, App.hour24) : ""
                 font.pixelSize: 11
@@ -299,9 +309,12 @@ Item {
             }
             Label {
                 visible: piece.shown !== null
-                x: piece.modelData.bar ? 6 : piece.reminder ? 19 : 17
-                width: (when.visible ? when.x - 4 : parent.width - 4) - x
+                anchors.left: parent.left
+                anchors.leftMargin: piece.modelData.bar ? 6 : piece.reminder ? 19 : 17
+                anchors.right: when.visible ? when.left : parent.right
+                anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: piece.shown?.title ?? ""
                 textFormat: Text.PlainText
@@ -388,7 +401,8 @@ Item {
             // A reminder's circle (over the rest: a click ticks it).
             Tick {
                 visible: piece.reminder
-                x: 3
+                anchors.left: parent.left
+                anchors.leftMargin: 3
                 anchors.verticalCenter: parent.verticalCenter
                 tint: piece.tint
                 done: !!piece.shown?.done

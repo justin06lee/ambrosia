@@ -312,7 +312,8 @@ Item {
                 // Right-aligned [ + ] button on Row 0 (adds a new criterion at end)
                 Rectangle {
                     id: topAddBtn
-                    x: parent.width - 41
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
                     y: 9.5
                     width: 32
                     height: 20
@@ -428,9 +429,11 @@ Item {
 
                             Rectangle {
                                 id: valBox
-                                x: opPop.x + opPop.width + 5.5
+                                anchors.left: opPop.right
+                                anchors.leftMargin: 5.5
+                                anchors.right: rowRemoveBtn.visible ? rowRemoveBtn.left : rowAddBtn.left
+                                anchors.rightMargin: 12
                                 y: 10
-                                width: Math.min(161, Math.max(100, rowRemoveBtn.visible ? (rowRemoveBtn.x - x - 12) : (rowAddBtn.x - x - 12)))
                                 height: 20
                                 radius: 5
                                 color: sheet.fieldBg
@@ -498,7 +501,8 @@ Item {
                             Rectangle {
                                 id: rowRemoveBtn
                                 visible: rulesModel.count > 1
-                                x: rowAddBtn.x - 38
+                                anchors.right: rowAddBtn.left
+                                anchors.rightMargin: 6
                                 y: 10
                                 width: 32
                                 height: 20
@@ -533,7 +537,8 @@ Item {
                             // [ + ] button
                             Rectangle {
                                 id: rowAddBtn
-                                x: parent.width - 41
+                                anchors.right: parent.right
+                                anchors.rightMargin: 9
                                 y: 10
                                 width: 32
                                 height: 20

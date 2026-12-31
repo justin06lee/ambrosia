@@ -211,7 +211,8 @@ Item {
             // Inner dropdown pill opening real PopupButton menu over the field
             Rectangle {
                 id: tzDropBtn
-                x: parent.width - 23.5
+                anchors.right: parent.right
+                anchors.rightMargin: 4.5
                 y: 4
                 width: 19
                 height: 14

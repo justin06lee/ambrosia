@@ -313,7 +313,8 @@ Item {
                 }
 
                 Shape {
-                    x: parent.width - 23
+                    anchors.right: parent.right
+                    anchors.rightMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12
                     height: 12
@@ -609,7 +610,8 @@ Item {
 
                                 // Right-aligned 17×17 status badge
                                 Rectangle {
-                                    x: parent.width - 26.5
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 9.5
                                     y: 3.5
                                     width: 17
                                     height: 17

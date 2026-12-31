@@ -394,7 +394,7 @@ Item {
                 }
                 // The calendar's color.
                 Rectangle {
-                    x: parent.width - 12
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12
                     height: 12
@@ -628,7 +628,7 @@ Item {
                 }
                 Rectangle {
                     visible: card.alert !== null
-                    x: parent.width - 18
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 18
                     height: 18
@@ -676,7 +676,7 @@ Item {
                         }
                     }
                     Rectangle {
-                        x: parent.width - 18
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         width: 18
                         height: 18

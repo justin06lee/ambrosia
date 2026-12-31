@@ -163,7 +163,8 @@ Item {
         // The arrow, at the row's button.
         Rectangle {
             visible: box.arrowed
-            x: box.width - 7
+            anchors.right: parent.right
+            anchors.rightMargin: -5
             y: box.arrowY - 6
             width: 12
             height: 12
@@ -200,7 +201,7 @@ Item {
         // (The arrow's foot, over the card's rim.)
         Rectangle {
             visible: box.arrowed
-            x: box.width - 1.5
+            anchors.right: parent.right
             y: box.arrowY - 7.5
             width: 1.5
             height: 15
@@ -262,7 +263,7 @@ Item {
                     }
                 }
                 Item {
-                    x: parent.width - 22
+                    anchors.right: parent.right
                     width: 22
                     height: 20
                     Accessible.role: Accessible.Button
@@ -379,7 +380,7 @@ Item {
                 }
                 Rectangle {
                     visible: urlField.text.trim() !== ""
-                    x: parent.width - 18
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 18
                     height: 18
@@ -417,7 +418,7 @@ Item {
                 }
                 StepField {
                     visible: card.due !== null
-                    x: parent.width - width
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "date"
                     value: card.due?.date ?? ""
@@ -446,7 +447,7 @@ Item {
                 }
                 StepField {
                     visible: card.due !== null && card.due.time !== ""
-                    x: parent.width - width
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "time"
                     value: card.due?.time ?? ""

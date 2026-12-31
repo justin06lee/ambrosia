@@ -42,7 +42,9 @@ Capsule {
         visible: input.activeFocus
     }
     Glyph {
-        x: field.collapsed ? (field.width - width) / 2 : 11
+        anchors.left: field.collapsed ? undefined : parent.left
+        anchors.leftMargin: field.collapsed ? 0 : 11
+        anchors.horizontalCenter: field.collapsed ? parent.horizontalCenter : undefined
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
         size: field.collapsed ? 20 : 17
@@ -51,9 +53,12 @@ Capsule {
     TextInput {
         id: input
         visible: !field.collapsed
-        x: 36
-        width: parent.width - x - 12 - (count.visible ? count.width + 8 : 0) - (clear.visible ? 22 : 0)
+        anchors.left: parent.left
+        anchors.leftMargin: 36
+        anchors.right: parent.right
+        anchors.rightMargin: 12 + (count.visible ? count.width + 8 : 0) + (clear.visible ? 22 : 0)
         anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: TextInput.AlignLeft
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
         font.letterSpacing: Theme.trackingFor(13, text)
@@ -94,17 +99,20 @@ Capsule {
         }
     }
     Label {
-        x: input.x
+        anchors.left: input.left
+        anchors.right: input.right
         anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignLeft
         visible: input.text === "" && !field.collapsed
-        text: "Search"
+        text: qsTr("Search")
         font.weight: 500
         color: field.window.looksActive ? Look.subtitle : Look.glyphInactive
     }
     Label {
         id: count
         visible: field.note !== "" && input.text !== ""
-        x: parent.width - width - (clear.visible ? 30 : 12)
+        anchors.right: parent.right
+        anchors.rightMargin: clear.visible ? 30 : 12
         anchors.verticalCenter: parent.verticalCenter
         text: field.note
         style: Theme.text.footnote
@@ -119,7 +127,8 @@ Capsule {
     Rectangle {
         id: clear
         visible: input.text !== ""
-        x: parent.width - 11 - width
+        anchors.right: parent.right
+        anchors.rightMargin: 11
         anchors.verticalCenter: parent.verticalCenter
         width: 14
         height: 14
