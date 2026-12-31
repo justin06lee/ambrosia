@@ -45,6 +45,34 @@ export const smart = [
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+function activeLocale(loc) {
+    if (loc && typeof loc.name === "string")
+        return loc;
+    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
+        return Qt.locale();
+    return null;
+}
+
+function localeCode(loc) {
+    const l = activeLocale(loc);
+    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+}
+
+function localeTime(time, hour24, loc) {
+    if (hour24 || typeof time !== "string" || !time.includes(":"))
+        return timeText(time, hour24);
+    const code = localeCode(loc);
+    if (!code.startsWith("ko") && !code.startsWith("ar"))
+        return timeText(time, hour24);
+    const [hour, minute] = time.split(":").map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute))
+        return "";
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    if (code.startsWith("ko"))
+        return (hour < 12 ? "오전 " : "오후 ") + h12 + ":" + two(minute);
+    return h12 + ":" + two(minute) + (hour < 12 ? "\u202Fص" : "\u202Fم");
+}
+
 // ---- days and times (../../kit/days.mjs, shared with Calendar) ----
 
 const two = Days.two;
@@ -77,34 +105,40 @@ export function late(reminder, now) {
 // A day as few words: Today, Tomorrow, Yesterday, else its date
 // (`shortDate`, the window's, says it as the place writes dates; 12/10/26
 // without one).
-export function dayText(day, now, shortDate) {
+export function dayText(day, now, shortDate, loc) {
     if (typeof day !== "string")
         return "";
     const [year, month, date] = parts(day);
     if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
         return "";
+    const code = localeCode(loc);
     const from = daysBetween(dayOf(now), day);
     if (from === 0)
-        return "Today";
+        return code.startsWith("ko") ? "오늘" : code.startsWith("ar") ? "اليوم" : "Today";
     if (from === 1)
-        return "Tomorrow";
+        return code.startsWith("ko") ? "내일" : code.startsWith("ar") ? "غدًا" : "Tomorrow";
     if (from === -1)
-        return "Yesterday";
+        return code.startsWith("ko") ? "어제" : code.startsWith("ar") ? "أمس" : "Yesterday";
     if (shortDate)
         return shortDate(day);
+    if (code.startsWith("ko"))
+        return year + ". " + month + ". " + date + ".";
     return month + "/" + date + "/" + two(year % 100);
 }
 
-export function dueText(due, now, hour24, shortDate) {
+export function dueText(due, now, hour24, shortDate, loc) {
     if (!due || typeof due.date !== "string" || due.date === "")
         return "";
-    const day = dayText(due.date, now, shortDate);
-    return !due.time ? day : day + ", " + timeText(due.time, hour24);
+    const day = dayText(due.date, now, shortDate, loc);
+    if (!due.time)
+        return day;
+    const sep = localeCode(loc).startsWith("ar") ? "، " : ", ";
+    return day + sep + localeTime(due.time, hour24, loc);
 }
 
 // A day as a heading in Scheduled: Today, Tomorrow, the weekday for the
 // six days after, else the date in words.
-export function dayHeading(day, now) {
+export function dayHeading(day, now, loc) {
     if (typeof day !== "string")
         return "";
     const [year, month, date] = parts(day);
@@ -112,9 +146,19 @@ export function dayHeading(day, now) {
         return "";
     const from = daysBetween(dayOf(now), day);
     if (from >= -1 && from <= 1)
-        return dayText(day, now);
-    if (from > 1 && from < 7)
+        return dayText(day, now, null, loc);
+    const l = activeLocale(loc);
+    const code = localeCode(loc);
+    if (from > 1 && from < 7) {
+        if (l && typeof l.dayName === "function") {
+            const dn = l.dayName(weekdayOf(day), 0);
+            if (dn && dn.length > 0)
+                return dn;
+        }
         return weekdays[weekdayOf(day)];
+    }
+    if (code.startsWith("ko"))
+        return (year === parts(dayOf(now))[0] ? "" : year + "년 ") + month + "월 " + date + "일";
     return months[month - 1] + " " + date + (year === parts(dayOf(now))[0] ? "" : ", " + year);
 }
 
@@ -1524,10 +1568,10 @@ export function sections(lists, view, now, options) {
             return d;
         let t = timeCache[due.time];
         if (t === undefined) {
-            t = timeText(due.time, h24);
+            t = localeTime(due.time, h24);
             timeCache[due.time] = t;
         }
-        return d + ", " + t;
+        return d + (localeCode().startsWith("ar") ? "، " : ", ") + t;
     };
     const fastLate = (reminder) => {
         const due = reminder.due;

@@ -651,7 +651,8 @@ Item {
 
                 // The round box: a ring; ticked, the list's color in it.
                 Rectangle {
-                    x: Look.boxX + row.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxX + row.inset
                     y: Look.boxMid - Look.box / 2
                     width: Look.box
                     height: Look.box
@@ -679,7 +680,8 @@ Item {
                 Label {
                     id: bangs
                     visible: !row.edited && row.marks !== ""
-                    x: Look.rowTextX + row.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowTextX + row.inset
                     y: Look.rowTitleY
                     height: 18
                     verticalAlignment: Text.AlignVCenter
@@ -690,9 +692,12 @@ Item {
                 Label {
                     id: title
                     visible: !row.edited
-                    x: Look.rowTextX + row.inset + (row.marks !== "" ? bangs.implicitWidth + 4 : 0)
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowTextX + row.inset + (row.marks !== "" ? bangs.implicitWidth + 4 : 0)
+                    anchors.right: parent.right
+                    anchors.rightMargin: Math.max(6, row.width - (row.modelData.flagged ? row.end - 22 : row.end) + 6)
+                    horizontalAlignment: Text.AlignLeft
                     y: Look.rowTitleY
-                    width: (row.modelData.flagged ? row.end - 22 : row.end) - x - 6
                     height: 18
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -701,9 +706,12 @@ Item {
                 }
                 Label {
                     visible: !row.edited && row.modelData.note !== ""
-                    x: Look.rowTextX + row.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowTextX + row.inset
+                    anchors.right: parent.right
+                    anchors.rightMargin: Math.max(6, row.width - row.end + 6)
+                    horizontalAlignment: Text.AlignLeft
                     y: Look.rowLineY
-                    width: row.end - x - 6
                     height: Look.rowLine
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -714,18 +722,21 @@ Item {
                 // Where and when, its tags, and its URL chip after.
                 Item {
                     id: last
-                    readonly property real room: row.end - x - 6
+                    readonly property real room: Math.max(0, row.end - (Look.rowTextX + row.inset) - 6)
                     visible: row.modelData.info !== "" || row.modelData.tags !== "" || row.modelData.url !== ""
-                    x: Look.rowTextX + row.inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.rowTextX + row.inset
                     y: Look.rowLineY + (row.edited || row.modelData.note !== "" ? Look.rowLine : 0)
                     width: room
                     height: Look.rowLine
                     Label {
                         id: due
                         visible: row.modelData.info !== ""
+                        anchors.left: parent.left
                         width: Math.min(implicitWidth, last.room)
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: row.modelData.info
                         font.pixelSize: 12
@@ -734,10 +745,12 @@ Item {
                     Label {
                         id: tagsLbl
                         visible: row.modelData.tags !== ""
-                        x: due.visible ? due.width + 7 : 0
-                        width: Math.min(implicitWidth, Math.max(0, last.room - x))
+                        anchors.left: due.visible ? due.right : parent.left
+                        anchors.leftMargin: due.visible ? 7 : 0
+                        width: Math.min(implicitWidth, Math.max(0, last.room - (due.visible ? due.width + 7 : 0)))
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: row.modelData.tags
                         font.pixelSize: 12
@@ -1173,7 +1186,7 @@ Item {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Delete Section"
+            text: qsTr("Delete Section")
             onTriggered: if (sectionMenu.sectionId !== "") pane.window.deleteSection(sectionMenu.sectionId)
         }
     }
@@ -1185,31 +1198,31 @@ Item {
         onAboutToShow: pane.window.menusOpen += 1
         onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
-            text: rowMenu.about?.completed ? "Mark as Incomplete" : "Mark as Completed"
+            text: rowMenu.about?.completed ? qsTr("Mark as Incomplete") : qsTr("Mark as Completed")
             onTriggered: pane.window.markDone()
         }
         Platform.MenuSeparator {}
         Platform.Menu {
-            title: "Due Date"
-            Platform.MenuItem { text: "Today"; onTriggered: pane.window.postpone("today") }
-            Platform.MenuItem { text: "Tomorrow"; onTriggered: pane.window.postpone("tomorrow") }
-            Platform.MenuItem { text: "This Weekend"; onTriggered: pane.window.postpone("weekend") }
-            Platform.MenuItem { text: "Next Week"; onTriggered: pane.window.postpone("nextWeek") }
+            title: qsTr("Due Date")
+            Platform.MenuItem { text: qsTr("Today"); onTriggered: pane.window.postpone("today") }
+            Platform.MenuItem { text: qsTr("Tomorrow"); onTriggered: pane.window.postpone("tomorrow") }
+            Platform.MenuItem { text: qsTr("This Weekend"); onTriggered: pane.window.postpone("weekend") }
+            Platform.MenuItem { text: qsTr("Next Week"); onTriggered: pane.window.postpone("nextWeek") }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "None"; enabled: rowMenu.several || !!rowMenu.about?.due; onTriggered: pane.window.postpone("none") }
+            Platform.MenuItem { text: qsTr("None"); enabled: rowMenu.several || !!rowMenu.about?.due; onTriggered: pane.window.postpone("none") }
         }
-        Tick { text: "Flag"; checked: !!rowMenu.about?.flagged; onTriggered: pane.window.flagPicked() }
+        Tick { text: qsTr("Flag"); checked: !!rowMenu.about?.flagged; onTriggered: pane.window.flagPicked() }
         Platform.Menu {
-            title: "Priority"
-            Tick { text: "None"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "none"; onTriggered: pane.window.priorityPicked("none") }
+            title: qsTr("Priority")
+            Tick { text: qsTr("None"); checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "none"; onTriggered: pane.window.priorityPicked("none") }
             Platform.MenuSeparator {}
-            Tick { text: "Low"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "low"; onTriggered: pane.window.priorityPicked("low") }
-            Tick { text: "Medium"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "medium"; onTriggered: pane.window.priorityPicked("medium") }
-            Tick { text: "High"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "high"; onTriggered: pane.window.priorityPicked("high") }
+            Tick { text: qsTr("Low"); checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "low"; onTriggered: pane.window.priorityPicked("low") }
+            Tick { text: qsTr("Medium"); checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "medium"; onTriggered: pane.window.priorityPicked("medium") }
+            Tick { text: qsTr("High"); checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "high"; onTriggered: pane.window.priorityPicked("high") }
         }
         Platform.Menu {
             id: moveMenu
-            title: "Move to List"
+            title: qsTr("Move to List")
             Instantiator {
                 model: pane.window.order
                 delegate: Tick {
@@ -1224,10 +1237,10 @@ Item {
         }
         Platform.Menu {
             id: moveSecMenu
-            title: "Move to Section"
+            title: qsTr("Move to Section")
             visible: pane.window.currentList !== null && (pane.window.currentList.sections?.length ?? 0) > 0
             Tick {
-                text: "None"
+                text: qsTr("None")
                 checked: !rowMenu.several && (rowMenu.about?.section ?? "") === ""
                 onTriggered: pane.window.moveToSection("")
             }
@@ -1247,38 +1260,40 @@ Item {
         Platform.MenuSeparator {}
         Platform.MenuItem {
             visible: pane.window.tree
-            text: rowMenu.several ? "Indent " + pane.window.picked.length + " Reminders" : "Indent Reminder"
+            text: rowMenu.several ? qsTr("Indent %1 Reminders").arg(pane.window.picked.length) : qsTr("Indent Reminder")
             enabled: pane.window.canIndent
             onTriggered: pane.window.indent()
         }
         Platform.MenuItem {
             visible: pane.window.tree
-            text: rowMenu.several ? "Outdent " + pane.window.picked.length + " Reminders" : "Outdent Reminder"
+            text: rowMenu.several ? qsTr("Outdent %1 Reminders").arg(pane.window.picked.length) : qsTr("Outdent Reminder")
             enabled: pane.window.canOutdent
             onTriggered: pane.window.outdent()
         }
         Platform.MenuItem {
             readonly property int kids: rowMenu.about?.kids ?? 0
             visible: !rowMenu.several && kids > 0
-            text: (rowMenu.about?.folded ? "Show " : "Hide ") + (kids === 1 ? "Subtask" : kids + " Subtasks")
+            text: rowMenu.about?.folded
+                ? (kids === 1 ? qsTr("Show Subtask") : qsTr("Show %1 Subtasks").arg(kids))
+                : (kids === 1 ? qsTr("Hide Subtask") : qsTr("Hide %1 Subtasks").arg(kids))
             onTriggered: pane.window.toggleFold(pane.window.chosen)
         }
         Platform.MenuSeparator { visible: pane.window.tree }
-        Platform.MenuItem { text: "Add Tag…"; enabled: !rowMenu.several; onTriggered: pane.window.addTag() }
-        Platform.MenuItem { text: "Show Info"; enabled: !rowMenu.several; onTriggered: pane.window.showInfo() }
+        Platform.MenuItem { text: qsTr("Add Tag…"); enabled: !rowMenu.several; onTriggered: pane.window.addTag() }
+        Platform.MenuItem { text: qsTr("Show Info"); enabled: !rowMenu.several; onTriggered: pane.window.showInfo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Copy"; onTriggered: pane.window.copyPicked() }
+        Platform.MenuItem { text: qsTr("Copy"); onTriggered: pane.window.copyPicked() }
         Platform.MenuItem {
-            text: rowMenu.several ? "Duplicate " + pane.window.picked.length + " Reminders" : "Duplicate"
+            text: rowMenu.several ? qsTr("Duplicate %1 Reminders").arg(pane.window.picked.length) : qsTr("Duplicate")
             onTriggered: pane.window.duplicatePicked()
         }
         Platform.Menu {
-            title: "Share"
+            title: qsTr("Share")
             Platform.MenuItem { text: "Mail"; onTriggered: pane.window.sharePicked("mail") }
             Platform.MenuItem { text: "Messages"; onTriggered: pane.window.sharePicked("messages") }
             Platform.MenuItem { text: "Notes"; onTriggered: pane.window.sharePicked("notes") }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Delete"; onTriggered: pane.window.deleteChosen() }
+        Platform.MenuItem { text: qsTr("Delete"); onTriggered: pane.window.deleteChosen() }
     }
 }

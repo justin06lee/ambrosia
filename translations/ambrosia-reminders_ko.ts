@@ -125,5 +125,31 @@
   <message><source>Priority:</source><translation>우선순위:</translation></message>
   <message><source>Keyword:</source><translation>키워드:</translation></message>
   <message><source>Optional text</source><translation>선택 텍스트</translation></message>
+  <message><source>repeat</source><translation>반복</translation></message>
+  <message><source>early</source><translation>사전 알림</translation></message>
+  <message><source>priority</source><translation>우선순위</translation></message>
+  <message><source>list</source><translation>목록</translation></message>
+  <message><source>Delete Section</source><translation>섹션 삭제</translation></message>
+  <message><source>Move to List</source><translation>목록으로 이동</translation></message>
+  <message><source>Move to Section</source><translation>섹션으로 이동</translation></message>
+  <message><source>Indent Reminder</source><translation>미리 알림 들여쓰기</translation></message>
+  <message><source>Indent %1 Reminders</source><translation>미리 알림 %1개 들여쓰기</translation></message>
+  <message><source>Outdent Reminder</source><translation>미리 알림 내어쓰기</translation></message>
+  <message><source>Outdent %1 Reminders</source><translation>미리 알림 %1개 내어쓰기</translation></message>
+  <message><source>Show Subtask</source><translation>하위 작업 보기</translation></message>
+  <message><source>Show %1 Subtasks</source><translation>하위 작업 %1개 보기</translation></message>
+  <message><source>Hide Subtask</source><translation>하위 작업 가리기</translation></message>
+  <message><source>Hide %1 Subtasks</source><translation>하위 작업 %1개 가리기</translation></message>
+  <message><source>Duplicate</source><translation>복제</translation></message>
+  <message><source>Duplicate %1 Reminders</source><translation>미리 알림 %1개 복제</translation></message>
+  <message><source>Cancel</source><translation>취소</translation></message>
+  <message><source>Save</source><translation>저장</translation></message>
+  <message><source>Done</source><translation>완료</translation></message>
+  <message><source>Create List</source><translation>목록 생성</translation></message>
+  <message><source>1 reminder</source><translation>미리 알림 1개</translation></message>
+  <message><source>%1 reminders</source><translation>미리 알림 %1개</translation></message>
+  <message><source>No Templates Yet
+Choose File ▸ Save as Template… to turn any list into a reusable template.</source><translation>아직 템플릿이 없습니다
+파일 ▸ 템플릿으로 저장…을 선택하여 목록을 재사용 가능한 템플릿으로 만드십시오.</translation></message>
 </context>
 </TS>

@@ -199,10 +199,10 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
-                        PushButton { width: 72; height: 24; text: "Cancel"; onClicked: sheet.dismiss() }
+                        PushButton { width: 72; height: 24; text: qsTr("Cancel"); onClicked: sheet.dismiss() }
                         PushButton {
                             width: 68; height: 24
-                            text: "Save"
+                            text: qsTr("Save")
                             primary: true
                             enabled: sheet.templateName.trim() !== ""
                             onClicked: {
@@ -235,7 +235,7 @@ Item {
                         width: parent.width - 32
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
-                        text: "No Templates Yet\nChoose File ▸ Save as Template… to turn any list into a reusable template."
+                        text: qsTr("No Templates Yet\nChoose File ▸ Save as Template… to turn any list into a reusable template.")
                         font.pixelSize: 12
                         color: sheet.dark ? "#909090" : "#888888"
                     }
@@ -281,7 +281,7 @@ Item {
                                         }
                                         Label {
                                             text: (modelData.reminders?.length ?? 0) === 1
-                                                ? "1 reminder" : (modelData.reminders?.length ?? 0) + " reminders"
+                                                ? qsTr("1 reminder") : qsTr("%1 reminders").arg(modelData.reminders?.length ?? 0)
                                             font.pixelSize: 10
                                             color: sheet.dark ? "#9a9a9a" : "#777777"
                                         }
@@ -293,7 +293,7 @@ Item {
                                         spacing: 6
                                         PushButton {
                                             width: 82; height: 22
-                                            text: "Create List"
+                                            text: qsTr("Create List")
                                             primary: true
                                             onClicked: {
                                                 const id = modelData.id;
@@ -303,7 +303,7 @@ Item {
                                         }
                                         PushButton {
                                             width: 54; height: 22
-                                            text: "Delete"
+                                            text: qsTr("Delete")
                                             onClicked: sheet.deleteTemplate(modelData.id)
                                         }
                                     }
@@ -320,7 +320,7 @@ Item {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         width: 68; height: 24
-                        text: "Done"
+                        text: qsTr("Done")
                         onClicked: sheet.dismiss()
                     }
                 }

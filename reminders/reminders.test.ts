@@ -1162,4 +1162,16 @@ describe("listApplyDiff surgical undo (Round WW)", () => {
         // No-op diff (beforeText === afterText) MUST NEVER say "ok"
         expect(R.listApplyDiff(curText, "work", afterText, afterText, now).status).not.toBe("ok");
     });
+
+    test("Round AGE: Reminders formats Korean/Arabic dueText & dayHeading cleanly while keeping English defaults", () => {
+        const koLoc = { name: "ko_KR", dayName: (d: number) => ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"][d] };
+        const arLoc = { name: "ar_SA", dayName: () => "الخميس" };
+        const baseNow = new Date(2026, 11, 31, 9, 0).getTime();
+        expect(R.dueText({ date: "2026-12-31", time: "15:00" }, baseNow, false, null, koLoc)).toBe("오늘, 오후 3:00");
+        expect(R.dueText({ date: "2027-01-01", time: "09:30" }, baseNow, false, null, koLoc)).toBe("내일, 오전 9:30");
+        expect(R.dueText({ date: "2026-12-31", time: "15:00" }, baseNow, false, null, arLoc)).toBe("اليوم، 3:00\u202Fم");
+        expect(R.dayHeading("2026-12-31", baseNow, koLoc)).toBe("오늘");
+        // English default preserved
+        expect(R.dueText({ date: "2026-12-31", time: "15:00" }, baseNow, false, null)).toBe("Today, 3:00\u202FPM");
+    });
 });

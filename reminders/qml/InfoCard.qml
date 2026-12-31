@@ -457,7 +457,7 @@ Item {
                 visible: card.due !== null
                 width: parent.width
                 height: 24
-                Name { text: "repeat"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -493,7 +493,7 @@ Item {
                 visible: card.due !== null
                 width: parent.width
                 height: 24
-                Name { text: "early"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("early"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -511,7 +511,7 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "priority"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("priority"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -525,7 +525,7 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "list"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("list"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
