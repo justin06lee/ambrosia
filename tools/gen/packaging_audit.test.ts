@@ -110,7 +110,9 @@ describe("Arch packaging audit (Round ACX)", () => {
     expect(offscreenCalls.length).toBe(calls.length);
 
     const filesSvc = readFileSync(join(ROOT, "files/ambrosia-files.service"), "utf8");
-    expect(filesSvc).toContain("BindsTo=plasma-kwin_wayland.service");
+    expect(filesSvc).toContain("Requisite=plasma-kwin_wayland.service");
+    expect(filesSvc).toContain("PartOf=graphical-session.target plasma-kwin_wayland.service");
+    expect(filesSvc).not.toContain("BindsTo=plasma-kwin_wayland.service");
     expect(filesSvc).toContain("WAYLAND_DISPLAY");
   });
 
@@ -610,5 +612,80 @@ sys.exit(rc)
     expect(scrolling).toContain("case QEvent::ContextMenu:");
     expect(scrolling).toContain('to->property("activeFocusItem").value<QObject *>() == nullptr');
     expect(scrolling).toContain("cme->pos().isNull()");
+  });
+
+  test("Round AHQ: D-Bus-activatable services never BindsTo/Requires plasma-kwin_wayland.service, ambrosia-shell/files gate on live Wayland socket, and startambrosia clears stale KWin/failed units", () => {
+    const dbusFiles = [
+      "files/org.freedesktop.impl.portal.desktop.ambrosia.service",
+    ];
+    for (const rel of dbusFiles) {
+      const dbus = readFileSync(join(ROOT, rel), "utf8");
+      const m = dbus.match(/^SystemdService=(.+)$/m);
+      expect(m, `${rel} missing SystemdService`).not.toBeNull();
+      const unitName = m![1]!.trim();
+      const unitPath = existsSync(join(ROOT, "files", unitName))
+        ? join(ROOT, "files", unitName)
+        : join(ROOT, "session", unitName);
+      const unitSrc = readFileSync(unitPath, "utf8");
+      expect(unitSrc).not.toMatch(/^\s*(?:BindsTo|Requires)=.*plasma-kwin_wayland\.service/m);
+      expect(unitSrc).toContain("Requisite=plasma-kwin_wayland.service");
+      expect(unitSrc).toMatch(/^\s*PartOf=.*plasma-kwin_wayland\.service/m);
+    }
+
+    const shellSvc = readFileSync(join(ROOT, "session/ambrosia-shell.service"), "utf8");
+    expect(shellSvc).toMatch(/^\s*PartOf=.*plasma-kwin_wayland\.service/m);
+    expect(shellSvc).toMatch(/^\s*RestartSec=0\.5s$/m);
+    expect(shellSvc).toContain("$$WAYLAND_DISPLAY");
+    expect(shellSvc).toContain("$$XDG_RUNTIME_DIR");
+
+    const startSrc = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+    expect(startSrc).toContain("systemctl --user stop plasma-kwin_wayland.service");
+    expect(startSrc).toContain("systemctl --user reset-failed plasma-kwin_wayland.service ambrosia-shell.service plasma-powerdevil.service ambrosia-files.service");
+
+    // Verify ExecCondition of both ambrosia-files.service and ambrosia-shell.service on real socket vs refused cases
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-ahq-"));
+    try {
+      for (const rel of ["files/ambrosia-files.service", "session/ambrosia-shell.service"]) {
+        const src = readFileSync(join(ROOT, rel), "utf8");
+        const cm = src.match(/^ExecCondition=\/bin\/sh -c '(.+)'$/m);
+        expect(cm, `${rel} missing ExecCondition`).not.toBeNull();
+        const cond = cm![1]!.replace(/\$\$/g, "$");
+        const baseEnv = { PATH: process.env.PATH ?? "", XDG_RUNTIME_DIR: tmp, XDG_SESSION_DESKTOP: "ambrosia" };
+
+        // Refused: non-ambrosia session, missing WAYLAND_DISPLAY, missing socket, regular file
+        writeFileSync(join(tmp, "wayland-regular"), "not a socket");
+        expect(spawnSync("/bin/sh", ["-c", cond], { env: { ...baseEnv, XDG_SESSION_DESKTOP: "KDE", WAYLAND_DISPLAY: "wayland-0" } }).status).not.toBe(0);
+        expect(spawnSync("/bin/sh", ["-c", cond], { env: baseEnv }).status).not.toBe(0);
+        expect(spawnSync("/bin/sh", ["-c", cond], { env: { ...baseEnv, WAYLAND_DISPLAY: "wayland-missing" } }).status).not.toBe(0);
+        expect(spawnSync("/bin/sh", ["-c", cond], { env: { ...baseEnv, WAYLAND_DISPLAY: "wayland-regular" } }).status).not.toBe(0);
+
+        // Accepted: Ambrosia session with live Unix socket
+        const sockPath = join(tmp, "wayland-live");
+        const py = spawnSync(
+          "python3",
+          [
+            "-c",
+            `import socket, subprocess, sys
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.bind(sys.argv[1])
+s.listen(1)
+env = {"PATH": sys.argv[4], "XDG_RUNTIME_DIR": sys.argv[2], "XDG_SESSION_DESKTOP": "ambrosia", "WAYLAND_DISPLAY": "wayland-live"}
+rc = subprocess.call(["/bin/sh", "-c", sys.argv[3]], env=env)
+s.close()
+sys.exit(rc)
+`,
+            sockPath,
+            tmp,
+            cond,
+            process.env.PATH ?? "",
+          ],
+          { encoding: "utf8" },
+        );
+        expect(py.status, `${rel}: ${py.stderr}`).toBe(0);
+        rmSync(sockPath, { force: true });
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

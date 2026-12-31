@@ -236,9 +236,20 @@ fi
 # Clear any stale WAYLAND_DISPLAY / DISPLAY left in systemd's user manager after
 # an unclean compositor crash (SIGKILL/OOM), otherwise kwin_wayland_wrapper sees
 # WAYLAND_DISPLAY and tries to run nested instead of opening DRM on tty login.
-if [ -z "${WAYLAND_DISPLAY:-}" ] || [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${WAYLAND_DISPLAY}" ]; then
+# Also stop any lingering socketless plasma-kwin_wayland.service and reset failed
+# session units so startplasma-wayland brings up a fresh compositor cleanly.
+_rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+_wd="${WAYLAND_DISPLAY:-}"
+if [ -z "$_wd" ] || [ ! -S "$_rt/$_wd" ]; then
   unset WAYLAND_DISPLAY DISPLAY
   systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY 2>/dev/null || true
+  if systemctl --user is-active -q plasma-kwin_wayland.service 2>/dev/null; then
+    _mgr_wd="$(systemctl --user show-environment 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p' | head -n1)"
+    if [ -z "$_mgr_wd" ] || [ ! -S "$_rt/$_mgr_wd" ]; then
+      systemctl --user stop plasma-kwin_wayland.service 2>/dev/null || true
+    fi
+  fi
 fi
+systemctl --user reset-failed plasma-kwin_wayland.service ambrosia-shell.service plasma-powerdevil.service ambrosia-files.service 2>/dev/null || true
 
 exec /usr/bin/startplasma-wayland "$@"
