@@ -757,4 +757,17 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>Size Options</source>");
         }
     });
+
+    test("Round AGM: Activity Monitor Table mirrors columns in RTL, widens PID for 7-digit Linux PIDs, and InspectorWindow uses RTL anchors", () => {
+        const table = readFileSync(join(ROOT, "activity-monitor/qml/Table.qml"), "utf8");
+        expect(table).toContain("anchors.leftMargin: table.columnX(index)");
+        expect(table).toContain("table.LayoutMirroring.enabled ? -dx : dx");
+        expect(table).not.toContain("x: table.columnX(index)");
+        const monitor = readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8");
+        expect(monitor).toContain('{ key: "pid", title: "PID", width: 76');
+        expect(monitor).not.toContain('{ key: "pid", title: "PID", width: 57');
+        const inspector = readFileSync(join(ROOT, "activity-monitor/qml/InspectorWindow.qml"), "utf8");
+        expect(inspector).toContain("LayoutMirroring.enabled:");
+        expect(inspector).toContain('past([qsTr("Executable Path:")], 98.5)');
+    });
 });
