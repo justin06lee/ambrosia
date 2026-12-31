@@ -11,8 +11,8 @@ Page {
 
     readonly property string temperatureUnit: Preferences.all.regionTemperature ?? "celsius"
     readonly property string measurementSystem: Preferences.all.regionMeasurement ?? "metric"
-    readonly property string firstDayPref: Preferences.all.regionFirstDay ?? (Region.firstDay || "Sunday")
-    readonly property string dateFormatPref: Preferences.all.regionDateFormat ?? (Region.dateFormat || "8/19/26")
+    readonly property string firstDayPref: Preferences.all.regionFirstDay || Region.firstDay || "Sunday"
+    readonly property string dateFormatPref: Preferences.all.regionDateFormat || Region.dateFormat || "8/19/26"
     readonly property string numberFormatPref: Region.numberFormat || "1,234,567.89"
     readonly property bool liveTextOn: Preferences.all.liveText ?? true
     readonly property var regionFormats: ({
@@ -238,8 +238,10 @@ Page {
     }
 
     Label {
-        x: Look.boxPadding
-        width: Look.boxWidth - 2 * x
+        anchors.left: parent.left
+        anchors.leftMargin: Look.boxPadding
+        width: Look.boxWidth - 2 * Look.boxPadding
+        horizontalAlignment: Text.AlignLeft
         wrapMode: Text.WordWrap
         style: Theme.text.caption
         color: Theme.color.label.secondary

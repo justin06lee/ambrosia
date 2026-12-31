@@ -568,4 +568,31 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(readFileSync(join(ROOT, "music/qml/Sidebar.qml"), "utf8")).not.toContain('key: qsTr("search")');
         expect(readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8")).not.toContain('key: qsTr("none")');
     });
+
+    test("Round AFX: Settings Region::firstDay() returns canonical C weekday and daily panes avoid RTL raw-x collisions", () => {
+        const regionCpp = readFileSync(join(ROOT, "settings/src/region.cpp"), "utf8");
+        expect(regionCpp).toContain("QLocale::c().standaloneDayName(int(locale().firstDayOfWeek()), QLocale::LongFormat)");
+        expect(regionCpp).not.toContain("QLocale().standaloneDayName(");
+
+        const langPage = readFileSync(join(ROOT, "settings/qml/LanguagePage.qml"), "utf8");
+        expect(langPage).toContain('Preferences.all.regionFirstDay || Region.firstDay || "Sunday"');
+        expect(langPage).toContain('Preferences.all.regionDateFormat || Region.dateFormat || "8/19/26"');
+
+        const headerBox = readFileSync(join(ROOT, "settings/qml/HeaderBox.qml"), "utf8");
+        expect(headerBox).toContain("Theme.hasArabicScript(text) ? Look.headerTitleY - 3 : Look.headerTitleY");
+
+        for (const rel of [
+            "settings/qml/SoundPage.qml",
+            "settings/qml/KeyboardPage.qml",
+            "settings/qml/WallpaperPage.qml",
+            "settings/qml/AppearancePage.qml",
+            "settings/qml/AboutPage.qml",
+            "settings/qml/BluetoothPage.qml",
+            "settings/qml/PickList.qml",
+            "settings/qml/LanguagePage.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} raw x: Look.boxPadding`).not.toMatch(/^\s*x:\s*Look\.boxPadding\b/m);
+        }
+    });
 });

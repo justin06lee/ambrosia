@@ -170,5 +170,35 @@
     <message><source>Minimize</source><translation>تصغير</translation></message>
     <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
     <message><source>Close</source><translation>إغلاق</translation></message>
+    <message><source>Sound Effects</source><translation>المؤثرات الصوتية</translation></message>
+    <message><source>Alert sound</source><translation>صوت التنبيه</translation></message>
+    <message><source>Play sound effects through</source><translation>تشغيل المؤثرات الصوتية عبر</translation></message>
+    <message><source>Selected Sound Output Device</source><translation>جهاز إخراج الصوت المحدد</translation></message>
+    <message><source>Alert volume</source><translation>مستوى صوت التنبيه</translation></message>
+    <message><source>Play sound on startup</source><translation>تشغيل الصوت عند بدء التشغيل</translation></message>
+    <message><source>Play user interface sound effects</source><translation>تشغيل المؤثرات الصوتية لواجهة المستخدم</translation></message>
+    <message><source>Play feedback when volume is changed</source><translation>تشغيل صوت عند تغيير مستوى الصوت</translation></message>
+    <message><source>Output &amp; Input</source><translation>الإخراج والإدخال</translation></message>
+    <message><source>Output</source><translation>الإخراج</translation></message>
+    <message><source>Input</source><translation>الإدخال</translation></message>
+    <message><source>Output volume</source><translation>مستوى صوت الإخراج</translation></message>
+    <message><source>Mute</source><translation>كتم الصوت</translation></message>
+    <message><source>Balance</source><translation>التوازن</translation></message>
+    <message><source>Input volume</source><translation>مستوى صوت الإدخال</translation></message>
+    <message><source>Input level</source><translation>مستوى الإدخال</translation></message>
+    <message><source>Dynamic Wallpapers</source><translation>خلفيات ديناميكية</translation></message>
+    <message><source>Your Photos</source><translation>صورك</translation></message>
+    <message><source>Show All (%1)</source><translation>إظهار الكل (%1)</translation></message>
+    <message><source>Show on all Spaces</source><translation>إظهار في جميع المساحات</translation></message>
+    <message><source>Screen Saver…</source><translation>شاشة التوقف…</translation></message>
+    <message><source>Clock Appearance…</source><translation>مظهر الساعة…</translation></message>
+    <message><source>Add Photo…</source><translation>إضافة صورة…</translation></message>
+    <message><source>List sort order</source><translation>ترتيب فرز القائمة</translation></message>
+    <message><source>Select text in images to copy or take action.</source><translation>حدد النص في الصور لنسخه أو اتخاذ إجراء.</translation></message>
+    <message><source>Show Emoji &amp; Symbols</source><translation>إظهار الإيموجي والرموز</translation></message>
+    <message><source>Change Input Source</source><translation>تغيير مصدر الإدخال</translation></message>
+    <message><source>Do Nothing</source><translation>لا تفعل شيئًا</translation></message>
+    <message><source>Type</source><translation>النوع</translation></message>
+    <message><source>Languages</source><translation>اللغات</translation></message>
 </context>
 </TS>

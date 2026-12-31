@@ -16,10 +16,11 @@ Page {
             width: parent.width
             height: 75
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 spacing: 8
-                Label { text: qsTr("Key repeat rate") }
+                Label { anchors.left: parent.left; text: qsTr("Key repeat rate") }
                 Slider {
                     trackWidth: 214
                     ticks: 8
@@ -28,7 +29,8 @@ Page {
                     value: Keyboard.repeatStep / 7
                     onMoved: (value) => Keyboard.repeatStep = Math.round(value * 7)
                     Label {
-                        x: 28
+                        anchors.left: parent.left
+                        anchors.leftMargin: 36
                         y: Look.sliderKnobHeight + 2.5
                         text: qsTr("Slow")
                         style: Theme.text.caption
@@ -39,10 +41,11 @@ Page {
                 }
             }
             Column {
-                x: 244
+                anchors.left: parent.left
+                anchors.leftMargin: 244
                 y: Look.boxPadding
                 spacing: 8
-                Label { text: qsTr("Delay until repeat") }
+                Label { anchors.left: parent.left; text: qsTr("Delay until repeat") }
                 Slider {
                     trackWidth: 214
                     ticks: 6
@@ -70,7 +73,8 @@ Page {
             width: parent.width
             height: 37.5
             Row {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 spacing: 3
@@ -85,7 +89,8 @@ Page {
             }
             PopUpButton {
                 objectName: "kbdGlobeActionPop"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Do Nothing"), value: "none" },
@@ -106,13 +111,16 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
+                anchors.right: navUnavailable.left
+                anchors.rightMargin: 12
                 y: 10.5
-                width: navUnavailable.x - x - 12
                 spacing: 2
-                Label { text: qsTr("Keyboard navigation") }
+                Label { width: parent.width; horizontalAlignment: Text.AlignLeft; text: qsTr("Keyboard navigation") }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
@@ -123,7 +131,8 @@ Page {
             }
             Label {
                 id: navUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -151,7 +160,8 @@ Page {
             width: parent.width
             height: 44
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Input Sources")
@@ -207,16 +217,20 @@ Page {
             enabled: false
             opacity: 0.55
             Glyph {
-                x: 9.5
+                anchors.left: parent.left
+                anchors.leftMargin: 9.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "microphone"
                 size: 24
                 color: Theme.color.label.secondary
             }
             Label {
-                x: 38
+                anchors.left: parent.left
+                anchors.leftMargin: 38
+                anchors.right: dictUnavailable.left
+                anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                width: dictUnavailable.x - x - 8
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 font.pixelSize: 10
@@ -227,7 +241,8 @@ Page {
             }
             Label {
                 id: dictUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -240,7 +255,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Languages")
@@ -261,7 +277,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Microphone source")
@@ -282,7 +299,8 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Shortcut")

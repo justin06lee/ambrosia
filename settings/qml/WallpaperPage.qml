@@ -38,7 +38,8 @@ Item {
     }
 
     WallpaperPicture {
-        x: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 16
         y: 16
         width: 160
         height: 100
@@ -56,7 +57,9 @@ Item {
     }
 
     Rectangle {
-        x: 186
+        id: wallCard
+        anchors.left: parent.left
+        anchors.leftMargin: 186
         y: 16
         width: 306
         height: 74
@@ -66,15 +69,18 @@ Item {
             width: parent.width
             height: 36
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 width: 160
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 text: root.currentName
                 elide: Text.ElideMiddle
             }
             PopUpButton {
                 visible: !root.isColor && !root.isNectar
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Fill Screen"), value: "fill" },
@@ -88,9 +94,11 @@ Item {
             }
         }
         Rectangle {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: Look.boxPadding
+            anchors.rightMargin: Look.boxPadding
             y: 36
-            width: parent.width - 2 * Look.boxPadding
             height: 1
             color: Look.hairline
         }
@@ -103,7 +111,8 @@ Item {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Show on all Spaces: Not available")
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Show on all Spaces")
@@ -120,7 +129,7 @@ Item {
     }
 
     Row {
-        x: 186 + 306 - width
+        anchors.right: wallCard.right
         y: 100.5
         spacing: 8
         PushButton {
@@ -157,6 +166,7 @@ Item {
                 width: Look.boxWidth
                 height: 25.5
                 Label {
+                    anchors.left: parent.left
                     text: qsTr("Dynamic Wallpapers")
                     style: Theme.text.headline
                     font.weight: 600
@@ -170,6 +180,7 @@ Item {
                 }
             }
             WallpaperTile {
+                anchors.left: parent.left
                 source: root.folder + "/nectar-day.png"
                 second: root.folder + "/nectar-night.png"
                 name: qsTr("Nectar")
@@ -181,6 +192,8 @@ Item {
             Item { width: 1; height: 20 }
 
             Label {
+                width: Look.boxWidth
+                horizontalAlignment: Text.AlignLeft
                 height: 25.5
                 text: qsTr("Your Photos")
                 style: Theme.text.headline
@@ -253,6 +266,7 @@ Item {
                 width: Look.boxWidth
                 height: 26
                 Label {
+                    anchors.left: parent.left
                     text: qsTr("Colors")
                     style: Theme.text.headline
                     font.weight: 600

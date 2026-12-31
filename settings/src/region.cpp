@@ -167,7 +167,8 @@ QString Region::sampleNumbers() const
 
 QString Region::firstDay() const
 {
-    return QLocale().standaloneDayName(int(locale().firstDayOfWeek()), QLocale::LongFormat);
+    // Canonical English weekday key ("Sunday".."Saturday") matching LanguagePage.qml PopUpButton values.
+    return QLocale::c().standaloneDayName(int(locale().firstDayOfWeek()), QLocale::LongFormat);
 }
 
 QString Region::dateFormat() const

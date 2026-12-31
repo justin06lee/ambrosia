@@ -77,7 +77,8 @@ Page {
             width: parent.width
             height: 52
             Image {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
                 height: 32
@@ -87,13 +88,15 @@ Page {
                 source: About.logoIcon
             }
             Label {
-                x: Look.boxPadding + 42
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 42
                 anchors.verticalCenter: parent.verticalCenter
                 text: About.systemName
             }
             Label {
                 id: versionLabel
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 visible: About.systemVersion !== ""
                 activeFocusOnTab: visible
@@ -135,7 +138,8 @@ Page {
                 width: parent.width
                 height: 52
                 Image {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
@@ -143,16 +147,20 @@ Page {
                     source: "qrc:/qt/qml/Settings/art/" + ((display.modelData.builtIn || display.modelData.name === "Built-in Display") ? "laptop" : "desktop") + ".svg"
                 }
                 Label {
-                    x: Look.boxPadding + 42
-                    width: detail.x - x - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding + 42
+                    anchors.right: detail.left
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: display.modelData.name
                     textFormat: Text.PlainText
                 }
                 Label {
                     id: detail
-                    x: parent.width - Look.boxPadding - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     text: display.modelData.detail
                     color: Theme.color.label.secondary
@@ -174,7 +182,8 @@ Page {
             width: parent.width
             height: 52
             Image {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
                 height: 32
@@ -182,13 +191,15 @@ Page {
                 source: "qrc:/qt/qml/Settings/art/drive.svg"
             }
             Label {
-                x: Look.boxPadding + 42
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 42
                 anchors.verticalCenter: parent.verticalCenter
                 text: About.volumeName
                 textFormat: Text.PlainText
             }
             Label {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: About.volumeSpace
                 color: Theme.color.label.secondary
