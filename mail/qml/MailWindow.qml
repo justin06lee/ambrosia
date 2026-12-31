@@ -1027,15 +1027,15 @@ Window {
     }
     function quickMailboxMatches(query) {
         const all = [
-            { id: "inbox", name: "Inbox" },
-            { id: "vip", name: "VIP" },
-            { id: "flagged", name: "Flagged" },
-            { id: "sent", name: "Sent" },
-            { id: "drafts", name: "Drafts" },
-            { id: "archive", name: "Archive" },
-            { id: "junk", name: "Junk" },
-            { id: "trash", name: "Trash" },
-            { id: "all", name: "All Mail" },
+            { id: "inbox", name: qsTr("Inbox") },
+            { id: "vip", name: qsTr("VIP") },
+            { id: "flagged", name: qsTr("Flagged") },
+            { id: "sent", name: qsTr("Sent") },
+            { id: "drafts", name: qsTr("Drafts") },
+            { id: "archive", name: qsTr("Archive") },
+            { id: "junk", name: qsTr("Junk") },
+            { id: "trash", name: qsTr("Trash") },
+            { id: "all", name: qsTr("All Mail") },
         ];
         for (let i = 0; i < customMailboxes.length; ++i)
             all.push({ id: "custom:" + customMailboxes[i].id, name: String(customMailboxes[i].name || "") });
@@ -1052,12 +1052,12 @@ Window {
     function openQuotaLimits() {
         const msgs = MailStore.messages || [];
         const stdOrder = [
-            { id: "inbox", name: "INBOX" },
-            { id: "sent", name: "Sent" },
-            { id: "drafts", name: "Drafts" },
-            { id: "archive", name: "Archive" },
-            { id: "junk", name: "Junk" },
-            { id: "trash", name: "Trash" },
+            { id: "inbox", name: qsTr("Inbox") },
+            { id: "sent", name: qsTr("Sent") },
+            { id: "drafts", name: qsTr("Drafts") },
+            { id: "archive", name: qsTr("Archive") },
+            { id: "junk", name: qsTr("Junk") },
+            { id: "trash", name: qsTr("Trash") },
         ];
         const buckets = Object.create(null);
         for (const s of stdOrder)
@@ -1354,7 +1354,7 @@ Window {
             MailStore.toggleFlag(id);
             const after = MailStore.messageById(id);
             if (!after || !Boolean(after.flagged)) return false;
-            pushUndo({ kind: "flag", label: "Flag", id: id, from: false, to: true });
+            pushUndo({ kind: "flag", label: qsTr("Flag"), id: id, from: false, to: true });
             return true;
         }
         const fromBox = before.mailbox ? String(before.mailbox) : mailbox;
@@ -1455,7 +1455,7 @@ Window {
             const after = MailStore.messageById(id);
             if (!after || String(after.mailbox || "") !== "trash")
                 return;
-            pushUndo({ kind: "move", label: "Delete", id: id, from: fromBox, to: "trash" });
+            pushUndo({ kind: "move", label: qsTr("Delete"), id: id, from: fromBox, to: "trash" });
             selectedId = "";
             if (nextId !== "")
                 selectMessage(nextId);
@@ -2309,7 +2309,7 @@ Window {
                             anchors.centerIn: parent; spacing: 0
                             TBtn {
                                 glyph: "flag"
-                                label: "Flag"
+                                label: qsTr("Flag")
                                 on: actionCaps.hasSel
                                 tint: win.currentMsg.flagged ? "#ff9500" : Look.ink
                                 onAct: win.toggleFlagSelected()

@@ -290,7 +290,7 @@ PreferencesWindow {
             HelpCircle {
                 x: 503; y: 232
                 helpTitle: qsTr("General Mail Settings")
-                helpBody: "Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies."
+                helpBody: qsTr("Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies.")
             }
         }
     }
@@ -359,7 +359,7 @@ PreferencesWindow {
             HelpCircle {
                 x: 503; y: 232
                 helpTitle: qsTr("Mail Accounts")
-                helpBody: "View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…"
+                helpBody: qsTr("View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…")
             }
         }
     }
@@ -534,7 +534,7 @@ PreferencesWindow {
             HelpCircle {
                 x: 513; y: 254
                 helpTitle: qsTr("Fonts & Colors")
-                helpBody: "Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level."
+                helpBody: qsTr("Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level.")
             }
         }
     }
@@ -673,7 +673,7 @@ PreferencesWindow {
             HelpCircle {
                 x: 503; y: 372 + dShift
                 helpTitle: qsTr("Viewing Messages")
-                helpBody: "Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read."
+                helpBody: qsTr("Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read.")
             }
         }
     }
@@ -721,7 +721,7 @@ PreferencesWindow {
                 current: Prefs.autoCopyKind
                 onChosen: (v) => Prefs.autoCopyKind = v
             }
-            Label13 { x: 304; y: 114; text: "myself" }
+            Label13 { x: 304; y: 114; text: qsTr("myself") }
 
             Label13 { x: 38; y: 164; text: qsTr("Addressing:") }
             Check {

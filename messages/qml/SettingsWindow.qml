@@ -538,12 +538,12 @@ PreferencesWindow {
                 Column {
                     anchors.left: parent.left; anchors.leftMargin: 14; y: 12
                     spacing: 12
-                    Check { text: "Photos"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
-                    Check { text: "Safari"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
-                    Check { text: "Music"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
-                    Check { text: "Podcasts"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
-                    Check { text: "TV"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
-                    Check { text: "News"; checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("Photos"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("Safari"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("Music"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("Podcasts"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("TV"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
+                    Check { text: qsTr("News"); checked: false; enabled: false } // Unavailable: Shared with You not implemented
                 }
             }
         }

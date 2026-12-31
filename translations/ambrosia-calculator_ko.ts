@@ -109,5 +109,21 @@
         <source>Not a number</source>
         <translation>숫자가 아님</translation>
     </message>
+    <message>
+        <source>Calculator</source>
+        <translation>계산기</translation>
+    </message>
+    <message>
+        <source>Copy Results</source>
+        <translation>결과 복사</translation>
+    </message>
+    <message>
+        <source>Delete History</source>
+        <translation>기록 삭제</translation>
+    </message>
+    <message>
+        <source>Save…</source>
+        <translation>저장…</translation>
+    </message>
 </context>
 </TS>

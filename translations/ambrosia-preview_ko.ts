@@ -300,5 +300,117 @@
         <source>Highlight (Purple)</source>
         <translation>하이라이트(보라색)</translation>
     </message>
+    <message>
+        <source>Alpha</source>
+        <translation>알파</translation>
+    </message>
+    <message>
+        <source>Best</source>
+        <translation>최상</translation>
+    </message>
+    <message>
+        <source>Black &amp; White</source>
+        <translation>흑백</translation>
+    </message>
+    <message>
+        <source>Compression:</source>
+        <translation>압축:</translation>
+    </message>
+    <message>
+        <source>Encrypt</source>
+        <translation>암호화</translation>
+    </message>
+    <message>
+        <source>Enter the password to open it.</source>
+        <translation>열려면 암호를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Export As:</source>
+        <translation>다음으로 내보내기:</translation>
+    </message>
+    <message>
+        <source>File Size:</source>
+        <translation>파일 크기:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>포맷:</translation>
+    </message>
+    <message>
+        <source>Gray Tone</source>
+        <translation>회색 톤</translation>
+    </message>
+    <message>
+        <source>It may be damaged or use a file format that Preview doesn’t recognize.</source>
+        <translation>파일이 손상되었거나 미리보기에서 인식하지 못하는 파일 포맷을 사용할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Least</source>
+        <translation>최저</translation>
+    </message>
+    <message>
+        <source>Lightness Decrease</source>
+        <translation>밝기 감소</translation>
+    </message>
+    <message>
+        <source>Lightness Increase</source>
+        <translation>밝기 증가</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>암호:</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>품질:</translation>
+    </message>
+    <message>
+        <source>Quartz Filter:</source>
+        <translation>Quartz 필터:</translation>
+    </message>
+    <message>
+        <source>Reduce File Size</source>
+        <translation>파일 크기 줄이기</translation>
+    </message>
+    <message>
+        <source>Sepia Tone</source>
+        <translation>세피아 톤</translation>
+    </message>
+    <message>
+        <source>That password didn’t open it. Try again.</source>
+        <translation>암호가 올바르지 않습니다. 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>The file “%1” could not be opened.</source>
+        <translation>‘%1’ 파일을 열 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This PDF is password protected.</source>
+        <translation>이 PDF는 암호로 보호되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Units:</source>
+        <translation>단위:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>확인:</translation>
+    </message>
+    <message>
+        <source>PDF Password</source>
+        <translation>PDF 암호</translation>
+    </message>
+    <message>
+        <source>Live Text</source>
+        <translation>라이브 텍스트</translation>
+    </message>
+    <message>
+        <source>Flatten Markup</source>
+        <translation>마크업 병합</translation>
+    </message>
 </context>
 </TS>
