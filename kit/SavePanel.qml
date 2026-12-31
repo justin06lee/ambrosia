@@ -56,11 +56,11 @@ Window {
         readonly property bool isSecret: saveEditMenu.field !== null && (saveEditMenu.field.echoMode === TextInput.Password || saveEditMenu.field.echoMode === TextInput.PasswordEchoOnEdit)
         onAboutToShow: panel.menusOpen++
         onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.canPaste; onTriggered: if (saveEditMenu.field) saveEditMenu.field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.canPaste; onTriggered: if (saveEditMenu.field) saveEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.selectAll() }
     }
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color selectionFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -237,7 +237,7 @@ Window {
         Saving.browse(held, from, name, chosen);
     }
 
-    title: job?.title ?? "Save"
+    title: job?.title ?? qsTr("Save")
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     readonly property int formTop: 163
@@ -340,7 +340,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(px)
+        font.letterSpacing: Theme.trackingFor(px, text)
         font.variableAxes: ({ "opsz": px })
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -423,7 +423,7 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 90 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? qsTr("Save As:"); color: panel.quiet }
             Item {
                 x: 100
                 y: 48
@@ -456,7 +456,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#ffffff" : "#000000"
                     selectionColor: panel.selectionFill
@@ -474,7 +474,7 @@ Window {
                     }
                 }
             }
-            Words { x: 90 - implicitWidth; y: 84 + (24 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 84 + (24 - height) / 2; text: qsTr("Tags:"); color: panel.quiet }
             Item {
                 x: 100
                 y: 84
@@ -622,7 +622,7 @@ Window {
                     }
                 }
             }
-            Words { x: 90 - implicitWidth; y: 120 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 120 + (24 - height) / 2; text: qsTr("Where:"); color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 100
@@ -638,7 +638,7 @@ Window {
                 items: (panel.places.some(place => place.path === panel.folder) || panel.folder === "" ? []
                             : [{ text: Places.name(panel.folder), value: panel.folder }, { text: "" }])
                     .concat(panel.places.map(place => ({ text: place.name, value: place.path })))
-                    .concat([{ text: "" }, { text: "Other…", value: "other:" }])
+                    .concat([{ text: "" }, { text: qsTr("Other…"), value: "other:" }])
                 current: panel.folder
                 onChosen: (value) => value === "other:" ? panel.browse() : panel.folder = value
                 // Crisp macOS 27.3 blue folder icon inside Where pop-up (x=13..27 pt).
@@ -952,13 +952,13 @@ Window {
             Push {
                 x: 184
                 y: panel.tall - 20 - 24
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onPressed: panel.cancel()
             }
             Push {
                 x: 271
                 y: panel.tall - 20 - 24
-                text: panel.job?.acceptText ?? "Save"
+                text: panel.job?.acceptText ?? qsTr("Save")
                 primary: true
                 enabled: panel.able
                 onPressed: panel.accept()
@@ -984,28 +984,28 @@ Window {
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.weight: 700
-                    text: panel.takenFolder ? "“" + panel.taken.replace(/^.*\//, "") + "” is a folder and can’t be replaced."
-                                            : "“" + panel.taken.replace(/^.*\//, "") + "” already exists. Do you want to replace it?"
+                    text: panel.takenFolder ? qsTr("“%1” is a folder and can’t be replaced.").arg(panel.taken.replace(/^.*\//, ""))
+                                            : qsTr("“%1” already exists. Do you want to replace it?").arg(panel.taken.replace(/^.*\//, ""))
                 }
                 Words {
                     width: parent.width
                     wrapMode: Text.Wrap
                     px: 11
-                    text: panel.takenFolder ? "Choose another name."
-                        : "A file or folder with the same name already exists in the folder " + Places.name(panel.folder) + ". Replacing it will overwrite its current contents."
+                    text: panel.takenFolder ? qsTr("Choose another name.")
+                        : qsTr("A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.").arg(Places.name(panel.folder))
                 }
             }
             Push {
                 visible: !panel.takenFolder
                 x: 184
                 y: panel.tall - 20 - 24
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onPressed: panel.cancel()
             }
             Push {
                 x: 271
                 y: panel.tall - 20 - 24
-                text: panel.takenFolder ? "OK" : "Replace"
+                text: panel.takenFolder ? qsTr("OK") : qsTr("Replace")
                 primary: true
                 onPressed: panel.accept()
             }

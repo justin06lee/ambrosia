@@ -110,7 +110,7 @@ Item {
         font.pixelSize: control.size
         font.weight: 400
         font.variableAxes: Theme.axesFor(control.size, control.dark)
-        font.letterSpacing: control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0
+        font.letterSpacing: Theme.hasArabicScript(control.text) ? 0 : (control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0)
         renderType: Text.NativeRendering
     }
     MouseArea { anchors.fill: parent; onClicked: control.toggled() }

@@ -22,7 +22,7 @@ Window {
     property string helpTitle: ""
     property string helpBody: ""
     function showHelp(title, body) {
-        helpTitle = title || "Help";
+        helpTitle = title || qsTr("Help");
         helpBody = body || "";
     }
     function dismissHelp() {
@@ -189,7 +189,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, prefs.dark)
                 renderType: Text.NativeRendering
             }
@@ -340,7 +340,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: 500
-                            font.letterSpacing: Theme.trackingFor(11)
+                            font.letterSpacing: Theme.trackingFor(11, text)
                             font.variableAxes: Theme.axesFor(11, prefs.dark, 500)
                             renderType: Text.NativeRendering
                         }
@@ -437,7 +437,7 @@ Window {
                             }
                             Text {
                                 anchors.centerIn: parent
-                                text: "Done"
+                                text: qsTr("Done")
                                 color: "#ffffff"
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12

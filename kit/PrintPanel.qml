@@ -326,7 +326,7 @@ Window {
 
     Platform.FileDialog {
         id: universalPdfSave
-        title: "Save as PDF"
+        title: qsTr("Save as PDF")
         fileMode: Platform.FileDialog.SaveFile
         nameFilters: ["PDF Documents (*.pdf)"]
         onAccepted: {
@@ -376,7 +376,7 @@ Window {
         }
     }
 
-    title: "Print"
+    title: qsTr("Print")
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     width: 780
@@ -430,7 +430,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(px)
+        font.letterSpacing: Theme.trackingFor(px, text)
         font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
@@ -596,7 +596,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, panel.dark)
             color: panel.ink
             selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -638,14 +638,14 @@ Window {
                 id: numCtxMenu
                 onAboutToShow: panel.menusOpen += 1
                 onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
             }
         }
     }
@@ -812,7 +812,7 @@ Window {
                                         y: 5
                                         width: parent.width * 0.56
                                         elide: Text.ElideRight
-                                        text: panel.job?.title ?? "Untitled"
+                                        text: panel.job?.title ?? qsTr("Untitled")
                                         textFormat: Text.PlainText
                                         font.family: Theme.uiFont
                                         font.pixelSize: 6
@@ -831,7 +831,7 @@ Window {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         anchors.bottom: parent.bottom
                                         anchors.bottomMargin: 5
-                                        text: "Page " + (leaf.index + 1) + " of " + panel.pageCount
+                                        text: qsTr("Page %1 of %2").arg(leaf.index + 1).arg(panel.pageCount)
                                         font.family: Theme.uiFont
                                         font.pixelSize: 6
                                         color: "#666666"
@@ -869,7 +869,7 @@ Window {
                                     Words {
                                         id: which
                                         anchors.centerIn: parent
-                                        text: "Page " + (leaf.index + 1) + " of " + panel.pageCount
+                                        text: qsTr("Page %1 of %2").arg(leaf.index + 1).arg(panel.pageCount)
                                         font.weight: 500
                                         color: "#000000"
                                     }
@@ -902,39 +902,39 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 13; y: 24.5 - height / 2; text: "Printer" }
+                Words { x: 13; y: 24.5 - height / 2; text: qsTr("Printer") }
                 Chooser {
                     x: parent.width - 16.5 - width
                     y: 11.5
                     name: "Printer"
                     warns: panel.printer === ""
-                    text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
+                    text: panel.printer === "" ? (Cups.looked ? qsTr("No Printer Selected") : qsTr("Looking for Printers…")) : panel.printerTitle
                     current: panel.printer
                     items: panel.printers.map(each => ({ text: each.title, value: each.name }))
-                        .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
+                        .concat(panel.printers.length > 0 ? [{}] : [], [{ text: qsTr("Printers && Scanners Settings…"), act: () => Cups.settings() }])
                     onChosen: (value) => panel.choosePrinter(value)
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 67.5 - height / 2; text: "Presets" }
+                Words { x: 13; y: 67.5 - height / 2; text: qsTr("Presets") }
                 Chooser {
                     x: parent.width - 16.5 - width
                     y: 54.5
                     name: "Presets"
                     readonly property var presetItems: {
                         const base = [
-                            { text: "Default Settings", value: "default" },
-                            { text: "Last Used Settings", value: "last" },
+                            { text: qsTr("Default Settings"), value: "default" },
+                            { text: qsTr("Last Used Settings"), value: "last" },
                             {},
-                            { text: "Black & White — Draft", value: "bw" },
-                            { text: "2 Pages per Sheet", value: "2up" },
+                            { text: qsTr("Black & White — Draft"), value: "bw" },
+                            { text: qsTr("2 Pages per Sheet"), value: "2up" },
                         ];
                         const custom = panel.savedPresets.map(p => ({ text: p.name, value: p.id }));
                         return base
                             .concat(custom.length > 0 ? [{}] : [], custom)
-                            .concat([{}, { text: "Save Current Settings as Preset…", act: () => panel.saveCurrentAsPreset() }]);
+                            .concat([{}, { text: qsTr("Save Current Settings as Preset…"), act: () => panel.saveCurrentAsPreset() }]);
                     }
-                    text: presetItems.find(each => each.value === panel.preset)?.text ?? "Default Settings"
+                    text: presetItems.find(each => each.value === panel.preset)?.text ?? qsTr("Default Settings")
                     current: panel.preset
                     items: presetItems
                     onChosen: (value) => panel.applyPreset(value)
@@ -945,7 +945,7 @@ Window {
                 }
                 Words {
                     visible: printerCard.hasSupplies
-                    x: 12; y: 112.5 - height / 2; text: "Supply Levels"
+                    x: 12; y: 112.5 - height / 2; text: qsTr("Supply Levels")
                 }
                 Row {
                     visible: printerCard.hasSupplies
@@ -1038,7 +1038,7 @@ Window {
                         border.width: 1
                         border.color: panel.boxRim
 
-                        Words { x: 13; y: 24.5 - height / 2; text: "Copies" }
+                        Words { x: 13; y: 24.5 - height / 2; text: qsTr("Copies") }
                         Figure {
                             id: copiesField
                             x: 375
@@ -1084,13 +1084,13 @@ Window {
                         }
                         Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                        Words { x: 13; y: 64.5 - height / 2; text: "Pages" }
+                        Words { x: 13; y: 64.5 - height / 2; text: qsTr("Pages") }
                         PrefRadio {
                             x: 13
                             y: 80
                             dark: panel.dark
                             front: panel.looksActive
-                            text: panel.pageCount > 1 ? "All " + panel.pageCount + " Pages" : "All Pages"
+                            text: panel.pageCount > 1 ? qsTr("All %1 Pages").arg(panel.pageCount) : qsTr("All Pages")
                             chosen: panel.pageMode === "all"
                             onPicked: { panel.pageMode = "all"; panel.fromPage = 1; panel.toPage = panel.pageCount; }
                         }
@@ -1099,7 +1099,7 @@ Window {
                             y: 108.5
                             dark: panel.dark
                             front: panel.looksActive
-                            text: "Range from"
+                            text: qsTr("Range from")
                             chosen: panel.pageMode === "range"
                             onPicked: panel.pageMode = "range"
                         }
@@ -1116,7 +1116,7 @@ Window {
                                     panel.toPage = value;
                             }
                         }
-                        Words { x: 181; y: 116 - height / 2; text: "to" }
+                        Words { x: 181; y: 116 - height / 2; text: qsTr("to") }
                         Figure {
                             x: 200.5
                             y: 104
@@ -1135,7 +1135,7 @@ Window {
                             y: 135
                             dark: panel.dark
                             front: panel.looksActive
-                            text: "Selection"
+                            text: qsTr("Selection")
                             chosen: panel.pageMode === "selection"
                             enabled: panel.pageCount > 1 || panel.selectedPages.length > 0
                             opacity: enabled ? 1 : 0.9
@@ -1144,7 +1144,7 @@ Window {
                         Words {
                             x: 34.5
                             y: 155
-                            text: "Select pages from the sidebar"
+                            text: qsTr("Select pages from the sidebar")
                             font.pixelSize: 11
                             color: panel.quiet
                         }
@@ -1156,7 +1156,7 @@ Window {
                             y: 178
                             width: parent.width
                             height: panel.row
-                            Words { x: 12; y: 22.5 - height / 2; text: "Print in Color" }
+                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Print in Color") }
                             Rectangle {
                                 x: parent.width - 12 - width
                                 y: 14.5
@@ -1188,17 +1188,17 @@ Window {
                             y: 178 + (panel.can.color ? panel.row : 0)
                             width: parent.width
                             height: panel.row
-                            Words { x: 12; y: 22.5 - height / 2; text: "Double-sided" }
+                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Double-sided") }
                             Chooser {
                                 x: parent.width - 12 - width
                                 y: 9.5
                                 name: "Double-sided"
                                 readonly property var ways: [
-                                    { text: "Off", value: "one-sided" },
-                                    { text: "On", value: "two-sided-long-edge" },
-                                    { text: "On (Short Edge)", value: "two-sided-short-edge" },
+                                    { text: qsTr("Off"), value: "one-sided" },
+                                    { text: qsTr("On"), value: "two-sided-long-edge" },
+                                    { text: qsTr("On (Short Edge)"), value: "two-sided-short-edge" },
                                 ]
-                                text: ways.find(each => each.value === panel.sides)?.text ?? "Off"
+                                text: ways.find(each => each.value === panel.sides)?.text ?? qsTr("Off")
                                 current: panel.sides
                                 items: ways
                                 onChosen: (value) => {
@@ -1214,7 +1214,7 @@ Window {
                             y: 178 + panel.grown
                             width: parent.width
                             height: 89
-                            Words { x: 12; y: 22 - height / 2; text: "Paper Size" }
+                            Words { x: 12; y: 22 - height / 2; text: qsTr("Paper Size") }
                             Chooser {
                                 x: parent.width - 16.5 - width
                                 y: 9
@@ -1227,7 +1227,7 @@ Window {
                             }
                             Rectangle { x: 12; y: 43; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 66.5 - height / 2; text: "Orientation" }
+                            Words { x: 12; y: 66.5 - height / 2; text: qsTr("Orientation") }
                             Row {
                                 x: parent.width - 16.5 - width
                                 y: 58.5
@@ -1241,7 +1241,7 @@ Window {
                                     Accessible.name: "Portrait"
                                     implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
                                     Upright { x: 22.5; y: 1 }
-                                    Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
+                                    Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Portrait") }
                                 }
                                 PrefRadio {
                                     dark: panel.dark
@@ -1251,7 +1251,7 @@ Window {
                                     Accessible.name: "Landscape"
                                     implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
                                     Upright { x: 22.5; y: 1; sideways: true }
-                                    Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
+                                    Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Landscape") }
                                 }
                             }
                         }
@@ -1285,14 +1285,14 @@ Window {
                             Words {
                                 x: 18
                                 y: 8
-                                text: "Layout"
+                                text: qsTr("Layout")
                                 font.weight: Font.Medium
                             }
                             Words {
                                 x: 18
                                 y: 25
                                 visible: !panel.layoutOpen
-                                text: (panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet")
+                                text: (panel.pagesPerSheet === 1 ? qsTr("1 page per sheet") : qsTr("%1 pages per sheet").arg(panel.pagesPerSheet))
                                     + (panel.scalePercent !== 100 ? " · " + panel.scalePercent + "%" : "")
                                     + (panel.printHeaderFooter ? " · Header & footer" : "")
                                 px: 11
@@ -1314,7 +1314,7 @@ Window {
                             border.width: 1
                             border.color: panel.boxRim
 
-                            Words { x: 12; y: 22.5 - height / 2; text: "Pages per Sheet" }
+                            Words { x: 12; y: 22.5 - height / 2; text: qsTr("Pages per Sheet") }
                             Chooser {
                                 x: parent.width - 12 - width
                                 y: 9.5
@@ -1326,7 +1326,7 @@ Window {
                             }
                             Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 67.5 - height / 2; text: "Scale" }
+                            Words { x: 12; y: 67.5 - height / 2; text: qsTr("Scale") }
                             Figure {
                                 x: parent.width - 28 - width
                                 y: 55.5
@@ -1344,7 +1344,7 @@ Window {
                             }
                             Rectangle { x: 12; y: 89.5; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 112.5 - height / 2; text: "Print Headers and Footers" }
+                            Words { x: 12; y: 112.5 - height / 2; text: qsTr("Print Headers and Footers") }
                             Rectangle {
                                 x: parent.width - 12 - width
                                 y: 104.5
@@ -1402,7 +1402,7 @@ Window {
                             Words {
                                 x: 18
                                 y: 8
-                                text: (panel.job && panel.job.accessoryTitle) ? String(panel.job.accessoryTitle) : "Options"
+                                text: (panel.job && panel.job.accessoryTitle) ? String(panel.job.accessoryTitle) : qsTr("Options")
                                 font.weight: Font.Medium
                             }
                             MouseArea {
@@ -1517,7 +1517,7 @@ Window {
                     onAboutToShow: panel.menusOpen++
                     onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
                     Platform.MenuItem {
-                        text: "Open in Preview"
+                        text: qsTr("Open in Preview")
                         visible: panel.job !== null && (panel.job.make !== undefined || panel.job.file !== undefined)
                         enabled: panel.pageCount > 0
                         onTriggered: {
@@ -1526,12 +1526,12 @@ Window {
                         }
                     }
                     Platform.MenuItem {
-                        text: "Save as PDF…"
+                        text: qsTr("Save as PDF…")
                         enabled: (panel.job !== null && panel.job.save !== undefined) || panel.pageCount > 0
                         onTriggered: panel.savePdf()
                     }
                     Platform.MenuItem {
-                        text: "Save PDF to Desktop"
+                        text: qsTr("Save PDF to Desktop")
                         enabled: panel.pageCount > 0
                         onTriggered: {
                             if (Cups.savePdfToDesktop(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
@@ -1544,7 +1544,7 @@ Window {
                         visible: panel.pageCount > 0
                     }
                     Platform.MenuItem {
-                        text: "Send in Mail"
+                        text: qsTr("Send in Mail")
                         enabled: panel.pageCount > 0
                         onTriggered: {
                             Cups.mailPdf(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter });
@@ -1552,7 +1552,7 @@ Window {
                         }
                     }
                     Platform.MenuItem {
-                        text: "Save PDF to Web Receipts"
+                        text: qsTr("Save PDF to Web Receipts")
                         enabled: panel.pageCount > 0
                         onTriggered: {
                             if (Cups.saveWebReceipt(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
@@ -1567,7 +1567,7 @@ Window {
                 width: 224
                 y: 504 - height / 2
                 visible: text !== ""
-                text: panel.sending ? "Sending to the printer…" : panel.trouble
+                text: panel.sending ? qsTr("Sending to the printer…") : panel.trouble
                 font.pixelSize: 11
                 color: panel.quiet
                 wrapMode: Text.WordWrap
@@ -1577,13 +1577,13 @@ Window {
             Push {
                 x: 608
                 y: 492
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onPressed: panel.close()
             }
             Push {
                 x: 690
                 y: 492
-                text: "Print"
+                text: qsTr("Print")
                 primary: true
                 enabled: panel.able
                 onPressed: panel.send()

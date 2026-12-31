@@ -478,7 +478,7 @@ Item {
         text: toolbar.finder.placeName
         style: Theme.text.title3
         font.weight: 600
-        font.letterSpacing: Theme.trackingFor(15)
+        font.letterSpacing: Theme.trackingFor(15, text)
         color: toolbar.finder.looksActive ? Finder.toolbarTitleInk : Theme.color.label.tertiary
 
         function openPathPopup() {

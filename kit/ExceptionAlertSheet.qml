@@ -14,7 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool showIcon: true
-    property string heading: "Internal Error"
+    property string heading: qsTr("Internal Error")
     property string message: "An uncaught exception was raised. Choose \"Continue\" to continue running in an inconsistent state. Choose \"Crash\" to halt the application and file a bug with Crash Reporter. Choosing \"Crash\" will result in the loss of all unsaved data."
     property string detailsText: ""
     property bool showingDetails: true
@@ -70,7 +70,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -83,7 +83,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
@@ -143,7 +143,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Show Details"
+            text: qsTr("Show Details")
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -178,7 +178,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Crash"
+            text: qsTr("Crash")
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -213,7 +213,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Continue"
+            text: qsTr("Continue")
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13

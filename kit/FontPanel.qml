@@ -115,11 +115,11 @@ Window {
             return "字";
         return "Aa";
     }
-    readonly property string collectionTitle: collection === "preferred" ? "Preferred Languages"
-        : collection === "favorites" ? "Favorites"
-        : collection === "recent" ? "Recently Used"
-        : collection === "mono" ? "Fixed Width"
-        : "All Fonts"
+    readonly property string collectionTitle: collection === "preferred" ? qsTr("Preferred Languages")
+        : collection === "favorites" ? qsTr("Favorites")
+        : collection === "recent" ? qsTr("Recently Used")
+        : collection === "mono" ? qsTr("Fixed Width")
+        : qsTr("All Fonts")
     readonly property var families: source ? Array.from(source.families) : []
     // The families under their letters: { letter } or { family }.
     readonly property var listed: {
@@ -234,7 +234,7 @@ Window {
     }
     Text { id: probe; visible: false }
 
-    title: "Fonts"
+    title: qsTr("Fonts")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 470
     height: 270
@@ -259,7 +259,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(px)
+        font.letterSpacing: Theme.trackingFor(px, text)
         font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
@@ -497,15 +497,15 @@ Window {
                         }
                         Platform.Menu {
                             id: collectionMenu
-                            Platform.MenuItem { text: "All Fonts"; checkable: true; checked: panel.collection === "all"; onTriggered: panel.collection = "all" }
-                            Platform.MenuItem { text: "Preferred Languages"; checkable: true; checked: panel.collection === "preferred"; onTriggered: panel.collection = "preferred" }
-                            Platform.MenuItem { text: "Favorites"; checkable: true; checked: panel.collection === "favorites"; onTriggered: panel.collection = "favorites" }
-                            Platform.MenuItem { text: "Recently Used"; checkable: true; checked: panel.collection === "recent"; onTriggered: panel.collection = "recent" }
-                            Platform.MenuItem { text: "Fixed Width"; checkable: true; checked: panel.collection === "mono"; onTriggered: panel.collection = "mono" }
+                            Platform.MenuItem { text: qsTr("All Fonts"); checkable: true; checked: panel.collection === "all"; onTriggered: panel.collection = "all" }
+                            Platform.MenuItem { text: qsTr("Preferred Languages"); checkable: true; checked: panel.collection === "preferred"; onTriggered: panel.collection = "preferred" }
+                            Platform.MenuItem { text: qsTr("Favorites"); checkable: true; checked: panel.collection === "favorites"; onTriggered: panel.collection = "favorites" }
+                            Platform.MenuItem { text: qsTr("Recently Used"); checkable: true; checked: panel.collection === "recent"; onTriggered: panel.collection = "recent" }
+                            Platform.MenuItem { text: qsTr("Fixed Width"); checkable: true; checked: panel.collection === "mono"; onTriggered: panel.collection = "mono" }
                             Platform.MenuSeparator { visible: panel.family !== "" }
                             Platform.MenuItem {
                                 visible: panel.family !== ""
-                                text: panel.favoriteFamilies.includes(panel.family) ? "Remove “" + String(panel.family).replace(/&/g, "&&") + "” from Favorites" : "Add “" + String(panel.family).replace(/&/g, "&&") + "” to Favorites"
+                                text: (panel.favoriteFamilies.includes(panel.family) ? qsTr("Remove “%1” from Favorites") : qsTr("Add “%1” to Favorites")).arg(String(panel.family).replace(/&/g, "&&"))
                                 onTriggered: panel.toggleFavoriteFamily(panel.family)
                             }
                         }
@@ -617,14 +617,14 @@ Window {
                     id: familyContextMenu
                     property string targetFamily: ""
                     Platform.MenuItem {
-                        text: panel.favoriteFamilies.includes(familyContextMenu.targetFamily)
-                            ? "Remove “" + String(familyContextMenu.targetFamily).replace(/&/g, "&&") + "” from Favorites"
-                            : "Add “" + String(familyContextMenu.targetFamily).replace(/&/g, "&&") + "” to Favorites"
+                        text: (panel.favoriteFamilies.includes(familyContextMenu.targetFamily)
+                            ? qsTr("Remove “%1” from Favorites")
+                            : qsTr("Add “%1” to Favorites")).arg(String(familyContextMenu.targetFamily).replace(/&/g, "&&"))
                         enabled: familyContextMenu.targetFamily !== ""
                         onTriggered: panel.toggleFavoriteFamily(familyContextMenu.targetFamily)
                     }
                     Platform.MenuItem {
-                        text: "Copy Font Name"
+                        text: qsTr("Copy Font Name")
                         enabled: familyContextMenu.targetFamily !== ""
                         onTriggered: panel.copyText(familyContextMenu.targetFamily)
                     }
@@ -733,14 +733,14 @@ Window {
                     }
                     Platform.Menu {
                         id: sizeCtxMenu
-                        Platform.MenuItem { text: "Undo"; enabled: sizeInput.canUndo; onTriggered: sizeInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: sizeInput.canRedo; onTriggered: sizeInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: sizeInput.canUndo; onTriggered: sizeInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: sizeInput.canRedo; onTriggered: sizeInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: sizeInput.canPaste; onTriggered: sizeInput.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: sizeInput.canPaste; onTriggered: sizeInput.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
                     }
                 }
                 // The usual sizes, under a chevron.
@@ -823,7 +823,7 @@ Window {
                     }
                 }
                 Accessible.role: Accessible.Button
-                Accessible.name: panel.previewShown ? "Hide Preview" : "Show Preview"
+                Accessible.name: panel.previewShown ? qsTr("Hide Preview") : qsTr("Show Preview")
                 Words {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1
@@ -891,7 +891,7 @@ Window {
                 Platform.Menu {
                     id: fontActionsMenu
                     Platform.MenuItem {
-                        text: panel.previewShown ? "Hide Preview" : "Show Preview"
+                        text: panel.previewShown ? qsTr("Hide Preview") : qsTr("Show Preview")
                         onTriggered: {
                             panel.previewShown = !panel.previewShown;
                             fontKept.showPreview = panel.previewShown;
@@ -899,23 +899,23 @@ Window {
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
-                        text: panel.favoriteFamilies.includes(panel.family)
-                            ? "Remove “" + String(panel.family).replace(/&/g, "&&") + "” from Favorites"
-                            : "Add “" + String(panel.family).replace(/&/g, "&&") + "” to Favorites"
+                        text: (panel.favoriteFamilies.includes(panel.family)
+                            ? qsTr("Remove “%1” from Favorites")
+                            : qsTr("Add “%1” to Favorites")).arg(String(panel.family).replace(/&/g, "&&"))
                         enabled: panel.family !== ""
                         onTriggered: panel.toggleFavoriteFamily(panel.family)
                     }
                     Platform.MenuItem {
-                        text: "Copy Font Name"
+                        text: qsTr("Copy Font Name")
                         enabled: panel.family !== ""
                         onTriggered: panel.copyText(panel.family + (panel.face ? " " + panel.face : ""))
                     }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Bigger"; onTriggered: panel.chooseSize(panel.size + 1) }
-                    Platform.MenuItem { text: "Smaller"; onTriggered: panel.chooseSize(panel.size - 1) }
+                    Platform.MenuItem { text: qsTr("Bigger"); onTriggered: panel.chooseSize(panel.size + 1) }
+                    Platform.MenuItem { text: qsTr("Smaller"); onTriggered: panel.chooseSize(panel.size - 1) }
                     Platform.MenuSeparator { visible: panel.recentFamilies.length > 0 }
                     Platform.MenuItem {
-                        text: "Clear Recently Used"
+                        text: qsTr("Clear Recently Used")
                         visible: panel.recentFamilies.length > 0
                         onTriggered: panel.clearRecentFamilies()
                     }
@@ -1013,14 +1013,14 @@ Window {
                     }
                     Platform.Menu {
                         id: searchCtxMenu
-                        Platform.MenuItem { text: "Undo"; enabled: asked.canUndo; onTriggered: asked.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: asked.canRedo; onTriggered: asked.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: asked.canUndo; onTriggered: asked.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: asked.canRedo; onTriggered: asked.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: asked.selectedText.length > 0; onTriggered: asked.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: asked.selectedText.length > 0; onTriggered: asked.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: asked.canPaste; onTriggered: asked.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: asked.selectedText.length > 0; onTriggered: asked.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: asked.selectedText.length > 0; onTriggered: asked.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: asked.canPaste; onTriggered: asked.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: asked.text.length > 0; onTriggered: asked.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: asked.text.length > 0; onTriggered: asked.selectAll() }
                     }
                 }
             }
@@ -1035,7 +1035,7 @@ Window {
             height: parent.height
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: "Please select a font."
+            text: qsTr("Please select a font.")
             px: 14
             color: panel.faint
         }

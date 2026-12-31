@@ -114,14 +114,14 @@ Rectangle {
                 id: cbEditMenu
                 onAboutToShow: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                 onAboutToHide: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                Platform.MenuItem { text: "Undo"; enabled: Boolean(cbInput.canUndo); onTriggered: cbInput.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: Boolean(cbInput.canRedo); onTriggered: cbInput.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: Boolean(cbInput.canUndo); onTriggered: cbInput.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: Boolean(cbInput.canRedo); onTriggered: cbInput.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: cbInput.canPaste; onTriggered: cbInput.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: cbInput.canPaste; onTriggered: cbInput.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: cbInput.text.length > 0; onTriggered: cbInput.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: cbInput.text.length > 0; onTriggered: cbInput.selectAll() }
             }
         }
 
@@ -238,7 +238,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -276,22 +276,22 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { id: btnMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
     }
 
-    Text { x: 18; y: 16; width: 72; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 16; width: 72; height: 14; text: qsTr("Find:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: findField
         x: 97.5; y: 9
         accessibleName: "Find"
         value: root.findText
         history: root.recentFinds
-        emptyLabel: "No Recent Searches"
-        clearLabel: "Clear Recent Searches"
+        emptyLabel: qsTr("No Recent Searches")
+        clearLabel: qsTr("Clear Recent Searches")
         onValueChanged: root.findText = value
         onClearedHistory: root.recentFinds = []
         onSubmitted: shift => {
@@ -301,15 +301,15 @@ Rectangle {
         inputItem.KeyNavigation.tab: replaceField.inputItem
     }
 
-    Text { x: 18; y: 48; width: 72; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 48; width: 72; height: 14; text: qsTr("Replace with:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: replaceField
         x: 97.5; y: 41
         accessibleName: "Replace with"
         value: root.replaceText
         history: root.recentReplaces
-        emptyLabel: "No Recent Replacements"
-        clearLabel: "Clear Recent Replacements"
+        emptyLabel: qsTr("No Recent Replacements")
+        clearLabel: qsTr("Clear Recent Replacements")
         onValueChanged: root.replaceText = value
         onClearedHistory: root.recentReplaces = []
         onSubmitted: {
@@ -334,8 +334,8 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    CheckRow { x: 98.5; y: 82; width: 92.5; label: "Ignore case"; checked: root.ignoreCase; onToggled: root.ignoreCase = !root.ignoreCase }
-    CheckRow { x: 199; y: 82; width: 100; label: "Wrap around"; checked: root.wrapAround; onToggled: root.wrapAround = !root.wrapAround }
+    CheckRow { x: 98.5; y: 82; width: 92.5; label: qsTr("Ignore case"); checked: root.ignoreCase; onToggled: root.ignoreCase = !root.ignoreCase }
+    CheckRow { x: 199; y: 82; width: 100; label: qsTr("Wrap around"); checked: root.wrapAround; onToggled: root.wrapAround = !root.wrapAround }
 
     Rectangle {
         id: matchModeBtn
@@ -361,12 +361,12 @@ Rectangle {
         }
         Text {
             x: 12; y: 0.5; width: parent.width - 30; height: 24
-            text: root.matchMode
+            text: root.matchMode === "Starts with" ? qsTr("Starts with") : (root.matchMode === "Full word" ? qsTr("Full word") : qsTr("Contains"))
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -398,15 +398,15 @@ Rectangle {
         }
         Platform.Menu {
             id: matchModeMenu
-            Platform.MenuItem { text: "Contains"; checkable: true; checked: root.matchMode === "Contains"; onTriggered: root.matchMode = "Contains" }
-            Platform.MenuItem { text: "Starts with"; checkable: true; checked: root.matchMode === "Starts with"; onTriggered: root.matchMode = "Starts with" }
-            Platform.MenuItem { text: "Full word"; checkable: true; checked: root.matchMode === "Full word"; onTriggered: root.matchMode = "Full word" }
+            Platform.MenuItem { text: qsTr("Contains"); checkable: true; checked: root.matchMode === "Contains"; onTriggered: root.matchMode = "Contains" }
+            Platform.MenuItem { text: qsTr("Starts with"); checkable: true; checked: root.matchMode === "Starts with"; onTriggered: root.matchMode = "Starts with" }
+            Platform.MenuItem { text: qsTr("Full word"); checkable: true; checked: root.matchMode === "Full word"; onTriggered: root.matchMode = "Full word" }
         }
     }
 
-    ActionBtn { x: 20; y: 118; width: 91; label: "Replace All"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAllClicked(); } }
-    ActionBtn { x: 119; y: 118; width: 72.5; label: "Replace"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceClicked(); } }
-    ActionBtn { x: 198.5; y: 118; width: 115; label: "Replace & Find"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAndFindClicked(); } }
-    ActionBtn { x: 347; y: 118; width: 76.5; label: "Previous"; onTriggered: { root.rememberFind(root.findText); root.previousClicked(); } }
-    ActionBtn { x: 431.5; y: 118; width: 76.5; label: "Next"; onTriggered: { root.rememberFind(root.findText); root.nextClicked(); } }
+    ActionBtn { x: 20; y: 118; width: 91; label: qsTr("Replace All"); onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAllClicked(); } }
+    ActionBtn { x: 119; y: 118; width: 72.5; label: qsTr("Replace"); onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceClicked(); } }
+    ActionBtn { x: 198.5; y: 118; width: 115; label: qsTr("Replace & Find"); onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAndFindClicked(); } }
+    ActionBtn { x: 347; y: 118; width: 76.5; label: qsTr("Previous"); onTriggered: { root.rememberFind(root.findText); root.previousClicked(); } }
+    ActionBtn { x: 431.5; y: 118; width: 76.5; label: qsTr("Next"); onTriggered: { root.rememberFind(root.findText); root.nextClicked(); } }
 }

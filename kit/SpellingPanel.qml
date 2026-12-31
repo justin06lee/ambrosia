@@ -20,9 +20,9 @@ Rectangle {
     property string grammarDetail: ""
     property var guesses: []
     property int selectedGuess: -1
-    property string language: "Automatic by Language"
+    property string language: qsTr("Automatic by Language")
     property string languageCode: ""
-    property var languages: [{ code: "", name: "Automatic by Language" }]
+    property var languages: [{ code: "", name: qsTr("Automatic by Language") }]
     property bool checkGrammar: false
 
     signal changeClicked()
@@ -151,11 +151,11 @@ Rectangle {
             }
             Platform.Menu {
                 id: spellWordCtxMenu
-                Platform.MenuItem { text: "Cut"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: wordInput.canPaste; onTriggered: wordInput.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: wordInput.canPaste; onTriggered: wordInput.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: wordInput.text.length > 0; onTriggered: wordInput.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: wordInput.text.length > 0; onTriggered: wordInput.selectAll() }
             }
         }
     }
@@ -310,12 +310,12 @@ Rectangle {
     }
 
     // Right button column
-    SpellBtn { y: 13; label: "Change"; active: true; onClicked: root.changeClicked() }
-    SpellBtn { y: 43; label: "Find Next"; active: true; onClicked: root.findNextClicked() }
-    SpellBtn { y: 111; label: "Ignore"; active: root.allButtonsActive || root.word !== ""; onClicked: root.ignoreClicked() }
-    SpellBtn { y: 141; label: "Learn"; active: root.allButtonsActive || root.word !== ""; onClicked: root.learnClicked() }
-    SpellBtn { y: 171; label: "Define"; active: root.allButtonsActive || root.word !== ""; onClicked: root.defineClicked() }
-    SpellBtn { y: 201; label: "Guess"; active: root.allButtonsActive || root.word !== ""; onClicked: root.guessClicked() }
+    SpellBtn { y: 13; label: qsTr("Change"); active: true; onClicked: root.changeClicked() }
+    SpellBtn { y: 43; label: qsTr("Find Next"); active: true; onClicked: root.findNextClicked() }
+    SpellBtn { y: 111; label: qsTr("Ignore"); active: root.allButtonsActive || root.word !== ""; onClicked: root.ignoreClicked() }
+    SpellBtn { y: 141; label: qsTr("Learn"); active: root.allButtonsActive || root.word !== ""; onClicked: root.learnClicked() }
+    SpellBtn { y: 171; label: qsTr("Define"); active: root.allButtonsActive || root.word !== ""; onClicked: root.defineClicked() }
+    SpellBtn { y: 201; label: qsTr("Guess"); active: root.allButtonsActive || root.word !== ""; onClicked: root.guessClicked() }
 
     // Check grammar small checkbox
     Item {
@@ -363,7 +363,7 @@ Rectangle {
 
         Text {
             x: 18; y: 0; height: 14
-            text: "Check grammar"
+            text: qsTr("Check grammar")
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11

@@ -417,10 +417,10 @@ Item {
         Label {
             x: 16
             y: 13.5
-            text: "Move & Resize"
+            text: Tr.t("Move & Resize")
             font.pixelSize: 11
             font.weight: Font.DemiBold
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
@@ -430,10 +430,10 @@ Item {
             visible: popover.activeMoveSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
             y: 13.5
-            text: popover.activeMoveSubtitle
+            text: Tr.t(popover.activeMoveSubtitle)
             font.pixelSize: 11
             font.weight: Font.Medium
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.dark ? "#b4b2b0" : "#6e6e73"
         }
@@ -466,10 +466,10 @@ Item {
         Label {
             x: 16
             y: 92.0
-            text: "Fill & Arrange"
+            text: Tr.t("Fill & Arrange")
             font.pixelSize: 11
             font.weight: Font.DemiBold
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
@@ -479,10 +479,10 @@ Item {
             visible: popover.activeArrangeSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
             y: 92.0
-            text: popover.activeArrangeSubtitle
+            text: Tr.t(popover.activeArrangeSubtitle)
             font.pixelSize: 11
             font.weight: Font.Medium
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: Theme.dark ? "#b4b2b0" : "#6e6e73"
         }
@@ -521,7 +521,7 @@ Item {
             height: 24
             radius: 6
             Accessible.role: Accessible.Button
-            Accessible.name: popover.optionHeld ? "Zoom" : (Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen")
+            Accessible.name: popover.optionHeld ? Tr.t("Zoom") : (Apps.activeFullScreen ? Tr.t("Exit Full Screen") : Tr.t("Full Screen"))
             color: fsRow.fsHot ? Theme.accent.bg : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) && fsRow.fsHot ? 1 : 0
             border.color: Theme.dark ? "#ffffff" : "#000000"
@@ -551,10 +551,10 @@ Item {
                 x: 31
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: popover.optionHeld ? "Zoom" : (Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen")
+                text: popover.optionHeld ? Tr.t("Zoom") : (Apps.activeFullScreen ? Tr.t("Exit Full Screen") : Tr.t("Full Screen"))
                 font.pixelSize: 13
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Tr.isArabic ? 0 : Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#e5e5e4" : "#2c2c2c")
             }

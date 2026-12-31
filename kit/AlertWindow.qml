@@ -45,7 +45,7 @@ Window {
     readonly property color push: dark ? "#565656" : "#e2e2e2"
     readonly property color ink: dark ? "#e4e4e4" : "#272727"
     readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)
-    readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
+    readonly property var shown: buttons.length > 0 ? buttons : [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }]
 
     // Room round the card for its shadow.
     readonly property int aside: 44
@@ -125,7 +125,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: Theme.axesFor(13, alert.dark)
-        font.letterSpacing: 0.025
+        font.letterSpacing: Theme.hasArabicScript(text) ? 0 : 0.025
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         textFormat: Text.PlainText
@@ -250,11 +250,11 @@ Window {
                             id: alertPwCtxMenu
                             onAboutToShow: { const w = input.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                             onAboutToHide: { const w = input.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                            Platform.MenuItem { text: "Cut"; visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.cut() }
-                            Platform.MenuItem { text: "Copy"; visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
                         }
                     }
                     Canvas {

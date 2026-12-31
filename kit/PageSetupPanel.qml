@@ -61,9 +61,9 @@ Window {
     // Upright, in whole points (as a Mac counts a paper).
     readonly property size sheet: named ? Qt.size(Math.round(named.width), Math.round(named.height)) : other
     readonly property size turned: landscape ? Qt.size(sheet.height, sheet.width) : sheet
-    readonly property string sheetName: named ? named.name : "Other"
+    readonly property string sheetName: named ? named.name : qsTr("Other")
     readonly property string sheetNote: named ? named.note
-                                              : Math.round(sheet.width * 25.4 / 72) + " by " + Math.round(sheet.height * 25.4 / 72) + " mm"
+                                              : qsTr("%1 by %2 mm").arg(Math.round(sheet.width * 25.4 / 72)).arg(Math.round(sheet.height * 25.4 / 72))
 
     function present() {
         const size = ask?.paper ?? Qt.size(612, 792);
@@ -86,7 +86,7 @@ Window {
             answer(size, scale);
     }
 
-    title: "Page Setup"
+    title: qsTr("Page Setup")
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     width: 663
@@ -131,7 +131,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(px)
+        font.letterSpacing: Theme.trackingFor(px, text)
         font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
@@ -457,33 +457,33 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 13; y: 24.5 - height / 2; text: "Format For" }
+                Words { x: 13; y: 24.5 - height / 2; text: qsTr("Format For") }
                 Chooser {
                     x: parent.width - 16.5 - width
                     y: 11
-                    name: "Format For"
-                    text: "Any Printer"
+                    name: qsTr("Format For")
+                    text: qsTr("Any Printer")
                     printerIcon: true
                     current: "any"
-                    items: [{ text: "Any Printer", value: "any" }, {}, { text: "Printers && Scanners Settings…", act: () => Cups.settings() }]
+                    items: [{ text: qsTr("Any Printer"), value: "any" }, {}, { text: qsTr("Printers & Scanners Settings…").replace(/&/g, "&&"), act: () => Cups.settings() }]
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 67.5 - height / 2; text: "Paper Size" }
+                Words { x: 13; y: 67.5 - height / 2; text: qsTr("Paper Size") }
                 Chooser {
                     x: parent.width - 16.5 - width
                     y: 54
-                    name: "Paper Size"
+                    name: qsTr("Paper Size")
                     text: panel.sheetName
                     note: panel.sheetNote
                     current: panel.paper
                     items: panel.papers.map(each => ({ text: each.name + "  " + each.note, value: each.key }))
-                           .concat(panel.named ? [] : [{}, { text: "Other  " + panel.sheetNote, value: "" }])
+                           .concat(panel.named ? [] : [{}, { text: qsTr("Other") + "  " + panel.sheetNote, value: "" }])
                     onChosen: (value) => panel.paper = value
                 }
                 Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 110.5 - height / 2; text: "Orientation" }
+                Words { x: 13; y: 110.5 - height / 2; text: qsTr("Orientation") }
                 Row {
                     x: parent.width - 13 - width
                     y: 102
@@ -493,25 +493,25 @@ Window {
                         front: panel.looksActive
                         chosen: !panel.landscape
                         onPicked: panel.landscape = false
-                        Accessible.name: "Portrait"
+                        Accessible.name: qsTr("Portrait")
                         implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
                         Upright { x: 22.5; y: 1 }
-                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "Portrait" }
+                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Portrait") }
                     }
                     PrefRadio {
                         dark: panel.dark
                         front: panel.looksActive
                         chosen: panel.landscape
                         onPicked: panel.landscape = true
-                        Accessible.name: "Landscape"
+                        Accessible.name: qsTr("Landscape")
                         implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
                         Upright { x: 22.5; y: 1; sideways: true }
-                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "Landscape" }
+                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Landscape") }
                     }
                 }
                 Rectangle { x: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 153.5 - height / 2; text: "Scaling" }
+                Words { x: 13; y: 153.5 - height / 2; text: qsTr("Scaling") }
                 // The scale in percent, 60 by 24, its figures against the
                 // right; the stepper beside it, one percent a press.
                 Rectangle {
@@ -562,7 +562,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(13)
+                        font.letterSpacing: Theme.trackingFor(13, displayText)
                         font.variableAxes: Theme.axesFor(13, panel.dark)
                         color: panel.ink
                         selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -607,11 +607,11 @@ Window {
                             id: scaleCtxMenu
                             onAboutToShow: panel.menusOpen++
                             onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
-                            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
                         }
                     }
                 }
@@ -677,13 +677,13 @@ Window {
             Push {
                 x: 505
                 y: 217
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onPressed: panel.close()
             }
             Push {
                 x: 583
                 y: 217
-                text: "OK"
+                text: qsTr("OK")
                 primary: true
                 onPressed: panel.done()
             }

@@ -21,7 +21,7 @@ Item {
     Label {
         x: 16
         y: 8
-        text: row.finder.panel?.title && row.finder.panel.title !== "" ? row.finder.panel.title : "Save"
+        text: row.finder.panel?.title && row.finder.panel.title !== "" ? row.finder.panel.title : qsTr("Save")
         font.weight: Font.Bold
         color: Theme.dark ? "#9e9d9c" : "#4c4c4c"
     }
@@ -39,7 +39,7 @@ Item {
         anchors.right: field.left
         anchors.rightMargin: 8
         anchors.verticalCenter: field.verticalCenter
-        text: "Save As:"
+        text: qsTr("Save As:")
         color: Theme.color.label.secondary
     }
     Rectangle {
@@ -89,7 +89,7 @@ Item {
             onTextEdited: row.finder.panelName = text
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, displayText)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             color: Theme.color.label.primary
             selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -97,7 +97,7 @@ Item {
             selectByMouse: true
             renderType: Text.NativeRendering
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Save As"
+            Accessible.name: qsTr("Save As")
             KeyNavigation.tab: tagsInput
 
             Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }
@@ -109,7 +109,7 @@ Item {
         anchors.right: tagsField.left
         anchors.rightMargin: 8
         anchors.verticalCenter: tagsField.verticalCenter
-        text: "Tags:"
+        text: qsTr("Tags:")
         color: Theme.color.label.secondary
     }
     Rectangle {
@@ -143,14 +143,14 @@ Item {
             onTextEdited: row.finder.panelTags = text
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, displayText)
             color: Theme.color.label.primary
             selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             renderType: Text.NativeRendering
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Tags"
+            Accessible.name: qsTr("Tags")
             KeyNavigation.backtab: input
 
             Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } row.finder.panelChoose(); }

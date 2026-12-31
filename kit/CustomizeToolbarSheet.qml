@@ -15,8 +15,8 @@ Rectangle {
     radius: 0
     color: dark ? "#2a2a2a" : "#ffffff"
 
-    property string palettePrompt: "Drag your favorite items into the toolbar..."
-    property string defaultSetPrompt: "... or drag the default set into the toolbar."
+    property string palettePrompt: qsTr("Drag your favorite items into the toolbar...")
+    property string defaultSetPrompt: qsTr("... or drag the default set into the toolbar.")
     property string displayMode: "Icon Only"
     property bool smallSize: false
     property bool showSmallSizeOption: false
@@ -31,7 +31,11 @@ Rectangle {
     readonly property color dividerColor: Theme.increaseContrast ? (dark ? "#7a7878" : "#8c8c8c") : (dark ? "#484848" : "#e5e5e5")
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property var displayModes: ["Icon Only", "Icon and Text", "Text Only"]
+    readonly property var displayModes: [
+        { value: "Icon Only", text: qsTr("Icon Only") },
+        { value: "Icon and Text", text: qsTr("Icon and Text") },
+        { value: "Text Only", text: qsTr("Text Only") },
+    ]
 
     Keys.onEscapePressed: if (!modeBtn.menuOpen) root.doneClicked()
     Keys.onReturnPressed: if (!modeBtn.menuOpen) root.doneClicked()
@@ -53,7 +57,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -66,7 +70,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -86,12 +90,12 @@ Rectangle {
 
     Text {
         x: 28; y: root.height - 39.5; width: 37.5; height: 16
-        text: "Show"
+        text: qsTr("Show")
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -158,7 +162,7 @@ Rectangle {
 
         Text {
             x: 22; y: 0; height: 16
-            text: "Use small size"
+            text: qsTr("Use small size")
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -197,12 +201,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
-            text: "Done"
+            text: qsTr("Done")
             color: root.activeControls ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 600
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
