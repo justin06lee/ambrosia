@@ -248,7 +248,9 @@ Singleton {
             return;
         corruptNotified = true;
         const msg = SettingsSync.unreadableCorruptNotification();
-        scheduleNotice(msg.title, msg.body);
+        const title = (typeof Tr !== "undefined") ? Tr.t(msg.title) : msg.title;
+        const body = (typeof Tr !== "undefined") ? Tr.t(msg.body) : msg.body;
+        scheduleNotice(title, body);
     }
     function attemptQuarantine() {
         if (quarantineInFlight || !probeReadable) {
@@ -309,7 +311,13 @@ Singleton {
         writeInFlight = true;
         file.setText(json);
         const msg = SettingsSync.corruptRecoveryNotification(cleanBak, lgRes.ok);
-        scheduleNotice(msg.title, msg.body);
+        const trTitle = (typeof Tr !== "undefined") ? Tr.t(msg.title) : msg.title;
+        const trBody = (typeof Tr !== "undefined")
+            ? (lgRes.ok
+                ? Tr.fmt("Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.", cleanBak)
+                : Tr.fmt("Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.", cleanBak))
+            : msg.body;
+        scheduleNotice(trTitle, trBody);
     }
     function syncLastGood(json) {
         if (!json || json === lastGoodWritten || SettingsSync.isCorruptDiskText(json))

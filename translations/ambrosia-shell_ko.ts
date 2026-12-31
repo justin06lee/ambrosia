@@ -595,5 +595,1017 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>Discoverable</source><translation>검색 가능</translation></message>
   <message><source>Icon size</source><translation>아이콘 크기</translation></message>
   <message><source>Grid spacing</source><translation>격자 간격</translation></message>
+    <message>
+        <source>%1 Forecast</source>
+        <translation>%1 예보</translation>
+    </message>
+    <message>
+        <source>%1 Help</source>
+        <translation>%1 도움말</translation>
+    </message>
+    <message>
+        <source>%1 Weather</source>
+        <translation>%1 날씨</translation>
+    </message>
+    <message>
+        <source>%1 chars</source>
+        <translation>%1자</translation>
+    </message>
+    <message>
+        <source>%1 lines</source>
+        <translation>%1줄</translation>
+    </message>
+    <message>
+        <source>3-Day Forecast · %1</source>
+        <translation>3일 예보 · %1</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>Accessibility</source>
+        <translation>손쉬운 사용</translation>
+    </message>
+    <message>
+        <source>Accessibility Action</source>
+        <translation>손쉬운 사용 동작</translation>
+    </message>
+    <message>
+        <source>Accessibility Speech Action</source>
+        <translation>손쉬운 사용 말하기 동작</translation>
+    </message>
+    <message>
+        <source>Accessibility, Zoom &amp; Reduce Motion</source>
+        <translation>손쉬운 사용, 확대/축소 및 동작 줄이기</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>활동</translation>
+    </message>
+    <message>
+        <source>Activity Monitor</source>
+        <translation>활성 상태 보기</translation>
+    </message>
+    <message>
+        <source>Add 1 Minute to Timer</source>
+        <translation>타이머에 1분 추가</translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>하루 종일</translation>
+    </message>
+    <message>
+        <source>Ambrosia Keyboard Shortcuts</source>
+        <translation>Ambrosia 키보드 단축키</translation>
+    </message>
+    <message>
+        <source>Animals &amp; Nature</source>
+        <translation>동물 및 자연</translation>
+    </message>
+    <message>
+        <source>Appearance Action</source>
+        <translation>화면 모드 동작</translation>
+    </message>
+    <message>
+        <source>Apple Account</source>
+        <translation>Apple 계정</translation>
+    </message>
+    <message>
+        <source>Application Windows</source>
+        <translation>응용 프로그램 윈도우</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>4월</translation>
+    </message>
+    <message>
+        <source>Archives</source>
+        <translation>아카이브</translation>
+    </message>
+    <message>
+        <source>Arrange Windows Left &amp; Right</source>
+        <translation>윈도우를 왼쪽 및 오른쪽으로 정렬</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>8월</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>배터리</translation>
+    </message>
+    <message>
+        <source>Calendar Action</source>
+        <translation>캘린더 동작</translation>
+    </message>
+    <message>
+        <source>Cancel Timer</source>
+        <translation>타이머 취소</translation>
+    </message>
+    <message>
+        <source>Center Window</source>
+        <translation>윈도우 중앙 정렬</translation>
+    </message>
+    <message>
+        <source>Character Viewer</source>
+        <translation>문자 뷰어</translation>
+    </message>
+    <message>
+        <source>Checking weather in %1…</source>
+        <translation>%1 날씨 확인 중…</translation>
+    </message>
+    <message>
+        <source>Clear All Notifications</source>
+        <translation>모든 알림 지우기</translation>
+    </message>
+    <message>
+        <source>Clear Clipboard History</source>
+        <translation>클립보드 기록 지우기</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>색상</translation>
+    </message>
+    <message>
+        <source>Compose New Mail</source>
+        <translation>새로운 메일 작성</translation>
+    </message>
+    <message>
+        <source>Control Center Popover</source>
+        <translation>제어 센터 팝오버</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>컨트롤러</translation>
+    </message>
+    <message>
+        <source>Countdown Timer</source>
+        <translation>카운트다운 타이머</translation>
+    </message>
+    <message>
+        <source>Countdown shown live in Menu Bar</source>
+        <translation>메뉴 막대에 실시간 카운트다운 표시</translation>
+    </message>
+    <message>
+        <source>Current: %1</source>
+        <translation>현재: %1</translation>
+    </message>
+    <message>
+        <source>Customize Appearance, Accent &amp; Liquid Glass</source>
+        <translation>화면 모드, 강조 색상 및 Liquid Glass 사용자화</translation>
+    </message>
+    <message>
+        <source>Customize Keyboard Shortcuts &amp; Full Keyboard Access</source>
+        <translation>키보드 단축키 및 전체 키보드 접근 사용자화</translation>
+    </message>
+    <message>
+        <source>Date &amp; Time</source>
+        <translation>날짜 및 시간</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>12월</translation>
+    </message>
+    <message>
+        <source>Definition · %1</source>
+        <translation>정의 · %1</translation>
+    </message>
+    <message>
+        <source>Desktop Action</source>
+        <translation>데스크탑 동작</translation>
+    </message>
+    <message>
+        <source>Dictionary</source>
+        <translation>사전</translation>
+    </message>
+    <message>
+        <source>Digital Color Meter Action</source>
+        <translation>디지털 컬러 측정기 동작</translation>
+    </message>
+    <message>
+        <source>Disk Utility</source>
+        <translation>디스크 유틸리티</translation>
+    </message>
+    <message>
+        <source>Display Action</source>
+        <translation>디스플레이 동작</translation>
+    </message>
+    <message>
+        <source>Dock Action</source>
+        <translation>Dock 동작</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>Email</source>
+        <translation>이메일</translation>
+    </message>
+    <message>
+        <source>Emoji, Symbols &amp; Globe Key</source>
+        <translation>이모티콘, 기호 및 지구본 키</translation>
+    </message>
+    <message>
+        <source>Enable Stage Manager in Control Center or System Settings ▸ Desktop &amp; Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display.</source>
+        <translation>제어 센터 또는 시스템 설정 ▸ 데스크탑 및 Dock에서 스테이지 매니저를 켜면 최근 앱이 떠 있는 유리 사이드 스트립에 표시됩니다. 데스크탑을 오른쪽 클릭하거나 ⌘J를 눌러 데스크탑 보기 옵션을 열고, 핫 코너에서 Mission Control, 빠른 메모, 알림 센터 또는 디스플레이 잠자기를 설정할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>External Drive</source>
+        <translation>외장 드라이브</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>2월</translation>
+    </message>
+    <message>
+        <source>Files Action</source>
+        <translation>파일 동작</translation>
+    </message>
+    <message>
+        <source>Fill Window</source>
+        <translation>윈도우 채우기</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>깃발</translation>
+    </message>
+    <message>
+        <source>Focus Action</source>
+        <translation>집중 모드 동작</translation>
+    </message>
+    <message>
+        <source>Food &amp; Drink</source>
+        <translation>음식 및 음료</translation>
+    </message>
+    <message>
+        <source>Force Quit an Unresponsive App</source>
+        <translation>응답하지 않는 앱 강제 종료</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>금</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>일반</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>헤드폰</translation>
+    </message>
+    <message>
+        <source>Hearing &amp; Background Sounds</source>
+        <translation>청각 및 배경 사운드</translation>
+    </message>
+    <message>
+        <source>Hold ⌘ and drag status icons to reorder the Menu Bar (or drag off to hide). Hold ⌥ while clicking Wi‑Fi, Battery, or Bluetooth for live diagnostics, or right-click any Control Center module to pin it.</source>
+        <translation>⌘ 키를 누른 채 상태 아이콘을 드래그하여 메뉴 막대 순서를 바꾸거나 바깥으로 끌어 가릴 수 있습니다. ⌥ 키를 누른 채 Wi‑Fi, 배터리 또는 Bluetooth를 클릭하면 실시간 진단을 볼 수 있고, 제어 센터 모듈을 오른쪽 클릭해 고정할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Hover the green window button to open Move &amp; Resize, drag a window to a screen edge, or press ⌃⌥←/→/↑/↓ (halves), ⌃⌥↩ (Fill), ⌃⌥C (Center), and ⌃⌥⌫ (Previous Size).</source>
+        <translation>초록색 윈도우 버튼에 포인터를 올려 이동 및 크기 조절을 열거나, 윈도우를 화면 가장자리로 드래그하거나, ⌃⌥←/→/↑/↓(절반), ⌃⌥↩(채우기), ⌃⌥C(중앙), ⌃⌥⌫(이전 크기)를 누르세요.</translation>
+    </message>
+    <message>
+        <source>IP</source>
+        <translation>IP</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>이미지</translation>
+    </message>
+    <message>
+        <source>JSON</source>
+        <translation>JSON</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>1월</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>7월</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>6월</translation>
+    </message>
+    <message>
+        <source>Just now</source>
+        <translation>방금 전</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>키보드</translation>
+    </message>
+    <message>
+        <source>Keyboard Action (%1)</source>
+        <translation>키보드 동작 (%1)</translation>
+    </message>
+    <message>
+        <source>Language &amp; Region</source>
+        <translation>언어 및 지역</translation>
+    </message>
+    <message>
+        <source>Live Text OCR Action</source>
+        <translation>라이브 텍스트 OCR 동작</translation>
+    </message>
+    <message>
+        <source>Local Weather</source>
+        <translation>현재 지역 날씨</translation>
+    </message>
+    <message>
+        <source>Log Out…</source>
+        <translation>로그아웃…</translation>
+    </message>
+    <message>
+        <source>Login Items</source>
+        <translation>로그인 항목</translation>
+    </message>
+    <message>
+        <source>Login Password</source>
+        <translation>로그인 암호</translation>
+    </message>
+    <message>
+        <source>Looking up “%1”…</source>
+        <translation>“%1” 검색 중…</translation>
+    </message>
+    <message>
+        <source>Mail Action</source>
+        <translation>Mail 동작</translation>
+    </message>
+    <message>
+        <source>Manage Control Center &amp; Menu Bar Icons</source>
+        <translation>제어 센터 및 메뉴 막대 아이콘 관리</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>3월</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>5월</translation>
+    </message>
+    <message>
+        <source>Media Action</source>
+        <translation>미디어 동작</translation>
+    </message>
+    <message>
+        <source>Menu Bar</source>
+        <translation>메뉴 막대</translation>
+    </message>
+    <message>
+        <source>Menu Bar Action</source>
+        <translation>메뉴 막대 동작</translation>
+    </message>
+    <message>
+        <source>Menu Bar Timer</source>
+        <translation>메뉴 막대 타이머</translation>
+    </message>
+    <message>
+        <source>Messages Action</source>
+        <translation>메시지 동작</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Mission Control Action</source>
+        <translation>Mission Control 동작</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>월</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>마우스</translation>
+    </message>
+    <message>
+        <source>Move Window to Next Display</source>
+        <translation>윈도우를 다음 디스플레이로 이동</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>동영상</translation>
+    </message>
+    <message>
+        <source>Mute Audio</source>
+        <translation>오디오 소리 끔</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>네트워크</translation>
+    </message>
+    <message>
+        <source>Network Volume</source>
+        <translation>네트워크 볼륨</translation>
+    </message>
+    <message>
+        <source>New Calendar Event</source>
+        <translation>새로운 캘린더 이벤트</translation>
+    </message>
+    <message>
+        <source>New Quick Note</source>
+        <translation>새로운 빠른 메모</translation>
+    </message>
+    <message>
+        <source>New Terminal Window</source>
+        <translation>새로운 터미널 윈도우</translation>
+    </message>
+    <message>
+        <source>No Tags</source>
+        <translation>태그 없음</translation>
+    </message>
+    <message>
+        <source>No definition found for “%1”</source>
+        <translation>“%1”에 대한 정의를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>Notes Action</source>
+        <translation>메모 동작</translation>
+    </message>
+    <message>
+        <source>Notification Center Action</source>
+        <translation>알림 센터 동작</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>알림</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>11월</translation>
+    </message>
+    <message>
+        <source>Now Playing · %1</source>
+        <translation>지금 재생 중 · %1</translation>
+    </message>
+    <message>
+        <source>Objects</source>
+        <translation>사물</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>10월</translation>
+    </message>
+    <message>
+        <source>Open Control Center</source>
+        <translation>제어 센터 열기</translation>
+    </message>
+    <message>
+        <source>Open Mission Control (⌃↑ or 3-finger swipe up), then drag any window directly onto another window until the Split View badge appears to tile both side-by-side on a new Space.</source>
+        <translation>Mission Control(⌃↑ 또는 세 손가락으로 위로 쓸어올리기)을 연 다음, Split View 배지가 나타날 때까지 윈도우를 다른 윈도우 위로 바로 드래그하면 새 스페이스에 나란히 배치됩니다.</translation>
+    </message>
+    <message>
+        <source>Open Notification Center</source>
+        <translation>알림 센터 열기</translation>
+    </message>
+    <message>
+        <source>Open Settings…</source>
+        <translation>설정 열기…</translation>
+    </message>
+    <message>
+        <source>Open System Settings</source>
+        <translation>시스템 설정 열기</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color.</source>
+        <translation>시스템 설정 ▸ 손쉬운 사용을 열어 투명도 줄이기, 대비 증가, 동작 줄이기, 색상 반전, 색상 필터, 모노 오디오 또는 색상 없이 구분을 켤 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture.</source>
+        <translation>시스템 설정 ▸ 화면 모드를 열어 라이트, 다크 또는 자동 모드, 강조 색상, 투명 또는 색조 Liquid Glass를 선택할 수 있습니다. 데스크탑, Dock 스택 또는 파일의 이미지를 오른쪽 클릭해 데스크탑 사진으로 설정할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Keyboard ▸ Keyboard Shortcuts to record custom shortcuts or reset defaults. Use Tab, Shift-Tab, Space, and ⌘. to navigate buttons, alerts, and pop-up menus from the keyboard.</source>
+        <translation>시스템 설정 ▸ 키보드 ▸ 키보드 단축키에서 사용자 지정 단축키를 등록하거나 기본값으로 재설정할 수 있습니다. Tab, Shift-Tab, 스페이스 및 ⌘. 키로 버튼, 경고 및 팝업 메뉴를 키보드로 탐색하세요.</translation>
+    </message>
+    <message>
+        <source>Open Website</source>
+        <translation>웹 사이트 열기</translation>
+    </message>
+    <message>
+        <source>Optical Disc</source>
+        <translation>광학 디스크</translation>
+    </message>
+    <message>
+        <source>Overdue</source>
+        <translation>기한 지남</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>경로</translation>
+    </message>
+    <message>
+        <source>Pause Media</source>
+        <translation>미디어 일시 정지</translation>
+    </message>
+    <message>
+        <source>Pause Timer (%1)</source>
+        <translation>타이머 일시 정지 (%1)</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>전화</translation>
+    </message>
+    <message>
+        <source>Pin Folders &amp; Stacks to the Dock</source>
+        <translation>Dock에 폴더 및 스택 고정</translation>
+    </message>
+    <message>
+        <source>Play Background Sounds (%1)</source>
+        <translation>배경 사운드 재생 (%1)</translation>
+    </message>
+    <message>
+        <source>Play Media</source>
+        <translation>미디어 재생</translation>
+    </message>
+    <message>
+        <source>Presentations</source>
+        <translation>프레젠테이션</translation>
+    </message>
+    <message>
+        <source>Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot &amp; Recording toolbar. Click the floating thumbnail to open Markup in Preview.</source>
+        <translation>전체 화면은 ⇧⌘3, 선택 영역은 ⇧⌘4, 스크린샷 및 화면 기록 도구 막대는 ⇧⌘5를 누르세요. 떠 있는 축소판을 클릭하면 미리보기에서 마크업이 열립니다.</translation>
+    </message>
+    <message>
+        <source>Press ⌃⌘Space to open Emoji &amp; Symbols (long-press or right-click for skin tones; click › for Unicode Symbols). Configure the Globe key in System Settings ▸ Keyboard.</source>
+        <translation>⌃⌘Space를 눌러 이모티콘 및 기호를 여세요(길게 누르거나 오른쪽 클릭으로 피부 톤 선택, › 클릭으로 유니코드 기호 보기). 지구본 키는 시스템 설정 ▸ 키보드에서 설정합니다.</translation>
+    </message>
+    <message>
+        <source>Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit).</source>
+        <translation>⌘Space를 눌러 Spotlight를 여세요. 수식, 환율/단위 변환, 날씨, 시간대 변환(예: 3pm pst in kst) 또는 dm(다크 모드), lk(잠금), sc(스크린샷), fq(강제 종료) 같은 빠른 키를 입력할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Press ⌥⌘Esc or choose Ambrosia ▸ Force Quit… to inspect running apps, Relaunch Files, or force quit an unresponsive app.</source>
+        <translation>⌥⌘Esc를 누르거나 Ambrosia ▸ 강제 종료…를 선택해 실행 중인 앱을 확인하고, 파일을 다시 열거나 응답하지 않는 앱을 강제 종료할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Previous 30 Days</source>
+        <translation>이전 30일</translation>
+    </message>
+    <message>
+        <source>Previous 7 Days</source>
+        <translation>이전 7일</translation>
+    </message>
+    <message>
+        <source>Printers &amp; Scanners</source>
+        <translation>프린터 및 스캐너</translation>
+    </message>
+    <message>
+        <source>Privacy &amp; Security</source>
+        <translation>개인정보 보호 및 보안</translation>
+    </message>
+    <message>
+        <source>Put Display to Sleep</source>
+        <translation>디스플레이 잠자기</translation>
+    </message>
+    <message>
+        <source>Quick Key · %1</source>
+        <translation>빠른 키 · %1</translation>
+    </message>
+    <message>
+        <source>Read Aloud · Accessibility Speech</source>
+        <translation>소리 내어 읽기 · 손쉬운 사용 말하기</translation>
+    </message>
+    <message>
+        <source>Reminder</source>
+        <translation>미리 알림</translation>
+    </message>
+    <message>
+        <source>Reminders Action</source>
+        <translation>미리 알림 동작</translation>
+    </message>
+    <message>
+        <source>Resume Timer (%1)</source>
+        <translation>타이머 재개 (%1)</translation>
+    </message>
+    <message>
+        <source>Return Window to Previous Size</source>
+        <translation>윈도우를 이전 크기로 되돌리기</translation>
+    </message>
+    <message>
+        <source>Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, List, and Automatic views.</source>
+        <translation>데스크탑 폴더를 오른쪽 클릭해 Dock에 추가를 선택하거나, Dock 구분선 ▸ 고정된 폴더를 오른쪽 클릭하세요. 스택을 오른쪽 클릭하면 부채꼴, 격자, 목록 및 자동 보기 사이를 전환할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>토</translation>
+    </message>
+    <message>
+        <source>Screenshot Toolbar</source>
+        <translation>스크린샷 도구 막대</translation>
+    </message>
+    <message>
+        <source>Screenshots</source>
+        <translation>스크린샷</translation>
+    </message>
+    <message>
+        <source>Send Message</source>
+        <translation>메시지 보내기</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>9월</translation>
+    </message>
+    <message>
+        <source>Settings Couldn’t Be Opened</source>
+        <translation>설정을 열 수 없음</translation>
+    </message>
+    <message>
+        <source>Settings Reset to Defaults</source>
+        <translation>설정이 기본값으로 재설정됨</translation>
+    </message>
+    <message>
+        <source>Settings Restored</source>
+        <translation>설정 복원됨</translation>
+    </message>
+    <message>
+        <source>Sharing</source>
+        <translation>공유</translation>
+    </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation>데스크탑 보기</translation>
+    </message>
+    <message>
+        <source>Smileys &amp; People</source>
+        <translation>스마일리 및 사람</translation>
+    </message>
+    <message>
+        <source>Sound Action</source>
+        <translation>사운드 동작</translation>
+    </message>
+    <message>
+        <source>Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.</source>
+        <translation>스페이스 뷰어 열기 · ⌘E 자동 보정 · ⌘R 왼쪽으로 회전 · ⌘I 정보 · 파일 ▸ 데스크탑 사진 설정.</translation>
+    </message>
+    <message>
+        <source>Space Play/Pause · ⌘←/→ Previous/Next · ⌘T Visualizer · ⇧⌘F Full-Screen Player · ⌥⌘N Smart Playlist · ⌘I Get Info.</source>
+        <translation>스페이스 재생/일시 정지 · ⌘←/→ 이전/다음 · ⌘T 비주얼라이저 · ⇧⌘F 전체 화면 플레이어 · ⌥⌘N 스마트 플레이리스트 · ⌘I 정보 가져오기.</translation>
+    </message>
+    <message>
+        <source>Speak “%1”</source>
+        <translation>“%1” 말하기</translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation>스피커</translation>
+    </message>
+    <message>
+        <source>Spotlight</source>
+        <translation>Spotlight</translation>
+    </message>
+    <message>
+        <source>Spotlight Action</source>
+        <translation>Spotlight 동작</translation>
+    </message>
+    <message>
+        <source>Spotlight Search &amp; Quick Keys</source>
+        <translation>Spotlight 검색 및 빠른 키</translation>
+    </message>
+    <message>
+        <source>Spreadsheets</source>
+        <translation>스프레드시트</translation>
+    </message>
+    <message>
+        <source>Stage Manager, Hot Corners &amp; Desktop View Options</source>
+        <translation>스테이지 매니저, 핫 코너 및 데스크탑 보기 옵션</translation>
+    </message>
+    <message>
+        <source>Start %1 Timer</source>
+        <translation>%1 타이머 시작</translation>
+    </message>
+    <message>
+        <source>Start %1 Timer — “%2”</source>
+        <translation>%1 타이머 시작 — “%2”</translation>
+    </message>
+    <message>
+        <source>Start Screen Saver</source>
+        <translation>화면 보호기 시작</translation>
+    </message>
+    <message>
+        <source>Stop %1</source>
+        <translation>%1 중단</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>저장 공간</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>일</translation>
+    </message>
+    <message>
+        <source>Switch Input Source</source>
+        <translation>입력 소스 전환</translation>
+    </message>
+    <message>
+        <source>Switch to Analog Clock</source>
+        <translation>아날로그 시계로 전환</translation>
+    </message>
+    <message>
+        <source>Switch to Dark Mode</source>
+        <translation>다크 모드로 전환</translation>
+    </message>
+    <message>
+        <source>Switch to Digital Clock</source>
+        <translation>디지털 시계로 전환</translation>
+    </message>
+    <message>
+        <source>Switch to Light Mode</source>
+        <translation>라이트 모드로 전환</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>기호</translation>
+    </message>
+    <message>
+        <source>Synonyms: %1</source>
+        <translation>동의어: %1</translation>
+    </message>
+    <message>
+        <source>System Action</source>
+        <translation>시스템 동작</translation>
+    </message>
+    <message>
+        <source>Tablet</source>
+        <translation>태블릿</translation>
+    </message>
+    <message>
+        <source>Take a Screenshot or Screen Recording</source>
+        <translation>스크린샷 찍기 또는 화면 기록</translation>
+    </message>
+    <message>
+        <source>Terminal Action</source>
+        <translation>터미널 동작</translation>
+    </message>
+    <message>
+        <source>TextEdit Action</source>
+        <translation>텍스트 편집기 동작</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>이 컴퓨터</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>목</translation>
+    </message>
+    <message>
+        <source>Tile Window to Bottom of Screen</source>
+        <translation>화면 하단에 윈도우 타일링</translation>
+    </message>
+    <message>
+        <source>Tile Window to Left of Screen</source>
+        <translation>화면 왼쪽에 윈도우 타일링</translation>
+    </message>
+    <message>
+        <source>Tile Window to Right of Screen</source>
+        <translation>화면 오른쪽에 윈도우 타일링</translation>
+    </message>
+    <message>
+        <source>Tile Window to Top of Screen</source>
+        <translation>화면 상단에 윈도우 타일링</translation>
+    </message>
+    <message>
+        <source>Tile Windows Side-by-Side</source>
+        <translation>윈도우 나란히 타일링</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>오늘</translation>
+    </message>
+    <message>
+        <source>Toggle Color Filters</source>
+        <translation>색상 필터 전환</translation>
+    </message>
+    <message>
+        <source>Toggle Invert Colors</source>
+        <translation>색상 반전 전환</translation>
+    </message>
+    <message>
+        <source>Toggle Reduce Motion</source>
+        <translation>동작 줄이기 전환</translation>
+    </message>
+    <message>
+        <source>Trackpad</source>
+        <translation>트랙패드</translation>
+    </message>
+    <message>
+        <source>Travel &amp; Places</source>
+        <translation>여행 및 장소</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>화</translation>
+    </message>
+    <message>
+        <source>Turn Dock Hiding Off</source>
+        <translation>Dock 가리기 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Dock Hiding On</source>
+        <translation>Dock 가리기 켜기</translation>
+    </message>
+    <message>
+        <source>Turn Off Background Sounds</source>
+        <translation>배경 사운드 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Desktop Stacks</source>
+        <translation>데스크탑 스택 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Differentiate Without Color</source>
+        <translation>색상 없이 구분 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Do Not Disturb</source>
+        <translation>방해금지 모드 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Increase Contrast</source>
+        <translation>대비 증가 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Night Shift</source>
+        <translation>Night Shift 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Reduce Transparency</source>
+        <translation>투명도 줄이기 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Off Show Borders</source>
+        <translation>테두리 보기 끄기</translation>
+    </message>
+    <message>
+        <source>Turn On Desktop Stacks</source>
+        <translation>데스크탑 스택 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Differentiate Without Color</source>
+        <translation>색상 없이 구분 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Do Not Disturb</source>
+        <translation>방해금지 모드 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Increase Contrast</source>
+        <translation>대비 증가 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Night Shift</source>
+        <translation>Night Shift 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Reduce Transparency</source>
+        <translation>투명도 줄이기 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Show Borders</source>
+        <translation>테두리 보기 켜기</translation>
+    </message>
+    <message>
+        <source>Turn On Stage Manager</source>
+        <translation>스테이지 매니저 켜기</translation>
+    </message>
+    <message>
+        <source>Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.</source>
+        <translation>도움말 검색 필드에 입력하여 메뉴 명령이나 Ambrosia 도움말 주제를 찾으세요. Spotlight는 ⌘Space, Mission Control은 ⌃↑를 누르세요.</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
+    <message>
+        <source>UUID</source>
+        <translation>UUID</translation>
+    </message>
+    <message>
+        <source>Unknown Process</source>
+        <translation>알 수 없는 프로세스</translation>
+    </message>
+    <message>
+        <source>Unmute Audio</source>
+        <translation>오디오 소리 켬</translation>
+    </message>
+    <message>
+        <source>Untitled Event</source>
+        <translation>무제 이벤트</translation>
+    </message>
+    <message>
+        <source>Use Default Menu Bar Size</source>
+        <translation>기본 메뉴 막대 크기 사용</translation>
+    </message>
+    <message>
+        <source>Use Large Menu Bar Size</source>
+        <translation>큰 메뉴 막대 크기 사용</translation>
+    </message>
+    <message>
+        <source>Use Split View in Mission Control</source>
+        <translation>Mission Control에서 Split View 사용</translation>
+    </message>
+    <message>
+        <source>Users &amp; Groups</source>
+        <translation>사용자 및 그룹</translation>
+    </message>
+    <message>
+        <source>Virtual Machines</source>
+        <translation>가상 머신</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>시계</translation>
+    </message>
+    <message>
+        <source>Weather unavailable for “%1”</source>
+        <translation>“%1”의 날씨를 사용할 수 없음</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>수</translation>
+    </message>
+    <message>
+        <source>Window Action</source>
+        <translation>윈도우 동작</translation>
+    </message>
+    <message>
+        <source>Window Tiling Action</source>
+        <translation>윈도우 타일링 동작</translation>
+    </message>
+    <message>
+        <source>Wi‑Fi</source>
+        <translation>Wi‑Fi</translation>
+    </message>
+    <message>
+        <source>Your settings file couldn’t be read or moved, so changes aren’t being saved right now.</source>
+        <translation>설정 파일을 읽거나 이동할 수 없어 현재 변경 사항이 저장되지 않고 있습니다.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.</source>
+        <translation>설정 파일이 손상되어 %1(으)로 이동되었습니다. 이제 기본 설정이 사용되며 변경 사항이 계속 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.</source>
+        <translation>설정 파일이 손상되어 %1(으)로 이동되었습니다. 이전 설정이 복원되었으며 변경 사항이 계속 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>⇧⌘A Markup Toolbar · ⇧⌘F Slideshow · ` Loupe · ⌃⌘H Highlight · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit.</source>
+        <translation>⇧⌘A 마크업 도구 막대 · ⇧⌘F 슬라이드쇼 · ` 확대경 · ⌃⌘H 하이라이트 · ⌘L/⌘R 회전 · ⌘0 실제 크기 · ⌘9 화면에 맞게 확대/축소.</translation>
+    </message>
+    <message>
+        <source>⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌘4 Math Notes · ⌥⌘C Convert · ⌃⌘S History · ⇧⌘S Save History.</source>
+        <translation>⌘1 기본 · ⌘2 공학용 · ⌘3 프로그래머 · ⌘4 수학 메모 · ⌥⌘C 변환 · ⌃⌘S 기록 · ⇧⌘S 기록 저장.</translation>
+    </message>
+    <message>
+        <source>⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.</source>
+        <translation>⌘1 격자 · ⌘2 샘플 · ⌘3 목록 · ⌘O 서체 추가 · ⇧⌘E 서체 내보내기 · ⌘I 정보 패널 · ⌘P 프린트.</translation>
+    </message>
+    <message>
+        <source>⌘1 Volumes / ⌘2 All Devices · ⇧⌘S Snapshots · ⇧⌘F First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.</source>
+        <translation>⌘1 볼륨 / ⌘2 모든 기기 · ⇧⌘S 스냅샷 · ⇧⌘F 검사/복구 · ⌘I 정보 가져오기 · ⌘N 빈 이미지 · ⌘E 추출.</translation>
+    </message>
+    <message>
+        <source>⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List.</source>
+        <translation>⌘1–4 모니터 윈도우 · ⌘I 프로세스 검사 · ⌘R 새로 고침 · ⌥⌘Q 프로세스 종료 · ⌘S 프로세스 목록 내보내기.</translation>
+    </message>
+    <message>
+        <source>⌘F Search Settings · ⌘[ / ⌘] Back &amp; Forward · ⌘? Contextual Help for the current pane.</source>
+        <translation>⌘F 설정 검색 · ⌘[ / ⌘] 뒤로 및 앞으로 · ⌘? 현재 패널의 도움말.</translation>
+    </message>
+    <message>
+        <source>⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.</source>
+        <translation>⌘N 새로운 이벤트 · ⌘T 오늘 · ⌘1/2/3/4 일/주/월/년 · ⌘P 프린트.</translation>
+    </message>
+    <message>
+        <source>⌘N New Message · ⌘1–4 Filter Senders · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print.</source>
+        <translation>⌘N 새로운 메시지 · ⌘1–4 보낸 사람 필터 · ⌘F 대화 검색 · ⇧⌘S 대화 기록 내보내기 · ⌘P 프린트.</translation>
+    </message>
+    <message>
+        <source>⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print.</source>
+        <translation>⌘N 새로운 메시지 · ⌘R 답장 · ⇧⌘R 전체 답장 · ⇧⌘F 전달 · ⇧⌘S 다른 이름으로 저장 · ⌘P 프린트.</translation>
+    </message>
+    <message>
+        <source>⌘N New Note · ⌘F Find · ⌘3 Attachments · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.</source>
+        <translation>⌘N 새로운 메모 · ⌘F 찾기 · ⌘3 첨부 파일 · ⇧⌘L 체크리스트 · ⌘K 링크 추가 · ⌘P 프린트 · ⇧⌘E PDF로 내보내기.</translation>
+    </message>
+    <message>
+        <source>⌘N New Reminder · ⌘I Show Info / Edit Smart List · ⌘F Search · ⌘P Print.</source>
+        <translation>⌘N 새로운 미리 알림 · ⌘I 정보 보기 / 스마트 목록 편집 · ⌘F 검색 · ⌘P 프린트.</translation>
+    </message>
+    <message>
+        <source>⌘N New Window · ⌘T New Tab · ⌥⌘N Smart Folder · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.</source>
+        <translation>⌘N 새로운 윈도우 · ⌘T 새로운 탭 · ⌥⌘N 스마트 폴더 · 스페이스 훑어보기 · ⌘I 정보 가져오기 · ⇧⌘G 폴더로 이동 · ⌘⌫ 휴지통으로 이동 · ⌥⌘C 경로 이름으로 복사.</translation>
+    </message>
+    <message>
+        <source>⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.</source>
+        <translation>⌘T 서체 보기 · ⇧⌘C 색상 보기 · ⇧⌘T 일반/리치 텍스트 · ⌘L 줄 선택 · ⌘P 프린트 · 편집 ▸ 말하기로 소리 내어 읽기.</translation>
+    </message>
 </context>
 </TS>

@@ -595,5 +595,1017 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>Discoverable</source><translation>قابل للاكتشاف</translation></message>
   <message><source>Icon size</source><translation>حجم الأيقونة</translation></message>
   <message><source>Grid spacing</source><translation>تباعد الشبكة</translation></message>
+    <message>
+        <source>%1 Forecast</source>
+        <translation>توقعات %1</translation>
+    </message>
+    <message>
+        <source>%1 Help</source>
+        <translation>مساعدة %1</translation>
+    </message>
+    <message>
+        <source>%1 Weather</source>
+        <translation>طقس %1</translation>
+    </message>
+    <message>
+        <source>%1 chars</source>
+        <translation>%1 حرف</translation>
+    </message>
+    <message>
+        <source>%1 lines</source>
+        <translation>%1 أسطر</translation>
+    </message>
+    <message>
+        <source>3-Day Forecast · %1</source>
+        <translation>توقعات ٣ أيام · %1</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>حول</translation>
+    </message>
+    <message>
+        <source>Accessibility</source>
+        <translation>تسهيلات الاستخدام</translation>
+    </message>
+    <message>
+        <source>Accessibility Action</source>
+        <translation>إجراء تسهيلات الاستخدام</translation>
+    </message>
+    <message>
+        <source>Accessibility Speech Action</source>
+        <translation>إجراء النطق في تسهيلات الاستخدام</translation>
+    </message>
+    <message>
+        <source>Accessibility, Zoom &amp; Reduce Motion</source>
+        <translation>تسهيلات الاستخدام والتكبير وتقليل الحركة</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>الأنشطة</translation>
+    </message>
+    <message>
+        <source>Activity Monitor</source>
+        <translation>مراقب النشاط</translation>
+    </message>
+    <message>
+        <source>Add 1 Minute to Timer</source>
+        <translation>إضافة دقيقة واحدة إلى المؤقت</translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>طوال اليوم</translation>
+    </message>
+    <message>
+        <source>Ambrosia Keyboard Shortcuts</source>
+        <translation>اختصارات لوحة مفاتيح Ambrosia</translation>
+    </message>
+    <message>
+        <source>Animals &amp; Nature</source>
+        <translation>الحيوانات والطبيعة</translation>
+    </message>
+    <message>
+        <source>Appearance Action</source>
+        <translation>إجراء المظهر</translation>
+    </message>
+    <message>
+        <source>Apple Account</source>
+        <translation>حساب Apple</translation>
+    </message>
+    <message>
+        <source>Application Windows</source>
+        <translation>نوافذ التطبيق</translation>
+    </message>
+    <message>
+        <source>April</source>
+        <translation>أبريل</translation>
+    </message>
+    <message>
+        <source>Archives</source>
+        <translation>الأرشيفات</translation>
+    </message>
+    <message>
+        <source>Arrange Windows Left &amp; Right</source>
+        <translation>ترتيب النوافذ يمينًا ويسارًا</translation>
+    </message>
+    <message>
+        <source>August</source>
+        <translation>أغسطس</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>البطارية</translation>
+    </message>
+    <message>
+        <source>Calendar Action</source>
+        <translation>إجراء التقويم</translation>
+    </message>
+    <message>
+        <source>Cancel Timer</source>
+        <translation>إلغاء المؤقت</translation>
+    </message>
+    <message>
+        <source>Center Window</source>
+        <translation>توسيط النافذة</translation>
+    </message>
+    <message>
+        <source>Character Viewer</source>
+        <translation>عارض الأحرف</translation>
+    </message>
+    <message>
+        <source>Checking weather in %1…</source>
+        <translation>جارٍ التحقق من الطقس في %1…</translation>
+    </message>
+    <message>
+        <source>Clear All Notifications</source>
+        <translation>مسح جميع الإشعارات</translation>
+    </message>
+    <message>
+        <source>Clear Clipboard History</source>
+        <translation>مسح سجل الحافظة</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>لون</translation>
+    </message>
+    <message>
+        <source>Compose New Mail</source>
+        <translation>إنشاء رسالة بريد جديدة</translation>
+    </message>
+    <message>
+        <source>Control Center Popover</source>
+        <translation>نافذة مركز التحكم المنبثقة</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>وحدة التحكم</translation>
+    </message>
+    <message>
+        <source>Countdown Timer</source>
+        <translation>مؤقت العد التنازلي</translation>
+    </message>
+    <message>
+        <source>Countdown shown live in Menu Bar</source>
+        <translation>يظهر العد التنازلي مباشرة في شريط القوائم</translation>
+    </message>
+    <message>
+        <source>Current: %1</source>
+        <translation>الحالي: %1</translation>
+    </message>
+    <message>
+        <source>Customize Appearance, Accent &amp; Liquid Glass</source>
+        <translation>تخصيص المظهر ولون التمييز وLiquid Glass</translation>
+    </message>
+    <message>
+        <source>Customize Keyboard Shortcuts &amp; Full Keyboard Access</source>
+        <translation>تخصيص اختصارات لوحة المفاتيح والوصول الكامل بلوحة المفاتيح</translation>
+    </message>
+    <message>
+        <source>Date &amp; Time</source>
+        <translation>التاريخ والوقت</translation>
+    </message>
+    <message>
+        <source>December</source>
+        <translation>ديسمبر</translation>
+    </message>
+    <message>
+        <source>Definition · %1</source>
+        <translation>تعريف · %1</translation>
+    </message>
+    <message>
+        <source>Desktop Action</source>
+        <translation>إجراء سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Dictionary</source>
+        <translation>القاموس</translation>
+    </message>
+    <message>
+        <source>Digital Color Meter Action</source>
+        <translation>إجراء مقياس الألوان الرقمي</translation>
+    </message>
+    <message>
+        <source>Disk Utility</source>
+        <translation>أداة القرص</translation>
+    </message>
+    <message>
+        <source>Display Action</source>
+        <translation>إجراء شاشة العرض</translation>
+    </message>
+    <message>
+        <source>Dock Action</source>
+        <translation>إجراء شريط Dock</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>سابقًا</translation>
+    </message>
+    <message>
+        <source>Email</source>
+        <translation>البريد الإلكتروني</translation>
+    </message>
+    <message>
+        <source>Emoji, Symbols &amp; Globe Key</source>
+        <translation>الإيموجي والرموز ومفتاح الكرة الأرضية</translation>
+    </message>
+    <message>
+        <source>Enable Stage Manager in Control Center or System Settings ▸ Desktop &amp; Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display.</source>
+        <translation>فعّل منظم الواجهة من مركز التحكم أو إعدادات النظام ▸ سطح المكتب وشريط Dock لإبقاء التطبيقات الأخيرة في شريط جانبي زجاجي عائم. انقر بزر الفأرة الأيمن على سطح المكتب أو اضغط ⌘J لخيارات عرض سطح المكتب، وخصص الزوايا الساخنة لـ Mission Control أو الملاحظة السريعة أو مركز الإشعارات أو إسبات الشاشة.</translation>
+    </message>
+    <message>
+        <source>External Drive</source>
+        <translation>قرص خارجي</translation>
+    </message>
+    <message>
+        <source>February</source>
+        <translation>فبراير</translation>
+    </message>
+    <message>
+        <source>Files Action</source>
+        <translation>إجراء الملفات</translation>
+    </message>
+    <message>
+        <source>Fill Window</source>
+        <translation>ملء النافذة</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>الأعلام</translation>
+    </message>
+    <message>
+        <source>Focus Action</source>
+        <translation>إجراء التركيز</translation>
+    </message>
+    <message>
+        <source>Food &amp; Drink</source>
+        <translation>الطعام والشراب</translation>
+    </message>
+    <message>
+        <source>Force Quit an Unresponsive App</source>
+        <translation>إنهاء تطبيق غير مستجيب إجباريًا</translation>
+    </message>
+    <message>
+        <source>Fri</source>
+        <translation>الجمعة</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>عام</translation>
+    </message>
+    <message>
+        <source>Headphones</source>
+        <translation>سماعات الرأس</translation>
+    </message>
+    <message>
+        <source>Hearing &amp; Background Sounds</source>
+        <translation>السمع وأصوات الخلفية</translation>
+    </message>
+    <message>
+        <source>Hold ⌘ and drag status icons to reorder the Menu Bar (or drag off to hide). Hold ⌥ while clicking Wi‑Fi, Battery, or Bluetooth for live diagnostics, or right-click any Control Center module to pin it.</source>
+        <translation>اضغط مطولًا على ⌘ واسحب أيقونات الحالة لإعادة ترتيب شريط القوائم (أو اسحبها للخارج لإخفائها). اضغط مطولًا على ⌥ أثناء النقر على Wi‑Fi أو البطارية أو Bluetooth لعرض التشخيص الفوري، أو انقر بزر الفأرة الأيمن على أي وحدة في مركز التحكم لتثبيتها.</translation>
+    </message>
+    <message>
+        <source>Hover the green window button to open Move &amp; Resize, drag a window to a screen edge, or press ⌃⌥←/→/↑/↓ (halves), ⌃⌥↩ (Fill), ⌃⌥C (Center), and ⌃⌥⌫ (Previous Size).</source>
+        <translation>مرّر المؤشر فوق زر النافذة الأخضر لفتح التحريك وتغيير الحجم، أو اسحب النافذة إلى حافة الشاشة، أو اضغط ⌃⌥←/→/↑/↓ (أنصاف)، ⌃⌥↩ (ملء)، ⌃⌥C (توسيط)، و⌃⌥⌫ (الحجم السابق).</translation>
+    </message>
+    <message>
+        <source>IP</source>
+        <translation>IP</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>صورة</translation>
+    </message>
+    <message>
+        <source>JSON</source>
+        <translation>JSON</translation>
+    </message>
+    <message>
+        <source>January</source>
+        <translation>يناير</translation>
+    </message>
+    <message>
+        <source>July</source>
+        <translation>يوليو</translation>
+    </message>
+    <message>
+        <source>June</source>
+        <translation>يونيو</translation>
+    </message>
+    <message>
+        <source>Just now</source>
+        <translation>الآن</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>لوحة المفاتيح</translation>
+    </message>
+    <message>
+        <source>Keyboard Action (%1)</source>
+        <translation>إجراء لوحة المفاتيح (%1)</translation>
+    </message>
+    <message>
+        <source>Language &amp; Region</source>
+        <translation>اللغة والمنطقة</translation>
+    </message>
+    <message>
+        <source>Live Text OCR Action</source>
+        <translation>إجراء النص الحي OCR</translation>
+    </message>
+    <message>
+        <source>Local Weather</source>
+        <translation>الطقس المحلي</translation>
+    </message>
+    <message>
+        <source>Log Out…</source>
+        <translation>تسجيل الخروج…</translation>
+    </message>
+    <message>
+        <source>Login Items</source>
+        <translation>عناصر تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Login Password</source>
+        <translation>كلمة سر تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>Looking up “%1”…</source>
+        <translation>جارٍ البحث عن «%1»…</translation>
+    </message>
+    <message>
+        <source>Mail Action</source>
+        <translation>إجراء البريد</translation>
+    </message>
+    <message>
+        <source>Manage Control Center &amp; Menu Bar Icons</source>
+        <translation>إدارة مركز التحكم وأيقونات شريط القوائم</translation>
+    </message>
+    <message>
+        <source>March</source>
+        <translation>مارس</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>مايو</translation>
+    </message>
+    <message>
+        <source>Media Action</source>
+        <translation>إجراء الوسائط</translation>
+    </message>
+    <message>
+        <source>Menu Bar</source>
+        <translation>شريط القوائم</translation>
+    </message>
+    <message>
+        <source>Menu Bar Action</source>
+        <translation>إجراء شريط القوائم</translation>
+    </message>
+    <message>
+        <source>Menu Bar Timer</source>
+        <translation>مؤقت شريط القوائم</translation>
+    </message>
+    <message>
+        <source>Messages Action</source>
+        <translation>إجراء الرسائل</translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation>Mission Control</translation>
+    </message>
+    <message>
+        <source>Mission Control Action</source>
+        <translation>إجراء Mission Control</translation>
+    </message>
+    <message>
+        <source>Mon</source>
+        <translation>الإثنين</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>الفأرة</translation>
+    </message>
+    <message>
+        <source>Move Window to Next Display</source>
+        <translation>نقل النافذة إلى الشاشة التالية</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>الأفلام</translation>
+    </message>
+    <message>
+        <source>Mute Audio</source>
+        <translation>كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>الشبكة</translation>
+    </message>
+    <message>
+        <source>Network Volume</source>
+        <translation>وحدة تخزين شبكية</translation>
+    </message>
+    <message>
+        <source>New Calendar Event</source>
+        <translation>حدث تقويم جديد</translation>
+    </message>
+    <message>
+        <source>New Quick Note</source>
+        <translation>ملاحظة سريعة جديدة</translation>
+    </message>
+    <message>
+        <source>New Terminal Window</source>
+        <translation>نافذة طرفية جديدة</translation>
+    </message>
+    <message>
+        <source>No Tags</source>
+        <translation>لا توجد وسوم</translation>
+    </message>
+    <message>
+        <source>No definition found for “%1”</source>
+        <translation>لم يتم العثور على تعريف لـ «%1»</translation>
+    </message>
+    <message>
+        <source>Notes Action</source>
+        <translation>إجراء الملاحظات</translation>
+    </message>
+    <message>
+        <source>Notification Center Action</source>
+        <translation>إجراء مركز الإشعارات</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>الإشعارات</translation>
+    </message>
+    <message>
+        <source>November</source>
+        <translation>نوفمبر</translation>
+    </message>
+    <message>
+        <source>Now Playing · %1</source>
+        <translation>قيد التشغيل الآن · %1</translation>
+    </message>
+    <message>
+        <source>Objects</source>
+        <translation>الأغراض</translation>
+    </message>
+    <message>
+        <source>October</source>
+        <translation>أكتوبر</translation>
+    </message>
+    <message>
+        <source>Open Control Center</source>
+        <translation>فتح مركز التحكم</translation>
+    </message>
+    <message>
+        <source>Open Mission Control (⌃↑ or 3-finger swipe up), then drag any window directly onto another window until the Split View badge appears to tile both side-by-side on a new Space.</source>
+        <translation>افتح Mission Control (⌃↑ أو السحب لأعلى بثلاث أصابع)، ثم اسحب أي نافذة مباشرة فوق نافذة أخرى حتى تظهر شارة Split View لترتيب الاثنتين جنبًا إلى جنب في مساحة جديدة.</translation>
+    </message>
+    <message>
+        <source>Open Notification Center</source>
+        <translation>فتح مركز الإشعارات</translation>
+    </message>
+    <message>
+        <source>Open Settings…</source>
+        <translation>فتح الإعدادات…</translation>
+    </message>
+    <message>
+        <source>Open System Settings</source>
+        <translation>فتح إعدادات النظام</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color.</source>
+        <translation>افتح إعدادات النظام ▸ تسهيلات الاستخدام لتفعيل تقليل الشفافية أو زيادة التباين أو تقليل الحركة أو عكس الألوان أو فلاتر الألوان أو الصوت الأحادي أو التمييز بدون ألوان.</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture.</source>
+        <translation>افتح إعدادات النظام ▸ المظهر لاختيار فاتح أو داكن أو تلقائي، ولون التمييز، وLiquid Glass الشفاف أو الملون. انقر بزر الفأرة الأيمن على أي صورة في سطح المكتب أو مكدس Dock أو الملفات لتعيينها صورة لسطح المكتب.</translation>
+    </message>
+    <message>
+        <source>Open System Settings ▸ Keyboard ▸ Keyboard Shortcuts to record custom shortcuts or reset defaults. Use Tab, Shift-Tab, Space, and ⌘. to navigate buttons, alerts, and pop-up menus from the keyboard.</source>
+        <translation>افتح إعدادات النظام ▸ لوحة المفاتيح ▸ اختصارات لوحة المفاتيح لتسجيل اختصارات مخصصة أو استعادة الإعدادات الافتراضية. استخدم Tab وShift-Tab وSpace و⌘. للتنقل بين الأزرار والتنبيهات والقوائم المنبثقة من لوحة المفاتيح.</translation>
+    </message>
+    <message>
+        <source>Open Website</source>
+        <translation>فتح موقع الويب</translation>
+    </message>
+    <message>
+        <source>Optical Disc</source>
+        <translation>قرص ضوئي</translation>
+    </message>
+    <message>
+        <source>Overdue</source>
+        <translation>متأخر</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>مسار</translation>
+    </message>
+    <message>
+        <source>Pause Media</source>
+        <translation>إيقاف الوسائط مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Pause Timer (%1)</source>
+        <translation>إيقاف المؤقت مؤقتًا (%1)</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>هاتف</translation>
+    </message>
+    <message>
+        <source>Pin Folders &amp; Stacks to the Dock</source>
+        <translation>تثبيت المجلدات والمكدسات في شريط Dock</translation>
+    </message>
+    <message>
+        <source>Play Background Sounds (%1)</source>
+        <translation>تشغيل أصوات الخلفية (%1)</translation>
+    </message>
+    <message>
+        <source>Play Media</source>
+        <translation>تشغيل الوسائط</translation>
+    </message>
+    <message>
+        <source>Presentations</source>
+        <translation>العروض التقديمية</translation>
+    </message>
+    <message>
+        <source>Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot &amp; Recording toolbar. Click the floating thumbnail to open Markup in Preview.</source>
+        <translation>اضغط ⇧⌘3 لكامل الشاشة، أو ⇧⌘4 لتحديد جزء، أو ⇧⌘5 لشريط لقطة الشاشة والتسجيل. انقر على الصورة المصغّرة العائمة لفتح التوصيف في المعاينة.</translation>
+    </message>
+    <message>
+        <source>Press ⌃⌘Space to open Emoji &amp; Symbols (long-press or right-click for skin tones; click › for Unicode Symbols). Configure the Globe key in System Settings ▸ Keyboard.</source>
+        <translation>اضغط ⌃⌘Space لفتح الإيموجي والرموز (اضغط مطولًا أو انقر بزر الفأرة الأيمن لاختيار درجة البشرة؛ انقر › لعرض رموز Unicode). خصّص مفتاح الكرة الأرضية من إعدادات النظام ▸ لوحة المفاتيح.</translation>
+    </message>
+    <message>
+        <source>Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit).</source>
+        <translation>اضغط ⌘Space لفتح Spotlight. اكتب عمليات حسابية أو تحويل عملات ووحدات أو الطقس أو تحويل المناطق الزمنية (مثل 3pm pst in kst)، أو مفاتيح سريعة مثل dm (النمط الداكن) وlk (القفل) وsc (لقطة شاشة) وfq (إنهاء إجباري).</translation>
+    </message>
+    <message>
+        <source>Press ⌥⌘Esc or choose Ambrosia ▸ Force Quit… to inspect running apps, Relaunch Files, or force quit an unresponsive app.</source>
+        <translation>اضغط ⌥⌘Esc أو اختر Ambrosia ▸ إنهاء إجباري… لفحص التطبيقات قيد التشغيل أو إعادة تشغيل الملفات أو إنهاء تطبيق غير مستجيب إجباريًا.</translation>
+    </message>
+    <message>
+        <source>Previous 30 Days</source>
+        <translation>آخر ٣٠ يومًا</translation>
+    </message>
+    <message>
+        <source>Previous 7 Days</source>
+        <translation>آخر ٧ أيام</translation>
+    </message>
+    <message>
+        <source>Printers &amp; Scanners</source>
+        <translation>الطابعات والماسحات الضوئية</translation>
+    </message>
+    <message>
+        <source>Privacy &amp; Security</source>
+        <translation>الخصوصية والأمن</translation>
+    </message>
+    <message>
+        <source>Put Display to Sleep</source>
+        <translation>إسبات الشاشة</translation>
+    </message>
+    <message>
+        <source>Quick Key · %1</source>
+        <translation>مفتاح سريع · %1</translation>
+    </message>
+    <message>
+        <source>Read Aloud · Accessibility Speech</source>
+        <translation>قراءة بصوت عالٍ · النطق في تسهيلات الاستخدام</translation>
+    </message>
+    <message>
+        <source>Reminder</source>
+        <translation>تذكير</translation>
+    </message>
+    <message>
+        <source>Reminders Action</source>
+        <translation>إجراء التذكيرات</translation>
+    </message>
+    <message>
+        <source>Resume Timer (%1)</source>
+        <translation>استئناف المؤقت (%1)</translation>
+    </message>
+    <message>
+        <source>Return Window to Previous Size</source>
+        <translation>إرجاع النافذة إلى الحجم السابق</translation>
+    </message>
+    <message>
+        <source>Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, List, and Automatic views.</source>
+        <translation>انقر بزر الفأرة الأيمن على أي مجلد على سطح المكتب واختر إضافة إلى شريط Dock، أو انقر بزر الفأرة الأيمن على فاصل Dock ▸ المجلدات المثبتة. انقر بزر الفأرة الأيمن على أي مكدس للتبديل بين عرض المروحة والشبكة والقائمة والتلقائي.</translation>
+    </message>
+    <message>
+        <source>Sat</source>
+        <translation>السبت</translation>
+    </message>
+    <message>
+        <source>Screenshot Toolbar</source>
+        <translation>شريط لقطة الشاشة</translation>
+    </message>
+    <message>
+        <source>Screenshots</source>
+        <translation>لقطات الشاشة</translation>
+    </message>
+    <message>
+        <source>Send Message</source>
+        <translation>إرسال رسالة</translation>
+    </message>
+    <message>
+        <source>September</source>
+        <translation>سبتمبر</translation>
+    </message>
+    <message>
+        <source>Settings Couldn’t Be Opened</source>
+        <translation>تعذّر فتح الإعدادات</translation>
+    </message>
+    <message>
+        <source>Settings Reset to Defaults</source>
+        <translation>تمت إعادة تعيين الإعدادات إلى الافتراضي</translation>
+    </message>
+    <message>
+        <source>Settings Restored</source>
+        <translation>تمت استعادة الإعدادات</translation>
+    </message>
+    <message>
+        <source>Sharing</source>
+        <translation>المشاركة</translation>
+    </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation>إظهار سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Smileys &amp; People</source>
+        <translation>الوجوه التعبيرية والأشخاص</translation>
+    </message>
+    <message>
+        <source>Sound Action</source>
+        <translation>إجراء الصوت</translation>
+    </message>
+    <message>
+        <source>Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.</source>
+        <translation>Space فتح العارض · ⌘E تحسين تلقائي · ⌘R تدوير لليسار · ⌘I معلومات · ملف ▸ تعيين صورة سطح المكتب.</translation>
+    </message>
+    <message>
+        <source>Space Play/Pause · ⌘←/→ Previous/Next · ⌘T Visualizer · ⇧⌘F Full-Screen Player · ⌥⌘N Smart Playlist · ⌘I Get Info.</source>
+        <translation>Space تشغيل/إيقاف مؤقت · ⌘←/→ السابق/التالي · ⌘T المؤثرات البصرية · ⇧⌘F مشغل ملء الشاشة · ⌥⌘N قائمة تشغيل ذكية · ⌘I إحضار المعلومات.</translation>
+    </message>
+    <message>
+        <source>Speak “%1”</source>
+        <translation>نطق «%1»</translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation>مكبر الصوت</translation>
+    </message>
+    <message>
+        <source>Spotlight</source>
+        <translation>Spotlight</translation>
+    </message>
+    <message>
+        <source>Spotlight Action</source>
+        <translation>إجراء Spotlight</translation>
+    </message>
+    <message>
+        <source>Spotlight Search &amp; Quick Keys</source>
+        <translation>بحث Spotlight والمفاتيح السريعة</translation>
+    </message>
+    <message>
+        <source>Spreadsheets</source>
+        <translation>جداول البيانات</translation>
+    </message>
+    <message>
+        <source>Stage Manager, Hot Corners &amp; Desktop View Options</source>
+        <translation>منظم الواجهة والزوايا الساخنة وخيارات عرض سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Start %1 Timer</source>
+        <translation>بدء مؤقت %1</translation>
+    </message>
+    <message>
+        <source>Start %1 Timer — “%2”</source>
+        <translation>بدء مؤقت %1 — «%2»</translation>
+    </message>
+    <message>
+        <source>Start Screen Saver</source>
+        <translation>بدء شاشة التوقف</translation>
+    </message>
+    <message>
+        <source>Stop %1</source>
+        <translation>إيقاف %1</translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation>التخزين</translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation>الأحد</translation>
+    </message>
+    <message>
+        <source>Switch Input Source</source>
+        <translation>تبديل مصدر الإدخال</translation>
+    </message>
+    <message>
+        <source>Switch to Analog Clock</source>
+        <translation>التبديل إلى الساعة التناظرية</translation>
+    </message>
+    <message>
+        <source>Switch to Dark Mode</source>
+        <translation>التبديل إلى النمط الداكن</translation>
+    </message>
+    <message>
+        <source>Switch to Digital Clock</source>
+        <translation>التبديل إلى الساعة الرقمية</translation>
+    </message>
+    <message>
+        <source>Switch to Light Mode</source>
+        <translation>التبديل إلى النمط الفاتح</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>الرموز</translation>
+    </message>
+    <message>
+        <source>Synonyms: %1</source>
+        <translation>المرادفات: %1</translation>
+    </message>
+    <message>
+        <source>System Action</source>
+        <translation>إجراء النظام</translation>
+    </message>
+    <message>
+        <source>Tablet</source>
+        <translation>جهاز لوحي</translation>
+    </message>
+    <message>
+        <source>Take a Screenshot or Screen Recording</source>
+        <translation>التقاط لقطة شاشة أو تسجيل الشاشة</translation>
+    </message>
+    <message>
+        <source>Terminal Action</source>
+        <translation>إجراء الطرفية</translation>
+    </message>
+    <message>
+        <source>TextEdit Action</source>
+        <translation>إجراء محرر النصوص</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Thu</source>
+        <translation>الخميس</translation>
+    </message>
+    <message>
+        <source>Tile Window to Bottom of Screen</source>
+        <translation>تجانب النافذة إلى أسفل الشاشة</translation>
+    </message>
+    <message>
+        <source>Tile Window to Left of Screen</source>
+        <translation>تجانب النافذة إلى يسار الشاشة</translation>
+    </message>
+    <message>
+        <source>Tile Window to Right of Screen</source>
+        <translation>تجانب النافذة إلى يمين الشاشة</translation>
+    </message>
+    <message>
+        <source>Tile Window to Top of Screen</source>
+        <translation>تجانب النافذة إلى أعلى الشاشة</translation>
+    </message>
+    <message>
+        <source>Tile Windows Side-by-Side</source>
+        <translation>تجانب النوافذ جنبًا إلى جنب</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Toggle Color Filters</source>
+        <translation>تبديل فلاتر الألوان</translation>
+    </message>
+    <message>
+        <source>Toggle Invert Colors</source>
+        <translation>تبديل عكس الألوان</translation>
+    </message>
+    <message>
+        <source>Toggle Reduce Motion</source>
+        <translation>تبديل تقليل الحركة</translation>
+    </message>
+    <message>
+        <source>Trackpad</source>
+        <translation>لوحة التعقب</translation>
+    </message>
+    <message>
+        <source>Travel &amp; Places</source>
+        <translation>السفر والمواقع</translation>
+    </message>
+    <message>
+        <source>Tue</source>
+        <translation>الثلاثاء</translation>
+    </message>
+    <message>
+        <source>Turn Dock Hiding Off</source>
+        <translation>إيقاف إخفاء شريط Dock</translation>
+    </message>
+    <message>
+        <source>Turn Dock Hiding On</source>
+        <translation>تشغيل إخفاء شريط Dock</translation>
+    </message>
+    <message>
+        <source>Turn Off Background Sounds</source>
+        <translation>إيقاف أصوات الخلفية</translation>
+    </message>
+    <message>
+        <source>Turn Off Desktop Stacks</source>
+        <translation>إيقاف مكدسات سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Turn Off Differentiate Without Color</source>
+        <translation>إيقاف التمييز بدون ألوان</translation>
+    </message>
+    <message>
+        <source>Turn Off Do Not Disturb</source>
+        <translation>إيقاف عدم الإزعاج</translation>
+    </message>
+    <message>
+        <source>Turn Off Increase Contrast</source>
+        <translation>إيقاف زيادة التباين</translation>
+    </message>
+    <message>
+        <source>Turn Off Night Shift</source>
+        <translation>إيقاف Night Shift</translation>
+    </message>
+    <message>
+        <source>Turn Off Reduce Transparency</source>
+        <translation>إيقاف تقليل الشفافية</translation>
+    </message>
+    <message>
+        <source>Turn Off Show Borders</source>
+        <translation>إيقاف إظهار الحدود</translation>
+    </message>
+    <message>
+        <source>Turn On Desktop Stacks</source>
+        <translation>تشغيل مكدسات سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Turn On Differentiate Without Color</source>
+        <translation>تشغيل التمييز بدون ألوان</translation>
+    </message>
+    <message>
+        <source>Turn On Do Not Disturb</source>
+        <translation>تشغيل عدم الإزعاج</translation>
+    </message>
+    <message>
+        <source>Turn On Increase Contrast</source>
+        <translation>تشغيل زيادة التباين</translation>
+    </message>
+    <message>
+        <source>Turn On Night Shift</source>
+        <translation>تشغيل Night Shift</translation>
+    </message>
+    <message>
+        <source>Turn On Reduce Transparency</source>
+        <translation>تشغيل تقليل الشفافية</translation>
+    </message>
+    <message>
+        <source>Turn On Show Borders</source>
+        <translation>تشغيل إظهار الحدود</translation>
+    </message>
+    <message>
+        <source>Turn On Stage Manager</source>
+        <translation>تشغيل منظم الواجهة</translation>
+    </message>
+    <message>
+        <source>Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.</source>
+        <translation>اكتب في حقل البحث في المساعدة للعثور على أي أمر قائمة أو موضوع مساعدة في Ambrosia. اضغط ⌘Space لفتح Spotlight أو ⌃↑ لفتح Mission Control.</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>رابط</translation>
+    </message>
+    <message>
+        <source>UUID</source>
+        <translation>UUID</translation>
+    </message>
+    <message>
+        <source>Unknown Process</source>
+        <translation>عملية غير معروفة</translation>
+    </message>
+    <message>
+        <source>Unmute Audio</source>
+        <translation>إلغاء كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Untitled Event</source>
+        <translation>حدث بدون عنوان</translation>
+    </message>
+    <message>
+        <source>Use Default Menu Bar Size</source>
+        <translation>استخدام حجم شريط القوائم الافتراضي</translation>
+    </message>
+    <message>
+        <source>Use Large Menu Bar Size</source>
+        <translation>استخدام حجم شريط القوائم الكبير</translation>
+    </message>
+    <message>
+        <source>Use Split View in Mission Control</source>
+        <translation>استخدام Split View في Mission Control</translation>
+    </message>
+    <message>
+        <source>Users &amp; Groups</source>
+        <translation>المستخدمون والمجموعات</translation>
+    </message>
+    <message>
+        <source>Virtual Machines</source>
+        <translation>الأجهزة الافتراضية</translation>
+    </message>
+    <message>
+        <source>Watch</source>
+        <translation>ساعة</translation>
+    </message>
+    <message>
+        <source>Weather unavailable for “%1”</source>
+        <translation>الطقس غير متوفر لـ «%1»</translation>
+    </message>
+    <message>
+        <source>Wed</source>
+        <translation>الأربعاء</translation>
+    </message>
+    <message>
+        <source>Window Action</source>
+        <translation>إجراء النافذة</translation>
+    </message>
+    <message>
+        <source>Window Tiling Action</source>
+        <translation>إجراء تجانب النوافذ</translation>
+    </message>
+    <message>
+        <source>Wi‑Fi</source>
+        <translation>Wi‑Fi</translation>
+    </message>
+    <message>
+        <source>Your settings file couldn’t be read or moved, so changes aren’t being saved right now.</source>
+        <translation>تعذّرت قراءة ملف الإعدادات أو نقله، لذا لا يتم حفظ التغييرات حاليًا.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.</source>
+        <translation>تلف ملف الإعدادات وتم نقله جانبًا باسم %1. تُستخدم الآن الإعدادات الافتراضية وسيستمر حفظ التغييرات.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.</source>
+        <translation>تلف ملف الإعدادات وتم نقله جانبًا باسم %1. تمت استعادة إعداداتك السابقة وسيستمر حفظ التغييرات.</translation>
+    </message>
+    <message>
+        <source>⇧⌘A Markup Toolbar · ⇧⌘F Slideshow · ` Loupe · ⌃⌘H Highlight · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit.</source>
+        <translation>⇧⌘A شريط التوصيف · ⇧⌘F عرض الشرائح · ` العدسة المكبّرة · ⌃⌘H تمييز · ⌘L/⌘R تدوير · ⌘0 الحجم الفعلي · ⌘9 تكبير لاحتواء الصفحة.</translation>
+    </message>
+    <message>
+        <source>⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌘4 Math Notes · ⌥⌘C Convert · ⌃⌘S History · ⇧⌘S Save History.</source>
+        <translation>⌘1 أساسي · ⌘2 علمي · ⌘3 مبرمج · ⌘4 ملاحظات الرياضيات · ⌥⌘C تحويل · ⌃⌘S السجل · ⇧⌘S حفظ السجل.</translation>
+    </message>
+    <message>
+        <source>⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.</source>
+        <translation>⌘1 شبكة · ⌘2 عينات · ⌘3 قائمة · ⌘O إضافة خطوط · ⇧⌘E تصدير الخطوط · ⌘I جزء المعلومات · ⌘P طباعة.</translation>
+    </message>
+    <message>
+        <source>⌘1 Volumes / ⌘2 All Devices · ⇧⌘S Snapshots · ⇧⌘F First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.</source>
+        <translation>⌘1 وحدات التخزين / ⌘2 كل الأجهزة · ⇧⌘S اللقطات · ⇧⌘F الإسعاف الأولي · ⌘I إحضار المعلومات · ⌘N صورة فارغة · ⌘E إخراج.</translation>
+    </message>
+    <message>
+        <source>⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List.</source>
+        <translation>⌘1–4 نوافذ المراقبة · ⌘I فحص العملية · ⌘R تحديث · ⌥⌘Q إنهاء العملية · ⌘S تصدير قائمة العمليات.</translation>
+    </message>
+    <message>
+        <source>⌘F Search Settings · ⌘[ / ⌘] Back &amp; Forward · ⌘? Contextual Help for the current pane.</source>
+        <translation>⌘F البحث في الإعدادات · ⌘[ / ⌘] للخلف وللأمام · ⌘? مساعدة سياقية للجزء الحالي.</translation>
+    </message>
+    <message>
+        <source>⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.</source>
+        <translation>⌘N حدث جديد · ⌘T اليوم · ⌘1/2/3/4 يوم/أسبوع/شهر/سنة · ⌘P طباعة.</translation>
+    </message>
+    <message>
+        <source>⌘N New Message · ⌘1–4 Filter Senders · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print.</source>
+        <translation>⌘N رسالة جديدة · ⌘1–4 تصفية المرسلين · ⌘F البحث في المحادثات · ⇧⌘S تصدير النص · ⌘P طباعة.</translation>
+    </message>
+    <message>
+        <source>⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print.</source>
+        <translation>⌘N رسالة جديدة · ⌘R رد · ⇧⌘R رد على الكل · ⇧⌘F إعادة توجيه · ⇧⌘S حفظ باسم · ⌘P طباعة.</translation>
+    </message>
+    <message>
+        <source>⌘N New Note · ⌘F Find · ⌘3 Attachments · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.</source>
+        <translation>⌘N ملاحظة جديدة · ⌘F بحث · ⌘3 المرفقات · ⇧⌘L قائمة تحقق · ⌘K إضافة رابط · ⌘P طباعة · ⇧⌘E تصدير PDF.</translation>
+    </message>
+    <message>
+        <source>⌘N New Reminder · ⌘I Show Info / Edit Smart List · ⌘F Search · ⌘P Print.</source>
+        <translation>⌘N تذكير جديد · ⌘I إظهار المعلومات / تعديل القائمة الذكية · ⌘F بحث · ⌘P طباعة.</translation>
+    </message>
+    <message>
+        <source>⌘N New Window · ⌘T New Tab · ⌥⌘N Smart Folder · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.</source>
+        <translation>⌘N نافذة جديدة · ⌘T علامة تبويب جديدة · ⌥⌘N مجلد ذكي · Space معاينة سريعة · ⌘I إحضار المعلومات · ⇧⌘G الانتقال إلى مجلد · ⌘⌫ نقل إلى سلة المهملات · ⌥⌘C نسخ كاسم مسار.</translation>
+    </message>
+    <message>
+        <source>⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.</source>
+        <translation>⌘T إظهار الخطوط · ⇧⌘C إظهار الألوان · ⇧⌘T نص عادي/منسّق · ⌘L تحديد السطر · ⌘P طباعة · تعديل ▸ الكلام للقراءة بصوت عالٍ.</translation>
+    </message>
 </context>
 </TS>
