@@ -86,9 +86,11 @@ Item {
             id: words
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1.5
-            x: heading.side === "left" ? heading.lead
-                : heading.side === "center" ? (heading.width - width) / 2
-                : heading.width - width - (heading.sorting ? 26 : Look.headPad)
+            anchors.left: heading.side === "left" ? parent.left : undefined
+            anchors.leftMargin: heading.lead
+            anchors.horizontalCenter: heading.side === "center" ? parent.horizontalCenter : undefined
+            anchors.right: heading.side === "right" ? parent.right : undefined
+            anchors.rightMargin: heading.sorting ? 26 : Look.headPad
             width: Math.min(implicitWidth, heading.width - (heading.side === "left" ? heading.lead + (heading.sorting ? 26 : 6) : 13 + (heading.sorting ? 26 : Look.headPad)))
             horizontalAlignment: heading.side === "left" ? Text.AlignLeft
                 : heading.side === "center" ? Text.AlignHCenter
@@ -105,7 +107,8 @@ Item {
         }
         Glyph {
             visible: heading.sorting
-            x: heading.width - 16
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 2.5
             name: "chevronDown"
@@ -149,6 +152,7 @@ Item {
             height: Look.header
 
             Heading {
+                anchors.left: parent.left
                 width: table.nameWidth
                 key: "name"
                 title: table.tab.name
@@ -161,7 +165,8 @@ Item {
                 Heading {
                     required property var modelData
                     required property int index
-                    x: table.columnX(index)
+                    anchors.left: parent.left
+                    anchors.leftMargin: table.columnX(index)
                     width: table.columnWidth(index)
                     key: modelData.key
                     title: modelData.title
@@ -176,7 +181,8 @@ Item {
                     required property int index
                     // After the name column, then after each of the others.
                     readonly property int column: index - 1
-                    x: (column < 0 ? table.nameWidth : table.columnX(column) + table.columnWidth(column))
+                    anchors.left: parent.left
+                    anchors.leftMargin: (column < 0 ? table.nameWidth : table.columnX(column) + table.columnWidth(column))
                     width: 1
                     height: Look.header
                     Rectangle {
@@ -202,7 +208,9 @@ Item {
                             if (!pressed)
                                 return;
                             const widths = Object.assign({}, table.widths);
-                            widths[table.tab.key + "/" + table.columns[rule.column].key] = Math.max(44, Math.min(400, was + mapToItem(table, mouse.x, 0).x - from));
+                            const dx = mapToItem(table, mouse.x, 0).x - from;
+                            const delta = table.LayoutMirroring.enabled ? -dx : dx;
+                            widths[table.tab.key + "/" + table.columns[rule.column].key] = Math.max(44, Math.min(400, was + delta));
                             table.widths = widths;
                         }
                         onDoubleClicked: {
@@ -229,6 +237,16 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         acceptedButtons: Qt.NoButton // the mouse chooses rows; the wheel moves the table
+        property bool userScrolledX: false
+        onContentWidthChanged: {
+            if (table.LayoutMirroring.enabled && !userScrolledX)
+                contentX = Math.max(0, contentWidth - width);
+        }
+        onWidthChanged: {
+            if (table.LayoutMirroring.enabled && !userScrolledX)
+                contentX = Math.max(0, contentWidth - width);
+        }
+        onDraggingHorizontallyChanged: if (draggingHorizontally) userScrolledX = true
         Accessible.role: Accessible.Table
         Accessible.name: table.tab.name + " table"
         Controls.ScrollBar.vertical: ScrollThumb {}
@@ -339,7 +357,8 @@ Item {
 
                 // macOS 26 Activity Monitor inset rounded row pill (10 pt margin, 6 pt radius).
                 Rectangle {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     width: parent.width - 20
                     height: parent.height
                     radius: 6
@@ -349,7 +368,8 @@ Item {
                 // Disclosure chevron for parent processes in Hierarchical view
                 Item {
                     visible: slot.hierarchical && slot.process !== null && !!slot.process.hasChildren
-                    x: 12 + slot.treeIndent
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12 + slot.treeIndent
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: parent.height
@@ -370,7 +390,8 @@ Item {
                 }
                 Image {
                     visible: slot.process !== null && slot.process.icon !== ""
-                    x: Look.iconX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.iconX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     width: Look.icon
                     height: Look.icon
@@ -379,9 +400,12 @@ Item {
                     asynchronous: false
                 }
                 Text {
-                    x: Look.nameX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
-                    width: Math.max(24, table.nameWidth - x - 8)
+                    readonly property real nameStart: Look.nameX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
+                    anchors.left: parent.left
+                    anchors.leftMargin: nameStart
+                    width: Math.max(24, table.nameWidth - nameStart - 8)
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: slot.process?.name ?? ""
                     textFormat: Text.PlainText
@@ -396,7 +420,8 @@ Item {
                         required property var modelData
                         required property int index
                         readonly property string side: Monitor.alignment(modelData)
-                        x: table.columnX(index) + (side === "left" ? Look.cellPad - 1 : 4)
+                        anchors.left: parent.left
+                        anchors.leftMargin: table.columnX(index) + (side === "left" ? Look.cellPad - 1 : 4)
                         width: table.columnWidth(index) - (side === "left" ? Look.cellPad + 3 : 4 + Look.cellPad)
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: side === "left" ? Text.AlignLeft : side === "center" ? Text.AlignHCenter : Text.AlignRight

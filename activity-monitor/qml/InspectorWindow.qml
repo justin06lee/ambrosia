@@ -232,11 +232,11 @@ Window {
     function past(names, least) {
         return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 4));
     }
-    readonly property real exeAt: past(["Executable Path:"], 98.5)
-    readonly property real parentAt: past(["Parent Process:"], 88)
-    readonly property real groupAt: past(["Process Group:"], 88.5)
-    readonly property real memoryAt: past(["Virtual Memory Size:", "Private Memory Size:"], 117)
-    readonly property real countsAt: past(["Context Switches:"], 101)
+    readonly property real exeAt: past([qsTr("Executable Path:")], 98.5)
+    readonly property real parentAt: past([qsTr("Parent Process:")], 88)
+    readonly property real groupAt: past([qsTr("Process Group:")], 88.5)
+    readonly property real memoryAt: past([qsTr("Virtual Memory Size:"), qsTr("Private Memory Size:")], 117)
+    readonly property real countsAt: past([qsTr("Context Switches:")], 101)
 
     // A name and, at `at`, what it names; 22 a line.
     component Fact: Item {
@@ -244,12 +244,20 @@ Window {
         property string value
         property real at: 88.5
         height: 22
-        Words { anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: parent.label }
         Words {
-            x: parent.at
-            width: parent.width - x
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            horizontalAlignment: Text.AlignLeft
+            text: parent.label
+        }
+        Words {
+            anchors.left: parent.left
+            anchors.leftMargin: parent.at
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: parent.value
         }
@@ -266,6 +274,8 @@ Window {
     Rectangle {
         id: frame
         anchors.fill: parent
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         radius: win.corner
         color: Look.inspectorGround
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -302,15 +312,19 @@ Window {
             color: Look.inspectorBarRule
         }
         TrafficLights {
-            x: 9
+            anchors.left: parent.left
+            anchors.leftMargin: 9
             y: 9
             window: win
             zoomable: true
         }
         Label {
-            x: 84
-            width: parent.width - x - 16
+            anchors.left: parent.left
+            anchors.leftMargin: 84
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             height: Look.titleBar
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             topPadding: 0.5
             elide: Text.ElideRight
@@ -322,7 +336,8 @@ Window {
 
         // Who it is.
         Fact {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 48.5
             width: 492
             at: win.exeAt
@@ -332,7 +347,8 @@ Window {
         // Show the file in Files.
         Item {
             visible: (win.about.exe ?? "") !== ""
-            x: 525
+            anchors.left: parent.left
+            anchors.leftMargin: 525
             y: 52
             width: 14
             height: 14
@@ -344,12 +360,14 @@ Window {
                 onClicked: App.reveal(win.about.exe)
             }
         }
-        Words { x: 20.5; y: 70.5; height: 22; verticalAlignment: Text.AlignVCenter; text: qsTr("Parent Process:") }
+        Words { anchors.left: parent.left; anchors.leftMargin: 20.5; y: 70.5; height: 22; horizontalAlignment: Text.AlignLeft; verticalAlignment: Text.AlignVCenter; text: qsTr("Parent Process:") }
         Words {
             id: parentLink
-            x: 20.5 + win.parentAt
+            anchors.left: parent.left
+            anchors.leftMargin: 20.5 + win.parentAt
             y: 70.5
             height: 22
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             text: win.about.parent ?? ""
             color: Look.link
@@ -362,7 +380,8 @@ Window {
             }
         }
         Row {
-            x: Math.max(283, parentLink.x + parentLink.width + 24)
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(283, 20.5 + win.parentAt + parentLink.implicitWidth + 24)
             y: 70.5
             height: 22
             spacing: 6
@@ -370,7 +389,8 @@ Window {
             Words { anchors.verticalCenter: parent.verticalCenter; text: win.about.user ?? "" }
         }
         Fact {
-            x: 20.5
+            anchors.left: parent.left
+            anchors.leftMargin: 20.5
             y: 92
             width: 500
             at: win.groupAt
@@ -378,7 +398,8 @@ Window {
             value: win.about.group ?? ""
         }
         Fact {
-            x: 20.5
+            anchors.left: parent.left
+            anchors.leftMargin: 20.5
             y: 114
             width: 250
             at: win.groupAt
@@ -386,7 +407,8 @@ Window {
             value: win.gone ? "" : Monitor.percent(win.cpu, 2)
         }
         Row {
-            x: 283
+            anchors.left: parent.left
+            anchors.leftMargin: 283
             y: 114.5
             height: 22
             spacing: 6
@@ -400,9 +422,11 @@ Window {
         // The box, its three tabs astride its top edge.
         Rectangle {
             id: box
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 150
-            width: parent.width - 40
             height: parent.height - y - 48
             radius: 5
             color: Look.inspectorBox
@@ -411,7 +435,8 @@ Window {
 
             Column {
                 visible: win.tabIndex === 0
-                x: 23
+                anchors.left: parent.left
+                anchors.leftMargin: 23
                 y: 33
                 Repeater {
                     model: [
@@ -431,7 +456,8 @@ Window {
             }
             Column {
                 visible: win.tabIndex === 1
-                x: 23
+                anchors.left: parent.left
+                anchors.leftMargin: 23
                 y: 28
                 Repeater {
                     model: [
@@ -451,7 +477,8 @@ Window {
             }
             Column {
                 visible: win.tabIndex === 1
-                x: 279
+                anchors.left: parent.left
+                anchors.leftMargin: 279
                 y: 28
                 Repeater {
                     model: [
@@ -463,7 +490,7 @@ Window {
                     Fact {
                         required property var modelData
                         width: 220
-                        at: win.past(["System Calls:", "Page Ins:"], 84)
+                        at: win.past([qsTr("System Calls:"), qsTr("Page Ins:")], 84)
                         label: modelData.label
                         value: modelData.value
                     }
@@ -587,7 +614,8 @@ Window {
         }
 
         Row {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: parent.height - 40
             spacing: 8
             PushButton {
