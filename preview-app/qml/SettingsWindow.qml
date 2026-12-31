@@ -28,8 +28,12 @@ PreferencesWindow {
     component Name: Text {
         property real mid
         property real edge: 152.5
-        x: edge - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        width: edge - 12
         y: mid - height / 2 + 0.5
+        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -46,7 +50,8 @@ PreferencesWindow {
             // The color behind a picture or a PDF's pages: a click picks one.
             Rectangle {
                 id: well
-                x: 203
+                anchors.left: parent.left
+                anchors.leftMargin: 203
                 y: 19.5
                 width: 46
                 height: 26
@@ -68,7 +73,8 @@ PreferencesWindow {
                 }
             }
             Rectangle {
-                x: 269
+                anchors.left: parent.left
+                anchors.leftMargin: 269
                 y: 20.5
                 width: 58.5
                 height: 24
@@ -95,7 +101,8 @@ PreferencesWindow {
 
             Name { text: qsTr("Annotations:"); edge: 194; mid: 76.5 }
             PrefCheck {
-                x: 203
+                anchors.left: parent.left
+                anchors.leftMargin: 203
                 y: 68.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -106,7 +113,8 @@ PreferencesWindow {
 
             Name { text: qsTr("Name:"); edge: 241.5; mid: 100.5 }
             Rectangle {
-                x: 250
+                anchors.left: parent.left
+                anchors.leftMargin: 250
                 y: 88
                 width: 157
                 height: 25
@@ -169,7 +177,8 @@ PreferencesWindow {
             implicitHeight: 127.5
             Name { text: qsTr("When opening files:"); mid: 27.5 }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -178,7 +187,8 @@ PreferencesWindow {
                 onPicked: Prefs.separate = false
             }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -189,7 +199,8 @@ PreferencesWindow {
 
             Name { text: qsTr("Define 100% scale as:"); mid: 81.5 }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 73.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -198,7 +209,8 @@ PreferencesWindow {
                 onPicked: Prefs.imagePrintout = false
             }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 91.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -214,7 +226,8 @@ PreferencesWindow {
             implicitHeight: 179.5
             Name { text: qsTr("Define 100% scale as:"); mid: 27.5 }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -223,7 +236,8 @@ PreferencesWindow {
                 onPicked: Prefs.printout = false
             }
             PrefRadio {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -233,7 +247,8 @@ PreferencesWindow {
             }
             Name { text: qsTr("When opening PDFs:"); mid: 84.5 }
             PrefCheck {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 76.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -243,7 +258,9 @@ PreferencesWindow {
             }
             Name { text: qsTr("Default View:"); mid: 108.5 }
             Text {
-                x: 161.5
+                id: displayAsLbl
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 108.5 - height / 2
                 text: qsTr("Display as")
                 color: settings.colors.label.primary
@@ -253,7 +270,8 @@ PreferencesWindow {
                 renderType: Text.NativeRendering
             }
             PrefPopup {
-                x: 232.5
+                anchors.left: displayAsLbl.right
+                anchors.leftMargin: 8
                 y: 96.5
                 width: 152.5
                 dark: settings.dark
@@ -268,7 +286,8 @@ PreferencesWindow {
             }
             Name { text: qsTr("Viewing documents:"); mid: 151.5 }
             PrefCheck {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 143.5
                 dark: settings.dark
                 front: settings.looksActive
@@ -285,7 +304,8 @@ PreferencesWindow {
             Name { text: qsTr("3D Objects:"); mid: 34; opacity: 0.5 }
             // Unavailable: 3D model viewer is not implemented in Ambrosia Preview.
             PrefCheck {
-                x: 161.5
+                anchors.left: parent.left
+                anchors.leftMargin: 161.5
                 y: 26
                 dark: settings.dark
                 front: settings.looksActive
@@ -294,9 +314,11 @@ PreferencesWindow {
                 enabled: false // Unavailable: 3D object viewer is not implemented
             }
             Text {
-                x: 181.5
+                anchors.left: parent.left
+                anchors.leftMargin: 181.5
                 y: 48
                 width: 220
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. 3D object viewing is not supported.")
                 color: settings.colors.label.secondary

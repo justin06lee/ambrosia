@@ -44,7 +44,7 @@ Item {
                 location: ""
             };
         }
-        return Logic.parseQuickEvent(input.text, Date.now(), defaultDuration);
+        return Logic.parseQuickEvent(input.text, Date.now(), defaultDuration, qsTr("New Event"));
     }
 
     function showAt(ax, ay) {

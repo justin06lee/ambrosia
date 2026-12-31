@@ -35,10 +35,8 @@ Item {
 
     Rectangle {
         visible: control.activeFocus
-        x: -3
-        y: -3
-        width: 22
-        height: 22
+        anchors.fill: disc
+        anchors.margins: -3
         radius: 11
         color: "transparent"
         border.width: 2.5
@@ -48,6 +46,8 @@ Item {
     }
 
     Rectangle {
+        id: disc
+        anchors.left: parent.left
         width: 16
         height: 16
         radius: 8
@@ -67,9 +67,11 @@ Item {
     }
     Text {
         id: label
-        x: 22
+        anchors.left: disc.right
+        anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
+        horizontalAlignment: Text.AlignLeft
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont

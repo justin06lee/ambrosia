@@ -182,7 +182,7 @@ Item {
         }
         if (filled === "" || window.find(filled) === null)
             return true;
-        const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
+        const now = { title: titleField.text.trim() || qsTr("New Event"), location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
         if (now.title === was.title && now.location === was.location && now.url === was.url && now.notes === was.notes) {
             dirtyFailed = false;
             return true;
@@ -426,6 +426,7 @@ Item {
             }
             Label {
                 visible: parent.text === ""
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: parent.hint
                 font.pixelSize: parent.font.pixelSize
@@ -447,7 +448,9 @@ Item {
                 Words {
                     id: titleField
                     objectName: "eventCardTitleField"
-                    width: parent.width - 22
+                    anchors.left: parent.left
+                    anchors.right: calDot.left
+                    anchors.rightMargin: 10
                     height: 22
                     hint: qsTr("New Event")
                     font.pixelSize: 15
@@ -455,6 +458,7 @@ Item {
                 }
                 // The calendar's color.
                 Rectangle {
+                    id: calDot
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12

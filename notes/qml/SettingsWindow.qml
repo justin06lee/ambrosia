@@ -25,8 +25,12 @@ PreferencesWindow {
     // A row's name, ending where the controls begin, its middle at `mid`.
     component Name: Text {
         property real mid
-        x: 149 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        width: 137
         y: mid - height / 2
+        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -35,8 +39,10 @@ PreferencesWindow {
         renderType: Text.NativeRendering
     }
     component Hint: Text {
-        x: 177
+        anchors.left: parent.left
+        anchors.leftMargin: 177
         width: 350
+        horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
         wrapMode: Text.WordWrap
         color: settings.colors.label.secondary
         font.family: Theme.uiFont
@@ -56,7 +62,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Sort notes by:"); mid: 27 }
             PrefPopup {
-                x: 157; y: 14.5; width: 371
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 14.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
                 items: [{ text: qsTr("Date Edited"), value: "edited" }, { text: qsTr("Date Created"), value: "created" }, { text: qsTr("Title"), value: "title" }]
@@ -66,7 +72,7 @@ PreferencesWindow {
 
             Name { text: qsTr("New notes start with:"); mid: 58 }
             PrefPopup {
-                x: 157; y: 45.5; width: 371
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 45.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
                 items: [{ text: qsTr("Title"), value: "title" }, { text: qsTr("Heading"), value: "heading" }, { text: qsTr("Subheading"), value: "subheading" }, { text: qsTr("Body"), value: "body" }]
@@ -77,7 +83,7 @@ PreferencesWindow {
             Name { text: qsTr("Default account:"); mid: 89; opacity: 0.5 }
             // Unavailable: Notes stores locally and iCloud Notes sync is read-only.
             PrefPopup {
-                x: 157; y: 76.5; width: 371
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 76.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
                 items: [{ text: qsTr("On This Computer"), value: "local" }]
@@ -85,8 +91,9 @@ PreferencesWindow {
                 enabled: false // Unavailable: local storage only; iCloud Notes sync is read-only
             }
             Text {
-                x: 163; y: 109
+                anchors.left: parent.left; anchors.leftMargin: 163; y: 109
                 width: 360
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. Notes are stored locally; iCloud sync is read-only.")
                 color: settings.colors.label.secondary
@@ -100,7 +107,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 157; y: 137.5
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 137.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -117,7 +124,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 157; y: 191.5
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 191.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -133,7 +140,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 157; y: 259.5
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 259.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -150,7 +157,7 @@ PreferencesWindow {
 
             // Unavailable: shared notes and mention notifications are not supported.
             PrefCheck {
-                x: 157; y: 327.5
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 327.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -168,7 +175,7 @@ PreferencesWindow {
 
             // Unavailable: local storage is always active and cannot be turned off.
             PrefCheck {
-                x: 158; y: 395.5
+                anchors.left: parent.left; anchors.leftMargin: 158; y: 395.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -179,32 +186,38 @@ PreferencesWindow {
                 enabled: false // Unavailable: local storage is always active
             }
             Hint {
-                x: 178; y: 416
+                anchors.leftMargin: 178; y: 416
                 opacity: 0.65
                 text: qsTr("Notes are always stored on this computer and cannot be disabled.")
             }
 
-            Rectangle { x: 20; y: 459; width: 508; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 459; height: 1; color: settings.ruleColor }
 
             Name { text: qsTr("Default text size:"); mid: 498 }
-            Text {
-                x: 158.5; y: 476.5
-                text: "A"
-                color: settings.colors.label.primary
-                font.family: Theme.uiFont; font.pixelSize: 10
-                renderType: Text.NativeRendering
-            }
-            Text {
-                x: 525.5 - implicitWidth; y: 468.5
-                text: "A"
-                color: settings.colors.label.primary
-                font.family: Theme.uiFont; font.pixelSize: 20
-                renderType: Text.NativeRendering
-            }
-            // 5-step Default text size slider (x = 157..528, w = 371, track y = 497.5..503.5).
             Item {
-                id: sizeSlider
-                x: 157; y: 492.5; width: 371; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 468.5; width: 371; height: 42
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                Text {
+                    x: 1.5; y: 8
+                    text: "A"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont; font.pixelSize: 10
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 368.5 - implicitWidth; y: 0
+                    text: "A"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont; font.pixelSize: 20
+                    renderType: Text.NativeRendering
+                }
+                // 5-step Default text size slider (x = 157..528, w = 371, track y = 497.5..503.5).
+                Item {
+                    id: sizeSlider
+                    x: 0; y: 24; width: 371; height: 16
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
                 Accessible.name: "Default text size"
@@ -262,11 +275,13 @@ PreferencesWindow {
                     onPressed: (m) => pick(m.x)
                     onPositionChanged: (m) => { if (pressed) pick(m.x); }
                 }
+                }
+                }
             }
 
             PrefCheck {
                 visible: settings.dark
-                x: 158; y: 520.5
+                anchors.left: parent.left; anchors.leftMargin: 158; y: 520.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -277,12 +292,12 @@ PreferencesWindow {
                 onToggled: Prefs.darkBackgrounds = !Prefs.darkBackgrounds
             }
 
-            Rectangle { x: 20; y: 528 + settings.darkExtra; width: 508; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 528 + settings.darkExtra; height: 1; color: settings.ruleColor }
 
             Name { text: qsTr("Locked notes:"); mid: 558.5 + settings.darkExtra; opacity: 0.5 }
             // Unavailable: lockNote always uses a custom per-note ChaCha20-Poly1305 password, never login password.
             PrefPopup {
-                x: 157; y: 546.5 + settings.darkExtra; width: 371
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 546.5 + settings.darkExtra; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
                 items: [{ text: qsTr("Use Custom Password"), value: "custom" }]
@@ -292,7 +307,7 @@ PreferencesWindow {
 
             Rectangle {
                 id: changePwBtn
-                x: 157; y: 578.5 + settings.darkExtra
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 578.5 + settings.darkExtra
                 width: 143; height: 24; radius: 6
                 property string notice: ""
                 color: changePwMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
@@ -319,7 +334,7 @@ PreferencesWindow {
 
             PrefHelpButton {
                 id: helpBtn
-                x: 504; y: 578.5 + settings.darkExtra
+                anchors.right: parent.right; anchors.rightMargin: 20; y: 578.5 + settings.darkExtra
                 dark: settings.dark
                 face: settings.ctrlFill
                 helpTitle: qsTr("Notes Help")
@@ -334,8 +349,9 @@ PreferencesWindow {
 
             Text {
                 visible: changePwBtn.notice !== ""
-                x: 157; y: 608 + settings.darkExtra
+                anchors.left: parent.left; anchors.leftMargin: 157; y: 608 + settings.darkExtra
                 width: 371
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: changePwBtn.notice
                 color: settings.colors.label.secondary

@@ -1669,4 +1669,30 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(kPrint).toContain('Accessible.name: qsTr("Print in Color")');
         expect(kPrint).not.toContain('Accessible.name: "Print in Color"');
     });
+
+    test("Round AHV: Calendar EventCard anchors titleField beside color dot + localizes default New Event, kit PrefRadio mirrors in RTL, and all 6 native SettingsWindow.qml files use RTL-safe anchors", () => {
+        const ec = readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8");
+        expect(ec).toContain('anchors.right: calDot.left');
+        expect(ec).toContain('qsTr("New Event")');
+        expect(ec).not.toContain('titleField.text.trim() || "New Event"');
+
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        expect(calWin).toContain('{ title: qsTr("New Event"), alert:');
+
+        const radio = readFileSync(join(ROOT, "kit/PrefRadio.qml"), "utf8");
+        expect(radio).toContain("anchors.left: disc.right");
+
+        for (const rel of [
+            "mail/qml/SettingsWindow.qml",
+            "calendar/qml/SettingsWindow.qml",
+            "files/qml/SettingsWindow.qml",
+            "photos/qml/SettingsWindow.qml",
+            "notes/qml/SettingsWindow.qml",
+            "preview-app/qml/SettingsWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} should use anchors.left`).toContain("anchors.left:");
+            expect(src, `${rel} should not use x: rightEdge - implicitWidth`).not.toMatch(/\bx:\s*(?:rightEdge|edge|149|120\.5)\s*-\s*implicitWidth/);
+        }
+    });
 });

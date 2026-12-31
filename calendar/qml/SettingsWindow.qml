@@ -38,8 +38,12 @@ PreferencesWindow {
     component Name: Text {
         property real mid
         property real rightEdge: 281
-        x: rightEdge - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        width: rightEdge - 12
         y: mid - height / 2 + 0.5
+        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -58,7 +62,7 @@ PreferencesWindow {
             implicitHeight: 557.5
             Name { text: qsTr("Default calendar app:"); mid: 31.5 }
             PrefPopup {
-                x: 289; y: 19.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 19.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 textInset: 31
@@ -66,7 +70,7 @@ PreferencesWindow {
                 current: "calendar"
                 // Mini Calendar app icon inside the popup.
                 Rectangle {
-                    x: 10; y: 4.5; width: 15; height: 15; radius: 3.5
+                    anchors.left: parent.left; anchors.leftMargin: 10; y: 4.5; width: 15; height: 15; radius: 3.5
                     color: "#ffffff"
                     border.width: 0.5
                     border.color: settings.dark ? "#555555" : "#d0d0d0"
@@ -88,7 +92,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Days per week:"); mid: 64.5 }
             PrefPopup {
-                x: 289; y: 52.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 52.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [{ text: "5", value: 5 }, { text: "7", value: 7 }]
@@ -98,7 +102,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Start week on:"); mid: 97.5 }
             PrefPopup {
-                x: 289; y: 85.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 85.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [
@@ -112,7 +116,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.weekStart = value
             }
             Column {
-                x: 289; y: 113.5
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 113.5
                 spacing: 0
                 Text {
                     text: qsTr("Calendar will use the setting from")
@@ -159,7 +163,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Scroll in week view by:"); mid: 160.5 }
             PrefPopup {
-                x: 289; y: 148.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 148.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [
@@ -171,11 +175,11 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.scrollBy = value
             }
 
-            Rectangle { x: 36; y: 192; width: parent.width - 72; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 36; y: 192; height: 1; color: settings.ruleColor }
 
             Name { text: qsTr("Day starts at:"); mid: 225.5 }
             PrefPopup {
-                x: 289; y: 213.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 213.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [5, 6, 7, 8, 9, 10, 11, 12].map(hour => ({
@@ -186,7 +190,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Day ends at:"); mid: 258.5 }
             PrefPopup {
-                x: 289; y: 246.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 246.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].map(hour => ({
@@ -197,7 +201,8 @@ PreferencesWindow {
 
             Name { text: qsTr("Show:"); mid: 291.5 }
             PrefPopup {
-                x: 289; y: 279.5; width: 63.5
+                id: hoursShownPop
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 279.5; width: 63.5
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [6, 8, 10, 12, 14, 16, 18, 24].map(n => ({ text: String(n), value: n }))
@@ -205,7 +210,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.hoursShown = value
             }
             Text {
-                x: 360.5; y: 291.5 - height / 2 + 0.5
+                anchors.left: hoursShownPop.right; anchors.leftMargin: 8; y: 291.5 - height / 2 + 0.5
                 text: qsTr("hours at a time")
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
@@ -216,7 +221,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Default event duration:"); mid: 324.5 }
             PrefPopup {
-                x: 289; y: 312.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 312.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [15, 30, 45, 60, 90, 120].map(minutes => ({
@@ -225,11 +230,11 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.duration = value
             }
 
-            Rectangle { x: 36; y: 356; width: parent.width - 72; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 36; y: 356; height: 1; color: settings.ruleColor }
 
             Name { text: qsTr("Default Calendar:"); mid: 389.5 }
             PrefPopup {
-                x: 289; y: 377.5; width: 198
+                anchors.left: parent.left; anchors.leftMargin: 289; y: 377.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [{ text: qsTr("Selected calendar"), value: "" }].concat(Prefs.calendarNames)
@@ -237,10 +242,10 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.defaultCalendar = value
             }
 
-            Rectangle { x: 36; y: 421; width: parent.width - 72; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 36; y: 421; height: 1; color: settings.ruleColor }
 
             PrefCheck {
-                x: 36; y: 438.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 438.5
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
@@ -249,7 +254,7 @@ PreferencesWindow {
                 onToggled: Prefs.showBirthdays = !Prefs.showBirthdays
             }
             PrefCheck {
-                x: 36; y: 460.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 460.5
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
@@ -258,10 +263,11 @@ PreferencesWindow {
                 onToggled: Prefs.showHolidays = !Prefs.showHolidays
             }
 
-            Rectangle { x: 36; y: 492; width: parent.width - 72; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 36; y: 492; height: 1; color: settings.ruleColor }
 
             PrefCheck {
-                x: 36; y: 517.5
+                id: altCalChk
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 517.5
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
@@ -270,7 +276,7 @@ PreferencesWindow {
                 onToggled: Prefs.alternateCalendar = !Prefs.alternateCalendar
             }
             PrefPopup {
-                x: 216.5; y: 513.5; width: 181
+                anchors.left: altCalChk.right; anchors.leftMargin: 8; y: 513.5; width: 181
                 dark: settings.dark
                 enabled: Prefs.alternateCalendar
                 color: Prefs.alternateCalendar ? settings.groundPopup : settings.disabledPopup
@@ -284,7 +290,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.alternateCalendarKind = value
             }
             HelpCircle {
-                x: 585; y: 513.5
+                anchors.right: parent.right; anchors.rightMargin: 20; y: 513.5
                 helpTitle: qsTr("General Calendar Settings")
                 helpBody: "Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear."
             }
@@ -296,19 +302,20 @@ PreferencesWindow {
         Item {
             implicitHeight: 280
             Rectangle {
-                x: 20; y: 18
+                id: acctListBox
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 18
                 width: 170; height: 220
                 radius: 8
                 color: settings.boxFill
                 border.width: 0.5
                 border.color: settings.ruleColor
                 Rectangle {
-                    x: 6; y: 6
-                    width: parent.width - 12; height: 42
+                    anchors.left: parent.left; anchors.leftMargin: 6; anchors.right: parent.right; anchors.rightMargin: 6; y: 6
+                    height: 42
                     radius: 6
                     color: settings.dark ? "#444241" : "#e5e5e5"
                     Column {
-                        x: 10; anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
                         Text {
                             text: qsTr("On My Computer")
@@ -326,13 +333,13 @@ PreferencesWindow {
                 }
             }
             Rectangle {
-                x: 202; y: 18
-                width: parent.width - 222; height: 220
+                anchors.left: acctListBox.right; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 20; y: 18
+                height: 220
                 radius: 10
                 color: settings.boxFill
                 Name { text: qsTr("Description:"); mid: 34; rightEdge: 106 }
                 Text {
-                    x: 114; y: 34 - height / 2
+                    anchors.left: parent.left; anchors.leftMargin: 114; y: 34 - height / 2
                     text: qsTr("On My Computer")
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: settings.colors.label.primary
@@ -340,7 +347,7 @@ PreferencesWindow {
                 }
                 Name { text: qsTr("Refresh Calendars:"); mid: 68; rightEdge: 106 }
                 PrefPopup {
-                    x: 114; y: 56; width: 170
+                    anchors.left: parent.left; anchors.leftMargin: 114; y: 56; width: 170
                     dark: settings.dark
                     color: settings.cardPopup
                     items: [{ text: qsTr("Automatically"), value: "auto" }, { text: qsTr("Every 15 minutes"), value: "15" }, { text: qsTr("Manually"), value: "manual" }]
@@ -348,7 +355,8 @@ PreferencesWindow {
                     onChosen: (value) => Prefs.refreshInterval = value
                 }
                 Text {
-                    x: 20; y: 110; width: parent.width - 40
+                    anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 110
+                    horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                     wrapMode: Text.WordWrap
                     text: qsTr("Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account.")
                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -357,7 +365,7 @@ PreferencesWindow {
                 }
             }
             HelpCircle {
-                x: 493; y: 244
+                anchors.right: parent.right; anchors.rightMargin: 20; y: 244
                 helpTitle: qsTr("Calendar Accounts")
                 helpBody: "Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu."
             }
@@ -371,7 +379,7 @@ PreferencesWindow {
             Name { text: qsTr("Account:"); mid: 31.5; rightEdge: 201 }
             PrefPopup {
                 id: alertsAccountPop
-                x: 209; y: 19.5; width: 181
+                anchors.left: parent.left; anchors.leftMargin: 209; y: 19.5; width: 181
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [{ text: qsTr("On My Computer"), value: "local" }]
@@ -379,14 +387,13 @@ PreferencesWindow {
             }
 
             Rectangle {
-                x: 20; y: 63.5
-                width: parent.width - 40
+                anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 63.5
                 height: 134
                 radius: 12
                 color: settings.boxFill
                 Name { text: qsTr("Events:"); mid: 32; rightEdge: 195.5 }
                 PrefPopup {
-                    x: 203.5; y: 20; width: 188.5
+                    anchors.left: parent.left; anchors.leftMargin: 203.5; y: 20; width: 188.5
                     dark: settings.dark
                     color: settings.cardPopup
                     items: Logic.alertChoices(false, Prefs.alertFor(false)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
@@ -395,7 +402,7 @@ PreferencesWindow {
                 }
                 Name { text: qsTr("All Day Events:"); mid: 66; rightEdge: 195.5 }
                 PrefPopup {
-                    x: 203.5; y: 54; width: 188.5
+                    anchors.left: parent.left; anchors.leftMargin: 203.5; y: 54; width: 188.5
                     dark: settings.dark
                     color: settings.cardPopup
                     items: Logic.alertChoices(true, Prefs.alertFor(true)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
@@ -404,7 +411,7 @@ PreferencesWindow {
                 }
                 PrefCheck {
                     objectName: "calLocalOnlyAlertsCheck"
-                    x: 98; y: 97.5
+                    anchors.left: parent.left; anchors.leftMargin: 98; y: 97.5
                     enabled: false // Unavailable: local-only Calendar accounts have no cloud alert sync
                     dark: settings.dark
                     front: settings.looksActive
@@ -416,7 +423,7 @@ PreferencesWindow {
 
             Name { text: qsTr("Birthdays:"); mid: 229.5; rightEdge: 215.5 }
             PrefPopup {
-                x: 223.5; y: 217.5; width: 188.5
+                anchors.left: parent.left; anchors.leftMargin: 223.5; y: 217.5; width: 188.5
                 dark: settings.dark
                 color: settings.groundPopup
                 items: Logic.alertChoices(true, Prefs.birthdayAlert === "" ? null : Number(Prefs.birthdayAlert)).map(it => it && it.text !== undefined ? ({ text: qsTr(it.text), value: it.value }) : it)
@@ -426,7 +433,7 @@ PreferencesWindow {
 
             PrefCheck {
                 objectName: "calTimeToLeaveCheck"
-                x: 36; y: 253.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 253.5
                 enabled: false // Unavailable: no location or live traffic-routing backend
                 dark: settings.dark
                 front: settings.looksActive
@@ -435,8 +442,9 @@ PreferencesWindow {
                 checked: false
             }
             Text {
-                x: 36; y: 275
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 275
                 width: 465
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. Time to Leave requires location services and live traffic routing.")
                 color: settings.colors.label.secondary
@@ -452,7 +460,7 @@ PreferencesWindow {
 
             PrefCheck {
                 objectName: "calShowSharedMessagesCheck"
-                x: 36; y: 332.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 332.5
                 enabled: false // Unavailable: no CalDAV shared-calendar server notification backend
                 dark: settings.dark
                 offFill: settings.checkOff
@@ -463,7 +471,7 @@ PreferencesWindow {
             }
             PrefCheck {
                 objectName: "calShowInvitationMessagesCheck"
-                x: 36; y: 354.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 354.5
                 enabled: false // Unavailable: no CalDAV/iTIP invitation server notification backend
                 dark: settings.dark
                 front: settings.looksActive
@@ -472,8 +480,9 @@ PreferencesWindow {
                 checked: false
             }
             Text {
-                x: 36; y: 374
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 374
                 width: 445
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available — shared calendar and invitation server notifications are not supported.")
                 color: settings.colors.label.secondary
@@ -485,7 +494,7 @@ PreferencesWindow {
                 renderType: Text.NativeRendering
             }
             HelpCircle {
-                x: 493; y: 346.5
+                anchors.right: parent.right; anchors.rightMargin: 20; y: 346.5
                 helpTitle: qsTr("Calendar Alerts")
                 helpBody: "Set default reminder times for timed events, all-day events, and birthdays."
             }
@@ -497,7 +506,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 346
             PrefCheck {
-                x: 36; y: 19.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
@@ -506,7 +515,7 @@ PreferencesWindow {
                 onToggled: Prefs.recognizeEventDetails = !Prefs.recognizeEventDetails
             }
             Row {
-                x: 36; y: 38
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 38
                 spacing: 0
                 Text {
                     text: qsTr("Configure search and suggestions in ")
@@ -533,10 +542,10 @@ PreferencesWindow {
                 }
             }
 
-            Rectangle { x: 36; y: 59; width: parent.width - 56; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 20; y: 59; height: 1; color: settings.ruleColor }
 
             PrefCheck {
-                x: 36; y: 76.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 76.5
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -546,10 +555,10 @@ PreferencesWindow {
                 onToggled: Prefs.timeZoneSupport = !Prefs.timeZoneSupport
             }
 
-            Rectangle { x: 36; y: 108; width: parent.width - 56; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 20; y: 108; height: 1; color: settings.ruleColor }
 
             PrefCheck {
-                x: 36; y: 125.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 125.5
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -560,7 +569,7 @@ PreferencesWindow {
             }
             PrefCheck {
                 objectName: "calWeekNumbersCheck"
-                x: 36; y: 147.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 147.5
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -570,7 +579,7 @@ PreferencesWindow {
                 onToggled: Prefs.weekNumbers = !Prefs.weekNumbers
             }
             PrefCheck {
-                x: 36; y: 169.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 169.5
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -580,11 +589,11 @@ PreferencesWindow {
                 onToggled: Prefs.showInviteeDeclines = !Prefs.showInviteeDeclines
             }
 
-            Rectangle { x: 36; y: 201; width: parent.width - 56; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 20; y: 201; height: 1; color: settings.ruleColor }
 
             PrefCheck {
                 objectName: "calSeparateWindowsCheck"
-                x: 36; y: 218.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 218.5
                 enabled: false // Unavailable: Calendar edits events in the inline inspector popover
                 dark: settings.dark
                 offFill: settings.checkOff
@@ -595,7 +604,7 @@ PreferencesWindow {
             }
             PrefCheck {
                 objectName: "calAskBeforeSendingCheck"
-                x: 36; y: 240.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 240.5
                 enabled: false // Unavailable: Calendar does not send iTIP email updates to invitees
                 dark: settings.dark
                 front: settings.looksActive
@@ -604,8 +613,9 @@ PreferencesWindow {
                 checked: false
             }
             Text {
-                x: 36; y: 260
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 260
                 width: 445
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 text: qsTr("Not available — events edit inline and iTIP email updates are not sent.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
@@ -616,12 +626,12 @@ PreferencesWindow {
                 renderType: Text.NativeRendering
             }
 
-            Rectangle { x: 36; y: 280; width: parent.width - 56; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 36; anchors.right: parent.right; anchors.rightMargin: 20; y: 280; height: 1; color: settings.ruleColor }
 
             Rectangle {
                 id: removeRecentsBtn
                 objectName: "calRemoveRecentsBtn"
-                x: 36; y: 301.5
+                anchors.left: parent.left; anchors.leftMargin: 36; y: 301.5
                 width: 280.5; height: 24
                 radius: 6
                 readonly property bool canClear: Prefs.hasRecents
@@ -661,7 +671,7 @@ PreferencesWindow {
                 }
             }
             HelpCircle {
-                x: 493; y: 301.5
+                anchors.right: parent.right; anchors.rightMargin: 20; y: 301.5
                 helpTitle: qsTr("Advanced Calendar Settings")
                 helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
             }
