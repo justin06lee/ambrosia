@@ -1,6 +1,8 @@
 // Generated from translations/ambrosia-shell_ar.ts by tools/build-translations.ts — do not edit by hand.
 export const ar = {
     "%1 seconds": "%1 ثانية",
+    "%1h ago": "منذ %1 س",
+    "%1m ago": "منذ %1 د",
     "1 second": "ثانية واحدة",
     "4 Cities": "4 مدن",
     "About %1": "حول %1",
@@ -165,6 +167,7 @@ export const ar = {
     "Not Playing": "متوقف",
     "Notes": "الملاحظات",
     "Notification Center": "مركز الإشعارات",
+    "now": "الآن",
     "Now Playing": "قيد التشغيل الآن",
     "Off": "متوقف",
     "OK": "موافق",
@@ -270,6 +273,7 @@ export const ar = {
     "WIDGETS": "الأدوات",
     "Window": "نافذة",
     "World Clock": "الساعة العالمية",
+    "Yesterday": "أمس",
     "You can open this window by pressing\nCommand-Option-Escape.": "يمكنك فتح هذه النافذة بالضغط على\nCommand-Option-Escape.",
     "You can't undo this action.": "لا يمكنك التراجع عن هذا الإجراء.",
     "You will lose any unsaved changes.": "ستفقد أي تغييرات غير محفوظة.",

@@ -104,7 +104,7 @@ Scope {
                     id: banner
                     required property int nid
                     readonly property var notification: NotificationStore.live(nid)
-                    readonly property Region blurArea: Region { item: banner; radius: 22 }
+                    readonly property Region blurArea: Region { item: banner; radius: 19 }
                     readonly property var entry: notification ? NotificationStore.entryOf(notification) : null
 
                     width: banners.bannerWidth

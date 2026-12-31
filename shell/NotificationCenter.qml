@@ -1217,7 +1217,7 @@ Item {
                             Label {
                                 id: editWidgetsLabel
                                 anchors.centerIn: parent
-                                text: nc.editingWidgets ? "Done" : "Edit Widgets"
+                                text: nc.editingWidgets ? Tr.t("Done") : Tr.t("Edit Widgets")
                                 style: Theme.text.callout
                                 font.weight: Font.Medium
                                 color: Theme.color.label.primary
@@ -2982,13 +2982,13 @@ Item {
                 id: peekCards
                 model: group.peeks
                 // Only what the card above doesn't cover shows: glass is
-                // see-through. Match NotificationCard's exact 22 pt corner
+                // see-through. Match NotificationCard's exact 19 pt corner
                 // radius so stacked peeks blend seamlessly with zero notches.
                 Item {
                     id: peek
                     required property int index
                     readonly property real cardHeight: (cards.count, cards.itemAt(0)?.height ?? 64)
-                    readonly property real corner: 22
+                    readonly property real corner: 19
                     readonly property real insetX: 8
                     readonly property real stepY: 7
                     z: -index - 1
@@ -3039,13 +3039,13 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property var notification: NotificationStore.live(modelData.nid)
-                readonly property Region blurArea: Region { item: card; radius: 22 }
+                readonly property Region blurArea: Region { item: card; radius: 19 }
 
                 Rectangle {
                     visible: group.focused && card.index === 0
                     anchors.fill: parent
                     anchors.margins: -2
-                    radius: 24
+                    radius: 21
                     color: "transparent"
                     border.width: 2
                     border.color: Qt.rgba(1, 1, 1, 0.85)
