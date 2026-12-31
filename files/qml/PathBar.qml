@@ -52,7 +52,8 @@ Rectangle {
 
     Row {
         id: crumbRow
-        x: 13.5
+        anchors.left: parent.left
+        anchors.leftMargin: 13.5
         height: parent.height
         spacing: 4.5
         Repeater {
@@ -73,6 +74,7 @@ Rectangle {
                         name: "pathSeparator"
                         size: 10
                         color: Finder.pathBarInk
+                        transform: Scale { origin.x: 5; xScale: bar.LayoutMirroring.enabled ? -1 : 1 }
                     }
                 }
                 // Compact vertical silver drive icon for root volume (matching macOS 26 Path Bar).

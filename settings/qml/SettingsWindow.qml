@@ -277,7 +277,8 @@ Window {
             radius: Look.windowRadius
             hole: Qt.rect(sidebar.x, sidebar.y, sidebar.width, sidebar.height)
             holeRadius: Look.sidebarRadius
-            flushLeft: sidebar.flush
+            flushLeft: sidebar.flush && !frame.LayoutMirroring.enabled
+            flushRight: sidebar.flush && frame.LayoutMirroring.enabled
         }
 
         // The window moves by its toolbar's empty space and the sidebar's.
@@ -305,9 +306,10 @@ Window {
 
         Loader {
             id: content
-            x: Look.contentX
+            anchors.left: parent.left
+            anchors.leftMargin: Look.contentX
+            anchors.right: parent.right
             y: content.item?.underToolbar ? 0 : Look.toolbar
-            width: parent.width - x
             height: parent.height - y
             focus: true
             enabled: !win.underSheet
@@ -363,7 +365,8 @@ Window {
 
         Sidebar {
             id: sidebar
-            x: Look.sidebarInset
+            anchors.left: parent.left
+            anchors.leftMargin: Look.sidebarInset
             y: Look.sidebarInset
             width: Look.sidebarWidth
             height: parent.height - 2 * Look.sidebarInset

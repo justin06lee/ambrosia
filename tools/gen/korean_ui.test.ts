@@ -423,4 +423,51 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(filesAr.has(key)).toBe(true);
         }
     });
+
+    test("Round AFU: Files and Settings mirror sidebars, glass cutouts, traffic lights, and toolbars cleanly in Arabic RTL", () => {
+        for (const rel of ["files/qml/Backing.qml", "settings/qml/Backing.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain("property bool flushRight: false");
+            expect(src).toContain("function leftRounded(");
+            expect(src).toContain("backing.flushRight && backing.open");
+        }
+        const finder = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        expect(finder).toContain("flushLeft: sidebar.flush && !frame.LayoutMirroring.enabled");
+        expect(finder).toContain("flushRight: sidebar.flush && frame.LayoutMirroring.enabled");
+        expect(finder).toContain("anchors.left: win.sidebarShown ? sidebar.right : parent.left");
+        expect(finder).not.toContain("x: win.sidebarShown ? sidebar.x + sidebar.width : 0");
+        expect(finder).not.toContain("x: main.x");
+
+        const filesFlush = readFileSync(join(ROOT, "files/qml/SidebarFlush.qml"), "utf8");
+        expect(filesFlush).toContain("x: sidebar.rtl ? -Finder.windowRadius : 0");
+        expect(filesFlush).toContain("anchors.leftMargin: Finder.lightsX");
+
+        const filesToolbar = readFileSync(join(ROOT, "files/qml/Toolbar.qml"), "utf8");
+        expect(filesToolbar).toContain("anchors.right: group.left");
+        expect(filesToolbar).toContain("anchors.right: parent.right\n        anchors.rightMargin: Finder.toolbarTop");
+        expect(filesToolbar).not.toContain("x: toolbar.width - Finder.toolbarTop - width");
+
+        const settingsWin = readFileSync(join(ROOT, "settings/qml/SettingsWindow.qml"), "utf8");
+        expect(settingsWin).toContain("flushLeft: sidebar.flush && !frame.LayoutMirroring.enabled");
+        expect(settingsWin).toContain("flushRight: sidebar.flush && frame.LayoutMirroring.enabled");
+        expect(settingsWin).toContain("anchors.leftMargin: Look.contentX");
+        expect(settingsWin).toContain("anchors.leftMargin: Look.sidebarInset");
+
+        const settingsSidebar = readFileSync(join(ROOT, "settings/qml/Sidebar.qml"), "utf8");
+        expect(settingsSidebar).toContain("x: sidebar.flush && sidebar.rtl ? -Look.windowRadius : 0");
+        expect(settingsSidebar).toContain("anchors.leftMargin: Look.lightsX - sidebar.inset");
+
+        const settingsToolbar = readFileSync(join(ROOT, "settings/qml/Toolbar.qml"), "utf8");
+        expect(settingsToolbar).toContain("anchors.horizontalCenter: nav.horizontalCenter");
+        expect(settingsToolbar).toContain("anchors.leftMargin: Look.titleX");
+
+        const formRow = readFileSync(join(ROOT, "settings/qml/FormRow.qml"), "utf8");
+        expect(formRow).toContain("anchors.leftMargin: row.icon !== \"\" ? Look.navLabelX : Look.boxPadding");
+        expect(formRow).toContain("anchors.rightMargin: Look.boxPadding");
+        const navRow = readFileSync(join(ROOT, "settings/qml/NavRow.qml"), "utf8");
+        expect(navRow).toContain("anchors.right: chevron.left");
+        expect(navRow).toContain("xScale: row.LayoutMirroring.enabled ? -1 : 1");
+        const secHead = readFileSync(join(ROOT, "settings/qml/SectionHeading.qml"), "utf8");
+        expect(secHead).toContain("anchors.leftMargin: Look.boxPadding");
+    });
 });

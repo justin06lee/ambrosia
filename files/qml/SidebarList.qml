@@ -66,7 +66,11 @@ Flickable {
 
                 Label {
                     visible: section.modelData.title !== ""
-                    x: list.leading + 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: list.leading + 16
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    horizontalAlignment: Text.AlignLeft
                     height: Finder.sidebarHeader
                     verticalAlignment: Text.AlignVCenter
                     topPadding: list.finder.isPanel ? 1.5 : 2.5
@@ -109,7 +113,8 @@ Flickable {
                         }
                         Glyph {
                             visible: row.modelData.glyph !== undefined
-                            x: list.leading + list.iconX - width / 2
+                            anchors.left: parent.left
+                            anchors.leftMargin: list.leading + list.iconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
                             size: list.glyphSize
@@ -121,7 +126,8 @@ Flickable {
                         Rectangle {
                             // A tag's color dot.
                             visible: row.modelData.color !== undefined
-                            x: list.leading + list.iconX - width / 2
+                            anchors.left: parent.left
+                            anchors.leftMargin: list.leading + list.iconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             width: list.dotSize
                             height: list.dotSize
@@ -131,8 +137,11 @@ Flickable {
                         Label {
                             id: title
                             visible: !row.renaming
-                            x: list.leading + list.labelX - Finder.sidebarInset + 8
-                            width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10))
+                            anchors.left: parent.left
+                            anchors.leftMargin: list.leading + list.labelX - Finder.sidebarInset + 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10)
+                            horizontalAlignment: Text.AlignLeft
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: row.modelData.label ?? row.modelData.name
@@ -146,8 +155,9 @@ Flickable {
                         // the new name, Esc leaves the old.
                         Loader {
                             active: row.renaming
-                            x: title.x - 5
-                            width: title.width + 5
+                            anchors.left: title.left
+                            anchors.leftMargin: -5
+                            anchors.right: title.right
                             anchors.verticalCenter: parent.verticalCenter
                             sourceComponent: Rectangle {
                                 id: field
@@ -178,13 +188,14 @@ Flickable {
                                     anchors.fill: parent
                                     anchors.leftMargin: 5
                                     anchors.rightMargin: 5
+                                    horizontalAlignment: TextInput.AlignLeft
                                     verticalAlignment: TextInput.AlignVCenter
                                     clip: true
                                     text: row.modelData.name
                                     font.family: Theme.uiFont
                                     font.pixelSize: Theme.text.body.size
                                     font.weight: Theme.text.body.weight
-                                    font.letterSpacing: Theme.trackingFor(13)
+                                    font.letterSpacing: Theme.trackingFor(13, text)
                                     color: Theme.color.label.primary
                                     selectionColor: Theme.textHighlight
                                     selectedTextColor: Theme.color.label.primary
@@ -204,7 +215,8 @@ Flickable {
                         Item {
                             id: eject
                             visible: row.ejectable
-                            x: parent.width - width - (list.scrollbarReserve ? 25 : 12)
+                            anchors.right: parent.right
+                            anchors.rightMargin: list.scrollbarReserve ? 25 : 12
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20
                             height: 20
@@ -226,7 +238,7 @@ Flickable {
                         TapHandler {
                             id: press
                             onTapped: (point) => {
-                                if (row.ejectable && point.position.x >= eject.x - 2) {
+                                if (row.ejectable && point.position.x >= eject.x - 2 && point.position.x <= eject.x + eject.width + 2) {
                                     Places.eject(row.modelData.volume);
                                 } else if (row.place !== "" && !list.finder.isPanel && (press.point.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
                                     list.finder.openFolderBeside(row.modelData.url); // with Command held, new tab or window per Prefs.openFoldersInTabs

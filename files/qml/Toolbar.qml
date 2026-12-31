@@ -74,7 +74,10 @@ Item {
                     visible: pBackBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Glyph { anchors.centerIn: parent; name: "back"; size: 15; color: panelBar.btnInk }
+                Glyph {
+                    anchors.centerIn: parent; name: "back"; size: 15; color: panelBar.btnInk
+                    transform: Scale { origin.x: 7.5; xScale: pNav.LayoutMirroring.enabled ? -1 : 1 }
+                }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
             }
             Rectangle {
@@ -96,7 +99,10 @@ Item {
                     visible: pFwdBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Glyph { anchors.centerIn: parent; name: "forward"; size: 15; color: panelBar.btnInk }
+                Glyph {
+                    anchors.centerIn: parent; name: "forward"; size: 15; color: panelBar.btnInk
+                    transform: Scale { origin.x: 7.5; xScale: pNav.LayoutMirroring.enabled ? -1 : 1 }
+                }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoForward; onClicked: toolbar.finder.forward() }
             }
         }
@@ -414,6 +420,7 @@ Item {
     Capsule {
         id: nav
         visible: !toolbar.isPanel
+        anchors.left: parent.left
         y: Finder.toolbarTop
         width: Finder.navWidth
         ToolButton {
@@ -459,7 +466,8 @@ Item {
     Glyph {
         id: windowTitleIcon
         visible: !toolbar.isPanel && (App.showWindowTitleIcons || toolbar.titleHoverRevealed)
-        x: nav.width + Finder.titleGap
+        anchors.left: nav.right
+        anchors.leftMargin: Finder.titleGap
         y: Finder.toolbarTop + (Finder.control - height) / 2
         name: "folder"
         size: 16
@@ -479,10 +487,13 @@ Item {
     Label {
         id: windowTitleLabel
         visible: !toolbar.isPanel
-        x: nav.width + Finder.titleGap + (windowTitleIcon.visible ? 22 : 0)
+        anchors.left: windowTitleIcon.visible ? windowTitleIcon.right : nav.right
+        anchors.leftMargin: windowTitleIcon.visible ? 6 : Finder.titleGap
+        anchors.right: toolbar.compact ? viewButton.left : viewSwitcher.left
+        anchors.rightMargin: 8
+        horizontalAlignment: Text.AlignLeft
         y: Finder.toolbarTop
         height: Finder.control
-        width: (toolbar.compact ? viewButton.x : viewSwitcher.x) - x - 8
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: toolbar.finder.placeName
@@ -532,7 +543,8 @@ Item {
     Capsule {
         id: viewSwitcher
         visible: !toolbar.isPanel && !toolbar.compact
-        x: group.x - Finder.capsuleGap - width
+        anchors.right: group.left
+        anchors.rightMargin: Finder.capsuleGap
         y: Finder.toolbarTop
         padding: 2.5
         readonly property var items: [["icon", "viewIcons"], ["list", "viewList"], ["column", "viewColumns"], ["gallery", "viewGallery"]]
@@ -550,7 +562,8 @@ Item {
                 // macOS 26 segmented view divider: shown between unselected neighbors only.
                 Rectangle {
                     visible: parent.index > 0 && parent.index !== viewSwitcher.selectedIndex && (parent.index - 1) !== viewSwitcher.selectedIndex
-                    x: -0.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: -0.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 20
@@ -562,15 +575,16 @@ Item {
 
     // The views, as one button while the toolbar is compact.
     readonly property var views: [
-        { value: "icon", text: "as Icons", glyph: "viewIcons" },
-        { value: "list", text: "as List", glyph: "viewList" },
-        { value: "column", text: "as Columns", glyph: "viewColumns" },
-        { value: "gallery", text: "as Gallery", glyph: "viewGallery" },
+        { value: "icon", text: qsTr("as Icons"), glyph: "viewIcons" },
+        { value: "list", text: qsTr("as List"), glyph: "viewList" },
+        { value: "column", text: qsTr("as Columns"), glyph: "viewColumns" },
+        { value: "gallery", text: qsTr("as Gallery"), glyph: "viewGallery" },
     ]
     Capsule {
         id: viewButton
         visible: !toolbar.isPanel && toolbar.compact
-        x: group.x - 17 - width
+        anchors.right: group.left
+        anchors.rightMargin: 17
         y: Finder.toolbarTop
         width: Finder.groupWidth
         ToolButton {
@@ -595,7 +609,8 @@ Item {
     Capsule {
         id: group
         visible: !toolbar.isPanel
-        x: share.x - (toolbar.compact ? 15 : Finder.capsuleGap) - width
+        anchors.right: share.left
+        anchors.rightMargin: toolbar.compact ? 15 : Finder.capsuleGap
         y: Finder.toolbarTop
         width: Finder.groupWidth
         ToolButton {
@@ -628,7 +643,8 @@ Item {
     Capsule {
         id: share
         visible: !toolbar.isPanel
-        x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap) - width
+        anchors.right: toolbar.compact ? overflow.left : search.left
+        anchors.rightMargin: toolbar.compact ? 33 : Finder.searchGap
         y: Finder.toolbarTop
         padding: toolbar.compact ? 0 : 2
         ToolButton {
@@ -665,7 +681,8 @@ Item {
     Capsule {
         id: overflow
         visible: !toolbar.isPanel && toolbar.compact
-        x: search.x - 8 - width
+        anchors.right: search.left
+        anchors.rightMargin: 8
         y: Finder.toolbarTop
         width: Finder.control
         ToolButton {
@@ -693,7 +710,8 @@ Item {
         id: search
         visible: !toolbar.isPanel
         active: !toolbar.isPanel
-        x: toolbar.width - Finder.toolbarTop - width
+        anchors.right: parent.right
+        anchors.rightMargin: Finder.toolbarTop
         y: Finder.toolbarTop
         width: toolbar.compact ? Finder.searchField : Finder.control
         height: Finder.control

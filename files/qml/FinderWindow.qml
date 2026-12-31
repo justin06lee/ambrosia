@@ -2072,7 +2072,8 @@ Window {
             radius: win.full ? 0 : Finder.windowRadius
             hole: Qt.rect(sidebar.x, sidebar.y, sidebar.width, sidebar.height)
             holeRadius: Finder.sidebarRadius
-            flushLeft: sidebar.flush
+            flushLeft: sidebar.flush && !frame.LayoutMirroring.enabled
+            flushRight: sidebar.flush && frame.LayoutMirroring.enabled
             open: !(pane.item?.underSidebar ?? false)
         }
 
@@ -2112,7 +2113,7 @@ Window {
             onActiveChanged: if (active) win.startSystemMove()
         }
 
-        // The sidebar: flush Liquid Glass panel along the window's left edge
+        // The sidebar: flush Liquid Glass panel along the window's leading edge
         // (macOS 27.2.1 Finder), or floating inset with --sidebar floating.
         Loader {
             id: sidebar
@@ -2120,8 +2121,9 @@ Window {
             active: win.sidebarShown
             visible: win.sidebarShown
             z: 1
-            x: flush ? 0 : Finder.sidebarInset
-            y: x
+            anchors.left: parent.left
+            anchors.leftMargin: flush ? 0 : Finder.sidebarInset
+            y: flush ? 0 : Finder.sidebarInset
             width: win.isPanel ? Finder.panelSidebarWidth : (flush ? Finder.sidebarInset + Finder.sidebarWidth : Finder.sidebarWidth)
             height: parent.height - 2 * y
             sourceComponent: flush ? flushSidebar : floatingSidebar
@@ -2139,7 +2141,8 @@ Window {
             id: bareLights
             visible: !win.sidebarShown
             z: 1
-            x: Finder.lightsX
+            anchors.left: parent.left
+            anchors.leftMargin: Finder.lightsX
             y: Finder.lightsY
             window: win.window
         }
@@ -2152,21 +2155,22 @@ Window {
             height: main.height
             Rectangle {
                 anchors.fill: parent
-                topLeftRadius: win.sidebarShown ? 0 : frame.radius
-                bottomLeftRadius: win.sidebarShown ? 0 : frame.radius
-                topRightRadius: win.panelKind === "save" ? 0 : frame.radius
-                bottomRightRadius: win.isPanel ? 0 : frame.radius
+                readonly property bool rtl: frame.LayoutMirroring.enabled
+                topLeftRadius: rtl ? (win.panelKind === "save" ? 0 : frame.radius) : (win.sidebarShown ? 0 : frame.radius)
+                bottomLeftRadius: rtl ? (win.isPanel ? 0 : frame.radius) : (win.sidebarShown ? 0 : frame.radius)
+                topRightRadius: rtl ? (win.sidebarShown ? 0 : frame.radius) : (win.panelKind === "save" ? 0 : frame.radius)
+                bottomRightRadius: rtl ? (win.sidebarShown ? 0 : frame.radius) : (win.isPanel ? 0 : frame.radius)
                 color: "#ffffff"
             }
         }
 
         Item {
             id: main
-            x: win.sidebarShown ? sidebar.x + sidebar.width : 0
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
+            anchors.right: parent.right
             // A panel keeps a row over the folder for a save's name, and a
             // bar of buttons under it.
             y: win.panelKind === "save" ? Finder.panelName : 0
-            width: parent.width - x
             height: parent.height - y - (win.isPanel ? Finder.panelBar : 0)
             layer.enabled: !win.full && !App.offscreen && width > 0 && height > 0
             layer.effect: MultiEffect {
@@ -2196,7 +2200,7 @@ Window {
             }
             Component {
                 id: columnPane
-                ColumnPane { finder: win; focus: true; sidebarEdge: main.x }
+                ColumnPane { finder: win; focus: true; sidebarEdge: win.sidebarShown ? sidebar.width : 0 }
             }
             Component {
                 id: listPane
@@ -2209,7 +2213,7 @@ Window {
 
             PreviewPane {
                 visible: win.previewShown
-                x: parent.width - width
+                anchors.right: parent.right
                 y: win.tabStrip
                 width: Finder.previewPane
                 height: parent.height - y
@@ -2227,15 +2231,18 @@ Window {
                 id: scopeBar
                 objectName: "finderScopeBar"
                 visible: win.scopeBarShown
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.rightMargin: win.previewShown ? Finder.previewPane : 0
                 y: Finder.scopeTop + win.tabStrip
-                width: parent.width - (win.previewShown ? Finder.previewPane : 0)
                 finder: win
             }
 
             Toolbar {
                 id: toolbar
-                x: win.isPanel ? 0 : (win.sidebarShown ? Finder.toolbarGap : bareLights.x + bareLights.width + 14)
-                width: parent.width - x
+                anchors.left: parent.left
+                anchors.leftMargin: win.isPanel ? 0 : (win.sidebarShown ? Finder.toolbarGap : Finder.lightsX + bareLights.width + 14)
+                anchors.right: parent.right
                 finder: win
             }
 
@@ -2272,15 +2279,19 @@ Window {
 
             PathBar {
                 visible: win.pathBarShown
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.rightMargin: win.previewShown ? Finder.previewPane : 0
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: win.statusBarShown ? Finder.statusBar : 0
-                width: parent.width - (win.previewShown ? Finder.previewPane : 0)
                 finder: win
             }
             StatusBar {
                 visible: win.statusBarShown
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.rightMargin: win.previewShown ? Finder.previewPane : 0
                 anchors.bottom: parent.bottom
-                width: parent.width - (win.previewShown ? Finder.previewPane : 0)
                 finder: win
             }
         }
@@ -2288,8 +2299,8 @@ Window {
         Loader {
             id: nameRow
             active: win.panelKind === "save"
-            x: main.x
-            width: main.width
+            anchors.left: main.left
+            anchors.right: main.right
             sourceComponent: Component {
                 PanelName {
                     finder: win
@@ -2299,9 +2310,9 @@ Window {
         }
         Loader {
             active: win.isPanel
-            x: main.x
+            anchors.left: main.left
+            anchors.right: main.right
             y: parent.height - Finder.panelBar
-            width: main.width
             sourceComponent: Component { PanelBar { finder: win } }
         }
         ConvertCard {

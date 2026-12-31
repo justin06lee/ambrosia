@@ -32,20 +32,24 @@ Item {
 
     PaneIcon {
         visible: row.icon !== ""
-        x: Look.navIconX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.navIconX
         anchors.verticalCenter: parent.verticalCenter
         glyph: row.icon
         tint: row.iconTint
     }
     Column {
         id: labels
-        x: row.icon !== "" ? Look.navLabelX : Look.boxPadding
+        anchors.left: parent.left
+        anchors.leftMargin: row.icon !== "" ? Look.navLabelX : Look.boxPadding
+        anchors.right: row.value !== "" ? (slot.width > 0 ? (slot.width > valueLabel.width ? slot.left : valueLabel.left) : valueLabel.left) : slot.left
+        anchors.rightMargin: 12
         y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
-        width: Math.max(0, (row.value !== "" ? Math.min(slot.x, valueLabel.x) : slot.x) - x - 12)
         spacing: row.description !== "" ? row.descriptionGap : 0
         Label {
             id: title
             width: parent.width
+            horizontalAlignment: Text.AlignLeft
             text: row.label
             style: row.muted ? Theme.text.caption : Theme.text.body
             color: row.muted ? Theme.color.label.secondary : Theme.color.label.primary
@@ -53,7 +57,8 @@ Item {
             elide: row.muted ? Text.ElideNone : Text.ElideRight
         }
         Label {
-            width: row.fromTop && row.value !== "" ? (row.width - labels.x - Look.boxPadding - 44) : parent.width
+            width: row.fromTop && row.value !== "" ? (row.width - (row.icon !== "" ? Look.navLabelX : Look.boxPadding) - Look.boxPadding - 44) : parent.width
+            horizontalAlignment: Text.AlignLeft
             visible: row.description !== ""
             text: row.description
             style: Theme.text.caption
@@ -66,7 +71,8 @@ Item {
     }
     Item {
         id: slot
-        x: row.width - Look.boxPadding - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.boxPadding
         y: (row.fromTop ? Look.boxPadding + (title.height - row.firstLine) / 2 : (row.height - height) / 2) + row.contentOffset
         width: childrenRect.width
         height: childrenRect.height
@@ -74,7 +80,8 @@ Item {
     Label {
         id: valueLabel
         visible: row.value !== ""
-        x: row.width - Look.boxPadding - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.boxPadding
         y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
         text: row.value
         color: Theme.color.label.secondary

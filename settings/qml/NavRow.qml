@@ -32,15 +32,19 @@ Item {
     }
 
     PaneIcon {
-        x: Look.navIconX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.navIconX
         anchors.verticalCenter: parent.verticalCenter
         size: 23
         glyph: row.pane.glyph
         tint: row.pane.tint
     }
     Label {
-        x: Look.navLabelX
-        width: chevron.x - x - 8
+        anchors.left: parent.left
+        anchors.leftMargin: Look.navLabelX
+        anchors.right: chevron.left
+        anchors.rightMargin: 8
+        horizontalAlignment: Text.AlignLeft
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         text: row.pane.name
@@ -48,11 +52,13 @@ Item {
     }
     Glyph {
         id: chevron
-        x: row.width - Look.chevronRight - width + 3
+        anchors.right: parent.right
+        anchors.rightMargin: Look.chevronRight - 3
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronRight"
         size: 14.5
         color: Look.dark ? "#686767" : "#bfbfbf"
+        transform: Scale { origin.x: 7.25; xScale: row.LayoutMirroring.enabled ? -1 : 1 }
     }
     MouseArea {
         anchors.fill: parent
