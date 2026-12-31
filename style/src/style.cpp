@@ -775,6 +775,16 @@ void menuPanel(QPainter *painter, const QRect &rect, const T::Mode &m, const QWi
     painter->restore();
 }
 
+// Mirror a logical LTR sub-rectangle horizontally within `bounds` for RTL.
+// In LTR this returns `logical` unchanged.
+inline QRectF mirrorRectF(Qt::LayoutDirection direction, const QRectF &bounds, const QRectF &logical)
+{
+    if (direction != Qt::RightToLeft) {
+        return logical;
+    }
+    return QRectF(bounds.left() + bounds.right() - logical.right(), logical.top(), logical.width(), logical.height());
+}
+
 // The rows of the list a combo box you can type in drops: a menu's rows, the
 // one under the pointer on the accent color.
 class ComboRows : public QItemDelegate
@@ -793,17 +803,21 @@ public:
         if (lit) {
             fill(painter, r, T::menuRowRadius, option.palette.color(QPalette::Active, QPalette::Highlight));
         }
-        qreal x = r.left() + T::menuRowPadding;
+        qreal lead = 0;
         const QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
         if (!icon.isNull()) {
-            const QRectF slot(x, r.center().y() + 0.5 - T::menuIcon / 2, T::menuIcon, T::menuIcon);
+            const QRectF slot = mirrorRectF(
+                option.direction, r,
+                QRectF(r.left() + T::menuRowPadding, r.center().y() + 0.5 - T::menuIcon / 2, T::menuIcon, T::menuIcon));
             icon.paint(painter, slot.toRect(), Qt::AlignCenter, !usable ? QIcon::Disabled : lit ? QIcon::Selected : QIcon::Normal);
-            x += T::menuIcon + T::menuGap;
+            lead = T::menuIcon + T::menuGap;
         }
         painter->setFont(option.font);
         painter->setPen(lit ? option.palette.color(QPalette::Active, QPalette::HighlightedText) : usable ? option.palette.color(QPalette::Active, QPalette::Text) : color(m.textTertiary));
-        const qreal width = r.right() + 1 - T::menuRowPadding - x;
-        painter->drawText(QRectF(x, r.top(), width, r.height()), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine,
+        const qreal width = qMax<qreal>(0, r.width() - 2 * T::menuRowPadding - lead);
+        const QRectF textRect = mirrorRectF(option.direction, r, QRectF(r.left() + T::menuRowPadding + lead, r.top(), width, r.height()));
+        const int align = int(Qt::AlignVCenter | QStyle::visualAlignment(option.direction, Qt::AlignLeft)) | Qt::TextSingleLine;
+        painter->drawText(textRect, align,
                           option.fontMetrics.elidedText(index.data(Qt::DisplayRole).toString(), Qt::ElideRight, int(width)));
         painter->restore();
     }
@@ -2031,7 +2045,9 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
                 heading.setBold(true);
                 painter->setFont(heading);
                 painter->setPen(color(m.textSecondary));
-                painter->drawText(r.adjusted(T::menuRowPadding, 0, -T::menuRowPadding, 0), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine, item->text);
+                painter->drawText(r.adjusted(T::menuRowPadding, 0, -T::menuRowPadding, 0),
+                                  int(Qt::AlignVCenter | visualAlignment(item->direction, Qt::AlignLeft)) | Qt::TextSingleLine,
+                                  item->text);
             }
             painter->restore();
             return;
@@ -2046,9 +2062,11 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
             faint.setAlphaF(0.85);
         }
 
-        qreal x = r.left() + T::menuRowPadding;
+        qreal lead = 0;
         if (item->maxIconWidth > 0 || item->menuHasCheckableItems) {
-            const QRectF slot(x, r.center().y() + 0.5 - T::menuIcon / 2, T::menuIcon, T::menuIcon);
+            const QRectF slot = mirrorRectF(
+                item->direction, r,
+                QRectF(r.left() + T::menuRowPadding, r.center().y() + 0.5 - T::menuIcon / 2, T::menuIcon, T::menuIcon));
             if (item->checked && item->checkType != QStyleOptionMenuItem::NotCheckable) {
                 if (item->checkType == QStyleOptionMenuItem::Exclusive) {
                     painter->setPen(Qt::NoPen);
@@ -2067,10 +2085,17 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
                 const QIcon::Mode iconMode = !usable ? QIcon::Disabled : lit ? QIcon::Selected : QIcon::Normal;
                 item->icon.paint(painter, slot.toRect(), Qt::AlignCenter, iconMode);
             }
-            x += T::menuIcon + T::menuGap;
+            lead = T::menuIcon + T::menuGap;
         }
 
-        const qreal right = r.right() + 1 - T::menuRowPadding;
+        const bool hasSubMenu = item->menuItemType == QStyleOptionMenuItem::SubMenu;
+        const qreal trail = hasSubMenu ? (8 + T::menuGap) : 0;
+        const QRectF logicalText(
+            r.left() + T::menuRowPadding + lead,
+            r.top(),
+            qMax<qreal>(0, r.width() - 2 * T::menuRowPadding - lead - trail),
+            r.height());
+        const QRectF textRect = mirrorRectF(item->direction, r, logicalText);
         const qsizetype tab = item->text.indexOf(QLatin1Char('\t'));
         const QString title = tab < 0 ? item->text : item->text.left(tab);
         QFont font = item->font;
@@ -2079,13 +2104,18 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         }
         painter->setFont(font);
         painter->setPen(ink);
-        painter->drawText(QRectF(x, r.top(), right - x, r.height()), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine | Qt::TextHideMnemonic, title);
+        painter->drawText(textRect,
+                          int(Qt::AlignVCenter | visualAlignment(item->direction, Qt::AlignLeft)) | Qt::TextSingleLine | Qt::TextHideMnemonic,
+                          title);
         if (tab >= 0) {
             painter->setPen(faint);
-            painter->drawText(QRectF(x, r.top(), right - x, r.height()), Qt::AlignVCenter | Qt::AlignRight | Qt::TextSingleLine, macShortcut(item->text.mid(tab + 1)));
+            painter->drawText(textRect,
+                              int(Qt::AlignVCenter | visualAlignment(item->direction, Qt::AlignRight)) | Qt::TextSingleLine,
+                              macShortcut(item->text.mid(tab + 1)));
         }
-        if (item->menuItemType == QStyleOptionMenuItem::SubMenu) {
-            chevron(painter, QRectF(right - 8, r.top(), 8, r.height()), item->direction == Qt::RightToLeft ? Qt::LeftArrow : Qt::RightArrow, faint, 3.5);
+        if (hasSubMenu) {
+            const QRectF arrowRect = mirrorRectF(item->direction, r, QRectF(r.right() - T::menuRowPadding - 8, r.top(), 8, r.height()));
+            chevron(painter, arrowRect, item->direction == Qt::RightToLeft ? Qt::LeftArrow : Qt::RightArrow, faint, 3.5);
         }
         painter->restore();
         return;
