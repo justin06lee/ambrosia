@@ -798,7 +798,7 @@ Window {
     }
     // One folder selected: the button goes into it when opening files.
     readonly property bool panelOnFolder: selectedCount === 1 && shownRow >= 0 && folder.isDirAt(shownRow)
-    readonly property string panelVerb: !isPanel ? "" : panelKind === "open" && panelOnFolder ? "Open" : panel.accept
+    readonly property string panelVerb: !isPanel ? "" : panelKind === "open" && panelOnFolder ? qsTr("Open") : panel.accept
     readonly property bool panelCanChoose: {
         if (!isPanel)
             return false;

@@ -3,6 +3,7 @@
 
 #include <KWindowSystem>
 
+#include <QCoreApplication>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -114,7 +115,9 @@ QVariantMap Portal::panelFor(const QString &kind, const QString &title, const QV
     panel.insert(QStringLiteral("kind"), kind);
     panel.insert(QStringLiteral("title"), title);
     const QString accept = plain(options.value(QStringLiteral("accept_label")).toString());
-    panel.insert(QStringLiteral("accept"), !accept.isEmpty() ? accept : save ? QStringLiteral("Save") : QStringLiteral("Open"));
+    panel.insert(QStringLiteral("accept"), !accept.isEmpty() ? accept
+        : save ? QCoreApplication::translate("Ambrosia", "Save")
+               : QCoreApplication::translate("Ambrosia", "Open"));
     panel.insert(QStringLiteral("multiple"), kind != QLatin1String("save") && options.value(QStringLiteral("multiple")).toBool());
     QString name = options.value(QStringLiteral("current_name")).toString();
     if (name.isEmpty() && options.contains(QStringLiteral("current_file")))
@@ -158,7 +161,9 @@ QUrl Portal::folderFor(const QVariantMap &options)
 
 QVariantMap Portal::samplePanel(const QString &kind)
 {
-    QVariantMap panel = panelFor(kind, kind == QLatin1String("save") ? QStringLiteral("Save") : QStringLiteral("Open"), {});
+    QVariantMap panel = panelFor(kind, kind == QLatin1String("save")
+        ? QCoreApplication::translate("Ambrosia", "Save")
+        : QCoreApplication::translate("Ambrosia", "Open"), {});
     if (kind == QLatin1String("save"))
         panel.insert(QStringLiteral("name"), QStringLiteral("Untitled.txt"));
     if (kind == QLatin1String("open")) {

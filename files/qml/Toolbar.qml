@@ -48,9 +48,10 @@ Item {
         }
 
         // < | > nav pill (46×24, r=6)
+        readonly property real leftClusterW: 20 + pNav.width + 8 + pView.width + 8 + pGroup.width
         Rectangle {
             id: pNav
-            x: 20
+            anchors { left: parent.left; leftMargin: 20 }
             y: 20
             width: 46
             height: 24
@@ -61,11 +62,12 @@ Item {
 
             Item {
                 id: pBackBtn
+                anchors.left: parent.left
                 width: 23; height: 24
                 opacity: toolbar.finder.canGoBack ? 1 : 0.35
                 activeFocusOnTab: toolbar.finder.canGoBack
                 Accessible.role: Accessible.Button
-                Accessible.name: "Back"
+                Accessible.name: qsTr("Back")
                 Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
                 Rectangle {
@@ -76,16 +78,18 @@ Item {
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
             }
             Rectangle {
-                x: 23; y: 5; width: 0.5; height: 14
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 5; width: 0.5; height: 14
                 color: panelBar.btnRule
             }
             Item {
                 id: pFwdBtn
-                x: 23; width: 23; height: 24
+                anchors.right: parent.right
+                width: 23; height: 24
                 opacity: toolbar.finder.canGoForward ? 1 : 0.35
                 activeFocusOnTab: toolbar.finder.canGoForward
                 Accessible.role: Accessible.Button
-                Accessible.name: "Forward"
+                Accessible.name: qsTr("Forward")
                 Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
                 Rectangle {
@@ -100,7 +104,7 @@ Item {
         // View pop-up (65.5×24, r=6)
         Rectangle {
             id: pView
-            x: pNav.x + pNav.width + 8
+            anchors { left: pNav.right; leftMargin: 8 }
             y: 20
             width: 65.5
             height: 24
@@ -110,14 +114,13 @@ Item {
             border.color: pView.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "View"
+            Accessible.name: qsTr("View")
             Keys.onSpacePressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pViewMenu.openOver(pView); event.accepted = true; }
             Keys.onDownPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
 
             Glyph {
-                x: 15
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 15; verticalCenter: parent.verticalCenter }
                 name: toolbar.views.find(v => v.value === toolbar.finder.view)?.glyph ?? "viewList"
                 size: 16
                 color: panelBar.btnInk
@@ -145,7 +148,7 @@ Item {
         // Group / Sort pop-up (64.5×24, r=6)
         Rectangle {
             id: pGroup
-            x: pView.x + pView.width + 8
+            anchors { left: pView.right; leftMargin: 8 }
             y: 20
             width: 64.5
             height: 24
@@ -155,14 +158,13 @@ Item {
             border.color: pGroup.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Sort"
+            Accessible.name: qsTr("Sort")
             Keys.onSpacePressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } pSortMenu.openOver(pGroup); event.accepted = true; }
             Keys.onDownPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
 
             Glyph {
-                x: 15
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 15; verticalCenter: parent.verticalCenter }
                 name: "group"
                 size: 16
                 weight: 1.35
@@ -193,119 +195,125 @@ Item {
             }
         }
 
-        // Location pop-up button ([ 📁 <folder> ↕ ], height 24, r=6)
+        // Location pop-up button ([ 📁 <folder> ↕ ], height 24, r=6) + Save collapse button (^)
+        // Anchored cleanly between pGroup and pSearch so LTR and RTL mirror symmetrically.
         readonly property bool showCollapse: toolbar.finder.panelKind === "save"
-        Rectangle {
-            id: pLoc
-            readonly property real rightBound: panelBar.showCollapse ? pSearch.x - 32 : pSearch.x
-            width: Math.max(120, Math.min(panelBar.showCollapse ? 198 : 230, rightBound - (pGroup.x + pGroup.width) - 24))
-            x: Math.round((pGroup.x + pGroup.width + rightBound - width) / 2)
-            y: 20
-            height: 24
-            radius: 6
-            color: pLocMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
-            border.width: pLoc.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
-            border.color: pLoc.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
-            activeFocusOnTab: true
-            Accessible.role: Accessible.Button
-            Accessible.name: toolbar.finder.placeName
-            function openLocationPopup() {
-                const raw = toolbar.finder.url.toString();
-                if (!raw.startsWith("file://")) return;
-                let dec = raw.slice(7);
-                try { dec = decodeURIComponent(dec); } catch (e) {}
-                const encodeUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
-                const path = dec.replace(/\/+$/, "") || "/";
-                const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
-                const list = [];
-                for (let i = parts.length; i >= 1; i--) {
-                    const sub = "/" + parts.slice(0, i).join("/");
-                    list.push({ value: encodeUrl(sub), text: parts[i - 1] });
-                }
-                list.push({ value: "file:///", text: "/" });
-                pLocMenu.items = list;
-                pLocMenu.current = path === "/" ? "file:///" : encodeUrl(path);
-                pLocMenu.openOver(pLoc);
-            }
-            Keys.onSpacePressed: (event) => { openLocationPopup(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } openLocationPopup(); event.accepted = true; }
-            Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
+        Item {
+            id: pLocSlot
+            anchors { left: pGroup.right; right: pSearch.left; top: parent.top; bottom: parent.bottom }
 
-            // Two-tone macOS cyan folder icon with top paper highlight (14×12 pt, x=13.5 matching macOS 27.3)
-            Item {
-                x: 13.5
-                anchors.verticalCenter: parent.verticalCenter
-                width: 14
-                height: 12
+            Row {
+                anchors.centerIn: parent
+                spacing: 8
+
                 Rectangle {
-                    x: 0; y: 0; width: 5.5; height: 4; radius: 1.5
-                    color: "#69c6f0"
-                }
-                Rectangle {
-                    x: 1; y: 1.5; width: 12; height: 2.5; radius: 0.75
-                    color: "#ffffff"
-                }
-                Rectangle {
-                    x: 0; y: 2.5; width: 14; height: 9.5; radius: 2
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#78d1f7" }
-                        GradientStop { position: 1.0; color: "#4fb4e6" }
+                    id: pLoc
+                    width: Math.max(120, Math.min(panelBar.showCollapse ? 198 : 230, pLocSlot.width - (panelBar.showCollapse ? 32 : 0) - 24))
+                    height: 24
+                    radius: 6
+                    color: pLocMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+                    border.width: pLoc.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                    border.color: pLoc.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: toolbar.finder.placeName
+                    function openLocationPopup() {
+                        const raw = toolbar.finder.url.toString();
+                        if (!raw.startsWith("file://")) return;
+                        let dec = raw.slice(7);
+                        try { dec = decodeURIComponent(dec); } catch (e) {}
+                        const encodeUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
+                        const path = dec.replace(/\/+$/, "") || "/";
+                        const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
+                        const list = [];
+                        for (let i = parts.length; i >= 1; i--) {
+                            const sub = "/" + parts.slice(0, i).join("/");
+                            list.push({ value: encodeUrl(sub), text: parts[i - 1] });
+                        }
+                        list.push({ value: "file:///", text: "/" });
+                        pLocMenu.items = list;
+                        pLocMenu.current = path === "/" ? "file:///" : encodeUrl(path);
+                        pLocMenu.openOver(pLoc);
+                    }
+                    Keys.onSpacePressed: (event) => { openLocationPopup(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } openLocationPopup(); event.accepted = true; }
+                    Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
+
+                    // Two-tone macOS cyan folder icon with top paper highlight (14×12 pt, 13.5 inset matching macOS 27.3)
+                    Item {
+                        anchors { left: parent.left; leftMargin: 13.5; verticalCenter: parent.verticalCenter }
+                        width: 14
+                        height: 12
+                        Rectangle {
+                            x: 0; y: 0; width: 5.5; height: 4; radius: 1.5
+                            color: "#69c6f0"
+                        }
+                        Rectangle {
+                            x: 1; y: 1.5; width: 12; height: 2.5; radius: 0.75
+                            color: "#ffffff"
+                        }
+                        Rectangle {
+                            x: 0; y: 2.5; width: 14; height: 9.5; radius: 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#78d1f7" }
+                                GradientStop { position: 1.0; color: "#4fb4e6" }
+                            }
+                        }
+                    }
+                    Label {
+                        anchors { left: parent.left; leftMargin: 31.5; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+                        horizontalAlignment: Text.AlignLeft
+                        font.weight: 400
+                        text: toolbar.finder.placeName
+                        elide: Text.ElideRight
+                        color: panelBar.btnInk
+                    }
+                    Glyph {
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        name: "chevronUpDown"
+                        size: 14
+                        color: panelBar.btnInk
+                    }
+                    MouseArea {
+                        id: pLocMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: pLoc.openLocationPopup()
+                    }
+                    PopupMenu {
+                        id: pLocMenu
+                        onChosen: (value) => toolbar.finder.go(Qt.url(value))
                     }
                 }
-            }
-            Label {
-                anchors { left: parent.left; leftMargin: 31.5; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
-                font.weight: 400
-                text: toolbar.finder.placeName
-                elide: Text.ElideRight
-                color: panelBar.btnInk
-            }
-            Glyph {
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                name: "chevronUpDown"
-                size: 14
-                color: panelBar.btnInk
-            }
-            MouseArea {
-                id: pLocMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: pLoc.openLocationPopup()
-            }
-            PopupMenu {
-                id: pLocMenu
-                onChosen: (value) => toolbar.finder.go(Qt.url(value))
-            }
-        }
 
-        // Expanded Save panel collapse button (^), 24×24 pt directly right of location popup (macOS 27.3)
-        Rectangle {
-            id: pCollapse
-            visible: panelBar.showCollapse
-            x: pLoc.x + pLoc.width + 8
-            y: 20
-            width: 24
-            height: 24
-            radius: 6
-            color: pCollapseMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
-            border.width: pCollapse.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
-            border.color: pCollapse.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
-            activeFocusOnTab: panelBar.showCollapse
-            Accessible.role: Accessible.Button
-            Accessible.name: toolbar.finder.panelCollapsed ? "Show browser" : "Hide browser"
-            Keys.onSpacePressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
-            Glyph {
-                anchors.centerIn: parent
-                name: toolbar.finder.panelCollapsed ? "chevronDown" : "sortUp"
-                size: 13
-                color: panelBar.btnInk
-            }
-            MouseArea {
-                id: pCollapseMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); }
+                // Expanded Save panel collapse button (^), 24×24 pt beside location popup (macOS 27.3)
+                Rectangle {
+                    id: pCollapse
+                    visible: panelBar.showCollapse
+                    width: 24
+                    height: 24
+                    radius: 6
+                    color: pCollapseMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+                    border.width: pCollapse.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                    border.color: pCollapse.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+                    activeFocusOnTab: panelBar.showCollapse
+                    Accessible.role: Accessible.Button
+                    Accessible.name: toolbar.finder.panelCollapsed ? qsTr("Show browser") : qsTr("Hide browser")
+                    Keys.onSpacePressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: toolbar.finder.panelCollapsed ? "chevronDown" : "sortUp"
+                        size: 13
+                        color: panelBar.btnInk
+                    }
+                    MouseArea {
+                        id: pCollapseMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); }
+                    }
+                }
             }
         }
 
@@ -314,7 +322,7 @@ Item {
             id: pSearch
             anchors { right: parent.right; rightMargin: 19 }
             y: 18.5
-            width: Math.max(120, Math.min(194, parent.width - (pGroup.x + pGroup.width + 148)))
+            width: Math.max(120, Math.min(194, parent.width - (panelBar.leftClusterW + 148)))
             height: 26.5
             radius: 6.5
             color: Theme.dark ? "#191818" : "#ffffff"
@@ -335,8 +343,7 @@ Item {
             }
 
             Glyph {
-                x: 8.5
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 8.5; verticalCenter: parent.verticalCenter }
                 name: "search"
                 size: 15
                 color: Theme.dark ? "#929190" : "#8b8b8b"
@@ -344,6 +351,7 @@ Item {
             TextInput {
                 id: panelSearchInput
                 anchors { left: parent.left; leftMargin: 26; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
@@ -353,7 +361,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 onTextEdited: {
                     if (text !== "" && !toolbar.finder.searchOpen)
                         toolbar.finder.openSearch();
@@ -391,7 +399,9 @@ Item {
                 }
                 Label {
                     visible: panelSearchInput.text === ""
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
                     font.weight: 500
                     text: qsTr("Search")
                     color: Theme.dark ? "#949392" : "#808080"

@@ -196,5 +196,8 @@
   <message><source>Search This Computer</source><translation>이 컴퓨터 검색</translation></message>
   <message><source>Search the Current Folder</source><translation>현재 폴더 검색</translation></message>
   <message><source>Use the Previous Search Scope</source><translation>이전 검색 범위 사용</translation></message>
+  <message><source>Replace</source><translation>대치</translation></message>
+  <message><source>“%1” already exists. Do you want to replace it?</source><translation>‘%1’ 파일이 이미 존재합니다. 대치하겠습니까?</translation></message>
+  <message><source>A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.</source><translation>‘%1’ 폴더에 동일한 이름의 파일이나 폴더가 이미 존재합니다. 대치하면 현재 내용을 덮어씁니다.</translation></message>
 </context>
 </TS>
