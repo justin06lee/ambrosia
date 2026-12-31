@@ -18,7 +18,7 @@ Rectangle {
     color: dk ? "#1e1e1e" : "#f6f6f6"
 
     Text {
-        x: 40
+        anchors.left: parent.left; anchors.leftMargin: 40
         y: 31.5
         text: qsTr("Display Connected:")
         color: root.dk ? "#fbfbfb" : "#050505"
@@ -33,7 +33,7 @@ Rectangle {
     // Mirror Displays button (33, 56, 131×24, r=6)
     Rectangle {
         objectName: "displayMirrorBtn"
-        x: 33
+        anchors.left: parent.left; anchors.leftMargin: 33
         y: 56
         width: 131
         height: 24
@@ -59,7 +59,7 @@ Rectangle {
     // Extend Desktop button (33, 89, 136×24, r=6)
     Rectangle {
         objectName: "displayExtendBtn"
-        x: 33
+        anchors.left: parent.left; anchors.leftMargin: 33
         y: 89
         width: 136
         height: 24

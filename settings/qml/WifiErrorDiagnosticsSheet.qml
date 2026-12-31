@@ -37,7 +37,7 @@ Item {
 
     Canvas {
         id: wifiCanvas
-        x: 24; y: 16; width: 64; height: 64
+        anchors.left: parent.left; anchors.leftMargin: 24; y: 16; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
@@ -58,7 +58,7 @@ Item {
     }
 
     Text {
-        x: 106; y: 20; width: 324; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 106; y: 20; width: 324; height: 17
         text: root.titleText
         textFormat: Text.PlainText
         elide: Text.ElideRight
@@ -71,7 +71,7 @@ Item {
     }
 
     Text {
-        x: 106; y: 45; width: 324; height: 32
+        anchors.left: parent.left; anchors.leftMargin: 106; y: 45; width: 324; height: 32
         text: root.descriptionText
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
@@ -85,10 +85,10 @@ Item {
 
     Rectangle {
         objectName: "wifiErrorCancelBtn"
-        x: 214.5; y: 92; width: 70; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 214.5; y: 92; width: 70; height: 24; radius: 6
         color: root.btnFill
         Text {
-            anchors.fill: parent; text: "Cancel"; color: root.inkPrimary
+            anchors.fill: parent; text: qsTr("Cancel"); color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
@@ -100,7 +100,7 @@ Item {
 
     Rectangle {
         objectName: "wifiErrorActionBtn"
-        x: 296.5; y: 92; width: 133.5; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 296.5; y: 92; width: 133.5; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.fill: parent; text: root.actionText; color: root.inkPrimary

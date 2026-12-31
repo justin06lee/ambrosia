@@ -22,6 +22,14 @@ Rectangle {
     }
 
     readonly property var passwordTypes: ["Random", "Memorable", "Letters & Numbers", "Numbers Only"]
+    function typeLabel(t) {
+        if (t === "Random") return qsTr("Random");
+        if (t === "Memorable") return qsTr("Memorable");
+        if (t === "Letters & Numbers") return qsTr("Letters & Numbers");
+        if (t === "Numbers Only") return qsTr("Numbers Only");
+        if (t === "Manual") return qsTr("Manual");
+        return t;
+    }
     property string passwordType: matchNib ? "Manual" : "Random"
     property string suggestion: ""
     property int passwordLength: 12
@@ -73,11 +81,11 @@ Rectangle {
     property var tips: matchNib
         ? ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
         : (suggestion.length === 0
-            ? ["Click the arrow to generate a strong password.", "Longer passwords are harder to guess.", "Mix letters, numbers, and symbols."]
+            ? [qsTr("Click the arrow to generate a strong password."), qsTr("Longer passwords are harder to guess."), qsTr("Mix letters, numbers, and symbols.")]
             : [
-                entropyBits >= 60 ? "Strong password." : (entropyBits >= 40 ? "Fair password — try making it longer." : "Weak password — increase length or change type."),
-                "Length: " + suggestion.length + " characters · ~" + Math.round(entropyBits) + " bits (" + passwordType + ").",
-                "Press Return to use this password."
+                entropyBits >= 60 ? qsTr("Strong password.") : (entropyBits >= 40 ? qsTr("Fair password — try making it longer.") : qsTr("Weak password — increase length or change type.")),
+                qsTr("Length: %1 characters · ~%2 bits (%3).").arg(suggestion.length).arg(Math.round(entropyBits)).arg(root.typeLabel(passwordType)),
+                qsTr("Press Return to use this password.")
               ])
 
     signal regenerateRequested(string kind, int length)
@@ -128,19 +136,19 @@ Rectangle {
 
     // Type row
     Text {
-        x: 10; y: 15; width: 64.5; height: 14
-        text: "Type:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 15; width: 64.5; height: 14
+        text: qsTr("Type:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
         id: typePopupBtn
-        x: 80.5; y: 12; width: 255.5; height: 20; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 80.5; y: 12; width: 255.5; height: 20; radius: 5
         color: root.typeMenuOpen ? (root.dark ? "#444242" : "#dadada") : root.ctrlFill
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
         Accessible.name: qsTr("Password type")
-        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.passwordType; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.typeLabel(root.passwordType); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
         Canvas {
             id: popChev
             anchors.right: parent.right; anchors.rightMargin: 5; y: 4; width: 12; height: 12
@@ -170,17 +178,17 @@ Rectangle {
 
     // Suggestion row (NSComboBox outer border 79.5,39 257.5×22 radius 5)
     Text {
-        x: 10; y: 43; width: 64.5; height: 14
-        text: "Suggestion:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 43; width: 64.5; height: 14
+        text: qsTr("Suggestion:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 79.5; y: 39; width: 257.5; height: 22; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 79.5; y: 39; width: 257.5; height: 22; radius: 5
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             objectName: "pwAssistSuggestionInput"
-            x: 6; y: 0; width: parent.width - 30; height: parent.height
+            anchors.left: parent.left; anchors.leftMargin: 6; anchors.right: parent.right; anchors.rightMargin: 24; y: 0; height: parent.height
             text: root.suggestion; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: TextInput.AlignVCenter
             onTextEdited: {
@@ -209,14 +217,16 @@ Rectangle {
 
     // Length row (small ticked slider 80.5,72 233.5×18 + length)
     Text {
-        x: 10; y: 74; width: 64.5; height: 14
-        text: "Length:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 74; width: 64.5; height: 14
+        text: qsTr("Length:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Item {
         id: lenSlider
-        x: 80.5; y: 72; width: 233.5; height: 18
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        anchors.left: parent.left; anchors.leftMargin: 80.5; y: 72; width: 233.5; height: 18
         readonly property real frac: Math.max(0, Math.min(1, (root.passwordLength - 8) / 23.0))
         Rectangle { x: 0; y: 7; width: parent.width; height: 4; radius: 2; color: root.trackEmpty }
         Rectangle { x: 0; y: 7; width: Math.max(5, lenSlider.frac * (parent.width - 10) + 5); height: 4; radius: 2; color: root.trackFill }
@@ -247,7 +257,7 @@ Rectangle {
         }
     }
     Text {
-        x: 320; y: 74.5; width: 18; height: 13
+        anchors.left: parent.left; anchors.leftMargin: 320; y: 74.5; width: 18; height: 13
         text: String(root.passwordLength); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -255,14 +265,14 @@ Rectangle {
 
     // Quality row + SFEntropyBarView (81, 98.5, 254×21)
     Text {
-        x: 10; y: 102; width: 64.5; height: 14
-        text: "Quality:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 102; width: 64.5; height: 14
+        text: qsTr("Quality:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Canvas {
         id: entropyBar
-        x: 81; y: 98.5; width: 254; height: 21
+        anchors.left: parent.left; anchors.leftMargin: 81; y: 98.5; width: 254; height: 21
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
@@ -344,20 +354,20 @@ Rectangle {
 
     // Tips section
     Text {
-        x: 8; y: 137; width: 28; height: 13
-        text: "Tips:"; color: root.labelInk
+        anchors.left: parent.left; anchors.leftMargin: 8; y: 137; width: 66; height: 13
+        text: qsTr("Tips:"); color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
-        horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: Text.AlignLeft; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 10; y: 155; width: 326; height: 60
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 155; width: 326; height: 60
         color: root.tipsBg; border.width: 1; border.color: root.tipsBorder
         clip: true
         Column {
-            x: 3; y: 2; spacing: 7
+            anchors.left: parent.left; anchors.leftMargin: 3; anchors.right: parent.right; anchors.rightMargin: 3; y: 2; spacing: 7
             Repeater {
                 model: root.tips
-                Text { text: modelData; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; height: 14; verticalAlignment: Text.AlignVCenter }
+                Text { width: parent.width; text: modelData; elide: Text.ElideRight; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; height: 14; verticalAlignment: Text.AlignVCenter }
             }
         }
     }
@@ -374,7 +384,7 @@ Rectangle {
         objectName: "pwAssistTypeMenu"
         visible: root.typeMenuOpen && !root.matchNib
         z: 20
-        x: 80.5; y: 34; width: 255.5
+        anchors.left: parent.left; anchors.leftMargin: 80.5; y: 34; width: 255.5
         height: root.passwordTypes.length * 22 + 8
         radius: 6
         color: root.dark ? "#2c2a2a" : "#ffffff"
@@ -392,15 +402,15 @@ Rectangle {
                     width: parent.width; height: 22; radius: 4
                     color: root.typeMenuIndex === index ? (root.dark ? "#0d7eff" : "#007aff") : "transparent"
                     Text {
-                        x: 6; width: 12; height: parent.height
+                        anchors.left: parent.left; anchors.leftMargin: 6; width: 12; height: parent.height
                         text: root.passwordType === modelData ? "✓" : ""
                         color: root.typeMenuIndex === index ? "#ffffff" : root.labelInk
                         font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        x: 20; width: parent.width - 26; height: parent.height
-                        text: modelData
+                        anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 6; height: parent.height
+                        text: root.typeLabel(modelData)
                         color: root.typeMenuIndex === index ? "#ffffff" : root.labelInk
                         font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter
                         renderType: Text.NativeRendering

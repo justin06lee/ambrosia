@@ -44,14 +44,14 @@ Item {
     // Left update emblem host (matches nib NSImageView at 20, 20, 64x64)
     Item {
         id: badgeHost
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 20
         width: 64
         height: 64
     }
 
     Text {
-        x: 112
+        anchors.left: parent.left; anchors.leftMargin: 112
         y: 20
         width: 348
         height: 16
@@ -66,7 +66,7 @@ Item {
     }
 
     Text {
-        x: 112
+        anchors.left: parent.left; anchors.leftMargin: 112
         y: 56
         width: 348
         height: 31
@@ -80,7 +80,7 @@ Item {
     }
 
     Rectangle {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 107
         width: 24
         height: 24
@@ -105,7 +105,7 @@ Item {
     }
 
     Rectangle {
-        x: 295
+        anchors.left: parent.left; anchors.leftMargin: 295
         y: 107
         width: 76.5
         height: 24
@@ -130,7 +130,7 @@ Item {
     }
 
     Rectangle {
-        x: 383.5
+        anchors.left: parent.left; anchors.leftMargin: 383.5
         y: 107
         width: 76.5
         height: 24

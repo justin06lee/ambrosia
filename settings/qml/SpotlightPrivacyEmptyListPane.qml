@@ -28,7 +28,7 @@ Rectangle {
         clip: true
 
         Column {
-            x: 1
+            anchors.left: parent.left; anchors.leftMargin: 1
             y: 1
             width: parent.width - 2
 
@@ -47,7 +47,7 @@ Rectangle {
 
                     Text {
                         visible: index < root.locations.length
-                        x: 8
+                        anchors.left: parent.left; anchors.leftMargin: 8
                         width: parent.width - 16
                         elide: Text.ElideMiddle
                         anchors.verticalCenter: parent.verticalCenter

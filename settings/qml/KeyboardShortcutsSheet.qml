@@ -77,7 +77,7 @@ Sheet {
     onAccepted: close()
 
     side: Column {
-        x: 10
+        anchors.left: parent.left; anchors.leftMargin: 10
         y: 10
         width: parent.width - 20
         spacing: 2
@@ -93,7 +93,7 @@ Sheet {
                 color: chosen ? Look.accentBlue : "transparent"
 
                 Label {
-                    x: 10
+                    anchors.left: parent.left; anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 16
                     elide: Text.ElideRight

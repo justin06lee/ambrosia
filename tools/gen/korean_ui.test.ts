@@ -1245,4 +1245,52 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(violations).toEqual([]);
     });
+
+    test("Round AHI: Settings Sheet/RadioRow/UsersPage and secondary sheets/panes use RTL-safe anchors and localized qsTr labels", () => {
+        const sheetQml = readFileSync(join(ROOT, "settings/qml/Sheet.qml"), "utf8");
+        expect(sheetQml).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        expect(sheetQml).toContain("x: Theme.isRtl ? (sheet.width - Look.sidebarInset - Look.sidebarWidth) : Look.sidebarInset");
+        expect(sheetQml).toContain("anchors.right: body.right");
+        expect(sheetQml).toContain("anchors.leftMargin: sheet.pageX");
+
+        const radioQml = readFileSync(join(ROOT, "settings/qml/RadioRow.qml"), "utf8");
+        expect(radioQml).toContain("anchors.leftMargin: 21");
+        expect(radioQml).not.toMatch(/^\s*x:\s*21\b/m);
+
+        const usersQml = readFileSync(join(ROOT, "settings/qml/UsersPage.qml"), "utf8");
+        expect(usersQml).not.toMatch(/^\s*x:\s*50\b/m);
+        expect(usersQml).not.toContain("x: groupRow.width - Look.boxPadding");
+
+        const wifiOther = readFileSync(join(ROOT, "settings/qml/WiFiOtherSheet.qml"), "utf8");
+        expect(wifiOther).toContain("anchors.leftMargin: 11");
+        expect(wifiOther).toContain("anchors.leftMargin: 48");
+        expect(wifiOther).not.toContain("width: parent.width - x - 20");
+
+        const addLang = readFileSync(join(ROOT, "settings/qml/AddPreferredLanguageSheet.qml"), "utf8");
+        expect(addLang).toContain('qsTr("Select a preferred language to add")');
+        expect(addLang).toContain('qsTr("Search")');
+        expect(addLang).not.toMatch(/^\s*x:\s*(?:20|44|334|343|425)\b/m);
+
+        const voice = readFileSync(join(ROOT, "settings/qml/AccessibilityVoiceSettingsSheet.qml"), "utf8");
+        expect(voice).toContain('qsTr("Voice:")');
+        expect(voice).toContain('qsTr("Use custom rate")');
+        expect(voice).toContain('qsTr("Use custom volume")');
+        expect(voice).toContain('qsTr("Slow")');
+        expect(voice).toContain('qsTr("Fast")');
+
+        const pw = readFileSync(join(ROOT, "settings/qml/PasswordAssistantPane.qml"), "utf8");
+        expect(pw).toContain('qsTr("Type:")');
+        expect(pw).toContain('qsTr("Suggestion:")');
+        expect(pw).toContain('qsTr("Quality:")');
+        expect(pw).toContain('qsTr("Tips:")');
+
+        const ipPane = readFileSync(join(ROOT, "settings/qml/AddPrinterIpPane.qml"), "utf8");
+        expect(ipPane).toContain('qsTr("Address:")');
+        expect(ipPane).toContain('qsTr("Protocol:")');
+        expect(ipPane).toContain('qsTr("Queue:")');
+
+        const panes = readFileSync(join(ROOT, "settings/qml/Panes.qml"), "utf8");
+        expect(panes).toContain('qsTr("Apple Account")');
+        expect(panes).toContain('qsTr("Controls")');
+    });
 });

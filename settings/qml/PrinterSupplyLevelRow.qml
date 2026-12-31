@@ -25,7 +25,7 @@ Rectangle {
     readonly property color labelInk: dark ? "#ffffff" : "#000000"
 
     Text {
-        x: 16; y: root.statusOnly ? 4 : 2; width: Math.max(80, root.width - 218); height: 16
+        anchors.left: parent.left; anchors.leftMargin: 16; y: root.statusOnly ? 4 : 2; width: Math.max(80, root.width - 218); height: 16
         text: root.supplyName
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
         elide: Text.ElideRight
@@ -74,7 +74,7 @@ Rectangle {
         border.color: root.dark ? "#3e3e40" : "#cccccc"
         clip: true
         Rectangle {
-            x: 1; y: 1; height: 14; radius: 3
+            anchors.left: parent.left; anchors.leftMargin: 1; y: 1; height: 14; radius: 3
             width: Math.max(0, Math.min(158, 158 * root.level))
             color: root.supplyColor
         }

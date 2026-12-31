@@ -49,7 +49,8 @@ Page {
                     source: row.modelData.icon
                 }
                 Column {
-                    x: 50
+                    anchors.left: parent.left
+                    anchors.leftMargin: 50
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Label { text: page.nameOf(row.modelData) }
@@ -86,7 +87,8 @@ Page {
                 source: ""
             }
             Column {
-                x: 50
+                anchors.left: parent.left
+                anchors.leftMargin: 50
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Label { text: qsTr("Guest User") }
@@ -113,7 +115,8 @@ Page {
                     tint: "gray"
                 }
                 Column {
-                    x: 50
+                    anchors.left: parent.left
+                    anchors.leftMargin: 50
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Label { text: groupRow.modelData.name }
@@ -125,7 +128,8 @@ Page {
                     }
                 }
                 InfoButton {
-                    x: groupRow.width - Look.boxPadding - width - 2
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding + 2
                     y: 11.5
                     onClicked: {
                         page.shownGroupName = groupRow.modelData.name;

@@ -34,7 +34,7 @@ Item {
     // Vector Bluetooth squircle icon (x:26 y:24 w:52 h:52)
     Canvas {
         id: btIcon
-        x: 26
+        anchors.left: parent.left; anchors.leftMargin: 26
         y: 24
         width: 52
         height: 52
@@ -79,9 +79,9 @@ Item {
     }
 
     Text {
-        x: 92
+        anchors.left: parent.left; anchors.leftMargin: 92
         y: 20
-        text: "Bluetooth Hardware is Off"
+        text: qsTr("Bluetooth Hardware is Off")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -89,11 +89,11 @@ Item {
     }
 
     Text {
-        x: 92
+        anchors.left: parent.left; anchors.leftMargin: 92
         y: 44
         width: 360
         wrapMode: Text.WordWrap
-        text: "In order to use this application, the Bluetooth hardware must be on.\nDo you want to turn it on?"
+        text: qsTr("In order to use this application, the Bluetooth hardware must be on.\nDo you want to turn it on?")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -103,7 +103,7 @@ Item {
     // Leave Bluetooth Off (x:152 y:90 w:152 h:24)
     Rectangle {
         objectName: "btLeaveOffBtn"
-        x: 152
+        anchors.left: parent.left; anchors.leftMargin: 152
         y: 90
         width: 152
         height: 24
@@ -111,7 +111,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Leave Bluetooth Off"
+            text: qsTr("Leave Bluetooth Off")
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -128,7 +128,7 @@ Item {
     // Turn Bluetooth On (x:316 y:90 w:145 h:24)
     Rectangle {
         objectName: "btTurnOnBtn"
-        x: 316
+        anchors.left: parent.left; anchors.leftMargin: 316
         y: 90
         width: 145
         height: 24
@@ -136,7 +136,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Turn Bluetooth On"
+            text: qsTr("Turn Bluetooth On")
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13

@@ -19,7 +19,7 @@ Item {
     property string verificationCode: "123456"
     property bool ignoreDevice: false
     property string ignoreLabel: "Ignore this device"
-    property string cancelText: "Cancel"
+    property string cancelText: qsTr("Cancel")
     property string connectText: "Connect"
 
     signal cancelled()
@@ -47,7 +47,7 @@ Item {
 
     // Original Ambrosia 64x64 Bluetooth app icon
     Canvas {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 20
         width: 64
         height: 64
@@ -92,7 +92,7 @@ Item {
     }
 
     Text {
-        x: 90
+        anchors.left: parent.left; anchors.leftMargin: 90
         y: 20
         width: 173
         height: 16
@@ -105,7 +105,7 @@ Item {
     }
 
     Text {
-        x: 267
+        anchors.left: parent.left; anchors.leftMargin: 267
         y: 20
         width: 228
         height: 16
@@ -118,7 +118,7 @@ Item {
     }
 
     Text {
-        x: 90
+        anchors.left: parent.left; anchors.leftMargin: 90
         y: 44
         width: 407
         height: 84
@@ -132,7 +132,7 @@ Item {
     }
 
     Text {
-        x: 180
+        anchors.left: parent.left; anchors.leftMargin: 180
         y: 136
         width: 155
         height: 43
@@ -146,7 +146,7 @@ Item {
 
     // Ignore this device checkbox (x=20, y=191, 16x16 box + label)
     Item {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 191
         width: 140
         height: 16
@@ -180,7 +180,7 @@ Item {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left; anchors.leftMargin: 22
             y: 0
             height: 16
             text: root.ignoreLabel
@@ -197,7 +197,7 @@ Item {
     }
 
     Rectangle {
-        x: 329
+        anchors.left: parent.left; anchors.leftMargin: 329
         y: 187
         width: 77
         height: 24
@@ -220,7 +220,7 @@ Item {
     }
 
     Rectangle {
-        x: 418
+        anchors.left: parent.left; anchors.leftMargin: 418
         y: 187
         width: 77
         height: 24

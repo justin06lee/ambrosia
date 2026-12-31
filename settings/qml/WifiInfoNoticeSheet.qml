@@ -35,7 +35,7 @@ Item {
 
     Canvas {
         id: wifiCanvas
-        x: 24; y: 16; width: 64; height: 64
+        anchors.left: parent.left; anchors.leftMargin: 24; y: 16; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
@@ -56,7 +56,7 @@ Item {
     }
 
     Text {
-        x: 106; y: 20; width: 324; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 106; y: 20; width: 324; height: 17
         text: root.titleText
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -65,7 +65,7 @@ Item {
     }
 
     Text {
-        x: 106; y: 45; width: 324; height: root.matchNib ? 14 : 40
+        anchors.left: parent.left; anchors.leftMargin: 106; y: 45; width: 324; height: root.matchNib ? 14 : 40
         text: root.descriptionText
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 11
@@ -75,10 +75,10 @@ Item {
     }
 
     Rectangle {
-        x: 360; y: 92; width: 70; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 360; y: 92; width: 70; height: 24; radius: 6
         color: root.btnFill
         Text {
-            anchors.fill: parent; text: "OK"; color: root.inkPrimary
+            anchors.fill: parent; text: qsTr("OK"); color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter

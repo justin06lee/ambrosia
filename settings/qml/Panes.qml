@@ -125,13 +125,13 @@ QtObject {
     // A pane the app doesn't list: the controls, side by side with System
     // Settings' (--pane controls).
     readonly property var hidden: [
-        { id: "appleaccount", name: "Apple Account", glyph: "users", tint: "blue", page: "appleaccount",
+        { id: "appleaccount", name: qsTr("Apple Account"), glyph: "users", tint: "blue", page: "appleaccount",
           keywords: ["icloud", "apple id", "apple account", "mail", "calendar", "contacts", "drive", "photos", "notes", "reminders"] },
-        { id: "controls", name: "Controls", glyph: "general", tint: "gray", page: "controls" },
-        { id: "network-service", name: "Network", glyph: "network", tint: "blue", page: "service", parent: "network" },
-        { id: "network-vpn", name: "VPN", glyph: "network", tint: "blue", page: "vpn", parent: "network" },
-        { id: "privacy-apps", name: "Privacy & Security", glyph: "privacy", tint: "blue", page: "privacyapps", parent: "privacy" },
-        { id: "accessibility-options", name: "Accessibility", glyph: "accessibility", tint: "blue", page: "accessibilityoptions", parent: "accessibility" },
+        { id: "controls", name: qsTr("Controls"), glyph: "general", tint: "gray", page: "controls" },
+        { id: "network-service", name: qsTr("Network"), glyph: "network", tint: "blue", page: "service", parent: "network" },
+        { id: "network-vpn", name: qsTr("VPN"), glyph: "network", tint: "blue", page: "vpn", parent: "network" },
+        { id: "privacy-apps", name: qsTr("Privacy & Security"), glyph: "privacy", tint: "blue", page: "privacyapps", parent: "privacy" },
+        { id: "accessibility-options", name: qsTr("Accessibility"), glyph: "accessibility", tint: "blue", page: "accessibilityoptions", parent: "accessibility" },
     ]
 
     function available(pane) {

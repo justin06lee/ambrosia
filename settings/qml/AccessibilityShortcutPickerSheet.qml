@@ -40,11 +40,11 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 20
         height: 16
         verticalAlignment: Text.AlignVCenter
-        text: "Select a Shortcut to run:"
+        text: qsTr("Select a Shortcut to run:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -53,7 +53,7 @@ Item {
     }
 
     ListView {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 44
         width: 460
         height: 259
@@ -66,7 +66,7 @@ Item {
             radius: 5
             color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
             Text {
-                x: 8
+                anchors.left: parent.left; anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData
                 font.family: Theme.uiFont
@@ -84,7 +84,7 @@ Item {
 
     Rectangle {
         objectName: "a11yShortcutCancelBtn"
-        x: 336
+        anchors.left: parent.left; anchors.leftMargin: 336
         y: 323
         width: 66
         height: 24
@@ -92,7 +92,7 @@ Item {
         color: cancelMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -108,7 +108,7 @@ Item {
 
     Rectangle {
         objectName: "a11yShortcutOkBtn"
-        x: 414
+        anchors.left: parent.left; anchors.leftMargin: 414
         y: 323
         width: 66
         height: 24
@@ -116,7 +116,7 @@ Item {
         color: okMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "OK"
+            text: qsTr("OK")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })

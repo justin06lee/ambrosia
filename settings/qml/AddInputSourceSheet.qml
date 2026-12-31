@@ -64,9 +64,9 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 17
-        text: "Browse using language and select an input source to add"
+        text: qsTr("Browse using language and select an input source to add")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -78,7 +78,7 @@ Item {
 
     // Left language list well (x:20 y:40 w:183 h:296)
     Rectangle {
-        x: 20
+        anchors.left: parent.left; anchors.leftMargin: 20
         y: 40
         width: 183
         height: 296
@@ -104,7 +104,7 @@ Item {
                 readonly property bool selected: root.selectedItem !== null && root.selectedItem.value === modelData.value
                 color: selected ? Theme.accent.bg : "transparent"
                 Text {
-                    x: 8
+                    anchors.left: parent.left; anchors.leftMargin: 8
                     width: parent.width - 16
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.text ?? ""
@@ -133,7 +133,7 @@ Item {
     // Right preview area showing selected layout details when populated
     Column {
         visible: root.selectedItem !== null
-        x: 222
+        anchors.left: parent.left; anchors.leftMargin: 222
         y: 56
         width: 270
         spacing: 6
@@ -152,7 +152,7 @@ Item {
         }
         Text {
             width: parent.width
-            text: root.selectedItem ? ("Layout code: " + String(root.selectedItem.value || "")) : ""
+            text: root.selectedItem ? qsTr("Layout code: %1").arg(String(root.selectedItem.value || "")) : ""
             textFormat: Text.PlainText
             color: root.placeholderColor
             font.family: Theme.uiFont
@@ -164,13 +164,13 @@ Item {
     }
 
     // Right preview top horizontal groove (x:210 y:40 w:293 h:2)
-    Rectangle { x: 210; y: 40.0; width: 293; height: 0.5; color: root.grooveEdge }
-    Rectangle { x: 210; y: 40.5; width: 293; height: 1.0; color: root.grooveMid }
-    Rectangle { x: 210; y: 41.5; width: 293; height: 0.5; color: root.grooveEdge }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 210; y: 40.0; width: 293; height: 0.5; color: root.grooveEdge }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 210; y: 40.5; width: 293; height: 1.0; color: root.grooveMid }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 210; y: 41.5; width: 293; height: 0.5; color: root.grooveEdge }
 
     // Bottom-left Search field (x:19 y:347 w:185 h:26 r:13)
     Rectangle {
-        x: 19
+        anchors.left: parent.left; anchors.leftMargin: 19
         y: 347
         width: 185
         height: 26
@@ -181,7 +181,7 @@ Item {
 
         Canvas {
             id: searchGlyph
-            x: 8
+            anchors.left: parent.left; anchors.leftMargin: 8
             y: 6
             width: 14
             height: 14
@@ -203,10 +203,10 @@ Item {
         }
 
         Text {
-            x: 24
+            anchors.left: parent.left; anchors.leftMargin: 24
             anchors.verticalCenter: parent.verticalCenter
             visible: root.searchQuery.length === 0
-            text: "Search"
+            text: qsTr("Search")
             color: root.placeholderColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -234,7 +234,7 @@ Item {
     // Cancel button (x:351 y:348 w:70 h:24)
     Rectangle {
         objectName: "inputSourceCancelBtn"
-        x: 351
+        anchors.left: parent.left; anchors.leftMargin: 351
         y: 348
         width: 70
         height: 24
@@ -243,7 +243,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -261,7 +261,7 @@ Item {
     // Add button (x:433 y:348 w:70 h:24)
     Rectangle {
         objectName: "inputSourceAddBtn"
-        x: 433
+        anchors.left: parent.left; anchors.leftMargin: 433
         y: 348
         width: 70
         height: 24
@@ -271,7 +271,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Add"
+            text: qsTr("Add")
             color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13

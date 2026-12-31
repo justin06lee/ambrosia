@@ -96,20 +96,20 @@ Sheet {
 
                 Glyph {
                     visible: entry.modelData.secure
-                    x: 10
+                    anchors.left: parent.left; anchors.leftMargin: 10
                     y: 5.5
                     name: "lock"
                     size: 13
                 }
                 Label {
-                    x: 31
+                    anchors.left: parent.left; anchors.leftMargin: 31
                     width: 192 - x - 6
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: entry.modelData.ssid
                 }
                 Label {
-                    x: 204
+                    anchors.left: parent.left; anchors.leftMargin: 204
                     width: 386 - x - 6
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
@@ -123,7 +123,7 @@ Sheet {
                 }
                 Glyph {
                     id: moreButton
-                    x: 408.25 - size / 2
+                    anchors.left: parent.left; anchors.leftMargin: 408.25 - size / 2
                     anchors.verticalCenter: parent.verticalCenter
                     name: "more"
                     size: 13.4

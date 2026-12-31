@@ -19,7 +19,7 @@ Item {
     }
 
     Rectangle {
-        x: 12
+        anchors.left: parent.left; anchors.leftMargin: 12
         y: 0
         width: 456
         height: 0.5
@@ -27,7 +27,7 @@ Item {
     }
 
     Rectangle {
-        x: 283.5
+        anchors.left: parent.left; anchors.leftMargin: 283.5
         y: 9
         width: 176.5
         height: 24

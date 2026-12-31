@@ -59,9 +59,10 @@ Item {
 
     // Voice popup row
     Text {
-        x: 45
+        anchors.left: parent.left
+        anchors.leftMargin: 45
         y: 23
-        text: "Voice:"
+        text: qsTr("Voice:")
         color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -70,7 +71,8 @@ Item {
     }
 
     Rectangle {
-        x: 87.5
+        anchors.left: parent.left
+        anchors.leftMargin: 87.5
         y: 19
         width: 202
         height: 24
@@ -80,9 +82,13 @@ Item {
             : (popArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill)
 
         Text {
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: popChevron.left
+            anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
-            text: root.selectedVoice
+            text: root.selectedVoice === "Use System Voice" ? qsTr("Use System Voice") : root.selectedVoice
+            elide: Text.ElideRight
             color: !root.voiceEnabled ? root.disabledInk : root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -127,7 +133,8 @@ Item {
 
     // Use custom rate checkbox (x:45 y:63 w:16 h:16)
     Rectangle {
-        x: 45
+        anchors.left: parent.left
+        anchors.leftMargin: 45
         y: 63
         width: 16
         height: 16
@@ -162,9 +169,10 @@ Item {
     }
 
     Text {
-        x: 67
+        anchors.left: parent.left
+        anchors.leftMargin: 67
         y: 64
-        text: "Use custom rate"
+        text: qsTr("Use custom rate")
         color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -173,65 +181,77 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: root.customRate = !root.customRate }
     }
 
-    // Rate slider (x:87.5 y:95 w:202 h:6, 5 ticks)
-    Rectangle {
-        x: 87.5
-        y: 95
+    // Rate slider (x:87.5 y:95 w:202 h:6, 5 ticks; physical LTR min->max)
+    Item {
+        id: rateSliderBox
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        anchors.left: parent.left
+        anchors.leftMargin: 87.5
+        y: 88
         width: 202
-        height: 6
-        radius: 3
-        color: root.trackFill
+        height: 36
 
         Rectangle {
             x: 0
-            y: 0
-            width: Math.max(6, Math.round(root.speechRate * parent.width))
+            y: 7
+            width: 202
             height: 6
             radius: 3
-            color: root.trackActive
-        }
-    }
+            color: root.trackFill
 
-    Repeater {
-        model: 5
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(6, Math.round(root.speechRate * parent.width))
+                height: 6
+                radius: 3
+                color: root.trackActive
+            }
+        }
+
+        Repeater {
+            model: 5
+            Rectangle {
+                x: 9 + index * 45.5
+                y: 16
+                width: 2
+                height: 2
+                radius: 1
+                color: root.tickColor
+            }
+        }
+
         Rectangle {
-            x: 96.5 + index * 45.5
-            y: 104
-            width: 2
-            height: 2
-            radius: 1
-            color: root.tickColor
+            x: root.speechRate * 182
+            y: 2
+            width: 20
+            height: 16
+            radius: 8
+            color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#eaeaea"
         }
-    }
 
-    Rectangle {
-        x: 87.5 + root.speechRate * 182
-        y: 90
-        width: 20
-        height: 16
-        radius: 8
-        color: "#ffffff"
-        border.width: root.dark ? 0 : 0.5
-        border.color: "#eaeaea"
-    }
+        MouseArea {
+            objectName: "a11yVoiceRateSlider"
+            x: 0
+            y: 0
+            width: 202
+            height: 20
+            onPressed: function(m) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
+            onPositionChanged: function(m) { if (pressed) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) } }
+        }
 
-    MouseArea {
-        objectName: "a11yVoiceRateSlider"
-        x: 87.5
-        y: 88
-        width: 202
-        height: 20
-        onPressed: function(m) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
-        onPositionChanged: function(m) { if (pressed) { root.customRate = true; root.speechRate = Math.max(0, Math.min(1, m.x / width)) } }
+        Text { anchors.left: parent.left; y: 21; text: qsTr("Slow"); color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 21; text: qsTr("Normal"); color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { anchors.right: parent.right; y: 21; text: qsTr("Fast"); color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
     }
-
-    Text { x: 85; y: 109; text: "Slow"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
-    Text { x: 171; y: 109; text: "Normal"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
-    Text { x: 272; y: 109; text: "Fast"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
 
     // Use custom volume checkbox (x:45 y:136 w:16 h:16)
     Rectangle {
-        x: 45
+        anchors.left: parent.left
+        anchors.leftMargin: 45
         y: 136
         width: 16
         height: 16
@@ -266,9 +286,10 @@ Item {
     }
 
     Text {
-        x: 67
+        anchors.left: parent.left
+        anchors.leftMargin: 67
         y: 137
-        text: "Use custom volume"
+        text: qsTr("Use custom volume")
         color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -277,94 +298,107 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: root.customVolume = !root.customVolume }
     }
 
-    // Volume slider (x:87.5 y:174 w:202 h:6, 10 ticks)
-    Rectangle {
-        x: 87.5
-        y: 174
+    // Volume slider (x:87.5 y:174 w:202 h:6, 10 ticks; physical LTR min->max)
+    Item {
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        anchors.left: parent.left
+        anchors.leftMargin: 87.5
+        y: 167
         width: 202
-        height: 6
-        radius: 3
-        color: root.trackFill
+        height: 22
 
         Rectangle {
             x: 0
-            y: 0
-            width: Math.max(6, Math.round(root.speechVolume * parent.width))
+            y: 7
+            width: 202
             height: 6
             radius: 3
-            color: root.trackActive
-        }
-    }
+            color: root.trackFill
 
-    Repeater {
-        model: 10
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(6, Math.round(root.speechVolume * parent.width))
+                height: 6
+                radius: 3
+                color: root.trackActive
+            }
+        }
+
+        Repeater {
+            model: 10
+            Rectangle {
+                x: 9 + index * 20.2
+                y: 16
+                width: 2
+                height: 2
+                radius: 1
+                color: root.tickColor
+            }
+        }
+
         Rectangle {
-            x: 96.5 + index * 20.2
-            y: 183
-            width: 2
-            height: 2
-            radius: 1
-            color: root.tickColor
+            x: root.speechVolume * 182
+            y: 2
+            width: 20
+            height: 16
+            radius: 8
+            color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#eaeaea"
         }
-    }
 
-    Rectangle {
-        x: 87.5 + root.speechVolume * 182
-        y: 169
-        width: 20
-        height: 16
-        radius: 8
-        color: "#ffffff"
-        border.width: root.dark ? 0 : 0.5
-        border.color: "#eaeaea"
-    }
-
-    MouseArea {
-        objectName: "a11yVoiceVolumeSlider"
-        x: 87.5
-        y: 167
-        width: 202
-        height: 20
-        onPressed: function(m) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) }
-        onPositionChanged: function(m) { if (pressed) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) } }
+        MouseArea {
+            objectName: "a11yVoiceVolumeSlider"
+            x: 0
+            y: 0
+            width: 202
+            height: 20
+            onPressed: function(m) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) }
+            onPositionChanged: function(m) { if (pressed) { root.customVolume = true; root.speechVolume = Math.max(0, Math.min(1, m.x / width)) } }
+        }
     }
 
     // Play button (x:20 y:205 w:72 h:24)
     Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 205
         width: 72
         height: 24
         radius: 6
         color: playArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "Play"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: qsTr("Play"); color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: playArea; objectName: "a11yVoicePlayBtn"; anchors.fill: parent; onClicked: root.playRequested() }
     }
 
     // Cancel button (x:203 y:205 w:72 h:24)
     Rectangle {
-        x: 203
+        anchors.left: parent.left
+        anchors.leftMargin: 203
         y: 205
         width: 72
         height: 24
         radius: 6
         color: cancelArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: qsTr("Cancel"); color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: cancelArea; objectName: "a11yVoiceCancelBtn"; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
     // OK button (x:287 y:205 w:72 h:24)
     Rectangle {
-        x: 287
+        anchors.left: parent.left
+        anchors.leftMargin: 287
         y: 205
         width: 72
         height: 24
         radius: 6
         color: okArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: qsTr("OK"); color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: okArea; objectName: "a11yVoiceOkBtn"; anchors.fill: parent; onClicked: root.accepted() }
     }
 }

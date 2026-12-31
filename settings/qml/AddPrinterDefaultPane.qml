@@ -61,7 +61,7 @@ Rectangle {
 
     // Search capsule (1pt outside 24, 20, 438x24 -> 23, 19, 440x26, radius 13)
     Rectangle {
-        x: 23
+        anchors.left: parent.left; anchors.leftMargin: 23
         y: 19
         width: 440
         height: 26
@@ -72,7 +72,7 @@ Rectangle {
 
         Canvas {
             id: mag
-            x: 8
+            anchors.left: parent.left; anchors.leftMargin: 8
             y: 6
             width: 14
             height: 14
@@ -97,9 +97,9 @@ Rectangle {
 
         Text {
             visible: root.searchQuery.length === 0
-            x: 25
+            anchors.left: parent.left; anchors.leftMargin: 25
             anchors.verticalCenter: parent.verticalCenter
-            text: "Search"
+            text: qsTr("Search")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.placeholderText
@@ -108,7 +108,7 @@ Rectangle {
         TextInput {
             id: searchInput
             objectName: "addPrinterDefaultSearch"
-            x: 25
+            anchors.left: parent.left; anchors.leftMargin: 25
             y: 4
             width: 405
             height: 18
@@ -124,7 +124,7 @@ Rectangle {
 
     // Printer table (24, 52, 438x196)
     Rectangle {
-        x: 24
+        anchors.left: parent.left; anchors.leftMargin: 24
         y: 52
         width: 438
         height: 196
@@ -134,38 +134,38 @@ Rectangle {
 
         // Table header (25, 53, 436x28)
         Rectangle {
-            x: 1
+            anchors.left: parent.left; anchors.leftMargin: 1
             y: 1
             width: 436
             height: 28
             color: root.headerBg
 
             Text {
-                x: 10
+                anchors.left: parent.left; anchors.leftMargin: 10
                 y: 7
-                text: "Name"
+                text: qsTr("Name")
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: root.labelText
             }
-            Rectangle { x: 300; y: 6; width: 1; height: 16; color: root.headerDiv }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 300; y: 6; width: 1; height: 16; color: root.headerDiv }
             Text {
-                x: 307
+                anchors.left: parent.left; anchors.leftMargin: 307
                 y: 7
-                text: "Kind"
+                text: qsTr("Kind")
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 color: root.labelText
             }
-            Rectangle { x: 407; y: 6; width: 1; height: 16; color: root.headerDiv }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 407; y: 6; width: 1; height: 16; color: root.headerDiv }
             Rectangle { x: 0; y: 27; width: 436; height: 1; color: root.headerLine }
         }
 
         // Subtle 0.5pt hairline under header at y=81.0
         Rectangle {
-            x: 1
+            anchors.left: parent.left; anchors.leftMargin: 1
             y: 29
             width: 436
             height: 0.5
@@ -174,7 +174,7 @@ Rectangle {
 
         // Striped 16pt rows (25, 81, 436x166)
         Item {
-            x: 1
+            anchors.left: parent.left; anchors.leftMargin: 1
             y: 29.5
             width: 436
             height: 165.5
@@ -200,7 +200,7 @@ Rectangle {
                     height: 16
                     color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                     Text {
-                        x: 10
+                        anchors.left: parent.left; anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.name || ""
                         font.family: Theme.uiFont
@@ -208,7 +208,7 @@ Rectangle {
                         color: index === root.selectedIndex ? "#ffffff" : root.labelText
                     }
                     Text {
-                        x: 307
+                        anchors.left: parent.left; anchors.leftMargin: 307
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.kind || ""
                         font.family: Theme.uiFont
@@ -223,7 +223,7 @@ Rectangle {
 
     // PrinterInspector NSBox card (24, 256, 438x124, r=10)
     Rectangle {
-        x: 24
+        anchors.left: parent.left; anchors.leftMargin: 24
         y: 256
         width: 438
         height: 124
@@ -231,14 +231,14 @@ Rectangle {
         color: root.cardFill
 
         Text {
-            x: 16; y: 17; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 17; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Name:"
+            text: qsTr("Name:")
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 12; width: 342; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 81; y: 12; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.cardFieldBorder
             TextInput {
@@ -253,14 +253,14 @@ Rectangle {
         }
 
         Text {
-            x: 16; y: 49; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 49; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Location:"
+            text: qsTr("Location:")
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 44; width: 342; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 81; y: 44; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.cardFieldBorder
             TextInput {
@@ -275,25 +275,25 @@ Rectangle {
         }
 
         Text {
-            x: 16; y: 79; width: 60
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 79; width: 60
             horizontalAlignment: Text.AlignRight
-            text: "Use:"
+            text: qsTr("Use:")
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.labelText
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 83; y: 76; width: 338; height: 24; radius: 7
             color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
 
             Text {
-                x: 10; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                 text: root.driverName
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: root.inspectorEnabled ? root.popupText : root.disPopupText
             }
             Canvas {
                 id: useChev
-                x: 319; y: 5; width: 14; height: 14
+                anchors.left: parent.left; anchors.leftMargin: 319; y: 5; width: 14; height: 14
                 onPaint: {
                     var ctx = getContext("2d")
                     if (!ctx) return

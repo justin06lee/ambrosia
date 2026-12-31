@@ -23,7 +23,7 @@ Item {
     component UtilityButton: Rectangle {
         property string label: ""
         signal triggered()
-        x: 175; width: 150; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 175; width: 150; height: 24; radius: 6
         color: root.dark ? "#363636" : "#efefef"
         opacity: enabled ? 1.0 : 0.45
 
@@ -46,7 +46,7 @@ Item {
         }
     }
 
-    UtilityButton { objectName: "printerUtilityOpenBtn"; y: 16; label: "Open Printer Utility"; enabled: root.openUtilityEnabled; onTriggered: root.openUtilityClicked() }
-    UtilityButton { objectName: "printerUtilityTestPageBtn"; y: 52; label: "Print Test Page"; onTriggered: root.printTestPageClicked() }
-    UtilityButton { objectName: "printerUtilityCleanBtn"; y: 88; label: "Clean Print Heads"; enabled: root.cleanPrintHeadsEnabled; onTriggered: root.cleanPrintHeadsClicked() }
+    UtilityButton { objectName: "printerUtilityOpenBtn"; y: 16; label: qsTr("Open Printer Utility"); enabled: root.openUtilityEnabled; onTriggered: root.openUtilityClicked() }
+    UtilityButton { objectName: "printerUtilityTestPageBtn"; y: 52; label: qsTr("Print Test Page"); onTriggered: root.printTestPageClicked() }
+    UtilityButton { objectName: "printerUtilityCleanBtn"; y: 88; label: qsTr("Clean Print Heads"); enabled: root.cleanPrintHeadsEnabled; onTriggered: root.cleanPrintHeadsClicked() }
 }

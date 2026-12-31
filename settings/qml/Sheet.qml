@@ -45,6 +45,8 @@ Item {
 
     parent: settings.contentItem
     anchors.fill: parent
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     z: 100 + Math.max(0, settings.sheets.indexOf(sheet))
     visible: opacity > 0
     opacity: open ? 1 : 0
@@ -83,7 +85,7 @@ Item {
             fillRule: ShapePath.OddEvenFill
             PathRectangle { width: sheet.width; height: sheet.height; radius: Look.windowRadius }
             PathRectangle {
-                x: Look.sidebarInset
+                x: Theme.isRtl ? (sheet.width - Look.sidebarInset - Look.sidebarWidth) : Look.sidebarInset
                 y: Look.sidebarInset
                 width: Look.sidebarWidth
                 height: sheet.height - 2 * Look.sidebarInset
@@ -92,8 +94,9 @@ Item {
         }
     }
     MouseArea {
-        x: Look.sidebarInset + Look.sidebarWidth
-        width: parent.width - x
+        anchors.left: parent.left
+        anchors.leftMargin: Look.sidebarInset + Look.sidebarWidth
+        anchors.right: parent.right
         height: parent.height
         acceptedButtons: Qt.AllButtons
         hoverEnabled: true
@@ -139,7 +142,8 @@ Item {
         Rectangle {
             id: sideArea
             visible: sheet.pageX > 0
-            x: Look.sidebarInset
+            anchors.left: parent.left
+            anchors.leftMargin: Look.sidebarInset
             y: Look.sidebarInset
             width: sheet.pageX - Look.sidebarInset
             height: parent.height - 2 * Look.sidebarInset
@@ -154,8 +158,9 @@ Item {
         }
         Flickable {
             id: body
-            x: sheet.pageX
-            width: parent.width - x
+            anchors.left: parent.left
+            anchors.leftMargin: sheet.pageX
+            anchors.right: parent.right
             height: sheet.bodyHeight > 0 ? sheet.bodyHeight
                 : Math.min(contentHeight, sheet.height - Look.toolbar - Look.sheetBelow - panel.foot)
             contentHeight: column.height + sheet.margin + sheet.below
@@ -166,7 +171,8 @@ Item {
             property bool scrolling: false
             Column {
                 id: column
-                x: sheet.margin
+                anchors.left: parent.left
+                anchors.leftMargin: sheet.margin
                 y: sheet.margin
                 width: body.width - 2 * sheet.margin
                 spacing: Look.boxGap
@@ -175,7 +181,8 @@ Item {
         // The overlay scroll bar, while the page moves.
         Rectangle {
             visible: body.interactive
-            x: body.x + body.width - 9
+            anchors.right: body.right
+            anchors.rightMargin: 3
             y: 3 + body.visibleArea.yPosition * (body.height - 6)
             width: 6
             height: body.visibleArea.heightRatio * (body.height - 6)
@@ -187,9 +194,10 @@ Item {
         Rectangle {
             id: rule
             visible: !sheet.chromeless
-            x: sheet.pageX
+            anchors.left: parent.left
+            anchors.leftMargin: sheet.pageX
+            anchors.right: parent.right
             y: body.height
-            width: parent.width - x
             height: 1
             color: Look.sheetRule
         }

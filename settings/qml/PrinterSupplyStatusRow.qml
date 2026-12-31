@@ -23,7 +23,7 @@ Item {
     }
 
     Text {
-        x: 16
+        anchors.left: parent.left; anchors.leftMargin: 16
         y: 4
         width: Math.max(120, root.width - 150)
         height: 16

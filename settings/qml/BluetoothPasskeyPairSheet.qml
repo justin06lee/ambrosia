@@ -35,7 +35,7 @@ Item {
     // Original Ambrosia 64x64 Bluetooth squircle icon (20, 20)
     Canvas {
         id: btIcon
-        x: 20; y: 20; width: 64; height: 64
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d");
             if (!ctx) return;
@@ -65,7 +65,7 @@ Item {
     }
 
     Text {
-        x: 92; y: 20; width: 403; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 92; y: 20; width: 403; height: 17
         text: root.headingText
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.ink
@@ -73,7 +73,7 @@ Item {
     }
 
     Text {
-        x: 92; y: 45; width: 403; height: 28
+        anchors.left: parent.left; anchors.leftMargin: 92; y: 45; width: 403; height: 28
         text: root.explanationText
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.ink
@@ -81,7 +81,7 @@ Item {
     }
 
     Text {
-        x: 185; y: 97; width: 175; height: 52
+        anchors.left: parent.left; anchors.leftMargin: 185; y: 97; width: 175; height: 52
         text: root.passkeyText
         font.family: Theme.uiFont; font.pixelSize: 44
         color: root.pinInk
@@ -91,7 +91,7 @@ Item {
 
     Text {
         visible: root.enteredDigits >= 0
-        x: 92; y: 154; width: 403; height: 18
+        anchors.left: parent.left; anchors.leftMargin: 92; y: 154; width: 403; height: 18
         text: qsTr("Entered %1 of %2 digits").arg(Math.max(0, root.enteredDigits)).arg(root.passkeyText.length)
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.pinInk
@@ -99,9 +99,9 @@ Item {
     }
 
     Rectangle {
-        x: 424; y: 188; width: 71; height: 24; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 424; y: 188; width: 71; height: 24; radius: 6
         color: canMa.pressed ? root.ctrlPress : root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
+        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
         MouseArea { id: canMa; objectName: "btDisplayPasskeyCancelBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 }
