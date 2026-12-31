@@ -114,7 +114,9 @@ Item {
         }
         Rectangle {
             visible: heading.activeFocus && heading.focusReason === Qt.TabFocusReason
-            x: 46; y: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 46
+            y: 6
             width: parent.width - 114
             height: parent.height - 12
             radius: 6
@@ -123,8 +125,10 @@ Item {
             border.color: Theme.accent.bg
         }
         Label {
-            x: 50
+            anchors.left: parent.left
+            anchors.leftMargin: 50
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignLeft
             text: heading.text
             style: Theme.text.headline
             font.pixelSize: 15
@@ -132,7 +136,8 @@ Item {
             color: Look.pageHeading
         }
         Glyph {
-            x: parent.width - 79 - width / 2
+            anchors.right: parent.right
+            anchors.rightMargin: 79 - width / 2
             anchors.verticalCenter: parent.verticalCenter
             name: heading.open ? "chevronDown" : "chevronRight"
             size: 12
@@ -181,7 +186,7 @@ Item {
             width: page.width
             Item { width: 1; height: 39 }
             Heading {
-                text: "Preview"
+                text: qsTr("Preview")
                 open: page.previewOpen
                 onToggled: page.previewOpen = !page.previewOpen
             }
@@ -222,7 +227,7 @@ Item {
             }
             Item { width: 1; height: page.previewOpen ? 37 : 8 }
             Heading {
-                text: "Repertoire"
+                text: qsTr("Repertoire")
                 open: page.repertoireOpen
                 onToggled: page.repertoireOpen = !page.repertoireOpen
             }

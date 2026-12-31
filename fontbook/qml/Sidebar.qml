@@ -171,7 +171,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.verticalCenterOffset: 0.5
                                 elide: Text.ElideRight
-                                text: (row.modelData.collection === undefined && row.modelData.smartId === undefined && !String(row.modelData.key ?? "").startsWith("lang:"))
+                                text: (row.modelData.collection === undefined && row.modelData.smartId === undefined)
                                     ? qsTr(row.modelData.title)
                                     : row.modelData.title
                                 weight: row.chosen ? 700 : 500

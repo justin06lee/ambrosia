@@ -89,7 +89,8 @@ Item {
 
                 Glyph {
                     visible: cell.chosen && !cell.modelData.user
-                    x: parent.width - 19.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7.5
                     y: 8
                     name: "lock"
                     size: 12
@@ -128,7 +129,9 @@ Item {
                 }
                 Rectangle {
                     visible: Boolean(cell.modelData.disabled)
-                    x: 7; y: 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    y: 7
                     width: offBadge.implicitWidth + 10
                     height: 16
                     radius: 8
@@ -136,7 +139,7 @@ Item {
                     Label {
                         id: offBadge
                         anchors.centerIn: parent
-                        text: "Off"
+                        text: qsTr("Off")
                         font.pixelSize: 10
                         weight: 600
                         color: Look.note
@@ -145,7 +148,7 @@ Item {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height - 15.5 - height / 2
-                    text: Book.stylesText(cell.modelData.styles.length)
+                    text: pane.window.formatStyles(cell.modelData.styles.length)
                     style: Theme.text.footnote
                     color: face.focusedSelection && Look.dark ? "#b4c1d0" : Look.note
                 }
