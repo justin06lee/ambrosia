@@ -180,7 +180,7 @@ Item {
         // Row 1: ID3 tag version checkbox + popup
         CheckBoxRow {
             x: 20; y: 24; width: 120
-            label: "ID3 tag version:"
+            label: qsTr("ID3 tag version:")
             checked: sheet.convertVersion
             onToggled: sheet.convertVersion = !sheet.convertVersion
         }
@@ -232,7 +232,7 @@ Item {
         // Row 2: Translate text characters checkbox
         CheckBoxRow {
             x: 20; y: 52; width: 185
-            label: "Translate text characters"
+            label: qsTr("Translate text characters")
             checked: sheet.translateChars
             onToggled: {
                 sheet.translateChars = !sheet.translateChars;
@@ -243,14 +243,14 @@ Item {
         // Radio 1 + caption
         RadioRow {
             x: 36; y: 76; width: 180
-            label: "ASCII to ISO Latin-1"
+            label: qsTr("ASCII to ISO Latin-1")
             checked: sheet.translateMode === 0
             onPicked: { sheet.translateChars = true; sheet.translateMode = 0; }
         }
         Text {
             x: 55; y: 95.5; width: 315
             wrapMode: Text.WordWrap
-            text: "Translates song information from other MP3 applications that do not support ISO Latin-1 characters."
+            text: qsTr("Translates song information from other MP3 applications that do not support ISO Latin-1 characters.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -262,14 +262,14 @@ Item {
         // Radio 2 + caption
         RadioRow {
             x: 36; y: 131; width: 180
-            label: "ISO Latin-1 to ASCII"
+            label: qsTr("ISO Latin-1 to ASCII")
             checked: sheet.translateMode === 1
             onPicked: { sheet.translateChars = true; sheet.translateMode = 1; }
         }
         Text {
             x: 55; y: 150.5; width: 315
             wrapMode: Text.WordWrap
-            text: "Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters."
+            text: qsTr("Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -281,14 +281,14 @@ Item {
         // Radio 3 + caption
         RadioRow {
             x: 36; y: 186; width: 180
-            label: "Reverse Unicode"
+            label: qsTr("Reverse Unicode")
             checked: sheet.translateMode === 2
             onPicked: { sheet.translateChars = true; sheet.translateMode = 2; }
         }
         Text {
             x: 55; y: 205.5; width: 315
             wrapMode: Text.WordWrap
-            text: "Correct song information that may have been stored as Unicode in an incorrect format."
+            text: qsTr("Correct song information that may have been stored as Unicode in an incorrect format.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
@@ -304,7 +304,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
@@ -321,7 +321,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

@@ -316,5 +316,29 @@
         <source>Redo Prevent Editing</source>
         <translation>إعادة منع التحرير</translation>
     </message>
+    <message>
+        <source>Select by font family</source>
+        <translation>التحديد حسب عائلة الخط</translation>
+    </message>
+    <message>
+        <source>Select by font</source>
+        <translation>التحديد حسب الخط</translation>
+    </message>
+    <message>
+        <source>Select by style</source>
+        <translation>التحديد حسب النمط</translation>
+    </message>
+    <message>
+        <source>Select by ruler</source>
+        <translation>التحديد حسب المسطرة</translation>
+    </message>
+    <message>
+        <source>Select within entire document</source>
+        <translation>التحديد ضمن المستند بالكامل</translation>
+    </message>
+    <message>
+        <source>Select within existing selection</source>
+        <translation>التحديد ضمن التحديد الحالي</translation>
+    </message>
 </context>
 </TS>

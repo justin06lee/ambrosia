@@ -222,7 +222,7 @@ Item {
         Text {
             x: 10; y: 19.5; width: 150.5
             horizontalAlignment: Text.AlignRight
-            text: "Disc Burner:"
+            text: qsTr("Disc Burner:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -231,7 +231,7 @@ Item {
         Text {
             visible: sheet.showBurnerStatus
             x: 167; y: 19; width: 297
-            text: "No optical disc burner found"
+            text: qsTr("No optical disc burner found")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             color: Theme.dark ? "#98989d" : "#6e6e73"
             renderType: Text.NativeRendering
@@ -242,7 +242,7 @@ Item {
             x: 10; y: 51.5; width: 150.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Preferred Speed:"
+            text: qsTr("Preferred Speed:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -260,7 +260,7 @@ Item {
             x: 10; y: 90.5; width: 150.5; height: 16
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Disc Format:"
+            text: qsTr("Disc Format:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -268,7 +268,7 @@ Item {
         }
         RadioRow {
             x: 167; y: 90; width: 100
-            label: "Audio CD"
+            label: qsTr("Audio CD")
             checked: sheet.discFormat === 0
             onPicked: sheet.discFormat = 0
         }
@@ -277,7 +277,7 @@ Item {
         Text {
             x: 186; y: 104.5; width: 130; height: 24
             verticalAlignment: Text.AlignVCenter
-            text: "Gap Between Songs:"
+            text: qsTr("Gap Between Songs:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -291,13 +291,13 @@ Item {
         }
         CheckRow {
             x: 187; y: 132; width: 150
-            label: "Use Sound Check"
+            label: qsTr("Use Sound Check")
             checked: sheet.useSoundCheck
             onToggled: sheet.useSoundCheck = !sheet.useSoundCheck
         }
         CheckRow {
             x: 187; y: 156; width: 140
-            label: "Include CD Text"
+            label: qsTr("Include CD Text")
             checked: sheet.includeCDText
             onToggled: sheet.includeCDText = !sheet.includeCDText
         }
@@ -305,20 +305,20 @@ Item {
         // MP3 CD & Data CD or DVD
         RadioRow {
             x: 167; y: 181; width: 100
-            label: "MP3 CD"
+            label: qsTr("MP3 CD")
             checked: sheet.discFormat === 1
             onPicked: sheet.discFormat = 1
         }
         RadioRow {
             x: 167; y: 205; width: 145
-            label: "Data CD or DVD"
+            label: qsTr("Data CD or DVD")
             checked: sheet.discFormat === 2
             onPicked: sheet.discFormat = 2
         }
         Text {
             x: 186; y: 223.5; width: 248
             wrapMode: Text.WordWrap
-            text: "Data discs include all files in the playlist. These discs may not play in some players."
+            text: qsTr("Data discs include all files in the playlist. These discs may not play in some players.")
             font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
             font.variableAxes: ({ opsz: 10 })
             lineHeightMode: Text.FixedHeight
@@ -353,7 +353,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -370,7 +370,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Burn"
+                text: qsTr("Burn")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
@@ -395,7 +395,7 @@ Item {
             Text {
                 anchors.fill: parent; anchors.margins: 10
                 wrapMode: Text.WordWrap
-                text: "Audio CDs play on standard CD players. MP3 CDs hold more songs for MP3-capable players. Data discs back up all files."
+                text: qsTr("Audio CDs play on standard CD players. MP3 CDs hold more songs for MP3-capable players. Data discs back up all files.")
                 font.family: Theme.uiFont; font.pixelSize: 11
                 color: sheet.labelInk
                 renderType: Text.NativeRendering

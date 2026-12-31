@@ -195,5 +195,41 @@
     <message><source>Pencils</source><translation>연필</translation></message>
   <message><source>Spelling and Grammar</source><translation>맞춤법 및 문법</translation></message>
   <message><source>Substitutions</source><translation>대체</translation></message>
+    <message>
+        <source>Families</source>
+        <translation>모음</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>크기</translation>
+    </message>
+    <message>
+        <source>Sizes</source>
+        <translation>크기 목록</translation>
+    </message>
+    <message>
+        <source>Font Actions</source>
+        <translation>서체 동작</translation>
+    </message>
+    <message>
+        <source>Search Fonts</source>
+        <translation>서체 검색</translation>
+    </message>
+    <message>
+        <source>Typefaces</source>
+        <translation>서체</translation>
+    </message>
+    <message>
+        <source>Remove from Favorites</source>
+        <translation>즐겨찾기에서 제거</translation>
+    </message>
+    <message>
+        <source>Add to Favorites</source>
+        <translation>즐겨찾기에 추가</translation>
+    </message>
+    <message>
+        <source>Print Help</source>
+        <translation>프린트 도움말</translation>
+    </message>
 </context>
 </TS>

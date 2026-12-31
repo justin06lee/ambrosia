@@ -15,15 +15,15 @@ Item {
     implicitWidth: 522
     implicitHeight: 230
 
-    property string headingText: "Sign in to Apple Music"
-    property string explanationText: "Enter your Apple Account and password to access your Apple Music library and store purchases."
+    property string headingText: qsTr("Sign in to Apple Music")
+    property string explanationText: qsTr("Enter your Apple Account and password to access your Apple Music library and store purchases.")
     property string errorText: ""
     property string accountText: ""
     onAccountTextChanged: if (acctInput.text !== accountText) acctInput.text = accountText
     property string passwordText: ""
     onPasswordTextChanged: if (storePwInput.text !== passwordText) storePwInput.text = passwordText
     property bool rememberPassword: true
-    property string checkboxLabel: "Remember this password"
+    property string checkboxLabel: qsTr("Remember this password")
     property var onSignIn: null
     property var onCreateAccount: null
     property var onHelp: null
@@ -186,7 +186,7 @@ Item {
         // Apple Account label (x=104, y=97.5) + outer-rim field (103, 114, 191, 26)
         Text {
             x: 104; y: 97.5; width: 189; height: 16
-            text: "Apple Account"
+            text: qsTr("Apple Account")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -218,7 +218,7 @@ Item {
         // Password label (x=313, y=97.5) + outer-rim field (312, 114, 191, 26)
         Text {
             x: 313; y: 97.5; width: 189; height: 16
-            text: "Password"
+            text: qsTr("Password")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -283,7 +283,7 @@ Item {
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: helpA; anchors.fill: parent
-                Accessible.role: Accessible.Button; Accessible.name: "Help"
+                Accessible.role: Accessible.Button; Accessible.name: qsTr("Help")
                 onClicked: { if (sheet.onHelp) sheet.onHelp(); else sheet.helpRequested(); }
             }
         }
@@ -292,10 +292,10 @@ Item {
         Rectangle {
             x: 104; y: 186; width: 58.5; height: 24; radius: 7
             color: otherA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Other"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Other"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: otherA; anchors.fill: parent
-                Accessible.role: Accessible.Button; Accessible.name: "Other"
+                Accessible.role: Accessible.Button; Accessible.name: qsTr("Other")
                 onClicked: { if (sheet.onOther) sheet.onOther(); else sheet.otherRequested(); }
             }
         }
@@ -304,7 +304,7 @@ Item {
         Rectangle {
             x: 162.5; y: 186; width: 156.5; height: 24; radius: 7
             color: createA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create Apple Account"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Create Apple Account"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createA; anchors.fill: parent; onClicked: { if (sheet.onCreateAccount) sheet.onCreateAccount(); } }
         }
 
@@ -314,14 +314,14 @@ Item {
             x: 350; y: 186; width: 70; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
             Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
             Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -331,14 +331,14 @@ Item {
             x: 432; y: 186; width: 70; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             color: okA.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }
             Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
             Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submit(); }
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

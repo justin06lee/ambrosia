@@ -179,10 +179,10 @@ Item {
             x: 101
             y: 20.5
             height: 16
-            text: sheet.step === 0 ? "Select RAID type"
-                : sheet.step === 1 ? "Configure RAID properties"
-                : sheet.step === 2 ? "Creating RAID set"
-                : "RAID Assistant"
+            text: sheet.step === 0 ? qsTr("Select RAID type")
+                : sheet.step === 1 ? qsTr("Configure RAID properties")
+                : sheet.step === 2 ? qsTr("Creating RAID set")
+                : qsTr("RAID Assistant")
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -218,7 +218,7 @@ Item {
                     x: 20
                     y: 20.5
                     width: 418
-                    text: "Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance."
+                    text: qsTr("Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -235,20 +235,20 @@ Item {
                         {
                             idx: 0,
                             y: 88,
-                            title: "Striped (RAID 0)",
-                            desc: "Splits data evenly across two or more disks, without parity of information, with speed as the intended goal.",
+                            title: qsTr("Striped (RAID 0)"),
+                            desc: qsTr("Splits data evenly across two or more disks, without parity of information, with speed as the intended goal."),
                         },
                         {
                             idx: 1,
                             y: 156,
-                            title: "Mirrored (RAID 1)",
-                            desc: "An exact copy of a set of data on two or more disks. This type is useful when read performance or reliability is more important.",
+                            title: qsTr("Mirrored (RAID 1)"),
+                            desc: qsTr("An exact copy of a set of data on two or more disks. This type is useful when read performance or reliability is more important."),
                         },
                         {
                             idx: 2,
                             y: 224,
-                            title: "Concatenated (JBOD)",
-                            desc: "Concatenated disks is not a RAID, it is a group of disks connected together for the purpose of creating a larger disk.",
+                            title: qsTr("Concatenated (JBOD)"),
+                            desc: qsTr("Concatenated disks is not a RAID, it is a group of disks connected together for the purpose of creating a larger disk."),
                         },
                     ]
                     Item {
@@ -328,7 +328,7 @@ Item {
                     x: 20
                     y: 20
                     width: 445
-                    text: "Choose a name, filesystem format, and chunk (block) size, for the RAID volume."
+                    text: qsTr("Choose a name, filesystem format, and chunk (block) size, for the RAID volume.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -345,7 +345,7 @@ Item {
                     y: 82
                     width: 72.5
                     height: 16
-                    text: "Name:"
+                    text: qsTr("Name:")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -410,7 +410,7 @@ Item {
                     y: 114
                     width: 72.5
                     height: 16
-                    text: "Format:"
+                    text: qsTr("Format:")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -431,7 +431,7 @@ Item {
                     fillColor: sheet.ctrlFill
                     pressedColor: sheet.ctrlPressed
                     inkColor: sheet.btnInk
-                    accessibleLabel: "Format"
+                    accessibleLabel: qsTr("Format")
                     items: sheet.formatOptions
                     current: sheet.selectedFormat
                     onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
@@ -443,7 +443,7 @@ Item {
                     y: 142
                     width: 72.5
                     height: 16
-                    text: "Type:"
+                    text: qsTr("Type:")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -472,7 +472,7 @@ Item {
                     y: 166
                     width: 72.5
                     height: 16
-                    text: "Capacity:"
+                    text: qsTr("Capacity:")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -501,7 +501,7 @@ Item {
                     y: 194
                     width: 72.5
                     height: 16
-                    text: "Chunk size:"
+                    text: qsTr("Chunk size:")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -522,7 +522,7 @@ Item {
                     fillColor: sheet.ctrlFill
                     pressedColor: sheet.ctrlPressed
                     inkColor: sheet.btnInk
-                    accessibleLabel: "Chunk size"
+                    accessibleLabel: qsTr("Chunk size")
                     items: sheet.chunkOptions
                     current: sheet.selectedChunkSize
                     onChosen: (v) => sheet.selectedChunkSize = String(v || sheet.selectedChunkSize)
@@ -566,7 +566,7 @@ Item {
                         x: 22
                         y: 0
                         height: 16
-                        text: "Automatically rebuild"
+                        text: qsTr("Automatically rebuild")
                         color: sheet.btnInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
@@ -586,7 +586,7 @@ Item {
                     x: 20
                     y: 263
                     width: 445
-                    text: "For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks."
+                    text: qsTr("For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -751,7 +751,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -778,7 +778,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Previous"
+                text: qsTr("Previous")
                 color: (!sheet.matchNib && sheet.step === 0) ? sheet.disabledInk : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -808,7 +808,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.step === 0 ? "Next" : sheet.step === 1 ? "Create" : "Done"
+                text: sheet.step === 0 ? qsTr("Next") : sheet.step === 1 ? qsTr("Create") : qsTr("Done")
                 color: sheet.step === 2 ? sheet.disabledInk
                     : (sheet.activeControls && !sheet.matchNib) ? "#ffffff"
                     : sheet.btnInk

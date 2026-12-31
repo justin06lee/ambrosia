@@ -104,10 +104,10 @@ Item {
         }
     }
 
-    CheckItem { objectName: "selByFontFamily"; x: 20; y: 20; width: 130; label: "Select by font family"; checked: root.byFontFamily; onToggled: { root.byFontFamily = !root.byFontFamily; root.errorText = ""; } }
-    CheckItem { objectName: "selByFont"; x: 20; y: 40; width: 130; label: "Select by font"; checked: root.byFont; onToggled: { root.byFont = !root.byFont; root.errorText = ""; } }
-    CheckItem { objectName: "selByStyle"; x: 172.5; y: 20; width: 100; label: "Select by style"; checked: root.byStyle; onToggled: { root.byStyle = !root.byStyle; root.errorText = ""; } }
-    CheckItem { objectName: "selByRuler"; x: 172.5; y: 40; width: 100; label: "Select by ruler"; checked: root.byRuler; onToggled: { root.byRuler = !root.byRuler; root.errorText = ""; } }
+    CheckItem { objectName: "selByFontFamily"; x: 20; y: 20; width: 130; label: qsTr("Select by font family"); checked: root.byFontFamily; onToggled: { root.byFontFamily = !root.byFontFamily; root.errorText = ""; } }
+    CheckItem { objectName: "selByFont"; x: 20; y: 40; width: 130; label: qsTr("Select by font"); checked: root.byFont; onToggled: { root.byFont = !root.byFont; root.errorText = ""; } }
+    CheckItem { objectName: "selByStyle"; x: 172.5; y: 20; width: 100; label: qsTr("Select by style"); checked: root.byStyle; onToggled: { root.byStyle = !root.byStyle; root.errorText = ""; } }
+    CheckItem { objectName: "selByRuler"; x: 172.5; y: 40; width: 100; label: qsTr("Select by ruler"); checked: root.byRuler; onToggled: { root.byRuler = !root.byRuler; root.errorText = ""; } }
 
     component RadioItem: Item {
         property string label: ""
@@ -158,8 +158,8 @@ Item {
         }
     }
 
-    RadioItem { objectName: "selScopeDocument"; y: 66; label: "Select within entire document"; selected: root.scopeIndex === 0; onChosen: { root.scopeIndex = 0; root.errorText = ""; } }
-    RadioItem { objectName: "selScopeSelection"; y: 82; label: "Select within existing selection"; selected: root.scopeIndex === 1; available: root.matchNib || root.hasSelection; onChosen: { root.scopeIndex = 1; root.errorText = ""; } }
+    RadioItem { objectName: "selScopeDocument"; y: 66; label: qsTr("Select within entire document"); selected: root.scopeIndex === 0; onChosen: { root.scopeIndex = 0; root.errorText = ""; } }
+    RadioItem { objectName: "selScopeSelection"; y: 82; label: qsTr("Select within existing selection"); selected: root.scopeIndex === 1; available: root.matchNib || root.hasSelection; onChosen: { root.scopeIndex = 1; root.errorText = ""; } }
 
     Text {
         objectName: "selStyleErrorLabel"
@@ -187,7 +187,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: ({ "opsz": 11 })
@@ -215,7 +215,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Select"
+            text: qsTr("Select")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: ({ "opsz": 11 })

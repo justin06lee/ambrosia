@@ -322,7 +322,7 @@ Item {
         // Row 1: [✓] Match [music ▾] for [all ▾] of the following rules:
         CheckItem {
             x: 20; y: 24; width: 62
-            label: "Match"
+            label: qsTr("Match")
             checked: sheet.matchEnabled
             onToggled: sheet.matchEnabled = !sheet.matchEnabled
         }
@@ -334,15 +334,22 @@ Item {
             pressedColor: sheet.btnPressed
             inkColor: sheet.bodyInk
             centerText: true
-            accessibleLabel: "Media kind"
-            items: sheet.mediaOptions
+            accessibleLabel: qsTr("Media kind")
+            items: [
+                { text: qsTr("music"), value: "music" },
+                { text: qsTr("movies"), value: "movies" },
+                { text: qsTr("TV shows"), value: "TV shows" },
+                { text: qsTr("podcasts"), value: "podcasts" },
+                { text: qsTr("audiobooks"), value: "audiobooks" },
+                { text: qsTr("all media"), value: "all media" },
+            ]
             current: sheet.mediaKind
             onChosen: (v) => sheet.mediaKind = v
             onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 205.5; y: 24.5
-            text: "for"
+            text: qsTr("for")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -356,15 +363,15 @@ Item {
             pressedColor: sheet.btnPressed
             inkColor: sheet.bodyInk
             centerText: true
-            accessibleLabel: "Match mode"
-            items: sheet.modeOptions
+            accessibleLabel: qsTr("Match mode")
+            items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
             current: sheet.matchMode
             onChosen: (v) => sheet.matchMode = v
             onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 299.5; y: 24.5
-            text: "of the following rules:"
+            text: qsTr("of the following rules:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -407,8 +414,16 @@ Item {
                         fillColor: sheet.btnFace
                         pressedColor: sheet.btnPressed
                         inkColor: sheet.bodyInk
-                        accessibleLabel: "Rule field"
-                        items: sheet.fieldOptions
+                        accessibleLabel: qsTr("Rule field")
+                        items: [
+                            { text: qsTr("Artist"), value: "Artist" },
+                            { text: qsTr("Album"), value: "Album" },
+                            { text: qsTr("Genre"), value: "Genre" },
+                            { text: qsTr("Name"), value: "Name" },
+                            { text: qsTr("Year"), value: "Year" },
+                            { text: qsTr("Rating"), value: "Rating" },
+                            { text: qsTr("Plays"), value: "Plays" },
+                        ]
                         current: ruleRow.field
                         onChosen: (v) => sheet.setRuleField(ruleRow.index, v)
                         onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
@@ -422,8 +437,15 @@ Item {
                         fillColor: sheet.btnFace
                         pressedColor: sheet.btnPressed
                         inkColor: sheet.bodyInk
-                        accessibleLabel: "Rule operator"
-                        items: sheet.opOptions
+                        accessibleLabel: qsTr("Rule operator")
+                        items: [
+                            { text: qsTr("contains"), value: "contains" },
+                            { text: qsTr("does not contain"), value: "does not contain" },
+                            { text: qsTr("is"), value: "is" },
+                            { text: qsTr("is not"), value: "is not" },
+                            { text: qsTr("begins with"), value: "begins with" },
+                            { text: qsTr("ends with"), value: "ends with" },
+                        ]
                         current: ruleRow.op
                         onChosen: (v) => sheet.setRuleOp(ruleRow.index, v)
                         onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
@@ -509,7 +531,7 @@ Item {
         // Limit row (y=80 + rulesHeight)
         CheckItem {
             x: 20; y: 84 + sheet.rulesHeight; width: 68
-            label: "Limit to"
+            label: qsTr("Limit to")
             checked: sheet.limitEnabled
             onToggled: sheet.limitEnabled = !sheet.limitEnabled
         }
@@ -573,15 +595,21 @@ Item {
             fillColor: sheet.btnFace
             pressedColor: sheet.btnPressed
             inkColor: sheet.bodyInk
-            accessibleLabel: "Limit unit"
-            items: sheet.unitOptions
+            accessibleLabel: qsTr("Limit unit")
+            items: [
+                { text: qsTr("minutes"), value: "minutes" },
+                { text: qsTr("hours"), value: "hours" },
+                { text: qsTr("MB"), value: "MB" },
+                { text: qsTr("GB"), value: "GB" },
+                { text: qsTr("items"), value: "items" },
+            ]
             current: sheet.limitUnit
             onChosen: (v) => sheet.limitUnit = v
             onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
         }
         Text {
             x: 239; y: 84.5 + sheet.rulesHeight
-            text: "selected by"
+            text: qsTr("selected by")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
@@ -594,8 +622,18 @@ Item {
             fillColor: sheet.btnFace
             pressedColor: sheet.btnPressed
             inkColor: sheet.bodyInk
-            accessibleLabel: "Selected by"
-            items: sheet.sortOptions
+            accessibleLabel: qsTr("Selected by")
+            items: [
+                { text: qsTr("random"), value: "random" },
+                { text: qsTr("album"), value: "album" },
+                { text: qsTr("artist"), value: "artist" },
+                { text: qsTr("genre"), value: "genre" },
+                { text: qsTr("name"), value: "name" },
+                { text: qsTr("highest rating"), value: "highest rating" },
+                { text: qsTr("most recently played"), value: "most recently played" },
+                { text: qsTr("most often played"), value: "most often played" },
+                { text: qsTr("most recently added"), value: "most recently added" },
+            ]
             current: sheet.sortBy
             onChosen: (v) => sheet.sortBy = v
             onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
@@ -604,13 +642,13 @@ Item {
         // Checkboxes (y=112 & y=140)
         CheckItem {
             x: 20; y: 112 + sheet.rulesHeight
-            label: "Match only checked items"
+            label: qsTr("Match only checked items")
             checked: sheet.checkedOnly
             onToggled: sheet.checkedOnly = !sheet.checkedOnly
         }
         CheckItem {
             x: 20; y: 140 + sheet.rulesHeight
-            label: "Live updating"
+            label: qsTr("Live updating")
             checked: sheet.liveUpdating
             onToggled: sheet.liveUpdating = !sheet.liveUpdating
         }
@@ -646,7 +684,7 @@ Item {
             border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
-                text: "Smart Playlists automatically include songs matching your chosen rules."
+                text: qsTr("Smart Playlists automatically include songs matching your chosen rules.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -663,7 +701,7 @@ Item {
             border.color: sheet.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); event.accepted = true; }
             Rectangle {
@@ -675,7 +713,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -695,7 +733,7 @@ Item {
             border.color: sheet.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
             Rectangle {
@@ -707,7 +745,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })

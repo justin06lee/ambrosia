@@ -561,5 +561,337 @@
         <source>Disk Image Media</source>
         <translation>وسائط صورة القرص</translation>
     </message>
+    <message>
+        <source>“%1” can’t be replaced because it is open.</source>
+        <translation>لا يمكن استبدال “%1” لأنه مفتوح.</translation>
+    </message>
+    <message>
+        <source>Eject the disk image, then try again.</source>
+        <translation>أخرج صورة القرص ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>“%1” already exists. Do you want to replace it?</source>
+        <translation>“%1” موجود بالفعل. هل تريد استبداله؟</translation>
+    </message>
+    <message>
+        <source>A file with the same name already exists in “%1”. Replacing it will overwrite its current contents.</source>
+        <translation>يوجد ملف بنفس الاسم بالفعل في “%1”. سيؤدي استبداله إلى الكتابة فوق محتوياته الحالية.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>استبدال</translation>
+    </message>
+    <message>
+        <source>Run First Aid on “%1”?</source>
+        <translation>هل تريد تشغيل الإسعاف الأولي على “%1”؟</translation>
+    </message>
+    <message>
+        <source>First Aid will check the volume for errors. It will then repair the volume if necessary.</source>
+        <translation>سيقوم الإسعاف الأولي بفحص وحدة التخزين بحثًا عن أخطاء، ثم إصلاحها إذا لزم الأمر.</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>تشغيل</translation>
+    </message>
+    <message>
+        <source>“%1” is already encrypted.</source>
+        <translation>“%1” مشفر بالفعل.</translation>
+    </message>
+    <message>
+        <source>You can update its encryption password using Change Password.</source>
+        <translation>يمكنك تحديث كلمة سر التشفير باستخدام تغيير كلمة السر.</translation>
+    </message>
+    <message>
+        <source>“%1” can’t be encrypted.</source>
+        <translation>لا يمكن تشفير “%1”.</translation>
+    </message>
+    <message>
+        <source>System volumes and read-only media cannot be reformatted as encrypted.</source>
+        <translation>لا يمكن إعادة تنسيق وحدات تخزين النظام والوسائط للقراءة فقط كمشفر.</translation>
+    </message>
+    <message>
+        <source>Erase and encrypt “%1” with LUKS2?</source>
+        <translation>هل تريد مسح “%1” وتشفيره باستخدام LUKS2؟</translation>
+    </message>
+    <message>
+        <source>Linux LUKS2 encryption requires erasing “%1” and creating a new encrypted volume. Back up any files you want to keep before continuing.</source>
+        <translation>يتطلب تشفير Linux LUKS2 مسح “%1” وإنشاء وحدة تخزين مشفرة جديدة. انسخ أي ملفات تريد الاحتفاظ بها احتياطيًا قبل المتابعة.</translation>
+    </message>
+    <message>
+        <source>Continue…</source>
+        <translation>متابعة…</translation>
+    </message>
+    <message>
+        <source>“%1” isn’t encrypted.</source>
+        <translation>“%1” غير مشفر.</translation>
+    </message>
+    <message>
+        <source>Only LUKS encrypted volumes have a passphrase that can be changed.</source>
+        <translation>وحدات التخزين المشفرة بـ LUKS فقط لديها عبارة مرور يمكن تغييرها.</translation>
+    </message>
+    <message>
+        <source>Eject “%1” before resizing.</source>
+        <translation>أخرج “%1” قبل تغيير الحجم.</translation>
+    </message>
+    <message>
+        <source>An attached disk image can’t be resized while it is open. Eject it from the sidebar and try again.</source>
+        <translation>لا يمكن تغيير حجم صورة قرص مرفقة أثناء فتحها. أخرجها من الشريط الجانبي ثم حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Couldn’t partition “%1”.</source>
+        <translation>تعذر تقسيم “%1”.</translation>
+    </message>
+    <message>
+        <source>No valid partition table target or layout.</source>
+        <translation>لا يوجد هدف أو تخطيط صالح لجدول الأقسام.</translation>
+    </message>
+    <message>
+        <source>Partitioning “%1”</source>
+        <translation>جارٍ تقسيم “%1”</translation>
+    </message>
+    <message>
+        <source>Partition process is complete.</source>
+        <translation>اكتملت عملية التقسيم.</translation>
+    </message>
+    <message>
+        <source>Click Done to continue.</source>
+        <translation>انقر على تم للمتابعة.</translation>
+    </message>
+    <message>
+        <source>APFS volumes are not available.</source>
+        <translation>وحدات تخزين APFS غير متوفرة.</translation>
+    </message>
+    <message>
+        <source>Adding APFS volumes is not supported on Linux. Use Partition to create or resize Linux partitions.</source>
+        <translation>إضافة وحدات تخزين APFS غير مدعومة على Linux. استخدم التقسيم لإنشاء أقسام Linux أو تغيير حجمها.</translation>
+    </message>
+    <message>
+        <source>Converting to APFS is not available.</source>
+        <translation>التحويل إلى APFS غير متوفر.</translation>
+    </message>
+    <message>
+        <source>Converting a volume to Apple File System (APFS) is not supported on Linux.</source>
+        <translation>تحويل وحدة تخزين إلى نظام ملفات Apple (APFS) غير مدعوم على Linux.</translation>
+    </message>
+    <message>
+        <source>No restore source selected.</source>
+        <translation>لم يتم تحديد مصدر استعادة.</translation>
+    </message>
+    <message>
+        <source>Choose a volume or click Image… to pick a disk image.</source>
+        <translation>اختر وحدة تخزين أو انقر على صورة… لاختيار صورة قرص.</translation>
+    </message>
+    <message>
+        <source>Restoring “%1”</source>
+        <translation>جارٍ استعادة “%1”</translation>
+    </message>
+    <message>
+        <source>Restore process is complete.</source>
+        <translation>اكتملت عملية الاستعادة.</translation>
+    </message>
+    <message>
+        <source>RAID Assistant is not available.</source>
+        <translation>مساعد RAID غير متوفر.</translation>
+    </message>
+    <message>
+        <source>Creating software RAID sets is not supported in Disk Utility.</source>
+        <translation>إنشاء مجموعات RAID البرمجية غير مدعوم في أداة القرص.</translation>
+    </message>
+    <message>
+        <source>Deleting RAID sets is not available.</source>
+        <translation>حذف مجموعات RAID غير متوفر.</translation>
+    </message>
+    <message>
+        <source>Managing software RAID sets is not supported in Disk Utility.</source>
+        <translation>إدارة مجموعات RAID البرمجية غير مدعومة في أداة القرص.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be renamed because one or more apps may be using it.</source>
+        <translation>تعذر إعادة تسمية “%1” لأن تطبيقًا واحدًا أو أكثر قد يستخدمه.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be renamed.</source>
+        <translation>تعذر إعادة تسمية “%1”.</translation>
+    </message>
+    <message>
+        <source>Quit the apps using it and try again.</source>
+        <translation>أنهِ التطبيقات التي تستخدمه وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Password changed.</source>
+        <translation>تم تغيير كلمة السر.</translation>
+    </message>
+    <message>
+        <source>Couldn’t change password.</source>
+        <translation>تعذر تغيير كلمة السر.</translation>
+    </message>
+    <message>
+        <source>Changing a volume’s passphrase needs an administrator’s leave.</source>
+        <translation>يتطلب تغيير عبارة مرور وحدة التخزين إذن المسؤول.</translation>
+    </message>
+    <message>
+        <source>Check that your old password is correct and try again.</source>
+        <translation>تأكد من صحة كلمة السر القديمة وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be ejected because one or more apps may be using it.</source>
+        <translation>تعذر إخراج “%1” لأن تطبيقًا واحدًا أو أكثر قد يستخدمه.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be unmounted because one or more apps may be using it.</source>
+        <translation>تعذر إلغاء توصيل “%1” لأن تطبيقًا واحدًا أو أكثر قد يستخدمه.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be ejected.</source>
+        <translation>تعذر إخراج “%1”.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be unmounted.</source>
+        <translation>تعذر إلغاء توصيل “%1”.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be mounted.</source>
+        <translation>تعذر توصيل “%1”.</translation>
+    </message>
+    <message>
+        <source>The disk image couldn’t be opened.</source>
+        <translation>تعذر فتح صورة القرص.</translation>
+    </message>
+    <message>
+        <source>No Disks Available</source>
+        <translation>لا توجد أقراص متوفرة</translation>
+    </message>
+    <message>
+        <source>No internal, external, or mounted disk images were reported.</source>
+        <translation>لم يتم الإبلاغ عن أي أقراص داخلية أو خارجية أو صور أقراص موصلة.</translation>
+    </message>
+    <message>
+        <source>No disk is selected.</source>
+        <translation>لم يتم تحديد أي قرص.</translation>
+    </message>
+    <message>
+        <source>Disk Utility can’t reach the system’s disk service (UDisks2).</source>
+        <translation>لا يمكن لأداة القرص الوصول إلى خدمة الأقراص في النظام (UDisks2).</translation>
+    </message>
+    <message>
+        <source>Select RAID type</source>
+        <translation>تحديد نوع RAID</translation>
+    </message>
+    <message>
+        <source>Configure RAID properties</source>
+        <translation>تكوين خصائص RAID</translation>
+    </message>
+    <message>
+        <source>Creating RAID set</source>
+        <translation>جارٍ إنشاء مجموعة RAID</translation>
+    </message>
+    <message>
+        <source>RAID Assistant</source>
+        <translation>مساعد RAID</translation>
+    </message>
+    <message>
+        <source>Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance.</source>
+        <translation>اختر نوع RAID الذي ترغب في إنشائه باستخدام أداة القرص. توفر أنواع RAID المختلفة مستويات مختلفة من حماية البيانات أو الأداء.</translation>
+    </message>
+    <message>
+        <source>Striped (RAID 0)</source>
+        <translation>مقسم (RAID 0)</translation>
+    </message>
+    <message>
+        <source>Splits data evenly across two or more disks, without parity of information, with speed as the intended goal.</source>
+        <translation>يقسّم البيانات بالتساوي على قرصين أو أكثر دون تكافؤ للبيانات بهدف زيادة السرعة.</translation>
+    </message>
+    <message>
+        <source>Mirrored (RAID 1)</source>
+        <translation>معكوس (RAID 1)</translation>
+    </message>
+    <message>
+        <source>An exact copy of a set of data on two or more disks. This type is useful when read performance or reliability is more important.</source>
+        <translation>نسخة مطابقة لمجموعة بيانات على قرصين أو أكثر. يفيد هذا النوع عندما يكون أداء القراءة أو الموثوقية أكثر أهمية.</translation>
+    </message>
+    <message>
+        <source>Concatenated (JBOD)</source>
+        <translation>متسلسل (JBOD)</translation>
+    </message>
+    <message>
+        <source>Concatenated disks is not a RAID, it is a group of disks connected together for the purpose of creating a larger disk.</source>
+        <translation>الأقراص المتسلسلة ليست RAID، بل مجموعة أقراص متصلة معًا لإنشاء قرص أكبر.</translation>
+    </message>
+    <message>
+        <source>Choose a name, filesystem format, and chunk (block) size, for the RAID volume.</source>
+        <translation>اختر اسمًا وتنسيق نظام ملفات وحجم كتلة لوحدة تخزين RAID.</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>الاسم:</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>التنسيق</translation>
+    </message>
+    <message>
+        <source>Chunk size:</source>
+        <translation>حجم الكتلة:</translation>
+    </message>
+    <message>
+        <source>Chunk size</source>
+        <translation>حجم الكتلة</translation>
+    </message>
+    <message>
+        <source>Automatically rebuild</source>
+        <translation>إعادة البناء تلقائيًا</translation>
+    </message>
+    <message>
+        <source>For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks.</source>
+        <translation>لأفضل أداء، اختر حجم كتلة يطابق حجم البيانات التي تصل إليها. فمثلًا قد تستخدم معالجة الفيديو كتلًا كبيرة بينما تستخدم قاعدة البيانات كتلًا أصغر.</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>السابق</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>التالي</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>إنشاء</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+    <message>
+        <source>Old password:</source>
+        <translation>كلمة السر القديمة:</translation>
+    </message>
+    <message>
+        <source>New password:</source>
+        <translation>كلمة السر الجديدة:</translation>
+    </message>
+    <message>
+        <source>Verify:</source>
+        <translation>تحقق:</translation>
+    </message>
+    <message>
+        <source>Password hint:</source>
+        <translation>تلميح كلمة السر:</translation>
+    </message>
+    <message>
+        <source>(recommended)</source>
+        <translation>(موصى به)</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>تغيير</translation>
+    </message>
 </context>
 </TS>

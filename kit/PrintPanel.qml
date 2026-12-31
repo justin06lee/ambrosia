@@ -758,7 +758,7 @@ Window {
                     boundsBehavior: Flickable.StopAtBounds
                     contentHeight: stack.height + 20
                     Accessible.role: Accessible.List
-                    Accessible.name: "Pages"
+                    Accessible.name: qsTr("Pages")
                     Controls.ScrollBar.vertical: Controls.ScrollBar {
                         id: bar
                         width: 15
@@ -795,7 +795,7 @@ Window {
                                 color: "#ffffff"
                                 clip: true
                                 Accessible.role: Accessible.ListItem
-                                Accessible.name: "Page " + (index + 1) + " of " + panel.pageCount
+                                Accessible.name: qsTr("Page %1 of %2").arg(index + 1).arg(panel.pageCount)
 
                                 Image {
                                     anchors.centerIn: parent
@@ -1061,7 +1061,7 @@ Window {
                             width: 20
                             height: 24
                             Accessible.role: Accessible.SpinBox
-                            Accessible.name: "Copies"
+                            Accessible.name: qsTr("Copies")
                             Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
                             Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
                             Rectangle { x: 2; y: 11.5; width: parent.width - 4; height: 1; color: panel.dark ? "#545251" : "#cccccc" }
@@ -1173,7 +1173,7 @@ Window {
                                 color: !panel.colored ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.CheckBox
-                                Accessible.name: "Print in Color"
+                                Accessible.name: qsTr("Print in Color")
                                 Accessible.checkable: true
                                 Accessible.checked: panel.colored
                                 Keys.onSpacePressed: panel.colored = !panel.colored
@@ -1248,7 +1248,7 @@ Window {
                                     front: panel.looksActive
                                     chosen: !panel.landscape
                                     onPicked: panel.turn(false)
-                                    Accessible.name: "Portrait"
+                                    Accessible.name: qsTr("Portrait")
                                     implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
                                     Upright { x: 22.5; y: 1 }
                                     Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Portrait") }
@@ -1258,7 +1258,7 @@ Window {
                                     front: panel.looksActive
                                     chosen: panel.landscape
                                     onPicked: panel.turn(true)
-                                    Accessible.name: "Landscape"
+                                    Accessible.name: qsTr("Landscape")
                                     implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
                                     Upright { x: 22.5; y: 1; sideways: true }
                                     Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Landscape") }
@@ -1368,7 +1368,7 @@ Window {
                                 color: !panel.printHeaderFooter ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
                                 activeFocusOnTab: true
                                 Accessible.role: Accessible.CheckBox
-                                Accessible.name: "Print Headers and Footers"
+                                Accessible.name: qsTr("Print Headers and Footers")
                                 Accessible.checkable: true
                                 Accessible.checked: panel.printHeaderFooter
                                 Keys.onSpacePressed: panel.printHeaderFooter = !panel.printHeaderFooter
@@ -1474,7 +1474,7 @@ Window {
                 radius: 12
                 color: helpMa.pressed ? (panel.dark ? "#524e4b" : "#dfdfdf") : panel.push
                 Accessible.role: Accessible.Button
-                Accessible.name: "Print Help"
+                Accessible.name: qsTr("Print Help")
                 Words {
                     anchors.centerIn: parent
                     text: "?"

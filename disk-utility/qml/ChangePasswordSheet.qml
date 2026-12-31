@@ -141,7 +141,7 @@ Item {
         }
 
         // Old password
-        Text { x: 114 - implicitWidth; y: 24.5; text: "Old password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 114 - implicitWidth; y: 24.5; text: qsTr("Old password:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 19; width: 267; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: oldInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -163,7 +163,7 @@ Item {
         }
 
         // New password
-        Text { x: 114 - implicitWidth; y: 53.5; text: "New password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 114 - implicitWidth; y: 53.5; text: qsTr("New password:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 48; width: 267; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: newInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -185,7 +185,7 @@ Item {
         }
 
         // Verify + Password Assistant key button
-        Text { x: 114 - implicitWidth; y: 87.5; text: "Verify:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 114 - implicitWidth; y: 87.5; text: qsTr("Verify:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 82; width: 237; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: verifyInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -249,8 +249,8 @@ Item {
         }
 
         // Password hint (recommended)
-        Text { x: 114 - implicitWidth; y: 141.5; text: "Password hint:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
-        Text { x: 114 - implicitWidth; y: 165.5; text: "(recommended)"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 114 - implicitWidth; y: 141.5; text: qsTr("Password hint:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 114 - implicitWidth; y: 165.5; text: qsTr("(recommended)"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
 
         Rectangle {
             x: 124; y: 141; width: 265; height: 63
@@ -275,13 +275,13 @@ Item {
         Rectangle {
             x: 235; y: 224; width: 71; height: 24; radius: 7
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
             x: 318; y: 224; width: 71; height: 24; radius: 7
             color: chgMa.pressed ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Change"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.primaryInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Change"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.primaryInk; renderType: Text.NativeRendering }
             MouseArea { id: chgMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

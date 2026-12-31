@@ -316,5 +316,29 @@
         <source>Redo Prevent Editing</source>
         <translation>편집 방지 실행 복귀</translation>
     </message>
+    <message>
+        <source>Select by font family</source>
+        <translation>서체 모음별로 선택</translation>
+    </message>
+    <message>
+        <source>Select by font</source>
+        <translation>서체별로 선택</translation>
+    </message>
+    <message>
+        <source>Select by style</source>
+        <translation>스타일별로 선택</translation>
+    </message>
+    <message>
+        <source>Select by ruler</source>
+        <translation>눈금자별로 선택</translation>
+    </message>
+    <message>
+        <source>Select within entire document</source>
+        <translation>전체 문서 내에서 선택</translation>
+    </message>
+    <message>
+        <source>Select within existing selection</source>
+        <translation>현재 선택 영역 내에서 선택</translation>
+    </message>
 </context>
 </TS>

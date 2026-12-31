@@ -600,5 +600,421 @@
         <source>Redo %1</source>
         <translation>%1 실행 복귀</translation>
     </message>
+    <message>
+        <source>Repeat One</source>
+        <translation>한 곡 반복</translation>
+    </message>
+    <message>
+        <source>Repeat All</source>
+        <translation>모두 반복</translation>
+    </message>
+    <message>
+        <source>Repeat Off</source>
+        <translation>반복 끔</translation>
+    </message>
+    <message>
+        <source>Playback Position</source>
+        <translation>재생 위치</translation>
+    </message>
+    <message>
+        <source>Audio Output</source>
+        <translation>오디오 출력</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>음량</translation>
+    </message>
+    <message>
+        <source>Sign in to Apple Music</source>
+        <translation>Apple Music에 로그인</translation>
+    </message>
+    <message>
+        <source>Enter your Apple Account and password to access your Apple Music library and store purchases.</source>
+        <translation>Apple Music 보관함 및 스토어 구입 항목에 접근하려면 Apple 계정과 암호를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Remember this password</source>
+        <translation>이 암호 기억</translation>
+    </message>
+    <message>
+        <source>Apple Account</source>
+        <translation>Apple 계정</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>암호</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>도움말</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>기타</translation>
+    </message>
+    <message>
+        <source>Create Apple Account</source>
+        <translation>Apple 계정 생성</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Disc Burner:</source>
+        <translation>디스크 버너:</translation>
+    </message>
+    <message>
+        <source>No optical disc burner found</source>
+        <translation>광학 디스크 버너를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>Preferred Speed:</source>
+        <translation>선호하는 속도:</translation>
+    </message>
+    <message>
+        <source>Disc Format:</source>
+        <translation>디스크 포맷:</translation>
+    </message>
+    <message>
+        <source>Audio CD</source>
+        <translation>오디오 CD</translation>
+    </message>
+    <message>
+        <source>Gap Between Songs:</source>
+        <translation>노래 간 간격:</translation>
+    </message>
+    <message>
+        <source>Use Sound Check</source>
+        <translation>음량 자동 조절 사용</translation>
+    </message>
+    <message>
+        <source>Include CD Text</source>
+        <translation>CD 텍스트 포함</translation>
+    </message>
+    <message>
+        <source>MP3 CD</source>
+        <translation>MP3 CD</translation>
+    </message>
+    <message>
+        <source>Data CD or DVD</source>
+        <translation>데이터 CD 또는 DVD</translation>
+    </message>
+    <message>
+        <source>Data discs include all files in the playlist. These discs may not play in some players.</source>
+        <translation>데이터 디스크에는 플레이리스트의 모든 파일이 포함됩니다. 일부 플레이어에서는 재생되지 않을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Burn</source>
+        <translation>굽기</translation>
+    </message>
+    <message>
+        <source>Audio CDs play on standard CD players. MP3 CDs hold more songs for MP3-capable players. Data discs back up all files.</source>
+        <translation>오디오 CD는 표준 CD 플레이어에서 재생됩니다. MP3 CD는 MP3 지원 플레이어용으로 더 많은 노래를 담습니다. 데이터 디스크는 모든 파일을 백업합니다.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>일치</translation>
+    </message>
+    <message>
+        <source>Media kind</source>
+        <translation>미디어 종류</translation>
+    </message>
+    <message>
+        <source>music</source>
+        <translation>음악</translation>
+    </message>
+    <message>
+        <source>movies</source>
+        <translation>영화</translation>
+    </message>
+    <message>
+        <source>TV shows</source>
+        <translation>TV 프로그램</translation>
+    </message>
+    <message>
+        <source>podcasts</source>
+        <translation>팟캐스트</translation>
+    </message>
+    <message>
+        <source>audiobooks</source>
+        <translation>오디오북</translation>
+    </message>
+    <message>
+        <source>all media</source>
+        <translation>모든 미디어</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>중</translation>
+    </message>
+    <message>
+        <source>Match mode</source>
+        <translation>일치 모드</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <translation>모두</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>하나 이상</translation>
+    </message>
+    <message>
+        <source>of the following rules:</source>
+        <translation>규칙 일치:</translation>
+    </message>
+    <message>
+        <source>Rule field</source>
+        <translation>규칙 필드</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>아티스트</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>앨범</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <source>Rating</source>
+        <translation>선호도</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>재생 횟수</translation>
+    </message>
+    <message>
+        <source>Rule operator</source>
+        <translation>규칙 연산자</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>포함</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>포함하지 않음</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>일치</translation>
+    </message>
+    <message>
+        <source>is not</source>
+        <translation>일치하지 않음</translation>
+    </message>
+    <message>
+        <source>begins with</source>
+        <translation>시작 문자</translation>
+    </message>
+    <message>
+        <source>ends with</source>
+        <translation>끝 문자</translation>
+    </message>
+    <message>
+        <source>Limit to</source>
+        <translation>제한:</translation>
+    </message>
+    <message>
+        <source>Limit unit</source>
+        <translation>제한 단위</translation>
+    </message>
+    <message>
+        <source>minutes</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>hours</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>MB</source>
+        <translation>MB</translation>
+    </message>
+    <message>
+        <source>GB</source>
+        <translation>GB</translation>
+    </message>
+    <message>
+        <source>items</source>
+        <translation>항목</translation>
+    </message>
+    <message>
+        <source>selected by</source>
+        <translation>선택 기준:</translation>
+    </message>
+    <message>
+        <source>Selected by</source>
+        <translation>선택 기준</translation>
+    </message>
+    <message>
+        <source>random</source>
+        <translation>무작위</translation>
+    </message>
+    <message>
+        <source>album</source>
+        <translation>앨범</translation>
+    </message>
+    <message>
+        <source>artist</source>
+        <translation>아티스트</translation>
+    </message>
+    <message>
+        <source>genre</source>
+        <translation>장르</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <source>highest rating</source>
+        <translation>가장 높은 선호도</translation>
+    </message>
+    <message>
+        <source>most recently played</source>
+        <translation>가장 최근에 재생됨</translation>
+    </message>
+    <message>
+        <source>most often played</source>
+        <translation>가장 자주 재생됨</translation>
+    </message>
+    <message>
+        <source>most recently added</source>
+        <translation>가장 최근에 추가됨</translation>
+    </message>
+    <message>
+        <source>Match only checked items</source>
+        <translation>선택한 항목만 일치</translation>
+    </message>
+    <message>
+        <source>Live updating</source>
+        <translation>실시간 업데이트</translation>
+    </message>
+    <message>
+        <source>Smart Playlists automatically include songs matching your chosen rules.</source>
+        <translation>스마트 플레이리스트는 선택한 규칙에 일치하는 노래를 자동으로 포함합니다.</translation>
+    </message>
+    <message>
+        <source>Import Using:</source>
+        <translation>가져오기 설정:</translation>
+    </message>
+    <message>
+        <source>Setting:</source>
+        <translation>설정:</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>세부사항</translation>
+    </message>
+    <message>
+        <source>Use error correction when reading Audio CDs</source>
+        <translation>오디오 CD를 읽을 때 오류 수정 사용</translation>
+    </message>
+    <message>
+        <source>Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing.</source>
+        <translation>오디오 CD의 음질에 문제가 있는 경우 이 옵션을 사용하십시오. 가져오기 속도가 느려질 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store.</source>
+        <translation>참고: 이 설정은 Apple Music 또는 iTunes Store에서 다운로드한 노래에는 적용되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Choose the audio format and bitrate used when importing CDs or converting files.</source>
+        <translation>CD를 가져오거나 파일을 변환할 때 사용할 오디오 포맷과 비트율을 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>Stereo Bit Rate:</source>
+        <translation>스테레오 비트율:</translation>
+    </message>
+    <message>
+        <source>Sample Rate:</source>
+        <translation>샘플율:</translation>
+    </message>
+    <message>
+        <source>Channels:</source>
+        <translation>채널:</translation>
+    </message>
+    <message>
+        <source>Use Variable Bit Rate Encoding (VBR)</source>
+        <translation>가변 비트율 인코딩(VBR) 사용</translation>
+    </message>
+    <message>
+        <source>Use High Efficiency Encoding (HE)</source>
+        <translation>고효율 인코딩(HE) 사용</translation>
+    </message>
+    <message>
+        <source>Optimize for voice</source>
+        <translation>음성에 최적화</translation>
+    </message>
+    <message>
+        <source>Default Settings</source>
+        <translation>기본 설정</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>품질:</translation>
+    </message>
+    <message>
+        <source>(With VBR enabled, bit rate settings are used for a guaranteed minimum bit rate.)</source>
+        <translation>(VBR을 활성화하면 비트율 설정이 최소 보장 비트율로 사용됩니다.)</translation>
+    </message>
+    <message>
+        <source>Stereo Mode:</source>
+        <translation>스테레오 모드:</translation>
+    </message>
+    <message>
+        <source>Smart Encoding Adjustments</source>
+        <translation>스마트 인코딩 조정</translation>
+    </message>
+    <message>
+        <source>Filter Frequencies Below 10 Hz</source>
+        <translation>10Hz 미만의 주파수 필터링</translation>
+    </message>
+    <message>
+        <source>Use Default Settings</source>
+        <translation>기본 설정 사용</translation>
+    </message>
+    <message>
+        <source>ID3 tag version:</source>
+        <translation>ID3 태그 버전:</translation>
+    </message>
+    <message>
+        <source>Translate text characters</source>
+        <translation>텍스트 문자 변환</translation>
+    </message>
+    <message>
+        <source>ASCII to ISO Latin-1</source>
+        <translation>ASCII에서 ISO Latin-1로</translation>
+    </message>
+    <message>
+        <source>Translates song information from other MP3 applications that do not support ISO Latin-1 characters.</source>
+        <translation>ISO Latin-1 문자를 지원하지 않는 다른 MP3 응용 프로그램의 노래 정보를 변환합니다.</translation>
+    </message>
+    <message>
+        <source>ISO Latin-1 to ASCII</source>
+        <translation>ISO Latin-1에서 ASCII로</translation>
+    </message>
+    <message>
+        <source>Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters.</source>
+        <translation>ISO Latin-1 문자를 지원하지 않는 다른 MP3 응용 프로그램에서 사용할 수 있도록 노래 정보를 변환합니다.</translation>
+    </message>
+    <message>
+        <source>Reverse Unicode</source>
+        <translation>유니코드 반전</translation>
+    </message>
+    <message>
+        <source>Correct song information that may have been stored as Unicode in an incorrect format.</source>
+        <translation>잘못된 포맷의 유니코드로 저장되었을 수 있는 노래 정보를 수정합니다.</translation>
+    </message>
 </context>
 </TS>

@@ -600,5 +600,421 @@
         <source>Redo %1</source>
         <translation>إعادة %1</translation>
     </message>
+    <message>
+        <source>Repeat One</source>
+        <translation>تكرار مقطع واحد</translation>
+    </message>
+    <message>
+        <source>Repeat All</source>
+        <translation>تكرار الكل</translation>
+    </message>
+    <message>
+        <source>Repeat Off</source>
+        <translation>إيقاف التكرار</translation>
+    </message>
+    <message>
+        <source>Playback Position</source>
+        <translation>موضع التشغيل</translation>
+    </message>
+    <message>
+        <source>Audio Output</source>
+        <translation>إخراج الصوت</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
+    </message>
+    <message>
+        <source>Sign in to Apple Music</source>
+        <translation>تسجيل الدخول إلى Apple Music</translation>
+    </message>
+    <message>
+        <source>Enter your Apple Account and password to access your Apple Music library and store purchases.</source>
+        <translation>أدخل حساب Apple وكلمة السر للوصول إلى مكتبة Apple Music ومشتريات المتجر.</translation>
+    </message>
+    <message>
+        <source>Remember this password</source>
+        <translation>تذكر كلمة السر هذه</translation>
+    </message>
+    <message>
+        <source>Apple Account</source>
+        <translation>حساب Apple</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>كلمة السر</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>مساعدة</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>أخرى</translation>
+    </message>
+    <message>
+        <source>Create Apple Account</source>
+        <translation>إنشاء حساب Apple</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Disc Burner:</source>
+        <translation>ناسخ الأقراص:</translation>
+    </message>
+    <message>
+        <source>No optical disc burner found</source>
+        <translation>لم يتم العثور على ناسخ أقراص ضوئية</translation>
+    </message>
+    <message>
+        <source>Preferred Speed:</source>
+        <translation>السرعة المفضلة:</translation>
+    </message>
+    <message>
+        <source>Disc Format:</source>
+        <translation>تنسيق القرص:</translation>
+    </message>
+    <message>
+        <source>Audio CD</source>
+        <translation>قرص صوتي CD</translation>
+    </message>
+    <message>
+        <source>Gap Between Songs:</source>
+        <translation>الفاصل بين الأغاني:</translation>
+    </message>
+    <message>
+        <source>Use Sound Check</source>
+        <translation>استخدام التحقق من الصوت</translation>
+    </message>
+    <message>
+        <source>Include CD Text</source>
+        <translation>تضمين نص القرص المضغوط</translation>
+    </message>
+    <message>
+        <source>MP3 CD</source>
+        <translation>قرص MP3 CD</translation>
+    </message>
+    <message>
+        <source>Data CD or DVD</source>
+        <translation>قرص بيانات CD أو DVD</translation>
+    </message>
+    <message>
+        <source>Data discs include all files in the playlist. These discs may not play in some players.</source>
+        <translation>تتضمن أقراص البيانات جميع الملفات في قائمة التشغيل. قد لا تعمل هذه الأقراص على بعض المشغلات.</translation>
+    </message>
+    <message>
+        <source>Burn</source>
+        <translation>نسخ</translation>
+    </message>
+    <message>
+        <source>Audio CDs play on standard CD players. MP3 CDs hold more songs for MP3-capable players. Data discs back up all files.</source>
+        <translation>تعمل الأقراص الصوتية على مشغلات CD القياسية، وتحفظ أقراص MP3 أغاني أكثر لمشغلات MP3، وتنسخ أقراص البيانات جميع الملفات احتياطيًا.</translation>
+    </message>
+    <message>
+        <source>Match</source>
+        <translation>مطابقة</translation>
+    </message>
+    <message>
+        <source>Media kind</source>
+        <translation>نوع الوسائط</translation>
+    </message>
+    <message>
+        <source>music</source>
+        <translation>موسيقى</translation>
+    </message>
+    <message>
+        <source>movies</source>
+        <translation>أفلام</translation>
+    </message>
+    <message>
+        <source>TV shows</source>
+        <translation>برامج تلفزيونية</translation>
+    </message>
+    <message>
+        <source>podcasts</source>
+        <translation>بودكاست</translation>
+    </message>
+    <message>
+        <source>audiobooks</source>
+        <translation>كتب صوتية</translation>
+    </message>
+    <message>
+        <source>all media</source>
+        <translation>كل الوسائط</translation>
+    </message>
+    <message>
+        <source>for</source>
+        <translation>لـ</translation>
+    </message>
+    <message>
+        <source>Match mode</source>
+        <translation>وضع المطابقة</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <translation>الكل</translation>
+    </message>
+    <message>
+        <source>any</source>
+        <translation>أي</translation>
+    </message>
+    <message>
+        <source>of the following rules:</source>
+        <translation>من القواعد التالية:</translation>
+    </message>
+    <message>
+        <source>Rule field</source>
+        <translation>حقل القاعدة</translation>
+    </message>
+    <message>
+        <source>Artist</source>
+        <translation>الفنان</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>Rating</source>
+        <translation>التقييم</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>مرات التشغيل</translation>
+    </message>
+    <message>
+        <source>Rule operator</source>
+        <translation>معامل القاعدة</translation>
+    </message>
+    <message>
+        <source>contains</source>
+        <translation>يحتوي على</translation>
+    </message>
+    <message>
+        <source>does not contain</source>
+        <translation>لا يحتوي على</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>هو</translation>
+    </message>
+    <message>
+        <source>is not</source>
+        <translation>ليس</translation>
+    </message>
+    <message>
+        <source>begins with</source>
+        <translation>يبدأ بـ</translation>
+    </message>
+    <message>
+        <source>ends with</source>
+        <translation>ينتهي بـ</translation>
+    </message>
+    <message>
+        <source>Limit to</source>
+        <translation>الحد إلى</translation>
+    </message>
+    <message>
+        <source>Limit unit</source>
+        <translation>وحدة الحد</translation>
+    </message>
+    <message>
+        <source>minutes</source>
+        <translation>دقائق</translation>
+    </message>
+    <message>
+        <source>hours</source>
+        <translation>ساعات</translation>
+    </message>
+    <message>
+        <source>MB</source>
+        <translation>م.ب</translation>
+    </message>
+    <message>
+        <source>GB</source>
+        <translation>غ.ب</translation>
+    </message>
+    <message>
+        <source>items</source>
+        <translation>عناصر</translation>
+    </message>
+    <message>
+        <source>selected by</source>
+        <translation>محددة حسب</translation>
+    </message>
+    <message>
+        <source>Selected by</source>
+        <translation>محددة حسب</translation>
+    </message>
+    <message>
+        <source>random</source>
+        <translation>عشوائي</translation>
+    </message>
+    <message>
+        <source>album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>artist</source>
+        <translation>الفنان</translation>
+    </message>
+    <message>
+        <source>genre</source>
+        <translation>النوع</translation>
+    </message>
+    <message>
+        <source>name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>highest rating</source>
+        <translation>الأعلى تقييمًا</translation>
+    </message>
+    <message>
+        <source>most recently played</source>
+        <translation>الأحدث تشغيلًا</translation>
+    </message>
+    <message>
+        <source>most often played</source>
+        <translation>الأكثر تشغيلًا</translation>
+    </message>
+    <message>
+        <source>most recently added</source>
+        <translation>الأحدث إضافة</translation>
+    </message>
+    <message>
+        <source>Match only checked items</source>
+        <translation>مطابقة العناصر المحددة فقط</translation>
+    </message>
+    <message>
+        <source>Live updating</source>
+        <translation>تحديث مباشر</translation>
+    </message>
+    <message>
+        <source>Smart Playlists automatically include songs matching your chosen rules.</source>
+        <translation>تتضمن قوائم التشغيل الذكية تلقائيًا الأغاني المطابقة للقواعد التي اخترتها.</translation>
+    </message>
+    <message>
+        <source>Import Using:</source>
+        <translation>الاستيراد باستخدام:</translation>
+    </message>
+    <message>
+        <source>Setting:</source>
+        <translation>الإعداد:</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>التفاصيل</translation>
+    </message>
+    <message>
+        <source>Use error correction when reading Audio CDs</source>
+        <translation>استخدام تصحيح الأخطاء عند قراءة الأقراص الصوتية</translation>
+    </message>
+    <message>
+        <source>Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing.</source>
+        <translation>استخدم هذا الخيار إذا واجهت مشاكل في جودة الصوت من الأقراص الصوتية. قد يقلل هذا من سرعة الاستيراد.</translation>
+    </message>
+    <message>
+        <source>Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store.</source>
+        <translation>ملاحظة: لا تنطبق هذه الإعدادات على الأغاني المنزّلة من Apple Music أو iTunes Store.</translation>
+    </message>
+    <message>
+        <source>Choose the audio format and bitrate used when importing CDs or converting files.</source>
+        <translation>اختر تنسيق الصوت ومعدل البت المستخدم عند استيراد الأقراص أو تحويل الملفات.</translation>
+    </message>
+    <message>
+        <source>Stereo Bit Rate:</source>
+        <translation>معدل بت الستيريو:</translation>
+    </message>
+    <message>
+        <source>Sample Rate:</source>
+        <translation>معدل العينة:</translation>
+    </message>
+    <message>
+        <source>Channels:</source>
+        <translation>القنوات:</translation>
+    </message>
+    <message>
+        <source>Use Variable Bit Rate Encoding (VBR)</source>
+        <translation>استخدام ترميز معدل البت المتغير (VBR)</translation>
+    </message>
+    <message>
+        <source>Use High Efficiency Encoding (HE)</source>
+        <translation>استخدام الترميز عالي الكفاءة (HE)</translation>
+    </message>
+    <message>
+        <source>Optimize for voice</source>
+        <translation>تحسين للصوت البشري</translation>
+    </message>
+    <message>
+        <source>Default Settings</source>
+        <translation>الإعدادات الافتراضية</translation>
+    </message>
+    <message>
+        <source>Quality:</source>
+        <translation>الجودة:</translation>
+    </message>
+    <message>
+        <source>(With VBR enabled, bit rate settings are used for a guaranteed minimum bit rate.)</source>
+        <translation>(عند تمكين VBR، تُستخدم إعدادات معدل البت كحد أدنى مضمون لمعدل البت.)</translation>
+    </message>
+    <message>
+        <source>Stereo Mode:</source>
+        <translation>وضع الستيريو:</translation>
+    </message>
+    <message>
+        <source>Smart Encoding Adjustments</source>
+        <translation>تعديلات الترميز الذكي</translation>
+    </message>
+    <message>
+        <source>Filter Frequencies Below 10 Hz</source>
+        <translation>فلترة الترددات الأقل من 10 هرتز</translation>
+    </message>
+    <message>
+        <source>Use Default Settings</source>
+        <translation>استخدام الإعدادات الافتراضية</translation>
+    </message>
+    <message>
+        <source>ID3 tag version:</source>
+        <translation>إصدار وسم ID3:</translation>
+    </message>
+    <message>
+        <source>Translate text characters</source>
+        <translation>ترجمة أحرف النص</translation>
+    </message>
+    <message>
+        <source>ASCII to ISO Latin-1</source>
+        <translation>ASCII إلى ISO Latin-1</translation>
+    </message>
+    <message>
+        <source>Translates song information from other MP3 applications that do not support ISO Latin-1 characters.</source>
+        <translation>يحوّل معلومات الأغاني من تطبيقات MP3 الأخرى التي لا تدعم أحرف ISO Latin-1.</translation>
+    </message>
+    <message>
+        <source>ISO Latin-1 to ASCII</source>
+        <translation>ISO Latin-1 إلى ASCII</translation>
+    </message>
+    <message>
+        <source>Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters.</source>
+        <translation>يحوّل معلومات الأغاني لاستخدامها في تطبيقات MP3 الأخرى التي لا تدعم أحرف ISO Latin-1.</translation>
+    </message>
+    <message>
+        <source>Reverse Unicode</source>
+        <translation>عكس Unicode</translation>
+    </message>
+    <message>
+        <source>Correct song information that may have been stored as Unicode in an incorrect format.</source>
+        <translation>يصحّح معلومات الأغاني التي قد تكون محفوظة بتنسيق Unicode غير صحيح.</translation>
+    </message>
 </context>
 </TS>
