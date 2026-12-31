@@ -61,7 +61,9 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 16.5; y: 4; width: 10; height: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 6.5
+            y: 4; width: 10; height: 13
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -122,7 +124,9 @@ Rectangle {
             }
         }
         Rectangle {
-            x: parent.width - 23; y: 4; width: 19; height: 14; radius: 3.5
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            y: 4; width: 19; height: 14; radius: 3.5
             color: root.comboBtnFill
             Canvas {
                 anchors.centerIn: parent

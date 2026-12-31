@@ -136,7 +136,9 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 16.5; y: 4.5; width: 10; height: 11
+            anchors.right: parent.right
+            anchors.rightMargin: 6.5
+            y: 4.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {

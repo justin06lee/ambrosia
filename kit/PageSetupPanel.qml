@@ -224,7 +224,7 @@ Window {
             color: panel.quiet
         }
         Rectangle {
-            x: parent.width - 21
+            anchors.right: parent.right
             y: 2.5
             width: 21
             height: 21
@@ -249,7 +249,8 @@ Window {
         }
         Item {
             id: under
-            x: parent.width - 21
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: parent.height + 2
             width: 1
             height: 1
@@ -360,6 +361,8 @@ Window {
 
     Rectangle {
         id: body
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: 16
         color: panel.ground
@@ -457,9 +460,10 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 13; y: 24.5 - height / 2; text: qsTr("Format For") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 24.5 - height / 2; text: qsTr("Format For") }
                 Chooser {
-                    x: parent.width - 16.5 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16.5
                     y: 11
                     name: qsTr("Format For")
                     text: qsTr("Any Printer")
@@ -469,9 +473,10 @@ Window {
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 67.5 - height / 2; text: qsTr("Paper Size") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 67.5 - height / 2; text: qsTr("Paper Size") }
                 Chooser {
-                    x: parent.width - 16.5 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16.5
                     y: 54
                     name: qsTr("Paper Size")
                     text: panel.sheetName
@@ -483,9 +488,10 @@ Window {
                 }
                 Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 110.5 - height / 2; text: qsTr("Orientation") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 110.5 - height / 2; text: qsTr("Orientation") }
                 Row {
-                    x: parent.width - 13 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 13
                     y: 102
                     spacing: 8
                     PrefRadio {

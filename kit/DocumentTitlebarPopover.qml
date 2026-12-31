@@ -328,7 +328,12 @@ Rectangle {
         }
 
         Text {
-            x: 30; y: -0.5; width: parent.width - 48; height: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 30
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            horizontalAlignment: Text.AlignLeft
+            y: -0.5; height: 24
             text: root.locationLabel
             textFormat: Text.PlainText
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
@@ -342,7 +347,9 @@ Rectangle {
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 19; y: 5.25; width: 10; height: 14
+            anchors.right: parent.right
+            anchors.rightMargin: 9
+            y: 5.25; width: 10; height: 14
             property color ink: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             onInkChanged: requestPaint()
             onPaint: {

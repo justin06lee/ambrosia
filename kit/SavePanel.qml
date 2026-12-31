@@ -380,6 +380,8 @@ Window {
 
     Rectangle {
         id: body
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: 16
         color: panel.ground
@@ -817,8 +819,8 @@ Window {
                                 onPressed: (mouse) => put(mouse)
                                 onPositionChanged: (mouse) => put(mouse)
                             }
-                            Words { x: 0; y: 17; px: 11; text: line.row.least ?? "" }
-                            Words { x: parent.width - implicitWidth; y: 17; px: 11; text: line.row.most ?? "" }
+                            Words { anchors.left: parent.left; y: 17; px: 11; text: line.row.least ?? "" }
+                            Words { anchors.right: parent.right; y: 17; px: 11; text: line.row.most ?? "" }
                         }
                         PrefCheck {
                             id: check

@@ -268,6 +268,8 @@ Window {
 
     FocusScope {
         id: keys
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         focus: true
         Keys.onShortcutOverride: (event) => {
@@ -476,7 +478,8 @@ Window {
                             color: panel.ink
                         }
                         Shape {
-                            x: parent.width - 14
+                            anchors.right: parent.right
+                            anchors.rightMargin: 5
                             anchors.verticalCenter: parent.verticalCenter
                             width: 9
                             height: 9
@@ -525,7 +528,8 @@ Window {
                 Accessible.name: "Families"
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     id: thumb
-                    x: parent.width - 14.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
                     y: 4
                     width: 11.5
                     height: parent.height - 8
@@ -745,7 +749,8 @@ Window {
                 }
                 // The usual sizes, under a chevron.
                 Rectangle {
-                    x: parent.width - 23.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3.5
                     y: 3.5
                     width: 20
                     height: 15
@@ -1093,7 +1098,8 @@ Window {
             Accessible.name: "Typefaces"
             Controls.ScrollBar.vertical: Controls.ScrollBar {
                 id: faceThumb
-                x: parent.width - 13.5
+                anchors.right: parent.right
+                anchors.rightMargin: 4
                 y: 8
                 width: 9.5
                 height: parent.height - 16
@@ -1154,7 +1160,8 @@ Window {
                 // macOS 27.3 favorite star on selected, starred, or hovered typeface row.
                 Item {
                     visible: faceRow.chosen || panel.favoriteFaces.includes(faceRow.modelData) || faceMouse.containsMouse || starMouse.containsMouse
-                    x: parent.width - 58.0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 37.0
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     width: 21

@@ -99,6 +99,8 @@ Window {
 
     Rectangle {
         anchors.fill: parent
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         radius: 14
         color: win.dark ? "#242222" : "#ffffff"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
@@ -120,7 +122,8 @@ Window {
             }
 
             Row {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 7
                 spacing: 7
                 HoverHandler { id: lightHover }

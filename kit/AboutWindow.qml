@@ -57,6 +57,8 @@ Window {
 
     Rectangle {
         anchors.fill: parent
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         radius: 16
         color: about.ground
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -70,7 +72,8 @@ Window {
 
         // Traffic lights: red close (lit when active/hovered), yellow & green disabled.
         Row {
-            x: 9
+            anchors.left: parent.left
+            anchors.leftMargin: 9
             y: 9
             spacing: 9
             HoverHandler { id: lightHover }

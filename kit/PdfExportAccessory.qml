@@ -66,7 +66,9 @@ Rectangle {
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 20; y: 4.5; width: 12; height: 15
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {

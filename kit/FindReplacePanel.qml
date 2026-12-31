@@ -372,7 +372,9 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 18.5; y: 6.5; width: 10; height: 11
+            anchors.right: parent.right
+            anchors.rightMargin: 8.5
+            y: 6.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {

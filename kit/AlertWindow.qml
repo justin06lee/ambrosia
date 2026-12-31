@@ -134,6 +134,8 @@ Window {
 
     Rectangle {
         id: card
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         x: alert.aside
         y: alert.above
         width: 260
