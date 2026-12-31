@@ -7,6 +7,8 @@ import Music
 // PreferencesWindow true-sRGB palette (4 tabs: General, Playback, Files, Advanced).
 PreferencesWindow {
     id: settings
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     dark: App.dark
     forceActive: App.active
@@ -45,7 +47,11 @@ PreferencesWindow {
     component RightLabel: Text {
         property real rightEdge: 154
         property real topY: 0
-        x: rightEdge - implicitWidth
+        width: Math.min(implicitWidth, Math.max(40, rightEdge - 12))
+        anchors.left: parent.left
+        anchors.leftMargin: rightEdge - width
+        horizontalAlignment: Text.AlignRight
+        elide: Text.ElideRight
         y: topY
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -143,25 +149,27 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 174; topY: 20; text: qsTr("Library:") }
             Check {
-                x: 180; y: 20
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 20
                 text: qsTr("Sync Cloud Music Library")
                 checked: false
                 enabled: false // Unavailable: no Cloud Music Library sync backend
             }
             Caption11 {
-                x: 198; y: 42; width: 450; wrapMode: Text.WordWrap
+                anchors.left: parent.left; anchors.leftMargin: 198; y: 42; width: 450; wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignLeft
                 color: settings.colors.label.secondary
                 text: qsTr("Cloud Music Library syncing is not available yet.")
             }
             Check {
                 objectName: "musicAutoDownloadsCheck"
-                x: 180; y: 78
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 78
                 text: qsTr("Automatic Downloads")
                 checked: false
                 enabled: false // Unavailable: no cloud or store music download backend
             }
             Caption11 {
-                x: 198; y: 100; width: 444
+                anchors.left: parent.left; anchors.leftMargin: 198; y: 100; width: 444
+                horizontalAlignment: Text.AlignLeft
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available. Music plays local files and has no cloud download backend.")
@@ -169,20 +177,20 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 174; topY: 132; text: qsTr("Show:") }
             Check {
-                x: 180; y: 132
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 132
                 text: "Apple Music"
                 checked: Prefs.showAppleMusic
                 onToggled: Prefs.showAppleMusic = !Prefs.showAppleMusic
             }
             Check {
                 objectName: "musicStarRatingsCheck"
-                x: 180; y: 158
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 158
                 text: qsTr("Star ratings")
                 checked: Prefs.showStarRatings
                 onToggled: Prefs.showStarRatings = !Prefs.showStarRatings
             }
             Check {
-                x: 180; y: 184
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 184
                 text: qsTr("Songs list checkboxes")
                 checked: Prefs.songsListCheckboxes
                 onToggled: Prefs.songsListCheckboxes = !Prefs.songsListCheckboxes
@@ -190,7 +198,7 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 174; topY: 218; text: qsTr("List Size:") }
             Popup {
-                x: 180; y: 214; width: 110
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 214; width: 110
                 items: [
                     { text: qsTr("Small"), value: "small" },
                     { text: qsTr("Medium"), value: "medium" },
@@ -202,7 +210,7 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 174; topY: 254; text: qsTr("Notifications:") }
             Check {
-                x: 180; y: 254
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 254
                 text: qsTr("When song changes")
                 checked: Prefs.notifyOnSongChange
                 onToggled: Prefs.notifyOnSongChange = !Prefs.notifyOnSongChange
@@ -210,7 +218,7 @@ PreferencesWindow {
 
             Rectangle { x: 0; y: 289.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
-                x: 20; y: 303
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 303
                 helpTitle: qsTr("General Music Settings")
                 helpBody: "Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists."
             }
@@ -227,15 +235,15 @@ PreferencesWindow {
 
             Check {
                 objectName: "musicCrossfadeCheck"
-                x: 125; y: 20
+                anchors.left: parent.left; anchors.leftMargin: 125; y: 20
                 text: qsTr("Crossfade Songs")
                 checked: Prefs.crossfadeSongs
                 onToggled: Prefs.crossfadeSongs = !Prefs.crossfadeSongs
             }
-            Label13 { x: 143; y: 48; text: qsTr("Crossfade Duration:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 143; y: 48; text: qsTr("Crossfade Duration:") }
             Item {
                 id: cfSlider
-                x: 286; y: 48; width: 243; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 286; y: 48; width: 243; height: 16
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
                 Accessible.name: "Crossfade Duration"
@@ -245,74 +253,79 @@ PreferencesWindow {
                     if (event.key === Qt.Key_Home) { Prefs.crossfadeSeconds = 1; event.accepted = true; }
                     else if (event.key === Qt.Key_End) { Prefs.crossfadeSeconds = 12; event.accepted = true; }
                 }
-                Rectangle {
-                    visible: cfSlider.activeFocus && cfSlider.focusReason === Qt.TabFocusReason
-                    x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
-                    color: "transparent"; border.width: 2; border.color: settings.accent
-                }
-                Rectangle { y: 5; width: parent.width; height: 6; radius: 3; color: settings.sliderTrack }
-                Rectangle {
-                    y: 5
-                    width: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - 20) + 10
-                    height: 6; radius: 3
-                    color: settings.looksActive ? settings.accent : settings.sliderFillInactive
-                }
-                Rectangle {
-                    x: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - width)
-                    y: 0; width: 20; height: 16; radius: 8; color: "#ffffff"
-                    border.width: 0.5; border.color: settings.dark ? "#40000000" : "#22000000"
-                }
-                MouseArea {
+                Item {
                     anchors.fill: parent
-                    function pick(mx) {
-                        const t = Math.max(0, Math.min(1, (mx - 10) / (cfSlider.width - 20)));
-                        Prefs.crossfadeSeconds = 1 + Math.round(t * 11);
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    Rectangle {
+                        visible: cfSlider.activeFocus && cfSlider.focusReason === Qt.TabFocusReason
+                        x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
+                        color: "transparent"; border.width: 2; border.color: settings.accent
                     }
-                    onPressed: (m) => pick(m.x)
-                    onPositionChanged: (m) => { if (pressed) pick(m.x); }
+                    Rectangle { y: 5; width: parent.width; height: 6; radius: 3; color: settings.sliderTrack }
+                    Rectangle {
+                        y: 5
+                        width: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - 20) + 10
+                        height: 6; radius: 3
+                        color: settings.looksActive ? settings.accent : settings.sliderFillInactive
+                    }
+                    Rectangle {
+                        x: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - width)
+                        y: 0; width: 20; height: 16; radius: 8; color: "#ffffff"
+                        border.width: 0.5; border.color: settings.dark ? "#40000000" : "#22000000"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        function pick(mx) {
+                            const t = Math.max(0, Math.min(1, (mx - 10) / (cfSlider.width - 20)));
+                            Prefs.crossfadeSeconds = 1 + Math.round(t * 11);
+                        }
+                        onPressed: (m) => pick(m.x)
+                        onPositionChanged: (m) => { if (pressed) pick(m.x); }
+                    }
                 }
             }
-            Caption11 { x: 284; y: 68; text: "1"; color: settings.colors.label.secondary }
-            Caption11 { x: 385; y: 68; text: Prefs.crossfadeSeconds + " seconds"; color: settings.colors.label.secondary }
-            Caption11 { x: 515; y: 68; text: "12"; color: settings.colors.label.secondary }
+            Caption11 { anchors.left: parent.left; anchors.leftMargin: 284; y: 68; text: "1"; color: settings.colors.label.secondary }
+            Caption11 { anchors.left: parent.left; anchors.leftMargin: 385; y: 68; text: Prefs.crossfadeSeconds + " seconds"; color: settings.colors.label.secondary }
+            Caption11 { anchors.left: parent.left; anchors.leftMargin: 515; y: 68; text: "12"; color: settings.colors.label.secondary }
 
             Check {
                 objectName: "musicSoundEnhancerCheck"
-                x: 125; y: 98
+                anchors.left: parent.left; anchors.leftMargin: 125; y: 98
                 text: qsTr("Sound Enhancer")
                 checked: false
                 enabled: false // Unavailable: no audio DSP sound-enhancer backend
             }
             Caption11 {
-                x: 258; y: 100
+                anchors.left: parent.left; anchors.leftMargin: 258; y: 100
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available")
             }
             Check {
-                x: 125; y: 126
+                anchors.left: parent.left; anchors.leftMargin: 125; y: 126
                 text: qsTr("Sound Check")
                 checked: Prefs.soundCheck
                 onToggled: Prefs.soundCheck = !Prefs.soundCheck
             }
             Caption11 {
-                x: 143; y: 148
+                anchors.left: parent.left; anchors.leftMargin: 143; y: 148
                 color: settings.colors.label.secondary
                 text: qsTr("Automatically adjusts song playback volume to the same level.")
             }
 
             Rectangle { x: 20; y: 176.5; width: parent.width - 40; height: 1; color: settings.sepColor }
 
-            Label13 { x: 143; y: 192; text: qsTr("Audio Quality"); font.weight: 600 }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 143; y: 192; text: qsTr("Audio Quality"); font.weight: 600 }
             Check {
-                x: 125; y: 218
+                anchors.left: parent.left; anchors.leftMargin: 125; y: 218
                 text: qsTr("Enable Lossless Audio")
                 checked: Prefs.losslessAudio
                 onToggled: Prefs.losslessAudio = !Prefs.losslessAudio
             }
             RightLabel { rightEdge: 139; topY: 250; text: qsTr("Streaming:") }
             Popup {
-                x: 145; y: 246; width: 320
+                anchors.left: parent.left; anchors.leftMargin: 145; y: 246; width: 320
                 items: [
                     { text: qsTr("High Quality (AAC 256 kbps)"), value: "aac256" },
                     { text: qsTr("Lossless (ALAC up to 24-bit/48 kHz)"), value: "lossless" },
@@ -324,7 +337,7 @@ PreferencesWindow {
             RightLabel { rightEdge: 139; topY: 282; text: qsTr("Download:"); opacity: 0.45 }
             Popup {
                 objectName: "musicLosslessDownloadPop"
-                x: 145; y: 278; width: 320
+                anchors.left: parent.left; anchors.leftMargin: 145; y: 278; width: 320
                 enabled: false // Unavailable: no cloud/store music download backend
                 opacity: 0.45
                 items: [
@@ -333,11 +346,11 @@ PreferencesWindow {
                 current: "none"
             }
 
-            Label13 { x: 143; y: 318; text: qsTr("Spatial Audio"); font.weight: 600; opacity: 0.45 }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 143; y: 318; text: qsTr("Spatial Audio"); font.weight: 600; opacity: 0.45 }
             RightLabel { rightEdge: 139; topY: 348; text: qsTr("Dolby Atmos:"); opacity: 0.45 }
             Popup {
                 objectName: "musicDolbyAtmosPop"
-                x: 145; y: 344; width: 140
+                anchors.left: parent.left; anchors.leftMargin: 145; y: 344; width: 140
                 enabled: false // Unavailable: no spatial audio / Dolby Atmos decoder
                 opacity: 0.45
                 items: [
@@ -346,7 +359,7 @@ PreferencesWindow {
                 current: "off"
             }
             Caption11 {
-                x: 295; y: 349
+                anchors.left: parent.left; anchors.leftMargin: 295; y: 349
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available")
@@ -354,7 +367,7 @@ PreferencesWindow {
 
             Rectangle { x: 0; y: 391.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
-                x: 20; y: 405
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 405
                 helpTitle: qsTr("Playback Settings")
                 helpBody: "Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback."
             }
@@ -371,13 +384,13 @@ PreferencesWindow {
 
             RightLabel { rightEdge: 148; topY: 14; text: qsTr("Media Location:") }
             Label13 {
-                x: 162; y: 66
+                anchors.left: parent.left; anchors.leftMargin: 162; y: 66
                 text: Prefs.mediaLocation
                 color: settings.colors.label.secondary
             }
 
             FlatButton {
-                x: 154; y: 144; width: 81
+                anchors.left: parent.left; anchors.leftMargin: 154; y: 144; width: 81
                 text: qsTr("Change…")
                 onClicked: App.chooseMediaFolder(settings, Prefs.mediaLocation)
             }
@@ -389,7 +402,7 @@ PreferencesWindow {
                 }
             }
             FlatButton {
-                x: 243; y: 144; width: 81
+                anchors.left: parent.left; anchors.leftMargin: 243; y: 144; width: 81
                 text: qsTr("Reset")
                 onClicked: {
                     Prefs.mediaLocation = "~/Music/Media";
@@ -399,13 +412,14 @@ PreferencesWindow {
 
             Check {
                 objectName: "musicKeepOrganizedCheck"
-                x: 154; y: 176
+                anchors.left: parent.left; anchors.leftMargin: 154; y: 176
                 text: qsTr("Keep Media folder organized")
                 checked: false
                 enabled: false // Unavailable: Music scans existing folders in place without reorganizing files
             }
             Caption11 {
-                x: 172; y: 200; width: 584
+                anchors.left: parent.left; anchors.leftMargin: 172; y: 200; width: 584
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
@@ -413,20 +427,20 @@ PreferencesWindow {
             }
             Check {
                 objectName: "musicCopyToMediaCheck"
-                x: 154; y: 236
+                anchors.left: parent.left; anchors.leftMargin: 154; y: 236
                 text: qsTr("Copy files to Media folder when adding to library")
                 checked: false
                 enabled: false // Unavailable: Music indexes tracks in place without copying files
             }
             FlatButton {
                 objectName: "musicImportSettingsBtn"
-                x: 154; y: 260; width: 128
+                anchors.left: parent.left; anchors.leftMargin: 154; y: 260; width: 128
                 text: qsTr("Import Settings…")
                 enabled: false // Unavailable: no CD ripping or audio transcoding backend
                 onClicked: importSheet.open(Prefs.importEncoder, Prefs.importQuality, Prefs.importErrorCorrection)
             }
             Caption11 {
-                x: 292; y: 265
+                anchors.left: parent.left; anchors.leftMargin: 292; y: 265
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available")
@@ -434,12 +448,12 @@ PreferencesWindow {
 
             Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
-                x: 20; y: 313
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 313
                 helpTitle: qsTr("Music Files Settings")
                 helpBody: "Choose where your Music Media folder lives, whether Music keeps imported tracks organized, and configure import encoding options."
             }
-            FlatButton { x: 630; y: 313; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
-            FlatButton { x: 708; y: 313; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 98; y: 313; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 20; y: 313; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 
@@ -452,13 +466,14 @@ PreferencesWindow {
             RightLabel { rightEdge: 154; topY: 20; text: qsTr("Library:") }
             Check {
                 objectName: "musicAddDeletePlaylistCheck"
-                x: 160; y: 20
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 20
                 text: qsTr("Add & Delete Playlist Songs")
                 checked: false
                 enabled: false // Unavailable: local playlists always reference tracks already in the library
             }
             Caption11 {
-                x: 180; y: 43; width: 664
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 43; width: 664
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
@@ -466,13 +481,14 @@ PreferencesWindow {
             }
             Check {
                 objectName: "musicAddDeleteFavoriteCheck"
-                x: 160; y: 66
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 66
                 text: qsTr("Add & Delete Favorite Songs")
                 checked: false
                 enabled: false // Unavailable: local favorites always reference tracks already in the library
             }
             Caption11 {
-                x: 180; y: 89; width: 664
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 89; width: 664
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
@@ -480,13 +496,14 @@ PreferencesWindow {
             }
             Check {
                 objectName: "musicAutoArtworkCheck"
-                x: 160; y: 124
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 124
                 text: qsTr("Automatically update artwork for imported songs")
                 checked: false
                 enabled: false // Unavailable: no online artwork lookup backend
             }
             Caption11 {
-                x: 180; y: 147; width: 484
+                anchors.left: parent.left; anchors.leftMargin: 180; y: 147; width: 484
+                horizontalAlignment: Text.AlignLeft
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available. Music reads embedded and local folder artwork.")
@@ -494,28 +511,28 @@ PreferencesWindow {
 
             Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
 
-            Label13 { x: 180; y: 180; width: 256; elide: Text.ElideRight; text: qsTr("No remotes paired with this computer:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 180; width: 256; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("No remotes paired with this computer:") }
             FlatButton {
                 id: forgetRemotesBtn
-                x: 443.5; y: 175; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 175; width: 139
                 enabled: false // Unavailable: no paired remote devices backend
                 text: qsTr("Forget All Remotes")
                 onClicked: {}
             }
 
-            Label13 { x: 180; y: 209; text: qsTr("Reset all dialog warnings:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 209; text: qsTr("Reset all dialog warnings:") }
             FlatButton {
                 id: resetMusicWarnBtn
-                x: 443.5; y: 205; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 205; width: 139
                 enabled: false // Unavailable: no suppressed Music dialog warnings
                 text: qsTr("Reset Warnings")
                 onClicked: {}
             }
 
-            Label13 { x: 180; y: 240; text: qsTr("Reset Music Store cache:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 240; text: qsTr("Reset Music Store cache:") }
             FlatButton {
                 id: resetMusicCacheBtn
-                x: 443.5; y: 236; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 236; width: 139
                 property bool done: false
                 text: done ? "Library Rescanned" : "Reset Cache"
                 onClicked: { Library.rescan(); done = true; resetMusicCacheTimer.restart(); }
@@ -527,13 +544,13 @@ PreferencesWindow {
             RightLabel { rightEdge: 154; topY: 275; text: qsTr("Window:") }
             Check {
                 objectName: "musicMiniPlayerTopCheck"
-                x: 160; y: 275
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 275
                 text: qsTr("Keep MiniPlayer on top of all other windows")
                 checked: Prefs.keepMiniPlayerOnTop
                 onToggled: Prefs.keepMiniPlayerOnTop = !Prefs.keepMiniPlayerOnTop
             }
             Check {
-                x: 160; y: 298
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 298
                 text: qsTr("Keep video playback on top of all other windows")
                 checked: Prefs.keepVideoOnTop
                 onToggled: Prefs.keepVideoOnTop = !Prefs.keepVideoOnTop
@@ -543,13 +560,13 @@ PreferencesWindow {
 
             Check {
                 objectName: "musicAnimatedArtCheck"
-                x: 160; y: 323
+                anchors.left: parent.left; anchors.leftMargin: 160; y: 323
                 text: qsTr("Animated Art")
                 checked: false
                 enabled: false // Unavailable: no animated album-artwork playback backend
             }
             Caption11 {
-                x: 278; y: 325
+                anchors.left: parent.left; anchors.leftMargin: 278; y: 325
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available")
@@ -557,12 +574,12 @@ PreferencesWindow {
 
             Rectangle { x: 0; y: 342.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
-                x: 20; y: 356
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 356
                 helpTitle: qsTr("Advanced Music Settings")
                 helpBody: "Control MiniPlayer and video floating window behavior, animated artwork, and dialog warnings."
             }
-            FlatButton { x: 718; y: 356; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
-            FlatButton { x: 796; y: 356; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 98; y: 356; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { anchors.right: parent.right; anchors.rightMargin: 20; y: 356; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 

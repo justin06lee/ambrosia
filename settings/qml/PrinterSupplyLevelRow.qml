@@ -35,7 +35,7 @@ Rectangle {
     // Low-supply warning triangle (13.5×12.0 pt drawn at x=285.0, y=4.5 when width=478, matching macOS 27.3 27×24 px @2x)
     Canvas {
         id: warnCanvas
-        x: root.width - 194.0; y: 3.5; width: 15.5; height: 13.5
+        anchors.right: parent.right; anchors.rightMargin: 178.5; y: 3.5; width: 15.5; height: 13.5
         visible: !root.statusOnly && root.warning
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
@@ -67,7 +67,7 @@ Rectangle {
 
     // Optional filled ink/toner gauge bar (302,2 160×16 when width=478)
     Rectangle {
-        x: root.width - 176; y: 2; width: 160; height: 16; radius: 4
+        anchors.right: parent.right; anchors.rightMargin: 16; y: 2; width: 160; height: 16; radius: 4
         visible: !root.statusOnly && root.level >= 0
         color: root.dark ? "#2c2c2e" : "#e5e5ea"
         border.width: 0.5
@@ -82,7 +82,7 @@ Rectangle {
 
     // Right-aligned status text for OK / Unknown rows (300,4 162×16 when width=478)
     Text {
-        x: root.width - 178; y: 4; width: 162; height: 16
+        anchors.right: parent.right; anchors.rightMargin: 16; y: 4; width: 162; height: 16
         visible: root.statusOnly
         text: root.statusText
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13

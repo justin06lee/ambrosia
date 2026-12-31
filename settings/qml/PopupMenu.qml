@@ -25,9 +25,10 @@ Controls.Popup {
     function openOver(control) {
         parent = control;
         pullDown = false;
-        x = -10;
-        y = (control.height - Look.menuRow) / 2 - padding - Math.max(0, currentIndex) * Look.menuRow;
         minimumWidth = control.width;
+        const w = Math.max(minimumWidth, widest + 2 * padding);
+        x = Theme.isRtl ? (control.width - w + 10) : -10;
+        y = (control.height - Look.menuRow) / 2 - padding - Math.max(0, currentIndex) * Look.menuRow;
         open();
     }
     // Opens under a control, as a pull-down (a ⋯ button's) does, moved
@@ -130,6 +131,8 @@ Controls.Popup {
 
     contentItem: Column {
         id: rows
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         focus: true
         Accessible.role: Accessible.PopupMenu
         Accessible.name: "Menu"
@@ -182,7 +185,8 @@ Controls.Popup {
                 }
                 Glyph {
                     visible: !row.separator && menu.current === row.modelData.value
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
                     size: 13
@@ -190,7 +194,8 @@ Controls.Popup {
                 }
                 PaneIcon {
                     visible: row.hasIcon
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     anchors.verticalCenter: parent.verticalCenter
                     size: 15
                     glyph: row.modelData.glyph ?? ""
@@ -199,7 +204,8 @@ Controls.Popup {
                 Label {
                     id: label
                     visible: !row.separator
-                    x: row.hasIcon ? 41 : 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: row.hasIcon ? 41 : 20
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.text ?? ""
                     color: row.lit ? Theme.accent.fg : row.usable ? Theme.color.label.primary : Theme.color.label.tertiary

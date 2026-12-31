@@ -393,7 +393,7 @@ describe("QML runtime hygiene", () => {
             const lines = src.split("\n");
             for (let i = 0; i < lines.length; i++) {
                 const ln = lines[i] ?? "";
-                if (/\benabled:\s*false\b/.test(ln) && !/\/\/\s*Unavailable:/.test(ln))
+                if (/(?<![A-Za-z0-9_.])enabled:\s*false\b/.test(ln) && !/\/\/\s*Unavailable:/.test(ln))
                     unwired.push(`${app}/qml/SettingsWindow.qml:${i + 1}: undocumented disabled control: ${ln.trim()}`);
                 if (/^\s*(?:FlatButton|SettingPush|PushButton)\s*\{/.test(ln) && !/^\s*component\s+/.test(ln)) {
                     const snippet = lines.slice(i, Math.min(lines.length, i + 12)).join("\n");
@@ -7135,7 +7135,7 @@ describe("QML runtime hygiene", () => {
     test("Round AGJ: zero reachable Settings QML files use raw x: parent/row.width trailing controls or .x - x widths that break Arabic RTL", async () => {
         const { scanReachability } = await import("../reachability");
         const report = scanReachability(ROOT);
-        const rawTrailingRe = /\bx\s*:\s*(?:parent|row|card|box|container|btn|pill)\.width\s*-/;
+        const rawTrailingRe = /\bx\s*:\s*(?:parent|root|row|card|box|container|btn|pill)\.width\s*-/;
         const rawSibTrailRe = /\bx\s*:\s*[A-Za-z_][A-Za-z0-9_]*\.x\s*-\s*width\b/;
         const rawXDiffRe = /\bwidth\s*:\s*(?:Math\.min\([^,]+,\s*)?[A-Za-z_][A-Za-z0-9_]*\.x\s*-\s*x\b/;
         const violations: string[] = [];
@@ -7211,5 +7211,67 @@ describe("QML runtime hygiene", () => {
         }
         expect(missingMirror).toEqual([]);
         expect(rawTrailing).toEqual([]);
+    });
+
+    test("Round AHM: every reachable Controls.Popup wires LayoutMirroring on contentItem and Music/Messages SettingsWindow wire RTL", async () => {
+        const { scanReachability } = await import("../reachability");
+        const report = scanReachability(ROOT);
+        const allowOverlay = new Set([
+            "session/kwin-outline/outline.qml",
+        ]);
+        const missing: string[] = [];
+        for (const rel of [...report.reachableSet].sort()) {
+            if (!rel.endsWith(".qml") || allowOverlay.has(rel) || rel.startsWith("session/")) continue;
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            // Check every explicit Window / ApplicationWindow / Dialog block
+            for (const m of src.matchAll(/^\s*(?:ApplicationWindow|Window|Dialog)\s*\{/gm)) {
+                const start = m.index ?? 0;
+                const braceOpen = src.indexOf("{", start);
+                let depth = 0;
+                let end = src.length;
+                for (let i = braceOpen; i < src.length; i++) {
+                    if (src[i] === "{") depth++;
+                    else if (src[i] === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
+                }
+                const block = src.slice(start, end);
+                if (!block.includes("LayoutMirroring.enabled")) {
+                    const lineNo = src.slice(0, start).split("\n").length;
+                    missing.push(`${rel}:${lineNo}: Window/Dialog missing LayoutMirroring.enabled`);
+                }
+            }
+            // Check every Controls.Popup block: contentItem MUST wire LayoutMirroring.enabled
+            // (Qt Quick Controls.Popup is a QObject, so LayoutMirroring on Popup alone does not propagate).
+            for (const m of src.matchAll(/\bControls\.Popup\s*\{/g)) {
+                const start = m.index ?? 0;
+                const braceOpen = src.indexOf("{", start);
+                let depth = 0;
+                let end = src.length;
+                for (let i = braceOpen; i < src.length; i++) {
+                    if (src[i] === "{") depth++;
+                    else if (src[i] === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
+                }
+                const block = src.slice(start, end);
+                const ci = block.indexOf("contentItem:");
+                if (ci >= 0) {
+                    if (!block.slice(ci).includes("LayoutMirroring.enabled")) {
+                        const lineNo = src.slice(0, start).split("\n").length;
+                        missing.push(`${rel}:${lineNo}: Controls.Popup contentItem missing LayoutMirroring.enabled`);
+                    }
+                } else {
+                    // Reusable base component like MarkupBar's `component Popover: Controls.Popup`
+                    // must have LayoutMirroring.enabled on every contentItem in the file.
+                    if (!src.includes("LayoutMirroring.enabled")) {
+                        const lineNo = src.slice(0, start).split("\n").length;
+                        missing.push(`${rel}:${lineNo}: Controls.Popup base missing LayoutMirroring.enabled`);
+                    }
+                }
+            }
+        }
+        for (const rel of ["music/qml/SettingsWindow.qml", "messages/qml/SettingsWindow.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("LayoutMirroring.enabled"))
+                missing.push(`${rel}: missing LayoutMirroring.enabled`);
+        }
+        expect(missing).toEqual([]);
     });
 });

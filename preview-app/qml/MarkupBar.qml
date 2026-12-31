@@ -143,6 +143,8 @@ Item {
         property string current
         signal chosen(string color)
         contentItem: Column {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             spacing: 8
             Grid {
                 columns: 6
@@ -468,6 +470,8 @@ Item {
             padCanvas.requestPaint();
         }
         contentItem: Column {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             width: 260
             spacing: 8
 
@@ -702,6 +706,8 @@ Item {
     Popover {
         id: widthsMenu
         contentItem: Column {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             spacing: 4
             Repeater {
                 model: bar.widths
@@ -717,14 +723,16 @@ Item {
                     }
                     Glyph {
                         visible: bar.style.width === row.modelData
-                        x: 4
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         name: "check"
                         size: 13
                         color: rowArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
                     }
                     Rectangle {
-                        x: 24
+                        anchors.left: parent.left
+                        anchors.leftMargin: 24
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 34
                         height: row.modelData
@@ -820,6 +828,8 @@ Item {
         }
         contentItem: MarkupTextAttributesPopover {
             id: textAttrsPopover
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             objectName: "markupTextAttributesPopover"
             dark: Look.dark
             fontKey: bar.style.font ?? "sans"

@@ -242,7 +242,7 @@ Rectangle {
 
         // Position so the checked row's label lands directly over the button's label.
         const above = cur >= 0 ? rowOffset(cur) : 0;
-        const rawX = pt.x - 16;
+        const rawX = Theme.isRtl ? (pt.x + button.width - menuW + 16) : (pt.x - 16);
         const rawY = pt.y + (button.height - 22) / 2 - pad - above;
         popup.width = menuW;
         popup.height = menuH;
@@ -381,6 +381,8 @@ Rectangle {
 
         contentItem: FocusScope {
             id: menuKeyScope
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             focus: true
             Keys.onUpPressed: (event) => { button.stepHighlight(-1); event.accepted = true; }
             Keys.onDownPressed: (event) => { button.stepHighlight(1); event.accepted = true; }
@@ -460,7 +462,8 @@ Rectangle {
                             // Checkmark for currently selected item
                             Shape {
                                 visible: rowItem.isCur
-                                x: 7
+                                anchors.left: parent.left
+                                anchors.leftMargin: 7
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 11; height: 10
                                 preferredRendererType: Shape.CurveRenderer
@@ -477,7 +480,8 @@ Rectangle {
                             // Optional swatch dot
                             Rectangle {
                                 visible: !rowItem.isSep && rowItem.modelData.swatch !== ""
-                                x: 22
+                                anchors.left: parent.left
+                                anchors.leftMargin: 22
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 10; height: 10; radius: 5
                                 color: rowItem.modelData.swatch !== "" ? rowItem.modelData.swatch : "transparent"
@@ -488,8 +492,11 @@ Rectangle {
                             Text {
                                 id: itemText
                                 visible: !rowItem.isSep
-                                x: rowItem.modelData.swatch !== "" ? 38 : 22
-                                width: Math.max(10, parent.width - x - 10)
+                                anchors.left: parent.left
+                                anchors.leftMargin: rowItem.modelData.swatch !== "" ? 38 : 22
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                horizontalAlignment: Text.AlignLeft
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: rowItem.modelData.text
@@ -497,6 +504,7 @@ Rectangle {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
                                 font.weight: Font.Normal
+                                font.letterSpacing: Theme.trackingFor(13, text)
                                 color: !rowItem.modelData.enabled
                                     ? button.disabledInkColor
                                     : (rowItem.isLit ? "#ffffff" : (button.dark ? "#f0f0f0" : "#1d1d1f"))

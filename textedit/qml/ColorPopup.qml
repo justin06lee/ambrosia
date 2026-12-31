@@ -41,6 +41,8 @@ Controls.Popup {
         }
     }
     contentItem: Grid {
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         columns: popup.columns
         spacing: 5
         Repeater {
