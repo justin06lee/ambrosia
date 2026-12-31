@@ -577,41 +577,58 @@ Window {
         ensureShown();
     }
 
+    property var lastAct: ({ name: "", at: 0 })
+    function act(name, run) {
+        const now = Date.now();
+        if (lastAct.name === name && now - lastAct.at < 150)
+            return;
+        lastAct = { name: name, at: now };
+        run();
+    }
+    function toggleQueue() {
+        queueOpen = !queueOpen;
+        if (queueOpen) lyricsOpen = false;
+    }
+    function toggleLyrics() {
+        lyricsOpen = !lyricsOpen;
+        if (lyricsOpen) queueOpen = false;
+    }
+
     MenuBar { win: win }
 
-    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Music", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Music", "SettingsWindow") }
-    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
-    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.createNewPlaylist(); onActivatedAmbiguously: win.createNewPlaylist() }
-    Shortcut { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; onActivated: win.openSmartPlaylist(); onActivatedAmbiguously: win.openSmartPlaylist() }
-    Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: App.chooseFiles(); onActivatedAmbiguously: App.chooseFiles() }
-    Shortcut { sequences: ["Ctrl+Shift+O", "Meta+Shift+O"]; onActivated: App.chooseImportPlaylist(); onActivatedAmbiguously: App.chooseImportPlaylist() }
-    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: Library.rescan(); onActivatedAmbiguously: Library.rescan() }
-    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.openPrint(); onActivatedAmbiguously: win.openPrint() }
-    Shortcut { sequences: ["Ctrl+T", "Meta+T"]; onActivated: win.toggleVisualizer(); onActivatedAmbiguously: win.toggleVisualizer() }
+    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Music", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Music", "SettingsWindow")) }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", () => Qt.quit()); onActivatedAmbiguously: win.act("quit", () => Qt.quit()) }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", () => win.close()); onActivatedAmbiguously: win.act("close", () => win.close()) }
+    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.act("newPlaylist", () => win.createNewPlaylist()); onActivatedAmbiguously: win.act("newPlaylist", () => win.createNewPlaylist()) }
+    Shortcut { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; onActivated: win.act("smartPlaylist", () => win.openSmartPlaylist()); onActivatedAmbiguously: win.act("smartPlaylist", () => win.openSmartPlaylist()) }
+    Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: win.act("openFiles", () => App.chooseFiles()); onActivatedAmbiguously: win.act("openFiles", () => App.chooseFiles()) }
+    Shortcut { sequences: ["Ctrl+Shift+O", "Meta+Shift+O"]; onActivated: win.act("importPlaylist", () => App.chooseImportPlaylist()); onActivatedAmbiguously: win.act("importPlaylist", () => App.chooseImportPlaylist()) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("rescan", () => Library.rescan()); onActivatedAmbiguously: win.act("rescan", () => Library.rescan()) }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", () => win.openPrint()); onActivatedAmbiguously: win.act("print", () => win.openPrint()) }
+    Shortcut { sequences: ["Ctrl+T", "Meta+T"]; onActivated: win.act("visualizer", () => win.toggleVisualizer()); onActivatedAmbiguously: win.act("visualizer", () => win.toggleVisualizer()) }
     // Global macOS Music shortcuts (work even when Search or another control holds focus).
-    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.go("search", ""); onActivatedAmbiguously: win.go("search", "") }
-    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
-    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.go("home", ""); onActivatedAmbiguously: win.go("home", "") }
-    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.go("recent", ""); onActivatedAmbiguously: win.go("recent", "") }
-    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.go("albums", ""); onActivatedAmbiguously: win.go("albums", "") }
-    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.go("songs", ""); onActivatedAmbiguously: win.go("songs", "") }
-    Shortcut { sequences: ["Ctrl+5", "Meta+5"]; onActivated: win.go("search", ""); onActivatedAmbiguously: win.go("search", "") }
-    Shortcut { sequences: ["Ctrl+[", "Meta+["]; onActivated: win.goBack(); onActivatedAmbiguously: win.goBack() }
-    Shortcut { sequences: ["Ctrl+]", "Meta+]"]; onActivated: win.goForward(); onActivatedAmbiguously: win.goForward() }
-    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.sidebarShown = !win.sidebarShown; onActivatedAmbiguously: win.sidebarShown = !win.sidebarShown }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("search", () => win.go("search", "")); onActivatedAmbiguously: win.act("search", () => win.go("search", "")) }
+    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", () => win.showMinimized()); onActivatedAmbiguously: win.act("minimize", () => win.showMinimized()) }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("home", () => win.go("home", "")); onActivatedAmbiguously: win.act("home", () => win.go("home", "")) }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("recent", () => win.go("recent", "")); onActivatedAmbiguously: win.act("recent", () => win.go("recent", "")) }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("albums", () => win.go("albums", "")); onActivatedAmbiguously: win.act("albums", () => win.go("albums", "")) }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.act("songs", () => win.go("songs", "")); onActivatedAmbiguously: win.act("songs", () => win.go("songs", "")) }
+    Shortcut { sequences: ["Ctrl+5", "Meta+5"]; onActivated: win.act("search", () => win.go("search", "")); onActivatedAmbiguously: win.act("search", () => win.go("search", "")) }
+    Shortcut { sequences: ["Ctrl+[", "Meta+["]; onActivated: win.act("back", () => win.goBack()); onActivatedAmbiguously: win.act("back", () => win.goBack()) }
+    Shortcut { sequences: ["Ctrl+]", "Meta+]"]; onActivated: win.act("forward", () => win.goForward()); onActivatedAmbiguously: win.act("forward", () => win.goForward()) }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => { win.sidebarShown = !win.sidebarShown; }); onActivatedAmbiguously: win.act("sidebar", () => { win.sidebarShown = !win.sidebarShown; }) }
     Shortcut {
         sequences: ["Ctrl+Alt+U", "Meta+Alt+U"]
-        onActivated: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
-        onActivatedAmbiguously: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
+        onActivated: win.act("queue", () => win.toggleQueue())
+        onActivatedAmbiguously: win.act("queue", () => win.toggleQueue())
     }
     Shortcut {
         sequences: ["Ctrl+Alt+L", "Meta+Alt+L"]
-        onActivated: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
-        onActivatedAmbiguously: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
+        onActivated: win.act("lyrics", () => win.toggleLyrics())
+        onActivatedAmbiguously: win.act("lyrics", () => win.toggleLyrics())
     }
-    Shortcut { sequences: ["Ctrl+Alt+E", "Meta+Alt+E"]; onActivated: win.openEQPresets(); onActivatedAmbiguously: win.openEQPresets() }
-    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.openSongInfo(null); onActivatedAmbiguously: win.openSongInfo(null) }
+    Shortcut { sequences: ["Ctrl+Alt+E", "Meta+Alt+E"]; onActivated: win.act("eq", () => win.openEQPresets()); onActivatedAmbiguously: win.act("eq", () => win.openEQPresets()) }
+    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", () => win.openSongInfo(null)); onActivatedAmbiguously: win.act("info", () => win.openSongInfo(null)) }
     // Undo/Redo stack for playlist track removal, playlist deletion, add-to-playlist & favorite.
     property var musicUndoState: Undo.createState(50)
     readonly property bool canUndoMusicAction: Undo.canUndo(musicUndoState)
@@ -768,14 +785,14 @@ Window {
         return res.applied;
     }
 
-    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canUndoMusicAction; onActivated: win.undoMusicAction(); onActivatedAmbiguously: win.undoMusicAction() }
-    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canRedoMusicAction; onActivated: win.redoMusicAction(); onActivatedAmbiguously: win.redoMusicAction() }
-    Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.goToCurrentSong(); onActivatedAmbiguously: win.goToCurrentSong() }
-    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.toggleFavoriteWithUndo(Library.currentTrack.path); onActivatedAmbiguously: win.toggleFavoriteWithUndo(Library.currentTrack.path) }
-    Shortcut { sequences: ["Ctrl+Shift+M", "Meta+Shift+M"]; onActivated: win.toggleMiniPlayer(); onActivatedAmbiguously: win.toggleMiniPlayer() }
-    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; onActivated: win.toggleFullScreenPlayer(); onActivatedAmbiguously: win.toggleFullScreenPlayer() }
-    Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.revealCurrentTrack(); onActivatedAmbiguously: win.revealCurrentTrack() }
-    Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; onActivated: Library.muted = !Library.muted; onActivatedAmbiguously: Library.muted = !Library.muted }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canUndoMusicAction; onActivated: win.act("undo", () => win.undoMusicAction()); onActivatedAmbiguously: win.act("undo", () => win.undoMusicAction()) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: (win.activeFocusItem, !win.activeTextField()) && win.canRedoMusicAction; onActivated: win.act("redo", () => win.redoMusicAction()); onActivatedAmbiguously: win.act("redo", () => win.redoMusicAction()) }
+    Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.act("goCurrent", () => win.goToCurrentSong()); onActivatedAmbiguously: win.act("goCurrent", () => win.goToCurrentSong()) }
+    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.act("favorite", () => win.toggleFavoriteWithUndo(Library.currentTrack.path)); onActivatedAmbiguously: win.act("favorite", () => win.toggleFavoriteWithUndo(Library.currentTrack.path)) }
+    Shortcut { sequences: ["Ctrl+Shift+M", "Meta+Shift+M"]; onActivated: win.act("miniPlayer", () => win.toggleMiniPlayer()); onActivatedAmbiguously: win.act("miniPlayer", () => win.toggleMiniPlayer()) }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; onActivated: win.act("fullScreen", () => win.toggleFullScreenPlayer()); onActivatedAmbiguously: win.act("fullScreen", () => win.toggleFullScreenPlayer()) }
+    Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("reveal", () => win.revealCurrentTrack()); onActivatedAmbiguously: win.act("reveal", () => win.revealCurrentTrack()) }
+    Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; onActivated: win.act("mute", () => { Library.muted = !Library.muted; }); onActivatedAmbiguously: win.act("mute", () => { Library.muted = !Library.muted; }) }
     Shortcut { sequences: ["Ctrl+Right", "Meta+Right"]; enabled: (win.activeFocusItem, !win.activeTextField()) && ((Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)); onActivated: Library.next(); onActivatedAmbiguously: Library.next() }
     Shortcut { sequences: ["Ctrl+Left", "Meta+Left"]; enabled: (win.activeFocusItem, !win.activeTextField()) && ((Library.queue && Library.queue.length > 0) || (Library.tracks && Library.tracks.length > 0)); onActivated: Library.previous(); onActivatedAmbiguously: Library.previous() }
     Shortcut { sequences: ["Ctrl+Up", "Meta+Up"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.volume = Math.min(1, Library.volume + 0.1); onActivatedAmbiguously: Library.volume = Math.min(1, Library.volume + 0.1) }
@@ -2138,11 +2155,11 @@ Window {
                 id: floatingPlayer
                 visible: !appleMusicLoader.active
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 36; rightMargin: 36; bottomMargin: 16 }
-                z: 10
+                z: 20
                 queueOpen: win.queueOpen
                 lyricsOpen: win.lyricsOpen
-                onToggleQueue: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
-                onToggleLyrics: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
+                onToggleQueue: win.toggleQueue()
+                onToggleLyrics: win.toggleLyrics()
                 onGoToCurrent: win.goToCurrentSong()
             }
         }
@@ -3206,7 +3223,7 @@ Window {
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "Add a matching .lrc file alongside the audio file for time-synced lyrics."
+                                text: qsTr("Add a matching .lrc file alongside the audio file for time-synced lyrics.")
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: Qt.rgba(1, 1, 1, 0.48); renderType: Text.NativeRendering
                             }
@@ -3693,12 +3710,12 @@ Window {
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
         Platform.MenuItem {
-            text: "Play Now"
+            text: qsTr("Play Now")
             enabled: queueContextMenu.queueIdx >= 0
             onTriggered: Library.playQueueAt(queueContextMenu.queueIdx)
         }
         Platform.MenuItem {
-            text: "Remove from Playing Next"
+            text: qsTr("Remove from Playing Next")
             enabled: queueContextMenu.queueIdx >= 0
             onTriggered: Library.removeFromQueue(queueContextMenu.queueIdx)
         }

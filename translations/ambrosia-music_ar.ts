@@ -588,5 +588,8 @@
   <message><source>Rename...</source><translation>إعادة تسمية…</translation></message>
   <message><source>Delete</source><translation>حذف</translation></message>
   <message><source>Not Playing</source><translation>لا يوجد تشغيل</translation></message>
+  <message><source>Add a matching .lrc file alongside the audio file for time-synced lyrics.</source><translation>أضف ملف ‎.lrc مطابقًا بجانب الملف الصوتي لعرض الكلمات المتزامنة مع الوقت.</translation></message>
+  <message><source>Play Now</source><translation>تشغيل الآن</translation></message>
+  <message><source>Remove from Playing Next</source><translation>إزالة من قائمة التشغيل التالي</translation></message>
 </context>
 </TS>
