@@ -247,5 +247,13 @@
   <message><source>Open with %1</source><translation>فتح باستخدام %1</translation></message>
   <message><source>Created</source><translation>تاريخ الإنشاء</translation></message>
   <message><source>Modified</source><translation>تاريخ التعديل</translation></message>
+  <message><source>A folder named “%1” couldn’t be created.</source><translation>تعذر إنشاء مجلد باسم “%1”.</translation></message>
+  <message><source>Enter a name for the new folder.</source><translation>أدخل اسمًا للمجلد الجديد.</translation></message>
+  <message><source>Folder names can’t contain “/”.</source><translation>لا يمكن أن تحتوي أسماء المجلدات على “/”.</translation></message>
+  <message><source>You can use this disc on any Ambrosia, Linux, or Windows computer. To eject the disc without burning it, click Eject.</source><translation>يمكنك استخدام هذا القرص على أي كمبيوتر يعمل بنظام Ambrosia أو Linux أو Windows. لإخراج القرص دون نسخه، انقر على إخراج.</translation></message>
+  <message><source>Search:</source><translation>بحث:</translation></message>
+  <message><source>Sort</source><translation>فرز</translation></message>
+  <message><source>Show browser</source><translation>إظهار المتصفح</translation></message>
+  <message><source>Hide browser</source><translation>إخفاء المتصفح</translation></message>
 </context>
 </TS>

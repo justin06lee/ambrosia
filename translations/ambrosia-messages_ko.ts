@@ -394,5 +394,19 @@
   <message><source>Welcome to Ambrosia Messages! 👋</source><translation>Ambrosia Messages에 오신 것을 환영합니다! 👋</translation></message>
   <message><source>Run BlueBubbles Server on a relay host, then click the connection status in the sidebar to enter its address &amp; password.</source><translation>릴레이 호스트에서 BlueBubbles 서버를 실행한 다음 사이드바의 연결 상태를 클릭하여 주소와 암호를 입력하십시오.</translation></message>
   <message><source>Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.</source><translation>깔끔합니다! 파란 말풍선, 탭백, iCloud 연락처 자동 완성이 준비되었습니다.</translation></message>
+  <message><source>Couldn’t save scheduled messages: stored schedule is corrupt and was left unchanged.</source><translation>예약된 메시지를 저장할 수 없습니다. 저장된 예약 데이터가 손상되어 변경하지 않고 유지했습니다.</translation></message>
+  <message><source>Couldn’t save scheduled messages to disk. Check permissions and disk space.</source><translation>예약된 메시지를 디스크에 저장할 수 없습니다. 권한과 디스크 공간을 확인하십시오.</translation></message>
+  <message><source>Scheduled time has already passed. Pick a future time or press Return to send now.</source><translation>예약 시간이 이미 지났습니다. 이후 시간을 선택하거나 Return 키를 눌러 지금 보내십시오.</translation></message>
+  <message><source>Connect to BlueBubbles before sending scheduled messages.</source><translation>예약된 메시지를 보내기 전에 BlueBubbles에 연결하십시오.</translation></message>
+  <message><source>Send was interrupted before confirmation — check if it arrived before retrying.</source><translation>확인 전에 전송이 중단되었습니다. 다시 시도하기 전에 도착했는지 확인하십시오.</translation></message>
+  <message><source>A scheduled send was interrupted — check if it arrived before retrying.</source><translation>예약 전송이 중단되었습니다. 다시 시도하기 전에 도착했는지 확인하십시오.</translation></message>
+  <message><source>Request timed out — message may have been sent.</source><translation>요청 시간이 초과되었습니다. 메시지가 전송되었을 수 있습니다.</translation></message>
+  <message><source>Not Delivered</source><translation>전송되지 않음</translation></message>
+  <message><source>Scheduled send timed out — check if it arrived before retrying.</source><translation>예약 전송 시간이 초과되었습니다. 다시 시도하기 전에 도착했는지 확인하십시오.</translation></message>
+  <message><source>Scheduled send failed: %1</source><translation>예약 전송 실패: %1</translation></message>
+  <message><source>Send timed out — check if it arrived before retrying.</source><translation>전송 시간이 초과되었습니다. 다시 시도하기 전에 도착했는지 확인하십시오.</translation></message>
+  <message><source>Not Delivered: %1</source><translation>전송되지 않음: %1</translation></message>
+  <message><source>Couldn’t save Messages settings.</source><translation>메시지 설정을 저장할 수 없습니다.</translation></message>
+  <message><source>Timed Out — May Have Been Sent</source><translation>시간 초과 — 전송되었을 수 있음</translation></message>
 </context>
 </TS>

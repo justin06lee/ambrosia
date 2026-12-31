@@ -178,5 +178,7 @@
   <message><source>all-day</source><translation>하루 종일</translation></message>
   <message><source>From %1 · </source><translation>%1님이 보냄 · </translation></message>
   <message><source>Import Invitation</source><translation>초대 가져오기</translation></message>
+  <message><source>No Results</source><translation>결과 없음</translation></message>
+  <message><source>Destination calendar</source><translation>대상 캘린더</translation></message>
 </context>
 </TS>

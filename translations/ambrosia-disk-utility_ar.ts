@@ -428,5 +428,6 @@
   <message><source>sparse disk image</source><translation>صورة قرص متفرقة</translation></message>
   <message><source>Yes</source><translation>نعم</translation></message>
   <message><source>No</source><translation>لا</translation></message>
+  <message><source>None</source><translation>لا شيء</translation></message>
 </context>
 </TS>

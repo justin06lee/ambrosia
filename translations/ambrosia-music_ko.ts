@@ -591,5 +591,6 @@
   <message><source>Add a matching .lrc file alongside the audio file for time-synced lyrics.</source><translation>시간 동기화 가사를 보려면 오디오 파일 옆에 일치하는 .lrc 파일을 추가하십시오.</translation></message>
   <message><source>Play Now</source><translation>지금 재생</translation></message>
   <message><source>Remove from Playing Next</source><translation>다음 재생 목록에서 제거</translation></message>
+  <message><source>Couldn’t save library changes.</source><translation>보관함 변경사항을 저장할 수 없습니다.</translation></message>
 </context>
 </TS>

@@ -306,5 +306,13 @@
   <message><source>Version</source><translation>버전</translation></message>
   <message><source>Yes</source><translation>예</translation></message>
   <message><source>No</source><translation>아니요</translation></message>
+  <message><source>Validation Report (1 issue)</source><translation>유효성 확인 리포트(1개 문제)</translation></message>
+  <message><source>Duplicate font: a version of &quot;%1&quot; is already installed.</source><translation>중복된 서체: &quot;%1&quot;의 버전이 이미 설치되어 있습니다.</translation></message>
+  <message><source>A version of this font is
+already installed</source><translation>이 서체의 버전이
+이미 설치되어 있습니다</translation></message>
+  <message><source>Keep Both</source><translation>모두 유지</translation></message>
+  <message><source>Skip</source><translation>건너뛰기</translation></message>
+  <message><source>Install</source><translation>설치</translation></message>
 </context>
 </TS>

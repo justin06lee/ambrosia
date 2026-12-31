@@ -565,5 +565,7 @@
   <message><source>%1 Selected</source><translation>%1 선택됨</translation></message>
   <message><source>%1 at %2</source><translation>%1 %2</translation></message>
   <message><source>%1 Items</source><translation>항목 %1개</translation></message>
+  <message><source>Are you sure you want to delete the keyword “%1”?</source><translation>“%1” 키워드를 삭제하겠습니까?</translation></message>
+  <message><source>This keyword will be removed from all photos in your library.</source><translation>이 키워드는 보관함의 모든 사진에서 제거됩니다.</translation></message>
 </context>
 </TS>

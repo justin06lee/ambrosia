@@ -178,5 +178,7 @@
   <message><source>all-day</source><translation>طوال اليوم</translation></message>
   <message><source>From %1 · </source><translation>من %1 · </translation></message>
   <message><source>Import Invitation</source><translation>استيراد دعوة</translation></message>
+  <message><source>No Results</source><translation>لا توجد نتائج</translation></message>
+  <message><source>Destination calendar</source><translation>التقويم الوجهة</translation></message>
 </context>
 </TS>

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { scanReachability } from "../reachability";
 
 const ROOT = join(import.meta.dir, "../..");
 
@@ -1001,5 +1002,108 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(win).toMatch(/id:\s*floatingPlayer[\s\S]{0,220}\bz:\s*20\b/);
         expect(win).toContain('qsTr("Play Now")');
         expect(win).toContain('qsTr("Remove from Playing Next")');
+    });
+
+    test("Round AHA: exact 1:1 source-key parity between all 17 *_ko.ts and *_ar.ts catalogs and zero literal \\n escapes", () => {
+        const koFiles = readdirSync(join(ROOT, "translations")).filter(f => f.endsWith("_ko.ts")).sort();
+        expect(koFiles.length).toBe(17);
+        const drifts: string[] = [];
+        for (const koFile of koFiles) {
+            const arFile = koFile.replace("_ko.ts", "_ar.ts");
+            const koXml = readFileSync(join(ROOT, "translations", koFile), "utf8");
+            const arXml = readFileSync(join(ROOT, "translations", arFile), "utf8");
+            // Qt lrelease does not interpret literal backslash-n in XML; multiline strings must use real newlines.
+            expect(koXml, `${koFile} contains literal \\n`).not.toContain("\\n");
+            expect(arXml, `${arFile} contains literal \\n`).not.toContain("\\n");
+            const koSet = new Set(parseTsCatalog(join(ROOT, "translations", koFile)).map(e => e.source));
+            const arSet = new Set(parseTsCatalog(join(ROOT, "translations", arFile)).map(e => e.source));
+            for (const k of koSet) {
+                if (!arSet.has(k)) drifts.push(`${koFile} KO-only: ${JSON.stringify(k)}`);
+            }
+            for (const k of arSet) {
+                if (!koSet.has(k)) drifts.push(`${arFile} AR-only: ${JSON.stringify(k)}`);
+            }
+        }
+        expect(drifts).toEqual([]);
+    });
+
+    test("Round AHA: zero missing static qsTr()/Tr.t()/Tr.fmt() keys across reachable kit/, shell/, and all 14 non-Settings apps", async () => {
+        const { reachableSet } = scanReachability(ROOT);
+        const reachable = [...reachableSet];
+        const unescapeJs = (lit: string): string => lit.slice(1, -1).replace(
+            /\\(n|r|t|\\|"|'|u([0-9a-fA-F]{4}))/g,
+            (_, c: string, hex?: string) => {
+                if (c === "n") return "\n";
+                if (c === "r") return "\r";
+                if (c === "t") return "\t";
+                if (hex) return String.fromCharCode(parseInt(hex, 16));
+                return c;
+            },
+        );
+        const catalogByDir: Record<string, string> = {
+            "activity-monitor": "ambrosia-activity-monitor",
+            "calculator": "ambrosia-calculator",
+            "calendar": "ambrosia-calendar",
+            "disk-utility": "ambrosia-disk-utility",
+            "files": "ambrosia-files",
+            "fontbook": "ambrosia-fontbook",
+            "kit": "ambrosia-kit",
+            "mail": "ambrosia-mail",
+            "messages": "ambrosia-messages",
+            "music": "ambrosia-music",
+            "notes": "ambrosia-notes",
+            "photos": "ambrosia-photos",
+            "preview-app": "ambrosia-preview",
+            "reminders": "ambrosia-reminders",
+            "textedit": "ambrosia-textedit",
+        };
+        const kitKo = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ko.ts")).map(e => e.source));
+        const kitAr = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ar.ts")).map(e => e.source));
+        const qsTrRe = /\b(?:qsTr|QT_TR_NOOP)\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g;
+        const missing: string[] = [];
+        for (const [dir, cat] of Object.entries(catalogByDir)) {
+            const koSet = new Set(parseTsCatalog(join(ROOT, `translations/${cat}_ko.ts`)).map(e => e.source));
+            const arSet = new Set(parseTsCatalog(join(ROOT, `translations/${cat}_ar.ts`)).map(e => e.source));
+            for (const rel of reachable.filter(r => r.startsWith(dir + "/"))) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                let m: RegExpExecArray | null;
+                while ((m = qsTrRe.exec(src)) !== null) {
+                    const key = unescapeJs(m[1]!);
+                    if (!key) continue;
+                    const inKo = koSet.has(key) || (dir !== "kit" && kitKo.has(key));
+                    const inAr = arSet.has(key) || (dir !== "kit" && kitAr.has(key));
+                    if (!inKo || !inAr) {
+                        missing.push(`${rel} (${cat}): ${JSON.stringify(key)}`);
+                    }
+                }
+            }
+        }
+        // Shell Tr.t / Tr.fmt coverage + \n escape round-trip through generated translations_{ko,ar}.mjs
+        const shellKoTs = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-shell_ko.ts")).map(e => e.source));
+        const shellArTs = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-shell_ar.ts")).map(e => e.source));
+        const { ko: shellKoMjs } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar: shellArMjs } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const trRe = /\bTr\.(?:t|fmt)\s*\(\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g;
+        for (const rel of reachable.filter(r => r.startsWith("shell/"))) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            let m: RegExpExecArray | null;
+            while ((m = trRe.exec(src)) !== null) {
+                const key = unescapeJs(m[1]!);
+                if (!key) continue;
+                if (!shellKoTs.has(key) || !shellArTs.has(key) || !(key in shellKoMjs) || !(key in shellArMjs)) {
+                    missing.push(`${rel} (ambrosia-shell): ${JSON.stringify(key)}`);
+                }
+            }
+        }
+        // Explicitly verify \n multiline keys survive into generated shell/translations_{ko,ar}.mjs
+        for (const nlKey of [
+            "Contacts\nOnly",
+            "You can open this window by pressing\nCommand-Option-Escape.",
+            "“%1” (%2) will be erased, and Ambrosia installed on it for %3.\nThis can’t be undone.",
+        ]) {
+            expect(shellKoMjs[nlKey]).toBeTruthy();
+            expect(shellArMjs[nlKey]).toBeTruthy();
+        }
+        expect(missing).toEqual([]);
     });
 });

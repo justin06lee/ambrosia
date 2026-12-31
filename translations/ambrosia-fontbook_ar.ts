@@ -306,5 +306,13 @@
   <message><source>Version</source><translation>الإصدار</translation></message>
   <message><source>Yes</source><translation>نعم</translation></message>
   <message><source>No</source><translation>لا</translation></message>
+  <message><source>Validation Report (1 issue)</source><translation>تقرير التحقق (مشكلة واحدة)</translation></message>
+  <message><source>Duplicate font: a version of &quot;%1&quot; is already installed.</source><translation>خط مكرر: يوجد إصدار من &quot;%1&quot; مثبت بالفعل.</translation></message>
+  <message><source>A version of this font is
+already installed</source><translation>يوجد إصدار من هذا الخط
+مثبت بالفعل</translation></message>
+  <message><source>Keep Both</source><translation>الاحتفاظ بالاثنين</translation></message>
+  <message><source>Skip</source><translation>تخطي</translation></message>
+  <message><source>Install</source><translation>تثبيت</translation></message>
 </context>
 </TS>
