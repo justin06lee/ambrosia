@@ -1607,5 +1607,269 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
         <source>⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.</source>
         <translation>⌘T إظهار الخطوط · ⇧⌘C إظهار الألوان · ⇧⌘T نص عادي/منسّق · ⌘L تحديد السطر · ⌘P طباعة · تعديل ▸ الكلام للقراءة بصوت عالٍ.</translation>
     </message>
+    <message>
+        <source>Add 1 Minute</source>
+        <translation>إضافة دقيقة واحدة</translation>
+    </message>
+    <message>
+        <source>Analog Clock</source>
+        <translation>ساعة تناظرية</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>الصوت</translation>
+    </message>
+    <message>
+        <source>Audio Settings…</source>
+        <translation>إعدادات الصوت…</translation>
+    </message>
+    <message>
+        <source>Balanced Noise</source>
+        <translation>ضوضاء متوازنة</translation>
+    </message>
+    <message>
+        <source>Battery: %1%</source>
+        <translation>البطارية: %1%</translation>
+    </message>
+    <message>
+        <source>Bright Noise</source>
+        <translation>ضوضاء ساطعة</translation>
+    </message>
+    <message>
+        <source>Camera: %1</source>
+        <translation>الكاميرا: %1</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>حرف</translation>
+    </message>
+    <message>
+        <source>Copy Date &amp; Time</source>
+        <translation>نسخ التاريخ والوقت</translation>
+    </message>
+    <message>
+        <source>Dark Noise</source>
+        <translation>ضوضاء داكنة</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>التاريخ</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>قطع الاتصال</translation>
+    </message>
+    <message>
+        <source>Engineering</source>
+        <translation>الهندسة</translation>
+    </message>
+    <message>
+        <source>Enter the password for “%1”</source>
+        <translation>أدخل كلمة سر «%1»</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>نار</translation>
+    </message>
+    <message>
+        <source>Flash Time Separators</source>
+        <translation>وميض فواصل الوقت</translation>
+    </message>
+    <message>
+        <source>Keyboard Settings…</source>
+        <translation>إعدادات لوحة المفاتيح…</translation>
+    </message>
+    <message>
+        <source>Logout has timed out because an application failed to quit.</source>
+        <translation>انتهت مهلة تسجيل الخروج لأن أحد التطبيقات فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Logout has timed out because the application “%1” failed to quit.</source>
+        <translation>انتهت مهلة تسجيل الخروج لأن التطبيق «%1» فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Microphone: %1</source>
+        <translation>الميكروفون: %1</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Night</source>
+        <translation>الليل</translation>
+    </message>
+    <message>
+        <source>Ocean</source>
+        <translation>المحيط</translation>
+    </message>
+    <message>
+        <source>Pair</source>
+        <translation>إقران</translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation>الأذونات</translation>
+    </message>
+    <message>
+        <source>Play Background Sounds</source>
+        <translation>تشغيل أصوات الخلفية</translation>
+    </message>
+    <message>
+        <source>Privacy &amp; Security Settings…</source>
+        <translation>إعدادات الخصوصية والأمن…</translation>
+    </message>
+    <message>
+        <source>Rain</source>
+        <translation>المطر</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>مرجع</translation>
+    </message>
+    <message>
+        <source>Reset Menu Bar Order</source>
+        <translation>إعادة تعيين ترتيب شريط القوائم</translation>
+    </message>
+    <message>
+        <source>Restart has timed out because an application failed to quit.</source>
+        <translation>انتهت مهلة إعادة التشغيل لأن أحد التطبيقات فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Restart has timed out because the application “%1” failed to quit.</source>
+        <translation>انتهت مهلة إعادة التشغيل لأن التطبيق «%1» فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>العلوم</translation>
+    </message>
+    <message>
+        <source>Screenshot Options…</source>
+        <translation>خيارات لقطة الشاشة…</translation>
+    </message>
+    <message>
+        <source>Show Date</source>
+        <translation>إظهار التاريخ</translation>
+    </message>
+    <message>
+        <source>Show Day of Week</source>
+        <translation>إظهار يوم الأسبوع</translation>
+    </message>
+    <message>
+        <source>Show Percentage</source>
+        <translation>إظهار النسبة المئوية</translation>
+    </message>
+    <message>
+        <source>Show Seconds</source>
+        <translation>إظهار الثواني</translation>
+    </message>
+    <message>
+        <source>Shut down has timed out because an application failed to quit.</source>
+        <translation>انتهت مهلة إيقاف التشغيل لأن أحد التطبيقات فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Shut down has timed out because the application “%1” failed to quit.</source>
+        <translation>انتهت مهلة إيقاف التشغيل لأن التطبيق «%1» فشل في الإنهاء.</translation>
+    </message>
+    <message>
+        <source>Spotlight Settings…</source>
+        <translation>إعدادات Spotlight…</translation>
+    </message>
+    <message>
+        <source>Stop Screen Recording</source>
+        <translation>إيقاف تسجيل الشاشة</translation>
+    </message>
+    <message>
+        <source>Stream</source>
+        <translation>جدول ماء</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>نص</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi network “%1” requires a password.</source>
+        <translation>تتطلب شبكة Wi-Fi «%1» كلمة سر.</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>الوقت</translation>
+    </message>
+    <message>
+        <source>Timer — %1</source>
+        <translation>المؤقت — %1</translation>
+    </message>
+    <message>
+        <source>To continue logging out, quit the application “%1”, and try logging out again.</source>
+        <translation>لمتابعة تسجيل الخروج، أنهِ التطبيق «%1» ثم حاول تسجيل الخروج مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>To continue logging out, quit the application, and try logging out again.</source>
+        <translation>لمتابعة تسجيل الخروج، أنهِ التطبيق ثم حاول تسجيل الخروج مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>To continue restarting, quit the application “%1”, and try restarting again.</source>
+        <translation>لمتابعة إعادة التشغيل، أنهِ التطبيق «%1» ثم حاول إعادة التشغيل مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>To continue restarting, quit the application, and try restarting again.</source>
+        <translation>لمتابعة إعادة التشغيل، أنهِ التطبيق ثم حاول إعادة التشغيل مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>To continue shutting down, quit the application “%1”, and try shutting down again.</source>
+        <translation>لمتابعة إيقاف التشغيل، أنهِ التطبيق «%1» ثم حاول إيقاف التشغيل مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>To continue shutting down, quit the application, and try shutting down again.</source>
+        <translation>لمتابعة إيقاف التشغيل، أنهِ التطبيق ثم حاول إيقاف التشغيل مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>Tomorrow</source>
+        <translation>غدًا</translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation>السفر</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth Off</source>
+        <translation>إيقاف Bluetooth</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth On</source>
+        <translation>تشغيل Bluetooth</translation>
+    </message>
+    <message>
+        <source>Turn Wi‑Fi Off</source>
+        <translation>إيقاف Wi‑Fi</translation>
+    </message>
+    <message>
+        <source>Turn Wi‑Fi On</source>
+        <translation>تشغيل Wi‑Fi</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>إلغاء كتم الصوت</translation>
+    </message>
+    <message>
+        <source>Until This Evening</source>
+        <translation>حتى هذا المساء</translation>
+    </message>
+    <message>
+        <source>Until Tomorrow Morning</source>
+        <translation>حتى صباح الغد</translation>
+    </message>
+    <message>
+        <source>Use 24-Hour Clock</source>
+        <translation>استخدام ساعة 24 ساعة</translation>
+    </message>
+    <message>
+        <source>Utility</source>
+        <translation>أداة مساعدة</translation>
+    </message>
 </context>
 </TS>

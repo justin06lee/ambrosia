@@ -373,14 +373,34 @@ Singleton {
     // a Mac's words: which app, and what to do.
     function timedOut(apps) {
         if (!Quickshell.screens || Quickshell.screens.length === 0) return;
-        const what = leavingBy === "logoutAndReboot" ? ["Restart", "restarting", "restarting"]
-            : leavingBy === "logoutAndShutdown" ? ["Shut down", "shutting down", "shutting down"]
-            : ["Logout", "logging out", "logging out"];
-        const app = apps.length > 0 ? `the application “${apps[0]}”` : "an application";
+        const hasApp = apps.length > 0;
+        let title, text;
+        if (leavingBy === "logoutAndReboot") {
+            title = hasApp
+                ? Tr.fmt("Restart has timed out because the application “%1” failed to quit.", apps[0])
+                : Tr.t("Restart has timed out because an application failed to quit.");
+            text = hasApp
+                ? Tr.fmt("To continue restarting, quit the application “%1”, and try restarting again.", apps[0])
+                : Tr.t("To continue restarting, quit the application, and try restarting again.");
+        } else if (leavingBy === "logoutAndShutdown") {
+            title = hasApp
+                ? Tr.fmt("Shut down has timed out because the application “%1” failed to quit.", apps[0])
+                : Tr.t("Shut down has timed out because an application failed to quit.");
+            text = hasApp
+                ? Tr.fmt("To continue shutting down, quit the application “%1”, and try shutting down again.", apps[0])
+                : Tr.t("To continue shutting down, quit the application, and try shutting down again.");
+        } else {
+            title = hasApp
+                ? Tr.fmt("Logout has timed out because the application “%1” failed to quit.", apps[0])
+                : Tr.t("Logout has timed out because an application failed to quit.");
+            text = hasApp
+                ? Tr.fmt("To continue logging out, quit the application “%1”, and try logging out again.", apps[0])
+                : Tr.t("To continue logging out, quit the application, and try logging out again.");
+        }
         Popups.confirm(Quickshell.screens[0], {
-            title: `${what[0]} has timed out because ${app} failed to quit.`,
-            text: `To continue ${what[1]}, quit ${app}, and try ${what[2]} again.`,
-            accept: "OK", alone: true, action: () => {} });
+            title: title,
+            text: text,
+            accept: Tr.t("OK"), alone: true, action: () => {} });
     }
 
     function shutdownCall(method) {
