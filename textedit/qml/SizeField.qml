@@ -42,17 +42,21 @@ Rectangle {
     }
 
     MouseArea {
-        width: drop.x
+        anchors.left: parent.left
+        anchors.right: drop.left
         height: parent.height
         cursorShape: Qt.IBeamCursor
         onPressed: input.forceActiveFocus()
     }
     TextInput {
         id: input
-        x: 6.5
-        width: 20.5
+        anchors.left: parent.left
+        anchors.leftMargin: 6.5
+        anchors.right: drop.left
+        anchors.rightMargin: 2
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
+        horizontalAlignment: TextInput.AlignLeft
         text: field.show(field.size)
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -106,19 +110,20 @@ Rectangle {
             id: sizeEditMenu
             onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
             onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-            Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-            Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+            Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+            Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
         }
     }
     Rectangle {
         id: drop
-        x: parent.width - width - 4
+        anchors.right: parent.right
+        anchors.rightMargin: 4
         y: 4
         width: 19
         height: parent.height - 8.5

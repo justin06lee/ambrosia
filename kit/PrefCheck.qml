@@ -36,7 +36,7 @@ Item {
         return w.looksActive !== undefined ? w.looksActive : w.active;
     }
 
-    implicitWidth: box + (text === "" ? 0 : label.x - box + label.implicitWidth)
+    implicitWidth: box + (text === "" ? 0 : gap + label.implicitWidth)
     implicitHeight: box
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
@@ -50,10 +50,8 @@ Item {
 
     Rectangle {
         visible: control.activeFocus
-        x: -3
-        y: -3
-        width: control.box + 6
-        height: control.box + 6
+        anchors.fill: boxRect
+        anchors.margins: -3
         radius: control.box * 0.28 + 3
         color: "transparent"
         border.width: 2.5
@@ -63,6 +61,8 @@ Item {
     }
 
     Rectangle {
+        id: boxRect
+        anchors.left: parent.left
         width: control.box
         height: control.box
         radius: control.box * 0.28
@@ -101,9 +101,11 @@ Item {
     }
     Text {
         id: label
-        x: control.box + control.gap
+        anchors.left: boxRect.right
+        anchors.leftMargin: control.gap
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: control.labelOffset
+        horizontalAlignment: Text.AlignLeft
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont

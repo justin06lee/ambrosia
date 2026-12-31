@@ -230,5 +230,18 @@
   <message><source>Open and Save</source><translation>열기 및 저장</translation></message>
   <message><source>characters</source><translation>문자</translation></message>
   <message><source>lines</source><translation>줄</translation></message>
+  <message><source>Cancel</source><translation>취소</translation></message>
+  <message><source>Clear all</source><translation>모두 지우기</translation></message>
+  <message><source>Customize Encodings List</source><translation>인코딩 목록 사용자화</translation></message>
+  <message><source>Done</source><translation>완료</translation></message>
+  <message><source>Not found</source><translation>발견되지 않음</translation></message>
+  <message><source>OK</source><translation>확인</translation></message>
+  <message><source>Options</source><translation>옵션</translation></message>
+  <message><source>Redo</source><translation>실행 복귀</translation></message>
+  <message><source>Replace</source><translation>대치</translation></message>
+  <message><source>Revert to default</source><translation>기본값으로 복귀</translation></message>
+  <message><source>Select all</source><translation>모두 선택</translation></message>
+  <message><source>Select the encodings you want to appear in text encoding menus.</source><translation>텍스트 인코딩 메뉴에 표시할 인코딩을 선택하십시오.</translation></message>
+  <message><source>Undo</source><translation>실행 취소</translation></message>
 </context>
 </TS>

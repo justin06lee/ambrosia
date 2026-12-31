@@ -124,7 +124,7 @@ Item {
         glyph: "list"
         chevron: "chevronDown"
         items: [
-            { text: "None", value: "" }, {},
+            { text: qsTr("None"), value: "" }, {},
             { text: "•", value: "disc" }, { text: "◦", value: "circle" }, { text: "▪", value: "square" }, {},
             { text: "1.  2.  3.", value: "decimal" }, { text: "a.  b.  c.", value: "lower-alpha" }, { text: "A.  B.  C.", value: "upper-alpha" },
             { text: "i.  ii.  iii.", value: "lower-roman" }, { text: "I.  II.  III.", value: "upper-roman" },

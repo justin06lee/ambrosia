@@ -20,6 +20,8 @@ import TextEditor
 // macOS 26, Dark and Light, laid over ours pixel by pixel.
 Window {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // The document's window, and its Editor.
     required property var doc
@@ -400,10 +402,11 @@ Window {
         color: !panel.on ? panel.faceOff : fillTap.pressed ? panel.pressed : panel.face
         readonly property bool filled: (panel.table.fill ?? "") !== ""
         Text {
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            text: fillChoice.filled ? "Color Fill" : "None"
+            text: fillChoice.filled ? qsTr("Color Fill") : qsTr("None")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400

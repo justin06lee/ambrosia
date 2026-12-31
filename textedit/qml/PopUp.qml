@@ -34,7 +34,8 @@ Rectangle {
 
     Glyph {
         visible: button.glyph !== ""
-        x: 4.5
+        anchors.left: parent.left
+        anchors.leftMargin: 4.5
         anchors.verticalCenter: parent.verticalCenter
         name: button.glyph
         size: 15
@@ -42,8 +43,10 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: button.alignLeft ? 10 : 1.5
-        width: parent.width - (button.alignLeft ? 24 : 23)
+        anchors.left: parent.left
+        anchors.leftMargin: button.alignLeft ? 10 : 1.5
+        anchors.right: parent.right
+        anchors.rightMargin: button.alignLeft ? 14 : 21.5
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         horizontalAlignment: button.alignLeft ? Text.AlignLeft : Text.AlignHCenter
@@ -54,7 +57,8 @@ Rectangle {
         color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }
     Glyph {
-        x: parent.width - (button.chevron === "chevronDown" ? 16.5 : 17)
+        anchors.right: parent.right
+        anchors.rightMargin: button.chevron === "chevronDown" ? 6.5 : 6
         anchors.verticalCenter: parent.verticalCenter
         name: button.chevron
         size: button.chevron === "chevronDown" ? 10 : 11
